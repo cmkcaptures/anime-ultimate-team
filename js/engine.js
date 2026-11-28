@@ -1,4 +1,4 @@
-import { PATCH_VERSION } from './patch-notes.js?v=claude-pn40'
+import { PATCH_VERSION } from './patch-notes.js?v=claude-pn41'
 import { LV_MAX, lvNeed, trainingQuote } from './training.js?v=1'
 import { CRUCIBLE_STAGES, CRUCIBLE_ITEM_CAP, crucibleReward } from './crucible.js?v=claude-gshard'
 import { chronById } from './chronicle.js?v=claude-mf3'
@@ -92,7 +92,12 @@ const SAIYAN_START = Date.UTC(2026, 10, 27), SAIYAN_END = Date.UTC(2026, 11, 5) 
 const SAIYAN_FEATURED = ['vegito_potara', 'gogeta_blue_soul_punisher', 'vegeta_majin_pride', 'gohan_ultimate_awakened', 'gohan_future_final_stand']
 const PIRATE_FEATURED = ['shanks_divine_departure', 'mihawk_crocodile_cross_guild', 'lucci_cp0_leopard', 'crocodile_sand_king']
 // two limited banners at once: the player picks one (P.bannerSel); pending packs stay tied to the one they bought from
+const HXTG_START = Date.UTC(2026, 10, 29), HXTG_END = Date.UTC(2026, 11, 6) // Hunters & Ghouls: 00:00 UK 29 Nov to end of 5 Dec
+const HXH_FEATURED = ['gon_jajanken', 'zoldyck_family', 'phantom_troupe', 'kurapika_emperor_time', 'silva_zoldyck', 'zeno_zoldyck']
+const TG_FEATURED = ['kaneki_white_reaper', 'arima_reaper', 'eto_owl', 'touka_rabbit', 'juuzou_suzuya', 'amon_doujima']
 function bannerList(at = Date.now()) {
+  if (at >= HXTG_START && at < HXTG_END) { const mk = (id, name, ids) => { const featured = ids.map(i => CARDS.find(c => c.id === i)?.key).filter(Boolean); return featured.length === ids.length ? { id, name, cost: BANNER_COST, featured, ends: HXTG_END, pityMythic: PITY_MYTHIC, pityFeatured: PITY_FEATURED } : null }
+    return [mk('hxh-2026-11', 'HUNTERS · THE HOUSE OF ZOLDYCK', HXH_FEATURED), mk('tg-2026-11', 'GHOULS · THE REAPER’S HUNT', TG_FEATURED)].filter(Boolean) }
   if (at < SAIYAN_START || at >= SAIYAN_END) return []
   const mk = (id, name, ids) => { const featured = ids.map(i => CARDS.find(c => c.id === i)?.key).filter(Boolean); return featured.length === ids.length ? { id, name, cost: BANNER_COST, featured, ends: SAIYAN_END, pityMythic: PITY_MYTHIC, pityFeatured: PITY_FEATURED } : null }
   return [mk('saiyan-2026-11', 'FUSION REBORN', SAIYAN_FEATURED), mk('pirate-2026-11', 'EMPERORS & WARLORDS', PIRATE_FEATURED)].filter(Boolean)

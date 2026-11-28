@@ -1,7 +1,8 @@
 // Increase this number and update the notes for each player-facing patch.
-export const PATCH_VERSION = 2026112829
+export const PATCH_VERSION = 2026112901
 
 const NOTES = [
+  ['NEW DUAL BANNER: Hunters & Ghouls', ['Two limited banners from 00:00 UK 29 Nov to the end of 5 Dec. Switch between them at the top of the banner.', 'HUNTERS · The House of Zoldyck: Mythic Gon (Jajanken) transforms into his Adult Form from turn 3 (+90% damage, always moves first). Mythic Zoldyck Family, Mythic Phantom Troupe, Mythic Kurapika (Emperor Time), Legendary Silva and Zeno.', 'GHOULS · The Reaper’s Hunt: Mythic Kaneki (White Hair), Mythic Kishou Arima (undefeated), Mythic Eto (One-Eyed Owl), Legendary Touka, Juuzou and Amon, plus Epic Tsukiyama.']],
   ['Chronicle Break: Marineford', ['New moment: the Summit War. Shield Ace from the magma fist, take on all three Admirals, or stop the Blackbeard ambush beside Whitebeard.', 'New boss skill: Magma Fist burns your whole team unless you Guard.', 'Rewards: Mythic Ace (Fire Fist), Legendary Akainu (Magma Fist), and Mythic Whitebeard (The Last Stand) for the true ending.']],
   ['New Unique Gear', ['Sasuke’s Sword · Wanderer (Boruto, Two Blue Vortex only): +30% damage, always moves first, ignores Guard, +12% crit, no type disadvantage.', 'Divine Tree Seed (Shibai Ōtsutsuki only): 10% less damage taken, team heal 3% a turn, no type disadvantage.', 'Find them in Armory > Pick Exact Gear > UNIQUE.']],
   ['Ascension: Naruto & Sasuke', ['Mythic Naruto & Sasuke (vs Fused Momoshiki) can now Ascend into THE FINAL BOND.', 'Amenotejikara: the first 2 hits on them never land. The Rinnegan seals the enemy passive. +55% damage, every attack ignores Guard, +20% Special damage, +20% against higher-rated cards, 18% less damage taken, and Shinobi allies hit harder.', 'New Ultimate: Rasengan × Amenotejikara (350%, ignores Guard).']],
