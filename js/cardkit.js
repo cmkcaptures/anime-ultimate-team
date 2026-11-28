@@ -108,7 +108,7 @@ function cutWorker() { // small pool of workers so several cards process at once
 export function getArt(c) {
   return ARTP[c.id] || (ARTP[c.id] = (async () => {
     // Alternate battle forms share an inventory key but have different source art.
-    const identity = c.transformations ? c.key + '|' + c.url : c.key
+    const identity = c.key + '|' + c.url
     const ck = `v2|${identity}|${c.mt}${c.nocut ? '|n' : ''}`
     const blob = await idbGet(ck)
     if (blob) return ART[c.id] = await loadImg(URL.createObjectURL(blob))
