@@ -827,6 +827,7 @@ function hit(att, def, base, stat, pierce, A, D, kind, ranged = rangedHit(att, k
       def.endure--; def.hp = 1
       pasNote(def, 'ENDURED')
       if (ed.endureRage) def.rage += ed.endureRage
+      if (ed.koFury) { def.rage += ed.koFury; def.koFuryT = 3; def.koFuryAmt = (def.koFuryAmt || 0) + ed.koFury }
       if (ed.endureEnergy && D) D.ki = Math.min(KI_MAX, D.ki + ed.endureEnergy)
       if (ed.ironShadow && !def.shadowEscaped) { def.shadowEscaped = true; def.iron = Math.min(3, (def.iron || 0) + 2); pasNote(def, 'SHADOW ESCAPE') }
       if (ed.lastEmbers && !def.lastStand && D) { def.lastStand = true; D.gauge = GAUGE_MAX; pasNote(def, 'LAST EMBERS · ULTIMATE READY') }
@@ -4143,6 +4144,7 @@ export function startBattle(stage) {
     }
   }
   function startTurn(s) {
+    for (const f of s.team) if (f.koFuryT > 0 && --f.koFuryT === 0) { f.rage -= f.koFuryAmt || 0; f.koFuryAmt = 0 }
     s.chainReward = false
     s.conjunction = false
     s.waveAttacked = false
