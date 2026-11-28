@@ -1,5 +1,5 @@
 import { batchTax, batchDefense, batchTag, batchSpecial, batchUltimate, rewriteLethalHit, batchSupportSpecial } from './first-batch.js?v=balance-pass-1'
-import { chroniclePage } from './chronicle-ui.js?v=claude-dbcb2'
+import { chroniclePage } from './chronicle-ui.js?v=claude-ffj'
 import { ultraCut, victoryPose, teamCut } from './ult-fx.js?v=claude-ta-2'
 import { CRUCIBLE_STAGES, CRUCIBLE_ITEMS, crucibleReward, crucibleRewardText } from './crucible.js?v=claude-gshard'
 import { newGenBalance, newGenIntent, newGenFailed, newGenWarning } from './new-gen-zones.js?v=claude-dz-7'
@@ -3908,6 +3908,8 @@ export function startBattle(stage) {
       else if (ab.id === 'drain') { you.ki = Math.max(0, you.ki - 3); you.gauge = Math.max(0, you.gauge - 30); log(`${ab.name}! You lose 3 Energy and Ultimate charge.`) }
       else if (ab.id === 'solarkame') { const g = !!act(you).guard; for (const f of you.team) if (!f.ko) f.hp = Math.max(1, f.hp - Math.round(f.max * (g ? .12 : .28))); log(g ? `${ab.name}! Guarded: your team takes 12%.` : `${ab.name}! Your whole team takes 28%!`); FXC.screen('#ffd23a', .5, .6) }
       else if (ab.id === 'possess') { if (act(you).guard) log(`${ab.name}! You Guarded and resisted.`); else { you.ki = Math.max(0, you.ki - 3); log(`${ab.name}! Baby drains 3 Energy.`) } }
+      else if (ab.id === 'adolla') { if (act(you).guard) log(`${ab.name}! You Guarded and broke the link.`); else { you.ki = Math.max(0, you.ki - 3); log(`${ab.name}! You lose 3 Energy.`) } }
+      else if (ab.id === 'shrine') { const g = !!act(you).guard; for (const f of you.team) if (!f.ko) f.hp = Math.max(1, f.hp - Math.round(f.max * (g ? .12 : .3))); log(g ? `${ab.name}! Guarded: your team takes 12%.` : `${ab.name}! Your whole team is cut for 30%!`); FXC.screen('#ff2a5a', .5, .6) }
       else if (ab.id === 'magma') { if (act(you).guard) log(`${ab.name}! You Guarded the magma.`); else { for (const f of you.team) if (!f.ko) { f.burn = 6; f.burnT = 3 } log(`${ab.name}! Your whole team is burning.`) } }
       else if (ab.id === 'illusion') { if (act(you).guard) log(`${ab.name}! You Guarded and saw through the illusion.`); else { you.ki = Math.max(0, you.ki - 3); log(`${ab.name}! The illusion drains 3 Energy.`) } }
       else if (ab.id === 'beastrage') { boss.pe = { ...(boss.pe || {}), dmg: ((boss.pe || {}).dmg || 0) + 15 }; log(`${ab.name}! ${boss.card.name} gains +15% damage.`) }

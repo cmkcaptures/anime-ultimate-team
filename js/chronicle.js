@@ -291,6 +291,60 @@ CHRONICLES.push({
   },
   trueEnding: { id: 'true', name: 'THE LAST TUFFLE', text: 'Not one fighter fell. The last Tuffle’s revenge ends quietly, forever.', reward: { premium: 3, gearShards: 3000, card: 'baby_vegeta_super2' } },
 })
+CHRONICLES.push({
+  id: 'cataclysm', anime: 'FF', era: 'THE GREAT CATACLYSM', name: 'THE GREAT CATACLYSM', title: 'BROTHERS IN FLAME', bg: 'atg/M_benimaru_hellfire.webp', hero: 'shinra_sho_brothers', villain: 'haumea_crown', col: '#ff9a1f', col2: '#4ad7ff',
+  canon: 'The Evangelist’s Adolla Burst nearly burns the world. Sho stands on the wrong side until the very end.',
+  nodes: {
+    start: { type: 'choice', title: 'THE SKY IS ON FIRE', scene: [
+      ['Narrator', 'Tokyo burns under a black sun. The Pillars have gathered. Sho stands with the White Clad.'],
+      ['haumea_crown', 'Hahaha! It’s finally happening! The whole world becomes a Pillar!'],
+      ['shinra_sho_brothers', 'Sho. Come home. I’m not leaving without you.'],
+      ['Narrator', 'A rift opens in the burning sky. Your team drops into the Cataclysm.'] ],
+      choices: [
+        { id: 'sho', tag: 'DUO', label: 'BRING SHO HOME', desc: 'Fight beside Shinra to break Sho free from the White Clad.', next: 'f1', art: 'shinra_sho_brothers' },
+        { id: 'pillars', tag: 'HARDEST', label: 'STOP THE PILLARS', desc: 'Haumea, Charon and the Evangelist. They come back stronger.', next: 'f2', art: 'haumea_crown' },
+        { id: 'beni', tag: 'RAID', label: 'FIGHT WITH COMPANY 7', desc: 'Benimaru leads the charge against the White Clad army.', next: 'f3', art: 'benimaru_hellfire' } ] },
+    f1: { type: 'fight', name: 'THE ANGEL OF THE EVANGELIST', enemy: ['sho_angel_of_the_evang', 'haumea_white_clad_pillar'], boost: 3.9, rules: { dmg: 48 }, encounter: 'hold-out', bossAb: 'adolla', next: 'f1b',
+      brief: ['Survive three enemy turns, or KO them.', 'Every 3rd turn: ADOLLA LINK drains 3 Energy unless you Guard.'], scene: [['Narrator', 'Sho’s time stops. Shinra’s feet ignite.']] },
+    f1b: { type: 'fight', name: 'THE CROWN', enemy: ['haumea_crown', 'charon_great_wall'], boost: 4.4, rules: { dmg: 44, dr: 18 }, bossAb: 'adolla', encounter: 'second-phase', youRules: { dmg: 15 }, final: 1,
+      brief: ['The brothers fight with you: your team deals +15% damage.', 'PHASE 2: Haumea returns at 35% HP with a full Ultimate.'], scene: [['haumea_crown', 'Brothers? How sweet. I’ll fry both your brains.']], next: 'end_sho' },
+    f2: { type: 'fight', name: 'THE PILLARS', enemy: ['the_evangelist_pillar_of_adolla', 'haumea_crown', 'charon_great_wall'], boost: 3.6, rules: { dmg: 40, dr: 16 }, bossAb: 'adolla', encounter: 'second-phase', final: 1,
+      brief: ['Three Pillars at once.', 'PHASE 2: the lead returns at 35% HP with a full Ultimate.', 'Every 3rd turn: ADOLLA LINK.'], scene: [['the_evangelist_pillar_of_adolla', 'The world was always meant to burn.']], next: 'end_pillars' },
+    f3: { type: 'fight', name: 'ASAKUSA STANDS', enemy: ['the_evangelist_pillar_of_adolla'], boost: 5.4, rules: { dmg: 48, dr: 22 }, bossAb: 'adolla', encounter: 'second-phase', youRules: { dmg: 15 }, fury: 1, final: 1,
+      brief: ['A raid boss. Company 7 gives your team +15% damage.', 'PHASE 2: the Evangelist returns once at 35% HP.'], scene: [['benimaru_hellfire', 'Asakusa doesn’t burn for anyone. Let’s go.']], next: 'end_beni' },
+    end_sho: { type: 'ending', id: 'sho', name: 'THE BROTHERS COME HOME', text: 'Sho walks away from the White Clad beside his brother. Their mother would be proud.', reward: { coins: 30000, gearShards: 2000, card: 'shinra_sho_brothers' } },
+    end_pillars: { type: 'ending', id: 'pillars', name: 'THE PILLARS FALL', text: 'The Pillars are broken before the Cataclysm can begin.', reward: { coins: 30000, gearShards: 2000, card: 'haumea_crown' } },
+    end_beni: { type: 'ending', id: 'beni', name: 'ASAKUSA’S FIRE', text: 'Company 7 burns brighter than the Evangelist ever could.', reward: { coins: 40000, gearShards: 2500, premium: 2 } },
+  },
+  trueEnding: { id: 'true', name: 'THE WORLD DOESN’T BURN', text: 'Not one fighter fell. The sun rises over a Tokyo that’s still standing.', reward: { premium: 3, gearShards: 3000, card: 'benimaru_hellfire' } },
+})
+CHRONICLES.push({
+  id: 'shinjuku', anime: 'JJK', era: 'SHINJUKU SHOWDOWN', name: 'THE SHINJUKU SHOWDOWN', title: 'THE STRONGEST VS THE KING', bg: 'atg/M_gojo_shinjuku.webp', hero: 'gojo_shinjuku', villain: 'sukuna_final', col: '#4ac8ff', col2: '#ff2a5a',
+  canon: 'Sukuna’s World-Cutting Slash cuts Gojo in half, and the successors have to finish the fight without him.',
+  nodes: {
+    start: { type: 'choice', title: 'THE WORLD-CUTTING SLASH', scene: [
+      ['Narrator', 'Shinjuku is a crater. Gojo and Sukuna have been fighting for hours.'],
+      ['sukuna_final', 'You were magnificent, Satoru Gojo. I will remember you.'],
+      ['gojo_shinjuku', 'Throughout heaven and earth, I alone am the honored one.'],
+      ['Narrator', 'A rift tears through the domain. Your team lands between the slash and the strongest.'] ],
+      choices: [
+        { id: 'save', tag: 'HOLD-OUT', label: 'SAVE GOJO', desc: 'Stand in front of the World-Cutting Slash. Survive Malevolent Shrine.', next: 'j1', art: 'gojo_shinjuku' },
+        { id: 'king', tag: 'HARDEST', label: 'FACE THE KING OF CURSES', desc: 'Sukuna at full power. He comes back stronger.', next: 'j2', art: 'sukuna_final' },
+        { id: 'heirs', tag: 'DUO', label: 'FIGHT WITH THE SUCCESSORS', desc: 'Yuji and the next generation take Sukuna on.', next: 'j3', art: 'yuji_successor' } ] },
+    j1: { type: 'fight', name: 'MALEVOLENT SHRINE', enemy: ['sukuna_final'], boost: 3.9, rules: { dmg: 48 }, encounter: 'hold-out', bossAb: 'shrine', next: 'j1b',
+      brief: ['Survive three enemy turns, or KO him.', 'Every 3rd turn: MALEVOLENT SHRINE shreds your whole team unless you Guard.'], scene: [['sukuna_final', 'Domain Expansion.']] },
+    j1b: { type: 'fight', name: 'GOJO LIVES', enemy: ['sukuna_final'], boost: 4.8, rules: { dmg: 46, dr: 20 }, bossAb: 'shrine', encounter: 'second-phase', youRules: { spec: 20 }, final: 1,
+      brief: ['Gojo fights with you: your team gets +20% Special damage.', 'PHASE 2: Sukuna returns at 35% HP with a full Ultimate.'], scene: [['gojo_shinjuku', 'Nah. I’d win.']], next: 'end_gojo' },
+    j2: { type: 'fight', name: 'THE KING OF CURSES', enemy: ['sukuna_final', 'gojo_vs_sukuna'], boost: 4.2, rules: { dmg: 44, dr: 18 }, bossAb: 'shrine', encounter: 'second-phase', final: 1,
+      brief: ['PHASE 2: Sukuna returns at 35% HP with a full Ultimate.', 'Every 3rd turn: MALEVOLENT SHRINE.'], scene: [['sukuna_final', 'Know your place.']], next: 'end_sukuna' },
+    j3: { type: 'fight', name: 'THE SUCCESSORS', enemy: ['sukuna_final'], boost: 5.4, rules: { dmg: 48, dr: 22 }, bossAb: 'shrine', encounter: 'second-phase', youRules: { dmg: 15 }, fury: 1, final: 1,
+      brief: ['A raid boss. The successors give your team +15% damage.', 'PHASE 2: Sukuna returns once at 35% HP.'], scene: [['yuji_successor', 'I’m not a cog anymore. I’m the one who ends you.']], next: 'end_yuji' },
+    end_gojo: { type: 'ending', id: 'gojo', name: 'THE STRONGEST LIVES', text: 'The World-Cutting Slash never lands. Gojo walks out of Shinjuku grinning.', reward: { coins: 30000, gearShards: 2000, card: 'gojo_shinjuku' } },
+    end_sukuna: { type: 'ending', id: 'sukuna', name: 'THE KING KNEELS', text: 'The King of Curses is beaten by people he never bothered to remember.', reward: { coins: 30000, gearShards: 2000, card: 'sukuna_final' } },
+    end_yuji: { type: 'ending', id: 'yuji', name: 'THE NEXT GENERATION', text: 'Yuji and the successors finish what Gojo started.', reward: { coins: 40000, gearShards: 2500, premium: 2 } },
+  },
+  trueEnding: { id: 'true', name: 'NAH, WE’D WIN', text: 'Not one fighter fell. Gojo and Yuji walk out of Shinjuku together.', reward: { premium: 3, gearShards: 3000, card: 'yuji_successor' } },
+})
 export const BOSS_AB = {
   deathball: { name: 'DEATH BALL', warn: '⚠ DEATH BALL INCOMING · GUARD!' },
   tbb: { name: 'TAILED BEAST BOMB', warn: '⚠ TAILED BEAST BOMB · BENCH TARGETED!' },
@@ -300,11 +354,13 @@ export const BOSS_AB = {
   quirksteal: { name: 'STOLEN QUIRK', warn: '⚠ STOLEN QUIRK · GUARD OR LOSE 40% ULTIMATE!' },
   solarkame: { name: 'SOLAR KAMEHAMEHA', warn: '⚠ SOLAR KAMEHAMEHA · GUARD!' },
   possess: { name: 'POSSESSION', warn: '⚠ POSSESSION · GUARD OR LOSE 3 ENERGY!' },
+  adolla: { name: 'ADOLLA LINK', warn: '⚠ ADOLLA LINK · GUARD OR LOSE 3 ENERGY!' },
+  shrine: { name: 'MALEVOLENT SHRINE', warn: '⚠ MALEVOLENT SHRINE · GUARD!' },
   magma: { name: 'MAGMA FIST', warn: '⚠ MAGMA FIST · GUARD OR YOUR TEAM BURNS!' },
   demonback: { name: 'DEMON BACK', warn: '⚠ DEMON BACK · THE OGRE IGNORES GUARD!' },
 }
 export const COMING = [
-{ name: 'SHIBUYA', title: 'THE SEAL', anime: 'JJK' },
+
 ]
 export const chronById = id => CHRONICLES.find(c => c.id === id)
 export const ENDING_COUNT = c => Object.values(c.nodes).filter(n => n.type === 'ending').length + (c.trueEnding ? 1 : 0)
