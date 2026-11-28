@@ -306,7 +306,7 @@ CHRONICLES.push({
         { id: 'beni', tag: 'RAID', label: 'FIGHT WITH COMPANY 7', desc: 'Benimaru leads the charge against the White Clad army.', next: 'f3', art: 'benimaru_hellfire' } ] },
     f1: { type: 'fight', name: 'THE ANGEL OF THE EVANGELIST', enemy: ['sho_angel_of_the_evang', 'haumea_white_clad_pillar'], boost: 3.9, rules: { dmg: 48 }, encounter: 'hold-out', bossAb: 'adolla', next: 'f1b',
       brief: ['Survive three enemy turns, or KO them.', 'Every 3rd turn: ADOLLA LINK drains 3 Energy unless you Guard.'], scene: [['Narrator', 'Sho’s time stops. Shinra’s feet ignite.']] },
-    f1b: { type: 'fight', name: 'THE CROWN', enemy: ['haumea_crown', 'charon_great_wall'], boost: 4.4, rules: { dmg: 44, dr: 18 }, bossAb: 'adolla', encounter: 'second-phase', youRules: { dmg: 15 }, final: 1,
+    f1b: { type: 'fight', name: 'THE CROWN', enemy: ['haumea_crown', 'charon_great_wall'], boost: 3.3, rules: { dmg: 36, dr: 12 }, bossAb: 'adolla', encounter: 'second-phase', youRules: { dmg: 15 }, final: 1,
       brief: ['The brothers fight with you: your team deals +15% damage.', 'PHASE 2: Haumea returns at 35% HP with a full Ultimate.'], scene: [['haumea_crown', 'Brothers? How sweet. I’ll fry both your brains.']], next: 'end_sho' },
     f2: { type: 'fight', name: 'THE PILLARS', enemy: ['the_evangelist_pillar_of_adolla', 'haumea_crown', 'charon_great_wall'], boost: 3.6, rules: { dmg: 40, dr: 16 }, bossAb: 'adolla', encounter: 'second-phase', final: 1,
       brief: ['Three Pillars at once.', 'PHASE 2: the lead returns at 35% HP with a full Ultimate.', 'Every 3rd turn: ADOLLA LINK.'], scene: [['the_evangelist_pillar_of_adolla', 'The world was always meant to burn.']], next: 'end_pillars' },
