@@ -237,6 +237,60 @@ CHRONICLES.push({
   },
   trueEnding: { id: 'true', name: 'ONE PIECE IS REAL', text: 'Not one fighter fell. Whitebeard lives to see his sons free, and laughs louder than the sea.', reward: { premium: 3, gearShards: 3000, card: 'whitebeard_last_stand' } },
 })
+CHRONICLES.push({
+  id: 'cellgames', anime: 'DBZ', era: 'CELL SAGA', name: 'THE CELL GAMES', title: 'THE FATHER-SON KAMEHAMEHA', bg: 'atg/L_cell_super_perfect.webp', hero: 'gohan_ssj2_cell_games', villain: 'cell_super_perfect', col: '#ffd23a', col2: '#2fbf4a',
+  canon: 'Cell swells up to self-destruct. Goku teleports him away and dies. Android 16 is crushed. Only then does Gohan snap.',
+  nodes: {
+    start: { type: 'choice', title: 'THE CELL GAMES', scene: [
+      ['Narrator', 'The Cell Games ring lies in ruins. Gohan holds back. Cell is enjoying himself.'],
+      ['cell_super_perfect', 'Show me that hidden power, boy. Or watch your friends die one by one.'],
+      ['android_16_cell_games', 'Gohan. It is not a sin to fight for the right reasons.'],
+      ['Narrator', 'A rift splits the sky over the ring. Your team lands in front of the Cell Juniors.'] ],
+      choices: [
+        { id: 'juniors', tag: 'HOLD-OUT', label: 'HOLD OFF THE CELL JUNIORS', desc: 'Keep the Juniors off the Z Fighters while Gohan’s rage builds.', next: 'c1', art: 'gohan_ssj2_cell_games' },
+        { id: 'save16', tag: 'PROTECT', label: 'SAVE ANDROID 16', desc: 'Stop Cell before he crushes 16. Cell is at full strength.', next: 'c3', art: 'android_16_cell_games' },
+        { id: 'perfect', tag: 'HARDEST', label: 'BREAK SUPER PERFECT CELL', desc: 'Go straight for Cell. He comes back stronger, twice.', next: 'c2', art: 'cell_super_perfect' } ] },
+    c1: { type: 'fight', name: 'THE CELL JUNIORS', enemy: ['cell_perfect_form', 'cell_super_perfect'], boost: 3.9, rules: { dmg: 48 }, encounter: 'hold-out', bossAb: 'solarkame',
+      brief: ['Survive three enemy turns, or KO them.', 'Every 3rd turn: SOLAR KAMEHAMEHA hits your whole team. Guard to cut it.'], scene: [['cell_super_perfect', 'Play with my children for a while.']], next: 'c1b' },
+    c1b: { type: 'fight', name: 'GOHAN SNAPS', enemy: ['cell_super_perfect'], boost: 4.8, rules: { dmg: 46, dr: 20 }, bossAb: 'solarkame', encounter: 'second-phase', fury: 1, final: 1,
+      brief: ['PHASE 2: when you first beat him, Cell returns at 35% HP with a full Ultimate.', 'When your first fighter falls, your team gets Super Saiyan 2 fury: +25% damage, no type disadvantage.'], scene: [['gohan_ssj2_cell_games', 'Stop it. Stop hurting them.']], next: 'end_gohan' },
+    c2: { type: 'fight', name: 'SUPER PERFECT', enemy: ['cell_super_perfect', 'cell_perfect_form'], boost: 4.4, rules: { dmg: 46, dr: 20, regen: 4 }, bossAb: 'solarkame', encounter: 'second-phase', final: 1,
+      brief: ['PHASE 2: Cell returns once at 35% HP with a full Ultimate.', 'He regenerates every turn. Every 3rd turn: SOLAR KAMEHAMEHA.'], scene: [['cell_super_perfect', 'I came back from a single cell. Did you really think that would work?']], next: 'end_cell' },
+    c3: { type: 'fight', name: 'PROTECT 16', enemy: ['cell_super_perfect'], boost: 4.6, rules: { dmg: 44, dr: 18 }, bossAb: 'solarkame', youRules: { dr: 12 }, encounter: 'second-phase',
+      brief: ['16 stands with you: your team takes 12% less damage.', 'PHASE 2: Cell returns once at 35% HP.'], scene: [['android_16_cell_games', 'I will protect the birds, and the people who love them.']], next: 'end_16' },
+    end_gohan: { type: 'ending', id: 'gohan', name: 'GOHAN SURPASSES HIS FATHER', text: 'Nobody had to die for Gohan to unleash it. Goku watches his son end Cell, and grins.', reward: { coins: 30000, gearShards: 2000, card: 'goku_ssj4_awakening' } },
+    end_cell: { type: 'ending', id: 'cell', name: 'NOT ONE CELL LEFT', text: 'Super Perfect Cell is erased before he can self-destruct. Goku lives.', reward: { coins: 30000, gearShards: 2000, card: 'cell_super_perfect' } },
+    end_16: { type: 'ending', id: 'sixteen', name: 'THE BIRDS ARE SAFE', text: 'Android 16 survives the Cell Games and goes back to watching the birds.', reward: { coins: 30000, gearShards: 2000, card: 'android_16_cell_games' } },
+  },
+  trueEnding: { id: 'true', name: 'THE STRONGEST SON', text: 'Not one fighter fell. Gohan finishes it with his father beside him, both alive.', reward: { premium: 3, gearShards: 3000, card: 'gohan_ssj2_cell_games' } },
+})
+CHRONICLES.push({
+  id: 'babysaga', anime: 'DBZ', era: 'BABY SAGA', name: 'REVENGE OF THE TUFFLES', title: 'THE PARASITE KING', bg: 'atg/L_great_ape_baby.webp', hero: 'goku_ssj4_awakening', villain: 'baby_vegeta_super2', col: '#c86bff', col2: '#ff3a8a',
+  canon: 'Baby takes over Vegeta and the whole Earth. Goku only wins after awakening Super Saiyan 4 against Great Ape Baby.',
+  nodes: {
+    start: { type: 'choice', title: 'PLANET TUFFLE', scene: [
+      ['Narrator', 'Earth has been renamed Planet Tuffle. Everyone on it obeys Baby.'],
+      ['baby_vegeta_super2', 'The Saiyans wiped out my people. Now I will wear their prince like a coat.'],
+      ['goku_ssj4_awakening', 'Get out of Vegeta’s body.'],
+      ['Narrator', 'A rift tears open over Planet Tuffle. Your team drops into the parasite’s kingdom.'] ],
+      choices: [
+        { id: 'baby', tag: 'HARDEST', label: 'BREAK SUPER BABY 2', desc: 'Face Baby Vegeta directly. He regenerates fast and comes back twice.', next: 'b1', art: 'baby_vegeta_super2' },
+        { id: 'ape', tag: 'RAID', label: 'TOPPLE THE GOLDEN APE', desc: 'Baby goes Great Ape. Take down the giant before Earth is crushed.', next: 'b2', art: 'great_ape_baby' },
+        { id: 'ssj4', tag: 'DUO', label: 'AWAKEN SUPER SAIYAN 4', desc: 'Buy Goku time to reach Super Saiyan 4, then fight beside him.', next: 'b3', art: 'goku_ssj4_awakening' } ] },
+    b1: { type: 'fight', name: 'SUPER BABY 2', enemy: ['baby_vegeta_super2', 'great_ape_baby'], boost: 4.3, rules: { dmg: 44, dr: 18, regen: 5 }, bossAb: 'possess', encounter: 'second-phase', final: 1,
+      brief: ['Baby regenerates every turn, so keep the pressure on.', 'PHASE 2: he returns once at 35% HP with a full Ultimate.', 'Every 3rd turn: POSSESSION drains 3 Energy unless you Guard.'], scene: [['baby_vegeta_super2', 'Every hit you land, I simply grow back.']], next: 'end_baby' },
+    b2: { type: 'fight', name: 'THE GOLDEN APE', enemy: ['great_ape_baby'], boost: 5.8, rules: { dmg: 50, dr: 22, regen: 4 }, bossAb: 'possess', encounter: 'second-phase', final: 1,
+      brief: ['A raid boss that regenerates.', 'PHASE 2: it returns once at 35% HP with a full Ultimate.'], scene: [['great_ape_baby', 'ROOOAAARRR!']], next: 'end_ape' },
+    b3: { type: 'fight', name: 'BUY GOKU TIME', enemy: ['great_ape_baby', 'baby_vegeta_super2'], boost: 3.9, rules: { dmg: 48 }, encounter: 'hold-out', next: 'b3b',
+      brief: ['Survive three enemy turns while Goku awakens, or KO them.'], scene: [['Narrator', 'Goku’s tail grows back. Something ancient wakes up inside him.']] },
+    b3b: { type: 'fight', name: 'SUPER SAIYAN 4', enemy: ['baby_vegeta_super2'], boost: 4.6, rules: { dmg: 44, dr: 18, regen: 5 }, bossAb: 'possess', youRules: { dmg: 20 }, encounter: 'second-phase', final: 1,
+      brief: ['Super Saiyan 4 Goku fights with you: your team deals +20% damage.', 'PHASE 2: Baby returns once at 35% HP.'], scene: [['goku_ssj4_awakening', 'Let’s finish this. Together.']], next: 'end_ssj4' },
+    end_baby: { type: 'ending', id: 'baby', name: 'THE PARASITE IS PURGED', text: 'Baby is torn out of Vegeta before he ever reaches Great Ape form.', reward: { coins: 30000, gearShards: 2000, card: 'great_ape_baby' } },
+    end_ape: { type: 'ending', id: 'ape', name: 'THE GIANT FALLS', text: 'The Golden Great Ape crashes into the ocean. Planet Tuffle becomes Earth again.', reward: { coins: 30000, gearShards: 2000, card: 'goku_ssj4_awakening' } },
+    end_ssj4: { type: 'ending', id: 'ssj4', name: 'THE PRIMAL AWAKENING', text: 'Goku reaches Super Saiyan 4 with your team at his side, and Baby never stands a chance.', reward: { coins: 40000, gearShards: 2500, premium: 2 } },
+  },
+  trueEnding: { id: 'true', name: 'THE LAST TUFFLE', text: 'Not one fighter fell. The last Tuffle’s revenge ends quietly, forever.', reward: { premium: 3, gearShards: 3000, card: 'baby_vegeta_super2' } },
+})
 export const BOSS_AB = {
   deathball: { name: 'DEATH BALL', warn: '⚠ DEATH BALL INCOMING · GUARD!' },
   tbb: { name: 'TAILED BEAST BOMB', warn: '⚠ TAILED BEAST BOMB · BENCH TARGETED!' },
@@ -244,6 +298,8 @@ export const BOSS_AB = {
   illusion: { name: 'KYŌKA SUIGETSU', warn: '⚠ KYŌKA SUIGETSU · GUARD OR LOSE 3 ENERGY!' },
   beastrage: { name: 'BEAST RAGE', warn: '⚠ BEAST RAGE · VETTO IS GETTING STRONGER!' },
   quirksteal: { name: 'STOLEN QUIRK', warn: '⚠ STOLEN QUIRK · GUARD OR LOSE 40% ULTIMATE!' },
+  solarkame: { name: 'SOLAR KAMEHAMEHA', warn: '⚠ SOLAR KAMEHAMEHA · GUARD!' },
+  possess: { name: 'POSSESSION', warn: '⚠ POSSESSION · GUARD OR LOSE 3 ENERGY!' },
   magma: { name: 'MAGMA FIST', warn: '⚠ MAGMA FIST · GUARD OR YOUR TEAM BURNS!' },
   demonback: { name: 'DEMON BACK', warn: '⚠ DEMON BACK · THE OGRE IGNORES GUARD!' },
 }
