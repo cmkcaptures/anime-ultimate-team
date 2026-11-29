@@ -1871,7 +1871,7 @@ function bannerBlock(el) {
   const w = h('section', 'bnr')
   w.style.setProperty('--bart1', `url("${feat[0].url}")`); if (feat[1]) w.style.setProperty('--bart2', `url("${feat[1].url}")`)
   w.innerHTML = `<div class="bnr-art a1"></div><div class="bnr-art a2"></div><div class="bnr-shade"></div>
-    <div class="bnr-info"><span class="bnr-tag">LIMITED BANNER</span><h2>${releaseBanner ? B.name : feat.map(c => c.name).join(' &amp; ')}</h2>
+    <div class="bnr-info"><span class="bnr-tag">LIMITED BANNER</span><h2>${B.name || feat.map(c => c.name).join(' &amp; ')}</h2>
       <p>A pull that hits a featured rarity has a 50% chance to draw from its featured cards.</p>
       <div class="bnr-time">${ended ? 'Banner ended · unopened packs can still be claimed' : `Ends in <b class="timer" data-until="${B.ends - SKEW}"></b>`}</div>
       <div class="bnr-pity"><div><span>MYTHIC+ GUARANTEED</span><i><s style="width:${Math.min(100, pr.m / B.pityMythic * 100)}%"></s></i><b>${pr.m}/${B.pityMythic}</b></div>
