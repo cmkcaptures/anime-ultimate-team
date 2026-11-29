@@ -2754,6 +2754,19 @@ function loadoutRig(key, c) {
   if (!tt.children.length) tt.innerHTML = '<em>Tap a socket to equip gear</em>'
   return box
 }
+// ---- gear filters (search + kind chips), shared by picker, armory and catalog ----
+const GF_KINDS = [['ALL', 'All'], ['TAG', 'Tag-locked'], ['UNI', 'Unique'], ['DMG', 'Damage'], ['CRIT', 'Crit'], ['DEF', 'Defense'], ['HEAL', 'Healing'], ['SPD', 'Speed']]
+function gearMatch(b, q, kind) {
+  const B = GEAR_BASES[b], fx = B.fx || {}, has = (...k) => k.some(x => fx[x])
+  if (q) { const s = (B.name + ' ' + (B.fxText || '') + ' ' + (B.tag || '') + ' ' + (B.onlyName || '')).toLowerCase(); if (!q.toLowerCase().split(/s+/).every(w => s.includes(w))) return false }
+  return kind === 'ALL' || (kind === 'TAG' && B.tag) || (kind === 'UNI' && B.t === 'U') || (kind === 'DMG' && has('dmg', 'spec', 'pierce', 'teamDmg', 'ramp')) || (kind === 'CRIT' && has('crit')) || (kind === 'DEF' && (has('dr', 'shield', 'dodge') || B.main === 'def')) || (kind === 'HEAL' && has('regen', 'teamHeal', 'drain')) || (kind === 'SPD' && has('first', 'dodge'))
+}
+function gearFilterBar(state, redraw) {
+  const bar = h('div', 'gf-bar'), inp = h('input', 'gf-q'); inp.placeholder = 'Search gear, e.g. Espada, crit, heal'; inp.value = state.q || ''
+  inp.oninput = () => { state.q = inp.value; redraw() }
+  const chips = h('div', 'gf-chips'); for (const [k, l] of GF_KINDS) { const c = h('button', 'gf-chip' + ((state.kind || 'ALL') === k ? ' on' : ''), l); c.onclick = () => { state.kind = k; chips.querySelectorAll('.gf-chip').forEach(x => x.classList.toggle('on', x === c)); redraw() }; chips.append(c) }
+  bar.append(inp, chips); return bar
+}
 function gearPicker(key, slot) {
   const G = ST.gear, cur = (G.eq[key] || [])[slot], card = BYKEY[key]
   const owner = uid => Object.entries(G.eq).find(([k, arr]) => arr.includes(uid))?.[0]
@@ -2763,7 +2776,7 @@ function gearPicker(key, slot) {
     sh.classList.add('gp2')
     sh.append(h('h2', '', 'GEAR SLOT ' + (slot + 1)))
     if (!list.length) { sh.append(h('div', 'empty', '<b>No gear yet</b>Earn gear in the Crucible, Dead Zones and Daily Boss, or open a box in the Armory.')); return }
-    const det = h('div', 'gp2-det'), tabs = h('div', 'mtabs gp2-tabs'), grid = h('div', 'gp2-grid')
+    const det = h('div', 'gp2-det'), tabs = h('div', 'mtabs gp2-tabs'), grid = h('div', 'gp2-grid'), gf = { q: '', kind: 'ALL' }
     const drawDet = () => {
       det.innerHTML = ''; const it = G.items[sel]; if (!it) return
       const B = GEAR_BASES[it.b], ok = gearReqOk(card, it), info = h('div', 'gp2-info'), nm = h('b'); nm.textContent = B.name + ' +' + (it.lvl || 0); info.append(nm)
@@ -2777,7 +2790,7 @@ function gearPicker(key, slot) {
     const drawGrid = () => {
       grid.innerHTML = ''
       for (const [uid, it] of list) {
-        if (filt !== 'ALL' && GEAR_BASES[it.b].t !== filt) continue
+        if ((filt !== 'ALL' && GEAR_BASES[it.b].t !== filt) || !gearMatch(it.b, gf.q, gf.kind)) continue
         const ok = gearReqOk(card, it), ow = owner(uid), cell = h('button', 'gp2-cell' + (uid === sel ? ' sel' : '') + (ok ? '' : ' locked'))
         cell.append(gearTile(it))
         if (uid === cur) cell.append(h('span', 'gp2-tag eq', 'EQUIPPED')); else if (ow) cell.append(h('span', 'gp2-tag', 'IN USE'))
@@ -2787,7 +2800,7 @@ function gearPicker(key, slot) {
       }
     }
     for (const k of ['ALL', 'U', 'G', 'S', 'B']) { if (k !== 'ALL' && !list.some(([, it]) => GEAR_BASES[it.b].t === k)) continue; const b = h('button', 'mtab' + (k === filt ? ' on' : ''), k === 'ALL' ? 'ALL' : GEAR_TIERS[k].name); b.onclick = () => { filt = k; tabs.querySelectorAll('.mtab').forEach(x => x.classList.toggle('on', x === b)); drawGrid() }; tabs.append(b) }
-    drawDet(); drawGrid(); sh.append(det, tabs, grid)
+    drawDet(); drawGrid(); sh.append(det, tabs, gearFilterBar(gf, drawGrid), grid)
   })
 }
 PAGES.armory = el => {
@@ -2797,9 +2810,11 @@ PAGES.armory = el => {
   const tabs = h('div', 'mtabs'); let f = window.__armF || 'ALL'
   for (const k of ['ALL', 'U', 'G', 'S', 'B']) { const b = h('button', 'mtab' + (f === k ? ' on' : ''), k === 'ALL' ? 'ALL' : GEAR_TIERS[k].name); b.onclick = () => { window.__armF = k; rerender() }; tabs.append(b) }
   el.append(tabs)
+  const gfA = window.__armGF || (window.__armGF = { q: '', kind: 'ALL' })
+  el.append(gearFilterBar(gfA, () => { clearTimeout(window.__armT); window.__armT = setTimeout(() => { const y = scrollY; rerender(); requestAnimationFrame(() => { scrollTo(0, y); const i = document.querySelector('.gf-q'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length) } }) }, 250) }))
   const grid = h('div', 'arm-grid')
   const owner = uid => Object.entries(G.eq).find(([k, arr]) => arr.includes(uid))?.[0]
-  for (const [uid, it] of items.filter(([u, it]) => f === 'ALL' || GEAR_BASES[it.b].t === f).sort((x, y) => 'GSB'.indexOf(GEAR_BASES[x[1].b].t) - 'GSB'.indexOf(GEAR_BASES[y[1].b].t) || (y[1].lvl || 0) - (x[1].lvl || 0))) {
+  for (const [uid, it] of items.filter(([u, it]) => (f === 'ALL' || GEAR_BASES[it.b].t === f) && gearMatch(it.b, gfA.q, gfA.kind)).sort((x, y) => 'GSB'.indexOf(GEAR_BASES[x[1].b].t) - 'GSB'.indexOf(GEAR_BASES[y[1].b].t) || (y[1].lvl || 0) - (x[1].lvl || 0))) {
     const t = gearTile(it); if (owner(uid)) t.classList.add('eqd'); t.onclick = () => gearDetail(uid); grid.append(t)
   }
   if (!grid.children.length) grid.append(h('div', 'empty', '<b>No gear here yet</b>'))
@@ -2817,7 +2832,7 @@ function gearCatalog(tf = 'G') {
     const tabs = h('div', 'mtabs'); for (const t of ['U', 'G', 'S', 'B']) { const b = h('button', 'mtab' + (t === tf ? ' on' : ''), GEAR_TIERS[t].name); b.onclick = () => { closeModal(); gearCatalog(t) }; tabs.append(b) } sh.append(tabs)
     const cost = GEAR_TIERS[tf].box * 4, q = GEAR_REQ[tf], list = h('div', 'gcat')
     for (const [id, B] of Object.entries(GEAR_BASES).filter(([, B]) => B.t === tf).sort((x, y) => x[1].name.localeCompare(y[1].name))) {
-      const row = h('div', 'gcat-r'), info = h('div', 'gcat-i'), ms = mainStats({ b: id, lvl: 0 })
+      const row = h('div', 'gcat-r'), info = h('div', 'gcat-i'), ms = mainStats({ b: id, lvl: 0 }); row.dataset.b = id
       info.append(h('b', '', B.name), h('small', '', Object.entries(ms).map(([k, v]) => '+' + v.toLocaleString() + ' ' + MAIN_LABEL[k]).join(' · ')))
       if (B.fxText) info.append(h('span', 'gcat-fx', '✦ ' + B.fxText))
       if (B.only) info.append(h('em', 'gcat-only', '★ EXCLUSIVE · ' + B.onlyName)); else if (B.tag) info.append(h('em', 'gcat-only', '◆ ' + B.tag.toUpperCase() + ' ONLY')); else if (q) info.append(h('em', '', 'Needs a ' + q.text + ' fighter'))
@@ -2826,6 +2841,7 @@ function gearCatalog(tf = 'G') {
       buy.onclick = async () => { const r = await act('gearBuy', { base: id }); if (r.error) return; closeModal(); rerender(); r.gear && gearDetail(r.gear) }
       row.append(gearTile({ b: id, lvl: 0, subs: [] }), info, buy); list.append(row)
     }
+    { const gfC = { q: '', kind: 'ALL' }; sh.append(gearFilterBar(gfC, () => list.querySelectorAll('.gcat-r').forEach(r => r.style.display = gearMatch(r.dataset.b, gfC.q, gfC.kind) ? '' : 'none'))) }
     sh.append(list)
   })
 }

@@ -384,3 +384,10 @@ img[data-asc] { animation: ascAura 2.8s ease-in-out infinite; border-radius: 10p
 .bsc small { font: 800 9px Inter, sans-serif; letter-spacing: .16em; color: #8f97b8 } .bsc b { font: 900 17px 'JetBrains Mono', monospace; color: #fff }
 .bsc-crit b { color: #ffd36a } .bsc-dmg b { color: #ff8aa0 } .bsc-dr b { color: #9ae4ff } .bsc-dodge b { color: #9dffc8 } .bsc-spec b { color: #c9a7ff } .bsc-drain b { color: #ff9a6a }
 .bs-note { margin: 6px 0 0; font: 600 10.5px Inter, sans-serif; color: #8f97b8 }
+/* gear filters */
+.gf-bar { display: grid; gap: 6px; margin: 6px 0 10px }
+.gf-q { width: 100%; padding: 8px 12px; border-radius: 6px; border: 1px solid rgba(255,255,255,.14); background: rgba(0,0,0,.35); color: #fff; font: 600 13px Inter, sans-serif }
+.gf-q:focus { outline: none; border-color: #ffd36a }
+.gf-chips { display: flex; flex-wrap: wrap; gap: 5px }
+.gf-chip { padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.04); color: #cfd2ea; font: 800 10.5px Inter, sans-serif; letter-spacing: .06em; cursor: pointer }
+.gf-chip.on { background: #ffd36a; border-color: #ffd36a; color: #1a1205 }
