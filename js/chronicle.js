@@ -258,7 +258,7 @@ CHRONICLES.push({
       brief: ['PHASE 2: Cell returns once at 35% HP with a full Ultimate.', 'He regenerates every turn. Every 3rd turn: SOLAR KAMEHAMEHA.'], scene: [['cell_super_perfect', 'I came back from a single cell. Did you really think that would work?']], next: 'end_cell' },
     c3: { type: 'fight', name: 'PROTECT 16', enemy: ['cell_super_perfect'], boost: 4.3, rules: { dmg: 42, dr: 17 }, bossAb: 'solarkame', youRules: { dr: 12 }, encounter: 'second-phase',
       brief: ['16 stands with you: your team takes 12% less damage.', 'PHASE 2: Cell returns once at 35% HP.'], scene: [['android_16_cell_games', 'I will protect the birds, and the people who love them.']], next: 'end_16' },
-    end_gohan: { type: 'ending', id: 'gohan', name: 'GOHAN SURPASSES HIS FATHER', text: 'Nobody had to die for Gohan to unleash it. Goku watches his son end Cell, and grins.', reward: { coins: 30000, gearShards: 2000, card: 'goku_ssj4_awakening' } },
+    end_gohan: { type: 'ending', id: 'gohan', name: 'GOHAN SURPASSES HIS FATHER', text: 'Nobody had to die for Gohan to unleash it. Goku watches his son end Cell, and grins.', reward: { coins: 40000, gearShards: 2500, premium: 2 } },
     end_cell: { type: 'ending', id: 'cell', name: 'NOT ONE CELL LEFT', text: 'Super Perfect Cell is erased before he can self-destruct. Goku lives.', reward: { coins: 30000, gearShards: 2000, card: 'cell_super_perfect' } },
     end_16: { type: 'ending', id: 'sixteen', name: 'THE BIRDS ARE SAFE', text: 'Android 16 survives the Cell Games and goes back to watching the birds.', reward: { coins: 30000, gearShards: 2000, card: 'android_16_cell_games' } },
   },
