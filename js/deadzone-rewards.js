@@ -8,6 +8,9 @@ const REWARD_IDS = {
   'ng-dio': 'dio_za_warudo',
   'ng-uchiha': 'obito_six_paths',
   'ng-dragon': 'acnologia_dragon_king',
+  'ng-ant': 'meruem_ant_king',
+  'ng-tc': 'zeldris_executioner',
+  'ng-buu': 'super_buu_gohan',
 }
 
 export function deadZoneReward(card) {

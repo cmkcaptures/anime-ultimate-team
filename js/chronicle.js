@@ -345,6 +345,68 @@ CHRONICLES.push({
   },
   trueEnding: { id: 'true', name: 'NAH, WE’D WIN', text: 'Not one fighter fell. Gojo and Yuji walk out of Shinjuku together.', reward: { premium: 3, gearShards: 3000, card: 'yuji_successor' } },
 })
+CHRONICLES.push({
+  id: 'rose', anime: 'HXH', era: 'CHIMERA ANT ARC', name: 'THE POOR MAN’S ROSE', title: 'NETERO’S LAST PRAYER', bg: 'atg/M_netero_hundred_hands.webp', hero: 'netero_hundred_hands', villain: 'meruem_ant_king', col: '#ffd36a', col2: '#6b3cff',
+  canon: 'Netero cannot beat the King, so he detonates the Poor Man’s Rose inside himself.',
+  nodes: {
+    start: { type: 'choice', title: 'THE KING AND THE CHAIRMAN', scene: [['Narrator', 'East Gorteau. Netero’s 100-Type Guanyin has hit Meruem a thousand times. The King is still standing.'], ['meruem_ant_king', 'Your prayers have run out, old man.'], ['netero_hundred_hands', 'Then I’ll show you the bottomless malice of humanity.'], ['Narrator', 'A rift opens in the desert. Your team lands before the bomb goes off.']],
+      choices: [
+        { id: 'pray', tag: 'DUO', label: 'FIGHT BESIDE NETERO', desc: 'One more Zero Hand, with your team behind it.', next: 'r1', art: 'netero_hundred_hands' },
+        { id: 'guards', tag: 'GAUNTLET', label: 'STOP THE ROYAL GUARD', desc: 'Pitou and Pouf are coming for the King. Cut them off.', next: 'r2', art: 'neferpitou_royal_guard' } ] },
+    r1: { type: 'fight', name: 'ZERO HAND', enemy: ['meruem_ant_king'], boost: 4.4, rules: { dmg: 42, dr: 18 }, encounter: 'second-phase', youRules: { dmg: 15 }, final: 1, brief: ['Netero gives your team +15% damage.', 'PHASE 2: Meruem returns at 35% HP with a full Ultimate.'], scene: [['meruem_ant_king', 'Tell me your name before you die.']], next: 'end_netero' },
+    r2: { type: 'fight', name: 'THE ROYAL GUARD', enemy: ['neferpitou_royal_guard', 'shaiapouf_royal_guard'], boost: 3.8, rules: { dmg: 36, dr: 14 }, encounter: 'second-phase', final: 1, brief: ['PHASE 2: the lead Guard returns at 35% HP.'], scene: [['neferpitou_royal_guard', 'Nobody reaches the King.']], next: 'end_guard' },
+    end_netero: { type: 'ending', id: 'netero', name: 'THE CHAIRMAN LIVES', text: 'The Rose never goes off. Netero walks out of the desert with the King beaten.', reward: { coins: 30000, gearShards: 2000, card: 'netero_hundred_hands' } },
+    end_guard: { type: 'ending', id: 'guard', name: 'THE GUARD FALLS', text: 'The Royal Guard never reaches the King. Netero finishes it alone.', reward: { coins: 40000, gearShards: 2500, premium: 2 } },
+  },
+  trueEnding: { id: 'true', name: 'THE KING AND THE GIRL', text: 'Not one fighter fell. Meruem lives long enough to finish his last game of Gungi.', reward: { premium: 3, gearShards: 3000, card: 'netero_vs_meruem' } },
+})
+CHRONICLES.push({
+  id: 'uchiha', anime: 'NAR', era: 'THE UCHIHA MASSACRE', name: 'THE NIGHT OF THE MASSACRE', title: 'A BROTHER’S CHOICE', bg: 'atg/M_itachi_sasuke_bond.webp', hero: 'itachi_sasuke_bond', villain: 'itachi_massacre_night', col: '#ff2a3a', col2: '#1a1a2a',
+  canon: 'Ordered by Danzo, Itachi wipes out his own clan and leaves only Sasuke alive.',
+  nodes: {
+    start: { type: 'choice', title: 'THE BLOOD MOON', scene: [['Narrator', 'The Uchiha district is silent. Itachi stands in the road. Shisui is already gone.'], ['itachi_massacre_night', 'Foolish little brother. Hate me. Survive.'], ['Narrator', 'A rift splits the red moon. Your team lands in the district.']],
+      choices: [
+        { id: 'shisui', tag: 'HARDEST', label: 'SAVE SHISUI FIRST', desc: 'Stop Danzo’s Root before they take Shisui’s eye. Then face Itachi.', next: 'u1', art: 'shisui_mirror' },
+        { id: 'itachi', tag: 'DUEL', label: 'STOP ITACHI', desc: 'Face Itachi before the order is carried out. Tsukuyomi steals your turn.', next: 'u2', art: 'itachi_massacre_night' } ] },
+    u1: { type: 'fight', name: 'ROOT', enemy: ['obito_masked', 'shisui_kotoamatsukami'], boost: 3.7, rules: { dmg: 36, dr: 14 }, next: 'u1b', brief: ['Root’s agents and the masked man stand in the way.'], scene: [['shisui_mirror', 'Itachi. Protect the village. And the Uchiha name.']] },
+    u1b: { type: 'fight', name: 'TSUKUYOMI', enemy: ['itachi_massacre_night'], boost: 4.6, rules: { dmg: 44, dr: 18 }, bossAb: 'kamui', encounter: 'second-phase', youRules: { dmg: 12 }, final: 1, brief: ['Shisui fights with you: +12% damage.', 'Every 3rd turn: TSUKUYOMI. Guard or lose a turn.', 'PHASE 2: Itachi returns at 35% HP.'], scene: [['itachi_massacre_night', 'You’re too late.']], next: 'end_shisui' },
+    u2: { type: 'fight', name: 'THE MASSACRE', enemy: ['itachi_massacre_night', 'itachi_izanami'], boost: 4.2, rules: { dmg: 42, dr: 16 }, bossAb: 'kamui', encounter: 'second-phase', final: 1, brief: ['Every 3rd turn: TSUKUYOMI. Guard or lose a turn.', 'PHASE 2: Itachi returns at 35% HP.'], scene: [['itachi_massacre_night', 'Then you will see it with your own eyes.']], next: 'end_itachi' },
+    end_shisui: { type: 'ending', id: 'shisui', name: 'SHISUI’S EYE', text: 'Shisui keeps both eyes. Kotoamatsukami stops the coup without a single death.', reward: { coins: 30000, gearShards: 2000, card: 'shisui_mirror' } },
+    end_itachi: { type: 'ending', id: 'itachi', name: 'THE ORDER IS NEVER CARRIED OUT', text: 'Itachi lays down his sword. The Uchiha district wakes up the next morning.', reward: { coins: 30000, gearShards: 2000, card: 'itachi_massacre_night' } },
+  },
+  trueEnding: { id: 'true', name: 'BROTHERS OF THE LEAF', text: 'Not one fighter fell. Itachi and Sasuke grow up side by side.', reward: { premium: 3, gearShards: 3000, card: 'itachi_sasuke_bond' } },
+})
+CHRONICLES.push({
+  id: 'shibuya', anime: 'JJK', era: 'SHIBUYA INCIDENT', name: 'SHIBUYA: THE EIGHT-HANDLED SWORD', title: 'WITH THIS TREASURE I SUMMON', bg: 'atg/M_mahoraga_adapted.webp', hero: 'megumi_shibuya', villain: 'mahoraga_adapted', col: '#9ad0ff', col2: '#3a2a6a',
+  canon: 'Dying, Megumi summons Mahoraga to take his enemy down with him. Sukuna steps in, and Shibuya is erased.',
+  nodes: {
+    start: { type: 'choice', title: 'THE SUMMONING', scene: [['Narrator', 'Shibuya. Megumi is bleeding out. He raises his hands.'], ['megumi_shibuya', 'With this treasure I summon: Eight-Handled Sword Divergent Sila Divine General Mahoraga.'], ['Narrator', 'A rift opens as the wheel turns. Your team lands in front of the Shikigami.']],
+      choices: [
+        { id: 'save', tag: 'PROTECT', label: 'PROTECT MEGUMI', desc: 'Keep Megumi alive while Mahoraga rampages.', next: 's1', art: 'megumi_shibuya' },
+        { id: 'adapt', tag: 'HARDEST', label: 'DESTROY MAHORAGA', desc: 'It adapts to everything. Three phases. End it before it learns you.', next: 's2', art: 'mahoraga_adapted' } ] },
+    s1: { type: 'fight', name: 'THE WHEEL TURNS', enemy: ['mahoraga_adapted'], boost: 4.0, rules: { dmg: 50 }, encounter: 'hold-out', bossAb: 'shrine', next: 's1b', brief: ['Survive three enemy turns, or KO it.', 'Every 3rd turn: the wheel slashes your whole team unless you Guard.'] },
+    s1b: { type: 'fight', name: 'SUKUNA AWAKENS', enemy: ['sukuna_vessel_heian_shrine', 'mahoraga_adapted'], boost: 4.6, rules: { dmg: 46, dr: 20, regen: 3 }, bossAb: 'shrine', encounter: 'second-phase', youRules: { dr: 12 }, final: 1, brief: ['Megumi’s shadows give your team 12% damage reduction.', 'PHASE 2: the lead returns at 35% HP with a full Ultimate.'], scene: [['sukuna_vessel_heian_shrine', 'Interesting. Let me play with it too.']], next: 'end_megumi' },
+    s2: { type: 'fight', name: 'ADAPTATION', enemy: ['mahoraga_adapted', 'mahoraga_eight_handled'], boost: 4.9, rules: { dmg: 48, dr: 22, regen: 4 }, bossAb: 'shrine', encounter: 'second-phase', final: 1, brief: ['VERY HARD. It regenerates and adapts every turn.', 'PHASE 2: returns at 35% HP with a full Ultimate.', 'Every 3rd turn: the wheel slashes your whole team unless you Guard.'], scene: [['Narrator', 'The wheel turns. It has learned you.']], next: 'end_mahoraga' },
+    end_megumi: { type: 'ending', id: 'megumi', name: 'MEGUMI LIVES', text: 'Megumi survives Shibuya. Nobody ever has to see what Mahoraga can do.', reward: { coins: 30000, gearShards: 2000, card: 'megumi_shibuya' } },
+    end_mahoraga: { type: 'ending', id: 'mahoraga', name: 'THE WHEEL STOPS', text: 'Mahoraga is destroyed before it adapts. The Ten Shadows are safe.', reward: { coins: 30000, gearShards: 2000, card: 'mahoraga_adapted' } },
+  },
+  trueEnding: { id: 'true', name: 'SHIBUYA STANDS', text: 'Not one fighter fell. Shibuya is never erased.', reward: { premium: 4, gearShards: 4000 } },
+})
+CHRONICLES.push({
+  id: 'deathnote', anime: 'DN', era: 'DEATH NOTE', name: 'THE YELLOW BOX WAREHOUSE', title: 'THE GOD OF THE NEW WORLD', bg: 'atg/M_kira_light.webp', hero: 'l_lawliet', villain: 'kira_light', col: '#ff2a2a', col2: '#e8e8f0',
+  canon: 'L dies when Rem writes his name. Years later, Light is exposed in the Yellow Box Warehouse.',
+  nodes: {
+    start: { type: 'choice', title: 'THE NAME IN THE NOTEBOOK', scene: [['Narrator', 'Rem holds her pen over the Death Note. L is watching the rain.'], ['kira_light', 'I win.'], ['l_lawliet', 'I’d say there’s a 5% chance you’re Kira. Maybe more.'], ['Narrator', 'A rift opens in the task force headquarters. Your team arrives before the name is written.']],
+      choices: [
+        { id: 'save', tag: 'HARDEST', label: 'SAVE L', desc: 'Stop Rem before she writes the name. Every 3rd turn the Death Note KOs your weakest fighter unless you Guard.', next: 'd1', art: 'l_lawliet' },
+        { id: 'kira', tag: 'HARDEST', label: 'EXPOSE KIRA', desc: 'Corner Light in the warehouse. He has one last scrap of the Death Note.', next: 'd2', art: 'kira_light' } ] },
+    d1: { type: 'fight', name: 'THE SHINIGAMI', enemy: ['rem_shinigami', 'ryuk_shinigami'], boost: 4.5, rules: { dmg: 44, dr: 18 }, bossAb: 'deathnote', encounter: 'second-phase', final: 1, brief: ['VERY HARD. Every 3rd turn: WRITE THE NAME. Your lowest-HP fighter is KO’d unless you Guard.', 'PHASE 2: Rem returns at 35% HP with a full Ultimate.'], scene: [['rem_shinigami', 'For Misa, I will write it.']], next: 'end_l' },
+    d2: { type: 'fight', name: 'THE WAREHOUSE', enemy: ['kira_light', 'light_kira'], boost: 4.4, rules: { dmg: 44, dr: 18 }, bossAb: 'deathnote', encounter: 'second-phase', final: 1, brief: ['VERY HARD. Every 3rd turn: WRITE THE NAME. Your lowest-HP fighter is KO’d unless you Guard.', 'PHASE 2: Kira returns at 35% HP with a full Ultimate.'], scene: [['kira_light', 'I am justice! I am the god of the new world!']], next: 'end_kira' },
+    end_l: { type: 'ending', id: 'l', name: 'L LIVES', text: 'The name is never written. L catches Kira himself, and eats cake to celebrate.', reward: { coins: 30000, gearShards: 2000, card: 'l_lawliet' } },
+    end_kira: { type: 'ending', id: 'kira', name: 'KIRA FALLS', text: 'The last scrap of the Death Note burns. Light Yagami is just a man again.', reward: { coins: 30000, gearShards: 2000, card: 'kira_light' } },
+  },
+  trueEnding: { id: 'true', name: 'THE SHINIGAMI LAUGHS', text: 'Not one fighter fell. Rem watches it all, and keeps her pen.', reward: { premium: 4, gearShards: 4000, card: 'rem_shinigami' } },
+})
 export const BOSS_AB = {
   deathball: { name: 'DEATH BALL', warn: '⚠ DEATH BALL INCOMING · GUARD!' },
   tbb: { name: 'TAILED BEAST BOMB', warn: '⚠ TAILED BEAST BOMB · BENCH TARGETED!' },
@@ -356,6 +418,7 @@ export const BOSS_AB = {
   possess: { name: 'POSSESSION', warn: '⚠ POSSESSION · GUARD OR LOSE 3 ENERGY!' },
   adolla: { name: 'ADOLLA LINK', warn: '⚠ ADOLLA LINK · GUARD OR LOSE 3 ENERGY!' },
   shrine: { name: 'MALEVOLENT SHRINE', warn: '⚠ MALEVOLENT SHRINE · GUARD!' },
+  deathnote: { name: 'WRITE THE NAME', warn: '⚠ A NAME IS BEING WRITTEN · GUARD!' },
   magma: { name: 'MAGMA FIST', warn: '⚠ MAGMA FIST · GUARD OR YOUR TEAM BURNS!' },
   demonback: { name: 'DEMON BACK', warn: '⚠ DEMON BACK · THE OGRE IGNORES GUARD!' },
 }

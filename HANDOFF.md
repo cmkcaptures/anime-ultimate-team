@@ -277,3 +277,5 @@ Every AI adds an entry here at the end of a session (see AGENTS.md).
 - 2026-11-28 (Claude): Ascension added: naruto_sasuke_momoshiki -> THE FINAL BOND.
 
 - 2026-11-29 (Claude): Dual banner HUNTERS & GHOULS (engine bannerList HXTG_START 29 Nov 00:00 UTC -> 6 Dec). 13 new cards: gon_jajanken (transforms to Adult), zoldyck_family, phantom_troupe, kurapika_emperor_time, silva_zoldyck, zeno_zoldyck, kaneki_white_reaper, arima_reaper, eto_owl, touka_rabbit, juuzou_suzuya, amon_doujima, tsukiyama_gourmet. Not simmed.
+
+- 2026-11-29 (Claude): +3 Dead Zones (ng-ant, ng-tc, ng-buu; ng-buu final = hardest) and +4 Chronicle (rose, uchiha, shibuya, deathnote; last 2 very hard). New bossAb deathnote. 12 cards. Not simmed.
