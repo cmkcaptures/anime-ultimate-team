@@ -1,6 +1,8 @@
 export function fighterStatuses(f, passive, next, side, turn, enemyBasic) {
   const entries = []
   const add = (label, detail) => entries.push({ label, detail })
+  const gl = (f.baseForm && f.baseForm.gearList) || f.card.gearList
+  if (gl && gl.length) add('⚙ Gear ×' + gl.length, gl.map(x => x.n + ': ' + [x.fx, ...x.subs].filter(Boolean).join(', ')).join(' | '))
   if (f.rivalBarrier > 0) add('Barrier ' + f.rivalBarrier + '/3', 'Each landed Strike removes a charge. Ranged Arts deal reduced damage while the barrier holds.')
   if (f.hakaiAt != null) add('Hakai · T' + f.hakaiAt, 'Toppo fires Hakai on enemy turn ' + f.hakaiAt + '. Guard or switch to a tank.')
   if (f.shisuiDamp) add('Kotoamatsukami', 'The next damaging Art deals half damage.')

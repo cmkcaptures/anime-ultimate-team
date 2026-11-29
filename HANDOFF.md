@@ -282,3 +282,4 @@ Every AI adds an entry here at the end of a session (see AGENTS.md).
 
 - 2026-11-29 (Claude): PERF: atg art >1300px or >450KB recompressed in place (same urls); atg/t/<name>.webp 140px thumbs (used by Card Storm deco); perf.css: content-visibility on grids + html.perf-lite (auto when deviceMemory<=4 or cores<=4, or localStorage aut-perf=lite/full) disables decorative infinite animations, backdrop blur.
 - Transform fix: HP-gated forms now trigger AT 50% (was strictly below); Baryon 'one full Kurama turn' no longer needs 2 turns.
+- Battle: '⚙ Gear ×N' status chip lists each equipped piece's effects + subs mid-match.

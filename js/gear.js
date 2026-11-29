@@ -285,5 +285,6 @@ export function applyGear(c, items) {
   }
   for (const k of ['dmg', 'dr', 'crit', 'spec', 'strikeBoost']) if (typeof e[k] === 'number') e[k] = Math.round(e[k])
   const st = (c.st || [70, 70, 70, 70, 70, 70]).slice(); st[0] += Math.round(tot.str / 420); st[2] += Math.round(tot.bla / 420); st[4] += Math.round(tot.def / 420)
-  return { ...c, st, gearHp: tot.hp, gearTot: tot, pas: { ...(c.pas || { n: 'GEAR', d: '' }), e } }
+  const gearList = items.map(it => { const B = GEAR_BASES[it.b]; return { n: B.name + (it.lvl ? ' +' + it.lvl : ''), fx: B.fxText || '', subs: (it.subs || []).map(s => subText(s, it.lvl)) } })
+  return { ...c, st, gearHp: tot.hp, gearTot: tot, gearList, pas: { ...(c.pas || { n: 'GEAR', d: '' }), e } }
 }
