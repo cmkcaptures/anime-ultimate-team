@@ -190,12 +190,52 @@ export const GEAR_BASES = {
   rainbow_wing: { name: "Rainbow Wing", t: 'G', main: 'hp', fx: {regen: 4,drain: 10}, fxText: "Heals 4% a turn and steals 10% of damage as HP." },
   etherion: { name: "Etherion", t: 'G', main: 'bla', fx: {dmg: 14,spec: 10}, fxText: "+14% damage and +10% Special damage." },
   fairy_sphere: { name: "Fairy Sphere", t: 'G', main: 'def', fx: {dr: 20,shield: 12}, fxText: "Takes 20% less damage and starts with a 12% shield." },
+  red_ribbon: { name: "Red Ribbon Badge", t: 'B', main: 'def' },
+  capsule_corp: { name: "Capsule Corp Dome", t: 'B', main: 'hp' },
+  hero_license: { name: "Provisional Hero License", t: 'B', main: 'def' },
+  hunter_card: { name: "Hunter Card", t: 'B', main: 'str' },
+  gungi: { name: "Gungi Board", t: 'B', main: 'bla' },
+  kunai_minato: { name: "Marked Kunai", t: 'B', main: 'str' },
+  nichirin_red: { name: "Plain Nichirin", t: 'B', main: 'str' },
+  wisteria_poison: { name: "Wisteria Poison", t: 'B', main: 'bla' },
+  lacrima2: { name: "Dragon Lacrima", t: 'B', main: 'bla' },
+  kairoseki: { name: "Seastone Chains", t: 'B', main: 'def' },
+  road_ponegliff: { name: "Road Poneglyph", t: 'B', main: 'hp' },
+  straw_hat2: { name: "Straw Hat Flag", t: 'B', main: 'hp' },
+  breathing: { name: "Breathing Scroll", t: 'B', main: 'hp' },
+  ghoul_mask: { name: "Ghoul Mask", t: 'S', main: 'str' },
+  sannin: { name: "Sannin Scroll", t: 'S', main: 'bla' },
+  contract: { name: "Devil Contract", t: 'S', main: 'str' },
+  berserk_brand: { name: "Brand of Sacrifice", t: 'S', main: 'str' },
+  cursed_tool: { name: "Cursed Tool Rack", t: 'S', main: 'str' },
+  nen: { name: "Hatsu Diagram", t: 'S', main: 'bla' },
+  scarlet_eyes: { name: "Scarlet Eye", t: 'S', main: 'bla' },
+  bankai: { name: "Bankai Training", t: 'S', main: 'str' },
+  getsuga_tensho: { name: "Getsuga Tenshō", t: 'S', main: 'bla' },
+  devil_union: { name: "Devil Union", t: 'S', main: 'str' },
+  espada: { name: "Espada Number", t: 'S', main: 'def' },
+  gol_d_roger: { name: "Roger’s Will", t: 'S', main: 'hp' },
+  gourd_sand: { name: "Kazekage Sand", t: 'S', main: 'def' },
+  six_eyes: { name: "Six Eyes", t: 'G', main: 'bla', fx: {spec: 25,crit: 15,dmg: 10}, fxText: "★ TOP TIER · +25% Special damage, +15% crit, +10% damage." },
+  one_for_all: { name: "One For All", t: 'G', main: 'str', fx: {dmg: 22,pierce: 1,crit: 8}, fxText: "★ TOP TIER · +22% damage, ignores Guard, +8% crit." },
+  monarch: { name: "Shadow Monarch’s Authority", t: 'G', main: 'both', fx: {dmg: 15,drain: 15,dr: 10}, fxText: "★ TOP TIER · +15% damage, steals 15% of damage as HP, takes 10% less damage." },
+  nine_tails_chakra: { name: "Nine-Tails Chakra", t: 'G', main: 'hp', fx: {regen: 6,teamHeal: 3,dr: 10}, fxText: "★ TOP TIER · Heals 6% a turn, team heals 3%, takes 10% less damage." },
+  sun_breathing: { name: "Sun Breathing", t: 'G', main: 'str', fx: {dmg: 18,crit: 12,spec: 10}, fxText: "★ TOP TIER · +18% damage, +12% crit, +10% Special damage." },
+  star_platinum: { name: "Star Platinum", t: 'G', main: 'str', fx: {dmg: 16,crit: 16}, fxText: "★ TOP TIER · +16% damage, +16% crit chance." },
+  hogyoku2: { name: "Hōgyoku Core", t: 'G', main: 'def', fx: {dr: 22,regen: 4}, fxText: "★ TOP TIER · Takes 22% less damage, heals 4% a turn." },
+  rinnegan_eye: { name: "Rinne Sharingan", t: 'G', main: 'bla', fx: {spec: 20,dodge: 10,dmg: 8}, fxText: "+20% Special damage, 10% dodge, +8% damage." },
+  igris: { name: "Igris, the Blood-Red", t: 'G', main: 'str', fx: {dmg: 14,pierce: 1}, fxText: "+14% damage, ignores Guard." },
+  beru: { name: "Beru, the Ant King", t: 'G', main: 'str', fx: {dmg: 12,drain: 12,crit: 6}, fxText: "+12% damage, steals 12% of damage as HP, +6% crit." },
+  stand: { name: "Stand Arrow Fragment", t: 'G', main: 'both', fx: {dmg: 12,dr: 10}, fxText: "+12% damage, takes 10% less damage." },
+  adolla: { name: "Adolla Flame", t: 'G', main: 'bla', fx: {spec: 15,dmg: 10}, fxText: "+15% Special damage, +10% damage." },
+  demon_mark: { name: "Demon Slayer Mark", t: 'G', main: 'str', fx: {dmg: 15,crit: 10}, fxText: "+15% damage, +10% crit." },
+  za_warudo: { name: "The World", t: 'G', main: 'def', fx: {dr: 15,dodge: 10}, fxText: "Takes 15% less damage, 10% dodge." },
 }
 const MAIN = { U: { str: 5000, bla: 5000, def: 5000, hp: 38000 }, B: { str: 1200, bla: 1200, def: 1200, hp: 9000 }, S: { str: 2800, bla: 2800, def: 2800, hp: 21000 }, G: { str: 5000, bla: 5000, def: 5000, hp: 37500 } }
 export const MAIN_LABEL = { str: 'STRIKE ATK', bla: 'BLAST ATK', def: 'DEFENSE', hp: 'HP' }
 const TAGS = ['Saiyans', 'Swordsmen', 'Heroes', 'Villains', 'Females', 'Demons', 'Monsters', 'Gods & Kings', 'Mentors', 'Protagonist', 'Rival', 'Speedster', 'Berserker', 'Guardian', 'Tactician', 'Blademaster', 'Sovereign', 'Heroine']
 const SUBS = [['dmg', 2, 5, 'Damage'], ['dr', 2, 4, 'Damage taken'], ['crit', 2, 5, 'Crit chance'], ['spec', 3, 7, 'Special damage'], ['strikeBoost', 3, 7, 'Strike damage'], ['tagDmg', 4, 9, 'Damage'], ['tagDr', 3, 7, 'Damage taken']]
-export const gearIcon = b => 'items/gear/' + b + '.webp?v=3'
+export const gearIcon = b => 'items/gear/' + b + '.webp?v=4'
 export function rollSub(rnd = Math.random) {
   const [k, a, b] = SUBS[Math.floor(rnd() * SUBS.length)], s = { k, v: Math.round(a + rnd() * (b - a)) }
   if (k.startsWith('tag')) s.tag = TAGS[Math.floor(rnd() * TAGS.length)]
