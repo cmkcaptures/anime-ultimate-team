@@ -3567,6 +3567,8 @@ export function startBattle(stage) {
         f.crShrineSwitch = foe.switchSerial || 0
         log('MALEVOLENT SHRINE · ACTIVE FOR TWO ENEMY TURNS')
       }
+      side.ki = Math.min(KI_MAX, side.ki + 2)
+      if (f.card.faction === 'Espada') { f.hp = Math.min(f.max, f.hp + Math.round(f.max * .15)); log('RESURRECCIÓN · ' + f.card.name + ' recovers 15% HP.') }
       log(`${f.card.name} transforms: ${f.card.ver}`)
       await transformationScene(next, f.card, who)
       if (B.closed) return
@@ -3584,7 +3586,7 @@ export function startBattle(stage) {
     const full = !!f.card.form, k = full ? 1.25 : 1.15
     f.transformed = 1; healHP(f, Math.round(f.max * (full ? .3 : .15)))
     f.pwr = Math.round(f.pwr * k); f.ki = Math.round(f.ki * k); f.def = Math.round(f.def * k); f.burnT = 0; f.frozen = 0
-    side.gauge = Math.min(GAUGE_MAX, side.gauge + (full ? 30 : 15)); if (who === 'you') side.skip = 0
+    side.gauge = Math.min(GAUGE_MAX, side.gauge + (full ? 30 : 15)); if (who === 'you') side.skip = 0; side.ki = Math.min(KI_MAX, side.ki + 2)
     if (full) { const e = { ...(f.pe || {}) }; for (const x of ['dmg', 'dodge', 'dr', 'regen', 'teamHeal', 'spec', 'strikeBoost', 'exec', 'aoeBoost', 'crit', 'ultBoost']) if (typeof e[x] === 'number') e[x] = Math.round(e[x] * 1.5); f.pe = e
       f.card = { ...f.card, url: f.card.form.url, ver: f.card.form.name, mv: f.card.form.mv, fy: f.card.form.fy ?? f.card.fy, id: f.card.id + '_form', key: f.card.key + '#form', pas: f.card.pas ? { ...f.card.pas, e } : f.card.pas }; f.key = f.card.key }
     else f.aura = 1
