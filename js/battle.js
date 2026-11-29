@@ -996,8 +996,8 @@ function playArt(B, who, idx) {
       else { d.doom = 3; ev.tactic = 'DEATH NOTE · ' + d.card.name + ' HAS 3 TURNS' }
     }
     else if (art === 'hogyoku') { a.hogyokuSave = true; for (const k of ['pwr', 'ki', 'def']) a[k] = Math.round(a[k] * 1.15); ev.tactic = 'HOGYOKU · EVOLVED' }
-    else if (art === 'wing' && B.deadZone) ev.tactic = 'RAINBOW WING CAN’T BE USED IN DEAD ZONES'
-    else if (art === 'wing') { const f = me.team.find(x => x.ko); if (f) { f.ko = false; healHP(f, f.max * .4); ev.tactic = 'RAINBOW WING · ' + f.card.name + ' REVIVED' } else ev.tactic = 'RAINBOW WING · NO ONE TO REVIVE' }
+    else if (art === 'wing' && me.wingUsed) ev.tactic = 'RAINBOW WING · ALREADY USED THIS BATTLE'
+    else if (art === 'wing') { const f = me.team.find(x => x.ko); if (f) { me.wingUsed = 1; f.ko = false; healHP(f, f.max * .4); ev.tactic = 'RAINBOW WING · ' + f.card.name + ' REVIVED' } else ev.tactic = 'RAINBOW WING · NO ONE TO REVIVE' }
     else if (art === 'scroll') { d.sealed = 1; ev.tactic = 'SEALED · ' + d.card.name + "'S PASSIVE" }
     else if (art === 'clock') { foe.skip = 1; ev.tactic = 'TIME STOP · ENEMY LOSES A TURN' }
     else if (art === 'void') { if (B.pvp) ev.tactic = 'INFINITE VOID IS DISABLED IN PVP'; else { foe.skip = 1; foe.ki = 0; foe.gauge = Math.floor((foe.gauge || 0) / 2); ev.tactic = 'DOMAIN EXPANSION · INFINITE VOID' } }
