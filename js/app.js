@@ -2750,23 +2750,37 @@ function loadoutRig(key, c) {
 function gearPicker(key, slot) {
   const G = ST.gear, cur = (G.eq[key] || [])[slot], card = BYKEY[key]
   const owner = uid => Object.entries(G.eq).find(([k, arr]) => arr.includes(uid))?.[0]
-  const list = Object.entries(G.items).sort((x, y) => 'GSB'.indexOf(GEAR_BASES[x[1].b].t) - 'GSB'.indexOf(GEAR_BASES[y[1].b].t) || (y[1].lvl || 0) - (x[1].lvl || 0))
+  const T = 'UGSB', list = Object.entries(G.items).sort((x, y) => (gearReqOk(card, y[1]) - gearReqOk(card, x[1])) || T.indexOf(GEAR_BASES[x[1].b].t) - T.indexOf(GEAR_BASES[y[1].b].t) || (y[1].lvl || 0) - (x[1].lvl || 0))
+  let sel = cur && G.items[cur] ? cur : (list.find(([, it]) => gearReqOk(card, it)) || list[0] || [])[0], filt = 'ALL'
   openModal(sh => {
+    sh.classList.add('gp2')
     sh.append(h('h2', '', 'GEAR SLOT ' + (slot + 1)))
-    if (!list.length) sh.append(h('div', 'empty', '<b>No gear yet</b>Earn gear in the Crucible, Dead Zones and Daily Boss, or open a box in the Armory.'))
-    const grid = h('div', 'gpick')
-    for (const [uid, it] of list) {
-      const row = h('div', 'gp-row' + (uid === cur ? ' on' : '')), info = h('div', 'gp-info'), nm = h('b')
-      nm.textContent = GEAR_BASES[it.b].name + ' +' + (it.lvl || 0); info.append(nm)
+    if (!list.length) { sh.append(h('div', 'empty', '<b>No gear yet</b>Earn gear in the Crucible, Dead Zones and Daily Boss, or open a box in the Armory.')); return }
+    const det = h('div', 'gp2-det'), tabs = h('div', 'mtabs gp2-tabs'), grid = h('div', 'gp2-grid')
+    const drawDet = () => {
+      det.innerHTML = ''; const it = G.items[sel]; if (!it) return
+      const B = GEAR_BASES[it.b], ok = gearReqOk(card, it), info = h('div', 'gp2-info'), nm = h('b'); nm.textContent = B.name + ' +' + (it.lvl || 0); info.append(nm)
       for (const [k, txt] of gearLines(it)) { const l = h('span', 'gl-' + k); l.textContent = txt; info.append(l) }
-      const ow = owner(uid); if (ow && ow !== key) { const n = h('small', 'gp-own'); n.textContent = 'Also on ' + (BYKEY[ow]?.name || 'another card') + ' · fine if they’re in different teams'; info.append(n) }
-      const ok = gearReqOk(card, it), q = GEAR_BASES[it.b].only ? { text: 'EXCLUSIVE · ' + GEAR_BASES[it.b].onlyName } : GEAR_REQ[GEAR_BASES[it.b].t]
-      if (q) { const rq = h('small', 'gp-req' + (ok ? '' : ' no')); rq.textContent = (ok ? '✓ ' : '✗ ') + (GEAR_BASES[it.b].only ? '' : 'Requires ') + q.text; info.append(rq) }
-      const btn = h('button', 'btn ' + (uid === cur ? 'dark' : 'gold') + ' sm', uid === cur ? 'UNEQUIP' : 'EQUIP'); if (!ok && uid !== cur) { btn.disabled = true; row.classList.add('locked') }
-      btn.onclick = async () => { const r = await act('gearEquip', { key, slot, uid: uid === cur ? null : uid }); if (r.error) return; closeModal(); if (CUR === 'team') rerender(); else { cardDetail(key); setTimeout(() => document.querySelector('.rig')?.classList.add('zap'), 60) } }
-      row.append(gearTile(it), info, btn); grid.append(row)
+      const q = B.only ? { text: 'EXCLUSIVE · ' + B.onlyName } : GEAR_REQ[B.t]; if (q) { const rq = h('small', 'gp-req' + (ok ? '' : ' no')); rq.textContent = (ok ? '✓ ' : '✗ ') + (B.only ? '' : 'Requires ') + q.text; info.append(rq) }
+      const ow = owner(sel); if (ow && ow !== key) { const n = h('small', 'gp-own'); n.textContent = 'Also on ' + (BYKEY[ow]?.name || 'another card') + ' · fine if they’re in different teams'; info.append(n) }
+      const btn = h('button', 'btn ' + (sel === cur ? 'dark' : 'gold') + ' big', sel === cur ? 'UNEQUIP' : 'EQUIP'); btn.disabled = !ok && sel !== cur
+      btn.onclick = async () => { const r = await act('gearEquip', { key, slot, uid: sel === cur ? null : sel }); if (r.error) return; closeModal(); if (CUR === 'team') rerender(); else { cardDetail(key); setTimeout(() => document.querySelector('.rig')?.classList.add('zap'), 60) } }
+      det.append(gearTile(it), info, btn)
     }
-    sh.append(grid)
+    const drawGrid = () => {
+      grid.innerHTML = ''
+      for (const [uid, it] of list) {
+        if (filt !== 'ALL' && GEAR_BASES[it.b].t !== filt) continue
+        const ok = gearReqOk(card, it), ow = owner(uid), cell = h('button', 'gp2-cell' + (uid === sel ? ' sel' : '') + (ok ? '' : ' locked'))
+        cell.append(gearTile(it))
+        if (uid === cur) cell.append(h('span', 'gp2-tag eq', 'EQUIPPED')); else if (ow) cell.append(h('span', 'gp2-tag', 'IN USE'))
+        if (!ok) cell.append(h('span', 'gp2-lock', '🔒'))
+        cell.onclick = () => { sel = uid; drawDet(); drawGrid() }
+        grid.append(cell)
+      }
+    }
+    for (const k of ['ALL', 'U', 'G', 'S', 'B']) { if (k !== 'ALL' && !list.some(([, it]) => GEAR_BASES[it.b].t === k)) continue; const b = h('button', 'mtab' + (k === filt ? ' on' : ''), k === 'ALL' ? 'ALL' : GEAR_TIERS[k].name); b.onclick = () => { filt = k; tabs.querySelectorAll('.mtab').forEach(x => x.classList.toggle('on', x === b)); drawGrid() }; tabs.append(b) }
+    drawDet(); drawGrid(); sh.append(det, tabs, grid)
   })
 }
 PAGES.armory = el => {
