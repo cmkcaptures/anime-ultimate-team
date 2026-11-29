@@ -2713,6 +2713,13 @@ function battleStatsPanel(c) {
     row.prepend(l); row.append(v, bar); grid.append(row)
   }
   box.append(grid)
+  { // total combat bonuses (kit + gear + ascension), before team/leader bonuses
+    const e = (c.pas && c.pas.e) || {}, tec = (c.st || [])[3] || 70, n = v => typeof v === 'number' ? v : 0
+    const crit = Math.min(100, Math.round(8 + tec / 12 + n(e.crit))), rows = [['CRIT RATE', crit + '%', 'crit'], ['DAMAGE', '+' + n(e.dmg) + '%', 'dmg'], ['DMG TAKEN', '-' + Math.min(80, n(e.dr)) + '%', 'dr'], ['DODGE', n(e.dodge) + '%', 'dodge']]
+    if (n(e.spec)) rows.push(['SPECIALS', '+' + n(e.spec) + '%', 'spec']); if (n(e.drain)) rows.push(['LIFESTEAL', n(e.drain) + '%', 'drain'])
+    const cb = h('div', 'bs-combat'); for (const [l, v, k] of rows) cb.append(h('div', 'bsc bsc-' + k, '<small>' + l + '</small><b>' + v + '</b>'))
+    box.append(cb, h('p', 'bs-note', 'Includes kit, gear and Ascension. Team, leader and aura bonuses are added in battle.'))
+  }
   return box
 }
 // ================= GEAR UI =================
