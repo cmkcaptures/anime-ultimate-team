@@ -1,4 +1,4 @@
-import { PATCH_VERSION } from './patch-notes.js?v=claude-pn47'
+import { PATCH_VERSION } from './patch-notes.js?v=claude-pn48'
 import { LV_MAX, lvNeed, trainingQuote } from './training.js?v=1'
 import { CRUCIBLE_STAGES, CRUCIBLE_ITEM_CAP, crucibleReward } from './crucible.js?v=claude-gshard'
 import { chronById } from './chronicle.js?v=claude-b7t'
@@ -425,11 +425,14 @@ const ITEMS = {
   hogyoku: { name: "HOGYOKU", anime: 'BLE', art: 'items/hogyoku.jpg', cost: 2, desc: "The Hogyoku evolves its holder: survives the next lethal hit or status effect at 1 HP and gains +15% PWR, ENG and DEF." },
   wing: { name: "RAINBOW WING", anime: 'PKM', art: 'items/wing.jpg', cost: 3, desc: "Ho-Oh's Rainbow Wing: brings back your first KO'd fighter at 40% HP." },
   scroll: { name: "SEALING SCROLL", anime: 'NAR', art: 'items/scroll.jpg', cost: 2, desc: "Seals the enemy active fighter's passive ability." },
+  void: { name: 'INFINITE VOID', anime: 'JJK', art: 'items/void.jpg', cost: 4, desc: 'Domain Expansion: the enemy team loses its next turn, all its Energy and half its Ultimate gauge. Not in PvP.' },
+  toon: { name: 'TOON FORCE', anime: 'OP', art: 'items/toon.jpg', cost: 3, desc: 'Gear 5: your fighter dodges every attack and reflects 50% for 2 turns, then is exhausted and loses a turn.' },
+  izanagi: { name: 'IZANAGI', anime: 'NAR', art: 'items/izanagi.jpg', cost: 3, desc: 'Rewrite reality: undo the last enemy turn (HP and KOs restored). The user is blinded: -30% damage for the rest of the battle. Not in PvP.' },
   clock: { name: "TIME MAGIC CLOCK", anime: 'BC', art: 'items/clock.jpg', cost: 3, desc: "Julius's Time Magic: the enemy loses their next turn." },
 }
 const ITEM_MAX = 2
-function itemsP() { const P = S.profile; if (!P.items) P.items = { senzu: 1, cylinder: 1 }; if (!P.itemGift1) { P.itemGift1 = 1; for (const k of ['rumble', 'finger', 'deathnote', 'hogyoku', 'wing', 'scroll', 'clock']) P.items[k] = Math.max(1, P.items[k] || 0) } return P.items }
-const DECK_SIZE = 20, DECK_MAX = { strike: 10, blast: 10, guard: 5, special: 4, burst: 3, charge: 3, transfer: 3, heal: 3, cleanse: 3, senzu: 1, cylinder: 1, rumble: 1, finger: 1, deathnote: 1, hogyoku: 1, wing: 1, scroll: 1, clock: 1 }, TACTICS = ['burst', 'charge', 'transfer', 'heal', 'cleanse']
+function itemsP() { const P = S.profile; if (!P.items) P.items = { senzu: 1, cylinder: 1 }; if (!P.itemGift1) { P.itemGift1 = 1; for (const k of ['rumble', 'finger', 'deathnote', 'hogyoku', 'wing', 'scroll', 'clock']) P.items[k] = Math.max(1, P.items[k] || 0) } if (!P.itemGift2) { P.itemGift2 = 1; for (const k of ['void', 'toon', 'izanagi']) P.items[k] = Math.max(1, P.items[k] || 0) } return P.items }
+const DECK_SIZE = 20, DECK_MAX = { strike: 10, blast: 10, guard: 5, special: 4, burst: 3, charge: 3, transfer: 3, heal: 3, cleanse: 3, senzu: 1, cylinder: 1, rumble: 1, finger: 1, deathnote: 1, hogyoku: 1, wing: 1, scroll: 1, clock: 1, void: 1, toon: 1, izanagi: 1 }, TACTICS = ['burst', 'charge', 'transfer', 'heal', 'cleanse']
 const STARTER_DECKS = [
   { name: 'Balanced', c: { strike: 8, blast: 6, guard: 3, special: 3 } },
   { name: 'Dragon Burst', c: { strike: 6, blast: 5, guard: 2, special: 2, burst: 3, transfer: 2 } },

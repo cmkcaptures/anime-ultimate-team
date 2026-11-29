@@ -1,7 +1,8 @@
 // Increase this number and update the notes for each player-facing patch.
-export const PATCH_VERSION = 2026112907
+export const PATCH_VERSION = 2026112908
 
 const NOTES = [
+  ['3 New Battle Items', ['Everyone gets 1 of each. Add them to your Arts Deck (max 1 each).', 'INFINITE VOID (4 Energy): the enemy loses its next turn, all its Energy and half its Ultimate gauge. Off in PvP.', 'TOON FORCE (3 Energy): your fighter dodges everything and reflects 50% for 2 turns, then is exhausted and loses a turn.', 'IZANAGI (3 Energy): undo the last enemy turn. HP and KOs go back to before they attacked, but the user is blinded: -30% damage for the rest of the battle. Off in PvP.']],
   ['NEW: Card Storm Pulls', ['Pulling a Legendary, Mythic or Rainbow now triggers the Card Storm: a vortex of cards spins around you in 3D, speeds up, collapses into a blinding core, then your card flies out of the void spinning and flips to reveal itself.', 'The rarer the card, the bigger it gets: Mythics add screen shake and a faster vortex, Rainbows cycle through every colour.']],
   ['40 New Gear', ['Seven new TOP TIER Gold pieces: Six Eyes, One For All, Shadow Monarch’s Authority, Nine-Tails Chakra, Sun Breathing, Star Platinum and Hōgyoku Core.', 'Plus Igris, Beru, Rinne Sharingan, The World, Demon Slayer Mark and more.']],
   ['3 New Dead Zones', ['The Ant King (HxH): Pitou, Pouf, then Meruem, who evolves every turn. Full clear: Mythic Meruem.', 'The Ten Commandments (Seven Deadly Sins): Estarossa, Demon King Meliodas, then Zeldris, where switching on Piety rounds is punished. Full clear: Mythic Zeldris.', 'The Absorption (Dragon Ball): Kid Buu, then Super Buu absorbing your fighters. The final stage is the hardest fight in the game. Full clear: Mythic Super Buu.']],

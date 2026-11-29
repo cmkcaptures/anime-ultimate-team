@@ -153,13 +153,16 @@ const ARTS = {
   hogyoku: { name: "HOGYOKU", cost: 2, col: '#7a3aff', desc: "Survive a KO · +15% stats", tactic: 1, item: 'items/hogyoku.jpg' },
   wing: { name: "RAINBOW WING", cost: 3, col: '#ff9a1a', desc: "Revive a KO'd ally at 40%", tactic: 1, item: 'items/wing.jpg' },
   scroll: { name: "SEALING SCROLL", cost: 2, col: '#c8a050', desc: "Seal the enemy passive", tactic: 1, item: 'items/scroll.jpg' },
+  void: { name: 'INFINITE VOID', cost: 4, col: '#4ac8ff', desc: 'Enemy loses a turn, all Energy, half Ultimate', tactic: 1, item: 'items/void.jpg' },
+  toon: { name: 'TOON FORCE', cost: 3, col: '#ffffff', desc: 'Dodge all + reflect 50% for 2 turns, then rest', tactic: 1, item: 'items/toon.jpg' },
+  izanagi: { name: 'IZANAGI', cost: 3, col: '#c81e2a', desc: 'Undo the last enemy turn · user -30% dmg', tactic: 1, item: 'items/izanagi.jpg' },
   clock: { name: "TIME MAGIC CLOCK", cost: 3, col: '#3a8aff', desc: "Enemy skips their next turn", tactic: 1, item: 'items/clock.jpg' },
 }
 // tribes: field 3+ of a tribe for its bonus
 // real dragons and dragon slayers (not Dragon Ball)
 export const DRAGONS = ['NATSU', 'ACNOLOGIA', 'IGNEEL', 'SHENRON', 'GARCHOMP', 'DURALUDON', 'CHARIZARD', 'RESHIRAM', 'ZEKROM', 'SLIFER']
 export const isDragon = c => DRAGONS.some(n => c.name.includes(n)) || (/KAIDO/.test(c.name) && /DRAGON/.test(c.ver || ''))
-const TAC_ICON = { burst: '💥', charge: '⚡', transfer: '🔗', heal: '✚', cleanse: '✦', senzu: '', cylinder: '', rumble: '', finger: '', deathnote: '', hogyoku: '', wing: '', scroll: '', clock: '' }
+const TAC_ICON = { burst: '💥', charge: '⚡', transfer: '🔗', heal: '✚', cleanse: '✦', senzu: '', cylinder: '', rumble: '', finger: '', deathnote: '', hogyoku: '', wing: '', scroll: '', clock: '', void: '', toon: '', izanagi: '' }
 const pctOf = c => { if ([14, 20].includes(c.pas?.e?.shinobi)) return 145; const pattern = c.pas?.e?.gtForm ? /(\d+)%/ : /(\d+)%\s*PWR/; const m = pattern.exec((c.tx || []).join(' ')); return m ? +m[1] : 220 }
 const isAoe = c => /all enemies/i.test((c.tx || []).join(' '))
 const kitTxt = c => (c.tx || []).join(' ')
@@ -996,6 +999,9 @@ function playArt(B, who, idx) {
     else if (art === 'wing') { const f = me.team.find(x => x.ko); if (f) { f.ko = false; healHP(f, f.max * .4); ev.tactic = 'RAINBOW WING · ' + f.card.name + ' REVIVED' } else ev.tactic = 'RAINBOW WING · NO ONE TO REVIVE' }
     else if (art === 'scroll') { d.sealed = 1; ev.tactic = 'SEALED · ' + d.card.name + "'S PASSIVE" }
     else if (art === 'clock') { foe.skip = 1; ev.tactic = 'TIME STOP · ENEMY LOSES A TURN' }
+    else if (art === 'void') { if (B.pvp) ev.tactic = 'INFINITE VOID IS DISABLED IN PVP'; else { foe.skip = 1; foe.ki = 0; foe.gauge = Math.floor((foe.gauge || 0) / 2); ev.tactic = 'DOMAIN EXPANSION · INFINITE VOID' } }
+    else if (art === 'toon') { if (!a.toonT) { a.toonBase = { dodge: (a.pe || {}).dodge || 0, reflect: (a.pe || {}).reflect || 0 }; a.pe = { ...(a.pe || {}), dodge: a.toonBase.dodge + 100, reflect: a.toonBase.reflect + 50 } } a.toonT = 2; ev.tactic = 'GEAR 5 · TOON FORCE (2 TURNS)' }
+    else if (art === 'izanagi') { const snap = me.izaSnap; if (B.pvp) ev.tactic = 'IZANAGI IS DISABLED IN PVP'; else if (!snap) ev.tactic = 'IZANAGI · NOTHING TO UNDO YET'; else { me.team.forEach((f, i) => { if (snap[i]) { f.hp = snap[i][0]; f.ko = snap[i][1] } }); me.izaSnap = null; a.pwr = Math.round(a.pwr * .7); a.ki = Math.round(a.ki * .7); ev.tactic = 'IZANAGI · THE LAST TURN NEVER HAPPENED' } }
     return ev
   }
   me.seq.push(art)
@@ -2872,7 +2878,7 @@ export function startBattle(stage) {
   const yours = LV ? LV.myTeam : stage.draft ? stage.draft.picks.map(key => BYKEY[key]) : stage.storyTeam ? stage.storyTeam.map(k => BYKEY[k]) : (stage.playerTeam || P.team).filter(Boolean).map((k, i) => (((stage.rivalry || stage.rival) && i === 0) || ((stage.transfer || i === 0) && !P.club.cards[k])) ? BYKEY[k] : eff(BYKEY[k])).filter(Boolean)
   const lockedKit = stage.rivalrySetup || (stage.lockedKit && { kit: stage.lockedKit, form: stage.lockedForm })
   if (lockedKit?.kit && yours[0]) yours[0] = rivalryLead(yours[0], lockedKit, X.POOL)
-  const B = { you: newSide(yours), ai: newSide(enemyTeam(stage)), turn: 1, over: false, busy: false, noDeathNote: blocksDeathNote(stage) }
+  const B = { you: newSide(yours), ai: newSide(enemyTeam(stage)), turn: 1, over: false, busy: false, noDeathNote: blocksDeathNote(stage), pvp: !!(stage.live || stage.pvp) }
   PASLOG = []
   if (stage.draft) {
     B.you.team.forEach((f, i) => { f.ko = stage.draft.hp[i] === 0 })
@@ -3926,6 +3932,7 @@ export function startBattle(stage) {
       draw(); await wait(1100)
     }
     B.busy = true; controls()
+    B.you.izaSnap = B.you.team.map(f => [f.hp, f.ko]); B.ai.izaSnap = B.ai.team.map(f => [f.hp, f.ko])
     const s = B.ai; s.ki = Math.min(KI_MAX, s.ki + KI_PER_TURN + (s.kiBonus || 0)); refill(s); s.switched = false; s.seq = []; startTurn(s); if (B.over) return; act(B.you).fort = 0
     if (deadZone && s.dzSkippedTurn === B.turn - 1 && (s.skip || act(s).frozen)) {
       s.skip = 0
@@ -4151,6 +4158,7 @@ export function startBattle(stage) {
     }
   }
   function startTurn(s) {
+    for (const f of s.team) if (f.toonT > 0 && --f.toonT === 0) { f.pe = { ...(f.pe || {}), dodge: f.toonBase.dodge, reflect: f.toonBase.reflect }; s.skip = 1; log(f.card.name + ' is exhausted after Toon Force and loses a turn.') }
     for (const f of s.team) if (f.koFuryT > 0 && --f.koFuryT === 0) { f.rage -= f.koFuryAmt || 0; f.koFuryAmt = 0 }
     s.chainReward = false
     s.conjunction = false
