@@ -3,7 +3,8 @@ export const TIERS = { U: { name: 'UNIQUE', subs: 3, up: 3000, ref: 150, salv: 0
 export const SLOT_TIER = ['G', 'S', 'B'] // legacy labels only: any gear fits any slot now
 // requirements: minimum card rarity per gear tier (C<U<R<E<L<M<X)
 export const GEAR_REQ = { U: null, G: { minR: 'L', text: 'Legendary or higher' }, S: { minR: 'E', text: 'Epic or higher' }, B: null }
-export function gearReqOk(card, it) { const only = GEAR_BASES[it.b].only; if (only) return !!card && card.id === only; const q = GEAR_REQ[GEAR_BASES[it.b].t]; return !q || 'CURELMX'.indexOf(card.r) >= 'CURELMX'.indexOf(q.minR) }
+export const hasGearTag = (card, tag) => !!card && (card.faction === tag || (card.cat || []).includes(tag) || (card.aura || []).includes(tag) || (card.arch || []).includes(tag))
+export function gearReqOk(card, it) { const only = GEAR_BASES[it.b].only; if (only) return !!card && card.id === only; const tg = GEAR_BASES[it.b].tag; if (tg && !hasGearTag(card, tg)) return false; const q = GEAR_REQ[GEAR_BASES[it.b].t]; return !q || 'CURELMX'.indexOf(card.r) >= 'CURELMX'.indexOf(q.minR) }
 export const GEAR_BASES = {
   // UNIQUE: one exact card only. Built to make an older unit meta-relevant again.
   u_gojo_sukuna: { name: 'Six Eyes Blindfold', t: 'U', main: 'both', only: 'gojo_vs_sukuna', onlyName: 'Gojo & Sukuna (Strongest vs King of Curses)', fx: { dmg: 30, first: 1, typeNeutral: 1, dr: 15 }, fxText: 'Gojo & Sukuna only. +30% damage, always moves first, no type disadvantage, takes 15% less damage.' },
@@ -19,6 +20,10 @@ export const GEAR_BASES = {
   u_barragan: { name: 'Arrogante', t: 'U', main: 'def', only: 'barragan_release_drop', onlyName: 'Barragan (Sealed Form)', fx: { dmg: 30, dr: 12, regen: 4, typeNeutral: 1 }, fxText: 'Barragan only. +30% damage, takes 12% less damage, heals 4% a turn, no type disadvantage.' },
   u_grimmjow: { name: 'Pantera', t: 'U', main: 'str', only: 'grimmjow_release_drop', onlyName: 'Grimmjow (Sealed Form)', fx: { dmg: 25, crit: 15, pierce: 1, typeNeutral: 1 }, fxText: 'Grimmjow only. +25% damage, +15% crit, ignores Guard, no type disadvantage.' },
   u_nel: { name: 'Gamuza', t: 'U', main: 'hp', only: 'nel_gamuza', onlyName: 'Nel (Sealed Form)', fx: { dmg: 25, dr: 15, teamHeal: 3, typeNeutral: 1 }, fxText: 'Nel only. +25% damage, takes 15% less damage, team heals 3% a turn, no type disadvantage.' },
+  // TAG gear: only fighters with this faction / category / aura tag can equip it
+  e_las_noches: { name: 'Throne of Las Noches', t: 'G', main: 'hp', tag: 'Espada', fx: { teamDmg: 10, dr: 15, regen: 3 }, fxText: 'ESPADA ONLY · Team deals +10% damage, takes 15% less damage, heals 3% a turn.' },
+  e_resurreccion: { name: 'Resurrección Seal', t: 'G', main: 'str', tag: 'Espada', fx: { dmg: 22, crit: 12, pierce: 1 }, fxText: 'ESPADA ONLY · +22% damage, +12% crit, ignores Guard.' },
+  e_hollow_hole: { name: 'Hollow Hole', t: 'S', main: 'bla', tag: 'Espada', fx: { drain: 15, spec: 15 }, fxText: 'ESPADA ONLY · Steals 15% of damage as HP, +15% Special damage.' },
   turtle_shell: { name: 'Turtle Shell', t: 'B', main: 'str' }, dragon_radar: { name: 'Dragon Radar', t: 'B', main: 'bla' }, power_pole: { name: 'Power Pole', t: 'B', main: 'def' },
   scouter: { name: 'Scouter', t: 'S', main: 'bla' }, headband: { name: 'Ninja Headband', t: 'S', main: 'str' }, hunter_license: { name: 'Hunter License', t: 'S', main: 'hp' },
   senzu: { name: 'Senzu Pouch', t: 'G', main: 'hp', fx: { senzuGear: 1 }, fxText: 'Once per battle, heals 25% HP when this fighter starts a turn below 30% HP.' },

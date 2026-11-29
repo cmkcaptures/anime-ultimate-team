@@ -2,7 +2,7 @@ import { PATCH_VERSION } from './patch-notes.js?v=claude-pn47'
 import { LV_MAX, lvNeed, trainingQuote } from './training.js?v=1'
 import { CRUCIBLE_STAGES, CRUCIBLE_ITEM_CAP, crucibleReward } from './crucible.js?v=claude-gshard'
 import { chronById } from './chronicle.js?v=claude-b7t'
-import { GEAR_BASES, TIERS as GEAR_TIERS, SLOT_TIER, rollGear, rollSub, gearReqOk, GEAR_REQ } from './gear.js?v=claude-u11'
+import { GEAR_BASES, TIERS as GEAR_TIERS, SLOT_TIER, rollGear, rollSub, gearReqOk, GEAR_REQ } from './gear.js?v=claude-tag1'
 import { NEW_GEN_ZONES } from './new-gen-zones.js?v=claude-b7t'
 import { draftWeek, draftOffers, createDraft, pickDraftCard, draftEnemyTeam, finishDraftRound, DRAFT_REWARDS } from './draft-gauntlet.js?v=1'
 import { deadZoneReward, deadZoneCleared } from './deadzone-rewards.js?v=claude-b7'
@@ -1752,7 +1752,7 @@ function act(a) {
       const eq = G.eq[a.key] || (G.eq[a.key] = [null, null, null])
       if (a.uid == null) { eq[slot] = null; return {} }
       const it = G.items[a.uid]; if (!it) return { error: 'Gear not found.' }
-      if (!gearReqOk(byKey(a.key), it)) return { error: GEAR_BASES[it.b].only ? GEAR_BASES[it.b].name + ' only fits ' + GEAR_BASES[it.b].onlyName + '.' : GEAR_BASES[it.b].name + ' needs a ' + GEAR_REQ[GEAR_BASES[it.b].t].text + ' fighter.' }
+      if (!gearReqOk(byKey(a.key), it)) return { error: GEAR_BASES[it.b].tag && !GEAR_BASES[it.b].only ? GEAR_BASES[it.b].name + ' is ' + GEAR_BASES[it.b].tag + ' only.' : GEAR_BASES[it.b].only ? GEAR_BASES[it.b].name + ' only fits ' + GEAR_BASES[it.b].onlyName + '.' : GEAR_BASES[it.b].name + ' needs a ' + GEAR_REQ[GEAR_BASES[it.b].t].text + ' fighter.' }
       // the same gear can sit on cards in DIFFERENT teams; only pull it off cards that share a team with this one
       const teams = [P.team, ...(P.presets || []).map(p => Array.isArray(p) ? p : p && p.team)].filter(Array.isArray), mate = (x, y) => x === y || teams.some(t => t.includes(x) && t.includes(y))
       for (const [k, arr] of Object.entries(G.eq)) if (mate(k, a.key)) arr.forEach((u, i) => { if (u === a.uid && !(k === a.key && i === slot)) arr[i] = null })
