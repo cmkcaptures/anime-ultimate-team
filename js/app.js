@@ -1,6 +1,7 @@
-import { showPatchNotes } from './patch-notes.js?v=claude-pn46'
+import { showPatchNotes } from './patch-notes.js?v=claude-pn47'
 import { GEAR_BASES, TIERS as GEAR_TIERS, SLOT_TIER, MAIN_LABEL, gearIcon, mainStats, subText, applyGear, gearReqOk, GEAR_REQ } from './gear.js?v=claude-g40e'
 import { radioButton } from './radio.js?v=claude-music-2'
+import { cardStorm } from './pull-storm.js?v=claude-storm-1'
 import { homeLife } from './home-life.js?v=claude-home-1'
 import { gearFrameURL, GEAR_CLIP } from './gear-frame.js?v=claude-unique-1'
 import { showArrivals } from './arrivals.js?v=claude-chron-1'
@@ -2032,42 +2033,10 @@ function sbcSheet(q, last = false) {
 // ================= WALKOUT (Legendary+) =================
 async function walkout(ov, FXC, c, rk) {
   if (reduce || !ov.isConnected) return
-  const col = tierCol(c.r)
-  const image = new Image()
-  image.src = await thumbURL(c, 440, true)
-  image.alt = c.name + ' · ' + c.ver
+  const image = new Image(); image.src = await thumbURL(c, 440, true); image.alt = c.name + ' · ' + c.ver
   if (!ov.isConnected) return
-
-  const scene = h('div', 'pull-cinematic')
-  const rings = h('div', 'pull-cinematic-rings')
-  rings.setAttribute('aria-hidden', 'true')
-  const card = h('div', 'pull-cinematic-card')
-  card.append(image)
-  const label = h('div', 'pull-cinematic-label')
-  label.textContent = TIER[c.r].name + ' · ' + c.name
-  scene.style.setProperty('--pull-color', col)
-  scene.append(rings, card, label)
-  let skip
-  const skipped = new Promise(resolve => { skip = resolve })
-  scene.onclick = skip
-  const button = ov.querySelector('.o2-skip')
-  button?.addEventListener('click', skip)
-  ov.append(scene)
-  const x = innerWidth / 2, y = innerHeight * .46
-  try {
-    sfx('orb', 0)
-    FXC.gather(x, y, col, .65, rk >= 5 ? 38 : 22)
-    await Promise.race([wait(620), skipped])
-    if (!ov.isConnected) return
-    scene.classList.add('revealed')
-    sfx('fanfare', rk)
-    FXC.hit(x, y, col, 1.6)
-    FXC.rays(x, y, col, rk >= 5 ? 23 : 14, 900, 1)
-    await Promise.race([wait(920), skipped])
-  } finally {
-    button?.removeEventListener('click', skip)
-    scene.remove()
-  }
+  const deco = POOL.filter(x => x.key !== c.key).sort(() => Math.random() - .5).slice(0, 34).map(x => x.url)
+  await cardStorm({ card: c, img: image, deco, col: tierCol(c.r), tier: Math.min(6, Math.max(4, rk)), label: TIER[c.r].name, sfx })
 }
 
 // ================= SEASON PASS =================

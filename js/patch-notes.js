@@ -1,7 +1,8 @@
 // Increase this number and update the notes for each player-facing patch.
-export const PATCH_VERSION = 2026112906
+export const PATCH_VERSION = 2026112907
 
 const NOTES = [
+  ['NEW: Card Storm Pulls', ['Pulling a Legendary, Mythic or Rainbow now triggers the Card Storm: a vortex of cards spins around you in 3D, speeds up, collapses into a blinding core, then your card flies out of the void spinning and flips to reveal itself.', 'The rarer the card, the bigger it gets: Mythics add screen shake and a faster vortex, Rainbows cycle through every colour.']],
   ['40 New Gear', ['Seven new TOP TIER Gold pieces: Six Eyes, One For All, Shadow Monarch’s Authority, Nine-Tails Chakra, Sun Breathing, Star Platinum and Hōgyoku Core.', 'Plus Igris, Beru, Rinne Sharingan, The World, Demon Slayer Mark and more.']],
   ['3 New Dead Zones', ['The Ant King (HxH): Pitou, Pouf, then Meruem, who evolves every turn. Full clear: Mythic Meruem.', 'The Ten Commandments (Seven Deadly Sins): Estarossa, Demon King Meliodas, then Zeldris, where switching on Piety rounds is punished. Full clear: Mythic Zeldris.', 'The Absorption (Dragon Ball): Kid Buu, then Super Buu absorbing your fighters. The final stage is the hardest fight in the game. Full clear: Mythic Super Buu.']],
   ['4 New Chronicle Breaks', ['The Poor Man’s Rose (HxH): fight beside Netero or stop the Royal Guard.', 'The Night of the Massacre (Naruto): save Shisui or stop Itachi. Tsukuyomi steals your turn unless you Guard.', 'Shibuya: The Eight-Handled Sword (JJK, very hard): protect Megumi or destroy Mahoraga.', 'The Yellow Box Warehouse (Death Note, very hard): save L or expose Kira. Write the Name KOs your weakest fighter unless you Guard.', 'New Mythics: Netero, Itachi, Itachi & Sasuke, Mahoraga, Megumi, Light (Kira), L and Rem. Legendary Shisui.']],
