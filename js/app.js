@@ -1,4 +1,4 @@
-import { showPatchNotes } from './patch-notes.js?v=claude-pn48'
+import { showPatchNotes } from './patch-notes.js?v=claude-pn49'
 import { GEAR_BASES, TIERS as GEAR_TIERS, SLOT_TIER, MAIN_LABEL, gearIcon, mainStats, subText, applyGear, gearReqOk, GEAR_REQ } from './gear.js?v=claude-ble3'
 import { radioButton } from './radio.js?v=claude-music-2'
 import { cardStorm } from './pull-storm.js?v=claude-storm-1'
