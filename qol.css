@@ -359,3 +359,9 @@ img[data-asc] { animation: ascAura 2.8s ease-in-out infinite; border-radius: 10p
 .rd-ctl { display: flex; gap: 6px; align-items: center } .rd-ctl button { width: 34px; height: 30px; border-radius: 6px; border: 1px solid rgba(255,255,255,.15); background: rgba(255,255,255,.06); color: #fff; cursor: pointer } .rd-ctl .rd-pp { background: #ff4fd8; border-color: #ff4fd8; color: #160818; font-weight: 900 } .rd-sh.on { border-color: #9ae4ff; color: #9ae4ff } .rd-vol { flex: 1; accent-color: #ff4fd8 }
 .rd-list { display: grid; gap: 4px; margin: 10px 0; max-height: 160px; overflow: auto } .rd-st { display: flex; align-items: center; gap: 4px; border-radius: 5px; background: rgba(255,255,255,.04) } .rd-st.on { background: rgba(255,79,216,.18) } .rd-sb { flex: 1; text-align: left; padding: 7px 8px; background: none; border: 0; color: #fff; font: 800 12px var(--eUI, Inter); cursor: pointer }
 .rd-add { display: grid; gap: 5px } .rd-add input { padding: 7px 8px; border-radius: 5px; border: 1px solid rgba(255,255,255,.15); background: rgba(0,0,0,.35); color: #fff; font: 600 12px var(--eUI, Inter) } .rd-ab { padding: 7px; border-radius: 5px; border: 0; background: #ffd36a; color: #1a1000; font: 900 11px var(--eUI, Inter); letter-spacing: .08em; cursor: pointer } .rd-msg { font: 600 10.5px var(--eUI, Inter); color: #b9b0d8 }
+/* banner hero: compact */
+.bnr-info h2 { font-size: clamp(26px, 3.4vw, 46px) !important; line-height: 1.02 !important; max-width: 560px; margin: 6px 0 !important }
+.bnr-info { gap: 6px !important }
+.bnr { min-height: 300px !important; padding: 22px 40px !important }
+.bnr h2 { font-size: clamp(32px, 3.6vw, 52px) !important; line-height: .95 !important; margin: 6px 0 !important }
+.bnr .bnr-cards { transform: scale(.85); transform-origin: center right }
