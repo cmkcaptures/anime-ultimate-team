@@ -3,7 +3,7 @@ export const TIERS = { U: { name: 'UNIQUE', subs: 3, up: 3000, ref: 150, salv: 0
 export const SLOT_TIER = ['G', 'S', 'B'] // legacy labels only: any gear fits any slot now
 // requirements: minimum card rarity per gear tier (C<U<R<E<L<M<X)
 export const GEAR_REQ = { U: null, G: { minR: 'L', text: 'Legendary or higher' }, S: { minR: 'E', text: 'Epic or higher' }, B: null }
-export const hasGearTag = (card, tag) => !!card && (card.anime === tag || card.faction === tag || (card.cat || []).includes(tag) || (card.aura || []).includes(tag) || (card.arch || []).includes(tag))
+export const hasGearTag = (card, tag) => !!card && ((tag === 'TRANSFORM' && !!(card.transformations || card.form)) || card.anime === tag || card.faction === tag || (card.cat || []).includes(tag) || (card.aura || []).includes(tag) || (card.arch || []).includes(tag))
 export function gearReqOk(card, it) { const only = GEAR_BASES[it.b].only; if (only) return !!card && card.id === only; const tg = GEAR_BASES[it.b].tag; if (tg && !hasGearTag(card, tg)) return false; const q = GEAR_REQ[GEAR_BASES[it.b].t]; return !q || 'CURELMX'.indexOf(card.r) >= 'CURELMX'.indexOf(q.minR) }
 export const GEAR_BASES = {
   // UNIQUE: one exact card only. Built to make an older unit meta-relevant again.
@@ -21,6 +21,18 @@ export const GEAR_BASES = {
   u_grimmjow: { name: 'Pantera', t: 'U', main: 'str', only: 'grimmjow_release_drop', onlyName: 'Grimmjow (Sealed Form)', fx: { dmg: 25, crit: 15, pierce: 1, typeNeutral: 1 }, fxText: 'Grimmjow only. +25% damage, +15% crit, ignores Guard, no type disadvantage.' },
   u_nel: { name: 'Gamuza', t: 'U', main: 'hp', only: 'nel_gamuza', onlyName: 'Nel (Sealed Form)', fx: { dmg: 25, dr: 15, teamHeal: 3, typeNeutral: 1 }, fxText: 'Nel only. +25% damage, takes 15% less damage, team heals 3% a turn, no type disadvantage.' },
   // TAG gear: only fighters with this faction / category / aura tag can equip it
+  t_db1: { name: 'Potara Fusion Core', t: 'G', main: 'both', tag: 'DBZ', tagName: 'Dragon Ball', fx: { dmg: 24, crit: 12, pierce: 1 }, fxText: 'DRAGON BALL ONLY · +24% damage, +12% crit, ignores Guard.' },
+  t_db2: { name: 'Saiyan Zenkai', t: 'S', main: 'hp', tag: 'DBZ', tagName: 'Dragon Ball', fx: { dr: 15, regen: 4, ramp: 4, rampMax: 20 }, fxText: 'DRAGON BALL ONLY · Takes 15% less damage, heals 4% a turn, +4% damage each turn up to +20%.' },
+  t_vil1: { name: 'Tyrant’s Crown', t: 'G', main: 'str', tag: 'Villains', fx: { dmg: 22, drain: 15, exec: 15 }, fxText: 'VILLAINS ONLY · +22% damage, steals 15% of damage as HP, finishes enemies below 15%.' },
+  t_vil2: { name: 'Mark of Malice', t: 'S', main: 'bla', tag: 'Villains', fx: { spec: 20, crit: 10 }, fxText: 'VILLAINS ONLY · +20% Special damage, +10% crit.' },
+  t_ds1: { name: 'Hashira Haori', t: 'G', main: 'str', tag: 'DS', tagName: 'Demon Slayer', fx: { dmg: 22, crit: 15, dodge: 10 }, fxText: 'DEMON SLAYER ONLY · +22% damage, +15% crit, 10% dodge.' },
+  t_ds2: { name: 'Total Concentration', t: 'S', main: 'hp', tag: 'DS', tagName: 'Demon Slayer', fx: { regen: 5, dr: 12 }, fxText: 'DEMON SLAYER ONLY · Heals 5% a turn, takes 12% less damage.' },
+  t_jjk1: { name: 'Cursed Energy Reserve', t: 'G', main: 'bla', tag: 'JJK', tagName: 'Jujutsu Kaisen', fx: { spec: 25, dmg: 12, pierce: 1 }, fxText: 'JUJUTSU KAISEN ONLY · +25% Special damage, +12% damage, ignores Guard.' },
+  t_jjk2: { name: 'Reverse Cursed Technique', t: 'S', main: 'hp', tag: 'JJK', tagName: 'Jujutsu Kaisen', fx: { regen: 6, dr: 10 }, fxText: 'JUJUTSU KAISEN ONLY · Heals 6% a turn, takes 10% less damage.' },
+  t_tf1: { name: 'Limit Breaker', t: 'G', main: 'both', tag: 'TRANSFORM', tagName: 'Transforming fighters', fx: { dmg: 25, dr: 15 }, fxText: 'TRANSFORMING FIGHTERS ONLY · +25% damage, takes 15% less damage.' },
+  t_tf2: { name: 'Awakening Catalyst', t: 'S', main: 'hp', tag: 'TRANSFORM', tagName: 'Transforming fighters', fx: { regen: 4, crit: 12 }, fxText: 'TRANSFORMING FIGHTERS ONLY · Heals 4% a turn, +12% crit.' },
+  t_jo1: { name: 'Requiem Arrow', t: 'G', main: 'both', tag: 'JJBA', tagName: 'JoJo', fx: { dmg: 22, reflect: 20, dodge: 10 }, fxText: 'JOJO ONLY · +22% damage, reflects 20% of damage taken, 10% dodge.' },
+  t_jo2: { name: 'Stand Rush', t: 'S', main: 'str', tag: 'JJBA', tagName: 'JoJo', fx: { doubleStrike: 25, crit: 10 }, fxText: 'JOJO ONLY · Strikes have a 25% chance to hit twice, +10% crit.' },
   b_kyoka: { name: 'Kyōka Suigetsu', t: 'G', main: 'bla', tag: 'BLE', tagName: 'Bleach', fx: { dmg: 22, dodge: 20, spec: 15 }, fxText: 'BLEACH ONLY · Complete Hypnosis: +22% damage, 20% dodge, +15% Special damage.' },
   b_tensa: { name: 'Tensa Zangetsu', t: 'G', main: 'str', tag: 'BLE', tagName: 'Bleach', fx: { dmg: 28, crit: 15, pierce: 1 }, fxText: 'BLEACH ONLY · Bankai: +28% damage, +15% crit, ignores Guard.' },
   b_sokyoku: { name: 'Sōkyoku Phoenix', t: 'G', main: 'hp', tag: 'BLE', tagName: 'Bleach', fx: { dr: 22, regen: 5, teamDmg: 10 }, fxText: 'BLEACH ONLY · Takes 22% less damage, heals 5% a turn, team deals +10% damage.' },
