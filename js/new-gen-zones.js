@@ -45,17 +45,17 @@ export const NEW_GEN_ZONES = [
   { id: 'ng-ant', name: 'The Ant King', sub: 'New Gen · Hunter x Hunter', stages: [
     stage(21, 'The Royal Guard', 'neferpitou_royal_guard', 'rush', 'Pitou marks a fighter for Terpsichora. Guard, shield or switch them before it lands.', { pow: 0.55, hp: 2.4, dmg: 0.95, cap: 0.12 }),
     stage(22, 'Spiritual Message', 'shaiapouf_royal_guard', 'read', 'Pouf reads your next move. Avoid the called Art or his scales punish it.', { pow: 0.55, hp: 2.4, dmg: 1, cap: 0.12 }),
-    stage(23, 'The King', 'meruem_ant_king', 'break', 'Meruem is charging Photon. Break his Guard before it lands. He evolves every turn and enrages below half HP.', { hp: 1.35, dmg: 3.9, cap: 0.46 }),
+    stage(23, 'The King', 'meruem_ant_king', 'break', 'Meruem is charging Photon. Break his Guard before it lands. He evolves every turn and enrages below half HP.', { hp: 0.95, dmg: 3.2, cap: 0.4 }),
   ] },
   { id: 'ng-tc', name: 'The Ten Commandments', sub: 'New Gen · Seven Deadly Sins', stages: [
     stage(24, 'Commandment of Love', 'estarossa_love', 'mix', 'Estarossa’s Full Counter punishes repetition. Change your Art every turn.', { pow: 0.55, hp: 2.6, dmg: 1, cap: 0.12 }),
     stage(25, 'The Demon King’s Son', 'meliodas_demon_king', 'illusion', 'Read the warning every round: some rounds punish the wrong Art, others punish switching.', { pow: 0.55, hp: 2.5, dmg: 1.05, cap: 0.13 }),
-    stage(26, 'Commandment of Piety', 'zeldris_executioner', 'stay', 'Piety: anyone who turns their back is executed. On Piety rounds, switching is punished hard. Stay in and defend.', { hp: 1.4, dmg: 4.2, cap: 0.48 }),
+    stage(26, 'Commandment of Piety', 'zeldris_executioner', 'stay', 'Piety: anyone who turns their back is executed. On Piety rounds, switching is punished hard. Stay in and defend.', { hp: 0.9, dmg: 3.4, cap: 0.42 }),
   ] },
   { id: 'ng-buu', name: 'The Absorption', sub: 'New Gen · Dragon Ball', stages: [
     stage(27, 'Kid Buu', 'majin_buu_kid_buu', 'mix', 'Kid Buu copies whatever you repeat. Never use the same Art twice in a row.', { pow: 0.55, hp: 3, dmg: 1.15, cap: 0.14 }),
     stage(28, 'Absorption', 'super_buu_gohan', 'rotate', 'Buu marks a fighter to absorb. Switch the marked fighter out or they’re eaten. Plan your bench order.', { pow: 0.6, hp: 3, dmg: 1.2, cap: 0.15 }),
-    stage(29, 'The End of Everything', 'super_buu_gohan', 'illusion', 'The hardest fight in the game. He reads you, punishes switching, regenerates and enrages. Read every warning. Bring healing, damage reduction and a deep bench.', { hp: 1.6, dmg: 4.8, cap: 0.52 }),
+    stage(29, 'The End of Everything', 'super_buu_gohan', 'illusion', 'The hardest fight in the game. He reads you, punishes switching, regenerates and enrages. Read every warning. Bring healing, damage reduction and a deep bench.', { hp: 0.85, dmg: 3.7, cap: 0.45 }),
   ] },
 ]
 
