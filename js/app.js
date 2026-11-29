@@ -2035,7 +2035,7 @@ async function walkout(ov, FXC, c, rk) {
   if (reduce || !ov.isConnected) return
   const image = new Image(); image.src = await thumbURL(c, 440, true); image.alt = c.name + ' · ' + c.ver
   if (!ov.isConnected) return
-  const deco = POOL.filter(x => x.key !== c.key).sort(() => Math.random() - .5).slice(0, 34).map(x => x.url)
+  const deco = POOL.filter(x => x.key !== c.key).sort(() => Math.random() - .5).slice(0, document.documentElement.classList.contains('perf-lite') ? 14 : 34).map(x => 'atg/t/' + x.url.split('/').pop().replace(/.[a-z]+$/i, '') + '.webp')
   await cardStorm({ card: c, img: image, deco, col: tierCol(c.r), tier: Math.min(6, Math.max(4, rk)), label: TIER[c.r].name, sfx })
 }
 
