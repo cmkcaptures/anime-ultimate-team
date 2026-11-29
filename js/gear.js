@@ -3,7 +3,7 @@ export const TIERS = { U: { name: 'UNIQUE', subs: 3, up: 3000, ref: 150, salv: 0
 export const SLOT_TIER = ['G', 'S', 'B'] // legacy labels only: any gear fits any slot now
 // requirements: minimum card rarity per gear tier (C<U<R<E<L<M<X)
 export const GEAR_REQ = { U: null, G: { minR: 'L', text: 'Legendary or higher' }, S: { minR: 'E', text: 'Epic or higher' }, B: null }
-export const hasGearTag = (card, tag) => !!card && (card.faction === tag || (card.cat || []).includes(tag) || (card.aura || []).includes(tag) || (card.arch || []).includes(tag))
+export const hasGearTag = (card, tag) => !!card && (card.anime === tag || card.faction === tag || (card.cat || []).includes(tag) || (card.aura || []).includes(tag) || (card.arch || []).includes(tag))
 export function gearReqOk(card, it) { const only = GEAR_BASES[it.b].only; if (only) return !!card && card.id === only; const tg = GEAR_BASES[it.b].tag; if (tg && !hasGearTag(card, tg)) return false; const q = GEAR_REQ[GEAR_BASES[it.b].t]; return !q || 'CURELMX'.indexOf(card.r) >= 'CURELMX'.indexOf(q.minR) }
 export const GEAR_BASES = {
   // UNIQUE: one exact card only. Built to make an older unit meta-relevant again.
@@ -21,6 +21,9 @@ export const GEAR_BASES = {
   u_grimmjow: { name: 'Pantera', t: 'U', main: 'str', only: 'grimmjow_release_drop', onlyName: 'Grimmjow (Sealed Form)', fx: { dmg: 25, crit: 15, pierce: 1, typeNeutral: 1 }, fxText: 'Grimmjow only. +25% damage, +15% crit, ignores Guard, no type disadvantage.' },
   u_nel: { name: 'Gamuza', t: 'U', main: 'hp', only: 'nel_gamuza', onlyName: 'Nel (Sealed Form)', fx: { dmg: 25, dr: 15, teamHeal: 3, typeNeutral: 1 }, fxText: 'Nel only. +25% damage, takes 15% less damage, team heals 3% a turn, no type disadvantage.' },
   // TAG gear: only fighters with this faction / category / aura tag can equip it
+  b_kyoka: { name: 'Kyōka Suigetsu', t: 'G', main: 'bla', tag: 'BLE', tagName: 'Bleach', fx: { dmg: 22, dodge: 20, spec: 15 }, fxText: 'BLEACH ONLY · Complete Hypnosis: +22% damage, 20% dodge, +15% Special damage.' },
+  b_tensa: { name: 'Tensa Zangetsu', t: 'G', main: 'str', tag: 'BLE', tagName: 'Bleach', fx: { dmg: 28, crit: 15, pierce: 1 }, fxText: 'BLEACH ONLY · Bankai: +28% damage, +15% crit, ignores Guard.' },
+  b_sokyoku: { name: 'Sōkyoku Phoenix', t: 'G', main: 'hp', tag: 'BLE', tagName: 'Bleach', fx: { dr: 22, regen: 5, teamDmg: 10 }, fxText: 'BLEACH ONLY · Takes 22% less damage, heals 5% a turn, team deals +10% damage.' },
   e_las_noches: { name: 'Throne of Las Noches', t: 'G', main: 'hp', tag: 'Espada', fx: { teamDmg: 10, dr: 15, regen: 3 }, fxText: 'ESPADA ONLY · Team deals +10% damage, takes 15% less damage, heals 3% a turn.' },
   e_resurreccion: { name: 'Resurrección Seal', t: 'G', main: 'str', tag: 'Espada', fx: { dmg: 22, crit: 12, pierce: 1 }, fxText: 'ESPADA ONLY · +22% damage, +12% crit, ignores Guard.' },
   e_hollow_hole: { name: 'Hollow Hole', t: 'S', main: 'bla', tag: 'Espada', fx: { drain: 15, spec: 15 }, fxText: 'ESPADA ONLY · Steals 15% of damage as HP, +15% Special damage.' },

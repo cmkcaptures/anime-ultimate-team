@@ -1,5 +1,5 @@
 import { showPatchNotes } from './patch-notes.js?v=claude-pn48'
-import { GEAR_BASES, TIERS as GEAR_TIERS, SLOT_TIER, MAIN_LABEL, gearIcon, mainStats, subText, applyGear, gearReqOk, GEAR_REQ } from './gear.js?v=claude-tag1'
+import { GEAR_BASES, TIERS as GEAR_TIERS, SLOT_TIER, MAIN_LABEL, gearIcon, mainStats, subText, applyGear, gearReqOk, GEAR_REQ } from './gear.js?v=claude-ble3'
 import { radioButton } from './radio.js?v=claude-music-2'
 import { cardStorm } from './pull-storm.js?v=claude-storm-1'
 import { homeLife } from './home-life.js?v=claude-home-1'
@@ -12,7 +12,7 @@ import { cardCounterPage } from './card-counter.js?v=counter-1'
 import { matchesCard, spendableCopies, keepReveal } from './qol.js?v=qol-1'
 import { formCard } from './transformations.js?v=fusion-captains-1'
 import { createFX } from './fx2d.js?v=mobile-render'
-import { initBattle, battlePage, startBattle, synergy, beats, SYN, combosFor, DRAGONS, isDragon, leadHits, leaderInfo, teamAuras, auraHits, AURA_PCT, tagsOf, teamLinks, squadBond, multiverse } from './battle.js?v=claude-items4'
+import { initBattle, battlePage, startBattle, synergy, beats, SYN, combosFor, DRAGONS, isDragon, leadHits, leaderInfo, teamAuras, auraHits, AURA_PCT, tagsOf, teamLinks, squadBond, multiverse } from './battle.js?v=claude-ble3'
 const ARCH_ICON = { Protagonist: '🔥', Rival: '⚡', Mentor: '📖', Sovereign: '👑', Monster: '👹', Blademaster: '⚔️', Tactician: '🧠', Berserker: '💥', Guardian: '🛡️', Heroine: '🌸', Speedster: '💨' }
 const auraTag = t => t.startsWith('ARCH:') ? (ARCH_ICON[t.slice(5)] || '') + ' ' + t.slice(5) : t.startsWith('S:') ? ANAME(t.slice(2)) : t
 import * as ACC from './account.js?v=claude-backup-1'
@@ -2781,7 +2781,7 @@ function gearPicker(key, slot) {
       det.innerHTML = ''; const it = G.items[sel]; if (!it) return
       const B = GEAR_BASES[it.b], ok = gearReqOk(card, it), info = h('div', 'gp2-info'), nm = h('b'); nm.textContent = B.name + ' +' + (it.lvl || 0); info.append(nm)
       for (const [k, txt] of gearLines(it)) { const l = h('span', 'gl-' + k); l.textContent = txt; info.append(l) }
-      const q = B.only ? { text: 'EXCLUSIVE · ' + B.onlyName } : B.tag ? { text: B.tag.toUpperCase() + ' ONLY' + (GEAR_REQ[B.t] ? ' · ' + GEAR_REQ[B.t].text : '') } : GEAR_REQ[B.t]; if (q) { const rq = h('small', 'gp-req' + (ok ? '' : ' no')); rq.textContent = (ok ? '✓ ' : '✗ ') + (B.only ? '' : 'Requires ') + q.text; info.append(rq) }
+      const q = B.only ? { text: 'EXCLUSIVE · ' + B.onlyName } : B.tag ? { text: (B.tagName || B.tag).toUpperCase() + ' ONLY' + (GEAR_REQ[B.t] ? ' · ' + GEAR_REQ[B.t].text : '') } : GEAR_REQ[B.t]; if (q) { const rq = h('small', 'gp-req' + (ok ? '' : ' no')); rq.textContent = (ok ? '✓ ' : '✗ ') + (B.only ? '' : 'Requires ') + q.text; info.append(rq) }
       const ow = owner(sel); if (ow && ow !== key) { const n = h('small', 'gp-own'); n.textContent = 'Also on ' + (BYKEY[ow]?.name || 'another card') + ' · fine if they’re in different teams'; info.append(n) }
       const btn = h('button', 'btn ' + (sel === cur ? 'dark' : 'gold') + ' big', sel === cur ? 'UNEQUIP' : 'EQUIP'); btn.disabled = !ok && sel !== cur
       btn.onclick = async () => { const r = await act('gearEquip', { key, slot, uid: sel === cur ? null : sel }); if (r.error) return; closeModal(); if (CUR === 'team') rerender(); else { cardDetail(key); setTimeout(() => document.querySelector('.rig')?.classList.add('zap'), 60) } }
@@ -2835,7 +2835,7 @@ function gearCatalog(tf = 'G') {
       const row = h('div', 'gcat-r'), info = h('div', 'gcat-i'), ms = mainStats({ b: id, lvl: 0 }); row.dataset.b = id
       info.append(h('b', '', B.name), h('small', '', Object.entries(ms).map(([k, v]) => '+' + v.toLocaleString() + ' ' + MAIN_LABEL[k]).join(' · ')))
       if (B.fxText) info.append(h('span', 'gcat-fx', '✦ ' + B.fxText))
-      if (B.only) info.append(h('em', 'gcat-only', '★ EXCLUSIVE · ' + B.onlyName)); else if (B.tag) info.append(h('em', 'gcat-only', '◆ ' + B.tag.toUpperCase() + ' ONLY')); else if (q) info.append(h('em', '', 'Needs a ' + q.text + ' fighter'))
+      if (B.only) info.append(h('em', 'gcat-only', '★ EXCLUSIVE · ' + B.onlyName)); else if (B.tag) info.append(h('em', 'gcat-only', '◆ ' + (B.tagName || B.tag).toUpperCase() + ' ONLY')); else if (q) info.append(h('em', '', 'Needs a ' + q.text + ' fighter'))
       const owned = B.t === 'U' && Object.values(G.items || {}).some(it => it.b === id)
       const buy = h('button', 'btn ' + (owned ? 'dark' : 'gold') + ' sm', owned ? '✓ OWNED' : '◈ ' + cost.toLocaleString()); buy.disabled = owned || (G.shards || 0) < cost
       buy.onclick = async () => { const r = await act('gearBuy', { base: id }); if (r.error) return; closeModal(); rerender(); r.gear && gearDetail(r.gear) }
