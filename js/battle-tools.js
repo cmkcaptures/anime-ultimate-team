@@ -51,7 +51,7 @@ export function fighterStatuses(f, passive, next, side, turn, enemyBasic) {
   if (next) {
     const requirements = []
     if (turn < (next.minTurn || 1)) requirements.push('Reach turn ' + next.minTurn)
-    const remaining = (next.fullTurns || 0) + 1 - ((side.formTurn || 0) - f.formEntered)
+    const remaining = (next.fullTurns || 0) - ((side.formTurn || 0) - f.formEntered)
     if (next.fullTurns && remaining > 0) requirements.push('Wait ' + remaining + ' more team turn' + (remaining === 1 ? '' : 's'))
     if (next.maxHpPercent && f.hp * 100 > f.max * next.maxHpPercent) requirements.push('Reach ' + next.maxHpPercent + '% HP or lower')
     if (side.gauge < next.gaugeCost) requirements.push('Gain ' + Math.ceil(next.gaugeCost - side.gauge) + '% more Ultimate gauge')

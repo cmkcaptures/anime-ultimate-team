@@ -13,7 +13,7 @@ import { TRANSFER_CAMPAIGN, CAMPAIGN_ART, campaignMission, campaignScale, missio
 import { RESCUE_NAMES } from './last-door.js?v=claude-dzbal-1'
 import { recordWaveArt, waveArtTax } from './wave.js?v=wave-1'
 import { rivalryLead, chargeBarrier, hakaiStep, VEGETA } from './rivalry.js?v=claude-dzbal-1'
-import { artPreview, battleInfo, fighterStatuses } from './battle-tools.js?v=claude-2'
+import { artPreview, battleInfo, fighterStatuses } from './battle-tools.js?v=hp50fix'
 import { addBattleRecap, addTurningPoints, createTurningPoints, recordWarMvp, warRecap } from './battle-recap.js?v=turning-1'
 import { fitWarPreset, warCardAllowed, warLineupError, warScore, WAR_REWARD, WAR_TITLE } from './war.js?v=qol-1'
 // AUT Battle — turn-based hybrid of DB Legends (Arts cards, Energy, Ultimates, switching) and TCG Pocket (turns, energy, bench).
@@ -21,7 +21,7 @@ import { fitWarPreset, warCardAllowed, warLineupError, warScore, WAR_REWARD, WAR
 import { TIER, TYPE, thumbURL } from './cardkit.js?v=claude-art3'
 import { sfx, sfxOn, music } from './sfx.js?v=claude-music-2'
 import { createFX } from './fx2d.js?v=mobile-render'
-import { nextTransformation, enterTransformation, advanceFormTurn } from './transformations.js?v=fusion-captains-1'
+import { nextTransformation, enterTransformation, advanceFormTurn } from './transformations.js?v=hp50fix'
 
 let X = null // app context: { h, $, cardImg, eff, BYKEY, POOL, P, act, go, toast, tierCol, ANAME }
 export function initBattle(ctx) { X = ctx }
@@ -3530,7 +3530,7 @@ export function startBattle(stage) {
     if (stage.storyTeam || !f || f.ko || f.pe.partner) return false
     if (f.card.transformations) return !!nextTransformation(f, side, B.turn)?.ready
     // only cards that really have a transformed form can transform (no generic power-up animation on normal cards)
-    return !f.transformed && !!f.card.form && f.hp / f.max < .5
+    return !f.transformed && !!f.card.form && f.hp * 2 <= f.max + 0.001
   }
   // In-place transformation: the fighter's own card charges, flips into the new form and bursts. The arena stays visible.
   async function transformFX(who, color, title, sub, kicker) {

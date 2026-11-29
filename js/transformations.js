@@ -17,7 +17,7 @@ export function nextTransformation(fighter, side, turn) {
   if (!next) return null
   const clock = side.formTurn || 0
   const ready = fusionReady(fighter) && shrineWaveReady(fighter) && fairyReady(fighter) && (!gtForm(fighter) || gtReady(fighter)) && turn >= (next.minTurn || 1) && side.gauge >= next.gaugeCost &&
-    (!next.fullTurns || clock - fighter.formEntered > next.fullTurns) &&
+    (!next.fullTurns || clock - fighter.formEntered >= next.fullTurns) &&
     (!next.maxHpPercent || fighter.hp * 100 <= fighter.max * next.maxHpPercent)
   return { ...next, ready }
 }
