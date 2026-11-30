@@ -290,3 +290,4 @@ Every AI adds an entry here at the end of a session (see AGENTS.md).
 - Chronicle tune from sims: w2b/a1b 4.7, a2 4.8, a2b 5.3, Pokemon 5.0-5.2.
 - Fix: gear effects were wiped when chain-transform cards (formCard) transformed; applyGear now stores gearFx and formCard re-adds it.
 - ToP chronicle (id top, 5 paths, bossAb powerimpact) + ng-monarch DZ (stages 30-32, reward antares). Jinwoo True Shadow Monarch in packs. Not simmed.
+- Team presets: 6 slots, preset deck cards (lead art bg, 6 mini faces, power, rename ✎, ACTIVE sheen). CSS in battle-tabs.css.

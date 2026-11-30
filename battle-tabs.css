@@ -58,3 +58,27 @@ html body .mtabs > .mtab { flex: 1 1 auto; justify-content: center; text-align: 
 html body .battle-tab-rail .battle-tab-arrow { display: none !important }
 html body :is(.hotstrip, .pass-reel, .ptrack, .recent) { justify-content: center }
 html body :is(.hotstrip, .pass-reel, .ptrack, .recent) > * { flex-shrink: 0 }
+
+/* TEAM PRESET DECK */
+html body .tm-top.tp-deck { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; align-items: stretch }
+html body .tp-deck .tm-pow { grid-column: 1 / -1; justify-self: end; order: -1 }
+html body .tp-card { position: relative; overflow: hidden; display: flex !important; flex-direction: column; align-items: flex-start; gap: 6px; min-height: 104px; padding: 10px 12px 9px !important; text-align: left; border-radius: 6px !important; border: 1px solid rgba(180,150,255,.18) !important; background: linear-gradient(160deg, #1a1230, #0d0a1a) !important; box-shadow: 0 6px 18px rgba(0,0,0,.35); transition: transform .18s cubic-bezier(.2,.8,.2,1), border-color .18s, box-shadow .18s; isolation: isolate }
+html body .tp-card:hover { transform: translateY(-3px); border-color: rgba(230,196,106,.5) !important; box-shadow: 0 10px 24px rgba(0,0,0,.45) }
+html body .tp-card .tp-bg { position: absolute; inset: 0; z-index: -1; background-size: cover; opacity: .28; filter: saturate(1.1); mask-image: linear-gradient(100deg, transparent 15%, #000 85%); -webkit-mask-image: linear-gradient(100deg, transparent 15%, #000 85%); transition: opacity .2s, transform .4s }
+html body .tp-card:hover .tp-bg { opacity: .42; transform: scale(1.05) }
+html body .tp-card.on { border-color: #e6c46a !important; box-shadow: 0 0 0 1px rgba(230,196,106,.45), 0 8px 26px rgba(230,196,106,.18) }
+html body .tp-card.on .tp-bg { opacity: .5 }
+html body .tp-no { font: 600 13px/1 Teko, Inter, sans-serif; letter-spacing: .12em; color: #8f86b8 }
+html body .tp-card.on .tp-no { color: #e6c46a }
+html body .tp-name { font: 600 22px/1 Teko, Inter, sans-serif; letter-spacing: .04em; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.8); max-width: calc(100% - 26px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+html body .tp-ren { position: absolute; top: 8px; right: 10px; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 3px; font-size: 12px; color: #cfc8ea; background: rgba(255,255,255,.06); opacity: .55; transition: opacity .15s, background .15s }
+html body .tp-ren:hover { opacity: 1; background: rgba(230,196,106,.25) }
+html body .tp-row { display: flex; gap: 3px }
+html body .tp-face { width: 24px; height: 24px; border-radius: 3px; background: #241a3a center / cover; border: 1px solid rgba(255,255,255,.12); display: block }
+html body .tp-face.r-M, html body .tp-face.r-X { border-color: #ff6ad5 } html body .tp-face.r-L { border-color: #e6c46a } html body .tp-face.r-E { border-color: #a77bff }
+html body .tp-meta { font: 700 10px Inter, sans-serif; letter-spacing: .12em; color: #a9a3c4 }
+html body .tp-card.empty .tp-meta { color: #6d6690 }
+html body .tp-on { position: absolute; right: 10px; bottom: 9px; font: 800 9px Inter, sans-serif; font-style: normal; letter-spacing: .2em; padding: 2px 6px; border-radius: 2px; background: #e6c46a; color: #2a1d05 }
+html body .tp-card.on::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 40%, rgba(255,255,255,.12) 50%, transparent 60%); background-size: 260% 100%; animation: tpSheen 3.2s ease-in-out infinite; pointer-events: none }
+@keyframes tpSheen { 0% { background-position: 120% 0 } 60%, 100% { background-position: -40% 0 } }
+@media (prefers-reduced-motion: reduce) { html body .tp-card.on::after { animation: none } }

@@ -2131,10 +2131,10 @@ function act(a) {
       o.n -= N.dup; P.shards -= sh; have.push(N.id); addXP(15)
       return { msg: N.id === 'aw' ? c.name + ' is fully AWAKENED!' : N.name + ' unlocked for ' + c.name + '.' }
     }
-    case 'teamPreset': { const i = +a.i; if (!(i >= 0 && i < 3) || !Array.isArray(a.team)) return { error: 'Bad preset.' }; const L = P.presets || (P.presets = []); L[i] = { name: String(a.name || 'Team').slice(0, 18), team: a.team.slice(0, 6).map(k => (k && P.club.cards[k] ? k : null)), deck: P.deckOn || 0 }; return { msg: 'Saved ' + L[i].name + '.' } }
+    case 'teamPreset': { const i = +a.i; if (!(i >= 0 && i < 6) || !Array.isArray(a.team)) return { error: 'Bad preset.' }; const L = P.presets || (P.presets = []); L[i] = { name: String(a.name || 'Team').slice(0, 18), team: a.team.slice(0, 6).map(k => (k && P.club.cards[k] ? k : null)), deck: P.deckOn || 0 }; return { msg: 'Saved ' + L[i].name + '.' } }
     case 'teamPresetLoad': {
       const i = Number(a.i)
-      if (!Number.isInteger(i) || i < 0 || i >= 3) return { error: 'Bad preset.' }
+      if (!Number.isInteger(i) || i < 0 || i >= 6) return { error: 'Bad preset.' }
       const preset = P.presets?.[i], saved = Array.isArray(preset) ? preset : preset?.team
       P.team = Array.from({ length: 6 }, (_, j) => saved?.[j] && own(saved[j]) ? saved[j] : null)
       if (Number.isInteger(preset?.deck) && deckP()[preset.deck]) P.deckOn = preset.deck

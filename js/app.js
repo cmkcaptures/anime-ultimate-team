@@ -879,8 +879,18 @@ PAGES.team = (el) => {
   for (const c of TC) if (c && LI.lead && leadHits(LI.lead, c)) c.boosted = 1
   const presets = ST.presets || []
   // tabs + power
-  const top = h('div', 'tm-top')
-  for (let i = 0; i < 3; i++) { const t = h('button', 'tm-tab' + (i === TTAB ? ' on' : ''), (presets[i] && presets[i].name) || 'Team ' + (i + 1))
+  const top = h('div', 'tm-top tp-deck')
+  const pTeam = i => i === TTAB ? P.team : (Array.isArray(presets[i]) ? presets[i] : presets[i] && presets[i].team) || []
+  for (let i = 0; i < 6; i++) {
+    const nm = (presets[i] && presets[i].name) || 'Team ' + (i + 1), tm = pTeam(i), cs = tm.map(k => k && BYKEY[k]).filter(Boolean)
+    const t = h('button', 'tm-tab tp-card' + (i === TTAB ? ' on' : '') + (cs.length ? '' : ' empty'))
+    const lead = cs[0]
+    t.innerHTML = `<i class="tp-bg"></i><span class="tp-no">${String(i + 1).padStart(2, '0')}</span><b class="tp-name"></b><span class="tp-ren" title="Rename">✎</span><div class="tp-row"></div><small class="tp-meta">${cs.length ? cs.length + '/6 · ' + teamPower(cs.map(c => eff(c))).toLocaleString() + ' PWR' : 'EMPTY SLOT'}</small>${i === TTAB ? '<em class="tp-on">ACTIVE</em>' : ''}`
+    t.querySelector('.tp-name').textContent = nm
+    if (lead) { t.querySelector('.tp-bg').style.backgroundImage = `url('${lead.url}')`; t.querySelector('.tp-bg').style.backgroundPosition = '50% ' + Math.round((lead.fy ?? .22) * 100) + '%' }
+    const row = t.querySelector('.tp-row')
+    for (let j = 0; j < 6; j++) { const c = tm[j] && BYKEY[tm[j]], f = h('i', 'tp-face' + (c ? ' r-' + c.r : '')); if (c) { f.style.backgroundImage = `url('${c.url}')`; f.style.backgroundPosition = '50% ' + Math.round((c.fy ?? .22) * 100) + '%' } row.append(f) }
+    t.querySelector('.tp-ren').onclick = async e => { e.stopPropagation(); const n = prompt('Name this team', nm); if (!n || !n.trim()) return; const r = await act('teamPreset', { i, name: n.trim().slice(0, 18), team: pTeam(i) }); if (!r.error) rerender() }
     t.onclick = async () => {
       if (i === TTAB || top.dataset.loading) return
       top.dataset.loading = '1'
