@@ -3213,7 +3213,7 @@ export function startBattle(stage) {
     el.querySelector('.be').innerHTML = `⚡ <b>${s.ki}</b>/${KI_MAX}`
     el.querySelector('.bk').innerHTML = s.team.map(g => `<i class="${g.ko ? 'ko' : ''}"></i>`).join('')
     
-    $a('.bct-t').textContent = B.over ? 'FINISHED' : B.busy ? 'RESOLVING' : 'YOUR TURN'
+    $a('.bct-t').textContent = B.over ? 'FINISHED' : B.busy ? 'RESOLVING' : 'YOUR TURN'; { const vs = $a('.bct-vs b'); if (vs) vs.textContent = 'T' + B.turn }
   }
   function hud(side, s) {
     const f = act(s), el = $a(`.ar-side.${side} .ar-hud`)
@@ -3706,7 +3706,7 @@ export function startBattle(stage) {
       FX().append(impact)
       setTimeout(() => impact.remove(), 520)
       { const [hx, hy] = ctr(tgt); FXC.hit(hx, hy, x.crit ? '#ff5a6a' : big ? '#ffc840' : col, !isActive ? .7 : ev.art === 'ultimate' ? 2.3 : big ? 1.6 : ev.art === 'blast' ? 1.15 : .9) }
-      const n = document.createElement('div'); n.className = 'dmg' + (x.crit ? ' crit' : '') + (big ? ' big' : '') + (x.mu > 1 ? ' adv' : ''); n.innerHTML = (x.crit ? '<small>CRITICAL!</small>' : '') + `<b>${(x.hpDamage ?? x.dmg).toLocaleString()}</b>`; if (x.crit) { const fl = document.createElement('div'); fl.className = 'critflash'; ov.append(fl); setTimeout(() => fl.remove(), 260) } n.style.animationDelay = (ev.hits.indexOf(x) * .09) + 's'
+      const n = document.createElement('div'); n.className = 'dmg' + (x.crit ? ' crit' : '') + (big ? ' big' : '') + (x.mu > 1 ? ' adv' : ''); n.innerHTML = (x.crit ? '<small>CRITICAL!</small>' : '') + `<b>${(x.hpDamage ?? x.dmg).toLocaleString()}</b>` + (() => { const why = []; if (x.mu > 1) why.push('ADVANTAGE'); else if (x.mu < 1) why.push('RESISTED'); const tdr = (PE(x.t || {card:{}}) || {}).dr; if (isActive && tdr >= 10) why.push('-' + Math.round(tdr) + '% DR'); return why.length ? '<em>' + why.join(' · ') + '</em>' : '' })(); if (x.crit || big) { const st = ov.querySelector('.ar-stage') || ov; st.classList.remove('shake', 'shake2'); void st.offsetWidth; st.classList.add(ev.art === 'ultimate' || (x.crit && big) ? 'shake2' : 'shake') }; if (x.crit) { const fl = document.createElement('div'); fl.className = 'critflash'; ov.append(fl); setTimeout(() => fl.remove(), 260) } n.style.animationDelay = (ev.hits.indexOf(x) * .09) + 's'
       const r = tgt.getBoundingClientRect(); n.style.left = (r.left + r.width / 2) + 'px'; n.style.top = (r.top + r.height * .35) + 'px'
       ov.append(n); setTimeout(() => n.remove(), 1100)
       if (isActive && x.crit) { floatTag(tgt, 'CRITICAL!', 'crit'); sfx('crit') }

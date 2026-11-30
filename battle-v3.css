@@ -283,3 +283,12 @@ html body #arena#arena.v3 .v3-rip { position: fixed; width: 10px; height: 10px; 
 #arena .ar-team.ready:hover { transform: translateY(-2px) scale(1.03); filter: brightness(1.15) }
 #arena .ar-team[hidden] { display: none !important }
 @media (min-width: 900px) { html body #arena#arena.v3 .ar-btns .ar-team { grid-column: 1 / -1; grid-row: auto } html body #arena#arena.v3 .ar-btns { grid-template-rows: auto auto 1fr !important } html body #arena#arena.v3 .ar-ctrl { height: auto !important; min-height: 176px } }
+/* overhaul: hit reasons, impact shake, turn counter */
+.dmg em { display: block; margin-top: 2px; font: 800 11px Inter, sans-serif; font-style: normal; letter-spacing: .18em; color: #e6c46a; text-shadow: 0 1px 0 #000, 0 0 8px rgba(0,0,0,.8) }
+.dmg.adv em { color: #8fe3a0 }
+.ar-stage.shake { animation: arShake .28s cubic-bezier(.3,.7,.4,1) }
+.ar-stage.shake2 { animation: arShake2 .5s cubic-bezier(.3,.7,.4,1) }
+@keyframes arShake { 25% { transform: translate(-5px, 3px) } 50% { transform: translate(4px, -3px) } 75% { transform: translate(-2px, 1px) } }
+@keyframes arShake2 { 15% { transform: translate(-10px, 6px) rotate(-.4deg) } 35% { transform: translate(9px, -6px) rotate(.4deg) } 55% { transform: translate(-6px, 4px) } 75% { transform: translate(3px, -2px) } }
+.bct-vs b { font: 600 30px/1 Teko, Inter, sans-serif; color: #e6c46a; letter-spacing: .04em; text-shadow: 0 0 14px rgba(230,196,106,.35) }
+@media (prefers-reduced-motion: reduce) { .ar-stage.shake, .ar-stage.shake2 { animation: none } }
