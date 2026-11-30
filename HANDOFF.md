@@ -286,3 +286,4 @@ Every AI adds an entry here at the end of a session (see AGENTS.md).
 - Battle overhaul pt1: hit-reason line under damage numbers (ADVANTAGE/RESISTED/-X% DR), screen shake on crits/big hits/ults, turn number in VS badge.
 - Battle overhaul pt2: colour-coded status chips (gear gold/buff green/debuff red/info blue), press burst on art cards, low-HP pulse.
 - Chronicle: wci (Katakuri, bossAb futuresight), alvarez (Irene/Zeref/Acnologia, enchant/dragonroar), masters (Cynthia/Leon, gmax). 7 new cards locked via chronicleReward. Tag gear t_op1/2, t_ft1/2, t_pk1/2 (icons cropped from art). NOT simmed yet; bg = card art.
+- All sideways menu rails (.mtabs, .chips, hotstrip, pass-reel, ptrack, recent, evo-line, tb-targets) now wrap; tab arrows hidden. (battle-tabs.css)

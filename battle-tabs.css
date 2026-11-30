@@ -48,3 +48,13 @@
   background: #b58afb;
   border-radius: 8px;
 }
+
+/* NO SIDEWAYS SCROLLING: every menu rail wraps so the whole list is visible at once */
+html body :is(.chips, .mtabs, .evo-line, .hotstrip, .pass-reel, .ptrack, .recent, .tb-targets) {
+  flex-wrap: wrap !important; overflow: visible !important; scroll-snap-type: none !important; row-gap: 8px;
+}
+html body .mtabs { justify-content: flex-start }
+html body .mtabs > .mtab { flex: 1 1 auto; justify-content: center; text-align: center; white-space: nowrap; min-width: 0 }
+html body .battle-tab-rail .battle-tab-arrow { display: none !important }
+html body :is(.hotstrip, .pass-reel, .ptrack, .recent) { justify-content: center }
+html body :is(.hotstrip, .pass-reel, .ptrack, .recent) > * { flex-shrink: 0 }
