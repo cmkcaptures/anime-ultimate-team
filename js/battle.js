@@ -3195,7 +3195,7 @@ export function startBattle(stage) {
     if (status.dataset.key !== statusKey) {
       status.dataset.key = statusKey
       status.replaceChildren(...statuses.map(entry => {
-        const chip = h('button', 'battle-status-chip')
+        const chip = h('button', 'battle-status-chip ' + (/Gear/.test(entry.label) ? 'k-gear' : /burn|poison|bleed|seal|stun|frozen|curse|mark|reversal|order|damp|hakai|weak|-\d+% dmg/i.test(entry.label + ' ' + entry.detail) && !/takes|reduc/i.test(entry.label) ? 'k-bad' : /shield|⬡|barrier|guard|resolve|regen|\+\d/i.test(entry.label) ? 'k-good' : 'k-info'))
         chip.type = 'button'; chip.textContent = entry.label; chip.title = entry.detail
         chip.onclick = () => battleInfo(ov, f.card.name, [entry.detail])
         return chip
@@ -3288,7 +3288,7 @@ export function startBattle(stage) {
     const KIND = { strike: ['PHYSICAL', '#ff3d4a', '#ff9a3a'], blast: ['ENERGY', '#ffb020', '#fff04a'], guard: ['DEFENSE', '#20e0a0', '#a8ffda'], special: ['SIGNATURE', tcol(f.card), '#ffffff'], burst: ['TACTIC', '#ff3b6b', '#ffd0dc'], senzu: ['ITEM', '#3aa83a', '#d8ffb0'], cylinder: ['ITEM', '#c8102e', '#ffd23a'], rumble: ['ITEM', '#ff7ab0', '#ffe0ee'], finger: ['ITEM', '#8a0a2a', '#ffb0c0'], deathnote: ['ITEM', '#111', '#e0e0e0'], hogyoku: ['ITEM', '#7a3aff', '#e0d0ff'], wing: ['ITEM', '#ff9a1a', '#fff0a0'], scroll: ['ITEM', '#c8a050', '#fff3d0'], clock: ['ITEM', '#3a8aff', '#d0e8ff'], charge: ['TACTIC', '#ff9a00', '#ffe2a8'], transfer: ['TACTIC', '#3ab8ff', '#c8ecff'], heal: ['TACTIC', '#2fe0b0', '#c8fff0'], cleanse: ['TACTIC', '#a46bff', '#e8d8ff'] }
     s.hand.forEach((a, i) => {
       const d = gtArt(f, a) || ARTS[a], sp = a === 'special', [kind, c1, c2] = KIND[a], b = document.createElement('button')
-      b.className = 'art2 ' + a + (d.item ? ' item' : '')
+      b.className = 'art2 ' + a + (d.item ? ' item' : ''); b.addEventListener('pointerdown', () => { if (b.disabled) return; b.classList.remove('fire'); void b.offsetWidth; b.classList.add('fire') })
       b.style.cssText = `--c1:${c1};--c2:${c2};--rc:${rc};--i:${i - (s.hand.length - 1) / 2};--art:url("${d.item || f.card.url}");--fx:${d.item ? 50 : fx}%;--fy:${d.item ? 50 : fy}%`
       b.innerHTML = `<span class="fr"></span><span class="pic"></span><span class="holo"></span><span class="glints"><i></i><i></i><i></i><i></i></span>
         <span class="gem"><b>${a === 'burst' ? 'ALL' : artCost(f, a, s, B.ai)}</b></span><span class="kind">${kind}</span>

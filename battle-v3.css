@@ -292,3 +292,16 @@ html body #arena#arena.v3 .v3-rip { position: fixed; width: 10px; height: 10px; 
 @keyframes arShake2 { 15% { transform: translate(-10px, 6px) rotate(-.4deg) } 35% { transform: translate(9px, -6px) rotate(.4deg) } 55% { transform: translate(-6px, 4px) } 75% { transform: translate(3px, -2px) } }
 .bct-vs b { font: 600 30px/1 Teko, Inter, sans-serif; color: #e6c46a; letter-spacing: .04em; text-shadow: 0 0 14px rgba(230,196,106,.35) }
 @media (prefers-reduced-motion: reduce) { .ar-stage.shake, .ar-stage.shake2 { animation: none } }
+/* overhaul pt2: chip colours, press burst, danger HP */
+.bc.v3 .battle-status-chip.k-gear { background: rgba(201,162,74,.14) !important; border-color: rgba(230,196,106,.55) !important; color: #f0d68a !important }
+.bc.v3 .battle-status-chip.k-bad { background: rgba(239,90,90,.13) !important; border-color: rgba(239,90,90,.5) !important; color: #ffb1b1 !important }
+.bc.v3 .battle-status-chip.k-good { background: rgba(74,222,128,.11) !important; border-color: rgba(74,222,128,.45) !important; color: #a8f0c0 !important }
+.bc.v3 .battle-status-chip.k-info { background: rgba(95,208,255,.09) !important; border-color: rgba(95,208,255,.35) !important; color: #bfe8ff !important }
+html body #arena#arena.v3 .ar-hand .art2.fire::before { content: ""; position: absolute; inset: -4px; border-radius: inherit; border: 2px solid #fff; pointer-events: none; animation: artFire .38s ease-out forwards }
+@keyframes artFire { from { opacity: .9; transform: scale(.94) } to { opacity: 0; transform: scale(1.18) } }
+.bc.v3 .ar-hud.low .hp i, .bc.v3 .ar-hud .hp.low i { animation: hpDanger 1s ease-in-out infinite }
+.bc.v3 .ar-active .hpb s { transition: width .35s cubic-bezier(.2,.8,.2,1) }
+@keyframes hpDanger { 50% { filter: brightness(1.5) saturate(1.4) } }
+.bc.v3 .low { --danger: 1 }
+.bc.v3 .bct-s.low, .bc.v3 [class*="bct-s"].low { box-shadow: inset 0 0 0 1px rgba(239,90,90,.6), 0 0 18px rgba(239,90,90,.25) }
+@media (prefers-reduced-motion: reduce) { .bc.v3 .low .hp i, html body #arena#arena.v3 .ar-hand .art2.fire::before { animation: none } }

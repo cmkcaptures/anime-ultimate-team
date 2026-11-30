@@ -284,3 +284,4 @@ Every AI adds an entry here at the end of a session (see AGENTS.md).
 - Transform fix: HP-gated forms now trigger AT 50% (was strictly below); Baryon 'one full Kurama turn' no longer needs 2 turns.
 - Battle: '⚙ Gear ×N' status chip lists each equipped piece's effects + subs mid-match.
 - Battle overhaul pt1: hit-reason line under damage numbers (ADVANTAGE/RESISTED/-X% DR), screen shake on crits/big hits/ults, turn number in VS badge.
+- Battle overhaul pt2: colour-coded status chips (gear gold/buff green/debuff red/info blue), press burst on art cards, low-HP pulse.
