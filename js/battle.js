@@ -3295,7 +3295,8 @@ export function startBattle(stage) {
         <span class="sym">${ICON[a] || `<b class="tac-ic">${TAC_ICON[a]}</b>`}</span>
         <span class="plate"><b>${sp ? f.card.mv : d.name}</b><small>${sp ? (isAoe(f.card) ? 'HITS ALL ENEMIES' : 'MASSIVE SINGLE HIT') : d.desc.toUpperCase()}</small></span>`
       b.disabled = !my || s.ki < artCost(f, a, s, B.ai) || (a === 'burst' && s.ki < 2)
-      b.onclick = () => doArt(i)
+      { let lp; b.addEventListener('pointerdown', () => { clearTimeout(lp); lp = setTimeout(() => { b.__lp = 1; battleInfo(ov, sp ? f.card.mv : d.name, [sp ? (f.card.tx || []).join(' ') || d.desc : d.desc, 'Cost: ' + (a === 'burst' ? 'all' : artCost(f, a, s, B.ai)) + ' Energy']) }, 450) }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, () => clearTimeout(lp))); b.addEventListener('contextmenu', e => e.preventDefault()) }
+      b.onclick = () => { if (b.__lp) { b.__lp = 0; return } doArt(i) }
       hand.append(b)
     }) }
     for (const [i, button] of [...hand.children].entries()) {

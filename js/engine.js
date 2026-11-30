@@ -1704,6 +1704,18 @@ function act(a) {
       if (!cnt) return { error: 'No spare duplicates to shred.' }
       P.shards = (P.shards || 0) + got; return { msg: `Shredded ${cnt} duplicate${cnt > 1 ? 's' : ''} for ${got.toLocaleString()} shards.` }
     }
+    case 'bulkSell': {
+      let got = 0, cnt = 0
+      for (const k of [].concat(a.keys || []).slice(0, 500)) { const e = own(k), c = byKey(k); if (!e || !c || e.locked || e.favorite) continue; if ((c.arcReward || c.campReward || campaignLocked(c)) && e.n <= 1) continue; if (spare(k) < 1) continue; got += quickSell(c, e.lvl || 0); cnt++; e.n--; if (e.n <= 0) delete P.club.cards[k] }
+      if (!cnt) return { error: 'Nothing selected could be sold.' }
+      P.coins += got; return { msg: 'Sold ' + cnt + ' card' + (cnt > 1 ? 's' : '') + ' for ' + got.toLocaleString() + ' coins.' }
+    }
+    case 'gearSalvageMany': {
+      const G = gearP(), used = new Set(Object.values(G.eq).flat()); let got = 0, cnt = 0
+      for (const uid of [].concat(a.uids || []).slice(0, 500)) { const it = G.items[uid]; if (!it || used.has(uid) || it.locked) continue; got += GEAR_TIERS[GEAR_BASES[it.b].t].salv + (it.lvl || 0) * 5; delete G.items[uid]; cnt++ }
+      if (!cnt) return { error: 'Nothing selected could be salvaged.' }
+      G.shards = (G.shards || 0) + got; return { msg: 'Salvaged ' + cnt + ' gear for ' + got.toLocaleString() + ' gear shards.' }
+    }
     case 'sellDupes': {
       let got = 0, cnt = 0
       for (const k of Object.keys(P.club.cards)) { const e = own(k), c = byKey(k); if (!e || !c || e.locked || e.favorite) continue; const x = Math.min(e.n - 1, spare(k)); if (x < 1) continue; e.n -= x; got += x * quickSell(c, 0); cnt += x }

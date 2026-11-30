@@ -12,7 +12,7 @@ import { cardCounterPage } from './card-counter.js?v=counter-1'
 import { matchesCard, spendableCopies, keepReveal } from './qol.js?v=qol-1'
 import { formCard } from './transformations.js?v=nc1'
 import { createFX } from './fx2d.js?v=mobile-render'
-import { initBattle, battlePage, startBattle, synergy, beats, SYN, combosFor, DRAGONS, isDragon, leadHits, leaderInfo, teamAuras, auraHits, AURA_PCT, tagsOf, teamLinks, squadBond, multiverse } from './battle.js?v=nc1'
+import { initBattle, battlePage, startBattle, synergy, beats, SYN, combosFor, DRAGONS, isDragon, leadHits, leaderInfo, teamAuras, auraHits, AURA_PCT, tagsOf, teamLinks, squadBond, multiverse } from './battle.js?v=qol1'
 const ARCH_ICON = { Protagonist: '🔥', Rival: '⚡', Mentor: '📖', Sovereign: '👑', Monster: '👹', Blademaster: '⚔️', Tactician: '🧠', Berserker: '💥', Guardian: '🛡️', Heroine: '🌸', Speedster: '💨' }
 const auraTag = t => t.startsWith('ARCH:') ? (ARCH_ICON[t.slice(5)] || '') + ' ' + t.slice(5) : t.startsWith('S:') ? ANAME(t.slice(2)) : t
 import * as ACC from './account.js?v=claude-backup-1'
@@ -67,8 +67,9 @@ async function act(type, data = {}) {
   return r
 }
 let lastCoins = null
+function navDots() { try { const G = ST.gear || { items: {}, eq: {} }, used = new Set(Object.values(G.eq || {}).flat()), spareGear = Object.entries(G.items || {}).filter(([u]) => !used.has(u)).map(([, it]) => it), dot = (p, on) => document.querySelectorAll(`[data-go="${p}"]`).forEach(b => b.classList.toggle('has-dot', !!on)); dot('shop', ST.free && ST.free.charges > 0); dot('home', (ST.login && ST.login.can) || (ST.achievements || []).some(a => a.done && !a.claimed)); dot('team', P.team.some(k => k && BYKEY[k] && ((G.eq || {})[k] || [null, null, null]).filter(Boolean).length < 3 && spareGear.some(it => gearReqOk(BYKEY[k], it)))) } catch { } }
 function applyState(s) {
-  ST = s; P = s.profile
+  ST = s; P = s.profile; setTimeout(navDots, 0)
   ambience()
   { const eq = P.eq || {}; document.body.dataset.frame = eq.frame || ''; document.body.dataset.opener = eq.opener || ''; const sp = document.getElementById('sideProfile'); if (sp) sp.dataset.border = eq.border || '' }
   for (const n of s.notices || []) toast(n.text, n.kind === 'sold' ? 'gold' : 'ok')
@@ -497,6 +498,7 @@ PAGES.cards = (el, view) => {
     sell.onclick = async () => { if (!confirm('Sell ' + dc.n + ' spare duplicates for coins? One copy of each card is kept.')) return; const r = await act('sellDupes'); if (!r.error) rerender() }
     shred.onclick = async () => { if (!confirm('Shred ' + dc.n + ' spare duplicates into shards? One copy of each card is kept.')) return; const r = await act('shred', { all: 1 }); if (!r.error) rerender() }
     bar.append(sell, shred); el.append(bar) } }
+  { const bs = h('button', 'btn dark sm bk-open', '☑ BULK SELL'); bs.onclick = () => { const inTeam = new Set(P.team); const items = owned().filter(c => { const e = club()[c.key]; return e && !e.locked && !e.favorite && !inTeam.has(c.key) }).sort((a, b) => a.ovr - b.ovr).map(c => ({ id: c.key, r: c.r, el: cardImg(eff(c), 120), label: (club()[c.key].n || 1) > 1 ? '×' + club()[c.key].n : '' })); bulkPicker({ title: 'BULK SELL CARDS', items, confirmText: 'SELL', quick: [['ALL COMMONS', x => x.r === 'C'], ['ALL UNCOMMONS', x => x.r === 'U'], ['ALL RARES', x => x.r === 'R'], ['ALL EPICS', x => x.r === 'E']], run: keys => act('bulkSell', { keys }) }) }; el.append(bs) }
   const tools = h('div', ''); tools.style.cssText = 'display:flex;flex-direction:column;gap:10px;margin-top:14px'
   const MODES = ['OWNED', 'UNOWNED', 'ALL', 'BINDER', 'WATCHLIST']; const seg = segmented(MODES, Math.max(0, MODES.indexOf(CF.mode)), i => { CF.mode = MODES[i]; draw() })
   const q = h('input', 'field'); q.type = 'search'; q.placeholder = 'Search cards or abilities, e.g. shield break'; q.value = CF.q; q.oninput = () => { CF.q = q.value.trim().toLowerCase(); draw() }
@@ -2746,10 +2748,36 @@ function gearLines(it) {
   if (B.fxText) out.push(['fx', '★ ' + B.fxText])
   return out
 }
+const TIER_RANK = { U: 4, G: 3, S: 2, B: 1 }
+function gearScore(it) { const B = GEAR_BASES[it.b]; return (TIER_RANK[B.t] || 0) * 1000 + (it.lvl || 0) * 40 + (B.tag || B.only ? 120 : 0) + (it.subs || []).length * 10 }
+async function autoEquip(key) {
+  const G = ST.gear, card = BYKEY[key]; if (!G || !card) return
+  const mates = new Set([P.team, ...(ST.presets || []).map(p => Array.isArray(p) ? p : p && p.team)].filter(Array.isArray).filter(t => t.includes(key)).flat().filter(k => k && k !== key))
+  const taken = new Set(); for (const [k, arr] of Object.entries(G.eq)) if (mates.has(k)) for (const u of arr) if (u) taken.add(u)
+  const pick = Object.entries(G.items).filter(([u, it]) => !taken.has(u) && gearReqOk(card, it)).sort((a, b) => gearScore(b[1]) - gearScore(a[1]))
+  const chosen = [], bases = new Set(); for (const [u, it] of pick) { if (bases.has(it.b)) continue; chosen.push(u); bases.add(it.b); if (chosen.length === 3) break }
+  if (!chosen.length) return toast('No gear this card can wear.', 'err')
+  for (let s = 0; s < 3; s++) { const cur = (G.eq[key] || [])[s]; if (chosen[s] && cur !== chosen[s]) await act('gearEquip', { key, slot: s, uid: chosen[s] }) }
+  toast('Equipped the best ' + chosen.length + ' piece' + (chosen.length > 1 ? 's' : '') + '.', 'ok')
+}
+function bulkPicker({ title, items, quick, confirmText, run }) {
+  openModal(sh => {
+    const sel = new Set(), head = h('div', 'bk-head', '<h3></h3><small class="bk-n">0 selected</small>'); head.querySelector('h3').textContent = title
+    const qbar = h('div', 'bk-quick'), grid = h('div', 'bk-grid'), go2 = h('button', 'btn gold big bk-go', confirmText + ' (0)')
+    const paint = () => { grid.querySelectorAll('.bk-it').forEach(x => x.classList.toggle('on', sel.has(x.dataset.id))); head.querySelector('.bk-n').textContent = sel.size + ' selected'; go2.textContent = confirmText + ' (' + sel.size + ')'; go2.disabled = !sel.size }
+    for (const [lb, fn] of quick) { const b = h('button', 'mtab', lb); b.onclick = () => { const ids = items.filter(fn).map(x => x.id); const all = ids.every(i => sel.has(i)); ids.forEach(i => all ? sel.delete(i) : sel.add(i)); paint() }; qbar.append(b) }
+    const clr = h('button', 'mtab', 'CLEAR'); clr.onclick = () => { sel.clear(); paint() }; qbar.append(clr)
+    for (const it of items) { const b = h('button', 'bk-it'); b.dataset.id = it.id; b.append(it.el); if (it.label) b.append(h('small', '', it.label)); b.onclick = () => { sel.has(it.id) ? sel.delete(it.id) : sel.add(it.id); paint() }; grid.append(b) }
+    if (!items.length) grid.append(h('p', 'muted', 'Nothing here can be sold right now. Team members, locked, favourite and last story copies are protected.'))
+    go2.onclick = async () => { if (!sel.size || !confirm(confirmText + ' ' + sel.size + '? This cannot be undone.')) return; go2.disabled = true; const r = await run([...sel]); if (!r.error) { closeModal(); rerender() } else go2.disabled = false }
+    sh.append(head, qbar, grid, go2); paint()
+  }, true)
+}
 function loadoutRig(key, c) {
   const G = ST.gear, eq = G.eq[key] || [null, null, null], box = h('section', 'rig')
   box.innerHTML = '<header><small>装備 · LOADOUT RIG</small><button class="rig-arm">ARMORY ›</button></header><div class="rig-stage"><svg class="rig-lines" viewBox="0 0 300 260"><path d="M150 130 L150 34"/><path d="M150 130 L44 222"/><path d="M150 130 L256 222"/></svg><div class="rig-core"></div></div><div class="rig-tot"></div>'
   box.querySelector('.rig-arm').onclick = () => { closeModal(); go('armory') }
+  { const ae = h('button', 'rig-auto', '⚡ AUTO-EQUIP BEST'); box.querySelector('header').append(ae); ae.onclick = async () => { ae.disabled = true; try { await autoEquip(key) } finally { cardDetail(key) } } }
   const core = box.querySelector('.rig-core'); core.append(cardImg(c, 220))
   const stage = box.querySelector('.rig-stage')
   ;['top', 'bl', 'br'].forEach((pos, slot) => {
@@ -2820,6 +2848,7 @@ PAGES.armory = el => {
   const tabs = h('div', 'mtabs'); let f = window.__armF || 'ALL'
   for (const k of ['ALL', 'U', 'G', 'S', 'B']) { const b = h('button', 'mtab' + (f === k ? ' on' : ''), k === 'ALL' ? 'ALL' : GEAR_TIERS[k].name); b.onclick = () => { window.__armF = k; rerender() }; tabs.append(b) }
   el.append(tabs)
+  { const used = new Set(Object.values(G.eq).flat()), bs = h('button', 'btn dark sm bk-open', '☑ BULK SALVAGE'); bs.onclick = () => { const items = items0().filter(([u]) => !used.has(u)).sort((a, b) => gearScore(a[1]) - gearScore(b[1])).map(([u, it]) => ({ id: u, t: GEAR_BASES[it.b].t, el: gearTile(it), label: GEAR_BASES[it.b].name + ' +' + (it.lvl || 0) })); bulkPicker({ title: 'BULK SALVAGE GEAR', items, confirmText: 'SALVAGE', quick: [['ALL BRONZE', x => x.t === 'B'], ['ALL SILVER', x => x.t === 'S']], run: uids => act('gearSalvageMany', { uids }) }) }; const items0 = () => Object.entries(ST.gear.items); el.append(bs) }
   const gfA = window.__armGF || (window.__armGF = { q: '', kind: 'ALL' })
   el.append(gearFilterBar(gfA, () => { clearTimeout(window.__armT); window.__armT = setTimeout(() => { const y = scrollY; rerender(); requestAnimationFrame(() => { scrollTo(0, y); const i = document.querySelector('.gf-q'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length) } }) }, 250) }))
   const grid = h('div', 'arm-grid')

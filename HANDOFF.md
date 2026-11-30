@@ -291,3 +291,4 @@ Every AI adds an entry here at the end of a session (see AGENTS.md).
 - Fix: gear effects were wiped when chain-transform cards (formCard) transformed; applyGear now stores gearFx and formCard re-adds it.
 - ToP chronicle (id top, 5 paths, bossAb powerimpact) + ng-monarch DZ (stages 30-32, reward antares). Jinwoo True Shadow Monarch in packs. Not simmed.
 - Team presets: 6 slots, preset deck cards (lead art bg, 6 mini faces, power, rename ✎, ACTIVE sheen). CSS in battle-tabs.css.
+- QoL: auto-equip best (rig), bulkSell + gearSalvageMany engine actions w/ bulkPicker modal (Cards + Armory), nav red dots (shop free pack, home login/ach, team missing gear), long-press Art cards for info. Compare already existed.
