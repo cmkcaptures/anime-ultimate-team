@@ -1,8 +1,8 @@
 import { batchTax, batchDefense, batchTag, batchSpecial, batchUltimate, rewriteLethalHit, batchSupportSpecial } from './first-batch.js?v=balance-pass-1'
-import { chroniclePage } from './chronicle-ui.js?v=gfx1'
+import { chroniclePage } from './chronicle-ui.js?v=top1'
 import { ultraCut, victoryPose, teamCut } from './ult-fx.js?v=claude-ta-2'
 import { CRUCIBLE_STAGES, CRUCIBLE_ITEMS, crucibleReward, crucibleRewardText } from './crucible.js?v=claude-gshard'
-import { newGenBalance, newGenIntent, newGenFailed, newGenWarning } from './new-gen-zones.js?v=claude-b7t'
+import { newGenBalance, newGenIntent, newGenFailed, newGenWarning } from './new-gen-zones.js?v=top1'
 import { fusionCaptainSave } from './fusion-captains.js?v=1'
 import { draftPage } from './draft-page.js?v=1'
 import { shrineWaveSurvive, shrineActive, tojiLink } from './shrine-wave.js?v=2'
@@ -21,7 +21,7 @@ import { fitWarPreset, warCardAllowed, warLineupError, warScore, WAR_REWARD, WAR
 import { TIER, TYPE, thumbURL } from './cardkit.js?v=claude-art3'
 import { sfx, sfxOn, music } from './sfx.js?v=claude-music-2'
 import { createFX } from './fx2d.js?v=mobile-render'
-import { nextTransformation, enterTransformation, advanceFormTurn } from './transformations.js?v=gfx1'
+import { nextTransformation, enterTransformation, advanceFormTurn } from './transformations.js?v=top1'
 
 let X = null // app context: { h, $, cardImg, eff, BYKEY, POOL, P, act, go, toast, tierCol, ANAME }
 export function initBattle(ctx) { X = ctx }
@@ -3924,6 +3924,7 @@ export function startBattle(stage) {
       else if (ab.id === 'enchant') { if (act(you).guard) log(`${ab.name}! You Guarded the enchantment.`); else { you.ki = Math.max(0, you.ki - 2); for (const f of you.team) if (!f.ko) f.hp = Math.max(1, f.hp - Math.round(f.max * .15)); log(`${ab.name}! Your team loses 15% HP and 2 Energy.`) } }
       else if (ab.id === 'dragonroar') { const g = !!act(you).guard; for (const f of you.team) if (!f.ko) f.hp = Math.max(1, f.hp - Math.round(f.max * (g ? .14 : .32))); log(g ? `${ab.name}! Guarded: your team takes 14%.` : `${ab.name}! Your whole team takes 32%.`) }
       else if (ab.id === 'gmax') { const g = !!act(you).guard; for (const f of you.team) if (!f.ko) { f.hp = Math.max(1, f.hp - Math.round(f.max * (g ? .1 : .2))); if (!g) { f.burn = 6; f.burnT = 3 } } log(g ? `${ab.name}! Guarded: your team takes 10%.` : `${ab.name}! Your team takes 20% and burns.`) }
+      else if (ab.id === 'powerimpact') { const g = !!act(you).guard, t = act(you); if (t && !t.ko) t.hp = Math.max(1, t.hp - Math.round(t.max * (g ? .1 : .35))); log(g ? `${ab.name}! Guarded: ${t.card.name} takes 10%.` : `${ab.name}! ${t.card.name} takes 35%.`) }
       else if (ab.id === 'magma') { if (act(you).guard) log(`${ab.name}! You Guarded the magma.`); else { for (const f of you.team) if (!f.ko) { f.burn = 6; f.burnT = 3 } log(`${ab.name}! Your whole team is burning.`) } }
       else if (ab.id === 'illusion') { if (act(you).guard) log(`${ab.name}! You Guarded and saw through the illusion.`); else { you.ki = Math.max(0, you.ki - 3); log(`${ab.name}! The illusion drains 3 Energy.`) } }
       else if (ab.id === 'beastrage') { boss.pe = { ...(boss.pe || {}), dmg: ((boss.pe || {}).dmg || 0) + 15 }; log(`${ab.name}! ${boss.card.name} gains +15% damage.`) }

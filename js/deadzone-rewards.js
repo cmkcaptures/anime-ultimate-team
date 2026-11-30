@@ -11,6 +11,7 @@ const REWARD_IDS = {
   'ng-ant': 'meruem_ant_king',
   'ng-tc': 'zeldris_executioner',
   'ng-buu': 'super_buu_gohan',
+  'ng-monarch': 'antares_dragon_monarch',
 }
 
 export function deadZoneReward(card) {

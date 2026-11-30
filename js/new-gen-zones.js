@@ -57,6 +57,11 @@ export const NEW_GEN_ZONES = [
     stage(28, 'Absorption', 'super_buu_gohan', 'rotate', 'Buu marks a fighter to absorb. Switch the marked fighter out or they’re eaten. Plan your bench order.', { pow: 0.6, hp: 3, dmg: 1.2, cap: 0.15 }),
     stage(29, 'The End of Everything', 'super_buu_gohan', 'illusion', 'The hardest fight in the game. He reads you, punishes switching, regenerates and enrages. Read every warning. Bring healing, damage reduction and a deep bench.', { hp: 0.85, dmg: 3.7, cap: 0.45 }),
   ] },
+  { id: 'ng-monarch', name: 'The Monarchs’ War', sub: 'New Gen · Solo Leveling', stages: [
+    stage(30, 'King of Snow Folk', 'frost_monarch_sillad', 'break', 'The Frost Monarch is charging Ice Age. Break his Guard before it lands or your team freezes.', { pow: 0.6, hp: 3.1, dmg: 1.2, cap: 0.15 }),
+    stage(31, 'King of Fangs', 'beast_monarch_rakan', 'rush', 'Rakan marks a fighter to maul. Guard, shield or switch them out before it lands. He heals off every hit.', { pow: 0.6, hp: 3.1, dmg: 1.25, cap: 0.15 }),
+    stage(32, 'Monarch of Destruction', 'antares_dragon_monarch', 'illusion', 'THE HARDEST FIGHT IN THE GAME. Antares ignores Guard, regenerates and reads you. Read every warning, bring damage reduction, healing and a deep bench.', { hp: 0.9, dmg: 3.95, cap: 0.47 }),
+  ] },
 ]
 
 export function newGenBalance(index, power, ngAdj = { hp: 1, dmg: 1 }) {

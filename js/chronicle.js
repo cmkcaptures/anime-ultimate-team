@@ -457,6 +457,36 @@ CHRONICLES.push({
   },
   trueEnding: { id: 'true', name: 'THE VERY BEST', text: 'Not one fighter fell. Ash and Pikachu lift the trophy together.', reward: { premium: 4, gearShards: 4000, card: 'ash_pikachu_masters' } },
 })
+CHRONICLES.push({
+  id: 'top', anime: 'DBZ', era: 'TOURNAMENT OF POWER', name: 'THE TOURNAMENT OF POWER', title: 'THE ARENA OF THE VOID', bg: 'atg/M_goku_frieza_vs_jiren.webp', hero: 'goku_frieza_vs_jiren', villain: 'jiren_limit_breaker', col: '#ff6a3a', col2: '#2a3a8a',
+  canon: 'Universe 7 wins with seconds to spare when Goku, Frieza and Android 17 push Jiren off the stage.',
+  nodes: {
+    start: { type: 'choice', title: '48 MINUTES', scene: [['Narrator', 'Eight universes. One arena. Lose, and your universe is erased.'], ['jiren_limit_breaker', 'Power is all that matters.'], ['goku_frieza_vs_jiren', 'Then we’ll show you what Universe 7’s got!'], ['Narrator', 'A rift opens over the arena of the void. Pick where your team drops in.']],
+      choices: [
+        { id: 'pride', tag: 'GAUNTLET', label: 'THE PRIDE TROOPERS', desc: 'Toppo, then Dyspo and Toppo, then Jiren.', next: 't1', art: 'toppo_god_of_destruction' },
+        { id: 'u6', tag: 'SAIYANS', label: 'UNIVERSE 6’S SAIYANS', desc: 'Caulifla and Kale, then Kefla.', next: 't2', art: 'caulifla_kale_u6' },
+        { id: 'hit', tag: 'ASSASSIN', label: 'THE ASSASSIN', desc: 'Hit’s Time-Skip ambush, then Jiren.', next: 't3', art: 'hit_pure_progress' },
+        { id: 'vegeta', tag: 'PRIDE', label: 'VEGETA’S PRIDE', desc: 'Stand with Blue Evolved Vegeta against Toppo’s Hakai, then Jiren.', next: 't4', art: 'vegeta_ssbe_top' },
+        { id: 'last', tag: 'HARDEST', label: 'THE LAST THREE STANDING', desc: 'Straight to Jiren past his limits. Three phases.', next: 't5', art: 'jiren_limit_breaker' } ] },
+    t1: { type: 'fight', name: 'GOD OF DESTRUCTION TOPPO', enemy: ['toppo_god_of_destruction'], boost: 4.6, rules: { dmg: 46, dr: 18 }, bossAb: 'powerimpact', next: 't1b', brief: ['Every 3rd turn: POWER IMPACT. Guard or your active fighter takes a huge hit.'], scene: [['toppo_god_of_destruction', 'Justice demands I erase you.']] },
+    t1b: { type: 'fight', name: 'THE PRIDE TROOPERS', enemy: ['dyspo_justice', 'toppo_god_of_destruction'], boost: 4.7, rules: { dmg: 46, dr: 18 }, bossAb: 'powerimpact', next: 't1c', brief: ['Dyspo always moves first.'], scene: [['dyspo_justice', 'Too slow!']] },
+    t1c: { type: 'fight', name: 'JIREN', enemy: ['jiren_full_power', 'jiren_limit_breaker'], boost: 4.9, rules: { dmg: 50, dr: 22 }, bossAb: 'powerimpact', encounter: 'second-phase', final: 1, brief: ['VERY HARD. PHASE 2: Jiren returns at 35% HP with a full Ultimate.'], scene: [['jiren_limit_breaker', 'You fight for others. That is weakness.']], next: 'end_pride' },
+    t2: { type: 'fight', name: 'UNIVERSE 6’S SAIYANS', enemy: ['caulifla_kale_u6'], boost: 4.6, rules: { dmg: 46, dr: 16 }, bossAb: 'powerimpact', next: 't2b', brief: ['They grow stronger every turn.'], scene: [['caulifla_kale_u6', 'Teach us that Super Saiyan thing, then we’ll beat you with it!']] },
+    t2b: { type: 'fight', name: 'KEFLA', enemy: ['kefla_super_saiyan_2'], boost: 5.0, rules: { dmg: 50, dr: 20, regen: 3 }, bossAb: 'powerimpact', encounter: 'second-phase', final: 1, brief: ['VERY HARD. PHASE 2: Kefla returns at 35% HP.'], scene: [['kefla_super_saiyan_2', 'Two Potara are better than one.']], next: 'end_u6' },
+    t3: { type: 'fight', name: 'TIME-SKIP', enemy: ['hit_pure_progress'], boost: 4.7, rules: { dmg: 48, dr: 18 }, bossAb: 'futuresight', next: 't3b', brief: ['Every 3rd turn Hit skips time. Guard or lose your turn.'], scene: [['hit_pure_progress', 'The contract is clear. Universe 7 goes first.']] },
+    t3b: { type: 'fight', name: 'THE GRAY', enemy: ['jiren_full_power', 'jiren_limit_breaker'], boost: 4.9, rules: { dmg: 50, dr: 22 }, bossAb: 'powerimpact', encounter: 'second-phase', final: 1, brief: ['VERY HARD. PHASE 2: Jiren returns at 35% HP.'], next: 'end_hit' },
+    t4: { type: 'fight', name: 'HAKAI', enemy: ['toppo_god_of_destruction', 'dyspo_justice'], boost: 4.7, rules: { dmg: 48, dr: 18 }, bossAb: 'powerimpact', youRules: { dmg: 12 }, next: 't4b', brief: ['Vegeta fights beside you: +12% damage.'], scene: [['vegeta_ssbe_top', 'Hakai? Don’t make me laugh. I am the prince of all Saiyans!']] },
+    t4b: { type: 'fight', name: 'PRIDE VS POWER', enemy: ['jiren_limit_breaker'], boost: 5.0, rules: { dmg: 50, dr: 22, regen: 3 }, bossAb: 'powerimpact', encounter: 'second-phase', youRules: { dmg: 12 }, final: 1, brief: ['VERY HARD. Vegeta: +12% damage.', 'PHASE 2: Jiren returns at 35% HP with a full Ultimate.'], scene: [['jiren_limit_breaker', 'Your pride means nothing.'], ['vegeta_ssbe_top', 'My pride is all I need!']], next: 'end_vegeta' },
+    t5: { type: 'fight', name: 'THE GRAY', enemy: ['jiren_full_power'], boost: 4.8, rules: { dmg: 48, dr: 20 }, bossAb: 'powerimpact', next: 't5b', brief: ['Phase 1 of 3.'], scene: [['jiren_full_power', 'Only power can protect what you love.']] },
+    t5b: { type: 'fight', name: 'LIMIT BREAKER', enemy: ['jiren_limit_breaker'], boost: 5.2, rules: { dmg: 54, dr: 24, regen: 3 }, bossAb: 'powerimpact', encounter: 'second-phase', youRules: { dmg: 15 }, final: 1, brief: ['EXTREME. Goku and Frieza fight with you: +15% damage.', 'Every 3rd turn: POWER IMPACT.', 'PHASE 2: Jiren returns at 35% HP with a full Ultimate.'], scene: [['goku_frieza_vs_jiren', 'Don’t get the wrong idea, monkey. I’m only doing this for me.']], next: 'end_last' },
+    end_pride: { type: 'ending', id: 'pride', name: 'JUSTICE FALLS', text: 'The Pride Troopers are off the stage. Toppo salutes Universe 7.', reward: { coins: 40000, gearShards: 3000, card: 'dyspo_justice' } },
+    end_u6: { type: 'ending', id: 'u6', name: 'SAIYAN SISTERS', text: 'Kefla splits apart over the edge. Caulifla swears she’ll be back.', reward: { coins: 40000, gearShards: 3000, card: 'caulifla_kale_u6' } },
+    end_hit: { type: 'ending', id: 'hit', name: 'THE CONTRACT ENDS', text: 'Hit’s time runs out. Jiren is the last obstacle.', reward: { coins: 40000, gearShards: 3000, card: 'hit_pure_progress' } },
+    end_vegeta: { type: 'ending', id: 'vegeta', name: 'THE PRINCE’S PRIDE', text: 'Vegeta stands over Jiren for one second. It’s enough.', reward: { coins: 40000, gearShards: 3000, card: 'vegeta_ssbe_top' } },
+    end_last: { type: 'ending', id: 'last', name: 'UNIVERSE 7 SURVIVES', text: 'Goku, Frieza and 17 drag Jiren off the stage with them.', reward: { coins: 45000, gearShards: 3500, card: 'jiren_limit_breaker' } },
+  },
+  trueEnding: { id: 'true', name: 'THE STRONGEST UNIVERSE', text: 'Not one fighter fell. Zeno laughs, and all the universes come back.', reward: { premium: 4, gearShards: 4000, card: 'goku_frieza_vs_jiren' } },
+})
 export const BOSS_AB = {
   deathball: { name: 'DEATH BALL', warn: '⚠ DEATH BALL INCOMING · GUARD!' },
   tbb: { name: 'TAILED BEAST BOMB', warn: '⚠ TAILED BEAST BOMB · BENCH TARGETED!' },
@@ -473,6 +503,7 @@ export const BOSS_AB = {
   enchant: { name: 'UNIVERSE ONE', warn: '⚠ UNIVERSE ONE · GUARD OR BE DRAINED!' },
   dragonroar: { name: 'DRAGON ROAR', warn: '⚠ DRAGON ROAR · GUARD!' },
   gmax: { name: 'G-MAX WILDFIRE', warn: '⚠ G-MAX WILDFIRE · GUARD OR BURN!' },
+  powerimpact: { name: 'POWER IMPACT', warn: '⚠ POWER IMPACT · GUARD!' },
   magma: { name: 'MAGMA FIST', warn: '⚠ MAGMA FIST · GUARD OR YOUR TEAM BURNS!' },
   demonback: { name: 'DEMON BACK', warn: '⚠ DEMON BACK · THE OGRE IGNORES GUARD!' },
 }
