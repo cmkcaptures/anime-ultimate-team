@@ -3203,12 +3203,16 @@ export function startBattle(stage) {
     }
     const fg = el.querySelector('.fg'), gh = el.querySelector('.gh'), was = parseFloat(fg.style.width)
     if (fg.style.width !== pct + '%') {
-      fg.style.width = pct + '%'
-      setTimeout(() => { gh.style.width = pct + '%' }, 450)
+      // DBL-style: the bar drops instantly, a red damage chunk holds while the combo continues, then drains after a short pause
+      const drop = !(pct > was)
+      fg.style.width = pct + '%'; clearTimeout(gh._t)
+      if (drop) gh._t = setTimeout(() => { gh.style.transition = ''; gh.style.width = pct + '%' }, 750)
+      else { gh.style.transition = 'none'; gh.style.width = pct + '%' }
     }
+    { const bh = fg.parentElement; bh.classList.toggle('hp-mid', pct <= 50 && pct > 20); bh.classList.toggle('hp-crit', pct <= 20) }
     if (pct < was - .1) { el.classList.remove('dmgd'); void el.offsetWidth; el.classList.add('dmgd') }
     el.classList.toggle('low', pct < 30)
-    el.querySelector('.bnum').textContent = f.hp.toLocaleString() + ' / ' + f.max.toLocaleString()
+    { const bn = el.querySelector('.bnum'), from = bn._hp ?? f.hp, to = f.hp; bn._hp = to; cancelAnimationFrame(bn._raf); if (from === to) bn.textContent = to.toLocaleString() + ' / ' + f.max.toLocaleString(); else { const t0 = performance.now(), D = 520; const step = t => { const k = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - k, 3); bn.textContent = Math.round(from + (to - from) * e).toLocaleString() + ' / ' + f.max.toLocaleString(); if (k < 1) bn._raf = requestAnimationFrame(step) }; bn._raf = requestAnimationFrame(step) } }
     el.querySelector('.battle-ult-readout').textContent = 'ULT ' + Math.floor(s.gauge) + '%'
     el.querySelector('.be').innerHTML = `⚡ <b>${s.ki}</b>/${KI_MAX}`
     el.querySelector('.bk').innerHTML = s.team.map(g => `<i class="${g.ko ? 'ko' : ''}"></i>`).join('')

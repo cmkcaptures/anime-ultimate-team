@@ -292,3 +292,14 @@ Every AI adds an entry here at the end of a session (see AGENTS.md).
 - ToP chronicle (id top, 5 paths, bossAb powerimpact) + ng-monarch DZ (stages 30-32, reward antares). Jinwoo True Shadow Monarch in packs. Not simmed.
 - Team presets: 6 slots, preset deck cards (lead art bg, 6 mini faces, power, rename ✎, ACTIVE sheen). CSS in battle-tabs.css.
 - QoL: auto-equip best (rig), bulkSell + gearSalvageMany engine actions w/ bulkPicker modal (Cards + Armory), nav red dots (shop free pack, home login/ach, team missing gear), long-press Art cards for info. Compare already existed.
+
+## Session summary — 29–30 Nov 2026 (Claude)
+- **HP bars (DBL-style)**: bar drops instantly, red damage chunk (`.gh`) holds 750ms (timer resets each hit, so combos stack), then drains .6s; heals snap the chunk. HP number counts down (520ms ease). Bar colour green >50%, yellow ≤50%, red ≤20% (`.bh.hp-mid/.hp-crit`). Code: battle.js hud update near `.bnum`; CSS end of battle-v3.css.
+- **Battle overhaul**: hit-reason line under damage numbers, arena shake on crits/big hits, turn number in VS badge, colour-coded status chips (k-gear/k-good/k-bad/k-info), Art card press burst, long-press Art card = info.
+- **Transform fixes**: HP-gate is now `<= 50%` inclusive; Baryon fullTurns uses `>=`. Gear effects now survive chain transforms (`gearFx` stored by applyGear, re-added in formCard).
+- **Gear**: ⚙ Gear status chip in battle (gearList on card); tag gear t_op/t_ft/t_pk; 7 busted Gold `bz_*` (no first/endure/firstNull/nullPassive on regular gear — rule).
+- **Content**: Chronicles `wci`, `alvarez`, `masters`, `top` (5 paths, bossAb powerimpact); new bossAbs futuresight/enchant/dragonroar/gmax/powerimpact. Dead Zone `ng-monarch` (stages 30–32, reward antares). ~20 new cards. Sim-tuned (see commits).
+- **Menus**: all sideways rails wrap (battle-tabs.css). Team presets = 6-slot deck UI. QoL: auto-equip, bulk sell/salvage (`bulkSell`, `gearSalvageMany`), nav red dots (`navDots()` in app.js).
+- **Card art**: thumb cache key (`sig` in cardkit.js) now includes `nocut`, so nocut fixes actually show.
+- **Sim harness** (scratchpad, not in repo): `simqa.js` builds qa.html/qajs (gitignored); append `window.__campTeam = campTeam` to qajs/battle.js; chsim.js runs Chronicle nodes. Serve via launch config `aut-site` (port 5520).
+- **Commit identity**: repo has no git user; commit with `-c user.name=Micke -c user.email=noreply@users.noreply.github.com`.
