@@ -21,6 +21,12 @@ export const GEAR_BASES = {
   u_grimmjow: { name: 'Pantera', t: 'U', main: 'str', only: 'grimmjow_release_drop', onlyName: 'Grimmjow (Sealed Form)', fx: { dmg: 25, crit: 15, pierce: 1, typeNeutral: 1 }, fxText: 'Grimmjow only. +25% damage, +15% crit, ignores Guard, no type disadvantage.' },
   u_nel: { name: 'Gamuza', t: 'U', main: 'hp', only: 'nel_gamuza', onlyName: 'Nel (Sealed Form)', fx: { dmg: 25, dr: 15, teamHeal: 3, typeNeutral: 1 }, fxText: 'Nel only. +25% damage, takes 15% less damage, team heals 3% a turn, no type disadvantage.' },
   // TAG gear: only fighters with this faction / category / aura tag can equip it
+  t_op1: { name: 'Mochi Armour', t: 'G', main: 'hp', tag: 'OP', tagName: 'One Piece', fx: { dr: 18, shield: 10, regen: 3 }, fxText: 'ONE PIECE ONLY · Takes 18% less damage, starts with a 10% shield, heals 3% a turn.' },
+  t_op2: { name: 'Observation Haki Eye', t: 'S', main: 'str', tag: 'OP', tagName: 'One Piece', fx: { dodge: 15, crit: 12 }, fxText: 'ONE PIECE ONLY · 15% dodge, +12% crit.' },
+  t_ft1: { name: 'Book of E.N.D.', t: 'G', main: 'both', tag: 'FT', tagName: 'Fairy Tail', fx: { dmg: 22, ramp: 4, rampMax: 20, koHeal: 10 }, fxText: 'FAIRY TAIL ONLY · +22% damage, +4% damage each turn up to +20%, heals 10% after a KO.' },
+  t_ft2: { name: 'Fairy Glitter Crest', t: 'S', main: 'bla', tag: 'FT', tagName: 'Fairy Tail', fx: { teamDmg: 8, spec: 15 }, fxText: 'FAIRY TAIL ONLY · Whole team deals +8% damage, +15% Special damage.' },
+  t_pk1: { name: 'Dynamax Band', t: 'G', main: 'both', tag: 'PKM', tagName: 'Pokémon', fx: { dmg: 22, shield: 15, crit: 10 }, fxText: 'POKÉMON ONLY · +22% damage, starts with a 15% shield, +10% crit.' },
+  t_pk2: { name: 'Champion’s Cape', t: 'S', main: 'hp', tag: 'PKM', tagName: 'Pokémon', fx: { dr: 14, dodge: 10 }, fxText: 'POKÉMON ONLY · Takes 14% less damage, 10% dodge.' },
   t_db1: { name: 'Potara Fusion Core', t: 'G', main: 'both', tag: 'DBZ', tagName: 'Dragon Ball', fx: { dmg: 24, crit: 12, pierce: 1 }, fxText: 'DRAGON BALL ONLY · +24% damage, +12% crit, ignores Guard.' },
   t_db2: { name: 'Saiyan Zenkai', t: 'S', main: 'hp', tag: 'DBZ', tagName: 'Dragon Ball', fx: { dr: 15, regen: 4, ramp: 4, rampMax: 20 }, fxText: 'DRAGON BALL ONLY · Takes 15% less damage, heals 4% a turn, +4% damage each turn up to +20%.' },
   t_vil1: { name: 'Tyrant’s Crown', t: 'G', main: 'str', tag: 'Villains', fx: { dmg: 22, drain: 15, exec: 15 }, fxText: 'VILLAINS ONLY · +22% damage, steals 15% of damage as HP, finishes enemies below 15%.' },

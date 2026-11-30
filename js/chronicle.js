@@ -407,6 +407,56 @@ CHRONICLES.push({
   },
   trueEnding: { id: 'true', name: 'THE SHINIGAMI LAUGHS', text: 'Not one fighter fell. Rem watches it all, and keeps her pen.', reward: { premium: 4, gearShards: 4000, card: 'rem_shinigami' } },
 })
+CHRONICLES.push({
+  id: 'wci', anime: 'OP', era: 'WHOLE CAKE ISLAND', name: 'THE MIRROR WORLD', title: 'THE MAN WHO SEES TOMORROW', bg: 'atg/M_luffy_katakuri_mirror.webp', hero: 'luffy_katakuri_mirror', villain: 'katakuri_awakened', col: '#ff4fa8', col2: '#3a1a4a',
+  canon: 'Trapped in the Mirror World, Luffy learns Future Sight mid-fight and outlasts Katakuri.',
+  nodes: {
+    start: { type: 'choice', title: 'THE TEA PARTY ENDS', scene: [['Narrator', 'Whole Cake Chateau is collapsing. Big Mom is screaming for wedding cake. Luffy is trapped in the Mirror World.'], ['katakuri_awakened', 'I can see what you will do. You cannot win.'], ['luffy_katakuri_mirror', 'Then I’ll just have to see further than you!'], ['Narrator', 'A rift cracks open a mirror. Your team steps through.']],
+      choices: [
+        { id: 'mirror', tag: 'HARDEST', label: 'JOIN THE MIRROR WORLD', desc: 'Katakuri sees your moves. Every 3rd turn FUTURE SIGHT steals your turn unless you Guard.', next: 'w1', art: 'luffy_katakuri_mirror' },
+        { id: 'mom', tag: 'GAUNTLET', label: 'HOLD OFF BIG MOM', desc: 'The Emperor is coming for the Sunny. Survive her rampage, then face Katakuri.', next: 'w2', art: 'big_mom_emperor' } ] },
+    w1: { type: 'fight', name: 'SWEET COMMANDER', enemy: ['katakuri_sweet_commander', 'katakuri_awakened'], boost: 4.8, rules: { dmg: 48, dr: 20 }, bossAb: 'futuresight', next: 'w1b', brief: ['Every 3rd turn: FUTURE SIGHT. Guard or lose your turn.'], scene: [['katakuri_awakened', 'Your future is already decided.']] },
+    w1b: { type: 'fight', name: 'AWAKENED', enemy: ['katakuri_awakened'], boost: 5.6, rules: { dmg: 54, dr: 24, regen: 3 }, bossAb: 'futuresight', encounter: 'second-phase', youRules: { dmg: 12 }, final: 1, brief: ['VERY HARD. Luffy fights beside you: +12% damage.', 'PHASE 2: Katakuri returns at 35% HP with a full Ultimate.'], scene: [['katakuri_awakened', 'Nobody has ever seen me fall. Not once.']], next: 'end_luffy' },
+    w2: { type: 'fight', name: 'THE EMPEROR’S RAMPAGE', enemy: ['big_mom_emperor'], boost: 5.4, rules: { dmg: 52, dr: 22, regen: 3 }, bossAb: 'futuresight', next: 'w2b', brief: ['Big Mom’s Homies heal her every turn.'], scene: [['big_mom_emperor', 'LIFE... OR DEATH?']] },
+    w2b: { type: 'fight', name: 'MOCHI WALL', enemy: ['katakuri_awakened', 'katakuri_sweet_commander'], boost: 5.4, rules: { dmg: 52, dr: 22 }, bossAb: 'futuresight', encounter: 'second-phase', final: 1, brief: ['VERY HARD. Every 3rd turn: FUTURE SIGHT.', 'PHASE 2: Katakuri returns at 35% HP.'], next: 'end_katakuri' },
+    end_luffy: { type: 'ending', id: 'luffy', name: 'THE FUTURE CHANGES', text: 'Luffy sees one second further. Katakuri falls, and sits down with dignity.', reward: { coins: 40000, gearShards: 2500, card: 'katakuri_awakened' } },
+    end_katakuri: { type: 'ending', id: 'katakuri', name: 'ESCAPE FROM TOTTO LAND', text: 'The Sunny sails out past the Big Mom fleet. Katakuri smiles under his scarf.', reward: { coins: 45000, gearShards: 3000, premium: 2 } },
+  },
+  trueEnding: { id: 'true', name: 'THE NEXT KING', text: 'Not one fighter fell. Katakuri tells his crew to remember the man who beat him.', reward: { premium: 4, gearShards: 4000, card: 'luffy_katakuri_mirror' } },
+})
+CHRONICLES.push({
+  id: 'alvarez', anime: 'FT', era: 'ALVAREZ EMPIRE ARC', name: 'THE FINAL WAR', title: 'THE KING OF DRAGONS', bg: 'atg/M_natsu_end_etherious.webp', hero: 'natsu_end_etherious', villain: 'acnologia_dragon_king', col: '#ff5a3a', col2: '#1a1030',
+  canon: 'Irene rewrites the world, Zeref’s book decides Natsu’s fate, and Acnologia nearly ends time itself.',
+  nodes: {
+    start: { type: 'choice', title: 'MAGNOLIA BURNS', scene: [['Narrator', 'The Alvarez army has reached Magnolia. Natsu has opened the Book of E.N.D.'], ['zeref_ankhseram', 'This is where it ends, Natsu. One of us has to die.'], ['erza_vs_irene', 'I don’t care whose blood I carry. I’m Erza Scarlet of Fairy Tail.'], ['Narrator', 'A rift tears the sky over the guild hall.']],
+      choices: [
+        { id: 'irene', tag: 'HARDEST', label: 'FIGHT THE SCARLET DESPAIR', desc: 'Irene enchants the battlefield. Every 3rd turn UNIVERSE ONE drains your team unless you Guard.', next: 'a1', art: 'irene_belserion' },
+        { id: 'dragon', tag: 'HARDEST', label: 'FACE THE DRAGON KING', desc: 'Zeref, then Acnologia. The hardest fight in Chronicle Break.', next: 'a2', art: 'acnologia_dragon_king' } ] },
+    a1: { type: 'fight', name: 'SCARLET DESPAIR', enemy: ['irene_belserion'], boost: 5.6, rules: { dmg: 52, dr: 22, regen: 3 }, bossAb: 'enchant', encounter: 'second-phase', youRules: { dmg: 12 }, next: 'a1b', brief: ['Erza fights beside you: +12% damage.', 'Every 3rd turn: UNIVERSE ONE. Guard or your team loses HP and Energy.', 'PHASE 2: Irene returns at 35% HP.'], scene: [['irene_belserion', 'So the daughter I threw away comes to kill me.']] },
+    a1b: { type: 'fight', name: 'THE BLACK WIZARD', enemy: ['zeref_ankhseram', 'zeref_black_wizard'], boost: 5.4, rules: { dmg: 52, dr: 22 }, bossAb: 'enchant', encounter: 'second-phase', final: 1, brief: ['VERY HARD. PHASE 2: Zeref returns at 35% HP with a full Ultimate.'], scene: [['zeref_ankhseram', 'Ankhseram’s curse takes everything I love.']], next: 'end_erza' },
+    a2: { type: 'fight', name: 'THE BOOK OF E.N.D.', enemy: ['zeref_ankhseram'], boost: 5.4, rules: { dmg: 52, dr: 22 }, bossAb: 'enchant', next: 'a2b', brief: ['Zeref’s curse drains you every 3rd turn unless you Guard.'], scene: [['zeref_ankhseram', 'Natsu. Come home.']] },
+    a2b: { type: 'fight', name: 'DRAGON KING', enemy: ['acnologia_dragon_king'], boost: 6.2, rules: { dmg: 58, dr: 26, regen: 4 }, bossAb: 'dragonroar', encounter: 'second-phase', youRules: { dmg: 15 }, final: 1, brief: ['EXTREME. Natsu’s fire is with you: +15% damage.', 'Every 3rd turn: DRAGON ROAR hits your whole team. Guard to cut it.', 'PHASE 2: Acnologia returns at 35% HP with a full Ultimate.'], scene: [['acnologia_dragon_king', 'Dragons, humans, wizards. I will erase them all.']], next: 'end_natsu' },
+    end_erza: { type: 'ending', id: 'erza', name: 'THE SCARLET BLOOD ENDS', text: 'Irene falls by her own blade. Erza closes her mother’s eyes.', reward: { coins: 40000, gearShards: 3000, card: 'irene_belserion' } },
+    end_natsu: { type: 'ending', id: 'natsu', name: 'THE LAST DRAGON SLAYER', text: 'Acnologia’s body breaks apart over Magnolia. Natsu stays human.', reward: { coins: 45000, gearShards: 3000, card: 'natsu_end_etherious' } },
+  },
+  trueEnding: { id: 'true', name: 'FAIRY TAIL NEVER DIES', text: 'Not one fighter fell. The guild drinks until sunrise.', reward: { premium: 4, gearShards: 4000, card: 'erza_vs_irene' } },
+})
+CHRONICLES.push({
+  id: 'masters', anime: 'PKM', era: 'POKÉMON JOURNEYS', name: 'THE MASTERS EIGHT FINAL', title: 'THE VERY BEST', bg: 'atg/M_ash_pikachu_masters.webp', hero: 'ash_pikachu_masters', villain: 'leon_gmax_charizard', col: '#ffd23a', col2: '#c8202a',
+  canon: 'Twenty-five years later, Ash and Pikachu beat Leon and become World Champion.',
+  nodes: {
+    start: { type: 'choice', title: 'WYNDON STADIUM', scene: [['Narrator', 'The Masters Eight final. The stadium is shaking. Leon has never lost.'], ['leon_gmax_charizard', 'Let’s have a champion time!'], ['ash_pikachu_masters', 'Pikachu, this is it. Everything we’ve got!'], ['Narrator', 'A rift opens above the pitch. Your team lands in the trainer box.']],
+      choices: [
+        { id: 'semi', tag: 'GAUNTLET', label: 'THE SEMI-FINAL', desc: 'Beat Cynthia and Garchomp first, then take on Leon.', next: 'p1', art: 'cynthia_garchomp_sinnoh_champi' },
+        { id: 'final', tag: 'HARDEST', label: 'STRAIGHT TO THE FINAL', desc: 'Leon at full power. Every 3rd turn G-MAX WILDFIRE burns your team unless you Guard.', next: 'p2', art: 'leon_gmax_charizard' } ] },
+    p1: { type: 'fight', name: 'THE SINNOH CHAMPION', enemy: ['cynthia_garchomp_sinnoh_champi', 'leon_charizard_undefeated_cham'], boost: 5.8, rules: { dmg: 50, dr: 20 }, bossAb: 'gmax', next: 'p1b', brief: ['Cynthia and Leon’s first team.'], scene: [['cynthia_garchomp_sinnoh_champi', 'Show me how far you’ve come.']] },
+    p1b: { type: 'fight', name: 'G-MAX WILDFIRE', enemy: ['leon_gmax_charizard', 'leon_charizard_undefeated_cham'], boost: 6.0, rules: { dmg: 54, dr: 22, regen: 3 }, bossAb: 'gmax', encounter: 'second-phase', youRules: { dmg: 12 }, final: 1, brief: ['VERY HARD. Ash cheers you on: +12% damage.', 'Every 3rd turn: G-MAX WILDFIRE. Guard or your team burns.', 'PHASE 2: Leon returns at 35% HP with a full Ultimate.'], scene: [['leon_gmax_charizard', 'Charizard, Gigantamax!']], next: 'end_ash' },
+    p2: { type: 'fight', name: 'THE UNDEFEATED', enemy: ['leon_gmax_charizard', 'leon_charizard_undefeated_cham', 'cynthia_garchomp_sinnoh_champi'], boost: 6.0, rules: { dmg: 56, dr: 24, regen: 3 }, bossAb: 'gmax', encounter: 'second-phase', final: 1, brief: ['EXTREME. Leon’s full team.', 'PHASE 2: the lead returns at 35% HP.'], scene: [['leon_gmax_charizard', 'Nobody has beaten me. Nobody!']], next: 'end_leon' },
+    end_ash: { type: 'ending', id: 'ash', name: 'WORLD CHAMPION', text: 'Pikachu’s Volt Crash lands. Twenty-five years of dreams, finally.', reward: { coins: 40000, gearShards: 3000, card: 'leon_gmax_charizard' } },
+    end_leon: { type: 'ending', id: 'leon', name: 'THE STREAK ENDS', text: 'Leon laughs as Charizard falls. He had a champion time.', reward: { coins: 45000, gearShards: 3000, premium: 2 } },
+  },
+  trueEnding: { id: 'true', name: 'THE VERY BEST', text: 'Not one fighter fell. Ash and Pikachu lift the trophy together.', reward: { premium: 4, gearShards: 4000, card: 'ash_pikachu_masters' } },
+})
 export const BOSS_AB = {
   deathball: { name: 'DEATH BALL', warn: '⚠ DEATH BALL INCOMING · GUARD!' },
   tbb: { name: 'TAILED BEAST BOMB', warn: '⚠ TAILED BEAST BOMB · BENCH TARGETED!' },
@@ -419,6 +469,10 @@ export const BOSS_AB = {
   adolla: { name: 'ADOLLA LINK', warn: '⚠ ADOLLA LINK · GUARD OR LOSE 3 ENERGY!' },
   shrine: { name: 'MALEVOLENT SHRINE', warn: '⚠ MALEVOLENT SHRINE · GUARD!' },
   deathnote: { name: 'WRITE THE NAME', warn: '⚠ A NAME IS BEING WRITTEN · GUARD!' },
+  futuresight: { name: 'FUTURE SIGHT', warn: '⚠ FUTURE SIGHT · GUARD OR LOSE YOUR TURN!' },
+  enchant: { name: 'UNIVERSE ONE', warn: '⚠ UNIVERSE ONE · GUARD OR BE DRAINED!' },
+  dragonroar: { name: 'DRAGON ROAR', warn: '⚠ DRAGON ROAR · GUARD!' },
+  gmax: { name: 'G-MAX WILDFIRE', warn: '⚠ G-MAX WILDFIRE · GUARD OR BURN!' },
   magma: { name: 'MAGMA FIST', warn: '⚠ MAGMA FIST · GUARD OR YOUR TEAM BURNS!' },
   demonback: { name: 'DEMON BACK', warn: '⚠ DEMON BACK · THE OGRE IGNORES GUARD!' },
 }

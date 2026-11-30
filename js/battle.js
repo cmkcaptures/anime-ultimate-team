@@ -1,5 +1,5 @@
 import { batchTax, batchDefense, batchTag, batchSpecial, batchUltimate, rewriteLethalHit, batchSupportSpecial } from './first-batch.js?v=balance-pass-1'
-import { chroniclePage } from './chronicle-ui.js?v=claude-b7t'
+import { chroniclePage } from './chronicle-ui.js?v=chr3'
 import { ultraCut, victoryPose, teamCut } from './ult-fx.js?v=claude-ta-2'
 import { CRUCIBLE_STAGES, CRUCIBLE_ITEMS, crucibleReward, crucibleRewardText } from './crucible.js?v=claude-gshard'
 import { newGenBalance, newGenIntent, newGenFailed, newGenWarning } from './new-gen-zones.js?v=claude-b7t'
@@ -3920,6 +3920,10 @@ export function startBattle(stage) {
       else if (ab.id === 'adolla') { if (act(you).guard) log(`${ab.name}! You Guarded and broke the link.`); else { you.ki = Math.max(0, you.ki - 3); log(`${ab.name}! You lose 3 Energy.`) } }
       else if (ab.id === 'shrine') { const g = !!act(you).guard; for (const f of you.team) if (!f.ko) f.hp = Math.max(1, f.hp - Math.round(f.max * (g ? .12 : .3))); log(g ? `${ab.name}! Guarded: your team takes 12%.` : `${ab.name}! Your whole team is cut for 30%!`); FXC.screen('#ff2a5a', .5, .6) }
       else if (ab.id === 'deathnote') { if (act(you).guard) log(`${ab.name}! You Guarded and the name was never finished.`); else { const t = you.team.filter(f => !f.ko).sort((a, b) => a.hp / a.max - b.hp / b.max)[0]; if (t && you.team.filter(f => !f.ko).length > 1) { t.hp = 0; t.ko = true; log(`${ab.name}! ${t.card.name}’s name was written.`) } else if (t) { t.hp = Math.max(1, Math.round(t.hp * .5)); log(`${ab.name}! The pen slips.`) } } FXC.screen('#ff2a2a', .5, .6) }
+      else if (ab.id === 'futuresight') { if (act(you).guard) log(`${ab.name}! You Guarded and broke his prediction.`); else { you.skip = 1; boss.pe = { ...(boss.pe || {}), dmg: ((boss.pe || {}).dmg || 0) + 8 }; log(`${ab.name}! He saw it coming. You lose the next turn.`) } }
+      else if (ab.id === 'enchant') { if (act(you).guard) log(`${ab.name}! You Guarded the enchantment.`); else { you.ki = Math.max(0, you.ki - 2); for (const f of you.team) if (!f.ko) f.hp = Math.max(1, f.hp - Math.round(f.max * .15)); log(`${ab.name}! Your team loses 15% HP and 2 Energy.`) } }
+      else if (ab.id === 'dragonroar') { const g = !!act(you).guard; for (const f of you.team) if (!f.ko) f.hp = Math.max(1, f.hp - Math.round(f.max * (g ? .14 : .32))); log(g ? `${ab.name}! Guarded: your team takes 14%.` : `${ab.name}! Your whole team takes 32%.`) }
+      else if (ab.id === 'gmax') { const g = !!act(you).guard; for (const f of you.team) if (!f.ko) { f.hp = Math.max(1, f.hp - Math.round(f.max * (g ? .1 : .2))); if (!g) { f.burn = 6; f.burnT = 3 } } log(g ? `${ab.name}! Guarded: your team takes 10%.` : `${ab.name}! Your team takes 20% and burns.`) }
       else if (ab.id === 'magma') { if (act(you).guard) log(`${ab.name}! You Guarded the magma.`); else { for (const f of you.team) if (!f.ko) { f.burn = 6; f.burnT = 3 } log(`${ab.name}! Your whole team is burning.`) } }
       else if (ab.id === 'illusion') { if (act(you).guard) log(`${ab.name}! You Guarded and saw through the illusion.`); else { you.ki = Math.max(0, you.ki - 3); log(`${ab.name}! The illusion drains 3 Energy.`) } }
       else if (ab.id === 'beastrage') { boss.pe = { ...(boss.pe || {}), dmg: ((boss.pe || {}).dmg || 0) + 15 }; log(`${ab.name}! ${boss.card.name} gains +15% damage.`) }
