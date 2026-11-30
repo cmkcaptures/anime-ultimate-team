@@ -8,7 +8,8 @@ import { gtForm, gtReady, gtEnter } from './gt-goku.js?v=1'
 export function formCard(card, formIndex) {
   if (!formIndex) return card
   const { name, ver, url, fy, mv, tx, pas, rangedSpecial } = card.transformations[formIndex - 1]
-  return { ...card, id: card.id + '_phase' + formIndex, name: name || card.name, ver, url, fy, mv, tx, pas, rangedSpecial: !!rangedSpecial }
+  let p = pas; if (card.gearFx && p) { const e = { ...(p.e || {}) }; for (const [k, v] of Object.entries(card.gearFx)) e[k] = (typeof e[k] === 'number' ? e[k] : 0) + v; p = { ...p, e } }
+  return { ...card, id: card.id + '_phase' + formIndex, name: name || card.name, ver, url, fy, mv, tx, pas: p, rangedSpecial: !!rangedSpecial }
 }
 
 export function nextTransformation(fighter, side, turn) {

@@ -283,7 +283,7 @@ const tagsOfCard = c => new Set([...(c.cat || []), ...(c.arch || []), c.faction,
 export function applyGear(c, items) {
   items = items.filter(Boolean); if (!items.length) return c
   const tags = tagsOfCard(c), tot = { str: 0, bla: 0, def: 0, hp: 0 }, e = { ...((c.pas && c.pas.e) || {}) }
-  const add = (k, v) => { e[k] = (typeof e[k] === 'number' ? e[k] : 0) + v }
+  const gearFx = {}, add = (k, v) => { e[k] = (typeof e[k] === 'number' ? e[k] : 0) + v; gearFx[k] = (gearFx[k] || 0) + v }
   for (const it of items) {
     for (const [k, v] of Object.entries(mainStats(it))) tot[k] += v
     for (const s of it.subs || []) { const v = subValue(s, it.lvl); if (s.k === 'tagDmg') { if (tags.has(s.tag)) add('dmg', v) } else if (s.k === 'tagDr') { if (tags.has(s.tag)) add('dr', v) } else add(s.k, v) }
@@ -292,5 +292,5 @@ export function applyGear(c, items) {
   for (const k of ['dmg', 'dr', 'crit', 'spec', 'strikeBoost']) if (typeof e[k] === 'number') e[k] = Math.round(e[k])
   const st = (c.st || [70, 70, 70, 70, 70, 70]).slice(); st[0] += Math.round(tot.str / 420); st[2] += Math.round(tot.bla / 420); st[4] += Math.round(tot.def / 420)
   const gearList = items.map(it => { const B = GEAR_BASES[it.b]; return { n: B.name + (it.lvl ? ' +' + it.lvl : ''), fx: B.fxText || '', subs: (it.subs || []).map(s => subText(s, it.lvl)) } })
-  return { ...c, st, gearHp: tot.hp, gearTot: tot, gearList, pas: { ...(c.pas || { n: 'GEAR', d: '' }), e } }
+  return { ...c, st, gearHp: tot.hp, gearTot: tot, gearList, gearFx, pas: { ...(c.pas || { n: 'GEAR', d: '' }), e } }
 }
