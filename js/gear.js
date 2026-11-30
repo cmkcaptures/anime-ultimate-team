@@ -21,6 +21,13 @@ export const GEAR_BASES = {
   u_grimmjow: { name: 'Pantera', t: 'U', main: 'str', only: 'grimmjow_release_drop', onlyName: 'Grimmjow (Sealed Form)', fx: { dmg: 25, crit: 15, pierce: 1, typeNeutral: 1 }, fxText: 'Grimmjow only. +25% damage, +15% crit, ignores Guard, no type disadvantage.' },
   u_nel: { name: 'Gamuza', t: 'U', main: 'hp', only: 'nel_gamuza', onlyName: 'Nel (Sealed Form)', fx: { dmg: 25, dr: 15, teamHeal: 3, typeNeutral: 1 }, fxText: 'Nel only. +25% damage, takes 15% less damage, team heals 3% a turn, no type disadvantage.' },
   // TAG gear: only fighters with this faction / category / aura tag can equip it
+  bz_ui: { name: 'Ultra Instinct Sign', t: 'G', main: 'both', fx: { dodge: 22, crit: 15, dmg: 18 }, fxText: '★ BUSTED · 22% dodge, +15% crit, +18% damage.' },
+  bz_hakai: { name: 'Hakai Orb', t: 'G', main: 'str', fx: { dmg: 25, pierce: 1, exec: 20 }, fxText: '★ BUSTED · +25% damage, ignores Guard, executes enemies below 20% HP.' },
+  bz_monarch: { name: 'Dragon Monarch’s Crown', t: 'G', main: 'bla', fx: { dmg: 20, dr: 15, spec: 22 }, fxText: '★ BUSTED · +20% damage, takes 15% less damage, +22% Special damage.' },
+  bz_frost: { name: 'Ice Age Shard', t: 'G', main: 'hp', fx: { teamDmg: 10, dr: 14, regen: 3 }, fxText: '★ BUSTED · Whole team deals +10% damage, takes 14% less damage, heals 3% a turn.' },
+  bz_gmax: { name: 'Gigantamax Core', t: 'G', main: 'both', fx: { dmg: 22, shield: 22, crit: 8 }, fxText: '★ BUSTED · +22% damage, starts with a 22% shield, +8% crit.' },
+  bz_dragonforce: { name: 'Dragon Force Scale', t: 'G', main: 'str', fx: { ramp: 7, rampMax: 35, drain: 12 }, fxText: '★ BUSTED · +7% damage every turn up to +35%, steals 12% of damage as HP.' },
+  bz_mochi: { name: 'Future Sight Mochi', t: 'G', main: 'str', fx: { doubleStrike: 30, crit: 14, dodge: 10 }, fxText: '★ BUSTED · Strikes have a 30% chance to hit twice, +14% crit, 10% dodge.' },
   t_op1: { name: 'Mochi Armour', t: 'G', main: 'hp', tag: 'OP', tagName: 'One Piece', fx: { dr: 18, shield: 10, regen: 3 }, fxText: 'ONE PIECE ONLY · Takes 18% less damage, starts with a 10% shield, heals 3% a turn.' },
   t_op2: { name: 'Observation Haki Eye', t: 'S', main: 'str', tag: 'OP', tagName: 'One Piece', fx: { dodge: 15, crit: 12 }, fxText: 'ONE PIECE ONLY · 15% dodge, +12% crit.' },
   t_ft1: { name: 'Book of E.N.D.', t: 'G', main: 'both', tag: 'FT', tagName: 'Fairy Tail', fx: { dmg: 22, ramp: 4, rampMax: 20, koHeal: 10 }, fxText: 'FAIRY TAIL ONLY · +22% damage, +4% damage each turn up to +20%, heals 10% after a KO.' },
