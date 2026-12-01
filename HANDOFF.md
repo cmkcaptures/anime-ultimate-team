@@ -2,6 +2,11 @@
 Every AI adds an entry here at the end of a session (see AGENTS.md).
 
 ---
+## 2026-12-01 · Codex · Signature choreography revision
+- Compared original signature staging with the six additions. Rebuilt Ulquiorra detonation, Gran Rey Cero helix and Sukuna shrine/cut choreography. Removed shared rocks/dust from these six. Cache chain sx11.
+- Remaining visual review covers desktop playback.
+
+---
 ## 2026-12-01 · Codex · Signature playback follow-up
 - Replaced the beam and impact orb with a pointed lance that follows an arc to the target. Charge lightning fades on release. Aligned Grimmjow and Ichigo with their catalog moves, Gran Rey Cero and Cero Oscuras. Suppressed shared background speed rays for these six signatures. Cache chain sx10.
 
