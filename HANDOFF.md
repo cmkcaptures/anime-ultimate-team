@@ -1,3 +1,7 @@
+## 1 Dec 2026 · Codex · Gogeta plasma rendering
+
+Replaced Gogeta’s charge rings and beam geometry with a custom procedurally drawn 20-frame plasma atlas. Palm ignition, discharge and contact share the same material. Cache chain sx19.
+
 ## 1 Dec 2026 · Codex · Gogeta sustained ultimate
 
 Gogeta now gets a dedicated timeline with a collapsing charge field, traveling pressure fronts and a sustained, target-tracked impact. Cache chain sx18.

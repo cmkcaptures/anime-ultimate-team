@@ -84,82 +84,37 @@ function stamp(E, x, y, width, height, alpha) {
   g.drawImage(E.avatar, x, y, width, height); g.restore()
 }
 export const SIG = {
-  gogeta_ssj4: { timeline: { cut: 420, atk: 1100, hit: 3800, out: 5950, end: 6550 }, sustain: 1550, quiet: true, clearTitle: true, col: '#62caff', quote: '"Big Bang… Kamehameha!"',
+  gogeta_ssj4: { avatar: 'assets/gogeta-plasma.webp', timeline: { cut: 420, atk: 1100, hit: 3800, out: 5950, end: 6550 }, sustain: 1550, quiet: true, clearTitle: true, col: '#62caff', quote: '"Big Bang… Kamehameha!"',
     draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) {
       const g = E.g, size = Math.min(W, H);
       const cardWidth = W <= 700 ? W * .4 : Math.min(H * .36, W * .3);
       const x = cx + cardWidth * .29, y = cy - cardWidth * .22;
-      const gather = ease.out(seg(p, 0, .68));
-      const squeeze = seg(p, .68, .90), fire = seg(p, .90, 1);
-      const radius = size * (.008 + .073 * gather) * (1 - .61 * squeeze);
-      g.save(); g.translate(x, y);
-      g.rotate(Math.atan2(ty - y, tx - x));
-      if (fire > 0) {
-        const length = Math.hypot(tx - x, ty - y) * fire;
-        const pressure = seg(t, this.timeline.hit, this.timeline.hit + this.sustain);
-        const surge = Math.sin(pressure * Math.PI) ** 2;
-        const width = size * (.08 + .08 * fire + .085 * surge);
-        // Successive pressure fronts run from the palm to the contact point.
-        for (let i = 0; i < 4; i++) {
-          const u = (t / 470 + i / 4) % 1;
-          const height = width * (.18 + .86 * u);
-          g.strokeStyle = rgba(i % 2 ? C : WHITE, a * .48 * Math.sin(Math.PI * u));
-          g.lineWidth = size * .005;
-          g.beginPath(); g.ellipse(length * u, 0, height * .22, height, -.13, -1.7, 1.7); g.stroke()
+      const charge = ease.out(seg(p, 0, .70));
+      const compression = seg(p, .70, .90);
+      const fire = ease.out(seg(p, .90, 1));
+      const frame = Math.floor(t / 42) % 20;
+      const tileX = frame % 4 * 512, tileY = Math.floor(frame / 4) * 192;
+      const radius = size * (.013 + .14 * charge) * (1 - compression * .48);
+      g.save(); g.translate(x, y); g.rotate(Math.atan2(ty - y, tx - x));
+      g.globalAlpha = a; g.globalCompositeOperation = 'lighter';
+      if (E.avatar?.naturalWidth) {
+        if (fire > 0) {
+          const length = Math.hypot(tx - x, ty - y) * fire;
+          const surge = Math.sin(Math.PI * seg(t, this.timeline.hit, this.timeline.hit + this.sustain));
+          const height = size * (.23 + .15 * fire + .10 * surge);
+          g.drawImage(E.avatar, tileX, tileY, 512, 192, 0, -height / 2, length, height);
+          const head = height * (.25 + .30 * fire);
+          g.drawImage(E.avatar, tileX, tileY + 960, 512, 192,
+            length - head * .51, -head / 2, head, head)
         }
-        const light = g.createLinearGradient(0, -width, 0, width);
-        for (const [stop, color] of [[0,'#1968ea00'],[.17,'#1762f6aa'],
-          [.31,'#44ccff'],[.43,'#eeffff'],[.56,'#ffffff'],[.68,'#77e3ff'],
-          [.83,'#1564edcc'],[1,'#075cf000']]) light.addColorStop(stop, color);
-        g.globalAlpha = a; g.fillStyle = light; g.beginPath();
-        for (const side of [-1, 1]) {
-          for (let i = 0; i <= 32; i++) {
-            const u = side < 0 ? i / 32 : 1 - i / 32;
-            const ripple = .93 + .07 * Math.sin(u * 32 - t * .036 + side);
-            const nose = u > .78 ? Math.sqrt(Math.max(0, 1 - ((u - .78) / .22) ** 2)) : 1;
-            g.lineTo(u * length, side * width * (.09 + .91 * Math.sqrt(u)) * ripple * nose)
-          }
-        }
-        g.closePath(); g.fill();
-        for (let i = 0; i < 6; i++) {
-          const u = (t / 330 + i / 6) % 1;
-          const side = i % 2 ? 1 : -1;
-          g.strokeStyle = rgba(i % 3 ? WHITE : GOLD, .65 * a);
-          g.lineWidth = size * .003;
-          g.beginPath(); g.moveTo(length * u, side * width * Math.sqrt(u) * .67);
-          g.lineTo(length * Math.min(1, u + .14), side * width * Math.sqrt(u) * .71); g.stroke()
-        }
-        if (fire === 1) {
-          E.orb(length, 0, width * (.56 + .09 * Math.sin(t * .018)), WHITE, a);
-          for (let i = 0; i < 12; i++) {
-            const phase = (t / 365 + i * .381) % 1;
-            const theta = i * 2.4;
-            const dx = Math.cos(theta) * width, dy = Math.sin(theta) * width;
-            g.strokeStyle = rgba(i % 3 ? C : GOLD, a * (1 - phase));
-            g.beginPath(); g.moveTo(length + dx * phase, dy * phase);
-            g.lineTo(length + dx * (phase + .25), dy * (phase + .25)); g.stroke()
-          }
-        }
+        // The same rotating plasma mass is the ignition point during discharge.
+        g.drawImage(E.avatar, tileX, tileY + 960, 512, 192,
+          -radius, -radius, radius * 2, radius * 2)
       } else {
-        for (let i = 0; i < 3; i++) {
-          const phase = (p * 3.4 + i / 3) % 1;
-          const reach = radius + size * .21 * (1 - phase);
-          g.strokeStyle = rgba(i === 1 ? GOLD : C, gather * Math.sin(phase * Math.PI) * .8);
-          g.lineWidth = size * .004;
-          g.beginPath(); g.ellipse(0, 0, reach, reach * .43, i * 1.05 + p, .4, 5.3); g.stroke()
-        }
-        for (let i = 0; i < 9; i++) {
-          const theta = i * 2.399 + p * 2;
-          const reach = radius + size * .12 * (1 - squeeze);
-          g.strokeStyle = rgba(i % 3 ? C : GOLD, a * gather * .65);
-          g.lineWidth = 1 + size * .002; g.beginPath();
-          g.moveTo(Math.cos(theta) * reach, Math.sin(theta) * reach);
-          g.quadraticCurveTo(Math.cos(theta + .65) * radius, Math.sin(theta + .65) * radius, 0, 0);
-          g.stroke()
-        }
+        E.orb(0, 0, radius, C, a);
+        if (fire > 0) E.beam(0, 0, Math.hypot(tx - x, ty - y) * fire, size * .10, t, a,
+          [[1.4, C, .36], [.55, WHITE, .94]])
       }
-      E.orb(0, 0, radius, C, a * gather);
-      E.orb(0, 0, radius * .48, WHITE, a * gather);
       g.restore()
     } },
   ulquiorra_segunda: { avatar: 'assets/lanza.webp', quiet: true, col: '#59ef9f', long: 1, quote: '"Segunda Etapa. Lanza del Relámpago."',
