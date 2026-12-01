@@ -123,7 +123,7 @@ export const SIG = {
       if (p < .45) { E.orb(x, cy, 10, C, a); g.globalCompositeOperation = 'lighter'; g.strokeStyle = rgba(C, .4 * a); g.lineWidth = 2; g.beginPath(); g.moveTo(cx, cy); g.lineTo(x, cy); g.stroke() }
       else { const RR = H * (.05 + .5 * exp); g.globalCompositeOperation = 'lighter'; for (let k = 0; k < 7; k++) { g.strokeStyle = rgba(k % 2 ? WHITE : C, .6 * a); g.lineWidth = 4 + k; g.beginPath(); g.arc(tx, ty, RR * (k + 1) / 7, t * .02 * (k % 2 ? 1 : -1) + k, t * .02 * (k % 2 ? 1 : -1) + k + 4.4); g.stroke() } E.orb(tx, ty, RR * .4, C, a); for (let i = 0; i < 6; i++) { const ang = R() * 6.283; E.add({ x: tx + Math.cos(ang) * RR, y: ty + Math.sin(ang) * RR, vx: -Math.sin(ang) * 18, vy: Math.cos(ang) * 18, s: 2, d: .05, c: C }) } } } },
 }
-const sigFor = c => { if (!c) return null; const id = String(c.id || '').replace(/_phase\d+$|_form$/, ''); return SIG[id] || null }
+const sigFor = c => { if (!c) return null; const raw = String(c.id || ''); return SIG[raw] || SIG[raw.replace(/_phase\d+$|_form$/, '')] || null }
 export const hasSuper = c => !!sigFor(c)
 
 // ---------- player ----------
