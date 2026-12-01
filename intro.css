@@ -100,3 +100,19 @@ body.in-intro { overflow: hidden }
 .intro.s6 .in-tc.in, .intro.s6 .in-tc.lead.in { opacity: .18 !important; filter: blur(3px) !important; transform: translate(-50%, -50%) scale(.9) !important; transition: opacity .6s, filter .6s, transform .8s !important }
 .intro.s6 .in-tc.lead.in { transform: translate(-50%, -50%) scale(1.25) !important; opacity: .22 !important }
 .in-title { z-index: 5 }
+
+/* NO FULL-SCREEN ART: everything is a card-sized panel so low-res art stays sharp */
+.intro .in-cuts, .intro .in-clash { background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--tint) 18%, #0a0616), #030208 70%), repeating-linear-gradient(115deg, transparent 0 22px, rgba(255,255,255,.025) 22px 24px) }
+.intro .in-cut .in-art { inset: auto; left: 34%; top: 50%; width: min(40vmin, 360px); aspect-ratio: 3 / 4; transform: translate(-50%, -50%); clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%) !important; box-shadow: 0 0 0 2px var(--c); outline: 2px solid var(--c); outline-offset: -2px; filter: drop-shadow(0 20px 40px rgba(0,0,0,.6)); animation: inPanel .5s cubic-bezier(.2,.9,.2,1) both }
+.intro .in-cut.r .in-art { left: 66%; clip-path: polygon(0 0, 90% 0, 100% 100%, 10% 100%) !important }
+@keyframes inPanel { from { transform: translate(-50%, -50%) scale(1.15) } to { transform: translate(-50%, -50%) scale(1) } }
+.intro .in-cut .in-sl { left: 22%; width: 4% } .intro .in-cut.r .in-sl { right: 22%; left: auto }
+.intro .in-cut .in-nm { left: auto; right: 8vw; bottom: auto; top: 50%; translate: 0 -50%; text-align: right }
+.intro .in-cut.r .in-nm { right: auto; left: 8vw; text-align: left }
+.intro .in-clash .in-a, .intro .in-clash .in-b { top: 50%; bottom: auto; width: min(34vmin, 300px); aspect-ratio: 3 / 4; height: auto; margin-top: calc(min(34vmin, 300px) * -2 / 3); box-shadow: 0 0 0 2px #fff, 0 20px 40px rgba(0,0,0,.6) }
+.intro .in-a { left: 50%; margin-left: calc(min(34vmin, 300px) * -1); clip-path: polygon(0 0, 100% 0, 88% 100%, 0 100%); transform: translateX(-80vw) rotate(-6deg); animation: inA2 .7s cubic-bezier(.7,0,.3,1) forwards }
+.intro .in-b { right: 50%; margin-right: calc(min(34vmin, 300px) * -1); clip-path: polygon(12% 0, 100% 0, 100% 100%, 0 100%); transform: translateX(80vw) rotate(6deg); animation: inB2 .7s cubic-bezier(.7,0,.3,1) forwards }
+@keyframes inA2 { to { transform: translateX(2vmin) rotate(-4deg) } } @keyframes inB2 { to { transform: translateX(-2vmin) rotate(4deg) } }
+.intro .in-shards { inset: 18vh 22vw; } .intro .in-shards i { inset: 0 }
+@media (max-width: 700px) { .intro .in-cut .in-art { left: 50%; top: 40% } .intro .in-cut.r .in-art { left: 50% } .intro .in-cut .in-nm, .intro .in-cut.r .in-nm { left: 6vw; right: 6vw; top: auto; bottom: 12vh; translate: none; text-align: center } .intro .in-shards { inset: 22vh 8vw } }
+.intro .in-cut .in-sl { z-index: 0; left: 30%; width: 3% } .intro .in-cut.r .in-sl { right: 30%; left: auto } .intro .in-cut .in-art { z-index: 1 } .intro .in-cut .in-nm { z-index: 2 }
