@@ -20,8 +20,8 @@ body.in-intro { overflow: hidden }
 /* 1 cold open */
 .in-cold { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 10px; opacity: 0; transition: opacity .3s }
 .s1 .in-cold { opacity: 1 }
-.in-cold .jp { margin: 0; font: 700 clamp(22px, 3.6vw, 40px) 'Noto Sans JP', Inter, sans-serif; letter-spacing: .2em; text-shadow: 0 0 24px rgba(255,255,255,.3) }
-.in-cold .en { margin: 0; font: 600 clamp(14px, 1.6vw, 18px) Inter, sans-serif; letter-spacing: .4em; color: #a9a3c4; text-transform: uppercase }
+.in-cold .in-jp { margin: 0; font: 700 clamp(22px, 3.6vw, 40px) 'Noto Sans JP', Inter, sans-serif; letter-spacing: .2em; text-shadow: 0 0 24px rgba(255,255,255,.3) }
+.in-cold .in-en { margin: 0; font: 600 clamp(14px, 1.6vw, 18px) Inter, sans-serif; letter-spacing: .4em; color: #a9a3c4; text-transform: uppercase }
 
 /* 2 shatter */
 .in-shards { position: absolute; inset: 0; transform-style: preserve-3d; opacity: 0 }
@@ -38,14 +38,14 @@ body.in-intro { overflow: hidden }
 /* 3 anime-OP cuts */
 .in-cuts { position: absolute; inset: 0 }
 .in-cut { position: absolute; inset: 0; animation: inCut .5s cubic-bezier(.2,.9,.2,1) both }
-.in-cut .art { position: absolute; inset: 0; background-size: cover; clip-path: polygon(18% 0, 100% 0, 82% 100%, 0 100%); animation: inPush 1.2s linear both }
-.in-cut.r .art { clip-path: polygon(0 0, 82% 0, 100% 100%, 18% 100%) }
-.in-cut .slash { position: absolute; top: -10%; bottom: -10%; left: 14%; width: 7%; background: var(--c); transform: skewX(-12deg); box-shadow: 0 0 40px var(--c); mix-blend-mode: screen; animation: inSlash .5s ease-out both }
-.in-cut.r .slash { left: auto; right: 14%; transform: skewX(12deg) }
-.in-cut .nm { position: absolute; left: 6vw; bottom: 12vh; transform: skewX(-8deg); animation: inName .45s .08s cubic-bezier(.2,.9,.2,1) both }
-.in-cut.r .nm { left: auto; right: 6vw; text-align: right }
-.in-cut .nm b { display: block; font: 600 clamp(48px, 9vw, 130px)/.85 Teko, Inter, sans-serif; letter-spacing: .02em; text-shadow: 0 4px 0 #000, 0 0 30px var(--c) }
-.in-cut .nm small { display: inline-block; padding: 3px 12px; background: var(--c); color: #0b0610; font: 900 12px Inter, sans-serif; letter-spacing: .28em }
+.in-cut .in-art { position: absolute; inset: 0; background-size: cover; clip-path: polygon(18% 0, 100% 0, 82% 100%, 0 100%); animation: inPush 1.2s linear both }
+.in-cut.r .in-art { clip-path: polygon(0 0, 82% 0, 100% 100%, 18% 100%) }
+.in-cut .in-sl { position: absolute; top: -10%; bottom: -10%; left: 14%; width: 7%; background: var(--c); transform: skewX(-12deg); box-shadow: 0 0 40px var(--c); mix-blend-mode: screen; animation: inSlash .5s ease-out both }
+.in-cut.r .in-sl { left: auto; right: 14%; transform: skewX(12deg) }
+.in-cut .in-nm { position: absolute; left: 6vw; bottom: 12vh; transform: skewX(-8deg); animation: inName .45s .08s cubic-bezier(.2,.9,.2,1) both }
+.in-cut.r .in-nm { left: auto; right: 6vw; text-align: right }
+.in-cut .in-nm b { display: block; font: 600 clamp(48px, 9vw, 130px)/.85 Teko, Inter, sans-serif; letter-spacing: .02em; text-shadow: 0 4px 0 #000, 0 0 30px var(--c) }
+.in-cut .in-nm small { display: inline-block; padding: 3px 12px; background: var(--c); color: #0b0610; font: 900 12px Inter, sans-serif; letter-spacing: .28em }
 @keyframes inCut { from { transform: translateX(-12%); opacity: 0 } 40% { opacity: 1 } to { transform: none } }
 .in-cut.r { animation-name: inCutR } @keyframes inCutR { from { transform: translateX(12%); opacity: 0 } 40% { opacity: 1 } to { transform: none } }
 @keyframes inPush { from { transform: scale(1.12) } to { transform: scale(1.02) } }

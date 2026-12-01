@@ -19,7 +19,7 @@ export async function playIntro({ team = [], pool = [], cardImg, eff, sfx = () =
 
   const o = document.createElement('div'); o.className = 'intro'; o.style.setProperty('--tint', tint)
   o.innerHTML = `<div class="in-gate"><b>ANIME ULTIMATE TEAM</b><small>TAP TO BEGIN</small></div>
-    <div class="in-cold"><p class="jp"></p><p class="en"></p></div>
+    <div class="in-cold"><p class="in-jp"></p><p class="in-en"></p></div>
     <div class="in-shards"></div><svg class="in-crack" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M50 50 L8 12 M50 50 L92 8 M50 50 L97 62 M50 50 L60 98 M50 50 L4 78 M50 50 L30 2 M28 30 L12 40 M70 30 L82 22 M70 72 L88 80 M32 70 L20 88"/></svg>
     <div class="in-cuts"></div><div class="in-clash"><i class="in-a"></i><i class="in-b"></i><i class="in-burst"></i><i class="in-tone"></i></div>
     <div class="in-team"></div>
@@ -33,16 +33,20 @@ export async function playIntro({ team = [], pool = [], cardImg, eff, sfx = () =
   $('.in-skip').onclick = e => { e.stopPropagation(); finish() }
   const step = async ms => { await wait(ms); if (skipped) throw 0 }
 
+  // preload every image while the gate is up, so cuts never show black
+  const urls = [...worlds, ...stars.map(c => c.url), rA && rA.url, rB && rB.url].filter(Boolean)
+  const gs = $('.in-gate small'), pre = Promise.all(urls.map(u => new Promise(r => { const im = new Image(); im.onload = im.onerror = () => r(); im.src = u; im.decode && im.decode().then(r, r) }))), cap = Promise.race([pre, wait(8000)])
+  gs.textContent = 'LOADING…'; cap.then(() => { gs.textContent = 'TAP TO BEGIN' })
   // gate: one tap unlocks audio (browsers block sound until you interact)
-  await new Promise(r => { $('.in-gate').onclick = r })
+  await new Promise(r => { $('.in-gate').onclick = r }); await cap
   $('.in-gate').classList.add('gone')
   try {
     // 1. COLD OPEN
     o.className = 'intro s1'; sfx('charge')
     const jp = '全ての世界に、最強がいる。', en = 'Every world has its strongest.'
-    for (let i = 1; i <= jp.length; i++) { $('.jp').textContent = jp.slice(0, i); await step(55) }
+    for (let i = 1; i <= jp.length; i++) { $('.in-jp').textContent = jp.slice(0, i); await step(55) }
     await step(250)
-    for (let i = 1; i <= en.length; i++) { $('.en').textContent = en.slice(0, i); await step(28) }
+    for (let i = 1; i <= en.length; i++) { $('.in-en').textContent = en.slice(0, i); await step(28) }
     await step(700)
     // 2. WORLDS SHATTER
     o.className = 'intro s2'; sfx('crack', 3)
@@ -55,7 +59,7 @@ export async function playIntro({ team = [], pool = [], cardImg, eff, sfx = () =
     for (const [i, c] of stars.entries()) {
       cuts.innerHTML = ''
       const p = document.createElement('div'); p.className = 'in-cut ' + (i % 2 ? 'r' : 'l'); p.style.setProperty('--c', tierCol(c.r))
-      p.innerHTML = `<i class="art" style="background-image:url('${c.url}');background-position:50% ${Math.round((c.fy ?? .22) * 100)}%"></i><i class="slash"></i><div class="nm"><small></small><b></b></div>`
+      p.innerHTML = `<i class="in-art" style="background-image:url('${c.url}');background-position:50% ${Math.round((c.fy ?? .22) * 100)}%"></i><i class="in-sl"></i><div class="in-nm"><small></small><b></b></div>`
       p.querySelector('b').textContent = c.name; p.querySelector('small').textContent = c.ver
       cuts.append(p); sfx(i % 2 ? 'bhit' : 'whoosh'); if (i === stars.length - 1) flash('#fff', 260)
       await step(i < 3 ? 520 : 400)
