@@ -1,3 +1,7 @@
+## 1 Dec 2026 · ChatGPT · Animation preview
+
+Rebuilt Perfect Susanoo with a dedicated illustrated armor sprite and a descending sword cut. Retimed Hollow Ichigo’s Cero to release in the final 110 ms. Review local previews before publishing.
+
 # Handoff log — newest first
 Every AI adds an entry here at the end of a session (see AGENTS.md).
 
