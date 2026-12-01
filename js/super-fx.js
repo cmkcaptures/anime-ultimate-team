@@ -77,99 +77,48 @@ function makeEngine(cv, modern = false) {
 
 // ---------- SIGNATURES (one per Rainbow) ----------
 // draw(E, t, p, a, C, ctx) during the attack phase; ctx = { cx, cy, tx, ty, W, H }
+function stamp(E, x, y, width, height, alpha) {
+  if (!E.avatar?.naturalWidth || width <= 0 || height <= 0) return;
+  const g = E.g;
+  g.save(); g.globalCompositeOperation = 'source-over'; g.globalAlpha = alpha;
+  g.drawImage(E.avatar, x, y, width, height); g.restore()
+}
 export const SIG = {
-  ulquiorra_segunda: { quiet: true, col: '#59ef9f', long: 1, quote: '"Segunda Etapa. Lanza del Relámpago."',
-    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { const g = E.g, charge = seg(p, 0, .34), flight = seg(p, .34, .48);
-      // The wings open behind the spear as the green lightning contracts.
-      const wing = Math.min(W, H) * .27 * ease.out(charge);
-      for (const side of [-1, 1]) {
-        g.save(); g.translate(cx, cy - wing * .3); g.scale(side, 1);
-        g.fillStyle = rgba([7, 32, 25], a * (1 - flight) * .84);
-        g.strokeStyle = rgba(C, a * (1 - flight) * .7); g.lineWidth = 2;
-        g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(wing * .4, -wing, wing, -wing * .8);
-        g.quadraticCurveTo(wing * .63, -wing * .2, wing * .88, wing * .2);
-        g.quadraticCurveTo(wing * .4, -wing * .2, 0, 0); g.fill(); g.stroke(); g.restore()
-      }
-      for (let i = 0; i < 12; i++) { const ang = i * 6.283 / 12 + t * .0007, r = Math.min(W, H) * (.09 + charge * .13); E.bolt(cx + Math.cos(ang) * r, cy + Math.sin(ang) * r, cx, cy, C, a * charge * (1 - flight) * .45, 4, 12) }
-      E.orb(cx, cy, H * (.025 + charge * .075), C, a * (1 - flight));
-      const release = seg(p, .37, .92);
-      const size = Math.min(W, H);
-      if (p > .16 && release < 1) {
-        const x = cx + (tx - cx) * release;
-        const y = cy + (ty - cy) * release - size * .32 * release * (1 - release);
-        const length = size * .23 * ease.out(seg(p, .16, .37));
-        g.save();
-        g.translate(x, y);
-        g.rotate(Math.atan2(ty - cy - size * .32 * (1 - 2 * release), tx - cx));
-        g.globalCompositeOperation = 'lighter';
-        for (const [width, opacity, color] of [[.12, .23, C], [.055, .9, C], [.017, 1, WHITE]]) {
-          g.fillStyle = rgba(color, a * opacity);
-          g.beginPath();
-          g.moveTo(0, 0);
-          g.lineTo(-length * .25, -length * width);
-          g.lineTo(-length, 0);
-          g.lineTo(-length * .25, length * width);
-          g.closePath();
-          g.fill()
-        }
-        g.restore()
-      }
-      // The detonation rises vertically, with a dark core and torn emerald edges.
-      const shock = ease.out(seg(p, .89, 1));
-      if (shock > 0) {
-        const radius = size * .23 * shock;
-        g.save(); g.translate(tx, ty);
-        for (const [scale, color, alpha] of [[1.35, C, .18], [1, C, .7], [.55, WHITE, .9]]) {
-          g.fillStyle = rgba(color, a * alpha * (1 - shock * .35));
-          g.beginPath();
-          for (let point = 0; point < 48; point++) {
-            const angle = point * Math.PI * 2 / 48;
-            const edge = radius * scale * (point % 2 ? .65 : 1);
-            g.lineTo(Math.cos(angle) * edge * .55, Math.sin(angle) * edge * 1.75)
-          }
-          g.closePath(); g.fill()
-        }
-        g.restore()
+  ulquiorra_segunda: { avatar: 'assets/lanza.webp', quiet: true, col: '#59ef9f', long: 1, quote: '"Segunda Etapa. Lanza del Relámpago."',
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) {
+      const g = E.g, size = Math.min(W, H);
+      const form = ease.out(seg(p, 0, .45)), flight = seg(p, .84, 1);
+      const sx = cx + size * .06, sy = cy - size * .16;
+      const x = sx + (tx - sx) * flight, y = sy + (ty - sy) * flight;
+      const length = size * .46 * form;
+      g.save(); g.translate(x, y);
+      g.rotate(Math.atan2(ty - sy, tx - sx) - .32 * (1 - form));
+      stamp(E, -length, -size * .065, length, size * .13, a * form);
+      g.restore();
+      if (p < .84 && form > 0) {
+        const reach = size * .17 * (1 - form * .72);
+        E.bolt(sx - length * .5, sy - reach, sx - length * .22, sy, C, a * form, 4, 6)
       }
     } },
-  grimmjow_sexta: { quiet: true, col: '#159eff', long: 1, quote: '"Gran Rey Cero!"',
+  grimmjow_sexta: { avatar: 'assets/gran-rey.webp', quiet: true, col: '#159eff', long: 1, quote: '"Gran Rey Cero!"',
     draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) {
-      const size = Math.min(W, H);
-      const charge = ease.out(seg(p, .06, .45));
-      const fire = seg(p, .5, .95);
-      const angle = Math.atan2(ty - cy, tx - cx);
-      const g = E.g;
-      g.save(); g.translate(cx, cy); g.rotate(angle);
-      if (fire > 0) {
-        // Gran Rey Cero winds into a dense helix that drills through the target.
-        const travel = Math.hypot(tx - cx, ty - cy) * fire;
-        g.globalCompositeOperation = 'lighter';
-        for (let strand = 0; strand < 3; strand++) {
-          g.strokeStyle = rgba(strand === 1 ? WHITE : C, a * .75);
-          g.lineWidth = strand === 1 ? 3 : 6;
-          g.beginPath();
-          for (let step = 0; step <= 60; step++) {
-            const u = step / 60;
-            const x = travel * u;
-            const y = Math.sin(u * 14 - t * .014 + strand * 2.094) *
-              size * .065 * Math.sin(Math.PI * u);
-            step ? g.lineTo(x, y) : g.moveTo(x, y)
-          }
-          g.stroke()
+      const g = E.g, size = Math.min(W, H);
+      const charge = ease.out(seg(p, 0, .70)), fire = seg(p, .92, 1);
+      const x = cx + size * .075, y = cy + size * .04;
+      g.save(); g.translate(x, y); g.rotate(Math.atan2(ty - y, tx - x));
+      if (!fire) {
+        const radius = size * .046 * charge;
+        E.orb(0, 0, radius, C, a * charge);
+        for (let i = 0; i < 5; i++) {
+          const angle = i * 1.26 + charge * 2;
+          const distance = size * (.16 - charge * .13);
+          E.orb(Math.cos(angle) * distance, Math.sin(angle) * distance,
+            size * .009, [204, 14, 39], a * charge)
         }
-        const length = Math.hypot(tx - cx, ty - cy) * fire;
-        for (const side of [-1, 1]) {
-          g.save(); g.scale(1, side);
-          E.beam(0, size * .012, length, size * .07, t, a, [[2, C, .2], [1, C, .65], [.26, WHITE, .9]]);
-          g.restore()
-        }
-      } else if (charge > 0) {
-        E.orb(0, 0, size * .045 * charge, C, a);
-        for (let i = 0; i < 4; i++) {
-          const spin = t * .008 + i * Math.PI / 2;
-          const r = size * .12 * (1 - .65 * charge);
-          E.bolt(Math.cos(spin) * r, Math.sin(spin) * r, 0, 0, WHITE, a * charge * .6, 3, 4)
-        }
+      } else {
+        const length = Math.hypot(tx - x, ty - y) * fire;
+        const height = size * (.16 + .13 * fire);
+        stamp(E, 0, -height / 2, length, height, a)
       }
       g.restore()
     } },
@@ -208,103 +157,40 @@ export const SIG = {
       }
       g.restore()
     } },
-  sukuna_final: { quiet: true, col: '#e8495b', long: 1, quote: '"The world itself is the target."',
-    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { const g = E.g, shrine = seg(p, 0, .4), cut = seg(p, .5, .86);
-      const size = Math.min(W, H);
-      const open = ease.out(shrine);
-      const baseY = H * .7;
-      // Shrine columns, tiered eaves and a dark central doorway form in sequence.
-      g.save(); g.translate(cx, baseY);
-      for (let tier = 0; tier < 3; tier++) {
-        const half = size * (.22 - tier * .045) * open;
-        const y = -size * (.21 + tier * .085);
-        g.fillStyle = rgba([25, 6, 12], a * open);
-        g.strokeStyle = rgba([220, 153, 126], a * open * .7);
-        g.lineWidth = 2;
-        g.beginPath(); g.moveTo(-half * 1.2, y + 10);
-        g.quadraticCurveTo(-half * .6, y + 4, 0, y - 24 * open);
-        g.quadraticCurveTo(half * .6, y + 4, half * 1.2, y + 10);
-        g.lineTo(half * .7, y + 16); g.lineTo(-half * .7, y + 16);
-        g.closePath(); g.fill(); g.stroke()
-      }
-      for (const side of [-1, 1]) {
-        g.fillStyle = rgba([133, 42, 42], a * open);
-        g.fillRect(side * size * .13 - 5, -size * .22, 10, size * .22)
-      }
-      g.fillStyle = rgba([4, 1, 3], a * open);
-      g.fillRect(-size * .065, -size * .18, size * .13, size * .18);
-      g.restore();
-      // Small cuts accumulate before a single held world-splitting slash.
-      const barrage = seg(p, .35, .73);
-      for (let i = 0; i < 9; i++) {
-        const reveal = seg(barrage, i / 12, i / 12 + .14);
-        if (!reveal) continue;
-        const x = tx + Math.sin(i * 17) * size * .15;
-        const y = ty + Math.cos(i * 11) * size * .2;
-        g.strokeStyle = rgba(C, a * .6); g.lineWidth = 1.5;
-        g.beginPath(); g.moveTo(x - size * .09, y + size * .04);
-        g.lineTo(x - size * .09 + size * .18 * reveal, y + size * .04 - size * .08 * reveal);
-        g.stroke()
-      }
-      const split = ease.out(seg(p, .75, .84));
-      if (split > 0) {
-        g.save(); g.translate(tx, ty); g.rotate(-.38);
-        const length = W * split;
-        g.fillStyle = rgba(C, a * .35);
-        g.fillRect(-length / 2, -5, length, 10);
-        g.fillStyle = rgba(WHITE, a);
-        g.fillRect(-length / 2, -1.3, length, 2.6);
-        g.fillStyle = rgba([0, 0, 0], a);
-        g.beginPath(); g.moveTo(-length / 2, 4); g.lineTo(length / 2, 4);
-        g.lineTo(length / 2, 4 + size * .15 * seg(p, .84, 1));
-        g.closePath(); g.fill(); g.restore()
-      }
-    } },
-  gojo_is_back: { quiet: true, col: '#b57cff', long: 1, quote: '"Cursed Technique: Purple."',
+  sukuna_final: { avatar: 'assets/malevolent-shrine.webp', quiet: true, col: '#e8495b', long: 1, quote: '"The world itself is the target."',
     draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) {
       const g = E.g, size = Math.min(W, H);
-      const merge = ease.inout(seg(p, .25, .58));
-      const fire = ease.inout(seg(p, .66, .97));
-      const radius = size * .043;
-      const distance = size * .18 * (1 - merge);
-      for (const side of [-1, 1]) {
-        const angle = t * .003 + (side < 0 ? Math.PI : 0);
-        const x = cx + Math.cos(angle) * distance;
-        const y = cy + Math.sin(angle) * distance;
-        const color = side < 0 ? [255, 42, 64] : [50, 124, 255];
-        if (merge < 1) {
-          E.orb(x, y, radius * seg(p, 0, .15), color, a * (1 - merge));
-          g.strokeStyle = rgba(color, a * (1 - merge) * .7);
-          g.lineWidth = 2; g.beginPath();
-          g.arc(cx, cy, distance, angle - .9, angle); g.stroke()
+      const open = ease.out(seg(p, 0, .42));
+      const width = Math.min(W * .52, H * .69);
+      const height = width * .87;
+      stamp(E, cx - width * .52, cy + height * (.52 - open * .9),
+        width, height, a * open);
+      const cut = seg(p, .93, 1);
+      if (!cut) return;
+      g.save(); g.translate(tx, ty); g.rotate(-.38);
+      const reach = W * .82, tip = -reach + 2 * reach * cut;
+      g.fillStyle = rgba([255, 229, 208], a); g.beginPath();
+      g.moveTo(-reach, 0); g.lineTo(tip, -2); g.lineTo(tip, 2);
+      g.closePath(); g.fill(); g.restore()
+    } },
+  gojo_is_back: { avatar: 'assets/hollow-purple.webp', quiet: true, col: '#b57cff', long: 1, quote: '"Cursed Technique: Purple."',
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) {
+      const g = E.g, size = Math.min(W, H);
+      const merge = ease.inout(seg(p, .08, .58)), travel = seg(p, .83, 1);
+      const x = cx + size * .06, y = cy - size * .04;
+      if (merge < 1) {
+        for (const side of [-1, 1]) {
+          const angle = side * Math.PI / 2 + merge * 2;
+          const distance = size * .17 * (1 - merge);
+          E.orb(x + Math.cos(angle) * distance, y + Math.sin(angle) * distance,
+            size * .045, side < 0 ? [235, 33, 59] : [37, 108, 255], a * seg(p, 0, .12))
         }
       }
-      const purple = seg(p, .46, .64);
-      if (purple > 0) {
-        const x = cx + (tx - cx) * fire, y = cy + (ty - cy) * fire;
-        const r = size * (.025 + .075 * purple);
-        E.orb(x, y, r, C, a * purple);
-        g.save(); g.translate(x, y);
-        g.globalCompositeOperation = 'lighter';
-        for (let shell = 0; shell < 6; shell++) {
-          g.strokeStyle = rgba(shell % 2 ? WHITE : C, a * .55);
-          g.lineWidth = shell % 2 ? 1 : 2.5;
-          g.beginPath();
-          g.ellipse(0, 0, r * 1.05, r * (.22 + shell * .035),
-            t * .004 + shell * .6, 0, Math.PI * 2); g.stroke()
-        }
-        g.restore();
-        // A moving sphere tears a tapering wake, instead of holding a beam.
-        if (fire > 0) {
-          g.save(); g.translate(x, y); g.rotate(Math.atan2(ty - cy, tx - cx));
-          const trail = Math.min(size * .28, (tx - cx) * fire);
-          const fade = g.createLinearGradient(-trail, 0, 0, 0);
-          fade.addColorStop(0, rgba(C, 0)); fade.addColorStop(1, rgba(C, a * .45));
-          g.fillStyle = fade; g.beginPath(); g.moveTo(-trail, 0);
-          g.lineTo(0, -r * .7); g.lineTo(0, r * .7);
-          g.closePath(); g.fill(); g.restore()
-        }
-      }
+      const diameter = size * .28 * ease.out(seg(p, .43, .70));
+      g.save(); g.translate(x + (tx - x) * travel, y + (ty - y) * travel);
+      g.rotate(-p * 2.3);
+      stamp(E, -diameter / 2, -diameter / 2, diameter, diameter, a);
+      g.restore()
     } },
   madara_susanoo: { avatar: 'assets/susanoo-strike.webp', quiet: true, col: '#4fa9ff', long: 1, quote: '"Perfect Susanoo."',
     draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) {
@@ -474,6 +360,22 @@ function drawFinish(E, id, elapsed, C, x, y, W, H) {
   const progress = cl(elapsed / 850);
   const fade = 1 - progress;
   g.save(); g.translate(x, y);
+  if (['ulquiorra_segunda', 'grimmjow_sexta', 'gojo_is_back'].includes(id)) {
+    const spread = ease.out(progress);
+    if (id === 'ulquiorra_segunda') {
+      const height = size * (.14 + spread * .83);
+      g.rotate(-Math.PI / 2);
+      stamp(E, -height * .08, -size * .12 * spread, height, size * .24 * spread, fade)
+    } else if (id === 'grimmjow_sexta') {
+      const width = size * (.17 + spread * .46);
+      stamp(E, -width * .78, -width * .32, width, width * .64, fade)
+    } else {
+      const diameter = size * .42 * (1 - progress * progress);
+      g.rotate(-2.3 - progress * 3);
+      stamp(E, -diameter / 2, -diameter / 2, diameter, diameter, fade)
+    }
+    g.restore(); return
+  }
   if (id === 'sukuna_final' || id === 'madara_susanoo') {
     g.rotate(id === 'sukuna_final' ? -.38 : -.85);
     const reach = size * (.22 + .44 * ease.out(progress));
@@ -557,7 +459,7 @@ export function superCut(card, move, col, foe, foeCard, dmg, sfx = () => { }, ko
       const kp = seg(t, 0, TL.cut + 80); q('.sx-kan').style.opacity = kp < .15 ? kp / .15 : kp > .7 ? (1 - kp) / .3 : 1; q('.sx-kan').style.transform = `scale(${2.2 - 1.2 * ease.out(Math.min(1, kp / .3)) - kp * .08})`
       const ci = seg(t, TL.cut, TL.cut + 480); q('.sx-char').style.opacity = ci > 0 ? outA : 0; const lunge = t > TL.atk ? Math.sin(Math.PI * seg(t, TL.atk, TL.atk + 300)) * 3 : 0, breathe = Math.sin(t * .008) * .012 * (t < TL.atk ? 1 : 0); q('.sx-char').style.transform = `translateX(${(1 - ease.back(ci)) * -70 + lunge}vw) rotate(${-14 * (1 - ease.out(ci)) - 3 + Math.sin(t * .005) * 1.2}deg) skewX(${Math.sin(t * .006) * 1.5}deg) scale(${.75 + .25 * ease.out(ci) + .06 * seg(t, TL.cut + 480, TL.atk) + breathe})`
       q('.sx-ghost').style.opacity = t > TL.atk && t < TL.hit ? .5 + R() * .3 : 0; q('.sx-ghost').style.transform = `translate(${(R() - .5) * 14}px, ${(R() - .5) * 8}px) scale(1.04)`
-      const np = seg(t, TL.cut + 260, TL.cut + 560); q('.sx-names').style.opacity = np > 0 ? outA : 0; q('.sx-names').style.transform = `translateX(${(1 - ease.out(np)) * 60}px) scale(${1 + (1 - ease.back(np)) * .6})`
+      const np = seg(t, TL.cut + 260, TL.cut + 560); q('.sx-names').style.opacity = np > 0 ? outA * (sig.avatar && sig !== SIG.madara_susanoo ? 1 - seg(t, TL.atk - 200, TL.atk + 150) : 1) : 0; q('.sx-names').style.transform = `translateX(${(1 - ease.out(np)) * 60}px) scale(${1 + (1 - ease.back(np)) * .6})`
       let impactX = tx, impactY = ty
       const fo = seg(t, TL.cut + 200, TL.cut + 500), fe = q('.sx-foe')
       { let x = 0, y = 0, rz = 0, sc = 1, fl = ''

@@ -1,3 +1,7 @@
+## 1 Dec 2026 · Codex · Remaining four battle animations
+
+Ulquiorra throws a lightning lance, Grimmjow fires a blood-charged Gran Rey Cero, Sukuna summons an illustrated shrine before World Cut, and Gojo merges Red and Blue into a rotating Hollow Purple. Added four transparent WebP assets and bumped the module chain to sx16. Tested the game cutscene player at 896×504 and 390×844 through attack, impact and overlay dismissal. Move titles fade before the attack so they clear the artwork.
+
 ## 1 Dec 2026 · ChatGPT · Animation preview
 
 Rebuilt Perfect Susanoo with a dedicated illustrated armor sprite and a descending sword cut. Retimed Hollow Ichigo’s Cero to release in the final 110 ms. Review local previews before publishing.
