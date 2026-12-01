@@ -128,14 +128,14 @@ export const hasSuper = c => !!sigFor(c)
 
 // ---------- player ----------
 const TL0 = { cut: 420, atk: 1750, hit: 2750, out: 3600, end: 4100 }, TLL = { cut: 420, atk: 2000, hit: 4100, out: 5000, end: 5500 }
-export function superCut(card, move, col, foe, foeCard, dmg) {
+export function superCut(card, move, col, foe, foeCard, dmg, sfx = () => { }, ko = false) {
   const sig = sigFor(card); if (!sig) return Promise.resolve()
   return new Promise(res => {
     const C = hex(sig.col || col), TL = sig.long ? TLL : TL0
     const o = document.createElement('div'); o.className = 'sx'; o.style.setProperty('--c', rgba(C, 1))
     o.innerHTML = `<div class="sx-cam"><i class="sx-dim"></i><i class="sx-bg"></i><div class="sx-kan">必殺</div><div class="sx-spirit"></div>
       <div class="sx-char"><i class="sx-art"></i><i class="sx-ghost"></i><i class="sx-edge"></i></div><canvas class="sx-fx"></canvas>
-      <div class="sx-foe"></div><i class="sx-tone"></i><i class="sx-flash"></i></div><i class="sx-bars"></i>
+      <div class="sx-foe"><svg class="sx-crk" viewBox="0 0 100 140" preserveAspectRatio="none"><path d="M52 58 L30 20 L22 4 M52 58 L78 26 L90 10 M52 58 L20 70 L4 66 M52 58 L84 82 L98 96 M52 58 L46 100 L40 138 M52 58 L64 112 L70 138 M30 20 L14 26 M78 26 L94 34 M20 70 L12 88 M84 82 L76 104"/></svg><i class="sx-hurt"></i></div><b class="sx-ex">!?</b><b class="sx-ko">K.O.</b><i class="sx-tone"></i><i class="sx-flash"></i></div><i class="sx-bars"></i>
       <div class="sx-names"><small></small><b></b></div><div class="sx-quote"></div><div class="sx-dmg"><small>${foe ? 'ENEMY ' : ''}ULTIMATE</small><b>0</b></div><button class="sx-skip">SKIP ›</button>`
     const q = s => o.querySelector(s)
     const pos = c => Math.round((c.fx ?? .5) * 100) + '% ' + Math.round((c.fy ?? .25) * 100) + '%'
@@ -143,14 +143,17 @@ export function superCut(card, move, col, foe, foeCard, dmg) {
     if (foeCard) { q('.sx-foe').style.backgroundImage = `url('${foeCard.url}')`; q('.sx-foe').style.backgroundPosition = pos(foeCard) }
     if (sig.spirit) q('.sx-spirit').style.backgroundImage = `url('${sig.spirit}')`
     q('.sx-names small').textContent = card.name + (card.ver ? ' · ' + card.ver : ''); q('.sx-names b').textContent = move || card.mv || 'ULTIMATE'; q('.sx-quote').textContent = sig.quote || ''
-    document.body.append(o); requestAnimationFrame(() => o.classList.add('on'))
+    document.body.append(o); requestAnimationFrame(() => o.classList.add('on')); try { sfx('bcharge') } catch { }
     const E = makeEngine(q('.sx-fx')), cam = q('.sx-cam'), T0 = performance.now(), num = q('.sx-dmg b'), D = Math.max(1, Math.round(dmg || 0))
-    let hitDone = false, over = false
+    let hitDone = false, over = false, ph = 0
+    const clouds = Array.from({ length: 9 }, (_, i) => ({ x: R() * E.W, y: E.H * (.08 + R() * .3), r: E.H * (.12 + R() * .14), v: .3 + R() * .6 })), cracks = []
+    const crackFrom = (x0, y0, n, len) => { for (let i = 0; i < n; i++) { let x = x0, y = y0, a = (R() < .5 ? Math.PI : 0) + (R() - .5) * .9; const pts = [[x, y]]; for (let k = 0; k < 7; k++) { a += (R() - .5) * .8; x += Math.cos(a) * len / 7; y += Math.abs(Math.sin(a)) * len / 22; pts.push([x, y]) } cracks.push({ pts, born: 0 }) } }
     const finish = () => { if (over) return; over = true; o.classList.add('out'); setTimeout(() => { o.remove(); res() }, 300) }
     q('.sx-skip').onclick = e => { e.stopPropagation(); finish() }
     const frame = now => {
       if (over) return
-      const t = now - T0, W = E.W, H = E.H, cx = W * .3, cy = H * .52, tx = W * .7, ty = H * .5
+      const rt = now - T0, SA = TL.hit - 260, SL = .3, t = rt < SA ? rt : rt < SA + 260 / SL ? SA + (rt - SA) * SL : rt - (260 / SL - 260)
+      const W = E.W, H = E.H, cx = W * .3, cy = H * .52, tx = W * .7, ty = H * .5
       E.clear()
       let zoom = 1, sx = 0, sy = 0, rot = 0, filt = ''
       if (t < TL.atk) zoom = 1 + .05 * ease.inout(seg(t, TL.cut, TL.atk)); else if (t < TL.hit) { zoom = 1.05 + .04 * ease.out(seg(t, TL.atk, TL.hit)); sx = (R() - .5) * 5; sy = (R() - .5) * 5 } else { const h = seg(t, TL.hit, TL.hit + 500); zoom = 1.12 - .12 * ease.out(h); const s = (1 - h) * 34; sx = (R() - .5) * s; sy = (R() - .5) * s; rot = (R() - .5) * (1 - h) * 1.4 }
@@ -161,23 +164,51 @@ export function superCut(card, move, col, foe, foeCard, dmg) {
       const outA = 1 - seg(t, TL.out, TL.end)
       q('.sx-dim').style.opacity = .9 * seg(t, 0, 160) * outA; q('.sx-bg').style.opacity = seg(t, TL.cut, TL.cut + 120) * outA
       const kp = seg(t, 0, TL.cut + 80); q('.sx-kan').style.opacity = kp < .15 ? kp / .15 : kp > .7 ? (1 - kp) / .3 : 1; q('.sx-kan').style.transform = `scale(${2.2 - 1.2 * ease.out(Math.min(1, kp / .3)) - kp * .08})`
-      const ci = seg(t, TL.cut, TL.cut + 480); q('.sx-char').style.opacity = ci > 0 ? outA : 0; q('.sx-char').style.transform = `translateX(${(1 - ease.back(ci)) * -70}vw) rotate(${-14 * (1 - ease.out(ci)) - 3}deg) scale(${.75 + .25 * ease.out(ci) + .06 * seg(t, TL.cut + 480, TL.atk)})`
+      const ci = seg(t, TL.cut, TL.cut + 480); q('.sx-char').style.opacity = ci > 0 ? outA : 0; const lunge = t > TL.atk ? Math.sin(Math.PI * seg(t, TL.atk, TL.atk + 300)) * 3 : 0, breathe = Math.sin(t * .008) * .012 * (t < TL.atk ? 1 : 0); q('.sx-char').style.transform = `translateX(${(1 - ease.back(ci)) * -70 + lunge}vw) rotate(${-14 * (1 - ease.out(ci)) - 3 + Math.sin(t * .005) * 1.2}deg) skewX(${Math.sin(t * .006) * 1.5}deg) scale(${.75 + .25 * ease.out(ci) + .06 * seg(t, TL.cut + 480, TL.atk) + breathe})`
       q('.sx-ghost').style.opacity = t > TL.atk && t < TL.hit ? .5 + R() * .3 : 0; q('.sx-ghost').style.transform = `translate(${(R() - .5) * 14}px, ${(R() - .5) * 8}px) scale(1.04)`
       const np = seg(t, TL.cut + 260, TL.cut + 560); q('.sx-names').style.opacity = np > 0 ? outA : 0; q('.sx-names').style.transform = `translateX(${(1 - ease.out(np)) * 60}px) scale(${1 + (1 - ease.back(np)) * .6})`
-      const fo = seg(t, TL.atk - 200, TL.atk); q('.sx-foe').style.opacity = fo * outA
+      const fo = seg(t, TL.cut + 200, TL.cut + 500), fe = q('.sx-foe')
+      { let x = 0, y = 0, rz = 0, sc = 1, fl = ''
+        if (t < TL.atk) { const tr = seg(t, TL.cut + 500, TL.atk); x = (R() - .5) * 4 * tr; y = (R() - .5) * 3 * tr; sc = 1 - .02 * tr }
+        else if (t < TL.hit) { const pp = seg(t, TL.atk, TL.hit); x = 30 * ease.out(pp) + (R() - .5) * 10 * pp; y = (R() - .5) * 6 * pp; rz = 4 * pp; sc = .97; fl = `brightness(${1 + pp * .6})` }
+        else { const k = seg(t, TL.hit, TL.hit + 420), back = ease.out(k); x = 30 + 140 * Math.sin(Math.PI * k) * (1 - k * .4) + 40 * back; y = -40 * Math.sin(Math.PI * k) + 18 * back; rz = 4 + (ko ? 70 : 14) * back; sc = .97 - .05 * back; fl = `brightness(${k < .2 ? 4 : 1}) grayscale(${ko ? .9 * back : .35 * back})` }
+        fe.style.opacity = fo * outA; fe.style.transform = `translate(${x}px,${y}px) rotate(${rz}deg) scale(${sc})`; fe.style.filter = fl
+        q('.sx-crk').style.opacity = t > TL.hit ? 1 : 0; q('.sx-hurt').style.opacity = t > TL.hit ? Math.max(0, .55 - seg(t, TL.hit, TL.hit + 900) * .4) : 0
+        const ex = seg(t, TL.cut + 520, TL.cut + 700) * (1 - seg(t, TL.atk + 100, TL.atk + 300)); q('.sx-ex').style.opacity = ex; q('.sx-ex').style.transform = `translate(-50%,-50%) scale(${.6 + .4 * ease.back(ex)}) rotate(8deg)`
+        const kz = ko ? seg(t, TL.hit + 380, TL.hit + 620) : 0; q('.sx-ko').style.opacity = kz * outA; q('.sx-ko').style.transform = `translate(-50%,-50%) rotate(-12deg) scale(${2.4 - 1.4 * ease.back(kz)})` }
       const spA = seg(t, TL.atk - 300, TL.atk + 300) * (1 - seg(t, TL.hit, TL.hit + 400)); q('.sx-spirit').style.opacity = sig.spirit ? spA * .85 : 0
       q('.sx-quote').style.opacity = sig.quote ? seg(t, TL.atk - 200, TL.atk) * (1 - seg(t, TL.hit - 400, TL.hit - 100)) : 0
+      { const g = E.g, gy = H * .74, life = seg(t, TL.cut, TL.cut + 300) * outA, charge = seg(t, TL.cut, TL.hit), flick = t > TL.atk && R() < .08
+        // storm clouds drifting, lit from below by the aura colour, lightning flickers inside them
+        g.globalCompositeOperation = 'source-over'
+        for (const c of clouds) { c.x += c.v * (1 + charge * 3); if (c.x - c.r > W) c.x = -c.r; const rg = g.createRadialGradient(c.x, c.y, 0, c.x, c.y, c.r); rg.addColorStop(0, `rgba(${C[0] * .25 | 0},${C[1] * .2 | 0},${C[2] * .3 | 0},${.55 * life})`); rg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = rg; g.beginPath(); g.arc(c.x, c.y, c.r, 0, 7); g.fill() }
+        if (flick) { g.globalCompositeOperation = 'lighter'; g.fillStyle = rgba(C, .12 * life); g.fillRect(0, 0, W, gy) }
+        // ground plane with perspective lines
+        g.globalCompositeOperation = 'source-over'; const gg = g.createLinearGradient(0, gy, 0, H); gg.addColorStop(0, `rgba(10,6,20,${.85 * life})`); gg.addColorStop(1, `rgba(0,0,0,${life})`); g.fillStyle = gg; g.fillRect(0, gy, W, H - gy)
+        g.globalCompositeOperation = 'lighter'; g.strokeStyle = rgba(C, .14 * life); g.lineWidth = 1; for (let i = -8; i <= 8; i++) { g.beginPath(); g.moveTo(W / 2 + i * 40, gy); g.lineTo(W / 2 + i * 260, H); g.stroke() } g.strokeStyle = rgba(C, .4 * life); g.lineWidth = 2; g.beginPath(); g.moveTo(0, gy); g.lineTo(W, gy); g.stroke()
+        // ground cracks spreading from the attacker as power builds, glowing
+        if (t > TL.cut + 300 && cracks.length < 6) crackFrom(cx, gy + 4, 2, W * .25)
+        if (!ph && t > TL.atk) { crackFrom(cx, gy + 4, 4, W * .4) }
+        for (const k of cracks) { k.born = Math.min(1, k.born + .03); const n = Math.max(2, Math.ceil(k.pts.length * k.born)); for (const [lw, al] of [[6, .25], [2, .9]]) { g.strokeStyle = rgba(lw > 3 ? C : WHITE, al * life); g.lineWidth = lw; g.beginPath(); k.pts.slice(0, n).forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke() } }
+        // floating rocks rising off the ground while charging (gravity breaks)
+        if (t > TL.cut && t < TL.hit && R() < .35) E.add({ k: 'rock', x: R() * W, y: gy + R() * 30, vx: (R() - .5) * .6, vy: -1 - R() * 2.2, g: -.01, s: 4 + R() * 12, d: .006, vr: (R() - .5) * .05, f: .995, c: C })
+        // dust blown sideways during the attack
+        if (t > TL.atk && t < TL.hit + 400 && R() < .6) E.add({ k: 'smoke', x: -40, y: gy - R() * 60, vx: 14 + R() * 10, vy: -.5, s: 40 + R() * 40, d: .015, f: .99 })
+        // vignette heartbeat
+        const hb = .35 + .25 * Math.max(0, Math.sin(t * .012)) * charge; const vg = g.createRadialGradient(W / 2, H / 2, H * .3, W / 2, H / 2, Math.hypot(W, H) * .6); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, `rgba(0,0,0,${hb * life})`); g.globalCompositeOperation = 'source-over'; g.fillStyle = vg; g.fillRect(0, 0, W, H)
+        // sound cues once per phase
+        if (ph === 0 && t > TL.atk) { ph = 1; sfx('bblast') } }
       if (t > TL.cut) E.rays(cx, cy, C, seg(t, TL.cut, TL.cut + 200) * outA * .6 * (t > TL.atk ? 1.5 : 1), t, 90)
       if (t < TL.cut + 100) { const p = seg(t, 0, TL.cut); for (let i = 0; i < 6; i++) { const ang = R() * 6.283, r = 420 * (1 - p) + 60; E.add({ x: W / 2 + Math.cos(ang) * r, y: H / 2 + Math.sin(ang) * r, vx: -Math.cos(ang) * 9, vy: -Math.sin(ang) * 9, s: 2, d: .05, c: C }) } E.orb(W / 2, H / 2, 40 * ease.out(p), C, p) }
       if (t > TL.cut && t < TL.hit + 200) { E.aura(cx, cy, H * .36, H * .55, C, t, seg(t, TL.cut, TL.cut + 300) * .55 * (t > TL.atk ? 1.4 : 1)); if (R() < .9) E.add({ x: cx + (R() - .5) * H * .32, y: cy + H * .25, vx: (R() - .5), vy: -4 - R() * 6, s: 1.6 + R() * 2, d: .018, c: C, f: .99 }) }
       if (t > TL.atk && t < TL.hit + 300) sig.draw(E, t, seg(t, TL.atk, TL.hit), 1 - seg(t, TL.hit, TL.hit + 300), C, { cx, cy, tx, ty, W, H })
       if (!hitDone && t > TL.hit) { hitDone = true; E.burst(tx, ty, C, 260, 34, 3.4); E.burst(tx, ty, WHITE, 80, 26, 2.4); for (let i = 0; i < 26; i++) { const ang = R() * 6.283, v = 8 + R() * 18; E.add({ k: 'rock', x: tx, y: ty, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v - 4, g: .5, s: 6 + R() * 12, d: .012, vr: (R() - .5) * .4, f: .985 }) } for (let i = 0; i < 18; i++) { const ang = R() * 6.283; E.add({ k: 'smoke', x: tx + Math.cos(ang) * 40, y: ty + Math.sin(ang) * 40, vx: Math.cos(ang) * 3, vy: Math.sin(ang) * 3 - 1, s: 60 + R() * 60, d: .008, f: .97 }) } for (const [r, v, lw] of [[30, 30, 22], [20, 22, 10], [10, 44, 6]]) E.ring(tx, ty, r, v, C, lw, 1)
-        q('.sx-foe').animate([{ transform: 'none' }, { transform: 'translateX(40px) rotate(9deg)', filter: 'brightness(4)' }, { transform: 'none' }], { duration: 600, easing: 'ease-out' }); q('.sx-flash').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260 })
+        sfx('bko'); sfx('crit'); crackFrom(tx, H * .74 + 4, 6, W * .3); q('.sx-flash').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260 })
         const c0 = performance.now(); const st = n => { const k = Math.min(1, (n - c0) / 450); num.textContent = Math.round(D * ease.out(k)).toLocaleString(); if (k < 1 && !over) requestAnimationFrame(st) }; requestAnimationFrame(st) }
       if (t > TL.hit && t < TL.hit + 500) E.orb(tx, ty, 120 * (1 - seg(t, TL.hit, TL.hit + 500)), C, 1)
       E.step(C)
       const dp = seg(t, TL.hit + 120, TL.hit + 400); q('.sx-dmg').style.opacity = dp > 0 ? 1 - seg(t, TL.end - 200, TL.end + 200) : 0; q('.sx-dmg').style.transform = `translate(-50%,-50%) scale(${1 + (1 - ease.back(dp)) * 1.6})`
-      if (t > TL.end) return finish()
+      if (t > TL.end) { return finish() }
       requestAnimationFrame(frame)
     }
     requestAnimationFrame(frame)

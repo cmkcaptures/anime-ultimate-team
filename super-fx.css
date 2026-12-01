@@ -31,3 +31,10 @@
 .sx-test b { font: 800 12px Inter, sans-serif; letter-spacing: .2em; color: #e6c46a }
 .sx-test button { padding: 9px 12px; text-align: left; border: 1px solid #3a3352; border-radius: 4px; background: #151225; color: #e8e4ff; font: 700 12px Inter, sans-serif; cursor: pointer }
 .sx-test button:hover { border-color: #e6c46a }
+/* enemy reactions */
+.sx-foe { overflow: hidden; transition: none }
+.sx-crk { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; mix-blend-mode: screen }
+.sx-crk path { fill: none; stroke: #fff; stroke-width: 1.4; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 3px var(--c)) }
+.sx-hurt { position: absolute; inset: 0; background: radial-gradient(circle at 50% 45%, transparent 20%, rgba(255,20,40,.7) 90%); opacity: 0 }
+.sx-ex { position: absolute; left: 74%; top: 30%; z-index: 9; font: 700 clamp(48px, 8vh, 90px)/1 Teko, Inter, sans-serif; color: #fff; text-shadow: 0 4px 0 #000, 0 0 20px #ff3b5c; opacity: 0; pointer-events: none }
+.sx-ko { position: absolute; left: 70%; top: 50%; z-index: 74; font: 700 clamp(90px, 16vw, 230px)/1 Teko, Inter, sans-serif; letter-spacing: .02em; color: #ff2a3a; -webkit-text-stroke: 4px #fff; text-shadow: 0 8px 0 #000, 0 0 40px #ff2a3a; opacity: 0; pointer-events: none }
