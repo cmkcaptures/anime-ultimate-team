@@ -37,3 +37,4 @@ what you left unfinished, and any gotchas. Commit it with your work. This is how
 - Balance: enemies scale 55% with your team (`TEAM_SCALING` in `js/pve-balance.js`). Dead Zone enemies can
   never heal. Micke's taste: tough but beatable, and upgrading your team must matter.
 - Style: serious AAA-card-game UI, not goofy or Roblox. Never cover the card art with tints or banners.
+- Build battle effects by hand by default. Only look for assets online when Micke asks.
