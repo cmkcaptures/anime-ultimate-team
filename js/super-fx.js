@@ -190,11 +190,15 @@ export const SIG = {
         const length = Math.hypot(tx - cx, ty - sourceY) * fire;
         E.beam(0, 0, length, size * .16, t, a, [[1.6, C, .25], [1.1, C, .9]]);
         g.globalCompositeOperation = 'source-over';
-        g.fillStyle = rgba([6, 2, 8], a);
-        g.beginPath(); g.moveTo(0, -size * .025);
-        g.quadraticCurveTo(length * .4, -size * .07, length, 0);
-        g.quadraticCurveTo(length * .4, size * .07, 0, size * .025);
-        g.closePath(); g.fill(); g.restore()
+        const core = g.createLinearGradient(0, -size * .025, 0, size * .025);
+        core.addColorStop(0, rgba([8, 1, 6], 0));
+        core.addColorStop(.35, rgba([8, 1, 6], a * .75));
+        core.addColorStop(.5, rgba([3, 0, 2], a * .95));
+        core.addColorStop(.65, rgba([8, 1, 6], a * .75));
+        core.addColorStop(1, rgba([8, 1, 6], 0));
+        g.fillStyle = core;
+        g.fillRect(0, -size * .025, length, size * .05);
+        g.restore()
       }
     } },
   sukuna_final: { quiet: true, col: '#e8495b', long: 1, quote: '"The world itself is the target."',
@@ -597,7 +601,7 @@ export function superCut(card, move, col, foe, foeCard, dmg, sfx = () => { }, ko
       if (t < TL.cut + 100) { const p = seg(t, 0, TL.cut); for (let i = 0; i < 6; i++) { const ang = R() * 6.283, r = 420 * (1 - p) + 60; E.add({ x: W / 2 + Math.cos(ang) * r, y: H / 2 + Math.sin(ang) * r, vx: -Math.cos(ang) * 9, vy: -Math.sin(ang) * 9, s: 2, d: .05, c: C }) } E.orb(W / 2, H / 2, 40 * ease.out(p), C, p) }
       if (t > TL.cut && t < TL.hit + 200) { E.aura(cx, cy, H * .36, H * .55, C, t, seg(t, TL.cut, TL.cut + 300) * .55 * (t > TL.atk ? 1.4 : 1)); if (R() < .9) E.add({ x: cx + (R() - .5) * H * .32, y: cy + H * .25, vx: (R() - .5), vy: -4 - R() * 6, s: 1.6 + R() * 2, d: .018, c: C, f: .99 }) }
       if (t > TL.atk && t < TL.hit + 300) sig.draw(E, t, seg(t, TL.atk, TL.hit), 1 - seg(t, TL.hit, TL.hit + 300), C, { cx, cy, tx: impactX, ty: impactY, W, H })
-      if (!hitDone && t > TL.hit) { hitDone = true; E.burst(impactX, impactY, C, sig.quiet ? 45 : 130, 34, 3.4); E.burst(impactX, impactY, WHITE, sig.quiet ? 12 : 40, 26, 2.4); for (let i = 0; i < 26; i++) { const ang = R() * 6.283, v = 8 + R() * 18; E.add({ k: 'rock', x: tx, y: ty, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v - 4, g: .5, s: 6 + R() * 12, d: .012, vr: (R() - .5) * .4, f: .985 }) } for (let i = 0; i < 18; i++) { const ang = R() * 6.283; E.add({ k: 'smoke', x: tx + Math.cos(ang) * 40, y: ty + Math.sin(ang) * 40, vx: Math.cos(ang) * 3, vy: Math.sin(ang) * 3 - 1, s: 60 + R() * 60, d: .008, f: .97 }) } for (const [r, v, lw] of [[30, 30, 22], [20, 22, 10], [10, 44, 6]]) E.ring(tx, ty, r, v, C, lw, 1)
+      if (!hitDone && t > TL.hit) { hitDone = true; E.burst(impactX, impactY, C, sig.quiet ? 45 : 130, 34, 3.4); E.burst(impactX, impactY, WHITE, sig.quiet ? 12 : 40, 26, 2.4); for (let i = 0; i < 26; i++) { const ang = R() * 6.283, v = 8 + R() * 18; E.add({ k: 'rock', x: tx, y: ty, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v - 4, g: .5, s: 6 + R() * 12, d: .012, vr: (R() - .5) * .4, f: .985 }) } for (let i = 0; i < 18; i++) { const ang = R() * 6.283; E.add({ k: 'smoke', x: tx + Math.cos(ang) * 40, y: ty + Math.sin(ang) * 40, vx: Math.cos(ang) * 3, vy: Math.sin(ang) * 3 - 1, s: 60 + R() * 60, d: .008, f: .97 }) } for (const [r, v, lw] of (sig.quiet ? [] : [[30, 30, 22], [20, 22, 10], [10, 44, 6]])) E.ring(tx, ty, r, v, C, lw, 1)
         sfx('bko'); sfx('crit'); crackFrom(tx, H * .74 + 4, 6, W * .3); q('.sx-flash').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260 })
         const c0 = performance.now(); const st = n => { const k = Math.min(1, (n - c0) / 450); num.textContent = Math.round(D * ease.out(k)).toLocaleString(); if (k < 1 && !over) requestAnimationFrame(st) }; requestAnimationFrame(st) }
       if (!sig.quiet && t > TL.hit && t < TL.hit + 500) E.orb(tx, ty, 120 * (1 - seg(t, TL.hit, TL.hit + 500)), C, 1)
