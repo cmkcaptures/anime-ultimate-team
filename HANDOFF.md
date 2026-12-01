@@ -2,6 +2,10 @@
 Every AI adds an entry here at the end of a session (see AGENTS.md).
 
 ---
+## 2026-12-01 · Codex · Cero Oscuras readability
+- Rebuilt the dark beam with a wider black interior, red luminous boundaries, edge filaments and a rounded energy front. Restored the original beam renderer for all pre-existing signatures including Father–Son Gohan. New six use shorter attack timelines and no pre-impact slowdown. Cache chain sx14.
+
+---
 ## 2026-12-01 · Codex · Beam rendering and impact timing
 - Replaced flat layered beam ribbons with transparent falloff, a slender core and bounded energy filaments. Added contact hold, lasting recoil and character-dependent finishing residue for the recent six signatures. Cache chain sx12.
 

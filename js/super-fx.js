@@ -8,7 +8,7 @@ const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), seg = (t, a, b) => 
 const WHITE = [255, 255, 255], GOLD = [255, 200, 60], FIRE = [[255, 90, 30], [255, 150, 40], [255, 220, 90], [255, 60, 20]]
 
 // ---------- engine (per play) ----------
-function makeEngine(cv) {
+function makeEngine(cv, modern = false) {
   const g = cv.getContext('2d'); let W = innerWidth, H = innerHeight; const DPR = Math.min(1, devicePixelRatio || 1)
   cv.width = W * DPR; cv.height = H * DPR; g.setTransform(DPR, 0, 0, DPR, 0, 0)
   let P = [], rings = []; const MAX_PARTICLES = 240
@@ -58,6 +58,8 @@ function makeEngine(cv) {
     }
     g.restore()
   }
+  const classicBeam = (sx, sy, len, base, t, a, layers, dir = 1) => { g.globalCompositeOperation = 'lighter'; for (const [mul, col, al] of layers) { g.fillStyle = rgba(col, al * a); g.beginPath(); const up = [], dn = []; for (let x = 0; x <= len; x += 10) { const u = x / Math.max(1, len), taper = Math.min(1, u * 9 + .25), n = Math.sin(x * .045 - t * .05) * .08 + Math.sin(x * .13 + t * .09) * .05 + (R() - .5) * .04, hw = base * mul * taper * (1 + n) / 2; up.push([sx + x * dir, sy - hw]); dn.push([sx + x * dir, sy + hw]) } up.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); for (let i = dn.length - 1; i >= 0; i--) g.lineTo(dn[i][0], dn[i][1]); g.closePath(); g.fill() } }
+  if (!modern) E.beam = classicBeam
   E.crescent = (cx, cy, Rr, a0, a1, prog, C, a, thick) => { const end = a0 + (a1 - a0) * ease.out(cl(prog)), steps = 40; g.globalCompositeOperation = 'lighter'; for (const [mul, col, al] of [[2.4, C, .25], [1.4, C, .6], [.6, WHITE, 1]]) { g.fillStyle = rgba(col, al * a); g.beginPath(); for (let i = 0; i <= steps; i++) { const u = i / steps, ang = a0 + (end - a0) * u, w = thick * mul * Math.sin(Math.PI * u) ** .7; const x = cx + Math.cos(ang) * (Rr + w), y = cy + Math.sin(ang) * (Rr + w); i ? g.lineTo(x, y) : g.moveTo(x, y) } for (let i = steps; i >= 0; i--) { const u = i / steps, ang = a0 + (end - a0) * u, w = thick * mul * Math.sin(Math.PI * u) ** .7 * .2; g.lineTo(cx + Math.cos(ang) * (Rr - w), cy + Math.sin(ang) * (Rr - w)) } g.closePath(); g.fill() } }
   E.dragon = (path, head, C, a, t, Hs) => { g.globalCompositeOperation = 'lighter'; const N = 32; for (let i = N; i >= 0; i--) { const u = head * (i / N); if (u <= 0) continue; const [x, y] = path(u); E.orb(x, y, Hs * (.018 + .05 * (i / N)), i % 7 === 0 ? WHITE : C, a * (.5 + .5 * i / N)) } const [hx, hy] = path(head), [px, py] = path(Math.max(0, head - .02)), ang = Math.atan2(hy - py, hx - px); E.orb(hx, hy, Hs * .09, C, a); g.save(); g.translate(hx, hy); g.rotate(ang); g.strokeStyle = `rgba(255,250,220,${a})`; g.lineWidth = 5; g.lineCap = 'round'; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(-10, s * 20); g.quadraticCurveTo(-50, s * 60, -90, s * 50); g.stroke(); g.beginPath(); g.moveTo(30, s * 12); g.quadraticCurveTo(70, s * 40, 120, s * 30 + Math.sin(t * .02) * 10); g.stroke() } g.fillStyle = `rgba(255,60,30,${a})`; g.beginPath(); g.arc(26, -10, 6, 0, 7); g.fill(); g.restore() }
   E.text = (txt, x, y, size, C, a, rot = 0) => { g.save(); g.globalCompositeOperation = 'source-over'; g.translate(x, y); g.rotate(rot); g.font = `700 ${size}px Teko, Inter, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = size * .08; g.strokeStyle = `rgba(0,0,0,${a})`; g.strokeText(txt, 0, 0); g.fillStyle = rgba(C, a); g.fillText(txt, 0, 0); g.restore() }
@@ -188,16 +190,49 @@ export const SIG = {
         g.save(); g.translate(cx, sourceY);
         g.rotate(Math.atan2(ty - sourceY, tx - cx));
         const length = Math.hypot(tx - cx, ty - sourceY) * fire;
-        E.beam(0, 0, length, size * .16, t, a, [[1.6, C, .25], [1.1, C, .9]]);
+        const width = size * (.045 + .055 * ease.out(fire));
+        const edge = [255, 38, 66];
+        // The cross-section has a broad dark interior and luminous red boundaries.
+        const glow = g.createLinearGradient(0, -width * 1.7, 0, width * 1.7);
+        for (const [stop, color, opacity] of [
+          [0, edge, 0], [.14, edge, .04], [.25, edge, .22],
+          [.31, edge, .85], [.35, [255, 168, 164], .8],
+          [.39, [110, 4, 22], .95], [.44, [8, 0, 7], 1],
+          [.56, [8, 0, 7], 1], [.61, [110, 4, 22], .95],
+          [.65, [255, 168, 164], .8], [.69, edge, .85],
+          [.75, edge, .22], [.86, edge, .04], [1, edge, 0]
+        ]) glow.addColorStop(stop, rgba(color, opacity * a));
         g.globalCompositeOperation = 'source-over';
-        const core = g.createLinearGradient(0, -size * .025, 0, size * .025);
-        core.addColorStop(0, rgba([8, 1, 6], 0));
-        core.addColorStop(.35, rgba([8, 1, 6], a * .75));
-        core.addColorStop(.5, rgba([3, 0, 2], a * .95));
-        core.addColorStop(.65, rgba([8, 1, 6], a * .75));
-        core.addColorStop(1, rgba([8, 1, 6], 0));
-        g.fillStyle = core;
-        g.fillRect(0, -size * .025, length, size * .05);
+        g.fillStyle = glow;
+        g.beginPath(); g.moveTo(-8, -width * .6);
+        g.bezierCurveTo(length * .24, -width * 1.5, length * .7, -width * 1.7, length, -width);
+        g.quadraticCurveTo(length + width * .2, 0, length, width);
+        g.bezierCurveTo(length * .7, width * 1.7, length * .24, width * 1.5, -8, width * .6);
+        g.closePath(); g.fill();
+        // Energy runs along the edges, leaving the centre dense and dark.
+        g.globalCompositeOperation = 'lighter';
+        for (const side of [-1, 1]) {
+          for (let strand = 0; strand < 3; strand++) {
+            g.strokeStyle = rgba(strand === 1 ? [255, 133, 127] : edge, a * .6);
+            g.lineWidth = strand === 1 ? 1.2 : 2.5;
+            g.beginPath();
+            for (let step = 0; step <= 48; step++) {
+              const u = step / 48;
+              const taper = .62 + .32 * Math.sin(Math.PI * u);
+              const wave = Math.sin(u * 24 - t * .025 + strand * 2) * width * .035;
+              const y = side * (width * taper + strand * width * .05 + wave);
+              step ? g.lineTo(length * u, y) : g.moveTo(0, y)
+            }
+            g.stroke()
+          }
+        }
+        const tip = g.createRadialGradient(length, 0, width * .12, length, 0, width * 1.3);
+        tip.addColorStop(0, rgba([5, 0, 5], a));
+        tip.addColorStop(.4, rgba([37, 0, 13], a));
+        tip.addColorStop(.55, rgba(edge, a * .8));
+        tip.addColorStop(.72, rgba(edge, a * .17));
+        tip.addColorStop(1, rgba(edge, 0));
+        g.fillStyle = tip; g.fillRect(length - width * 1.3, -width * 1.3, width * 2.6, width * 2.6);
         g.restore()
       }
     } },
@@ -521,7 +556,7 @@ const TL0 = { cut: 420, atk: 1750, hit: 2750, out: 3600, end: 4100 }, TLL = { cu
 export function superCut(card, move, col, foe, foeCard, dmg, sfx = () => { }, ko = false) {
   const sig = sigFor(card); if (!sig) return Promise.resolve()
   return new Promise(res => {
-    const C = hex(sig.col || col), TL = sig.long ? TLL : TL0
+    const C = hex(sig.col || col), TL = sig.quiet ? { cut: 420, atk: 1400, hit: 2500, out: 3500, end: 4000 } : sig.long ? TLL : TL0
     const o = document.createElement('div'); o.className = 'sx'; o.style.setProperty('--c', rgba(C, 1))
     o.innerHTML = `<div class="sx-cam"><i class="sx-dim"></i><i class="sx-bg"></i><div class="sx-kan">必殺</div><div class="sx-spirit"></div>
       <div class="sx-char"><i class="sx-art"></i><i class="sx-ghost"></i><i class="sx-edge"></i></div><canvas class="sx-fx"></canvas>
@@ -534,7 +569,7 @@ export function superCut(card, move, col, foe, foeCard, dmg, sfx = () => { }, ko
     if (sig.spirit) q('.sx-spirit').style.backgroundImage = `url('${sig.spirit}')`
     q('.sx-names small').textContent = card.name + (card.ver ? ' · ' + card.ver : ''); q('.sx-names b').textContent = move || card.mv || 'ULTIMATE'; q('.sx-quote').textContent = sig.quote || ''
     document.body.append(o); requestAnimationFrame(() => o.classList.add('on')); try { sfx('bcharge') } catch { }
-    const E = makeEngine(q('.sx-fx')), cam = q('.sx-cam'), T0 = performance.now(), num = q('.sx-dmg b'), D = Math.max(1, Math.round(dmg || 0))
+    const E = makeEngine(q('.sx-fx'), !!sig.quiet), cam = q('.sx-cam'), T0 = performance.now(), num = q('.sx-dmg b'), D = Math.max(1, Math.round(dmg || 0))
     let hitDone = false, over = false, ph = 0, lastDraw = 0
     const clouds = Array.from({ length: 9 }, (_, i) => ({ x: R() * E.W, y: E.H * (.08 + R() * .3), r: E.H * (.12 + R() * .14), v: .3 + R() * .6 })), cracks = []
     const crackFrom = (x0, y0, n, len) => { for (let i = 0; i < n; i++) { let x = x0, y = y0, a = (R() < .5 ? Math.PI : 0) + (R() - .5) * .9; const pts = [[x, y]]; for (let k = 0; k < 7; k++) { a += (R() - .5) * .8; x += Math.cos(a) * len / 7; y += Math.abs(Math.sin(a)) * len / 22; pts.push([x, y]) } cracks.push({ pts, born: 0 }) } }
@@ -545,8 +580,9 @@ export function superCut(card, move, col, foe, foeCard, dmg, sfx = () => { }, ko
       if (now - lastDraw < 32 && window.__SX_T == null) { requestAnimationFrame(frame); return }
       lastDraw = now
       const rt = window.__SX_T != null ? window.__SX_T : now - T0;
-      const SA = TL.hit - 160, SL = .45;
-      const slowed = rt < SA ? rt : rt < SA + 160 / SL ? SA + (rt - SA) * SL : rt - (160 / SL - 160);
+      const SA = TL.hit - (sig.quiet ? 0 : 260), SL = sig.quiet ? 1 : .3;
+      const slowDuration = sig.quiet ? 0 : 260;
+      const slowed = rt < SA ? rt : rt < SA + slowDuration / SL ? SA + (rt - SA) * SL : rt - (slowDuration / SL - slowDuration);
       // Hold contact briefly, then let the target recoil and the aftermath unfold.
       const hold = sig.quiet ? 110 : 0;
       const t = slowed < TL.hit ? slowed : slowed < TL.hit + hold ? TL.hit + .01 : slowed - hold
@@ -569,6 +605,7 @@ export function superCut(card, move, col, foe, foeCard, dmg, sfx = () => { }, ko
       { let x = 0, y = 0, rz = 0, sc = 1, fl = ''
         if (t < TL.atk) { const tr = seg(t, TL.cut + 500, TL.atk); x = (R() - .5) * 4 * tr; y = (R() - .5) * 3 * tr; sc = 1 - .02 * tr }
         else if (t < TL.hit) { const pp = seg(t, TL.atk, TL.hit); x = 30 * ease.out(pp) + (R() - .5) * 10 * pp; y = (R() - .5) * 6 * pp; rz = 4 * pp; sc = .97; fl = `brightness(${1 + pp * .6})` }
+        else if (!sig.quiet) { const k = seg(t, TL.hit, TL.hit + 420), back = ease.out(k); x = 30 + 140 * Math.sin(Math.PI * k) * (1 - k * .4) + 40 * back; y = -40 * Math.sin(Math.PI * k) + 18 * back; rz = 4 + (ko ? 70 : 14) * back; sc = .97 - .05 * back; fl = `brightness(${k < .2 ? 4 : 1}) grayscale(${ko ? .9 * back : .35 * back})` }
         else { const k = seg(t, TL.hit, TL.hit + 700), back = ease.out(k); x = 30 + Math.min(W * .12, 150) * back; y = -32 * Math.sin(Math.PI * k) + 20 * back; rz = 4 + (ko ? 70 : 21) * back; sc = .97 - .12 * back; fl = `brightness(${k < .06 ? 2.5 : 1}) grayscale(${ko ? .9 * back : .25 * back})` }
         impactX += x; impactY += y
         fe.style.opacity = fo * outA; fe.style.transform = `translate(${x}px,${y}px) rotate(${rz}deg) scale(${sc})`; fe.style.filter = fl
