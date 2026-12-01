@@ -63,19 +63,75 @@ export const SIG = {
       E.dragon(path, head, [255, 110, 30], a, t, H)
       for (let i = 0; i < 8; i++) { const [x, y] = path(R() * head); E.add({ k: 'glow', x, y, vx: -3, vy: -2 - R() * 3, s: 30 + R() * 40, d: .04, c: FIRE[R() * 4 | 0] }) }
       if (p > .65) { const bl = ease.out(seg(p, .65, 1)); for (let k = 0; k < 10; k++) { const ang = k / 10 * 6.283 + t * .001, rr = H * .25 * bl; E.g.globalCompositeOperation = 'lighter'; E.g.save(); E.g.translate(tx, ty); E.g.rotate(ang); const gr = E.g.createLinearGradient(0, 0, rr, 0); gr.addColorStop(0, rgba(WHITE, a)); gr.addColorStop(.4, rgba([255, 160, 40], .9 * a)); gr.addColorStop(1, rgba([255, 50, 20], 0)); E.g.fillStyle = gr; E.g.beginPath(); E.g.ellipse(rr * .5, 0, rr * .55, rr * .17, 0, 0, 7); E.g.fill(); E.g.restore() } E.orb(tx, ty, H * .08 * bl, [255, 200, 80], a) } } },
-  luffy_nika: { col: '#fff1c0', long: 1, quote: '"Gum-Gum… BAJRANG GUN!"',
-    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // a planet-sized fist drops out of the sky, Nika drums boom
-      const g = E.g
-      if (R() < .2) E.ring(cx, cy - H * .1, 10, 12, [255, 255, 255], 6, .6)
-      if (p < .5 && R() < .25) E.text(R() < .5 ? 'DON' : 'DOKO', cx + (R() - .5) * W * .3, cy - H * .3 + R() * 80, 60 + R() * 30, [255, 240, 200], .9 * a, (R() - .5) * .3)
-      const drop = ease.inout(seg(p, .3, 1)), FR = H * (.18 + .45 * drop), fx = tx - W * .05, fy = -H * .6 + (ty + H * .6) * drop
-      g.globalCompositeOperation = 'source-over'; g.save(); g.translate(fx, fy); g.rotate(-.15)
-      const gr = g.createRadialGradient(-FR * .2, -FR * .2, FR * .1, 0, 0, FR); gr.addColorStop(0, `rgba(255,255,255,${a})`); gr.addColorStop(.7, `rgba(255,236,200,${a})`); gr.addColorStop(1, `rgba(220,180,140,${a})`)
-      g.fillStyle = gr; g.strokeStyle = `rgba(30,20,20,${a})`; g.lineWidth = Math.max(3, FR * .03)
-      g.beginPath(); g.ellipse(0, 0, FR * .9, FR * .7, 0, 0, 7); g.fill(); g.stroke()
-      for (let k = 0; k < 4; k++) { g.beginPath(); g.ellipse(-FR * .55 + k * FR * .37, FR * .55, FR * .18, FR * .14, 0, 0, 7); g.fillStyle = gr; g.fill(); g.stroke() } g.restore()
-      for (let i = 0; i < 6; i++) E.add({ x: fx + (R() - .5) * FR * 1.6, y: fy - FR * .7, vx: 0, vy: -16 - R() * 10, s: 2.5, d: .05, c: WHITE })
-      g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 14; i++) { const x = fx + (R() - .5) * FR * 2; g.strokeStyle = `rgba(255,255,255,${.35 * a})`; g.lineWidth = 3; g.beginPath(); g.moveTo(x, fy - FR); g.lineTo(x, fy - FR - 200); g.stroke() } } },
+  luffy_nika: { col: '#fff4d6', long: 1, quote: '"Gum-Gum… BAJRANG GUN!!"',
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) {
+      // Gear 5: the world turns cartoon-white, the Drums of Liberation beat, a fist inflates to the size of an island,
+      // coats itself in black Armament Haki crackling with Conqueror's lightning, then the rubber arm launches it.
+      const g = E.g, INK = `rgba(14,8,10,${a})`
+      // 1) toon world: white sun-burst behind everything, rotating cartoon rays
+      const sun = ease.out(seg(p, 0, .2)); g.globalCompositeOperation = 'source-over'
+      g.fillStyle = `rgba(255,250,235,${.55 * sun * a})`; g.fillRect(0, 0, W, H)
+      g.save(); g.translate(cx, cy - H * .1); g.rotate(t * .0008)
+      for (let i = 0; i < 24; i++) { g.rotate(Math.PI / 12); g.fillStyle = i % 2 ? `rgba(255,236,190,${.55 * sun * a})` : `rgba(255,255,255,${.6 * sun * a})`; g.beginPath(); g.moveTo(0, 0); g.lineTo(W * 1.2, -60); g.lineTo(W * 1.2, 60); g.closePath(); g.fill() }
+      g.restore()
+      // 2) Drums of Liberation: beat rings + bouncy DON lettering
+      const beat = Math.floor(p * 14)
+      if (beat !== this._b && p < .55) { this._b = beat; E.ring(cx, cy - H * .12, 20, 16, [255, 255, 255], 10, .9); E.ring(cx, cy - H * .12, 10, 10, [255, 200, 120], 5, .7) }
+      if (p < .55) { const bp = (p * 14) % 1, sz = 64 + 40 * (1 - bp); g.save(); g.translate(cx - H * .25 + (beat % 2) * H * .5, cy - H * .32); g.rotate((beat % 2 ? 1 : -1) * .18); g.scale(1 + (1 - bp) * .3, 1 - (1 - bp) * .15); g.font = `700 ${sz}px Teko, Inter, sans-serif`; g.textAlign = 'center'; g.lineWidth = 10; g.strokeStyle = INK; g.strokeText('DON', 0, 0); g.fillStyle = `rgba(255,255,255,${a})`; g.fillText('DON', 0, 0); g.restore() }
+      // 3) the fist: inflates, then gets Haki-coated, then flies on a stretching rubber arm
+      const grow = ease.back(seg(p, .18, .55)), coat = ease.inout(seg(p, .45, .75)), fly = ease.inout(seg(p, .7, 1))
+      const FR = H * (.05 + .22 * grow) * (1 - .2 * fly), hx = cx + H * .14, hy = cy + H * .1
+      const fx = hx + (tx - hx + FR * .3) * fly + (grow > 0 ? FR * .55 : 0) * (1 - fly), fy = hy + (ty - hy) * fly
+      if (grow > 0) {
+        // rubber arm: wobbly tapered tube from Luffy to the fist
+        const wob = Math.sin(t * .03) * 18 * (1 - fly)
+        g.lineCap = 'round'; for (const [lw, col] of [[FR * .42 + 8, INK], [FR * .42, `rgba(255,236,214,${a})`]]) { g.strokeStyle = col; g.lineWidth = lw; g.beginPath(); g.moveTo(hx - 20, hy + 10); g.quadraticCurveTo((hx + fx) / 2, (hy + fy) / 2 - 60 + wob, fx - FR * .6, fy); g.stroke() }
+        // squash & stretch while flying
+        const st = 1 + fly * (1 - fly) * 1.6
+        g.save(); g.translate(fx, fy); g.scale(st, 1 / st)
+        // fist body (cartoon: thick ink outline, flat shading, knuckle bumps)
+        const skin = g.createRadialGradient(-FR * .3, -FR * .35, FR * .1, 0, 0, FR * 1.1); skin.addColorStop(0, `rgba(255,255,255,${a})`); skin.addColorStop(.6, `rgba(255,232,206,${a})`); skin.addColorStop(1, `rgba(232,190,160,${a})`)
+        const shape = () => { g.beginPath(); g.ellipse(-FR * .15, 0, FR * .95, FR * .78, 0, 0, 7); for (let k = 0; k < 4; k++) { g.moveTo(FR * .88, -FR * .5 + k * FR * .34); g.ellipse(FR * .62, -FR * .5 + k * FR * .34, FR * .26, FR * .19, 0, 0, 7) } g.moveTo(FR * .7, FR * .5); g.ellipse(FR * .25, FR * .5, FR * .45, FR * .17, -.15, 0, 7) }
+        g.lineWidth = Math.max(5, FR * .06); g.strokeStyle = INK; g.fillStyle = skin; shape(); g.fill(); shape(); g.stroke()
+        // Armament Haki: black coating creeping back from the knuckles, glossy highlight
+        if (coat > 0) { g.save(); shape(); g.clip(); const hk = g.createLinearGradient(FR, 0, -FR, 0); hk.addColorStop(0, `rgba(8,4,10,${a})`); hk.addColorStop(Math.max(.01, Math.min(.85, coat - .15)), `rgba(20,8,18,${a})`); hk.addColorStop(Math.min(1, coat + .15), 'rgba(0,0,0,0)'); g.fillStyle = hk; g.fillRect(-FR * 1.2, -FR, FR * 2.6, FR * 2); g.fillStyle = `rgba(255,255,255,${.35 * coat * a})`; g.beginPath(); g.ellipse(FR * .2, -FR * .45, FR * .5, FR * .12, -.2, 0, 7); g.fill(); g.restore() }
+        g.restore()
+        // Conqueror's Haki: black/red lightning crackling around the coated fist
+        if (coat > .15) for (let q = 0; q < 7; q++) { const ang = R() * 6.283, r1 = FR * (.9 + R() * .4), r2 = FR * (1.4 + R() * .8); E.bolt(fx + Math.cos(ang) * r1, fy + Math.sin(ang) * r1, fx + Math.cos(ang + (R() - .5)) * r2, fy + Math.sin(ang + (R() - .5)) * r2, [255, 20, 40], a, 7, 34) }
+        // cartoon speed lines behind the flying fist
+        if (fly > 0) { g.globalCompositeOperation = 'source-over'; for (let i = 0; i < 12; i++) { const yy = fy + (i - 6) * FR * .17; g.strokeStyle = INK; g.lineWidth = 4; g.beginPath(); g.moveTo(fx - FR * 1.2 - R() * 40, yy); g.lineTo(fx - FR * 1.2 - 160 - R() * 220, yy); g.stroke() } }
+      }
+      // 4) Luffy's grin: a cartoon "SHISHISHI" as the arm winds up
+      if (p > .3 && p < .7) E.text('SHISHISHI!', cx, cy + H * .3, 46, [255, 255, 255], a, -.06)
+    } },
+  boruto_two_blue_vortex: { col: '#4fb0ff', long: 1, quote: '"Rasengan… UZUHIKO."',
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) {
+      // Two Blue Vortex: Boruto's Jōgan opens, he flicks a Rasengan so small you can barely see it — a heat-haze ripple —
+      // it reaches the enemy, then detonates in stages, each blow-up bigger, into a spiral galaxy that swallows the target.
+      const g = E.g, BLUE = [80, 170, 255], ICE = [200, 235, 255]
+      // 1) Jōgan: a blue eye opens across the background
+      const eye = ease.out(seg(p, 0, .18)) * (1 - seg(p, .3, .45))
+      if (eye > 0) { const ew = W * .42, eh = H * .24 * eye; g.save(); g.translate(W * .5, H * .5); g.globalCompositeOperation = 'lighter'
+        g.strokeStyle = rgba(BLUE, .8 * a); g.lineWidth = 4; g.beginPath(); g.moveTo(-ew, 0); g.quadraticCurveTo(0, -eh * 2, ew, 0); g.quadraticCurveTo(0, eh * 2, -ew, 0); g.stroke()
+        E.orb(W * .5, H * .5, eh * .8, BLUE, a * eye); g.fillStyle = rgba(WHITE, .9 * a * eye); g.beginPath(); g.moveTo(0, -eh * .7); g.lineTo(eh * .35, 0); g.lineTo(0, eh * .7); g.lineTo(-eh * .35, 0); g.closePath(); g.fill(); g.restore() }
+      // 2) the tiny Rasengan: barely there, a distortion ripple + thin trail
+      const fly = ease.inout(seg(p, .22, .45)), x = cx + H * .1 + (tx - cx - H * .1) * fly
+      if (p > .2 && p < .47) { E.orb(x, ty, 6, ICE, a); g.globalCompositeOperation = 'lighter'; for (let k = 0; k < 3; k++) { g.strokeStyle = rgba(ICE, .35 * a); g.lineWidth = 1.5; g.beginPath(); g.arc(x, ty, 14 + k * 8 + Math.sin(t * .05 + k) * 3, 0, 7); g.stroke() } g.strokeStyle = rgba(BLUE, .3 * a); g.lineWidth = 1; g.beginPath(); g.moveTo(cx + H * .1, ty); g.lineTo(x, ty); g.stroke() }
+      // 3) Uzuhiko: staged expansions (pop… pop… POP) into a spiral galaxy
+      if (p > .45) { const e = seg(p, .45, 1), stage = Math.min(3, Math.floor(e * 4)), local = (e * 4) % 1, base = [.05, .14, .28, .5][stage], next = [.14, .28, .5, .6][stage]
+        const RR = H * (base + (next - base) * ease.back(Math.min(1, local * 1.6)))
+        if (stage !== this._s) { this._s = stage; E.ring(tx, ty, RR * .6, 18 + stage * 6, BLUE, 14, 1); E.burst(tx, ty, ICE, 30 + stage * 20, 18 + stage * 6, 2.4) }
+        g.globalCompositeOperation = 'lighter'
+        // spiral arms
+        for (let arm = 0; arm < 5; arm++) { g.strokeStyle = rgba(arm % 2 ? WHITE : BLUE, .55 * a); g.lineWidth = 3 + (arm % 3); g.beginPath()
+          for (let k = 0; k <= 60; k++) { const u = k / 60, ang = arm / 5 * 6.283 + u * 5 - t * .012, rr = RR * u; const px = tx + Math.cos(ang) * rr, py = ty + Math.sin(ang) * rr * .85; k ? g.lineTo(px, py) : g.moveTo(px, py) } g.stroke() }
+        // wind shells
+        for (let k = 0; k < 4; k++) { g.strokeStyle = rgba(ICE, .35 * a); g.lineWidth = 2; g.beginPath(); g.ellipse(tx, ty, RR * (.5 + k * .17), RR * (.42 + k * .14), t * .004 * (k % 2 ? 1 : -1), 0, 4.6); g.stroke() }
+        E.orb(tx, ty, RR * .28, BLUE, a)
+        // debris sucked into the vortex
+        for (let i = 0; i < 5; i++) { const ang = R() * 6.283, d = RR * 1.3; E.add({ x: tx + Math.cos(ang) * d, y: ty + Math.sin(ang) * d, vx: -Math.sin(ang) * 14 - Math.cos(ang) * 6, vy: Math.cos(ang) * 14 - Math.sin(ang) * 6, s: 2, d: .04, f: .99, c: R() < .5 ? ICE : BLUE }) }
+        if (R() < .3) E.add({ k: 'rock', x: tx + (R() - .5) * RR * 2.4, y: ty + RR, vx: (R() - .5) * 3, vy: -6 - R() * 4, g: .1, s: 5 + R() * 8, d: .02, vr: .2, c: BLUE }) }
+    } },
   ash_his_team_final_stand: { col: '#ffd23a', long: 1, quote: '"Everyone… lend me your power!"',
     draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // every Pokémon's attack at once: multi-type volley, then Pikachu's thunderbolt
       const TYPES = [[255, 90, 40], [80, 160, 255], [90, 220, 110], [255, 220, 60], [190, 110, 255], [255, 120, 200], [140, 230, 255]]
@@ -117,11 +173,6 @@ export const SIG = {
       const k = ease.inout(seg(p, .5, 1)), kx = cx + (tx - cx) * k
       for (let i = 0; i < 6; i++) E.add({ k: 'smoke', x: kx - R() * 80, y: cy + (R() - .5) * 60, vx: -6 - R() * 6, vy: (R() - .5) * 2, s: 30 + R() * 20, d: .04 })
       if (k > 0) E.orb(kx, cy, 30, [255, 255, 255], a) } },
-  boruto_two_blue_vortex: { col: '#5fb8ff', long: 1, quote: '"Rasengan… UZUHIKO."',
-    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // a tiny invisible rasengan, then the vortex expands violently inside the target
-      const g = E.g, fly = ease.inout(seg(p, .05, .45)), x = cx + (tx - cx) * fly, exp = ease.out(seg(p, .45, 1))
-      if (p < .45) { E.orb(x, cy, 10, C, a); g.globalCompositeOperation = 'lighter'; g.strokeStyle = rgba(C, .4 * a); g.lineWidth = 2; g.beginPath(); g.moveTo(cx, cy); g.lineTo(x, cy); g.stroke() }
-      else { const RR = H * (.05 + .5 * exp); g.globalCompositeOperation = 'lighter'; for (let k = 0; k < 7; k++) { g.strokeStyle = rgba(k % 2 ? WHITE : C, .6 * a); g.lineWidth = 4 + k; g.beginPath(); g.arc(tx, ty, RR * (k + 1) / 7, t * .02 * (k % 2 ? 1 : -1) + k, t * .02 * (k % 2 ? 1 : -1) + k + 4.4); g.stroke() } E.orb(tx, ty, RR * .4, C, a); for (let i = 0; i < 6; i++) { const ang = R() * 6.283; E.add({ x: tx + Math.cos(ang) * RR, y: ty + Math.sin(ang) * RR, vx: -Math.sin(ang) * 18, vy: Math.cos(ang) * 18, s: 2, d: .05, c: C }) } } } },
 }
 const sigFor = c => { if (!c) return null; const raw = String(c.id || ''); return SIG[raw] || SIG[raw.replace(/_phase\d+$|_form$/, '')] || null }
 export const hasSuper = c => !!sigFor(c)
@@ -152,7 +203,7 @@ export function superCut(card, move, col, foe, foeCard, dmg, sfx = () => { }, ko
     q('.sx-skip').onclick = e => { e.stopPropagation(); finish() }
     const frame = now => {
       if (over) return
-      const rt = now - T0, SA = TL.hit - 260, SL = .3, t = rt < SA ? rt : rt < SA + 260 / SL ? SA + (rt - SA) * SL : rt - (260 / SL - 260)
+      const rt = window.__SX_T != null ? window.__SX_T : now - T0, SA = TL.hit - 260, SL = .3, t = rt < SA ? rt : rt < SA + 260 / SL ? SA + (rt - SA) * SL : rt - (260 / SL - 260)
       const W = E.W, H = E.H, cx = W * .3, cy = H * .52, tx = W * .7, ty = H * .5
       E.clear()
       let zoom = 1, sx = 0, sy = 0, rot = 0, filt = ''
