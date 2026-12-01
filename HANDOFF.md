@@ -2,6 +2,10 @@
 Every AI adds an entry here at the end of a session (see AGENTS.md).
 
 ---
+## 2026-12-01 · Codex · Signature playback follow-up
+- Replaced the beam and impact orb with a pointed lance that follows an arc to the target. Charge lightning fades on release. Aligned Grimmjow and Ichigo with their catalog moves, Gran Rey Cero and Cero Oscuras. Suppressed shared background speed rays for these six signatures. Cache chain sx10.
+
+---
 ## 2026-12-01 · Codex · Signature effects detail
 - Added wing silhouettes, staggered claw scars, a mask glare, shrine roof tiers, paired Red/Blue trails, and a target-tracked meteor to the six recent cutscenes. Cache chain sx9.
 
