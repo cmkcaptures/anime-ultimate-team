@@ -9,11 +9,11 @@ const WHITE = [255, 255, 255], GOLD = [255, 200, 60], FIRE = [[255, 90, 30], [25
 
 // ---------- engine (per play) ----------
 function makeEngine(cv) {
-  const g = cv.getContext('2d'); let W = innerWidth, H = innerHeight; const DPR = Math.min(2, devicePixelRatio || 1)
+  const g = cv.getContext('2d'); let W = innerWidth, H = innerHeight; const DPR = Math.min(1, devicePixelRatio || 1)
   cv.width = W * DPR; cv.height = H * DPR; g.setTransform(DPR, 0, 0, DPR, 0, 0)
-  let P = [], rings = []
+  let P = [], rings = []; const MAX_PARTICLES = 240
   const E = { g, get W() { return W }, get H() { return H } }
-  E.add = o => P.push(Object.assign({ x: 0, y: 0, vx: 0, vy: 0, l: 1, d: .02, s: 3, k: 'spark', g: 0, f: .96, r: 0, vr: 0 }, o))
+  E.add = o => P.length < MAX_PARTICLES && P.push(Object.assign({ x: 0, y: 0, vx: 0, vy: 0, l: 1, d: .02, s: 3, k: 'spark', g: 0, f: .96, r: 0, vr: 0 }, o))
   E.clear = () => { g.setTransform(DPR, 0, 0, DPR, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H) }
   E.orb = (x, y, r, C, a = 1) => { g.globalCompositeOperation = 'lighter'; for (const [k, al] of [[3.2, .18], [1.8, .4], [1, .9]]) { const rg = g.createRadialGradient(x, y, 0, x, y, r * k); rg.addColorStop(0, `rgba(255,255,255,${al * a})`); rg.addColorStop(.35, rgba(C, al * a)); rg.addColorStop(1, rgba(C, 0)); g.fillStyle = rg; g.beginPath(); g.arc(x, y, r * k, 0, 7); g.fill() } }
   E.ring = (x, y, r, v, C, lw = 8, a = 1) => rings.push({ x, y, r, v, C, lw, a })
@@ -24,7 +24,7 @@ function makeEngine(cv) {
   // tapered turbulent beam from (sx,sy) of length len; layers = [[widthMul, color, alpha], ...]
   E.beam = (sx, sy, len, base, t, a, layers, dir = 1) => { g.globalCompositeOperation = 'lighter'; for (const [mul, col, al] of layers) { g.fillStyle = rgba(col, al * a); g.beginPath(); const up = [], dn = []; for (let x = 0; x <= len; x += 10) { const u = x / Math.max(1, len), taper = Math.min(1, u * 9 + .25), n = Math.sin(x * .045 - t * .05) * .08 + Math.sin(x * .13 + t * .09) * .05 + (R() - .5) * .04, hw = base * mul * taper * (1 + n) / 2; up.push([sx + x * dir, sy - hw]); dn.push([sx + x * dir, sy + hw]) } up.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); for (let i = dn.length - 1; i >= 0; i--) g.lineTo(dn[i][0], dn[i][1]); g.closePath(); g.fill() } }
   E.crescent = (cx, cy, Rr, a0, a1, prog, C, a, thick) => { const end = a0 + (a1 - a0) * ease.out(cl(prog)), steps = 40; g.globalCompositeOperation = 'lighter'; for (const [mul, col, al] of [[2.4, C, .25], [1.4, C, .6], [.6, WHITE, 1]]) { g.fillStyle = rgba(col, al * a); g.beginPath(); for (let i = 0; i <= steps; i++) { const u = i / steps, ang = a0 + (end - a0) * u, w = thick * mul * Math.sin(Math.PI * u) ** .7; const x = cx + Math.cos(ang) * (Rr + w), y = cy + Math.sin(ang) * (Rr + w); i ? g.lineTo(x, y) : g.moveTo(x, y) } for (let i = steps; i >= 0; i--) { const u = i / steps, ang = a0 + (end - a0) * u, w = thick * mul * Math.sin(Math.PI * u) ** .7 * .2; g.lineTo(cx + Math.cos(ang) * (Rr - w), cy + Math.sin(ang) * (Rr - w)) } g.closePath(); g.fill() } }
-  E.dragon = (path, head, C, a, t, Hs) => { g.globalCompositeOperation = 'lighter'; const N = 70; for (let i = N; i >= 0; i--) { const u = head * (i / N); if (u <= 0) continue; const [x, y] = path(u); E.orb(x, y, Hs * (.018 + .05 * (i / N)), i % 7 === 0 ? WHITE : C, a * (.5 + .5 * i / N)) } const [hx, hy] = path(head), [px, py] = path(Math.max(0, head - .02)), ang = Math.atan2(hy - py, hx - px); E.orb(hx, hy, Hs * .09, C, a); g.save(); g.translate(hx, hy); g.rotate(ang); g.strokeStyle = `rgba(255,250,220,${a})`; g.lineWidth = 5; g.lineCap = 'round'; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(-10, s * 20); g.quadraticCurveTo(-50, s * 60, -90, s * 50); g.stroke(); g.beginPath(); g.moveTo(30, s * 12); g.quadraticCurveTo(70, s * 40, 120, s * 30 + Math.sin(t * .02) * 10); g.stroke() } g.fillStyle = `rgba(255,60,30,${a})`; g.beginPath(); g.arc(26, -10, 6, 0, 7); g.fill(); g.restore() }
+  E.dragon = (path, head, C, a, t, Hs) => { g.globalCompositeOperation = 'lighter'; const N = 32; for (let i = N; i >= 0; i--) { const u = head * (i / N); if (u <= 0) continue; const [x, y] = path(u); E.orb(x, y, Hs * (.018 + .05 * (i / N)), i % 7 === 0 ? WHITE : C, a * (.5 + .5 * i / N)) } const [hx, hy] = path(head), [px, py] = path(Math.max(0, head - .02)), ang = Math.atan2(hy - py, hx - px); E.orb(hx, hy, Hs * .09, C, a); g.save(); g.translate(hx, hy); g.rotate(ang); g.strokeStyle = `rgba(255,250,220,${a})`; g.lineWidth = 5; g.lineCap = 'round'; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(-10, s * 20); g.quadraticCurveTo(-50, s * 60, -90, s * 50); g.stroke(); g.beginPath(); g.moveTo(30, s * 12); g.quadraticCurveTo(70, s * 40, 120, s * 30 + Math.sin(t * .02) * 10); g.stroke() } g.fillStyle = `rgba(255,60,30,${a})`; g.beginPath(); g.arc(26, -10, 6, 0, 7); g.fill(); g.restore() }
   E.text = (txt, x, y, size, C, a, rot = 0) => { g.save(); g.globalCompositeOperation = 'source-over'; g.translate(x, y); g.rotate(rot); g.font = `700 ${size}px Teko, Inter, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = size * .08; g.strokeStyle = `rgba(0,0,0,${a})`; g.strokeText(txt, 0, 0); g.fillStyle = rgba(C, a); g.fillText(txt, 0, 0); g.restore() }
   E.step = C => { for (const r of rings) { r.r += r.v; r.v *= .985; r.a -= .02; r.lw *= .97; if (r.a > 0) { g.globalCompositeOperation = 'lighter'; g.strokeStyle = rgba(r.C || C, r.a); g.lineWidth = r.lw; g.beginPath(); g.arc(r.x, r.y, r.r, 0, 7); g.stroke(); g.strokeStyle = `rgba(255,255,255,${r.a * .8})`; g.lineWidth = r.lw * .35; g.stroke() } } rings = rings.filter(r => r.a > 0)
     for (const p of P) { p.x += p.vx; p.y += p.vy; p.vy += p.g; p.vx *= p.f; p.vy *= p.f; p.l -= p.d; p.r += p.vr; if (p.l <= 0) continue
@@ -196,20 +196,22 @@ export function superCut(card, move, col, foe, foeCard, dmg, sfx = () => { }, ko
     q('.sx-names small').textContent = card.name + (card.ver ? ' · ' + card.ver : ''); q('.sx-names b').textContent = move || card.mv || 'ULTIMATE'; q('.sx-quote').textContent = sig.quote || ''
     document.body.append(o); requestAnimationFrame(() => o.classList.add('on')); try { sfx('bcharge') } catch { }
     const E = makeEngine(q('.sx-fx')), cam = q('.sx-cam'), T0 = performance.now(), num = q('.sx-dmg b'), D = Math.max(1, Math.round(dmg || 0))
-    let hitDone = false, over = false, ph = 0
+    let hitDone = false, over = false, ph = 0, lastDraw = 0
     const clouds = Array.from({ length: 9 }, (_, i) => ({ x: R() * E.W, y: E.H * (.08 + R() * .3), r: E.H * (.12 + R() * .14), v: .3 + R() * .6 })), cracks = []
     const crackFrom = (x0, y0, n, len) => { for (let i = 0; i < n; i++) { let x = x0, y = y0, a = (R() < .5 ? Math.PI : 0) + (R() - .5) * .9; const pts = [[x, y]]; for (let k = 0; k < 7; k++) { a += (R() - .5) * .8; x += Math.cos(a) * len / 7; y += Math.abs(Math.sin(a)) * len / 22; pts.push([x, y]) } cracks.push({ pts, born: 0 }) } }
     const finish = () => { if (over) return; over = true; o.classList.add('out'); setTimeout(() => { o.remove(); res() }, 300) }
     q('.sx-skip').onclick = e => { e.stopPropagation(); finish() }
     const frame = now => {
       if (over) return
+      if (now - lastDraw < 32 && window.__SX_T == null) { requestAnimationFrame(frame); return }
+      lastDraw = now
       const rt = window.__SX_T != null ? window.__SX_T : now - T0, SA = TL.hit - 260, SL = .3, t = rt < SA ? rt : rt < SA + 260 / SL ? SA + (rt - SA) * SL : rt - (260 / SL - 260)
       const W = E.W, H = E.H, cx = W * .3, cy = H * .52, tx = W * .7, ty = H * .5
       E.clear()
       let zoom = 1, sx = 0, sy = 0, rot = 0, filt = ''
       if (t < TL.atk) zoom = 1 + .05 * ease.inout(seg(t, TL.cut, TL.atk)); else if (t < TL.hit) { zoom = 1.05 + .04 * ease.out(seg(t, TL.atk, TL.hit)); sx = (R() - .5) * 5; sy = (R() - .5) * 5 } else { const h = seg(t, TL.hit, TL.hit + 500); zoom = 1.12 - .12 * ease.out(h); const s = (1 - h) * 34; sx = (R() - .5) * s; sy = (R() - .5) * s; rot = (R() - .5) * (1 - h) * 1.4 }
       const hh = t - TL.hit
-      if (hh > 0 && hh < 70) filt = 'invert(1) contrast(1.6)'; else if (hh >= 70 && hh < 140) filt = 'grayscale(1) contrast(2.2) brightness(1.3)'; else if (hh >= 140 && hh < 420) filt = `drop-shadow(${(1 - hh / 420) * 10}px 0 0 rgba(255,0,60,.6)) drop-shadow(${-(1 - hh / 420) * 10}px 0 0 rgba(0,220,255,.6))`
+      if (hh > 0 && hh < 70) filt = 'invert(1) contrast(1.6)'; else if (hh >= 70 && hh < 140) filt = 'grayscale(1) contrast(2.2) brightness(1.3)'; else if (hh >= 140 && hh < 420) filt = 'contrast(1.15)'
       cam.style.transform = `translate(${sx}px,${sy}px) scale(${zoom}) rotate(${rot}deg)`; cam.style.filter = filt
       q('.sx-tone').style.opacity = hh > 0 && hh < 360 ? 1 : 0
       const outA = 1 - seg(t, TL.out, TL.end)
@@ -249,11 +251,11 @@ export function superCut(card, move, col, foe, foeCard, dmg, sfx = () => { }, ko
         const hb = .35 + .25 * Math.max(0, Math.sin(t * .012)) * charge; const vg = g.createRadialGradient(W / 2, H / 2, H * .3, W / 2, H / 2, Math.hypot(W, H) * .6); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, `rgba(0,0,0,${hb * life})`); g.globalCompositeOperation = 'source-over'; g.fillStyle = vg; g.fillRect(0, 0, W, H)
         // sound cues once per phase
         if (ph === 0 && t > TL.atk) { ph = 1; sfx('bblast') } }
-      if (t > TL.cut) E.rays(cx, cy, C, seg(t, TL.cut, TL.cut + 200) * outA * .6 * (t > TL.atk ? 1.5 : 1), t, 90)
+      if (t > TL.cut) E.rays(cx, cy, C, seg(t, TL.cut, TL.cut + 200) * outA * .6 * (t > TL.atk ? 1.5 : 1), t, 48)
       if (t < TL.cut + 100) { const p = seg(t, 0, TL.cut); for (let i = 0; i < 6; i++) { const ang = R() * 6.283, r = 420 * (1 - p) + 60; E.add({ x: W / 2 + Math.cos(ang) * r, y: H / 2 + Math.sin(ang) * r, vx: -Math.cos(ang) * 9, vy: -Math.sin(ang) * 9, s: 2, d: .05, c: C }) } E.orb(W / 2, H / 2, 40 * ease.out(p), C, p) }
       if (t > TL.cut && t < TL.hit + 200) { E.aura(cx, cy, H * .36, H * .55, C, t, seg(t, TL.cut, TL.cut + 300) * .55 * (t > TL.atk ? 1.4 : 1)); if (R() < .9) E.add({ x: cx + (R() - .5) * H * .32, y: cy + H * .25, vx: (R() - .5), vy: -4 - R() * 6, s: 1.6 + R() * 2, d: .018, c: C, f: .99 }) }
       if (t > TL.atk && t < TL.hit + 300) sig.draw(E, t, seg(t, TL.atk, TL.hit), 1 - seg(t, TL.hit, TL.hit + 300), C, { cx, cy, tx, ty, W, H })
-      if (!hitDone && t > TL.hit) { hitDone = true; E.burst(tx, ty, C, 260, 34, 3.4); E.burst(tx, ty, WHITE, 80, 26, 2.4); for (let i = 0; i < 26; i++) { const ang = R() * 6.283, v = 8 + R() * 18; E.add({ k: 'rock', x: tx, y: ty, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v - 4, g: .5, s: 6 + R() * 12, d: .012, vr: (R() - .5) * .4, f: .985 }) } for (let i = 0; i < 18; i++) { const ang = R() * 6.283; E.add({ k: 'smoke', x: tx + Math.cos(ang) * 40, y: ty + Math.sin(ang) * 40, vx: Math.cos(ang) * 3, vy: Math.sin(ang) * 3 - 1, s: 60 + R() * 60, d: .008, f: .97 }) } for (const [r, v, lw] of [[30, 30, 22], [20, 22, 10], [10, 44, 6]]) E.ring(tx, ty, r, v, C, lw, 1)
+      if (!hitDone && t > TL.hit) { hitDone = true; E.burst(tx, ty, C, 130, 34, 3.4); E.burst(tx, ty, WHITE, 40, 26, 2.4); for (let i = 0; i < 26; i++) { const ang = R() * 6.283, v = 8 + R() * 18; E.add({ k: 'rock', x: tx, y: ty, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v - 4, g: .5, s: 6 + R() * 12, d: .012, vr: (R() - .5) * .4, f: .985 }) } for (let i = 0; i < 18; i++) { const ang = R() * 6.283; E.add({ k: 'smoke', x: tx + Math.cos(ang) * 40, y: ty + Math.sin(ang) * 40, vx: Math.cos(ang) * 3, vy: Math.sin(ang) * 3 - 1, s: 60 + R() * 60, d: .008, f: .97 }) } for (const [r, v, lw] of [[30, 30, 22], [20, 22, 10], [10, 44, 6]]) E.ring(tx, ty, r, v, C, lw, 1)
         sfx('bko'); sfx('crit'); crackFrom(tx, H * .74 + 4, 6, W * .3); q('.sx-flash').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260 })
         const c0 = performance.now(); const st = n => { const k = Math.min(1, (n - c0) / 450); num.textContent = Math.round(D * ease.out(k)).toLocaleString(); if (k < 1 && !over) requestAnimationFrame(st) }; requestAnimationFrame(st) }
       if (t > TL.hit && t < TL.hit + 500) E.orb(tx, ty, 120 * (1 - seg(t, TL.hit, TL.hit + 500)), C, 1)

@@ -2,6 +2,12 @@
 Every AI adds an entry here at the end of a session (see AGENTS.md).
 
 ---
+## 2026-12-01 · Codex · Super animation performance
+- Reduced super cutscene canvas resolution to 1×, capped live particles at 240, reduced radial dragon/orbit rays and hit burst counts, removed the costly full-screen chromatic drop shadows, and capped rendering to roughly 30 fps while preserving real-time cutscene duration. Gear 5 and Boruto signatures remain scripted.
+- Bumped super-fx import through battle.js/app.js/index.html to sx6. CSS unchanged.
+- Unfinished: Verify subjective smoothness on Micke’s PC and tune further if needed.
+
+---
 ## 2026-11-28 · Claude · gear: open slots + team strip
 - Any gear fits any of the 3 slots (SLOT_TIER is now just a legacy label). Requirements live in gear.js GEAR_REQ: Gold needs a Legendary+ card, Silver Epic+, Bronze none. gearReqOk() is checked in engine gearEquip and shown in the picker.
 - Team page: gearStrip(key) shows a 3-slot mini gear row under every card. Tapping opens gearPicker and the page re-renders in place.
