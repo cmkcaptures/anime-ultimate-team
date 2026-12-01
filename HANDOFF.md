@@ -306,3 +306,27 @@ Every AI adds an entry here at the end of a session (see AGENTS.md).
 - Game intro (js/intro.js, intro.css): tap gate -> cold open -> Chronicle-bg shatter -> 7 Mythic OP cuts -> rival clash freeze -> player's team assembles (leader flips, tint=leader rarity) -> title + name/LV. Once per day (localStorage aut-intro-day); ?intro forces it. Hooked after bootDone() in app.js.
 - Intro: no full-screen art (low-res looks bad) — cuts/clash/shards are card-sized panels on a tinted bg. Intro classes prefixed in- (generic .art collided).
 - SUPER ATTACKS: js/super-fx.js + super-fx.css. superCut(card, move, col, foe, foeCard, dmg) plays a Dokkan-style signature cutscene; SIG table keyed by card id (all 10 Rainbows done). Hooked in battle.js where ultraCut was (Mythic/Rainbow ultimates) — falls back to ultraCut if no SIG. Next: signatures for Mythics + generic style classifier (scratchpad super-classify.js).
+
+## SUPER ATTACK CUTSCENES — how it works & how to add more (Dec 2026)
+**Files:** `js/super-fx.js` (engine + signatures), `super-fx.css` (all classes prefixed `sx-` — never use generic names like `.art`, they collide with game CSS).
+
+**Flow:** battle.js, where an Ultimate fires for a Mythic/Rainbow: `if (hasSuper(A.card)) await superCut(card, move, col, isEnemy, foeCard, damage) else await ultraCut(...)`. No signature = old cut-in.
+
+**Timeline (ms):** `TL0` normal / `TLL` long (`long: 1` in the sig). Phases: 0 必殺 flash + energy implosion → `cut` card flies in (aura, rays, name slam) → `atk` signature `draw()` runs every frame → `hit` impact (invert/grey/RGB-split freeze, sparks, debris, smoke, rings, real damage count-up) → `out`/`end` fade.
+
+**Adding a signature** — add an entry to `SIG` keyed by the card's exact `id`:
+```js
+some_card_id: { col: '#hex', long: 1, quote: '"Line"', spirit: 'atg/…jpg' /*optional ghost behind the card*/,
+  draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { /* p = 0..1 attack progress, a = fade alpha */ } }
+```
+Engine helpers on `E`: `orb(x,y,r,C,a)`, `beam(sx,sy,len,base,t,a,layers,dir)`, `crescent(cx,cy,R,a0,a1,prog,C,a,thick)`, `dragon(pathFn,head,C,a,t,H)`, `bolt(x1,y1,x2,y2,C,a)`, `ring(x,y,r,v,C,lw,a)`, `burst(x,y,C,n)`, `rays`, `aura`, `text(str,x,y,size,C,a,rot)`, `add({k:'spark'|'glow'|'smoke'|'rock'|'petal',…})`, and raw canvas `E.g`.
+(cx,cy) = attacker, (tx,ty) = target. Colours are `[r,g,b]` arrays (`WHITE`, `GOLD`, `FIRE[]`).
+
+**Card id matching:** `sigFor` tries the exact id first, then strips `_phase#`/`_form` (for transformed forms). Gon's id ends in `_form` — that's why exact match comes first.
+
+**Testing:** open the site with `?supers` → test panel with a button per signature (plays vs Kira, no battle needed). Locally: serve site (launch config `aut-site`, port 5520) and import `/js/super-fx.js`.
+
+**Done:** all 10 Rainbows (gohan_father_son beam struggle + Goku spirit, goku_mui silver dragon, natsu_dragon_force fire dragon + lotus, luffy_nika giant fist + DON/DOKO, ash team multi-type volley + thunderbolt, naruto_sasuke rasengan×chidori fuse, ichigo getsuga X, gon jajanken chant, shinra adolla eye + black flame kick, boruto uzuhiko vortex).
+
+**Next:** Mythic signatures, then a generic style for everything else. 13 generic styles were prototyped (beam, slash, punch, fire, lightning, ice, void, bomb, rush, roar, volley, bind, smash) — the demo page was wiped, but the style code is in the session scratchpad `sty-body.txt`; port them as `STY` functions with the same draw signature. Move-name classifier: scratchpad `super-classify.js` (regex per style, ~71% of top cards match; fallback by role: FIGHTER→smash, SHOOTER→beam, ASSASSIN→slash, TANK→smash, SUPPORT→bomb).
+**Rules from the user:** never full-screen low-res art (card-sized panels only); effects must look studio quality; iconic moves get bespoke scripts (e.g. different Goku kamehamehas/rushes); use the right character art (Father-Son spirit = base Goku, not a random Goku).
