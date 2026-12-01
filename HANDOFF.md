@@ -1,3 +1,7 @@
+## 1 Dec 2026 · Codex · Gogeta sustained ultimate
+
+Gogeta now gets a dedicated timeline with a collapsing charge field, traveling pressure fronts and a sustained, target-tracked impact. Cache chain sx18.
+
 ## 1 Dec 2026 · Codex · SSJ4 Gogeta
 
 Added a hand-built Big Bang Kamehameha ×100 signature for gogeta_ssj4. The charge compresses before an expanding blue-white discharge. Cache chain sx17.

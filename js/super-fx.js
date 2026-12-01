@@ -84,7 +84,7 @@ function stamp(E, x, y, width, height, alpha) {
   g.drawImage(E.avatar, x, y, width, height); g.restore()
 }
 export const SIG = {
-  gogeta_ssj4: { quiet: true, clearTitle: true, col: '#62caff', quote: '"Big Bang… Kamehameha!"',
+  gogeta_ssj4: { timeline: { cut: 420, atk: 1100, hit: 3800, out: 5950, end: 6550 }, sustain: 1550, quiet: true, clearTitle: true, col: '#62caff', quote: '"Big Bang… Kamehameha!"',
     draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) {
       const g = E.g, size = Math.min(W, H);
       const cardWidth = W <= 700 ? W * .4 : Math.min(H * .36, W * .3);
@@ -96,7 +96,17 @@ export const SIG = {
       g.rotate(Math.atan2(ty - y, tx - x));
       if (fire > 0) {
         const length = Math.hypot(tx - x, ty - y) * fire;
-        const width = size * (.075 + .06 * fire);
+        const pressure = seg(t, this.timeline.hit, this.timeline.hit + this.sustain);
+        const surge = Math.sin(pressure * Math.PI) ** 2;
+        const width = size * (.08 + .08 * fire + .085 * surge);
+        // Successive pressure fronts run from the palm to the contact point.
+        for (let i = 0; i < 4; i++) {
+          const u = (t / 470 + i / 4) % 1;
+          const height = width * (.18 + .86 * u);
+          g.strokeStyle = rgba(i % 2 ? C : WHITE, a * .48 * Math.sin(Math.PI * u));
+          g.lineWidth = size * .005;
+          g.beginPath(); g.ellipse(length * u, 0, height * .22, height, -.13, -1.7, 1.7); g.stroke()
+        }
         const light = g.createLinearGradient(0, -width, 0, width);
         for (const [stop, color] of [[0,'#1968ea00'],[.17,'#1762f6aa'],
           [.31,'#44ccff'],[.43,'#eeffff'],[.56,'#ffffff'],[.68,'#77e3ff'],
@@ -110,8 +120,34 @@ export const SIG = {
             g.lineTo(u * length, side * width * (.09 + .91 * Math.sqrt(u)) * ripple * nose)
           }
         }
-        g.closePath(); g.fill()
+        g.closePath(); g.fill();
+        for (let i = 0; i < 6; i++) {
+          const u = (t / 330 + i / 6) % 1;
+          const side = i % 2 ? 1 : -1;
+          g.strokeStyle = rgba(i % 3 ? WHITE : GOLD, .65 * a);
+          g.lineWidth = size * .003;
+          g.beginPath(); g.moveTo(length * u, side * width * Math.sqrt(u) * .67);
+          g.lineTo(length * Math.min(1, u + .14), side * width * Math.sqrt(u) * .71); g.stroke()
+        }
+        if (fire === 1) {
+          E.orb(length, 0, width * (.56 + .09 * Math.sin(t * .018)), WHITE, a);
+          for (let i = 0; i < 12; i++) {
+            const phase = (t / 365 + i * .381) % 1;
+            const theta = i * 2.4;
+            const dx = Math.cos(theta) * width, dy = Math.sin(theta) * width;
+            g.strokeStyle = rgba(i % 3 ? C : GOLD, a * (1 - phase));
+            g.beginPath(); g.moveTo(length + dx * phase, dy * phase);
+            g.lineTo(length + dx * (phase + .25), dy * (phase + .25)); g.stroke()
+          }
+        }
       } else {
+        for (let i = 0; i < 3; i++) {
+          const phase = (p * 3.4 + i / 3) % 1;
+          const reach = radius + size * .21 * (1 - phase);
+          g.strokeStyle = rgba(i === 1 ? GOLD : C, gather * Math.sin(phase * Math.PI) * .8);
+          g.lineWidth = size * .004;
+          g.beginPath(); g.ellipse(0, 0, reach, reach * .43, i * 1.05 + p, .4, 5.3); g.stroke()
+        }
         for (let i = 0; i < 9; i++) {
           const theta = i * 2.399 + p * 2;
           const reach = radius + size * .12 * (1 - squeeze);
@@ -457,7 +493,7 @@ const TL0 = { cut: 420, atk: 1750, hit: 2750, out: 3600, end: 4100 }, TLL = { cu
 export function superCut(card, move, col, foe, foeCard, dmg, sfx = () => { }, ko = false) {
   const sig = sigFor(card); if (!sig) return Promise.resolve()
   return new Promise(res => {
-    const C = hex(sig.col || col), TL = sig.quiet ? { cut: 420, atk: 1400, hit: 2500, out: 3500, end: 4000 } : sig.long ? TLL : TL0
+    const C = hex(sig.col || col), TL = sig.timeline || (sig.quiet ? { cut: 420, atk: 1400, hit: 2500, out: 3500, end: 4000 } : sig.long ? TLL : TL0)
     const o = document.createElement('div'); o.className = 'sx'; o.style.setProperty('--c', rgba(C, 1))
     o.innerHTML = `<div class="sx-cam"><i class="sx-dim"></i><i class="sx-bg"></i><div class="sx-kan">必殺</div><div class="sx-spirit"></div>
       <div class="sx-char"><i class="sx-art"></i><i class="sx-ghost"></i><i class="sx-edge"></i></div><canvas class="sx-fx"></canvas>
@@ -539,7 +575,8 @@ export function superCut(card, move, col, foe, foeCard, dmg, sfx = () => { }, ko
       if (t > TL.cut && !sig.quiet) E.rays(cx, cy, C, seg(t, TL.cut, TL.cut + 200) * outA * .6 * (t > TL.atk ? 1.5 : 1), t, 48)
       if (t < TL.cut + 100) { const p = seg(t, 0, TL.cut); for (let i = 0; i < 6; i++) { const ang = R() * 6.283, r = 420 * (1 - p) + 60; E.add({ x: W / 2 + Math.cos(ang) * r, y: H / 2 + Math.sin(ang) * r, vx: -Math.cos(ang) * 9, vy: -Math.sin(ang) * 9, s: 2, d: .05, c: C }) } E.orb(W / 2, H / 2, 40 * ease.out(p), C, p) }
       if (t > TL.cut && t < TL.hit + 200) { E.aura(cx, cy, H * .36, H * .55, C, t, seg(t, TL.cut, TL.cut + 300) * .55 * (t > TL.atk ? 1.4 : 1)); if (R() < .9) E.add({ x: cx + (R() - .5) * H * .32, y: cy + H * .25, vx: (R() - .5), vy: -4 - R() * 6, s: 1.6 + R() * 2, d: .018, c: C, f: .99 }) }
-      if (t > TL.atk && t < TL.hit + 300) sig.draw(E, t, seg(t, TL.atk, TL.hit), 1 - seg(t, TL.hit, TL.hit + 300), C, { cx, cy, tx: impactX, ty: impactY, W, H })
+      const sustain = sig.sustain || 0;
+      if (t > TL.atk && t < TL.hit + sustain + 300) sig.draw(E, t, seg(t, TL.atk, TL.hit), 1 - seg(t, TL.hit + sustain, TL.hit + sustain + 300), C, { cx, cy, tx: impactX, ty: impactY, W, H })
       if (!hitDone && t > TL.hit) { hitDone = true; E.burst(impactX, impactY, C, sig.quiet ? 45 : 130, 34, 3.4); E.burst(impactX, impactY, WHITE, sig.quiet ? 12 : 40, 26, 2.4); for (let i = 0; i < 26; i++) { const ang = R() * 6.283, v = 8 + R() * 18; E.add({ k: 'rock', x: tx, y: ty, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v - 4, g: .5, s: 6 + R() * 12, d: .012, vr: (R() - .5) * .4, f: .985 }) } for (let i = 0; i < 18; i++) { const ang = R() * 6.283; E.add({ k: 'smoke', x: tx + Math.cos(ang) * 40, y: ty + Math.sin(ang) * 40, vx: Math.cos(ang) * 3, vy: Math.sin(ang) * 3 - 1, s: 60 + R() * 60, d: .008, f: .97 }) } for (const [r, v, lw] of (sig.quiet ? [] : [[30, 30, 22], [20, 22, 10], [10, 44, 6]])) E.ring(tx, ty, r, v, C, lw, 1)
         sfx('bko'); sfx('crit'); crackFrom(tx, H * .74 + 4, 6, W * .3); q('.sx-flash').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260 })
         const c0 = performance.now(); const st = n => { const k = Math.min(1, (n - c0) / 450); num.textContent = Math.round(D * ease.out(k)).toLocaleString(); if (k < 1 && !over) requestAnimationFrame(st) }; requestAnimationFrame(st) }
