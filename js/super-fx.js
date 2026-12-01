@@ -101,7 +101,7 @@ export const SIG = {
         if (fire > 0) {
           const length = Math.hypot(tx - x, ty - y) * fire;
           const surge = Math.sin(Math.PI * seg(t, this.timeline.hit, this.timeline.hit + this.sustain));
-          const height = size * (.23 + .15 * fire + .10 * surge);
+          const height = size * (.46 + .30 * fire + .20 * surge);
           g.drawImage(E.avatar, tileX, tileY, 512, 192, 0, -height / 2, length, height);
           const head = height * (.25 + .30 * fire);
           g.drawImage(E.avatar, tileX, tileY + 960, 512, 192,
@@ -112,7 +112,7 @@ export const SIG = {
           -radius, -radius, radius * 2, radius * 2)
       } else {
         E.orb(0, 0, radius, C, a);
-        if (fire > 0) E.beam(0, 0, Math.hypot(tx - x, ty - y) * fire, size * .10, t, a,
+        if (fire > 0) E.beam(0, 0, Math.hypot(tx - x, ty - y) * fire, size * .20, t, a,
           [[1.4, C, .36], [.55, WHITE, .94]])
       }
       g.restore()

@@ -1,3 +1,7 @@
+## 1 Dec 2026 · Codex · Gogeta beam scale
+
+Doubled the thickness of SSJ4 Gogeta’s discharge and the diameter of its contact flare. Cache chain sx20.
+
 ## 1 Dec 2026 · Codex · Gogeta plasma rendering
 
 Replaced Gogeta’s charge rings and beam geometry with a custom procedurally drawn 20-frame plasma atlas. Palm ignition, discharge and contact share the same material. Cache chain sx19.
