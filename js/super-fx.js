@@ -84,6 +84,48 @@ function stamp(E, x, y, width, height, alpha) {
   g.drawImage(E.avatar, x, y, width, height); g.restore()
 }
 export const SIG = {
+  gogeta_ssj4: { quiet: true, clearTitle: true, col: '#62caff', quote: '"Big Bang… Kamehameha!"',
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) {
+      const g = E.g, size = Math.min(W, H);
+      const cardWidth = W <= 700 ? W * .4 : Math.min(H * .36, W * .3);
+      const x = cx + cardWidth * .29, y = cy - cardWidth * .22;
+      const gather = ease.out(seg(p, 0, .68));
+      const squeeze = seg(p, .68, .90), fire = seg(p, .90, 1);
+      const radius = size * (.008 + .073 * gather) * (1 - .61 * squeeze);
+      g.save(); g.translate(x, y);
+      g.rotate(Math.atan2(ty - y, tx - x));
+      if (fire > 0) {
+        const length = Math.hypot(tx - x, ty - y) * fire;
+        const width = size * (.075 + .06 * fire);
+        const light = g.createLinearGradient(0, -width, 0, width);
+        for (const [stop, color] of [[0,'#1968ea00'],[.17,'#1762f6aa'],
+          [.31,'#44ccff'],[.43,'#eeffff'],[.56,'#ffffff'],[.68,'#77e3ff'],
+          [.83,'#1564edcc'],[1,'#075cf000']]) light.addColorStop(stop, color);
+        g.globalAlpha = a; g.fillStyle = light; g.beginPath();
+        for (const side of [-1, 1]) {
+          for (let i = 0; i <= 32; i++) {
+            const u = side < 0 ? i / 32 : 1 - i / 32;
+            const ripple = .93 + .07 * Math.sin(u * 32 - t * .036 + side);
+            const nose = u > .78 ? Math.sqrt(Math.max(0, 1 - ((u - .78) / .22) ** 2)) : 1;
+            g.lineTo(u * length, side * width * (.09 + .91 * Math.sqrt(u)) * ripple * nose)
+          }
+        }
+        g.closePath(); g.fill()
+      } else {
+        for (let i = 0; i < 9; i++) {
+          const theta = i * 2.399 + p * 2;
+          const reach = radius + size * .12 * (1 - squeeze);
+          g.strokeStyle = rgba(i % 3 ? C : GOLD, a * gather * .65);
+          g.lineWidth = 1 + size * .002; g.beginPath();
+          g.moveTo(Math.cos(theta) * reach, Math.sin(theta) * reach);
+          g.quadraticCurveTo(Math.cos(theta + .65) * radius, Math.sin(theta + .65) * radius, 0, 0);
+          g.stroke()
+        }
+      }
+      E.orb(0, 0, radius, C, a * gather);
+      E.orb(0, 0, radius * .48, WHITE, a * gather);
+      g.restore()
+    } },
   ulquiorra_segunda: { avatar: 'assets/lanza.webp', quiet: true, col: '#59ef9f', long: 1, quote: '"Segunda Etapa. Lanza del Relámpago."',
     draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) {
       const g = E.g, size = Math.min(W, H);
@@ -459,7 +501,7 @@ export function superCut(card, move, col, foe, foeCard, dmg, sfx = () => { }, ko
       const kp = seg(t, 0, TL.cut + 80); q('.sx-kan').style.opacity = kp < .15 ? kp / .15 : kp > .7 ? (1 - kp) / .3 : 1; q('.sx-kan').style.transform = `scale(${2.2 - 1.2 * ease.out(Math.min(1, kp / .3)) - kp * .08})`
       const ci = seg(t, TL.cut, TL.cut + 480); q('.sx-char').style.opacity = ci > 0 ? outA : 0; const lunge = t > TL.atk ? Math.sin(Math.PI * seg(t, TL.atk, TL.atk + 300)) * 3 : 0, breathe = Math.sin(t * .008) * .012 * (t < TL.atk ? 1 : 0); q('.sx-char').style.transform = `translateX(${(1 - ease.back(ci)) * -70 + lunge}vw) rotate(${-14 * (1 - ease.out(ci)) - 3 + Math.sin(t * .005) * 1.2}deg) skewX(${Math.sin(t * .006) * 1.5}deg) scale(${.75 + .25 * ease.out(ci) + .06 * seg(t, TL.cut + 480, TL.atk) + breathe})`
       q('.sx-ghost').style.opacity = t > TL.atk && t < TL.hit ? .5 + R() * .3 : 0; q('.sx-ghost').style.transform = `translate(${(R() - .5) * 14}px, ${(R() - .5) * 8}px) scale(1.04)`
-      const np = seg(t, TL.cut + 260, TL.cut + 560); q('.sx-names').style.opacity = np > 0 ? outA * (sig.avatar && sig !== SIG.madara_susanoo ? 1 - seg(t, TL.atk - 200, TL.atk + 150) : 1) : 0; q('.sx-names').style.transform = `translateX(${(1 - ease.out(np)) * 60}px) scale(${1 + (1 - ease.back(np)) * .6})`
+      const np = seg(t, TL.cut + 260, TL.cut + 560); q('.sx-names').style.opacity = np > 0 ? outA * ((sig.clearTitle || sig.avatar && sig !== SIG.madara_susanoo) ? 1 - seg(t, TL.atk - 200, TL.atk + 150) : 1) : 0; q('.sx-names').style.transform = `translateX(${(1 - ease.out(np)) * 60}px) scale(${1 + (1 - ease.back(np)) * .6})`
       let impactX = tx, impactY = ty
       const fo = seg(t, TL.cut + 200, TL.cut + 500), fe = q('.sx-foe')
       { let x = 0, y = 0, rz = 0, sc = 1, fl = ''

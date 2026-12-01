@@ -1,3 +1,7 @@
+## 1 Dec 2026 · Codex · SSJ4 Gogeta
+
+Added a hand-built Big Bang Kamehameha ×100 signature for gogeta_ssj4. The charge compresses before an expanding blue-white discharge. Cache chain sx17.
+
 ## 1 Dec 2026 · Codex · Battle effects preference
 
 Recorded Micke’s preference for hand-built effects in AGENTS.md.
