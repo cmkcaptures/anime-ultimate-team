@@ -2,6 +2,12 @@
 Every AI adds an entry here at the end of a session (see AGENTS.md).
 
 ---
+## 2026-12-01 · Codex · Six signature Super animations and repository recovery
+- Restored the full 1,933-file tree after the prior push accidentally reduced it to five files. Preserved the performance changes.
+- Added bespoke 5.5-second Ultimates for Ulquiorra Segunda Etapa, Grimmjow Sexta Espada, Ichigo Hollow Awakening, Sukuna Final Arc, Gojo The Strongest Is Back and Madara Perfect Susanoo. Existing preview via ?supers includes them.
+- Bumped the super-fx cache chain to sx7. Check visual feel on actual devices.
+
+---
 ## 2026-12-01 · Codex · Super animation performance
 - Reduced super cutscene canvas resolution to 1×, capped live particles at 240, reduced radial dragon/orbit rays and hit burst counts, removed the costly full-screen chromatic drop shadows, and capped rendering to roughly 30 fps while preserving real-time cutscene duration. Gear 5 and Boruto signatures remain scripted.
 - Bumped super-fx import through battle.js/app.js/index.html to sx6. CSS unchanged.

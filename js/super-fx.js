@@ -41,6 +41,45 @@ function makeEngine(cv) {
 // ---------- SIGNATURES (one per Rainbow) ----------
 // draw(E, t, p, a, C, ctx) during the attack phase; ctx = { cx, cy, tx, ty, W, H }
 export const SIG = {
+  ulquiorra_segunda: { col: '#59ef9f', long: 1, quote: '"Segunda Etapa. Lanza del Relámpago."',
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { const g = E.g, charge = seg(p, 0, .34), flight = seg(p, .34, .84), lx = cx + (tx - cx) * ease.inout(flight), ly = cy - H * .14 * Math.sin(Math.PI * flight);
+      g.globalCompositeOperation = 'source-over'; g.fillStyle = `rgba(0,12,9,${.75 * a})`; g.fillRect(0, 0, W, H);
+      for (let i = 0; i < 12; i++) { const ang = i * 6.283 / 12 + t * .0007, r = H * (.12 + charge * .3); E.bolt(cx + Math.cos(ang) * r, cy + Math.sin(ang) * r, cx, cy, C, a * charge * .45, 4, 12) }
+      E.orb(cx, cy, H * (.025 + charge * .075), C, a * (1 - flight));
+      if (flight > 0) { E.beam(lx, ly, H * .56, H * .032, t, a, [[3, C, .16], [1.2, C, .8], [.35, WHITE, 1]], 1); E.orb(lx + H * .52, ly, H * .035, WHITE, a); E.bolt(lx, ly - 18, tx, ty - 18, C, a * .7, 9, 25) }
+      if (p > .83) { E.ring(tx, ty, H * .06, 4, C, 12, a); E.rays(tx, ty, C, a * .8, t, 24) } } },
+  grimmjow_sexta: { col: '#2aa9ff', long: 1, quote: '"Grind them to dust. Pantera!"',
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { const g = E.g, dash = seg(p, .2, .65), slash = seg(p, .54, .98);
+      g.globalCompositeOperation = 'source-over'; g.fillStyle = `rgba(2,13,29,${.65 * a})`; g.fillRect(0, 0, W, H);
+      for (let i = 0; i < 5; i++) { const u = cl(dash - i * .07); if (u > 0) { const x = cx + (tx - cx) * ease.out(u); E.crescent(x, cy + (i - 2) * 22, H * .2, -2.2, 1.2, slash, C, a * (.65 - i * .08), 18) } }
+      if (slash > 0) { for (let i = 0; i < 5; i++) E.crescent(tx, ty, H * (.17 + i * .04), -2.4 + i * .22, 1.1 + i * .22, slash, i % 2 ? WHITE : C, a * (1 - i * .12), 20); E.orb(tx, ty, H * .055, C, a * slash) }
+      if (p > .8) E.burst(tx, ty, C, 3, 12, 3) } },
+  ichigo_vasto_lorde: { col: '#ef3744', long: 1, quote: '"Getsuga Tenshō!"',
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { const g = E.g, mask = seg(p, 0, .28), strike = seg(p, .28, .83);
+      g.globalCompositeOperation = 'source-over'; g.fillStyle = `rgba(12,2,8,${.7 * a})`; g.fillRect(0, 0, W, H);
+      E.ring(cx, cy - H * .13, H * (.02 + .12 * mask), 1, WHITE, 5, a * (1 - strike));
+      for (let i = 0; i < 7; i++) { const ang = i * .9 + t * .002; E.crescent(cx, cy, H * (.08 + i * .025), ang, ang + 1.5, mask, C, a * .45 * (1 - strike), 8) }
+      if (strike > 0) { const x = cx + (tx - cx) * ease.out(strike); E.crescent(x, cy, H * .48, -2.5, 1.1, strike, C, a, H * .14); E.crescent(x + 12, cy, H * .41, -2.5, 1.1, strike, WHITE, a * .7, H * .025); E.bolt(cx, cy, x, ty, C, a * .7, 9, 18) }
+      if (p > .78) E.ring(tx, ty, H * .08, 3, C, 14, a) } },
+  sukuna_final: { col: '#e8495b', long: 1, quote: '"The world itself is the target."',
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { const g = E.g, shrine = seg(p, 0, .4), cut = seg(p, .5, .86);
+      g.globalCompositeOperation = 'source-over'; g.fillStyle = `rgba(27,3,12,${.8 * a})`; g.fillRect(0, 0, W, H);
+      g.strokeStyle = rgba(C, .7 * shrine * a); g.lineWidth = 4; for (let i = 0; i < 9; i++) { const x = W * (.1 + i * .1); g.beginPath(); g.moveTo(x, H * .87); g.lineTo(W * .5 + (x - W * .5) * .45, H * .19); g.stroke() }
+      E.ring(W * .5, H * .45, H * .18 * shrine, 1, C, 9, a * shrine);
+      if (cut > 0) { g.globalCompositeOperation = 'source-over'; g.translate(0, 0); for (let i = -1; i <= 1; i++) { g.strokeStyle = i ? rgba(C, a * .45) : rgba(WHITE, a); g.lineWidth = i ? 12 : 3; g.beginPath(); g.moveTo(-W * .1, H * (.7 + i * .045) - H * .4 * cut); g.lineTo(W * 1.1, H * (.18 + i * .045) + H * .16 * cut); g.stroke() } E.bolt(cx, cy, tx, ty, C, a, 8, 30) }
+      if (p > .86) E.rays(tx, ty, C, a * .7, t, 20) } },
+  gojo_is_back: { col: '#b57cff', long: 1, quote: '"Cursed Technique: Purple."',
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { const g = E.g, red = seg(p, .05, .38), blue = seg(p, .1, .42), merge = seg(p, .38, .62), fire = seg(p, .62, .95);
+      g.globalCompositeOperation = 'source-over'; g.fillStyle = `rgba(5,6,22,${.76 * a})`; g.fillRect(0, 0, W, H);
+      E.orb(cx - H * .13 * (1 - merge), cy - H * .06, H * .045 * red, [255,48,74], a * (1 - merge)); E.orb(cx + H * .13 * (1 - merge), cy + H * .06, H * .045 * blue, [48,128,255], a * (1 - merge));
+      for (let i = 0; i < 6; i++) { const ang = i * 1.047 + t * .002; E.bolt(cx + Math.cos(ang) * H * .14, cy + Math.sin(ang) * H * .14, cx, cy, C, a * merge * .4, 4, 10) }
+      E.orb(cx + (tx - cx) * fire, cy + (ty - cy) * fire, H * (.05 + merge * .07), C, a * merge); if (fire > 0) { E.beam(cx, cy, (tx - cx) * fire, H * .18, t, a, [[2.4,C,.15],[1.1,C,.8],[.35,WHITE,1]]); E.ring(tx, ty, H * .08 * fire, 2, C, 9, a * fire) } } },
+  madara_susanoo: { col: '#8764ef', long: 1, quote: '"Would you like these clones to use Susanoo?"',
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { const g = E.g, form = seg(p, 0, .48), slash = seg(p, .48, .94);
+      g.globalCompositeOperation = 'source-over'; g.fillStyle = `rgba(12,5,32,${.72 * a})`; g.fillRect(0, 0, W, H);
+      for (let i = 0; i < 5; i++) { const x = cx + (i - 2) * H * .11; E.ring(x, cy - H * .06, H * (.03 + .15 * form), 1, C, 7, a * form * .6) }
+      g.globalCompositeOperation = 'lighter'; g.strokeStyle = rgba(C, a * form); g.lineWidth = H * .025; g.beginPath(); g.moveTo(cx - H * .19, H * .8); g.lineTo(cx - H * .26, H * .34); g.lineTo(cx, H * .14); g.lineTo(cx + H * .26, H * .34); g.lineTo(cx + H * .19, H * .8); g.stroke();
+      if (slash > 0) { E.crescent(W * .5, H * .45, H * .7, -2.8, .6, slash, C, a, H * .13); E.crescent(W * .5, H * .45, H * .65, -2.8, .6, slash, WHITE, a * .7, H * .018); E.rays(tx, ty, C, a * slash, t, 22) } } },
   gohan_father_son: { col: '#ffd23a', long: 1, spirit: 'atg/C_0883540cc3a0f215aacd6e59f57f9901.jpg', quote: '"Now, Gohan… let it all out!"',
     draw(E, t, p, a, C, { cx, cy, W, H }) { const sx = cx + H * .1, sy = cy - H * .02, ex = W + 40
       const push = p < .45 ? -.12 * ease.out(p / .45) : p < .72 ? -.12 + Math.sin(p * 60) * .015 : -.12 + 1.3 * ease.inout(seg(p, .72, 1)), mx = Math.min(ex, W * .62 + push * W)
