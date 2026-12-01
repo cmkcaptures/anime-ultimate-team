@@ -303,3 +303,4 @@ Every AI adds an entry here at the end of a session (see AGENTS.md).
 - **Card art**: thumb cache key (`sig` in cardkit.js) now includes `nocut`, so nocut fixes actually show.
 - **Sim harness** (scratchpad, not in repo): `simqa.js` builds qa.html/qajs (gitignored); append `window.__campTeam = campTeam` to qajs/battle.js; chsim.js runs Chronicle nodes. Serve via launch config `aut-site` (port 5520).
 - **Commit identity**: repo has no git user; commit with `-c user.name=Micke -c user.email=noreply@users.noreply.github.com`.
+- Game intro (js/intro.js, intro.css): tap gate -> cold open -> Chronicle-bg shatter -> 7 Mythic OP cuts -> rival clash freeze -> player's team assembles (leader flips, tint=leader rarity) -> title + name/LV. Once per day (localStorage aut-intro-day); ?intro forces it. Hooked after bootDone() in app.js.
