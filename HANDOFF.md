@@ -2,6 +2,10 @@
 Every AI adds an entry here at the end of a session (see AGENTS.md).
 
 ---
+## 2026-12-01 · Codex · Beam rendering and impact timing
+- Replaced flat layered beam ribbons with transparent falloff, a slender core and bounded energy filaments. Added contact hold, lasting recoil and character-dependent finishing residue for the recent six signatures. Cache chain sx12.
+
+---
 ## 2026-12-01 · Codex · Signature choreography revision
 - Compared original signature staging with the six additions. Rebuilt Ulquiorra detonation, Gran Rey Cero helix and Sukuna shrine/cut choreography. Removed shared rocks/dust from these six. Cache chain sx11.
 - Remaining visual review covers desktop playback.
