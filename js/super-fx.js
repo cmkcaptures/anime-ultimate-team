@@ -43,6 +43,16 @@ function makeEngine(cv) {
 export const SIG = {
   ulquiorra_segunda: { col: '#59ef9f', long: 1, quote: '"Segunda Etapa. Lanza del Relámpago."',
     draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { const g = E.g, charge = seg(p, 0, .34), flight = seg(p, .34, .84), lx = cx + (tx - cx) * ease.inout(flight), ly = cy + (ty - cy) * flight - Math.min(H, W) * .12 * Math.sin(Math.PI * flight);
+      // The wings open behind the spear as the green lightning contracts.
+      const wing = Math.min(W, H) * .27 * ease.out(charge);
+      for (const side of [-1, 1]) {
+        g.save(); g.translate(cx, cy - wing * .3); g.scale(side, 1);
+        g.fillStyle = rgba([7, 32, 25], a * (1 - flight) * .84);
+        g.strokeStyle = rgba(C, a * (1 - flight) * .7); g.lineWidth = 2;
+        g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(wing * .4, -wing, wing, -wing * .8);
+        g.quadraticCurveTo(wing * .63, -wing * .2, wing * .88, wing * .2);
+        g.quadraticCurveTo(wing * .4, -wing * .2, 0, 0); g.fill(); g.stroke(); g.restore()
+      }
       for (let i = 0; i < 12; i++) { const ang = i * 6.283 / 12 + t * .0007, r = H * (.12 + charge * .3); E.bolt(cx + Math.cos(ang) * r, cy + Math.sin(ang) * r, cx, cy, C, a * charge * .45, 4, 12) }
       E.orb(cx, cy, H * (.025 + charge * .075), C, a * (1 - flight));
       if (flight > 0) { const tail = Math.min(W * .22, H * .3) * flight; E.beam(lx, ly, tail, H * .026, t, a, [[3, C, .16], [1.2, C, .8], [.35, WHITE, 1]], -1); E.orb(lx, ly, H * .035, WHITE, a) }
@@ -51,15 +61,41 @@ export const SIG = {
     draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { const g = E.g, dash = seg(p, .2, .65), slash = seg(p, .54, .98);
       for (let i = 0; i < 5; i++) { const u = cl(dash - i * .07); if (u > 0) { const x = cx + (tx - cx) * ease.out(u); E.crescent(x, cy + (i - 2) * 22, H * .2, -2.2, 1.2, slash, C, a * (.65 - i * .08), 18) } }
       if (slash > 0) { for (let i = 0; i < 5; i++) E.crescent(tx, ty, H * (.17 + i * .04), -2.4 + i * .22, 1.1 + i * .22, slash, i % 2 ? WHITE : C, a * (1 - i * .12), 20); E.orb(tx, ty, H * .055, C, a * slash) }
+      // Each claw arrives a few frames after the last and holds as a scar.
+      for (let claw = 0; claw < 5; claw++) {
+        const strike = seg(p, .69 + claw * .035, .76 + claw * .035);
+        if (!strike) continue;
+        const x = tx + (claw - 2) * Math.min(W, H) * .035;
+        E.bolt(x - 24, ty + 35, x + 24 * strike, ty + 35 - 80 * strike, C, a * .75, 3, 4)
+      }
       if (p > .8) E.burst(tx, ty, C, 3, 12, 3) } },
   ichigo_vasto_lorde: { col: '#ef3744', long: 1, quote: '"Getsuga Tenshō!"',
     draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { const g = E.g, mask = seg(p, 0, .28), strike = seg(p, .28, .83);
+      // Split the mask flash into two eye streaks just before the swing.
+      const glare = seg(p, .06, .19) * (1 - seg(p, .21, .34));
+      if (glare > 0) for (const side of [-1, 1]) {
+        const eyeX = cx + side * Math.min(W, H) * .045;
+        E.bolt(eyeX - 14, cy - H * .11, eyeX + 14, cy - H * .115, C, a * glare, 2, 1)
+      }
       E.ring(cx, cy - H * .13, H * (.02 + .12 * mask), 1, WHITE, 5, a * (1 - strike));
       for (let i = 0; i < 7; i++) { const ang = i * .9 + t * .002; E.crescent(cx, cy, H * (.08 + i * .025), ang, ang + 1.5, mask, C, a * .45 * (1 - strike), 8) }
       if (strike > 0) { const x = cx + (tx - cx) * ease.out(strike); E.crescent(x, cy, H * .48, -2.5, 1.1, strike, C, a, H * .14); E.crescent(x + 12, cy, H * .41, -2.5, 1.1, strike, WHITE, a * .7, H * .025); E.bolt(cx, cy, x, ty, C, a * .7, 9, 18) }
       if (p > .78) E.ring(tx, ty, H * .08, 3, C, 14, a) } },
   sukuna_final: { col: '#e8495b', long: 1, quote: '"The world itself is the target."',
     draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { const g = E.g, shrine = seg(p, 0, .4), cut = seg(p, .5, .86);
+      // Build the shrine roof in three tiers above the attacker.
+      const roof = Math.min(W, H) * .22;
+      g.save(); g.translate(cx, cy - roof * .65);
+      for (let tier = 0; tier < 3; tier++) {
+        const reveal = seg(p, tier * .075, .22 + tier * .075);
+        const half = roof * (.48 + tier * .21) * reveal;
+        g.fillStyle = rgba([29, 5, 14], a * reveal * .9);
+        g.strokeStyle = rgba(C, a * reveal * .85); g.lineWidth = 2;
+        g.beginPath(); g.moveTo(-half, 7); g.lineTo(-half * .56, -10);
+        g.lineTo(0, -16); g.lineTo(half * .56, -10); g.lineTo(half, 7);
+        g.closePath(); g.fill(); g.stroke(); g.translate(0, roof * .19)
+      }
+      g.restore();
       g.strokeStyle = rgba(C, .7 * shrine * a); g.lineWidth = 4; for (let i = 0; i < 9; i++) { const x = W * (.1 + i * .1); g.beginPath(); g.moveTo(x, H * .87); g.lineTo(W * .5 + (x - W * .5) * .45, H * .19); g.stroke() }
       E.ring(W * .5, H * .45, H * .18 * shrine, 1, C, 9, a * shrine);
       if (cut > 0) { g.globalCompositeOperation = 'source-over'; for (let i = -1; i <= 1; i++) { g.strokeStyle = i ? rgba(C, a * .45) : rgba(WHITE, a); g.lineWidth = i ? 12 : 3; g.beginPath(); g.moveTo(-W * .1, H * (.7 + i * .045) - H * .4 * cut); g.lineTo(W * 1.1, H * (.18 + i * .045) + H * .16 * cut); g.stroke() } E.bolt(cx, cy, tx, ty, C, a, 8, 30) }
@@ -68,11 +104,33 @@ export const SIG = {
     draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { const g = E.g, red = seg(p, .05, .38), blue = seg(p, .1, .42), merge = seg(p, .38, .62), fire = seg(p, .62, .95);
       E.orb(cx - H * .13 * (1 - merge), cy - H * .06, H * .045 * red, [255,48,74], a * (1 - merge)); E.orb(cx + H * .13 * (1 - merge), cy + H * .06, H * .045 * blue, [48,128,255], a * (1 - merge));
       for (let i = 0; i < 6; i++) { const ang = i * 1.047 + t * .002; E.bolt(cx + Math.cos(ang) * H * .14, cy + Math.sin(ang) * H * .14, cx, cy, C, a * merge * .4, 4, 10) }
+      // Red and Blue leave separate orbital trails until Purple collapses them.
+      for (const side of [-1, 1]) {
+        const orbit = Math.min(W, H) * .19 * (1 - merge);
+        const start = t * .006 + side * Math.PI * .5;
+        E.crescent(cx, cy, orbit, start, start + 1.8, Math.max(red, blue),
+          side < 0 ? [255, 48, 74] : [48, 128, 255], a * (1 - merge) * .8, 9)
+      }
       E.orb(cx + (tx - cx) * fire, cy + (ty - cy) * fire, H * (.05 + merge * .07), C, a * merge); if (fire > 0) { g.save(); g.translate(cx, cy); g.rotate(Math.atan2(ty - cy, tx - cx)); E.beam(0, 0, Math.hypot(tx - cx, ty - cy) * fire, Math.min(H, W) * .14, t, a, [[2.4,C,.15],[1.1,C,.8],[.35,WHITE,1]]); g.restore(); E.ring(tx, ty, H * .08 * fire, 2, C, 9, a * fire) } } },
   madara_susanoo: { col: '#8764ef', long: 1, quote: '"Would you like these clones to use Susanoo?"',
     draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { const g = E.g, form = seg(p, 0, .48), slash = seg(p, .48, .94);
       E.orb(cx, cy - H * .06, H * (.03 + .09 * form), C, a * form * .6)
       g.globalCompositeOperation = 'lighter'; g.strokeStyle = rgba(C, a * form); g.lineWidth = H * .025; g.beginPath(); g.moveTo(cx - H * .19, H * .8); g.lineTo(cx - H * .26, H * .34); g.lineTo(cx, H * .14); g.lineTo(cx + H * .26, H * .34); g.lineTo(cx + H * .19, H * .8); g.stroke();
+      const fall = ease.inout(seg(p, .66, .98));
+      if (fall > 0) {
+        const radius = Math.min(W, H) * .1;
+        const y = ty - (ty - radius) * (1 - fall);
+        E.orb(tx, y, radius * 1.3, C, a * .8);
+        g.globalCompositeOperation = 'source-over'; g.fillStyle = rgba([36, 27, 48], a);
+        g.strokeStyle = rgba(C, a); g.lineWidth = 3;
+        g.beginPath();
+        for (let i = 0; i < 9; i++) {
+          const angle = i * Math.PI * 2 / 9 + fall;
+          const r = radius * (i % 2 ? .8 : 1);
+          g.lineTo(tx + Math.cos(angle) * r, y + Math.sin(angle) * r)
+        }
+        g.closePath(); g.fill(); g.stroke()
+      }
       if (slash > 0) { E.crescent(W * .5, H * .45, H * .7, -2.8, .6, slash, C, a, H * .13); E.crescent(W * .5, H * .45, H * .65, -2.8, .6, slash, WHITE, a * .7, H * .018); E.rays(tx, ty, C, a * slash, t, 22) } } },
   gohan_father_son: { col: '#ffd23a', long: 1, spirit: 'atg/C_0883540cc3a0f215aacd6e59f57f9901.jpg', quote: '"Now, Gohan… let it all out!"',
     draw(E, t, p, a, C, { cx, cy, W, H }) { const sx = cx + H * .1, sy = cy - H * .02, ex = W + 40

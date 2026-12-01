@@ -2,6 +2,10 @@
 Every AI adds an entry here at the end of a session (see AGENTS.md).
 
 ---
+## 2026-12-01 · Codex · Signature effects detail
+- Added wing silhouettes, staggered claw scars, a mask glare, shrine roof tiers, paired Red/Blue trails, and a target-tracked meteor to the six recent cutscenes. Cache chain sx9.
+
+---
 ## 2026-12-01 · Codex · Signature effect alignment
 - Removed foreground scene fills from the six new signatures so card art stays visible. Signature effects track the moving target, Ulquiorra's lance ends at the target, and Hollow Purple travels on the line between both fighters.
 - Bumped the cutscene import chain to sx8.
