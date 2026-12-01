@@ -116,3 +116,37 @@ body.in-intro { overflow: hidden }
 .intro .in-shards { inset: 18vh 22vw; } .intro .in-shards i { inset: 0 }
 @media (max-width: 700px) { .intro .in-cut .in-art { left: 50%; top: 40% } .intro .in-cut.r .in-art { left: 50% } .intro .in-cut .in-nm, .intro .in-cut.r .in-nm { left: 6vw; right: 6vw; top: auto; bottom: 12vh; translate: none; text-align: center } .intro .in-shards { inset: 22vh 8vw } }
 .intro .in-cut .in-sl { z-index: 0; left: 30%; width: 3% } .intro .in-cut.r .in-sl { right: 30%; left: auto } .intro .in-cut .in-art { z-index: 1 } .intro .in-cut .in-nm { z-index: 2 }
+
+/* ===== v2: rendered cards, motion-filled backgrounds ===== */
+.intro .in-shards.wall { inset: 0; display: grid; grid-template-columns: repeat(6, min(13vw, 150px)); justify-content: center; align-content: center; gap: 1.4vw; transform-style: preserve-3d; background: radial-gradient(circle, color-mix(in srgb, var(--tint) 35%, #0a0616), #030208 70%) }
+.in-wc { opacity: 0; transform: translateZ(-900px) rotateY(60deg); animation: inWall .7s var(--d) cubic-bezier(.2,.9,.2,1) forwards; filter: drop-shadow(0 0 18px color-mix(in srgb, var(--tint) 70%, transparent)) }
+.in-wc > * { width: 100%; display: block; border-radius: 6px }
+@keyframes inWall { to { opacity: 1; transform: rotateX(14deg) } }
+.blow .in-shards.wall .in-wc { animation: none; opacity: 1; transition: transform .75s cubic-bezier(.6,0,.9,.4), opacity .5s .2s; transform: translate(var(--tx), var(--ty)) translateZ(700px) rotate(var(--rz)); opacity: 0 }
+.s2 .in-crack { z-index: 6 } .s2 .in-crack path { stroke-width: .6; filter: drop-shadow(0 0 6px #fff) drop-shadow(0 0 14px var(--tint)) }
+.intro .in-cut { overflow: hidden; background: radial-gradient(circle at 40% 50%, color-mix(in srgb, var(--c) 30%, #0a0616), #030208 72%) }
+.in-cut .in-speed { position: absolute; inset: -60%; background: repeating-conic-gradient(from 0deg at 50% 50%, transparent 0 4deg, color-mix(in srgb, var(--c) 30%, transparent) 4deg 5deg, transparent 5deg 9deg); animation: inSpin 3s linear infinite; mask-image: radial-gradient(circle, transparent 12%, #000 40%); -webkit-mask-image: radial-gradient(circle, transparent 12%, #000 40%) }
+@keyframes inSpin { to { transform: rotate(360deg) } }
+.in-cut .in-giant { position: absolute; left: 0; right: 0; top: 50%; translate: 0 -50%; display: flex; flex-direction: column; transform: skewY(-6deg) }
+.in-cut .in-giant span { white-space: nowrap; font: 600 32vh/.86 Teko, Inter, sans-serif; letter-spacing: .02em; color: transparent; -webkit-text-stroke: 2px color-mix(in srgb, var(--c) 55%, transparent); animation: inScroll 2.4s linear both }
+.in-cut .in-giant span + span { animation-direction: reverse; -webkit-text-stroke-color: rgba(255,255,255,.12) }
+@keyframes inScroll { from { transform: translateX(0) } to { transform: translateX(-35%) } }
+.in-cut .in-band { position: absolute; left: -10%; right: -10%; height: 9vh; background: var(--c); transform: rotate(-8deg); mix-blend-mode: screen; opacity: .55; animation: inBand .45s cubic-bezier(.2,.9,.2,1) both }
+.in-cut .in-band.a { top: 18% } .in-cut .in-band.b { bottom: 16%; height: 3vh; opacity: .8; animation-delay: .06s }
+@keyframes inBand { from { transform: rotate(-8deg) translateX(-110%) } to { transform: rotate(-8deg) } }
+.in-cut .in-card { position: absolute; left: 34%; top: 50%; width: min(30vw, 46vh, 330px); transform: translate(-50%, -50%); animation: inCard .55s cubic-bezier(.2,1.2,.3,1) both; z-index: 3 }
+.in-cut.r .in-card { left: 66%; animation-name: inCardR }
+.in-cut .in-card > img, .in-cut .in-card > canvas { width: 100%; display: block; border-radius: 10px; filter: drop-shadow(0 24px 40px rgba(0,0,0,.7)) }
+.in-cut .in-aura { position: absolute; inset: -18%; z-index: -1; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--c) 75%, transparent), transparent 65%); filter: blur(10px); animation: inAura 1s ease-in-out infinite alternate }
+@keyframes inAura { from { transform: scale(.9); opacity: .7 } to { transform: scale(1.08); opacity: 1 } }
+@keyframes inCard { from { transform: translate(-50%, -50%) translateX(-40vw) rotateY(-70deg) rotate(-10deg) scale(.8) } to { transform: translate(-50%, -50%) rotate(-3deg) } }
+@keyframes inCardR { from { transform: translate(-50%, -50%) translateX(40vw) rotateY(70deg) rotate(10deg) scale(.8) } to { transform: translate(-50%, -50%) rotate(3deg) } }
+.in-cut .in-sparks { position: absolute; inset: 0; z-index: 4; background: radial-gradient(circle, #fff 0 1.5px, transparent 2px) 0 0 / 90px 70px, radial-gradient(circle, var(--c) 0 2px, transparent 2.5px) 40px 30px / 120px 110px; opacity: .55; animation: inDrift 2s linear both; mask-image: radial-gradient(circle at 40% 50%, #000 20%, transparent 65%); -webkit-mask-image: radial-gradient(circle at 40% 50%, #000 20%, transparent 65%) }
+@keyframes inDrift { from { background-position: 0 0, 40px 30px } to { background-position: -180px -60px, -200px -120px } }
+.intro .in-cut .in-nm { z-index: 5 }
+.intro .in-cut .in-nm b { font-size: clamp(56px, 10vw, 150px) }
+.intro .in-clash .in-a, .intro .in-clash .in-b { clip-path: none !important; box-shadow: none; background: none; filter: drop-shadow(0 0 30px color-mix(in srgb, var(--tint) 70%, transparent)) drop-shadow(0 20px 40px rgba(0,0,0,.6)) }
+.intro .in-clash .in-a > *, .intro .in-clash .in-b > * { width: 100%; display: block; border-radius: 10px }
+.intro .in-clash::before { content: ""; position: absolute; inset: -60%; background: repeating-conic-gradient(from 0deg at 50% 50%, transparent 0 3deg, color-mix(in srgb, var(--tint) 28%, transparent) 3deg 4deg); animation: inSpin 1.4s linear infinite }
+.hit .in-a > *, .hit .in-b > * { filter: grayscale(1) contrast(1.5) }
+@media (max-width: 700px) { .intro .in-shards.wall { grid-template-columns: repeat(4, 21vw) } .in-cut .in-card, .in-cut.r .in-card { left: 50%; top: 42%; width: 52vw } .in-cut .in-giant span { font-size: 20vh } }

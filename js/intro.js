@@ -34,8 +34,10 @@ export async function playIntro({ team = [], pool = [], cardImg, eff, sfx = () =
   const step = async ms => { await wait(ms); if (skipped) throw 0 }
 
   // preload every image while the gate is up, so cuts never show black
+  const wallC = pick(pool.filter(c => c.url && ['M', 'X', 'L'].includes(c.r)), 12), R = (c, w) => { const e = cardImg(eff(c), w); e.draggable = false; if (e._draw) e._draw(); return e }
+  const wallEl = wallC.map(c => R(c, 260)), starEl = stars.map(c => R(c, 440)), clashEl = [rA, rB].map(c => c && R(c, 380))
   const urls = [...worlds, ...stars.map(c => c.url), rA && rA.url, rB && rB.url].filter(Boolean)
-  const gs = $('.in-gate small'), pre = Promise.all(urls.map(u => new Promise(r => { const im = new Image(); im.onload = im.onerror = () => r(); im.src = u; im.decode && im.decode().then(r, r) }))), cap = Promise.race([pre, wait(8000)])
+  const gs = $('.in-gate small'), pre = Promise.all(urls.map(u => new Promise(r => { const im = new Image(); im.onload = im.onerror = () => r(); im.src = u; im.decode && im.decode().then(r, r) }))), cards = Promise.all([...wallEl, ...starEl, ...clashEl.filter(Boolean)].map(im => im.complete && im.src ? 1 : new Promise(r => { im.addEventListener('load', r, { once: true }); im.addEventListener('error', r, { once: true }) }))), cap = Promise.race([Promise.all([pre, cards]), wait(12000)])
   gs.textContent = 'LOADING…'; cap.then(() => { gs.textContent = 'TAP TO BEGIN' })
   // gate: one tap unlocks audio (browsers block sound until you interact)
   await new Promise(r => { $('.in-gate').onclick = r }); await cap
@@ -50,8 +52,9 @@ export async function playIntro({ team = [], pool = [], cardImg, eff, sfx = () =
     await step(700)
     // 2. WORLDS SHATTER
     o.className = 'intro s2'; sfx('crack', 3)
-    const sh = $('.in-shards'), polys = ['0 0,55 0,40 45,0 30', '55 0,100 0,100 35,40 45', '0 30,40 45,30 100,0 100', '40 45,100 35,100 70,62 100,30 100', '100 70,100 100,62 100', '40 45,62 100,30 100']
-    worlds.forEach((u, i) => { const s = document.createElement('i'); s.style.backgroundImage = `url('${u}')`; s.style.clipPath = `polygon(${polys[i % polys.length].split(',').map(p => p.trim().split(' ').map(v => v + '%').join(' ')).join(',')})`; s.style.setProperty('--d', i * 90 + 'ms'); s.style.setProperty('--rx', (i % 2 ? 1 : -1) * (20 + i * 9) + 'deg'); s.style.setProperty('--tx', (i % 3 - 1) * 60 + 'vw'); s.style.setProperty('--ty', (i % 2 ? -1 : 1) * (30 + i * 8) + 'vh'); sh.append(s) })
+    const sh = $('.in-shards'); sh.classList.add('wall'); wallEl.forEach((e, i) => { const w = document.createElement('div'); w.className = 'in-wc'; w.style.setProperty('--d', (i % 6) * 60 + Math.floor(i / 6) * 120 + 'ms'); w.style.setProperty('--tx', ((i % 6) - 2.5) * 40 + 'vw'); w.style.setProperty('--ty', (Math.floor(i / 6) ? 1 : -1) * (40 + (i % 3) * 15) + 'vh'); w.style.setProperty('--rz', ((i * 47) % 70 - 35) + 'deg'); w.append(e); sh.append(w) })
+    const polys = ['0 0,55 0,40 45,0 30', '55 0,100 0,100 35,40 45', '0 30,40 45,30 100,0 100', '40 45,100 35,100 70,62 100,30 100', '100 70,100 100,62 100', '40 45,62 100,30 100']
+    if (0) worlds.forEach((u, i) => { const s = document.createElement('i'); s.style.backgroundImage = `url('${u}')`; s.style.clipPath = `polygon(${polys[i % polys.length].split(',').map(p => p.trim().split(' ').map(v => v + '%').join(' ')).join(',')})`; s.style.setProperty('--d', i * 90 + 'ms'); s.style.setProperty('--rx', (i % 2 ? 1 : -1) * (20 + i * 9) + 'deg'); s.style.setProperty('--tx', (i % 3 - 1) * 60 + 'vw'); s.style.setProperty('--ty', (i % 2 ? -1 : 1) * (30 + i * 8) + 'vh'); sh.append(s) })
     await step(1400); sfx('whoosh'); o.classList.add('blow'); await step(700)
     // 3. ANIME-OP CUTS
     o.className = 'intro s3'
@@ -59,14 +62,15 @@ export async function playIntro({ team = [], pool = [], cardImg, eff, sfx = () =
     for (const [i, c] of stars.entries()) {
       cuts.innerHTML = ''
       const p = document.createElement('div'); p.className = 'in-cut ' + (i % 2 ? 'r' : 'l'); p.style.setProperty('--c', tierCol(c.r))
-      p.innerHTML = `<i class="in-art" style="background-image:url('${c.url}');background-position:50% ${Math.round((c.fy ?? .22) * 100)}%"></i><i class="in-sl"></i><div class="in-nm"><small></small><b></b></div>`
+      p.innerHTML = `<i class="in-speed"></i><div class="in-giant"><span></span><span></span></div><i class="in-band a"></i><i class="in-band b"></i><div class="in-card"><i class="in-aura"></i></div><i class="in-sparks"></i><div class="in-nm"><small></small><b></b></div>`
+      p.querySelectorAll('.in-giant span').forEach(x => x.textContent = (c.name + ' · ').repeat(4)); p.querySelector('.in-card').append(starEl[i])
       p.querySelector('b').textContent = c.name; p.querySelector('small').textContent = c.ver
       cuts.append(p); sfx(i % 2 ? 'bhit' : 'whoosh'); if (i === stars.length - 1) flash('#fff', 260)
       await step(i < 3 ? 520 : 400)
     }
     // 4. RIVAL CLASH
     o.className = 'intro s4'; cuts.innerHTML = ''
-    if (rA && rB) { $('.in-a').style.backgroundImage = `url('${rA.url}')`; $('.in-b').style.backgroundImage = `url('${rB.url}')` }
+    if (clashEl[0] && clashEl[1]) { $('.in-a').append(clashEl[0]); $('.in-b').append(clashEl[1]) }
     sfx('bcharge'); await step(700); sfx('bimpact'); flash('#fff', 520); o.classList.add('hit'); await step(1100)
     // 5. YOUR TEAM ASSEMBLES
     o.className = 'intro s5'
