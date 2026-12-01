@@ -1,3 +1,7 @@
+## 1 Dec 2026 · Codex · Beast Gohan
+
+Added a hand-built Special Beam Cannon to the solo Beast Gohan card, with a violet charge, gold spiral and a piercing exit. Cache chain sx21.
+
 ## 1 Dec 2026 · Codex · Gogeta beam scale
 
 Doubled the thickness of SSJ4 Gogeta’s discharge and the diameter of its contact flare. Cache chain sx20.

@@ -84,6 +84,55 @@ function stamp(E, x, y, width, height, alpha) {
   g.drawImage(E.avatar, x, y, width, height); g.restore()
 }
 export const SIG = {
+  gohan_beast: { timeline: { cut: 420, atk: 1100, hit: 3100, out: 4520, end: 5100 },
+    sustain: 650, quiet: true, clearTitle: true, col: '#bb6aff', quote: '"Special Beam Cannon!"',
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) {
+      const g = E.g, size = Math.min(W, H);
+      const cardWidth = W <= 700 ? W * .4 : Math.min(H * .36, W * .3);
+      const extend = ease.inout(seg(p, .70, .87));
+      const x = cx + cardWidth * (.07 + .29 * extend);
+      const y = cy - cardWidth * (.18 - .08 * extend);
+      const charge = ease.out(seg(p, 0, .69));
+      const fire = seg(p, .88, 1);
+      const distance = Math.hypot(tx - x, ty - y);
+      g.save(); g.translate(x, y); g.rotate(Math.atan2(ty - y, tx - x));
+      g.globalCompositeOperation = 'lighter';
+      if (fire > 0) {
+        // The tip reaches the card at contact, then punches out its far side.
+        const pierce = ease.out(seg(t, this.timeline.hit, this.timeline.hit + 280));
+        const length = distance * fire + cardWidth * .72 * pierce;
+        const radius = size * .039, turns = distance / (size * .105);
+        g.fillStyle = rgba(C, a * .7); g.beginPath();
+        g.moveTo(0, -radius * .29); g.lineTo(length * .92, -radius * .52);
+        g.lineTo(length, 0); g.lineTo(length * .92, radius * .52);
+        g.lineTo(0, radius * .29); g.closePath(); g.fill();
+        g.strokeStyle = rgba(WHITE, a); g.lineWidth = size * .009;
+        g.beginPath(); g.moveTo(0, 0); g.lineTo(length, 0); g.stroke();
+        for (const [width, color] of [[.013, [250, 148, 44]], [.005, [255, 247, 173]]]) {
+          g.lineWidth = size * width; g.strokeStyle = rgba(color, a);
+          g.beginPath();
+          for (let i = 0; i <= 100; i++) {
+            const u = i / 100, phase = u * length / distance * turns * 2 * Math.PI - t * .023;
+            const envelope = Math.min(1, u * 10, (1 - u) * 10);
+            const px = length * u + radius * .32 * Math.cos(phase) * envelope;
+            const py = radius * Math.sin(phase) * envelope;
+            if (i) g.lineTo(px, py); else g.moveTo(px, py)
+          }
+          g.stroke()
+        }
+        E.orb(length, 0, size * .025, GOLD, a)
+      } else {
+        for (let i = 0; i < 5; i++) {
+          const angle = i * 2.4 + t * .001;
+          const reach = size * (.06 + .08 * charge) * (1 - extend);
+          E.bolt(Math.cos(angle) * reach, Math.sin(angle) * reach, 0, 0,
+            i % 2 ? C : GOLD, a * charge * .8, 4, 5)
+        }
+      }
+      E.orb(0, 0, size * (.009 + .048 * charge), C, a * charge);
+      E.orb(0, 0, size * .021 * charge, WHITE, a);
+      g.restore()
+    } },
   gogeta_ssj4: { avatar: 'assets/gogeta-plasma.webp', timeline: { cut: 420, atk: 1100, hit: 3800, out: 5950, end: 6550 }, sustain: 1550, quiet: true, clearTitle: true, col: '#62caff', quote: '"Big Bang… Kamehameha!"',
     draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) {
       const g = E.g, size = Math.min(W, H);
