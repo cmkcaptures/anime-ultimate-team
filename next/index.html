@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#101015" />
+    <title>AUT Next · PvE Battle Lab</title>
+    <link rel="stylesheet" href="next.css?v=next1" />
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="./">AUT <span>NEXT</span></a
+      ><span class="lab-label">PVE BATTLE LAB</span
+      ><a class="original" href="../" target="_blank" rel="noopener"
+        >Original AUT</a
+      >
+    </header>
+    <main id="lineup">
+      <div class="intro">
+        <div>
+          <p class="eyebrow">BUILD YOUR LINEUP</p>
+          <h1>Six options.<br /><em>Three fighters.</em></h1>
+          <p class="intro-copy">
+            Choose your team. Your first selection leads the lineup.
+          </p>
+        </div>
+        <div class="rules-card">
+          <strong>A new way to battle</strong>
+          <p>
+            One active fighter. Shared Energy. Free switches with a two-turn
+            return cooldown.
+          </p>
+          <p>Dodge rolls automatically. Guard comes from character kits.</p>
+        </div>
+      </div>
+      <div id="roster" class="roster"></div>
+      <section class="lineup-bar">
+        <div>
+          <strong id="selectionLabel">3 / 3 selected</strong>
+          <p id="leaderInfo"></p>
+        </div>
+        <button id="start" class="primary">Start PvE battle</button>
+      </section>
+      <p class="footnote">
+        Natsu and Goku use the agreed kits. Four practice kits let us test team
+        selection while the roster develops.
+      </p>
+      <details class="rules">
+        <summary>Battle rules</summary>
+        <p>
+          Start with 3 shared Energy, maximum 6. Gain 1 at the start of each
+          turn after the opening turn. Strike generates 1 Energy and 20% gauge.
+          Special costs 2 Energy and builds 30% gauge. Ultimate costs 4 Energy
+          and full gauge. Taking damage builds 10% gauge per hit, capped at 20%
+          per enemy turn.
+        </p>
+        <p>
+          Switch before attacking, once per turn. A fighter switched out waits
+          two full player turns before returning. Forced entry after a KO
+          bypasses the cooldown. Bench fighters keep HP, gauge and form.
+          Multi-hit moves stop on a KO.
+        </p>
+      </details>
+    </main>
+    <main id="battle" hidden>
+      <section class="battle-top">
+        <div>
+          <p class="eyebrow" id="turnLabel">TURN 1</p>
+          <h1 id="phaseLabel">Your move</h1>
+        </div>
+        <div class="energy-box">
+          <span>TEAM ENERGY</span>
+          <div id="energy"></div>
+        </div>
+        <button id="leave" class="quiet">Change lineup</button>
+      </section>
+      <section class="battle-hud">
+        <div class="active-info" id="playerInfo"></div>
+        <div class="versus">VS</div>
+        <div class="active-info enemy-info" id="enemyInfo"></div>
+      </section>
+      <section id="arena">
+        <canvas id="scene" aria-label="Three versus three PvE battle"></canvas>
+        <div id="message" role="status" aria-live="polite"></div>
+      </section>
+      <section class="battle-controls">
+        <div class="teams">
+          <div>
+            <p class="eyebrow">YOUR LINEUP <span id="switchHint"></span></p>
+            <div id="team"></div>
+          </div>
+          <div>
+            <p class="eyebrow">OPPONENTS</p>
+            <div id="enemyTeam"></div>
+          </div>
+        </div>
+        <div id="actions" class="actions"></div>
+        <div class="battle-meta">
+          <span id="intent"></span
+          ><button id="kitButton" class="text-button">View active kit</button>
+        </div>
+        <details class="combat-log">
+          <summary>Battle log</summary>
+          <ol id="log"></ol>
+        </details>
+      </section>
+    </main>
+    <dialog id="kit">
+      <button id="closeKit" class="quiet close">Close</button>
+      <div id="kitContent"></div>
+    </dialog>
+    <dialog id="result">
+      <p class="eyebrow">BATTLE COMPLETE</p>
+      <h2 id="resultTitle"></h2>
+      <p id="resultText"></p>
+      <div class="dialog-actions">
+        <button id="rematch" class="primary">Rematch</button
+        ><button id="reselect" class="quiet">Choose lineup</button>
+      </div>
+    </dialog>
+    <script type="module" src="next.js?v=next1"></script>
+  </body>
+</html>

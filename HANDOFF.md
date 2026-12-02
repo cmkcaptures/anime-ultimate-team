@@ -1,3 +1,7 @@
+## 2 Dec 2026 · Codex · AUT Next PvE rebuild
+
+Added a separate project under /next/ on the same site, with its own modules, sprite assets and aut-next-lineup-v1 storage. See next/AGENTS.md and next/HANDOFF.md for agreed combat rules, approved Natsu/UI Goku kits and remaining work. Features include choose-three-from-six, one active fighter, shared Energy, per-character gauge, automatic chance dodge, free switching with cooldown, forced KO replacements and Natsu E.N.D. Four other kits are explicitly practice placeholders.
+
 ## 1 Dec 2026 · Codex · Beast Gohan
 
 Added a hand-built Special Beam Cannon to the solo Beast Gohan card, with a violet charge, gold spiral and a piercing exit. Cache chain sx21.

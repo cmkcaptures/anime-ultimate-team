@@ -1,0 +1,6 @@
+# AUT Next handoff
+
+## 2 Dec 2026 · Codex
+Created isolated /next/ PvE project on the original GitHub Pages site. Six-option lineup selection with three chosen fighters, sprite battlefield, shared Energy, individual gauge, automatic dodge, cooldown switching, forced replacements, Natsu E.N.D. and fixed baseline AI. Separate local-only lineup storage. Source sprites were taken from final approved sheets and packed into small transparent WebP atlases. Four practice character kits are marked provisional. Original AUT is available through the header link.
+
+Validated mechanics in a pure-engine smoke check covering Energy, switch cooldowns, dodge/gauge, Burn, healing, transformation, multi-hit KO, forced replacement and victory. Browser verification covers lineup, complete turn resolution, healing/Burn, three-turn transformation unlock retaining the action and gauge, free switch with explicit return turn, Goku dodge boost and successful automatic dodge reward. Five deterministic full engine matches reached victory in 19–20 turns. Later work should design the remaining four character kits, tune PvE encounters and improve per-character cinematics. Rendering currently uses shared temporary effects for practice characters. Local prototype does not sync original player progression or inventory.

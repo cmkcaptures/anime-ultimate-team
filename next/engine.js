@@ -1,0 +1,354 @@
+// AUT Next has its own state, rules and roster. No imports from the original game.
+export const ROSTER = [
+  {
+    id: "natsu",
+    name: "Natsu",
+    form: "Dragon Force",
+    series: "Fairy Tail",
+    hp: 5100,
+    strike: 500,
+    special: 900,
+    ultimate: 1650,
+    color: "#f1955a",
+    role: "Burn & sustain",
+    approved: true,
+    specialName: "Fire Dragon’s Roar",
+    ultimateName: "Crimson Lotus · Fire Dragon’s Fist",
+    description:
+      "Attacks burn for 125 damage over two enemy turns. Specials and Ultimates heal 5% HP. Transform after three attacking turns.",
+  },
+  {
+    id: "goku",
+    name: "Goku",
+    form: "Ultra Instinct",
+    series: "Dragon Ball",
+    hp: 4500,
+    strike: 450,
+    special: 800,
+    ultimate: 1700,
+    color: "#b6d7f1",
+    role: "Chance-based evasion",
+    approved: true,
+    specialName: "Instinct rush",
+    ultimateName: "Supreme Kamehameha",
+    description:
+      "40% dodge per hit. First dodge each enemy turn gives 10% gauge. Special raises dodge to 60% for the next enemy turn.",
+  },
+  {
+    id: "gogeta",
+    name: "Gogeta",
+    form: "Super Saiyan 4",
+    series: "Dragon Ball",
+    hp: 5000,
+    strike: 500,
+    special: 900,
+    ultimate: 1700,
+    color: "#e78f8b",
+    role: "Practice fighter",
+    specialName: "Rush attack",
+    ultimateName: "Big Bang Kamehameha ×100",
+    description:
+      "Practice kit while this character is designed. Uses baseline attacks and the shared Energy and gauge rules.",
+  },
+  {
+    id: "luffy",
+    name: "Luffy",
+    form: "Gear 5",
+    series: "One Piece",
+    hp: 5000,
+    strike: 500,
+    special: 900,
+    ultimate: 1700,
+    color: "#d8c8e5",
+    role: "Practice fighter",
+    specialName: "Rubber strike",
+    ultimateName: "Giant fist",
+    description:
+      "Practice kit while this character is designed. Uses baseline attacks and the shared Energy and gauge rules.",
+  },
+  {
+    id: "boruto",
+    name: "Boruto",
+    form: "Two Blue Vortex",
+    series: "Boruto",
+    hp: 5000,
+    strike: 500,
+    special: 900,
+    ultimate: 1700,
+    color: "#9ebcda",
+    role: "Practice fighter",
+    specialName: "Sword rush",
+    ultimateName: "Rasengan",
+    description:
+      "Practice kit while this character is designed. Uses baseline attacks and the shared Energy and gauge rules.",
+  },
+  {
+    id: "gon",
+    name: "Gon",
+    form: "Adult transformation",
+    series: "Hunter × Hunter",
+    hp: 5000,
+    strike: 500,
+    special: 900,
+    ultimate: 1700,
+    color: "#b2c28a",
+    role: "Practice fighter",
+    specialName: "Heavy strike",
+    ultimateName: "Jajanken · Rock",
+    description:
+      "Practice kit while this character is designed. Uses baseline attacks and the shared Energy and gauge rules.",
+  },
+];
+export function createBattle(ids, random = Math.random) {
+  if (
+    ids.length !== 3 ||
+    new Set(ids).size !== 3 ||
+    ids.some((id) => !ROSTER.some((c) => c.id === id))
+  )
+    throw Error("Choose three different fighters.");
+  const make = (id) => ({
+    ...ROSTER.find((c) => c.id === id),
+    max: ROSTER.find((c) => c.id === id).hp,
+    hp: ROSTER.find((c) => c.id === id).hp,
+    gauge: 0,
+    burn: 0,
+    burnTurns: 0,
+    attacks: 0,
+    transformed: false,
+    dodgeBoost: false,
+    returnAt: 0,
+  });
+  const state = {
+    phase: "player",
+    turn: 1,
+    energy: 3,
+    enemyEnergy: 3,
+    active: 0,
+    enemyActive: 0,
+    team: ids.map(make),
+    enemies: ["gogeta", "boruto", "gon"].map(make),
+    switched: false,
+    events: [],
+    winner: null,
+  };
+  if (ids[0] === "natsu")
+    for (const f of state.team)
+      if (f.series === "Fairy Tail") {
+        f.max = Math.round(f.max * 1.05);
+        f.hp = f.max;
+      }
+  const add = (text) => {
+    state.events.unshift(text);
+    state.events.length = Math.min(30, state.events.length);
+  };
+  const living = (team) => team.some((f) => f.hp > 0);
+  function endCheck() {
+    if (!living(state.enemies)) {
+      state.phase = "ended";
+      state.winner = "player";
+      add("VICTORY · All three opponents defeated.");
+      return true;
+    }
+    if (!living(state.team)) {
+      state.phase = "ended";
+      state.winner = "enemy";
+      add("DEFEAT · Your lineup has fallen.");
+      return true;
+    }
+    return false;
+  }
+  function activeEnemy() {
+    if (state.enemies[state.enemyActive].hp <= 0) {
+      state.enemyActive = state.enemies.findIndex((f) => f.hp > 0);
+      if (state.enemyActive >= 0)
+        add(state.enemies[state.enemyActive].name + " enters the battle.");
+    }
+  }
+  function nextPlayer() {
+    state.turn++;
+    state.energy = Math.min(6, state.energy + 1);
+    state.switched = false;
+    state.phase = state.team[state.active].hp > 0 ? "player" : "replace";
+  }
+  function strike(side, kind) {
+    const player = side === "player",
+      a = (player ? state.team : state.enemies)[
+        player ? state.active : state.enemyActive
+      ],
+      d = (player ? state.enemies : state.team)[
+        player ? state.enemyActive : state.active
+      ];
+    const key = player ? "energy" : "enemyEnergy",
+      cost = kind === "strike" ? 0 : kind === "special" ? 2 : 4;
+    if (
+      !a ||
+      a.hp <= 0 ||
+      !d ||
+      d.hp <= 0 ||
+      state[key] < cost ||
+      (kind === "ultimate" && a.gauge < 100)
+    )
+      return null;
+    state[key] -= cost;
+    if (kind === "strike") state[key] = Math.min(6, state[key] + 1);
+    if (kind === "ultimate") a.gauge = 0;
+    else a.gauge = Math.min(100, a.gauge + (kind === "strike" ? 20 : 30));
+    let potency = a[kind];
+    if (a.id === "natsu" && a.transformed)
+      potency = { strike: 550, special: 1000, ultimate: 1950 }[kind];
+    const hits = kind === "ultimate" ? 3 : 1,
+      total = Math.round(potency),
+      results = [];
+    let gaugeEarned = 0,
+      dodgeReward = false,
+      landed = false;
+    for (let i = 0; i < hits && d.hp > 0; i++) {
+      const chance = d.id === "goku" ? (d.dodgeBoost ? 0.6 : 0.4) : 0;
+      const dodged = chance > 0 && random() < chance;
+      if (dodged) {
+        results.push({ dodged: true, damage: 0 });
+        if (!dodgeReward) {
+          d.gauge = Math.min(100, d.gauge + 10);
+          dodgeReward = true;
+        }
+        continue;
+      }
+      const amount = Math.floor(total / hits) + (i < total % hits ? 1 : 0),
+        taken = Math.min(d.hp, amount);
+      d.hp -= taken;
+      results.push({ dodged: false, damage: taken });
+      landed = true;
+      if (gaugeEarned < 20) {
+        d.gauge = Math.min(100, d.gauge + 10);
+        gaugeEarned += 10;
+      }
+    }
+    a.attacks++;
+    if (a.id === "natsu" && landed && d.id !== "natsu") {
+      d.burn = a.transformed ? 175 : 125;
+      d.burnTurns = 2;
+    }
+    if (a.id === "natsu" && landed && kind !== "strike") {
+      a.hp = Math.min(a.max, a.hp + Math.round(a.max * 0.05));
+    }
+    if (a.id === "goku" && kind === "special") a.dodgeBoost = true;
+    d.dodgeBoost = false;
+    const dealt = results.reduce((n, r) => n + r.damage, 0),
+      dodges = results.filter((r) => r.dodged).length;
+    add(
+      a.name +
+        " · " +
+        (kind === "strike"
+          ? "Strike"
+          : kind === "special"
+            ? a.specialName
+            : a.id === "natsu" && a.transformed
+              ? "Flames of Destruction"
+              : a.ultimateName) +
+        " · " +
+        dealt.toLocaleString() +
+        " damage" +
+        (dodges ? " · " + dodges + " dodged" : ""),
+    );
+    if (d.hp <= 0) add(d.name + " was KO’d. Remaining hits stop.");
+    return {
+      side,
+      kind,
+      attacker: a.id,
+      target: d.id,
+      results,
+      damage: dealt,
+      transformed: a.transformed,
+    };
+  }
+  return {
+    state,
+    attack(kind) {
+      if (
+        state.phase !== "player" ||
+        !["strike", "special", "ultimate"].includes(kind)
+      )
+        return null;
+      const result = strike("player", kind);
+      if (!result) return null;
+      state.phase = "resolving";
+      return result;
+    },
+    finishPlayer() {
+      if (state.phase !== "resolving") return;
+      if (endCheck()) return;
+      activeEnemy();
+      // Burn expires on the affected side's turns, including while on the bench.
+      for (const f of state.enemies)
+        if (f.hp > 0 && f.burnTurns > 0) {
+          f.hp = Math.max(0, f.hp - f.burn);
+          f.burnTurns--;
+          add(f.name + " takes " + f.burn + " Burn damage.");
+        }
+      if (endCheck()) return;
+      activeEnemy();
+      if (state.turn > 1)
+        state.enemyEnergy = Math.min(6, state.enemyEnergy + 1);
+      state.phase = "enemy";
+    },
+    enemyIntent() {
+      const f = state.enemies[state.enemyActive];
+      if (!f) return null;
+      return f.gauge >= 100 && state.enemyEnergy >= 4
+        ? "ultimate"
+        : state.enemyEnergy >= 2
+          ? "special"
+          : "strike";
+    },
+    enemyAttack() {
+      if (state.phase !== "enemy") return null;
+      const result = strike("enemy", this.enemyIntent());
+      if (result) state.phase = "enemy-resolving";
+      return result;
+    },
+    finishEnemy() {
+      if (state.phase !== "enemy-resolving") return;
+      if (endCheck()) return;
+      for (const f of state.team)
+        if (f.hp > 0 && f.burnTurns > 0) {
+          f.hp = Math.max(0, f.hp - f.burn);
+          f.burnTurns--;
+          add(f.name + " takes " + f.burn + " Burn damage.");
+        }
+      if (endCheck()) return;
+      nextPlayer();
+    },
+    switchTo(index) {
+      const forced = state.phase === "replace";
+      if (!forced && (state.phase !== "player" || state.switched)) return false;
+      const next = state.team[index];
+      if (
+        !next ||
+        next.hp <= 0 ||
+        index === state.active ||
+        (!forced && next.returnAt > state.turn)
+      )
+        return false;
+      const outgoing = state.team[state.active];
+      if (!forced) outgoing.returnAt = state.turn + 3;
+      state.active = index;
+      state.switched = true;
+      state.phase = "player";
+      add(next.name + " switches in" + (forced ? " after a KO." : "."));
+      return true;
+    },
+    transform() {
+      const f = state.team[state.active];
+      if (
+        state.phase !== "player" ||
+        f.id !== "natsu" ||
+        f.transformed ||
+        f.attacks < 3
+      )
+        return false;
+      f.transformed = true;
+      add("Natsu awakens E.N.D. · attack still available.");
+      return true;
+    },
+  };
+}
