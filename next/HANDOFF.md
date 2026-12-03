@@ -27,3 +27,20 @@ Created isolated /next/ PvE project on the original GitHub Pages site. Six-optio
 Validated mechanics in a pure-engine smoke check covering Energy, switch cooldowns, dodge/gauge, Burn, healing, transformation, multi-hit KO, forced replacement and victory. Browser verification covers lineup, complete turn resolution, healing/Burn, three-turn transformation unlock retaining the action and gauge, free switch with explicit return turn, Goku dodge boost and successful automatic dodge reward. Five deterministic full engine matches reached victory in 19–20 turns. Later work should design the remaining four character kits, tune PvE encounters and improve per-character cinematics. Rendering currently uses shared temporary effects for practice characters. Local prototype does not sync original player progression or inventory.
 
 - Seven Stars UI polish: hand-drawn SVG icon set (news/gift/missions/gear/nav/edit) replacing emoji, metallic bevel sheens on panels, lightning accents, speed-line + sheen sweep on the big buttons, staged entrance animations (ssIn/ssDrop/ssPop/ssUp) with a reduced-motion guard. Cache s7ui5.
+
+## Deep Space UI (2026-12-03)
+Seven Stars moved off the bright painted-mockup direction (CSS could not reach that quality) onto a
+dark DB-Legends-style treatment, which CSS *is* good at. Cards are shown as cards, never cutouts.
+
+- `seven-stars.css` rewritten: navy radial base, `.ss-grid` streaks, `.ss-mote` particles, `.ss-vig`,
+  `.ss-pool` glow pools, `.glass` + `.ch`/`.ch2` chamfers, `.sc` card component, Anton italic type.
+- ALL horizontal metrics are in `vh`, not `vw`, so the layout holds at any aspect ratio. Keep it that way.
+- `js/seven-stars.js`: Home (leader card hero + leader/aura chips, saga block, STORY/BATTLE, my-squad,
+  event tile) and Squad Formation (3 front cards with the leader raised, 3 bench slots, right panel with
+  leader skill / Z ability / GEAR RIG / squad power / boost / save, bottom collection tray).
+- Gear rig: `.ss-rig` mirrors the main game's 3-slot `.rig` shape (Gold/Silver/Bronze) but is display-only —
+  slots toast "Gear comes to Seven Stars next". Wire to `gearEquip` when gear lands here.
+- `leaderInfo()` returns `{lead, leader, n}` with NO `pct` — read `LI.lead.pct`.
+- Battle: NOT rewritten. The existing AUT battle DOM and arena backgrounds are kept; `body.s7 #arena`
+  rules add vignette, per-side glow pools, angled actives, glass plates, chamfered hand cards and a
+  gold END TURN. Safe visual props only, so battle.js logic is untouched.

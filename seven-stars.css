@@ -1,157 +1,200 @@
-/* ================= SEVEN STARS UI (body.s7) ================= */
+/* ========== SEVEN STARS — Deep Space UI (body.s7) ==========
+   Cards are shown as cards. Dark navy base, glow pools, glass chamfered panels. */
 body.s7 #top, body.s7 #nav, body.s7 #fab, body.s7 #sideProfile { display: none !important }
-body.s7 #app { display: block !important }
+body.s7 #app { display: block !important; width: 100vw !important; max-width: none !important }
 body.s7 #pages { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; margin: 0 !important }
-body.s7 #app { width: 100vw !important; max-width: none !important }
 body.s7 #pages, body.s7 .page { padding: 0 !important }
-.ss-page { --ink: #0c1d3a; --blue: #123a7a; --blue2: #0a2552; --cyan: #3ee6ff; --yel: #ffd31a; position: absolute; inset: 0; overflow: hidden; font-family: 'Bangers', 'Teko', Impact, sans-serif; color: #fff; letter-spacing: .03em }
-.ss-page button { font-family: inherit; cursor: pointer; border: 0; color: inherit }
-/* sky + rocky wasteland, layered so it never needs a photo */
-.ss-bg { position: absolute; inset: 0; background:
-  radial-gradient(120% 60% at 50% 105%, #c98a52 0 35%, transparent 36%),
-  radial-gradient(60% 30% at 12% 82%, #b9744a 0 60%, transparent 61%),
-  radial-gradient(50% 28% at 88% 80%, #b06b44 0 60%, transparent 61%),
-  linear-gradient(180deg, #2c8ff0 0%, #6cc3ff 45%, #bfe6ff 62%, #e8c79a 63%, #d39a62 100%) }
-.ss-bg::before { content: ""; position: absolute; left: 0; right: 0; top: 46%; height: 22%; background:
-  radial-gradient(10% 80% at 8% 100%, #a8603d 0 60%, transparent 61%), radial-gradient(7% 90% at 22% 100%, #b56a43 0 60%, transparent 61%),
-  radial-gradient(9% 70% at 70% 100%, #a35b3a 0 60%, transparent 61%), radial-gradient(12% 85% at 92% 100%, #b26944 0 60%, transparent 61%), radial-gradient(6% 60% at 50% 100%, #9c5636 0 60%, transparent 61%) }
-.ss-bg::after { content: ""; position: absolute; inset: 0 0 50% 0; background: radial-gradient(14% 18% at 20% 20%, #fff8 0 50%, transparent 51%), radial-gradient(18% 14% at 62% 14%, #fffa 0 50%, transparent 51%), radial-gradient(12% 12% at 84% 30%, #fff7 0 50%, transparent 51%); filter: blur(6px); animation: ssDrift 60s linear infinite alternate }
-@keyframes ssDrift { to { transform: translateX(6%) } }
-.ss-bg.ss-cap { background: linear-gradient(180deg, #3d9cf6 0%, #8ad2ff 40%, #c9ecff 52%, #cfd8de 53%, #aeb9c2 100%) }
-/* logo */
-.ss-logo { position: absolute; left: 1.4vw; top: 1vh; z-index: 5; line-height: .78; transform: rotate(-6deg) skewX(-6deg) }
-.ss-logo b { display: block; font-size: clamp(26px, 4.4vw, 64px); color: #fff; -webkit-text-stroke: 3px #0c1d3a; paint-order: stroke; text-shadow: 3px 4px 0 #0c1d3a }
-.ss-logo b + b { color: var(--yel, #ffd31a); margin-left: .4em }
-.ss-ball { position: absolute; right: -1.1em; top: -.2em; width: 1.5em; height: 1.5em; border-radius: 50%; font-size: clamp(22px, 3vw, 44px); background: radial-gradient(circle at 35% 30%, #fff6c8 0 10%, #ffb22e 30%, #f07a0b 75%, #b64d00); box-shadow: inset -4px -6px 10px #0004, 0 0 0 3px #0c1d3a }
-.ss-ball s { position: absolute; width: 22%; height: 22%; background: #e21b1b; clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%) }
-.ss-ball s:nth-child(1) { left: 22%; top: 25% } .ss-ball s:nth-child(2) { left: 52%; top: 22% } .ss-ball s:nth-child(3) { left: 30%; top: 54% } .ss-ball s:nth-child(4) { left: 56%; top: 52% }
-/* top bar */
-.ss-top { position: absolute; inset: 0 0 auto 0; height: 11vh; z-index: 6 }
-.ss-back { position: absolute; left: 18vw; top: 2vh; width: 5vh; height: 5vh; background: linear-gradient(180deg, #1d5bb5, #0d2f66); clip-path: polygon(14% 0, 100% 0, 86% 100%, 0 100%); font-size: 3.4vh; box-shadow: inset 0 0 0 2px #6cc8ff }
-.ss-title { position: absolute; left: 22.5vw; top: 1.4vh; margin: 0; font-size: clamp(26px, 4.4vh, 56px); font-weight: 400; -webkit-text-stroke: 2px #0c1d3a; paint-order: stroke; text-shadow: 3px 3px 0 #0c1d3a; font-style: italic }
-.ss-cur { position: absolute; right: 1.2vw; top: 1.6vh; display: flex; gap: 1vw; align-items: center }
-.ss-pill { display: flex; align-items: center; gap: .6vw; min-width: 11vw; height: 5vh; padding: 0 1.4vw 0 .4vw; font-size: 3.2vh; background: linear-gradient(180deg, #1c5bb6, #0b2d63); clip-path: polygon(6% 0, 100% 0, 94% 100%, 0 100%); box-shadow: inset 0 0 0 2px #59c2ff; justify-content: flex-end }
-.ss-pill i { width: 4.4vh; height: 4.4vh; margin-right: auto; display: grid; place-items: center; font-style: normal; font-size: 2.6vh; color: #7a4a00; border-radius: 50% }
-.ss-pill.coin i { background: radial-gradient(circle at 35% 30%, #fff2a0, #ffc21a 50%, #d48a00); box-shadow: 0 0 0 2px #7a4a00 }
-.ss-pill.gem i { background: linear-gradient(135deg, #b7f4ff, #4f8dff 50%, #8a4dff); clip-path: polygon(50% 0, 100% 35%, 80% 100%, 20% 100%, 0 35%) }
-.ss-gear { width: 5.4vh; height: 5.4vh; border-radius: 1.2vh; background: linear-gradient(180deg, #1c5bb6, #0b2d63); box-shadow: inset 0 0 0 2px #59c2ff; font-size: 3.2vh }
-/* bottom nav */
-.ss-nav { position: absolute; left: 0; right: 0; bottom: 0; height: 12vh; z-index: 8; display: grid; grid-template-columns: 1fr 1fr 1.15fr 1fr 1fr; align-items: end; padding: 0 1.4vw 1vh; background: linear-gradient(180deg, transparent, #07162f99 40%) }
-.ss-nb { height: 8.5vh; margin: 0 .4vw; display: flex; align-items: center; justify-content: center; gap: 1vw; background: linear-gradient(180deg, #2563bd, #0c2c62); clip-path: polygon(8% 0, 100% 0, 92% 100%, 0 100%); box-shadow: inset 0 0 0 2px #5ac3ff; transition: transform .12s, filter .12s }
-.ss-nb .ico { font-size: 4.4vh; filter: drop-shadow(0 2px 0 #0c1d3a) } .ss-nb b { font-size: 3.4vh; font-weight: 400; -webkit-text-stroke: 1px #0c1d3a; paint-order: stroke }
-.ss-nb:hover { filter: brightness(1.15); transform: translateY(-3px) }
-.ss-nb.on { background: linear-gradient(180deg, #ffe45a, #ffb800); color: #0c1d3a; box-shadow: inset 0 0 0 2px #fff7c0, 0 0 18px #ffd31a }
-.ss-nb.on b { -webkit-text-stroke: 0 }
-.ss-home { position: relative; height: 10vh; margin: 0 .4vw; background: linear-gradient(180deg, #ffe45a, #ffb800); clip-path: polygon(10% 0, 90% 0, 100% 100%, 0 100%); color: #0c1d3a; box-shadow: inset 0 0 0 3px #fff7c0 }
-.ss-home:not(.on) { background: linear-gradient(180deg, #2563bd, #0c2c62); color: #fff }
-.ss-home b { position: absolute; left: 0; right: 0; bottom: 1vh; font-size: 4vh; font-weight: 400 }
-.ss-ball.big { position: absolute; left: 50%; right: auto; top: -7vh; width: 10vh; height: 10vh; font-size: 10vh; margin-left: -5vh; animation: ssFloat 2.4s ease-in-out infinite }
-.ss-ball.big { width: 1em; height: 1em } .ss-home .ss-ball.big { font-size: 10vh }
-@keyframes ssFloat { 50% { transform: translateY(-6px) } }
-.ss-home { overflow: visible; clip-path: none; border-radius: 0 } .ss-home::before { content: ""; position: absolute; inset: 0; background: inherit; clip-path: polygon(10% 0, 90% 0, 100% 100%, 0 100%); z-index: -1 }
-/* ---------- HOME ---------- */
-.ss-profile { position: absolute; left: 1.2vw; top: 17vh; z-index: 4; display: flex; align-items: center; gap: .8vw; padding: .6vh 2.6vw .6vh .6vw; background: linear-gradient(90deg, #0d2f66ee, #1b4f9e99); clip-path: polygon(0 0, 100% 0, 92% 100%, 0 100%) }
-.ss-face { display: block; width: 8.4vh; height: 8.4vh; background-size: cover; border-radius: 50%; box-shadow: 0 0 0 3px #ffd31a; background-color: #1b2c55 }
-.ss-face.empty { opacity: .35 }
-.ss-profile b { display: block; font-size: 3.6vh; font-weight: 400 } .ss-profile small { display: inline-block; padding: 0 .8vw; background: var(--yel, #ffd31a); color: #0c1d3a; font-size: 2.2vh; transform: skewX(-10deg) }
-.ss-quick { position: absolute; right: 1.2vw; top: 9vh; z-index: 4; display: flex; gap: .8vw }
-.ss-quick button { width: 9vh; height: 9vh; display: flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(180deg, #1d5bb5, #0b2d63); clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); box-shadow: inset 0 0 0 2px #59c2ff }
-.ss-quick span { font-size: 3.6vh } .ss-quick b { font-size: 1.9vh; font-weight: 400 }
-.ss-hero { position: absolute; left: 14vw; bottom: 10vh; width: 64vh; height: 64vh; z-index: 2; background-repeat: no-repeat; filter: drop-shadow(0 18px 18px #0006); animation: ssBreath 3.4s ease-in-out infinite; transform-origin: 50% 100% }
-@keyframes ssBreath { 50% { transform: scale(1.012, .992) } }
-.ss-saga { position: absolute; right: 4vw; top: 19vh; z-index: 4; text-align: center; width: 40vw }
-.ss-saga small { font-size: 2.4vh; letter-spacing: .3em; color: #fff; text-shadow: 0 2px 0 #0c1d3a }
-.ss-saga h2 { margin: 0; font-size: clamp(40px, 9.5vh, 110px); font-weight: 400; font-style: italic; line-height: 1; -webkit-text-stroke: 3px #0c1d3a; paint-order: stroke; text-shadow: 4px 5px 0 #0c1d3a, 0 0 30px #3ee6ff }
-.ss-tag { display: inline-block; padding: .2vh 2vw; background: linear-gradient(180deg, #e7f4ff, #a9c9ec); color: #0c1d3a; font-size: 2.8vh; transform: skewX(-12deg) }
-.ss-prog { position: relative; margin: 1vh auto 0; width: 32vw; height: 2.4vh; background: #0c1d3a; transform: skewX(-12deg); border: 2px solid #59c2ff }
-.ss-prog i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, #3ee6ff, #8ff3ff) } .ss-prog small { position: absolute; right: -9vw; top: -.3vh; font-size: 2.2vh; letter-spacing: .05em }
-.ss-big { position: absolute; right: 5vw; z-index: 4; width: 38vw; display: flex; flex-direction: column; align-items: center; justify-content: center; clip-path: polygon(5% 0, 100% 0, 95% 100%, 0 100%); transition: transform .12s, filter .12s }
-.ss-big:hover { transform: translateX(-6px) scale(1.02); filter: brightness(1.08) }
-.ss-big b { font-size: clamp(40px, 9vh, 104px); font-weight: 400; font-style: italic; line-height: .9; color: #0c1d3a } .ss-big small { font-size: 2.6vh; letter-spacing: .12em; color: #0c1d3a }
-.ss-big span { position: absolute; right: 3vw; top: 50%; translate: 0 -50%; font-size: 9vh; color: #0c1d3a }
-.ss-big.story { top: 41vh; height: 15vh; background: linear-gradient(180deg, #fff17a, #ffd31a 45%, #ffb300); box-shadow: inset 0 0 0 4px #fff8c8 }
-.ss-big.battle { top: 58vh; height: 12vh; width: 34vw; right: 7vw; background: linear-gradient(180deg, #a6f6ff, #3ee6ff 45%, #12b7e6); box-shadow: inset 0 0 0 4px #e3fdff }
-.ss-mysquad { position: absolute; right: 2vw; bottom: 14vh; z-index: 4; display: flex; align-items: center; gap: 1.4vw; padding: 1vh 2vw; background: linear-gradient(90deg, #0d2f66ee, #1b4f9edd); clip-path: polygon(4% 0, 100% 0, 96% 100%, 0 100%); box-shadow: inset 0 0 0 2px #59c2ff; cursor: pointer }
-.ss-mysquad > b { font-size: 3.2vh; font-weight: 400; line-height: .95 } .ss-mysquad em { font-style: normal; font-size: 3vh; padding-left: 1.4vw; border-left: 2px solid #59c2ff }
-.ss-dia { width: 9vh; height: 9vh; transform: rotate(45deg); overflow: hidden; box-shadow: 0 0 0 3px #fff, 0 0 0 5px #0c1d3a; background: #1b2c55 }
-.ss-dia .ss-face { width: 130%; height: 130%; margin: -15%; transform: rotate(-45deg); border-radius: 0; box-shadow: none }
-.ss-event { position: absolute; left: 1vw; bottom: 13vh; z-index: 4; width: 26vw; height: 12vh; display: flex; flex-direction: column; justify-content: center; align-items: flex-end; padding-right: 3vw; background: linear-gradient(90deg, #4a2c8f, #1d4fa5); clip-path: polygon(0 0, 100% 0, 94% 100%, 0 100%); box-shadow: inset 0 0 0 2px #b18cff; overflow: hidden }
-.ss-event i { position: absolute; left: 0; top: 0; bottom: 0; width: 40%; background-size: cover; background-position: 50% 20%; mask-image: linear-gradient(90deg, #000 60%, transparent); -webkit-mask-image: linear-gradient(90deg, #000 60%, transparent) }
-.ss-event b { position: relative; font-size: 3.4vh; font-weight: 400; text-align: right; line-height: .95 } .ss-event small { position: relative; padding: 0 .8vw; background: var(--yel, #ffd31a); color: #0c1d3a; font-size: 2vh } .ss-event span { position: absolute; right: 1vw; font-size: 5vh }
-/* ---------- SQUAD FORMATION ---------- */
-.ss-teams { position: absolute; left: 20vw; top: 9vh; z-index: 5; display: flex; gap: .4vw }
-.ss-teams button { width: 5.6vw; height: 4.6vh; font-size: 3.2vh; background: linear-gradient(180deg, #1d5bb5, #0b2d63); clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%); box-shadow: inset 0 0 0 2px #59c2ff }
-.ss-teams button.on { background: linear-gradient(180deg, #ffe45a, #ffb800); color: #0c1d3a }
-.ss-count { position: absolute; left: 26vw; top: 15vh; z-index: 5; padding: .3vh 2vw; font-size: 3vh; background: #0c2c62; clip-path: polygon(5% 0, 100% 0, 95% 100%, 0 100%); box-shadow: inset 0 0 0 2px #59c2ff }
-.ss-stage { position: absolute; left: 4vw; top: 18vh; width: 58vw; height: 50vh; z-index: 3 }
-.ss-plat { position: absolute; bottom: 0; width: 18vw; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; cursor: pointer }
-.ss-plat.l { left: 0; bottom: 5vh } .ss-plat.c { left: 19vw; bottom: 0 } .ss-plat.r { left: 38vw; bottom: 5vh }
-.ss-sprite { width: 36vh; height: 36vh; margin-bottom: -4vh; background-repeat: no-repeat; filter: drop-shadow(0 10px 10px #0005); transition: transform .2s; z-index: 2 }
-.ss-plat.c .ss-sprite { width: 42vh; height: 42vh }
-.ss-plat:hover .ss-sprite { transform: translateY(-6px) }
-.ss-pad { width: 15vw; height: 6vh; border-radius: 50%; background: radial-gradient(closest-side, #3ee6ffaa, #3ee6ff33 60%, transparent); box-shadow: 0 0 0 3px #3ee6ff, 0 0 24px #3ee6ff; animation: ssPad 2s ease-in-out infinite }
-.ss-plat.c .ss-pad { box-shadow: 0 0 0 4px #ffd31a, 0 0 28px #ffd31a; background: radial-gradient(closest-side, #ffd31aaa, #ffd31a33 60%, transparent) }
-.ss-plat.sel .ss-pad { box-shadow: 0 0 0 4px #fff, 0 0 30px #fff }
-@keyframes ssPad { 50% { filter: brightness(1.35) } }
-.ss-plat b { margin-top: 1vh; padding: .2vh 2.4vw; font-size: 3vh; font-weight: 400; background: #0c2c62; clip-path: polygon(8% 0, 100% 0, 92% 100%, 0 100%); box-shadow: inset 0 0 0 2px #59c2ff }
-.ss-lead-tag { position: absolute; top: 2vh; padding: .2vh 1.4vw; font-size: 2.6vh; background: var(--yel, #ffd31a); color: #0c1d3a; z-index: 3; clip-path: polygon(0 0, 100% 0, 100% 70%, 50% 100%, 0 70%); padding-bottom: 1.2vh }
-.ss-options { position: absolute; left: 4vw; top: 70vh; z-index: 4; display: flex; align-items: center; gap: 1.2vw; padding: 1vh 2vw; background: linear-gradient(90deg, #0d2f66ee, #1b4f9e99); clip-path: polygon(0 0, 100% 0, 96% 100%, 0 100%) }
-.ss-options > b { font-size: 3vh; font-weight: 400 } .ss-options > small { font-size: 2vh; margin-right: 1vw; font-family: Inter, sans-serif; font-weight: 800 }
-.ss-opt { width: 7vh; height: 7vh; transform: rotate(45deg); background: #0c2c62; box-shadow: inset 0 0 0 2px #59c2ff; font-size: 4vh; display: grid; place-items: center; overflow: hidden }
-.ss-opt > * { transform: rotate(-45deg) } .ss-opt .ss-face { width: 130%; height: 130%; border-radius: 0; box-shadow: none }
-.ss-opt.sel { box-shadow: inset 0 0 0 3px #fff, 0 0 16px #fff }
-.ss-panel { position: absolute; right: 1.6vw; top: 9vh; width: 33vw; height: 61vh; z-index: 4; padding: 2.4vh 2.2vw; background: linear-gradient(160deg, #1c5bb6f0, #0b2d63f5); clip-path: polygon(6% 0, 100% 0, 100% 94%, 94% 100%, 0 100%, 0 6%); box-shadow: inset 0 0 0 3px #59c2ff; display: flex; flex-direction: column; gap: 1.2vh }
-.ss-pn { display: flex; justify-content: space-between; align-items: center } .ss-pn h2 { margin: 0; font-size: 6.4vh; font-weight: 400; font-style: italic; -webkit-text-stroke: 2px #0c1d3a; paint-order: stroke; text-shadow: 3px 3px 0 #0c1d3a }
-.ss-lead-badge { padding: .2vh 1vw; background: var(--yel, #ffd31a); color: #0c1d3a; font-size: 2.4vh; transform: skewX(-12deg) }
-.ss-ver { align-self: flex-start; padding: 0 1.4vw; background: #e7f4ff; color: #0c1d3a; font-size: 2.6vh; transform: skewX(-12deg) }
-.ss-stars { color: #ffd31a; font-size: 4vh; letter-spacing: .1em; text-shadow: 0 2px 0 #8a5a00 }
-.ss-skill { display: grid; grid-template-columns: auto 1fr; gap: .4vh 1.4vw; padding-top: 1vh; border-top: 2px solid #59c2ff55 }
-.ss-skill .lab { grid-column: 1; padding: 0 .8vw; background: var(--yel, #ffd31a); color: #0c1d3a; font-size: 2.2vh; align-self: start }
-.ss-skill b { grid-column: 1; font-size: 4vh; font-weight: 400; font-style: italic } .ss-skill ul { grid-column: 2; grid-row: 1 / 3; margin: 0; padding: 0; list-style: none; font-size: 2.6vh }
-.ss-skill li::before { content: "▶ "; color: #3ee6ff }
-.ss-z .lab, .ss-pow .lab { display: inline-block; padding: 0 .8vw; background: #0c2c62; box-shadow: inset 0 0 0 2px #59c2ff; font-size: 2.2vh }
-.ss-z p { margin: .4vh 0 0; font: 700 1.9vh/1.3 Inter, sans-serif; color: #d8ecff }
-.ss-pow { display: flex; align-items: center; justify-content: space-between } .ss-pow b { font-size: 5.6vh; font-weight: 400; color: #ffd31a; font-style: italic; text-shadow: 0 3px 0 #8a5a00 }
-.ss-boost { align-self: center; padding: .2vh 2vw; background: linear-gradient(90deg, #12b7e6, #3ee6ff); color: #0c1d3a; font-size: 2.6vh; transform: skewX(-12deg) }
-.ss-save { margin-top: auto; height: 8vh; font-size: 5vh; color: #0c1d3a !important; background: linear-gradient(180deg, #fff17a, #ffd31a 45%, #ffb300); clip-path: polygon(4% 0, 100% 0, 96% 100%, 0 100%); box-shadow: inset 0 0 0 3px #fff8c8 }
-.ss-coll { position: absolute; left: 0; right: 0; bottom: 12vh; height: 12vh; z-index: 5; display: flex; align-items: center; gap: 1.4vw; padding: 0 1.6vw; background: linear-gradient(180deg, #0d2f66f5, #0a2552f5); box-shadow: 0 -3px 0 #59c2ff }
-.ss-coll h3 { margin: 0; font-size: 3.2vh; font-weight: 400; font-style: italic; line-height: .95 }
-.ss-row { display: flex; gap: 1vw; flex: 1 }
-.ss-cc { width: 9vh; height: 9vh; padding: 0; background: #0c2c62; clip-path: polygon(12% 0, 100% 0, 88% 100%, 0 100%); box-shadow: inset 0 0 0 2px #59c2ff; display: grid; place-items: center; font-size: 3.4vh; position: relative }
-.ss-cc .ss-face { width: 100%; height: 100%; border-radius: 0; box-shadow: none }
-.ss-cc.in::after { content: "✓"; position: absolute; right: 8%; top: 4%; width: 3vh; height: 3vh; border-radius: 50%; background: #ffd31a; color: #0c1d3a; font: 900 2vh/3vh Inter, sans-serif }
-.ss-cc.lock { opacity: .55 }
-.ss-filt { display: flex; gap: .5vw } .ss-filt button { padding: .4vh 1.4vw; font-size: 2.6vh; background: #0c2c62; clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%); box-shadow: inset 0 0 0 2px #59c2ff }
-.ss-filt button.on { background: linear-gradient(180deg, #ffe45a, #ffb800); color: #0c1d3a }
 
-/* ===== polish pass: icons, bevels, accents, entrances ===== */
-.ss-ic { width: 1em; height: 1em; fill: none; stroke: #fff; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 2px 0 #0c1d3a) drop-shadow(0 0 1px #0c1d3a); overflow: visible }
-.ss-ic .f { fill: #fff } .ss-ic .k { stroke: #ffd31a; stroke-width: 4.5 }
-.ss-nb.on .ss-ic { stroke: #0c1d3a; filter: none } .ss-nb.on .ss-ic .f { fill: #0c1d3a }
-.ss-nb .ico { font-size: 5vh; display: grid } .ss-gear .ss-ic { font-size: 3.6vh } .ss-quick .ss-ic { font-size: 5vh }
-.ss-mysquad em .ss-ic { font-size: 2.8vh; vertical-align: -.3vh }
-.ss-dot { position: absolute; top: .6vh; right: 1.4vh; width: 2.6vh; height: 2.6vh; border-radius: 50%; background: #e8213a; font: 900 1.6vh/2.6vh Inter, sans-serif; font-style: normal; box-shadow: 0 0 0 2px #fff }
-.ss-quick button { position: relative }
-/* metallic bevel + top sheen on every blue panel */
-.ss-nb, .ss-pill, .ss-gear, .ss-quick button, .ss-teams button, .ss-count, .ss-plat b, .ss-panel, .ss-mysquad, .ss-options, .ss-filt button, .ss-cc, .ss-back, .ss-profile { isolation: isolate }
-.ss-nb::after, .ss-pill::after, .ss-quick button::after, .ss-panel::after, .ss-mysquad::after, .ss-teams button::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, #ffffff38 0%, #ffffff10 45%, transparent 46%, #00000030 100%); pointer-events: none }
-.ss-panel::before { content: ""; position: absolute; right: -2vw; top: 12%; width: 40%; height: 3px; background: linear-gradient(90deg, transparent, #3ee6ff); box-shadow: 0 8px 0 #3ee6ff88, 0 16px 0 #3ee6ff44; transform: skewY(-12deg) }
-/* lightning accents beside the big headings */
-.ss-saga h2::after, .ss-title::after { content: ""; position: absolute; width: 1.4em; height: .8em; margin-left: .2em; background: linear-gradient(90deg, #3ee6ff, #fff); clip-path: polygon(0 40%, 55% 0, 45% 38%, 100% 20%, 40% 100%, 52% 55%, 0 70%); filter: drop-shadow(0 0 6px #3ee6ff) }
-.ss-saga h2 { position: relative; display: inline-block }
-/* big buttons: inner speed lines + shine sweep */
-.ss-big::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(100deg, transparent 0 18px, #ffffff2a 18px 20px); mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent) }
-.ss-big::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 35%, #ffffffaa 50%, transparent 65%); background-size: 250% 100%; animation: ssSheen 3.2s ease-in-out infinite }
-@keyframes ssSheen { 0% { background-position: 130% 0 } 55%, 100% { background-position: -40% 0 } }
-.ss-big b, .ss-big small, .ss-big span { position: relative; z-index: 1 }
-.ss-big:active { transform: translateX(-2px) scale(.98) }
-/* entrances */
-.ss-page .ss-big, .ss-page .ss-saga, .ss-page .ss-mysquad, .ss-page .ss-panel, .ss-page .ss-quick { animation: ssIn .55s cubic-bezier(.2,1.2,.3,1) both }
-.ss-page .ss-saga { animation-delay: .05s } .ss-page .ss-big.story { animation-delay: .12s } .ss-page .ss-big.battle { animation-delay: .19s } .ss-page .ss-mysquad { animation-delay: .26s }
-@keyframes ssIn { from { opacity: 0; transform: translateX(60px) } }
-.ss-page .ss-hero { animation: ssDrop .6s cubic-bezier(.2,1.3,.3,1) both, ssBreath 3.4s ease-in-out .6s infinite }
-@keyframes ssDrop { from { opacity: 0; transform: translateY(-30px) scale(1.05) } }
-.ss-page .ss-plat { animation: ssPop .5s cubic-bezier(.2,1.3,.3,1) both } .ss-plat.c { animation-delay: .08s } .ss-plat.r { animation-delay: .16s }
-@keyframes ssPop { from { opacity: 0; transform: translateY(24px) } }
-.ss-nav { animation: ssUp .45s ease-out both } @keyframes ssUp { from { transform: translateY(100%) } }
-@media (prefers-reduced-motion: reduce) { .ss-page * { animation: none !important } }
+.ss-page { --cy: #42e5ff; --cy2: #9fe9ff; --yel: #ffd93d; --yel2: #f0a800; --ink: #02070f;
+  position: absolute; inset: 0; overflow: hidden; color: #fff; font-family: Anton, Impact, sans-serif; letter-spacing: .02em;
+  background: radial-gradient(90% 70% at 26% 54%, #123a6e 0%, #0a1c3c 44%, #04091a 100%) }
+.ss-squad-page { background: radial-gradient(80% 70% at 50% 34%, #14406f 0%, #0a1c3c 46%, #04091a 100%) }
+.ss-page button { font-family: inherit; cursor: pointer; border: 0; color: inherit; padding: 0 }
+.ss-page h1, .ss-page h2, .ss-page h3, .ss-page b { font-weight: 400; font-style: italic }
+.ss-grid { position: absolute; inset: 0; z-index: 1; background: repeating-linear-gradient(68deg, #0000 0 7vh, #2fb8ff0d 7vh 7.4vh) }
+.ss-mote { position: absolute; inset: 0; z-index: 2; background:
+  radial-gradient(1.5px 1.5px at 12% 22%, #9fd8ff88 50%, #0000), radial-gradient(2px 2px at 31% 64%, #9fd8ff66 50%, #0000),
+  radial-gradient(1.5px 1.5px at 48% 31%, #ffffff55 50%, #0000), radial-gradient(2px 2px at 67% 74%, #9fd8ff55 50%, #0000),
+  radial-gradient(1.5px 1.5px at 82% 40%, #ffffff44 50%, #0000), radial-gradient(2px 2px at 20% 84%, #9fd8ff44 50%, #0000),
+  radial-gradient(2px 2px at 91% 66%, #9fd8ff3d 50%, #0000) }
+.ss-vig { position: absolute; inset: 0; z-index: 9; pointer-events: none; background: radial-gradient(120% 95% at 50% 50%, #0000 46%, #02060faa 100%) }
+.ss-pool { position: absolute; border-radius: 50%; z-index: 3; filter: blur(1vh); pointer-events: none;
+  background: radial-gradient(circle, #2fb8ff4d 0%, #1b64d833 42%, #0000 70%) }
+.glass { background: linear-gradient(180deg, #ffffff1c, #ffffff06); border: 1px solid #ffffff2b; backdrop-filter: blur(10px) }
+.ch { clip-path: polygon(1.2vh 0, 100% 0, calc(100% - 1.2vh) 100%, 0 100%) }
+.ch2 { clip-path: polygon(1.6vh 0, 100% 0, 100% calc(100% - 1.6vh), calc(100% - 1.6vh) 100%, 0 100%, 0 1.6vh) }
+
+/* ---------- card ---------- */
+.sc { position: relative; aspect-ratio: 3/4.1; border-radius: .6vh; overflow: hidden; flex: none; cursor: pointer;
+  background: #0a1630; box-shadow: 0 1.4vh 3vh #00060f99, 0 0 0 .22vh #ffffff2e; transition: transform .16s, box-shadow .16s }
+.sc u { position: absolute; inset: 0; display: block; background-size: cover; background-position: 50% 16% }
+.sc::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, #0000 52%, #030a18e8 92%) }
+.sc .nm { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; padding: .5vh .7vh .7vh; text-align: center }
+.sc .nm b { display: block; font-size: 1.9vh; line-height: 1 }
+.sc .nm s { display: block; text-decoration: none; font: 400 1.1vh/1.5 Anton; font-style: italic; color: #9fd8ff; letter-spacing: .12em }
+.sc .rr { position: absolute; left: .4vh; top: .4vh; z-index: 3; padding: .1vh .5vh; font: 400 1.2vh/1.5 Anton; font-style: italic; border-radius: .3vh;
+  background: linear-gradient(135deg, #ffe176, var(--yel2)); color: #2a1c00 }
+.sc .st { position: absolute; right: .4vh; top: .4vh; z-index: 3; font-size: 1.3vh; color: var(--yel); letter-spacing: -.04em; text-shadow: 0 .2vh 0 #00000099 }
+.sc.lead { box-shadow: 0 1.4vh 3vh #00060f99, 0 0 0 .3vh var(--yel), 0 0 3vh #ffab1c66 }
+.sc.sel { box-shadow: 0 1.4vh 3vh #00060f99, 0 0 0 .3vh #4fd8ff, 0 0 3vh #2fb8ff77 }
+.sc:hover { transform: translateY(-.8vh) }
+.sc-empty { aspect-ratio: 3/4.1; border: .22vh dashed #ffffff33; border-radius: .6vh; display: grid; place-items: center;
+  font-size: 3vh; color: #ffffff4d; background: #0a163055; flex: none; cursor: pointer }
+.sc-empty.sel { border-color: #4fd8ff; color: #9fe9ff; box-shadow: 0 0 2.4vh #2fb8ff55 }
+
+/* ---------- chrome ---------- */
+.ss-logo { position: absolute; left: 1.4vh; top: 1.4vh; z-index: 25; line-height: .76; transform: rotate(-4deg) }
+.ss-logo b { display: block; font-size: 3.2vh }
+.ss-logo b:first-child { color: #fff; text-shadow: 0 0 1.4vh #6ad8ff }
+.ss-logo b + b { color: var(--yel); margin-left: .5em; text-shadow: 0 0 1.4vh #ff9d1c }
+.ss-title { position: absolute; left: 50%; top: 1.6vh; transform: translateX(-50%); z-index: 25; margin: 0; font-size: 3.4vh; white-space: nowrap }
+.ss-cur { position: absolute; right: 1.2vh; top: 1.6vh; z-index: 25; display: flex; gap: .7vh; align-items: center }
+.ss-pill { display: flex; align-items: center; gap: .6vh; height: 4.6vh; padding: 0 2.2vh; font-size: 2.2vh; font-style: italic }
+.ss-pill i { width: 2.4vh; height: 2.4vh; border-radius: 50%; display: block; font-style: normal }
+.ss-pill.gem i { background: linear-gradient(135deg, #9ff3ff, #3f7dff); clip-path: polygon(50% 0, 100% 34%, 80% 100%, 20% 100%, 0 34%) }
+.ss-pill.coin i { background: radial-gradient(circle at 34% 28%, #fff0a8, #ffbe18 55%, #c87d00) }
+.ss-gear { width: 4.6vh; height: 4.6vh; border-radius: 50%; display: grid; place-items: center; font-size: 2.2vh }
+.ss-kick { font: 400 1.6vh/1 Anton; font-style: italic; letter-spacing: .4em; color: #9fd8ff }
+.ss-nav { position: absolute; left: 0; right: 0; bottom: 0; height: 10.4vh; z-index: 30; display: grid;
+  grid-template-columns: 1fr 1fr 1.1fr 1fr 1fr; gap: .5vh; align-items: end; padding: 0 1.2vh 1.3vh }
+.ss-nb { height: 6.8vh; display: flex; align-items: center; justify-content: center; gap: .7vh; font-size: 2.2vh; font-style: italic; transition: transform .12s }
+.ss-nb .ico { font-size: 2.8vh; display: grid; opacity: .9 }
+.ss-nb:hover { transform: translateY(-.4vh) }
+.ss-nb.on { background: linear-gradient(180deg, #ffe176, var(--yel2)); color: #2a1c00; border-color: #ffe9a8; box-shadow: 0 0 2.6vh #ffab1c66 }
+.ss-home { position: relative; height: 8.6vh; display: grid; align-content: end; justify-items: center; padding-bottom: .8vh; font-size: 2.4vh; font-style: italic; color: #241a00 }
+.ss-home::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, #ffe176, var(--yel2));
+  clip-path: polygon(9% 0, 91% 0, 100% 100%, 0 100%); box-shadow: 0 0 3vh #ffb81c88 }
+.ss-home:not(.on)::before { background: linear-gradient(180deg, #16325e, #0a1a38); box-shadow: none }
+.ss-home:not(.on) { color: #fff }
+.ss-ball { position: absolute; top: -5vh; width: 7.4vh; height: 7.4vh; border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #fff6c8 0 10%, #ffb22e 32%, #ef6d00 74%, #a83c00); box-shadow: 0 0 4vh #ff9d1caa, inset -.4vh -.6vh 1vh #0005;
+  animation: ssFloat 2.8s ease-in-out infinite }
+@keyframes ssFloat { 50% { transform: translateY(-.7vh) } }
+
+/* ---------- chips / bars ---------- */
+.chip { display: inline-flex; align-items: center; gap: .3vh; padding: .1vh .5vh; font: 400 1.3vh/1.7 Anton; font-style: italic; border-radius: .3vh }
+.chip.up { background: #1fc24a2e; color: #8bffa6; border: 1px solid #1fc24a66 }
+.chip.dn { background: #e2293f2e; color: #ff9fab; border: 1px solid #e2293f66 }
+.chip.ki { background: #2fb8ff2e; color: #9fe4ff; border: 1px solid #2fb8ff66 }
+.ss-seg { display: flex; gap: .35vw }
+.ss-seg s { flex: 1; height: 1.2vh; background: #ffffff14; border: 1px solid #ffffff1f; text-decoration: none; transform: skewX(-20deg) }
+.ss-seg s.f { background: linear-gradient(180deg, #b6f4ff, #2fd0ff); border-color: #9fe9ff; box-shadow: 0 0 1.2vh #2fd0ff }
+.ss-btn { display: grid; align-content: center; padding-left: 3vh; position: relative; overflow: hidden }
+.ss-btn b { font-size: 4.2vh; line-height: .9 }
+.ss-btn small { font: 400 1.5vh/1 Anton; font-style: italic; letter-spacing: .2em; opacity: .85 }
+.ss-btn i { position: absolute; right: 2.8vh; top: 50%; transform: translateY(-50%); font-size: 3.2vh; font-style: normal }
+.ss-btn::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, #0000 38%, #ffffff55 50%, #0000 62%);
+  background-size: 260% 100%; animation: ssSw 3.6s ease-in-out infinite; pointer-events: none }
+@keyframes ssSw { 0% { background-position: 140% 0 } 60%, 100% { background-position: -50% 0 } }
+.ss-btn.y { background: linear-gradient(100deg, #ffd451, #f29b00); color: #2a1c00; box-shadow: 0 0 4vh #ffab1c55 }
+.ss-btn.c { background: linear-gradient(100deg, #6fe6ff, #1b86e8); color: #03203a; box-shadow: 0 0 4vh #2fb8ff55 }
+
+/* ---------- HOME ---------- */
+.ss-heroCard { position: absolute; left: 16vh; top: 14vh; width: 32vh; z-index: 6; transform: rotate(-3deg) }
+.ss-heroChips { position: absolute; left: 13vh; top: 70vh; z-index: 7; display: flex; gap: .5vh; align-items: center }
+.ss-saga { position: absolute; right: 2.4vh; top: 13vh; width: 74vh; z-index: 15; text-align: right }
+.ss-saga h2 { font-size: 7.4vh; line-height: .96; margin: .3vh 0 }
+.ss-tag { display: inline-block; padding: .2vh 1.2vh; font-size: 1.8vh; font-style: italic }
+.ss-story { position: absolute; right: 2.4vh; top: 39vh; width: 64vh; height: 9.4vh; z-index: 15 }
+.ss-battle { position: absolute; right: 2.4vh; top: 50vh; width: 64vh; height: 9.4vh; z-index: 15 }
+.ss-mysquad { position: absolute; right: 2.4vh; top: 62vh; width: 64vh; height: 11vh; z-index: 15; display: flex; align-items: center; gap: .7vh; padding: 0 1.2vh }
+.ss-mysquad > b { font-size: 1.9vh; line-height: .95 }
+.ss-mysquad .sc { width: 6vh }
+.ss-mysquad em { margin-left: auto; padding-left: 1.8vh; border-left: 1px solid #ffffff2b; font-size: 1.9vh; font-style: italic; display: flex; align-items: center; gap: .4vh }
+.ss-event { position: absolute; left: 1.4vh; bottom: 12vh; width: 39vh; height: 8vh; z-index: 15; display: flex; align-items: center; gap: .7vh; padding: 0 1.2vh; text-align: left }
+.ss-event .sc { width: 4.6vh }
+.ss-event b { font-size: 1.8vh; line-height: 1 }
+.ss-event small { display: inline-block; margin-top: .3vh; padding: 0 .5vh; font: 400 1.3vh/1.7 Anton; font-style: italic; background: var(--yel); color: #2a1c00 }
+
+/* ---------- SQUAD ---------- */
+.ss-teams { position: absolute; left: 50%; top: 7.4vh; transform: translateX(-50%); z-index: 20; display: flex; gap: .4vh }
+.ss-teams button { width: 4.8vh; height: 4vh; display: grid; place-items: center; font-size: 2.1vh; font-style: italic }
+.ss-teams button.on { background: linear-gradient(180deg, #ffe176, var(--yel2)); color: #2a1c00; border-color: #ffe9a8 }
+.ss-front { position: absolute; left: 3vh; top: 15.5vh; z-index: 10 }
+.ss-row3 { display: flex; gap: 1.2vh; align-items: flex-end; margin-top: 1vh }
+.ss-row3 > * { width: 15.4vh } .ss-row3 > .big { width: 19vh }
+.ss-bench { position: absolute; left: 3vh; top: 52vh; z-index: 10 }
+.ss-bench .ss-rowb { display: flex; gap: 1.2vh; margin-top: 1vh } .ss-bench .ss-rowb > * { width: 11vh }
+.ss-panel { position: absolute; right: 1.4vh; top: 7vh; width: 48vh; z-index: 20; padding: 1.4vh 2vh; display: grid; gap: .9vh }
+.ss-panel h2 { font-size: 4.6vh; line-height: .92 }
+.ss-pn { display: flex; align-items: center; gap: .6vh }
+.ss-badge { margin-left: auto; padding: .2vh .7vh; font: 400 1.6vh/1.7 Anton; font-style: italic; background: linear-gradient(180deg, #ffe176, var(--yel2)); color: #2a1c00 }
+.ss-ver { padding: .1vh .7vh; font-size: 1.6vh; font-style: italic; background: #ffffff14; border: 1px solid #ffffff26 }
+.ss-stars { color: var(--yel); font-size: 2.2vh }
+.lab { padding: .1vh .6vh; justify-self: start; font: 400 1.5vh/1.7 Anton; font-style: italic; background: linear-gradient(180deg, #ffe176, var(--yel2)); color: #2a1c00 }
+.lab.cy { background: #2fb8ff2e; color: #9fe4ff; border: 1px solid #2fb8ff66 }
+.ss-skill { border-top: 1px solid #ffffff26; border-bottom: 1px solid #ffffff26; padding: 1vh 0; display: grid; gap: .5vh }
+.ss-skill b { font-size: 2.8vh }
+.ss-skill ul { list-style: none; display: grid; gap: .3vh; font: 400 1.7vh/1.35 Inter, sans-serif; padding: 0; margin: 0 }
+.ss-skill li { color: #8bffa6 } .ss-skill li::before { content: "\25B6 "; color: var(--cy) }
+.ss-z p { font: 400 1.6vh/1.4 Inter, sans-serif; color: #cfe4ff; margin: .3vh 0 0 }
+.ss-pow { display: flex; align-items: center; gap: .8vh; border-top: 1px solid #ffffff26; padding-top: 1vh }
+.ss-pow span { font-size: 1.8vh; font-style: italic; color: #9fd8ff }
+.ss-pow b { margin-left: auto; font-size: 4vh; color: var(--yel); line-height: 1 }
+.ss-boost { text-align: center; padding: .3vh 0; font-size: 1.7vh; font-style: italic; color: #9fe4ff; background: #2fb8ff1f; border: 1px solid #2fb8ff4d }
+.ss-save { height: 6.6vh; display: grid; place-items: center; padding: 0 }
+.ss-save b { font-size: 3.4vh }
+/* gear rig (same shape as the main game's .rig, no items yet) */
+.ss-rig { display: grid; gap: .6vh; border-top: 1px solid #ffffff26; padding-top: 1vh }
+.ss-rigrow { display: flex; gap: .8vh; align-items: center }
+.ss-slot { position: relative; width: 7.6vh; height: 7.6vh; display: grid; place-items: center; align-content: center; gap: .2vh;
+  background: linear-gradient(180deg, #13294e, #0a1630); border: 1px solid #ffffff26;
+  clip-path: polygon(1vh 0, 100% 0, 100% calc(100% - 1vh), calc(100% - 1vh) 100%, 0 100%, 0 1vh) }
+.ss-slot b { font-size: 2.4vh; color: #ffffff5c; line-height: 1 }
+.ss-slot small { font: 400 1.1vh/1 Anton; font-style: italic; color: #ffffff4d; letter-spacing: .08em }
+.ss-slot i { position: absolute; left: .3vh; top: .3vh; width: 1.6vh; height: 1.6vh; border-radius: 50%; font: 400 1vh/1.6vh Anton; font-style: normal; text-align: center; color: #2a1c00 }
+.ss-slot.g i { background: linear-gradient(135deg, #ffe176, #d99400) } .ss-slot.s i { background: linear-gradient(135deg, #eef4ff, #9fb0c8) }
+.ss-slot.b i { background: linear-gradient(135deg, #e8b184, #a4642f) }
+.ss-rigtot { margin-left: auto; text-align: right }
+.ss-rigtot b { display: block; font-size: 2.8vh; color: var(--yel); line-height: 1 }
+.ss-rigtot small { font: 400 1.3vh/1 Anton; font-style: italic; color: #9fd8ff }
+.ss-coll { position: absolute; left: 0; right: 0; bottom: 10.4vh; height: 14vh; z-index: 18; display: flex; align-items: center; gap: .7vh; padding: 0 1.4vh; border-left: 0; border-right: 0 }
+.ss-coll > b { font-size: 1.9vh; line-height: .95 }
+.ss-coll .ss-row { display: flex; gap: .6vh; margin-left: .6vh }
+.ss-coll .sc, .ss-coll .sc-empty { width: 9.4vh }
+.ss-filt { margin-left: auto; display: flex; gap: .5vh }
+.ss-filt button { padding: .4vh 1vh; font-size: 1.7vh; font-style: italic }
+.ss-filt button.on { background: linear-gradient(180deg, #ffe176, var(--yel2)); color: #2a1c00; border-color: #ffe9a8 }
+.ss-ic { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; overflow: visible }
+.ss-ic .f { fill: currentColor }
+
+/* ---------- entrances ---------- */
+.ss-page .ss-saga, .ss-page .ss-story, .ss-page .ss-battle, .ss-page .ss-mysquad, .ss-page .ss-panel, .ss-page .ss-event { animation: ssIn .5s cubic-bezier(.2,1.15,.3,1) both }
+.ss-page .ss-story { animation-delay: .07s } .ss-page .ss-battle { animation-delay: .13s } .ss-page .ss-mysquad { animation-delay: .19s }
+@keyframes ssIn { from { opacity: 0; transform: translateX(3vw) } }
+.ss-page .ss-heroCard { animation: ssUpIn .55s cubic-bezier(.2,1.2,.3,1) both }
+.ss-page .ss-front .sc, .ss-page .ss-front .sc-empty { animation: ssUpIn .45s cubic-bezier(.2,1.25,.3,1) both }
+.ss-page .ss-front .sc:nth-child(2) { animation-delay: .07s } .ss-page .ss-front .sc:nth-child(3) { animation-delay: .14s }
+@keyframes ssUpIn { from { opacity: 0; transform: translateY(2.6vh) } }
+.ss-page .ss-nav, .ss-page .ss-coll { animation: ssUp .42s ease-out both }
+@keyframes ssUp { from { transform: translateY(100%) } }
+@media (prefers-reduced-motion: reduce) { .ss-page *, .ss-page *::after, .ss-page *::before { animation: none !important } }
+
+/* ========== SEVEN STARS battle polish (keeps the real arena art + existing battle DOM) ========== */
+body.s7 #arena .env, body.s7 #arena .bcs { filter: saturate(.86) brightness(.72) }
+body.s7 #arena::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background: radial-gradient(120% 92% at 50% 46%, #0000 40%, #020814cc 100%) }
+/* glow pools under each active fighter so the cards sit in the scene */
+body.s7 #arena .ar-side { position: relative }
+body.s7 #arena .ar-side::before { content: ""; position: absolute; left: 50%; top: 42%; width: 42vh; height: 42vh; margin: -21vh 0 0 -21vh;
+  z-index: 0; pointer-events: none; border-radius: 50%; filter: blur(1.2vh);
+  background: radial-gradient(circle, #2fb8ff4d 0%, #1b64d82e 42%, #0000 70%) }
+body.s7 #arena .ar-side.ai::before { background: radial-gradient(circle, #e2293f47 0%, #8c143026 42%, #0000 70%) }
+/* angle the two actives toward each other and lift them */
+body.s7 #arena .ar-side.you .ar-active { transform: rotate(-4deg) scale(1.06); transition: transform .2s }
+body.s7 #arena .ar-side.ai .ar-active { transform: rotate(4deg) scale(1.02); transition: transform .2s }
+body.s7 #arena .ar-side.you .ar-active:hover { transform: rotate(-4deg) scale(1.1) }
+/* plates read as glass */
+body.s7 #arena .ar-plate { background: linear-gradient(180deg, #ffffff1a, #04091acc); border: 1px solid #ffffff2b; backdrop-filter: blur(8px) }
+/* hand cards: chamfer + punchier cost */
+body.s7 #arena .ar-hand > * { clip-path: polygon(1vh 0, 100% 0, 100% calc(100% - 1vh), calc(100% - 1vh) 100%, 0 100%, 0 1vh) }
+body.s7 #arena .ar-hand > *:hover { filter: brightness(1.08) }
+/* energy ring + end turn pick up the Seven Stars palette */
+body.s7 #arena .ar-ki { filter: drop-shadow(0 0 1.6vh #2fd0ff66) }
+body.s7 #arena .ar-end { background: linear-gradient(100deg, #ffd451, #f29b00); color: #2a1c00; box-shadow: 0 0 2.6vh #ffab1c66 }
+body.s7 #arena .ar-end b, body.s7 #arena .ar-end small { color: #2a1c00 }
+/* buff / debuff chips wherever the HUD lists effects */
+body.s7 #arena .ar-hud { display: flex; flex-wrap: wrap; gap: .4vh; justify-content: center }
+body.s7 #arena .ar-hud > * { padding: .1vh .6vh; font: 400 1.3vh/1.7 Anton, sans-serif; font-style: italic; border-radius: .3vh;
+  background: #2fb8ff2e; color: #9fe4ff; border: 1px solid #2fb8ff66 }
+body.s7 #arena .ar-stage { font-family: Anton, sans-serif; font-style: italic; letter-spacing: .1em }

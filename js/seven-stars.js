@@ -1,35 +1,42 @@
-// SEVEN STARS UI (Dragon Ball-only game at /next/). Bright landscape console-style screens:
-// Home (hero, saga, STORY/BATTLE, My Squad) and Squad Formation (sprites on platforms, leader panel, collection).
-// Installed by app.js only when window.AUT_NEXT is set. AUT is untouched.
+// SEVEN STARS UI (Dragon Ball-only game at /next/). Deep Space treatment: dark navy, glow pools,
+// glass chamfered panels, cards shown as cards. Installed by app.js when window.AUT_NEXT is set.
 let X = null
-// hand-drawn icons (stroke style matches the mockups: bold white with dark outline)
-const SV = (d, vb = '0 0 48 48') => '<svg class="ss-ic" viewBox="' + vb + '" aria-hidden="true">' + d + '</svg>'
+const SV = (d) => '<svg class="ss-ic" viewBox="0 0 48 48" aria-hidden="true">' + d + '</svg>'
 const IC = {
-  news: SV('<rect x="7" y="9" width="30" height="31" rx="3"/><path d="M37 16h4v20a4 4 0 0 1-8 0"/><rect x="12" y="14" width="20" height="8" class="f"/><path d="M12 27h20M12 32h20M12 36h13"/>'),
-  gift: SV('<rect x="8" y="20" width="32" height="20" rx="2"/><rect x="6" y="14" width="36" height="7" rx="2" class="f"/><path d="M24 14v26"/><path d="M24 14c-4-7-12-7-12-2s8 2 12 2c4 0 12 3 12-2s-8-5-12 2"/>'),
-  missions: SV('<rect x="10" y="9" width="28" height="33" rx="3"/><rect x="17" y="5" width="14" height="8" rx="2" class="f"/><path d="M16 27l6 6 11-13" class="k"/>'),
   gear: SV('<path d="M24 6l4 5 6-2 1 6 6 2-2 6 5 4-5 4 2 6-6 2-1 6-6-2-4 5-4-5-6 2-1-6-6-2 2-6-5-4 5-4-2-6 6-2 1-6 6 2z"/><circle cx="24" cy="24" r="6" class="f"/>'),
-  fighters: SV('<path d="M24 42c-8 0-12-6-12-12 0-3 1-5 3-7l-8-6 10 1-6-12 11 8 2-10 4 10 8-8-4 12 10-2-7 8c3 2 5 5 5 9 0 6-5 9-16 9z"/>'),
-  squad: SV('<circle cx="24" cy="16" r="6"/><circle cx="11" cy="19" r="4.5"/><circle cx="37" cy="19" r="4.5"/><path d="M14 40c0-7 4-12 10-12s10 5 10 12zM3 38c0-5 3-9 8-9 2 0 3 1 4 1M45 38c0-5-3-9-8-9-2 0-3 1-4 1"/>'),
+  fighters: SV('<path d="M24 42c-8 0-12-6-12-12 0-3 1-5 3-7l-8-6 10 1-6-12 11 8 2-10 4 10 8-8-4 12 10-2-7 8c3 2 5 5 5 9 0 6-5 9-16 9z" class="f"/>'),
+  squad: SV('<circle cx="24" cy="15" r="6"/><circle cx="11" cy="19" r="4.5"/><circle cx="37" cy="19" r="4.5"/><path d="M14 40c0-7 4-12 10-12s10 5 10 12zM3 38c0-5 3-9 8-9 2 0 3 1 4 1M45 38c0-5-3-9-8-9-2 0-3 1-4 1"/>'),
   battles: SV('<path d="M8 6l20 20M6 10l4-4M40 6L20 26M42 10l-4-4"/><path d="M13 31l-6 6 4 4 6-6M35 31l6 6-4 4-6-6" class="f"/><path d="M15 27l6 6M33 27l-6 6"/>'),
   menu: SV('<path d="M8 13h32M8 24h32M8 35h32"/>'),
   edit: SV('<path d="M30 8l10 10-20 20H10V28z"/><path d="M26 12l10 10"/>'),
+  filter: SV('<path d="M5 9h38L29 26v14l-10 5V26z"/>'),
 }
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
-const spriteStyle = (c, pose = 0) => c?.sprite ? `background-image:url('${c.sprite.url}');background-size:${c.sprite.cols * 100}% ${c.sprite.rows * 100}%;background-position:${(pose % c.sprite.cols) / (c.sprite.cols - 1) * 100}% ${Math.floor(pose / c.sprite.cols) / (c.sprite.rows - 1) * 100}%` : `background-image:url('${c?.url}');background-size:cover;background-position:50% ${Math.round((c?.fy ?? .22) * 100)}%`
-const face = c => c ? `<i class="ss-face" style="background-image:url('${c.url}');background-position:50% ${Math.round((c.fy ?? .2) * 100)}%"></i>` : '<i class="ss-face empty"></i>'
+const RNAME = { M: 'MYTHIC', X: 'RAINBOW', L: 'LEGEND', E: 'EPIC', R: 'RARE', C: 'COMMON' }
 const stars = n => '★'.repeat(Math.max(1, Math.min(7, n || 3)))
-
-function logo() { return `<div class="ss-logo"><b>SEVEN</b><b>STARS</b><i class="ss-ball"><s></s><s></s><s></s><s></s></i></div>` }
+// a card, shown as a card
+function sCard(c, { cls = '', w = '', name = true, key = true } = {}) {
+  if (!c) return `<div class="sc-empty ${cls}" style="${w ? 'width:' + w : ''}">+</div>`
+  return `<div class="sc ${cls}" style="${w ? 'width:' + w : ''}"${key ? ` data-key="${esc(c.key)}"` : ''}>
+    <u style="background-image:url('${c.url}')"></u>
+    <span class="rr">${RNAME[c.r] || 'CARD'}</span><span class="st">${stars(c.dia)}</span>
+    ${name ? `<span class="nm"><b>${esc(c.name)}</b><s>${esc(c.ver || '')}</s></span>` : ''}</div>`
+}
+function logo() { return `<div class="ss-logo"><b>SEVEN</b><b>STARS</b></div>` }
 function topBar(title) {
   const P = X.P()
-  return `<div class="ss-top">${logo()}${title ? `<button class="ss-back" data-ss="home">‹</button><h1 class="ss-title">${esc(title)}</h1>` : ''}
-    <div class="ss-cur"><span class="ss-pill gem"><i></i>${(P.premium || 0).toLocaleString()}</span><span class="ss-pill coin"><i>Z</i>${(P.coins || 0).toLocaleString()}</span><button class="ss-gear" title="Settings">${IC.gear}</button></div></div>`
+  return `${logo()}${title ? `<h1 class="ss-title">${esc(title)}</h1>` : ''}
+    <div class="ss-cur"><span class="ss-pill gem glass ch"><i></i>${(P.premium || 0).toLocaleString()}</span>
+    <span class="ss-pill coin glass ch"><i></i>${(P.coins || 0).toLocaleString()}</span>
+    <button class="ss-gear glass">${IC.gear}</button></div>`
 }
 function bottomNav(active) {
-  const it = (k, label, ico) => `<button class="ss-nb ${active === k ? 'on' : ''}" data-ss="${k}"><span class="ico">${ico}</span><b>${label}</b></button>`
-  return `<nav class="ss-nav">${it('cards', 'FIGHTERS', IC.fighters)}${it('team', 'SQUAD', IC.squad)}<button class="ss-home ${active === 'home' ? 'on' : ''}" data-ss="home"><i class="ss-ball big"><s></s><s></s><s></s><s></s></i><b>HOME</b></button>${it('battle', 'BATTLES', IC.battles)}${it('menu', 'MENU', IC.menu)}</nav>`
+  const it = (k, label, ico) => `<button class="ss-nb glass ch ${active === k ? 'on' : ''}" data-ss="${k}"><span class="ico">${ico}</span>${label}</button>`
+  return `<nav class="ss-nav">${it('cards', 'FIGHTERS', IC.fighters)}${it('team', 'SQUAD', IC.squad)}
+    <button class="ss-home ${active === 'home' ? 'on' : ''}" data-ss="home"><i class="ss-ball"></i>HOME</button>
+    ${it('battle', 'BATTLES', IC.battles)}${it('menu', 'MENU', IC.menu)}</nav>`
 }
+const layers = () => `<div class="ss-grid"></div><div class="ss-mote"></div>`
 function wire(el) {
   el.querySelectorAll('[data-ss]').forEach(b => b.onclick = () => { const k = b.dataset.ss; if (k === 'menu') return X.toast('Menu coming soon'); X.go(k) })
 }
@@ -37,18 +44,23 @@ const squadCards = () => X.P().team.map(k => k && X.BYKEY[k]).map(c => c ? X.eff
 
 // ---------------- HOME ----------------
 function home(el) {
-  const team = squadCards(), lead = team[0], P = X.P()
+  const team = squadCards(), lead = team[0], P = X.P(), done = 0, total = 8
   el.classList.add('ss-page', 'ss-home-page')
-  el.innerHTML = `<div class="ss-bg"></div>${topBar('')}
-    <div class="ss-profile">${face(lead)}<div><b>${esc((P.name || 'PLAYER').toUpperCase())}</b><small>RANK ${X.level()}</small></div></div>
-    <div class="ss-quick"><button>${IC.news}<b>NEWS</b></button><button>${IC.gift}<b>GIFTS</b><i class="ss-dot">1</i></button><button>${IC.missions}<b>MISSIONS</b></button></div>
-    <div class="ss-hero" style="${spriteStyle(lead, 0)}"></div>
-    <div class="ss-saga"><small>— CONTINUE YOUR SAGA —</small><h2>SAIYAN SAGA</h2><span class="ss-tag">CHAPTER 1 · STAGE 1</span><div class="ss-prog"><i style="width:12%"></i><small>0 / 8 CLEARED</small></div></div>
-    <button class="ss-big story" data-act="story"><b>STORY</b><small>CONTINUE</small><span>›</span></button>
-    <button class="ss-big battle" data-ss="battle"><b>BATTLE</b><small>CHOOSE A FIGHT</small><span>›</span></button>
-    <div class="ss-mysquad" data-ss="team"><b>MY<br>SQUAD</b>${team.slice(0, 3).map(c => `<span class="ss-dia">${face(c)}</span>`).join('')}<em>${IC.edit} EDIT</em></div>
-    <button class="ss-event"><i style="${team[1] ? `background-image:url('${team[1].url}')` : ''}"></i><b>THE SAIYAN<br>INVASION</b><small>CHAPTER 1</small><span>›</span></button>
-    ${bottomNav('home')}`
+  el.innerHTML = `${layers()}${topBar('')}
+    <div class="ss-pool" style="left:7vw;top:15vh;width:52vh;height:52vh"></div>
+    <div class="ss-heroCard">${sCard(lead, { cls: 'lead', key: false })}</div>
+    <div class="ss-heroChips">${lead?.lead ? `<span class="chip ki">LEADER</span><span class="chip up">${esc(lead.lead.cats[0].toUpperCase())} +${lead.lead.pct}%</span>` : ''}</div>
+    <div class="ss-saga"><div class="ss-kick">CONTINUE YOUR SAGA</div><h2>SAIYAN SAGA</h2>
+      <span class="ss-tag glass">CHAPTER 1 • STAGE ${done + 1}</span>
+      <div class="ss-seg" style="margin-top:1.2vh">${Array.from({ length: total }, (_, i) => `<s class="${i < done ? 'f' : ''}"></s>`).join('')}</div></div>
+    <button class="ss-btn y ch ss-story" data-act="story"><b>STORY</b><small>CONTINUE</small><i>›</i></button>
+    <button class="ss-btn c ch ss-battle" data-ss="battle"><b>BATTLE</b><small>CHOOSE A FIGHT</small><i>›</i></button>
+    <div class="ss-mysquad glass ch" data-ss="team"><b>MY<br>SQUAD</b>
+      ${team.slice(0, 3).map((c, i) => sCard(c, { cls: i === 0 ? 'lead' : '', name: false, key: false, w: '6vh' })).join('')}
+      <em>${IC.edit} EDIT</em></div>
+    <button class="ss-event glass ch">${sCard(team[1], { name: false, key: false, w: '4.6vh' })}
+      <div><b>THE SAIYAN INVASION</b><br><small>CHAPTER 1</small></div></button>
+    <div class="ss-vig"></div>${bottomNav('home')}`
   el.querySelector('[data-act=story]').onclick = () => X.toast('Story mode is next on the roadmap!')
   wire(el)
 }
@@ -59,33 +71,47 @@ function squad(el) {
   const P = X.P(), team = squadCards(), lead = team[0]
   el.classList.add('ss-page', 'ss-squad-page')
   const LI = X.leaderInfo(team.slice(0, 3).filter(Boolean)), power = X.teamPower(team.filter(Boolean))
-  const leadTxt = lead?.lead ? `${lead.lead.cats.join(' & ').toUpperCase()}` : '—'
-  const plat = (i, cls) => { const c = team[i]; return `<div class="ss-plat ${cls} ${SEL === i ? 'sel' : ''}" data-slot="${i}">${i === 0 ? '<span class="ss-lead-tag">LEADER</span>' : ''}<div class="ss-sprite" style="${c ? spriteStyle(c, 0) : ''}"></div><i class="ss-pad"></i><b>${c ? esc(c.name) : '+'}</b></div>` }
   const owned = X.owned().map(c => X.eff(c))
-  el.innerHTML = `<div class="ss-bg ss-cap"></div>${topBar('SQUAD FORMATION')}
-    <div class="ss-teams">${[1, 2, 3, 4, 5, 6].map(n => `<button class="${n === 1 ? 'on' : ''}">${n}</button>`).join('')}</div>
-    <div class="ss-count">${team.slice(0, 3).filter(Boolean).length} / 3 BATTLE FIGHTERS</div>
-    <div class="ss-stage">${plat(1, 'l')}${plat(0, 'c')}${plat(2, 'r')}</div>
-    <div class="ss-options"><b>LINEUP OPTIONS</b><small>Extra choices before battle</small>${[3, 4, 5].map(i => `<button class="ss-opt ${SEL === i ? 'sel' : ''}" data-slot="${i}">${team[i] ? face(team[i]) : '+'}</button>`).join('')}</div>
-    <aside class="ss-panel">
-      <div class="ss-pn"><h2>${esc(lead?.name || '—')}</h2><span class="ss-lead-badge">✓ LEADER</span></div>
-      <div class="ss-ver">${esc(lead?.ver || '')}</div><div class="ss-stars">${stars(lead?.dia)}</div>
-      <div class="ss-skill"><span class="lab">LEADER SKILL</span><b>${esc(leadTxt)}</b><ul>${lead?.lead ? `<li>+${lead.lead.pct}% HP</li><li>+${lead.lead.pct}% ATK &amp; DEF</li>${lead.lead.ki ? `<li>+${lead.lead.ki} Energy per turn</li>` : ''}` : ''}</ul></div>
-      <div class="ss-z"><span class="lab">Z ABILITY</span><p>${esc(lead?.pas?.d?.split('Z Ability:')[1] || '')}</p></div>
-      <div class="ss-pow"><span class="lab">SQUAD POWER</span><b>${power.toLocaleString()}</b></div>
-      <div class="ss-boost">${LI.n}/3 FIGHTERS BOOSTED BY LEADER</div>
-      <button class="ss-save">SAVE SQUAD</button>
-    </aside>
-    <div class="ss-coll"><h3>FIGHTER<br>COLLECTION</h3><div class="ss-row">${owned.map(c => `<button class="ss-cc ${P.team.includes(c.key) ? 'in' : ''}" data-key="${esc(c.key)}">${face(c)}</button>`).join('')}${Array.from({ length: Math.max(0, 6 - owned.length) }, () => '<span class="ss-cc lock">🔒</span>').join('')}</div>
-      <div class="ss-filt"><button class="on">ALL</button><button>SAIYANS</button><button>NAMEKIANS</button></div></div>
-    ${bottomNav('team')}`
-  // tap a slot to select it, tap a fighter to place them there (swaps if already in the squad)
+  const slot = (i, big) => team[i]
+    ? sCard(team[i], { cls: (i === 0 ? 'lead ' : '') + (SEL === i ? 'sel ' : '') + (big ? 'big' : ''), key: false }).replace('<div class="sc ', `<div data-slot="${i}" class="sc `)
+    : `<div class="sc-empty ${SEL === i ? 'sel' : ''} ${big ? 'big' : ''}" data-slot="${i}">+</div>`
+  // gear rig: same 3-slot shape as the main game (Gold / Silver / Bronze), no items wired up yet
+  const rig = `<div class="ss-rig"><span class="lab">GEAR</span>
+    <div class="ss-rigrow">
+      <div class="ss-slot g"><i>G</i><b>+</b><small>SLOT 1</small></div>
+      <div class="ss-slot s"><i>S</i><b>+</b><small>SLOT 2</small></div>
+      <div class="ss-slot b"><i>B</i><b>+</b><small>SLOT 3</small></div>
+      <div class="ss-rigtot"><b>+0</b><small>GEAR POWER</small></div></div></div>`
+  el.innerHTML = `${layers()}${topBar('SQUAD FORMATION')}
+    <div class="ss-teams">${[1, 2, 3, 4, 5, 6].map(n => `<button class="glass ch ${n === 1 ? 'on' : ''}">${n}</button>`).join('')}</div>
+    <div class="ss-pool" style="left:12vw;top:22vh;width:44vh;height:44vh"></div>
+    <div class="ss-front"><div class="ss-kick">BATTLE FIGHTERS &nbsp;${team.slice(0, 3).filter(Boolean).length} / 3</div>
+      <div class="ss-row3">${slot(1)}${slot(0, true)}${slot(2)}</div></div>
+    <div class="ss-bench"><div class="ss-kick">LINEUP OPTIONS &nbsp;${team.slice(3, 6).filter(Boolean).length} / 3</div>
+      <div class="ss-rowb">${[3, 4, 5].map(i => slot(i)).join('')}</div></div>
+    <aside class="ss-panel glass ch2">
+      <div class="ss-pn"><h2>${esc(lead?.name || '—')}</h2>${lead ? '<span class="ss-badge">LEADER</span>' : ''}</div>
+      <div style="display:flex;gap:.6vw;align-items:center"><span class="ss-ver">${esc(lead?.ver || '')}</span><span class="ss-stars">${stars(lead?.dia)}</span></div>
+      <div class="ss-skill"><span class="lab">LEADER SKILL</span><b>${lead?.lead ? esc(lead.lead.cats.join(' & ').toUpperCase()) : '—'}</b>
+        <ul>${lead?.lead ? `<li>+${lead.lead.pct}% HP</li><li>+${lead.lead.pct}% ATK &amp; DEF</li>${lead.lead.ki ? `<li>+${lead.lead.ki} Energy per turn</li>` : ''}` : '<li>No leader set</li>'}</ul></div>
+      <div class="ss-z"><span class="lab cy">Z ABILITY</span><p>${esc((lead?.pas?.d || '').split('Z Ability:')[1] || '—')}</p></div>
+      ${rig}
+      <div class="ss-pow"><span>SQUAD POWER</span><b>${power.toLocaleString()}</b></div>
+      <div class="ss-boost">+${LI.lead ? LI.lead.pct : 0}% TEAM BOOST · ${LI.n}/3 BOOSTED</div>
+      <button class="ss-btn y ss-save"><b>SAVE SQUAD</b></button></aside>
+    <div class="ss-coll glass"><b>FIGHTER<br>COLLECTION</b>
+      <button class="ss-gear glass" style="border-radius:.4vh">${IC.filter}</button>
+      <div class="ss-row">${owned.map(c => sCard(c, { cls: P.team.includes(c.key) ? 'lead' : '', name: false })).join('')}
+        ${Array.from({ length: Math.max(0, 6 - owned.length) }, () => '<div class="sc-empty"></div>').join('')}</div>
+      <div class="ss-filt"><button class="glass ch on">ALL</button><button class="glass ch">SAIYANS</button><button class="glass ch">NAMEKIANS</button></div></div>
+    <div class="ss-vig"></div>${bottomNav('team')}`
   el.querySelectorAll('[data-slot]').forEach(s => s.onclick = () => { SEL = +s.dataset.slot; X.rerender() })
-  el.querySelectorAll('.ss-cc[data-key]').forEach(b => b.onclick = async () => {
+  el.querySelectorAll('.ss-coll .sc[data-key]').forEach(b => b.onclick = async () => {
     const k = b.dataset.key, t = P.team.slice(), from = t.indexOf(k)
     if (from >= 0) [t[from], t[SEL]] = [t[SEL], t[from]]; else t[SEL] = k
     const r = await X.act('team', { team: t }); if (!r.error) X.rerender()
   })
+  el.querySelectorAll('.ss-slot').forEach(s => s.onclick = () => X.toast('Gear comes to Seven Stars next'))
   el.querySelector('.ss-save').onclick = () => X.toast('Squad saved', 'ok')
   wire(el)
 }
