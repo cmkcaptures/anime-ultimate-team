@@ -2772,7 +2772,7 @@ function transferCampaignPage(el) {
   const progress = P.transferCampaign || {}
   const cast = new Map(Object.values(X.BYKEY).map(card => [card.id, card]))
   const squad = P.team.filter(key => key && P.club.cards?.[key]?.n > 0 && X.BYKEY[key])
-  const hero = h('section', 'bhero camp-hero', '<div><span class="sh-tag">CAMPAIGN</span><h2>THE TRANSFER SEAL</h2><p>Bring your squad or borrow the story cast. Opposition uses fixed baseline stats.</p></div>')
+  const hero = h('section', 'bhero camp-hero', '<div><span class="sh-tag">CAMPAIGN</span><h2>THE TRANSFER SEAL</h2><p>Bring your squad or borrow the story cast. The opposition scales to your lineup.</p></div>')
   const team = h('button', 'btn dark sm', squad.length ? 'EDIT MY SQUAD' : 'BUILD MY SQUAD')
   team.onclick = () => X.go('team')
   hero.firstElementChild.append(team)
@@ -3384,7 +3384,7 @@ export function startBattle(stage) {
       timer.hidden = f.formExpires == null && gtForm(f) !== 4
       if (gtForm(f) === 4) timer.textContent = 'RAGE ' + f.gtRage + '/3' + (f.gtRemembered ? ' · SSJ4 READY' : '')
       else if (!timer.hidden) timer.textContent = (f.pe.fusionStage === 2 ? 'FUSION · ' : 'BARYON · ') + (f.formExpires - (s.formTurn || 0)) + ' TURNS LEFT'
-      const standardForm = !stage.storyTeam && !f.card.transformations && !f.transformed && !!f.card.form && f.card.ovr >= 88
+      const standardForm = !stage.storyTeam && !f.card.transformations && !f.transformed && f.card.ovr >= 88
       tb.hidden = !partner && !next && !standardForm
       tb.disabled = false
       tb.setAttribute('aria-disabled', String(!my || !ok))
