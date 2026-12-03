@@ -1,3 +1,7 @@
+## 3 Dec 2026 · Claude · Rebuilt the 8 Codex/ChatGPT signatures
+
+Rebuilt gohan_beast (violet charge + gold lightning, drilling helix SBC with spin rings that pierces through), gogeta_ssj4 (giant blue sphere w/ crimson SSJ4 bolts, ×100 slam, screen-filling beam), ulquiorra_segunda (green javelin forms, thrown, towering green explosion dome), grimmjow_sexta (blood drop ignites cero, crimson-ringed sphere, beam with red double helix), ichigo_vasto_lorde (horns cero: black core, red edges, black lightning, darkened screen), sukuna_final (shrine rises from blood sea, unseen slashes shred the screen, World-Cutting Slash splits it diagonally), gojo_is_back (赫 Red + 蒼 Blue orbit in and fuse into 虚式「茈」, erasing a black line through the world), madara_susanoo (Susanoo forms in layers: ribs, armour, eyes, wings, then a giant blade sweep). All now use the shared engine look (no quiet/timeline overrides), long timeline. Old Codex assets (gogeta-plasma.webp etc.) are no longer referenced by these. Cache chain sx22. Preview: ?supers.
+
 ## 2 Dec 2026 · Codex · Original card PvE turn-system migration
 
 Reworked original AUT PvE to choose three fighters from the existing six-card squad, first chosen leads, one active and one action per turn. Kept all 739 current cards, current kit definitions, gear, levels, diamonds, Limit Breaks, unlocks and saves. `/next/` and its new sprite kits are separate and untouched. Live PvP keeps its synchronized legacy combat rules.
