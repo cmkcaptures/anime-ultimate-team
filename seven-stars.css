@@ -113,7 +113,7 @@ body.s7 #pages, body.s7 .page { padding: 0 !important }
 .ss-front { position: absolute; left: 3vh; top: 15.5vh; z-index: 10 }
 .ss-row3 { display: flex; gap: 1.2vh; align-items: flex-end; margin-top: 1vh }
 .ss-row3 > * { width: 15.4vh } .ss-row3 > .big { width: 19vh }
-.ss-bench { position: absolute; left: 3vh; top: 52vh; z-index: 10 }
+.ss-bench { position: absolute; left: 3vh; top: 50vh; z-index: 10 }
 .ss-bench .ss-rowb { display: flex; gap: 1.2vh; margin-top: 1vh } .ss-bench .ss-rowb > * { width: 11vh }
 .ss-panel { position: absolute; right: 1.4vh; top: 7vh; width: 48vh; z-index: 20; padding: 1.4vh 2vh; display: grid; gap: .9vh }
 .ss-panel h2 { font-size: 4.6vh; line-height: .92 }
@@ -148,12 +148,25 @@ body.s7 #pages, body.s7 .page { padding: 0 !important }
 .ss-rigtot { margin-left: auto; text-align: right }
 .ss-rigtot b { display: block; font-size: 2.8vh; color: var(--yel); line-height: 1 }
 .ss-rigtot small { font: 400 1.3vh/1 Anton; font-style: italic; color: #9fd8ff }
-.ss-coll { position: absolute; left: 0; right: 0; bottom: 10.4vh; height: 14vh; z-index: 18; display: flex; align-items: center; gap: .7vh; padding: 0 1.4vh; border-left: 0; border-right: 0 }
-.ss-coll > b { font-size: 1.9vh; line-height: .95 }
-.ss-coll .ss-row { display: flex; gap: .6vh; margin-left: .6vh }
-.ss-coll .sc, .ss-coll .sc-empty { width: 9.4vh }
-.ss-filt { margin-left: auto; display: flex; gap: .5vh }
-.ss-filt button { padding: .4vh 1vh; font-size: 1.7vh; font-style: italic }
+.ss-coll { position: absolute; left: 0; right: 50vh; bottom: 10.4vh; height: 16.4vh; z-index: 18; display: flex; align-items: stretch;
+  gap: 1.2vh; padding: 1vh 1.4vh; border-left: 0; border-right: 0 }
+.ss-collhd { flex: 0 0 20vh; display: grid; align-content: center; gap: .5vh }
+.ss-collhd > b { font-size: 1.9vh; line-height: .95 }
+.ss-collhd small { font: 400 1.3vh/1 Anton, sans-serif; font-style: italic; letter-spacing: .18em; color: #7fa8cc }
+.ss-collhd small i { font-style: italic; color: var(--yel) }
+/* the strip scrolls now: the whole roster lives here, not just the first few */
+.ss-coll .ss-row { flex: 1 1 auto; display: flex; gap: .7vh; align-items: center; overflow-x: auto; overflow-y: hidden;
+  padding-bottom: .4vh; scrollbar-width: thin; scroll-behavior: smooth }
+.ss-coll .ss-row::-webkit-scrollbar { height: .6vh }
+.ss-coll .ss-row::-webkit-scrollbar-thumb { background: #2fb8ff55; border-radius: 1vh }
+.ss-coll .sc, .ss-coll .sc-empty { flex: 0 0 auto; width: 9.6vh; cursor: pointer; transition: transform .14s ease }
+.ss-coll .sc:hover { transform: translateY(-.4vh) }
+.ss-coll .sc.used { opacity: .55; filter: saturate(.6) }
+/* .sc::after is the full-card scrim (inset:0), so top:auto is what keeps this a bottom strip */
+.ss-coll .sc.used::after { content: "IN SQUAD"; position: absolute; left: 0; right: 0; top: auto; bottom: 0; z-index: 5; text-align: center;
+  font: 400 1.1vh/1.9 Anton, sans-serif; font-style: italic; background: #ffd93de6; color: #2a1c00; letter-spacing: .06em }
+.ss-filt { display: flex; gap: .4vh }
+.ss-filt button { padding: .3vh .9vh; font-size: 1.4vh; font-style: italic }
 .ss-filt button.on { background: linear-gradient(180deg, #ffe176, var(--yel2)); color: #2a1c00; border-color: #ffe9a8 }
 .ss-ic { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; overflow: visible }
 .ss-ic .f { fill: currentColor }

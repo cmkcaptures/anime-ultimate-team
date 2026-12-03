@@ -434,3 +434,4 @@ Engine helpers on `E`: `orb(x,y,r,C,a)`, `beam(sx,sy,len,base,t,a,layers,dir)`, 
 - Seven Stars roster wave 1: Tien, Gohan, Nappa, Great Ape Vegeta, Yamcha, Saibamen, Cui (10 fighters).
 - Seven Stars roster wave 2: Vegeta (Namek), Frieza, Ginyu Force, Krillin, Zarbon, Dodoria (16 fighters).
 - Seven Stars Fighters screen reworked: rarity tabs, sort, denser grid, OVR badges.
+- Seven Stars Squad screen reworked: scrolling collection strip, real rarity filter, slot hint.

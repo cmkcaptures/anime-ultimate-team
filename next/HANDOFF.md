@@ -164,3 +164,15 @@ was pulled up to [93,80,85,81,92,80]; a band check runs in the wave scripts now.
 - Grid columns dropped to `minmax(11.4vh, 1fr)`: 16 fighters fit on one screen at 16:9 with no scroll.
 - `sCard(c, { ovr: true })` draws an **OVR badge** on the tile, tinted per rarity. The IN SQUAD strip
   moved up to 6.3vh so it clears that badge.
+
+## Squad screen rework
+- The fighter collection strip **scrolls horizontally** and holds the whole roster, sorted by OVR,
+  instead of the first few cards running off under the panel. It also stops at `right: 50vh` so it
+  clears the leader panel.
+- Its rarity filter is real now (ALL / MYTHIC / LEGEND / RARE, state in `SRAR`); the old
+  ALL / SAIYANS / NAMEKIANS buttons were decorative.
+- A **FILLING <slot>** hint names the slot you are about to fill (`SLOTN`), and cards already in the
+  squad are dimmed with an IN SQUAD strip.
+- The 1-6 squad tabs now say saved squads come later rather than silently doing nothing.
+- Gotcha: `.sc::after` is the full-card scrim at `inset: 0`. Any `.sc...::after` override must set
+  `top: auto` or it covers the whole card and hides the art.

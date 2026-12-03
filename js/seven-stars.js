@@ -77,12 +77,16 @@ function home(el) {
 }
 
 // ---------------- SQUAD FORMATION ----------------
-let SEL = 0
+let SEL = 0, SRAR = 'ALL'
+const SLOTN = ['BATTLE 1 · LEADER', 'BATTLE 2', 'BATTLE 3', 'OPTION 1', 'OPTION 2', 'OPTION 3']
 function squad(el) {
   const P = X.P(), team = squadCards(), lead = team[0]
   el.classList.add('ss-page', 'ss-squad-page')
   const LI = X.leaderInfo(team.slice(0, 3).filter(Boolean)), power = X.teamPower(team.filter(Boolean))
   const owned = X.owned().map(c => X.eff(c))
+  // the strip scrolls, so show everything - best first, and the rarity tabs narrow it
+  const pool = (SRAR === 'ALL' ? owned : owned.filter(c => rOf(c) === SRAR))
+    .slice().sort((x, y) => (y.ovr || 0) - (x.ovr || 0) || x.name.localeCompare(y.name))
   const slot = (i, big) => team[i]
     ? sCard(team[i], { cls: (i === 0 ? 'lead ' : '') + (SEL === i ? 'sel ' : '') + (big ? 'big' : '') }).replace('<div class="sc ', `<div data-slot="${i}" class="sc `)
     : `<div class="sc-empty ${SEL === i ? 'sel' : ''} ${big ? 'big' : ''}" data-slot="${i}">+</div>`
@@ -110,11 +114,13 @@ function squad(el) {
       <div class="ss-pow"><span>SQUAD POWER</span><b>${power.toLocaleString()}</b></div>
       <div class="ss-boost">+${LI.lead ? LI.lead.pct : 0}% TEAM BOOST · ${LI.n}/3 BOOSTED</div>
       <button class="ss-btn y ss-save"><b>SAVE SQUAD</b></button></aside>
-    <div class="ss-coll glass"><b>FIGHTER<br>COLLECTION</b>
-      <button class="ss-gear glass" style="border-radius:.4vh">${IC.filter}</button>
-      <div class="ss-row">${owned.map(c => sCard(c, { cls: P.team.includes(c.key) ? 'lead' : '', name: false })).join('')}
-        ${Array.from({ length: Math.max(0, 6 - owned.length) }, () => '<div class="sc-empty"></div>').join('')}</div>
-      <div class="ss-filt"><button class="glass ch on">ALL</button><button class="glass ch">SAIYANS</button><button class="glass ch">NAMEKIANS</button></div></div>
+    <div class="ss-coll glass">
+      <div class="ss-collhd">
+        <b>FIGHTER COLLECTION</b>
+        <small>FILLING <i>${SLOTN[SEL]}</i></small>
+        <div class="ss-filt">${['ALL', 'M', 'L', 'R'].map(r => `<button class="glass ch ${r === SRAR ? 'on' : ''}" data-srar="${r}">${r === 'ALL' ? 'ALL' : r === 'M' ? 'MYTHIC' : r === 'L' ? 'LEGEND' : 'RARE'}</button>`).join('')}</div>
+      </div>
+      <div class="ss-row">${pool.map(c => sCard(c, { ovr: true, cls: P.team.includes(c.key) ? 'lead used' : '', name: false })).join('') || '<p class="ss-fnone">Nothing at that rarity.</p>'}</div></div>
     <div class="ss-vig"></div>${bottomNav('team')}`
   el.querySelectorAll('[data-slot]').forEach(s => s.onclick = () => { SEL = +s.dataset.slot; X.rerender() })
   el.querySelectorAll('.ss-coll .sc[data-key]').forEach(b => b.onclick = async () => {
@@ -122,8 +128,13 @@ function squad(el) {
     if (from >= 0) [t[from], t[SEL]] = [t[SEL], t[from]]; else t[SEL] = k
     const r = await X.act('team', { team: t }); if (!r.error) X.rerender()
   })
+  el.querySelectorAll('[data-srar]').forEach(b => b.onclick = () => { SRAR = b.dataset.srar; X.rerender() })
+  el.querySelectorAll('.ss-teams button').forEach((b, i) => b.onclick = () => { if (i) X.toast('Saved squads come later - one squad for now') })
   el.querySelectorAll('.ss-slot').forEach(s => s.onclick = () => X.toast('Gear comes to Seven Stars next'))
   el.querySelector('.ss-save').onclick = () => X.toast('Squad saved', 'ok')
+  // keep the fighter you are about to place in view when the strip is long
+  const sel = el.querySelector('.ss-coll .sc.sel') || el.querySelector('.ss-coll .sc.used')
+  if (sel) sel.scrollIntoView({ block: 'nearest', inline: 'nearest' })
   wire(el)
 }
 
