@@ -1,3 +1,4 @@
+import { installPearlShell, renderPearlHome, finishPearlPage } from './pearl-ui.js?v=pearl1'
 import { showPatchNotes } from './patch-notes.js?v=nc1'
 import { GEAR_BASES, TIERS as GEAR_TIERS, SLOT_TIER, MAIN_LABEL, gearIcon, mainStats, subText, applyGear, gearReqOk, GEAR_REQ } from './gear.js?v=nc1'
 import { radioButton } from './radio.js?v=claude-music-2'
@@ -12,7 +13,7 @@ import { cardCounterPage } from './card-counter.js?v=counter-1'
 import { matchesCard, spendableCopies, keepReveal } from './qol.js?v=qol-1'
 import { formCard } from './transformations.js?v=nc1'
 import { createFX } from './fx2d.js?v=mobile-render'
-import { initBattle, battlePage, startBattle, synergy, beats, SYN, combosFor, DRAGONS, isDragon, leadHits, leaderInfo, teamAuras, auraHits, AURA_PCT, tagsOf, teamLinks, squadBond, multiverse } from './battle.js?v=pve-turns1'
+import { initBattle, battlePage, startBattle, synergy, beats, SYN, combosFor, DRAGONS, isDragon, leadHits, leaderInfo, teamAuras, auraHits, AURA_PCT, tagsOf, teamLinks, squadBond, multiverse } from './battle.js?v=pearl1'
 const ARCH_ICON = { Protagonist: '🔥', Rival: '⚡', Mentor: '📖', Sovereign: '👑', Monster: '👹', Blademaster: '⚔️', Tactician: '🧠', Berserker: '💥', Guardian: '🛡️', Heroine: '🌸', Speedster: '💨' }
 const auraTag = t => t.startsWith('ARCH:') ? (ARCH_ICON[t.slice(5)] || '') + ' ' + t.slice(5) : t.startsWith('S:') ? ANAME(t.slice(2)) : t
 import * as ACC from './account.js?v=claude-backup-1'
@@ -262,6 +263,7 @@ function go(name, arg, opts = {}) {
   if (curEl) { const old = curEl; old.classList.add('out'); old.style.setProperty('--dir', dir * 26 + 'px'); setTimeout(() => old.remove(), 240) }
   $('#pages').append(el); curEl = el
   PAGES[name](el, arg)
+  finishPearlPage(el, name, h)
   if (name === 'cards' && arg !== 'counter') el.scrollTop = CF.scroll || 0
   el.classList.add('in'); setTimeout(() => el.classList.remove('in'), 900)
   $('#ptitle').textContent = TITLES[name] || ''
@@ -269,15 +271,18 @@ function go(name, arg, opts = {}) {
   document.querySelectorAll('#nav button').forEach((b, i) => { const on = b.dataset.go === tab; b.classList.toggle('on', on); if (on) { $('#navPill').style.setProperty('--i', i); $('#navPill').style.setProperty('--py', navTop(b) + 'px') } })
   $('#fab').hidden = name !== 'home'
 }
-const rerender = () => { if (curEl && PAGES[CUR]) { const scroll = curEl.scrollTop; curEl.innerHTML = ''; PAGES[CUR](curEl, CURARG); curEl.scrollTop = scroll } }
+const rerender = () => { if (curEl && PAGES[CUR]) { const scroll = curEl.scrollTop; curEl.innerHTML = ''; PAGES[CUR](curEl, CURARG); finishPearlPage(curEl, CUR, h); curEl.scrollTop = scroll } }
 document.querySelectorAll('#nav button').forEach(b => b.onclick = () => go(b.dataset.go))
 $('#fab').onclick = () => go('missions')
 $('#lvlBtn').onclick = () => go('missions')
+installPearlShell({ h, go, openModal, closeModal })
 
 // ================= modal sheet =================
 function openModal(build, full) {
   const m = $('#modal'); m.innerHTML = ''; m.hidden = false; m.classList.toggle('full', !!full)
-  const sh = h('div', 'sheet'); sh.append(h('div', 'grab')); m.append(sh); build(sh)
+  const sh = h('div', 'sheet'); sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true')
+  const close = h('button', 'au-sheet-close', 'CLOSE'); close.type = 'button'; close.setAttribute('aria-label', 'Close dialog'); close.onclick = closeModal
+  sh.append(close, h('div', 'grab')); m.append(sh); build(sh)
   m.onclick = e => { if (e.target === m) closeModal() }
   return sh
 }
@@ -296,52 +301,8 @@ setInterval(() => {
 
 // ================= HOME =================
 let homeIdx = 0
-PAGES.home = (el) => {
-  if (new URLSearchParams(location.search).get('pvp') && !window.__pvpGo) { window.__pvpGo = 1; try { sessionStorage.setItem('bmode', 'live') } catch { } setTimeout(() => go('battle'), 0) }
-  { const R = ST.rift; if (false && R && R.open && !R.done) { /* rifts paused */ const inv = POOL.filter(c => c.name === R.invader).sort((a, b) => b.ovr - a.ovr)[0], b = h('button', 'rift-alert', `<i style="background-image:url('${inv ? inv.url : ''}')"></i><span><small>🌀 DIMENSIONAL RIFT · CLOSES IN ${Math.max(1, Math.ceil((R.closes - Date.now()) / 60000))} MIN</small><b>${R.title.toUpperCase()}!</b></span><em>SEAL IT ›</em>`); b.onclick = () => { try { sessionStorage.setItem('bmode', 'rift') } catch { } go('battle') }; el.append(b) } }
-  const B = ST.banner, partner = P.avatar && BYKEY[P.avatar], feat = partner || (B ? BYKEY[B.featured[0]] : POOL.slice().sort((a, b) => b.ovr - a.ovr)[0])
-  const lob = h('section', 'lobby')
-  // featured sticker card
-  const fc = h('button', 'lb-feat')
-  fc.style.setProperty('--art', `url("${feat.url}")`); fc.style.setProperty('--fx', Math.round((feat.fx ?? .5) * 100) + '%'); fc.style.setProperty('--fy', Math.round((feat.fy ?? .22) * 100) + '%')
-  fc.innerHTML = `<i class="lb-art"></i><span class="lb-tag"><small>${partner ? 'YOUR PARTNER · 相棒' : B ? 'LIMITED BANNER · 限定' : 'FEATURED · 注目'}</small><b>${feat.name}</b><em>${feat.ver}</em>${B && B.ends > now() ? `<em class="lb-ends">⏳ Banner ends in <span data-until="${B.ends - SKEW}" data-done="Ended"></span></em>` : ''}</span>${partner ? `<span class="lb-say">${partnerLine(feat)}</span>` : ''}`
-  fc.onclick = () => { if (!partner) return go('shop'); const sy = fc.querySelector('.lb-say'); sy.textContent = partnerLine(feat); sy.classList.remove('pop'); void sy.offsetWidth; sy.classList.add('pop') }
-  // menu
-  const mn = h('div', 'lb-menu')
-  const art = c => c ? `style="--art:url('${c.url}');--fx:${Math.round((c.fx ?? .5) * 100)}%;--fy:${Math.round((c.fy ?? .22) * 100)}%"` : ''
-  const pick = f => POOL.filter(f).sort((a, b) => b.ovr - a.ovr)[0]
-  const mb = (cls, jp, title, sub, c, fn, badge) => { const b = h('button', 'lb-b ' + cls, `<i class="lb-im" ${art(c)}></i><i class="lb-gl"></i><i class="lb-wm">${jp}</i>${badge ? `<span class="lb-new">${badge}</span>` : ''}<span class="lb-tx"><small>${jp}</small><b>${title}</b>${sub ? `<em>${sub}</em>` : ''}</span>`); b.onclick = fn; return b }
-  const owned1 = (P.team || []).map(k => BYKEY[k]).find(Boolean)
-  mn.append(
-    mb('main', 'バトル', 'BATTLE', 'Story · Tower · Arcs · Event', pick(c => c.anime === 'DBZ') || feat, () => go('battle'), ST.event ? 'EVENT LIVE' : ''),
-    mb('c-sum', '召喚', 'SUMMON', B && B.ends > now() ? `Banner · <span data-until="${B.ends - SKEW}" data-done="Ended"></span>` : 'Packs', feat, () => go('shop'), 'NEW'),
-    mb('c-team', 'チーム', 'TEAM', teamSub(), owned1 || pick(c => c.anime === 'FT'), () => go('team')),
-    mb('c-cards', 'コレクション', 'CARDS', Object.keys(club()).length + ' owned', pick(c => c.anime === 'BLE'), () => go('cards')),
-  )
-  { const L = ST.onb, left = L.filter(x => !x.claimed); if (left.length) el.append(onbBlock(L)) }
-  lob.append(fc, mn); el.append(lob)
-  try { homeLife({ el, ST, P, POOL, BYKEY, go, cardDetail, leaderboard: ACC.leaderboard, now }) } catch (e) { console.warn('homeLife', e) }
-  // quick strip: free packs, wonder pick, pass, players
-  const F = ST.free, W = ST.wonderE, full = F.charges >= F.max, qs = h('div', 'lb-quick')
-  const q = (title, jp, sub, fn, hot) => { const b = h('button', 'lb-q' + (hot ? ' hot' : ''), `<small>${jp}</small><b>${title}</b><em>${sub}</em>`); b.onclick = fn; return b }
-  qs.append(
-    q('FREE PACK', '無料', F.charges ? F.charges + ' ready' : `<span data-until="${F.next}"></span>`, async () => { if (!ST.free.charges) return go('shop'); const r = await act('freePack'); if (!r.error) openPack('standard') }, F.charges > 0),
-    q('WONDER PICK', 'ワンダー', W.charges + '/' + W.max + ' energy', () => go('wonder'), W.charges > 0),
-    q('SEASON PASS', 'パス', ST.pass ? 'Tier ' + ST.pass.tier : '', () => go('pass')),
-    q('HOW TO PLAY', '遊び方', 'Guide for new players', () => go('guide'), !ST.profile.guideSeen),
-    q('ARMORY', '武器庫', Object.keys(ST.gear?.items || {}).length + ' gear', () => go('armory')),
-    q('🔥 ' + (ST.login.streak || 0) + '-DAY STREAK', 'ログイン', ST.login.can ? 'Day ' + (ST.login.next + 1) + ' reward ready!' : ST.login.nextM ? (ST.login.nextM - ST.login.streak) + ' days to the ' + ST.login.nextM + '-day bonus' : 'Come back tomorrow', () => loginSheet(), ST.login.can),
-    q('PLAYERS', 'ランキング', 'Leaderboard', () => go('players')),
-  )
-  el.append(todoStrip())
-  el.append(qs)
-  if (ST.login.can && !window.__loginShown) { window.__loginShown = 1; setTimeout(loginSheet, 700) }
-  el.append(showcaseBlock())
-  const recent = (P.last || []).map(k => BYKEY[k]).filter(Boolean).map(eff)
-  const sec = h('div', 'sec', `<h3>LAST PULLS</h3><button class="link">MY CARDS ›</button>`); sec.querySelector('button').onclick = () => go('cards'); el.append(sec)
-  const rs = h('div', 'recent'); if (recent.length) recent.forEach(c => { const im = cardImg(c, 220); im.onclick = () => cardDetail(c.key); im.className = 'tap'; rs.append(im) }); else rs.innerHTML = '<span class="muted" style="font-weight:700">Open a pack to see your pulls here.</span>'
-  el.append(rs)
-}
+PAGES.home = el => renderPearlHome(el, { h, P, ST, POOL, BYKEY, eff, cardImg, cardDetail, go, act, openPack, now, loginSheet, onbBlock, todoStrip, showcaseBlock, homeLife, leaderboard: ACC.leaderboard })
+
 function claimableCount() {
   let n = ST.login.can ? 1 : 0
   n += (ST.rewards || []).filter(r => r.done && !r.claimed).length + (ST.ach || []).filter(x => x.done && !x.claimed).length
@@ -500,7 +461,7 @@ PAGES.cards = (el, view) => {
     shred.onclick = async () => { if (!confirm('Shred ' + dc.n + ' spare duplicates into shards? One copy of each card is kept.')) return; const r = await act('shred', { all: 1 }); if (!r.error) rerender() }
     bar.append(sell, shred); el.append(bar) } }
   { const bs = h('button', 'btn dark sm bk-open', '☑ BULK SELL'); bs.onclick = () => { const inTeam = new Set(P.team); const items = owned().filter(c => { const e = club()[c.key]; return e && !e.locked && !e.favorite && !inTeam.has(c.key) }).sort((a, b) => a.ovr - b.ovr).map(c => ({ id: c.key, r: c.r, el: cardImg(eff(c), 120), label: (club()[c.key].n || 1) > 1 ? '×' + club()[c.key].n : '' })); bulkPicker({ title: 'BULK SELL CARDS', items, confirmText: 'SELL', quick: [['ALL COMMONS', x => x.r === 'C'], ['ALL UNCOMMONS', x => x.r === 'U'], ['ALL RARES', x => x.r === 'R'], ['ALL EPICS', x => x.r === 'E']], run: keys => act('bulkSell', { keys }) }) }; el.append(bs) }
-  const tools = h('div', ''); tools.style.cssText = 'display:flex;flex-direction:column;gap:10px;margin-top:14px'
+  const tools = h('div', 'au-collection-tools'); tools.style.cssText = 'display:flex;flex-direction:column;gap:10px;margin-top:14px'
   const MODES = ['OWNED', 'UNOWNED', 'ALL', 'BINDER', 'WATCHLIST']; const seg = segmented(MODES, Math.max(0, MODES.indexOf(CF.mode)), i => { CF.mode = MODES[i]; draw() })
   const q = h('input', 'field'); q.type = 'search'; q.placeholder = 'Search cards or abilities, e.g. shield break'; q.value = CF.q; q.oninput = () => { CF.q = q.value.trim().toLowerCase(); draw() }
   const an = h('div', 'chips'), ra = h('div', 'chips')

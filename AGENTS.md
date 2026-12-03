@@ -39,5 +39,6 @@ what you left unfinished, and any gotchas. Commit it with your work. This is how
 - PvE enemies use a fixed baseline, overriding old team-scaled HP/damage and boss multipliers. Dead Zone
   enemies never heal. Existing character kits remain strong until Micke requests individual reworks.
 - Live PvP retains its synchronized legacy rules. The separate sprite prototype stays under `/next/`.
-- Style: serious AAA-card-game UI, not goofy or Roblox. Never cover the card art with tints or banners.
+- Style: PEARL mockup selected 3 Dec 2026: white/cool-grey panels, dark ink type, charcoal sidebar and vermilion red accents.
+  Shared presentation is in `pearl-ui.css` and `js/pearl-ui.js`. Preserve card art colours and readability.
 - Build battle effects by hand by default. Only look for assets online when Micke asks.
