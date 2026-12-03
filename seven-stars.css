@@ -1,0 +1,125 @@
+/* ================= SEVEN STARS UI (body.s7) ================= */
+body.s7 #top, body.s7 #nav, body.s7 #fab, body.s7 #sideProfile { display: none !important }
+body.s7 #app { display: block !important }
+body.s7 #pages { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; margin: 0 !important }
+body.s7 #app { width: 100vw !important; max-width: none !important }
+body.s7 #pages, body.s7 .page { padding: 0 !important }
+.ss-page { --ink: #0c1d3a; --blue: #123a7a; --blue2: #0a2552; --cyan: #3ee6ff; --yel: #ffd31a; position: absolute; inset: 0; overflow: hidden; font-family: 'Bangers', 'Teko', Impact, sans-serif; color: #fff; letter-spacing: .03em }
+.ss-page button { font-family: inherit; cursor: pointer; border: 0; color: inherit }
+/* sky + rocky wasteland, layered so it never needs a photo */
+.ss-bg { position: absolute; inset: 0; background:
+  radial-gradient(120% 60% at 50% 105%, #c98a52 0 35%, transparent 36%),
+  radial-gradient(60% 30% at 12% 82%, #b9744a 0 60%, transparent 61%),
+  radial-gradient(50% 28% at 88% 80%, #b06b44 0 60%, transparent 61%),
+  linear-gradient(180deg, #2c8ff0 0%, #6cc3ff 45%, #bfe6ff 62%, #e8c79a 63%, #d39a62 100%) }
+.ss-bg::before { content: ""; position: absolute; left: 0; right: 0; top: 46%; height: 22%; background:
+  radial-gradient(10% 80% at 8% 100%, #a8603d 0 60%, transparent 61%), radial-gradient(7% 90% at 22% 100%, #b56a43 0 60%, transparent 61%),
+  radial-gradient(9% 70% at 70% 100%, #a35b3a 0 60%, transparent 61%), radial-gradient(12% 85% at 92% 100%, #b26944 0 60%, transparent 61%), radial-gradient(6% 60% at 50% 100%, #9c5636 0 60%, transparent 61%) }
+.ss-bg::after { content: ""; position: absolute; inset: 0 0 50% 0; background: radial-gradient(14% 18% at 20% 20%, #fff8 0 50%, transparent 51%), radial-gradient(18% 14% at 62% 14%, #fffa 0 50%, transparent 51%), radial-gradient(12% 12% at 84% 30%, #fff7 0 50%, transparent 51%); filter: blur(6px); animation: ssDrift 60s linear infinite alternate }
+@keyframes ssDrift { to { transform: translateX(6%) } }
+.ss-bg.ss-cap { background: linear-gradient(180deg, #3d9cf6 0%, #8ad2ff 40%, #c9ecff 52%, #cfd8de 53%, #aeb9c2 100%) }
+/* logo */
+.ss-logo { position: absolute; left: 1.4vw; top: 1vh; z-index: 5; line-height: .78; transform: rotate(-6deg) skewX(-6deg) }
+.ss-logo b { display: block; font-size: clamp(26px, 4.4vw, 64px); color: #fff; -webkit-text-stroke: 3px #0c1d3a; paint-order: stroke; text-shadow: 3px 4px 0 #0c1d3a }
+.ss-logo b + b { color: var(--yel, #ffd31a); margin-left: .4em }
+.ss-ball { position: absolute; right: -1.1em; top: -.2em; width: 1.5em; height: 1.5em; border-radius: 50%; font-size: clamp(22px, 3vw, 44px); background: radial-gradient(circle at 35% 30%, #fff6c8 0 10%, #ffb22e 30%, #f07a0b 75%, #b64d00); box-shadow: inset -4px -6px 10px #0004, 0 0 0 3px #0c1d3a }
+.ss-ball s { position: absolute; width: 22%; height: 22%; background: #e21b1b; clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%) }
+.ss-ball s:nth-child(1) { left: 22%; top: 25% } .ss-ball s:nth-child(2) { left: 52%; top: 22% } .ss-ball s:nth-child(3) { left: 30%; top: 54% } .ss-ball s:nth-child(4) { left: 56%; top: 52% }
+/* top bar */
+.ss-top { position: absolute; inset: 0 0 auto 0; height: 11vh; z-index: 6 }
+.ss-back { position: absolute; left: 18vw; top: 2vh; width: 5vh; height: 5vh; background: linear-gradient(180deg, #1d5bb5, #0d2f66); clip-path: polygon(14% 0, 100% 0, 86% 100%, 0 100%); font-size: 3.4vh; box-shadow: inset 0 0 0 2px #6cc8ff }
+.ss-title { position: absolute; left: 22.5vw; top: 1.4vh; margin: 0; font-size: clamp(26px, 4.4vh, 56px); font-weight: 400; -webkit-text-stroke: 2px #0c1d3a; paint-order: stroke; text-shadow: 3px 3px 0 #0c1d3a; font-style: italic }
+.ss-cur { position: absolute; right: 1.2vw; top: 1.6vh; display: flex; gap: 1vw; align-items: center }
+.ss-pill { display: flex; align-items: center; gap: .6vw; min-width: 11vw; height: 5vh; padding: 0 1.4vw 0 .4vw; font-size: 3.2vh; background: linear-gradient(180deg, #1c5bb6, #0b2d63); clip-path: polygon(6% 0, 100% 0, 94% 100%, 0 100%); box-shadow: inset 0 0 0 2px #59c2ff; justify-content: flex-end }
+.ss-pill i { width: 4.4vh; height: 4.4vh; margin-right: auto; display: grid; place-items: center; font-style: normal; font-size: 2.6vh; color: #7a4a00; border-radius: 50% }
+.ss-pill.coin i { background: radial-gradient(circle at 35% 30%, #fff2a0, #ffc21a 50%, #d48a00); box-shadow: 0 0 0 2px #7a4a00 }
+.ss-pill.gem i { background: linear-gradient(135deg, #b7f4ff, #4f8dff 50%, #8a4dff); clip-path: polygon(50% 0, 100% 35%, 80% 100%, 20% 100%, 0 35%) }
+.ss-gear { width: 5.4vh; height: 5.4vh; border-radius: 1.2vh; background: linear-gradient(180deg, #1c5bb6, #0b2d63); box-shadow: inset 0 0 0 2px #59c2ff; font-size: 3.2vh }
+/* bottom nav */
+.ss-nav { position: absolute; left: 0; right: 0; bottom: 0; height: 12vh; z-index: 8; display: grid; grid-template-columns: 1fr 1fr 1.15fr 1fr 1fr; align-items: end; padding: 0 1.4vw 1vh; background: linear-gradient(180deg, transparent, #07162f99 40%) }
+.ss-nb { height: 8.5vh; margin: 0 .4vw; display: flex; align-items: center; justify-content: center; gap: 1vw; background: linear-gradient(180deg, #2563bd, #0c2c62); clip-path: polygon(8% 0, 100% 0, 92% 100%, 0 100%); box-shadow: inset 0 0 0 2px #5ac3ff; transition: transform .12s, filter .12s }
+.ss-nb .ico { font-size: 4.4vh; filter: drop-shadow(0 2px 0 #0c1d3a) } .ss-nb b { font-size: 3.4vh; font-weight: 400; -webkit-text-stroke: 1px #0c1d3a; paint-order: stroke }
+.ss-nb:hover { filter: brightness(1.15); transform: translateY(-3px) }
+.ss-nb.on { background: linear-gradient(180deg, #ffe45a, #ffb800); color: #0c1d3a; box-shadow: inset 0 0 0 2px #fff7c0, 0 0 18px #ffd31a }
+.ss-nb.on b { -webkit-text-stroke: 0 }
+.ss-home { position: relative; height: 10vh; margin: 0 .4vw; background: linear-gradient(180deg, #ffe45a, #ffb800); clip-path: polygon(10% 0, 90% 0, 100% 100%, 0 100%); color: #0c1d3a; box-shadow: inset 0 0 0 3px #fff7c0 }
+.ss-home:not(.on) { background: linear-gradient(180deg, #2563bd, #0c2c62); color: #fff }
+.ss-home b { position: absolute; left: 0; right: 0; bottom: 1vh; font-size: 4vh; font-weight: 400 }
+.ss-ball.big { position: absolute; left: 50%; right: auto; top: -7vh; width: 10vh; height: 10vh; font-size: 10vh; margin-left: -5vh; animation: ssFloat 2.4s ease-in-out infinite }
+.ss-ball.big { width: 1em; height: 1em } .ss-home .ss-ball.big { font-size: 10vh }
+@keyframes ssFloat { 50% { transform: translateY(-6px) } }
+.ss-home { overflow: visible; clip-path: none; border-radius: 0 } .ss-home::before { content: ""; position: absolute; inset: 0; background: inherit; clip-path: polygon(10% 0, 90% 0, 100% 100%, 0 100%); z-index: -1 }
+/* ---------- HOME ---------- */
+.ss-profile { position: absolute; left: 1.2vw; top: 17vh; z-index: 4; display: flex; align-items: center; gap: .8vw; padding: .6vh 2.6vw .6vh .6vw; background: linear-gradient(90deg, #0d2f66ee, #1b4f9e99); clip-path: polygon(0 0, 100% 0, 92% 100%, 0 100%) }
+.ss-face { display: block; width: 8.4vh; height: 8.4vh; background-size: cover; border-radius: 50%; box-shadow: 0 0 0 3px #ffd31a; background-color: #1b2c55 }
+.ss-face.empty { opacity: .35 }
+.ss-profile b { display: block; font-size: 3.6vh; font-weight: 400 } .ss-profile small { display: inline-block; padding: 0 .8vw; background: var(--yel, #ffd31a); color: #0c1d3a; font-size: 2.2vh; transform: skewX(-10deg) }
+.ss-quick { position: absolute; right: 1.2vw; top: 9vh; z-index: 4; display: flex; gap: .8vw }
+.ss-quick button { width: 9vh; height: 9vh; display: flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(180deg, #1d5bb5, #0b2d63); clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); box-shadow: inset 0 0 0 2px #59c2ff }
+.ss-quick span { font-size: 3.6vh } .ss-quick b { font-size: 1.9vh; font-weight: 400 }
+.ss-hero { position: absolute; left: 14vw; bottom: 10vh; width: 64vh; height: 64vh; z-index: 2; background-repeat: no-repeat; filter: drop-shadow(0 18px 18px #0006); animation: ssBreath 3.4s ease-in-out infinite; transform-origin: 50% 100% }
+@keyframes ssBreath { 50% { transform: scale(1.012, .992) } }
+.ss-saga { position: absolute; right: 4vw; top: 19vh; z-index: 4; text-align: center; width: 40vw }
+.ss-saga small { font-size: 2.4vh; letter-spacing: .3em; color: #fff; text-shadow: 0 2px 0 #0c1d3a }
+.ss-saga h2 { margin: 0; font-size: clamp(40px, 9.5vh, 110px); font-weight: 400; font-style: italic; line-height: 1; -webkit-text-stroke: 3px #0c1d3a; paint-order: stroke; text-shadow: 4px 5px 0 #0c1d3a, 0 0 30px #3ee6ff }
+.ss-tag { display: inline-block; padding: .2vh 2vw; background: linear-gradient(180deg, #e7f4ff, #a9c9ec); color: #0c1d3a; font-size: 2.8vh; transform: skewX(-12deg) }
+.ss-prog { position: relative; margin: 1vh auto 0; width: 32vw; height: 2.4vh; background: #0c1d3a; transform: skewX(-12deg); border: 2px solid #59c2ff }
+.ss-prog i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, #3ee6ff, #8ff3ff) } .ss-prog small { position: absolute; right: -9vw; top: -.3vh; font-size: 2.2vh; letter-spacing: .05em }
+.ss-big { position: absolute; right: 5vw; z-index: 4; width: 38vw; display: flex; flex-direction: column; align-items: center; justify-content: center; clip-path: polygon(5% 0, 100% 0, 95% 100%, 0 100%); transition: transform .12s, filter .12s }
+.ss-big:hover { transform: translateX(-6px) scale(1.02); filter: brightness(1.08) }
+.ss-big b { font-size: clamp(40px, 9vh, 104px); font-weight: 400; font-style: italic; line-height: .9; color: #0c1d3a } .ss-big small { font-size: 2.6vh; letter-spacing: .12em; color: #0c1d3a }
+.ss-big span { position: absolute; right: 3vw; top: 50%; translate: 0 -50%; font-size: 9vh; color: #0c1d3a }
+.ss-big.story { top: 41vh; height: 15vh; background: linear-gradient(180deg, #fff17a, #ffd31a 45%, #ffb300); box-shadow: inset 0 0 0 4px #fff8c8 }
+.ss-big.battle { top: 58vh; height: 12vh; width: 34vw; right: 7vw; background: linear-gradient(180deg, #a6f6ff, #3ee6ff 45%, #12b7e6); box-shadow: inset 0 0 0 4px #e3fdff }
+.ss-mysquad { position: absolute; right: 2vw; bottom: 14vh; z-index: 4; display: flex; align-items: center; gap: 1.4vw; padding: 1vh 2vw; background: linear-gradient(90deg, #0d2f66ee, #1b4f9edd); clip-path: polygon(4% 0, 100% 0, 96% 100%, 0 100%); box-shadow: inset 0 0 0 2px #59c2ff; cursor: pointer }
+.ss-mysquad > b { font-size: 3.2vh; font-weight: 400; line-height: .95 } .ss-mysquad em { font-style: normal; font-size: 3vh; padding-left: 1.4vw; border-left: 2px solid #59c2ff }
+.ss-dia { width: 9vh; height: 9vh; transform: rotate(45deg); overflow: hidden; box-shadow: 0 0 0 3px #fff, 0 0 0 5px #0c1d3a; background: #1b2c55 }
+.ss-dia .ss-face { width: 130%; height: 130%; margin: -15%; transform: rotate(-45deg); border-radius: 0; box-shadow: none }
+.ss-event { position: absolute; left: 1vw; bottom: 13vh; z-index: 4; width: 26vw; height: 12vh; display: flex; flex-direction: column; justify-content: center; align-items: flex-end; padding-right: 3vw; background: linear-gradient(90deg, #4a2c8f, #1d4fa5); clip-path: polygon(0 0, 100% 0, 94% 100%, 0 100%); box-shadow: inset 0 0 0 2px #b18cff; overflow: hidden }
+.ss-event i { position: absolute; left: 0; top: 0; bottom: 0; width: 40%; background-size: cover; background-position: 50% 20%; mask-image: linear-gradient(90deg, #000 60%, transparent); -webkit-mask-image: linear-gradient(90deg, #000 60%, transparent) }
+.ss-event b { position: relative; font-size: 3.4vh; font-weight: 400; text-align: right; line-height: .95 } .ss-event small { position: relative; padding: 0 .8vw; background: var(--yel, #ffd31a); color: #0c1d3a; font-size: 2vh } .ss-event span { position: absolute; right: 1vw; font-size: 5vh }
+/* ---------- SQUAD FORMATION ---------- */
+.ss-teams { position: absolute; left: 20vw; top: 9vh; z-index: 5; display: flex; gap: .4vw }
+.ss-teams button { width: 5.6vw; height: 4.6vh; font-size: 3.2vh; background: linear-gradient(180deg, #1d5bb5, #0b2d63); clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%); box-shadow: inset 0 0 0 2px #59c2ff }
+.ss-teams button.on { background: linear-gradient(180deg, #ffe45a, #ffb800); color: #0c1d3a }
+.ss-count { position: absolute; left: 26vw; top: 15vh; z-index: 5; padding: .3vh 2vw; font-size: 3vh; background: #0c2c62; clip-path: polygon(5% 0, 100% 0, 95% 100%, 0 100%); box-shadow: inset 0 0 0 2px #59c2ff }
+.ss-stage { position: absolute; left: 4vw; top: 18vh; width: 58vw; height: 50vh; z-index: 3 }
+.ss-plat { position: absolute; bottom: 0; width: 18vw; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; cursor: pointer }
+.ss-plat.l { left: 0; bottom: 5vh } .ss-plat.c { left: 19vw; bottom: 0 } .ss-plat.r { left: 38vw; bottom: 5vh }
+.ss-sprite { width: 36vh; height: 36vh; margin-bottom: -4vh; background-repeat: no-repeat; filter: drop-shadow(0 10px 10px #0005); transition: transform .2s; z-index: 2 }
+.ss-plat.c .ss-sprite { width: 42vh; height: 42vh }
+.ss-plat:hover .ss-sprite { transform: translateY(-6px) }
+.ss-pad { width: 15vw; height: 6vh; border-radius: 50%; background: radial-gradient(closest-side, #3ee6ffaa, #3ee6ff33 60%, transparent); box-shadow: 0 0 0 3px #3ee6ff, 0 0 24px #3ee6ff; animation: ssPad 2s ease-in-out infinite }
+.ss-plat.c .ss-pad { box-shadow: 0 0 0 4px #ffd31a, 0 0 28px #ffd31a; background: radial-gradient(closest-side, #ffd31aaa, #ffd31a33 60%, transparent) }
+.ss-plat.sel .ss-pad { box-shadow: 0 0 0 4px #fff, 0 0 30px #fff }
+@keyframes ssPad { 50% { filter: brightness(1.35) } }
+.ss-plat b { margin-top: 1vh; padding: .2vh 2.4vw; font-size: 3vh; font-weight: 400; background: #0c2c62; clip-path: polygon(8% 0, 100% 0, 92% 100%, 0 100%); box-shadow: inset 0 0 0 2px #59c2ff }
+.ss-lead-tag { position: absolute; top: 2vh; padding: .2vh 1.4vw; font-size: 2.6vh; background: var(--yel, #ffd31a); color: #0c1d3a; z-index: 3; clip-path: polygon(0 0, 100% 0, 100% 70%, 50% 100%, 0 70%); padding-bottom: 1.2vh }
+.ss-options { position: absolute; left: 4vw; top: 70vh; z-index: 4; display: flex; align-items: center; gap: 1.2vw; padding: 1vh 2vw; background: linear-gradient(90deg, #0d2f66ee, #1b4f9e99); clip-path: polygon(0 0, 100% 0, 96% 100%, 0 100%) }
+.ss-options > b { font-size: 3vh; font-weight: 400 } .ss-options > small { font-size: 2vh; margin-right: 1vw; font-family: Inter, sans-serif; font-weight: 800 }
+.ss-opt { width: 7vh; height: 7vh; transform: rotate(45deg); background: #0c2c62; box-shadow: inset 0 0 0 2px #59c2ff; font-size: 4vh; display: grid; place-items: center; overflow: hidden }
+.ss-opt > * { transform: rotate(-45deg) } .ss-opt .ss-face { width: 130%; height: 130%; border-radius: 0; box-shadow: none }
+.ss-opt.sel { box-shadow: inset 0 0 0 3px #fff, 0 0 16px #fff }
+.ss-panel { position: absolute; right: 1.6vw; top: 9vh; width: 33vw; height: 61vh; z-index: 4; padding: 2.4vh 2.2vw; background: linear-gradient(160deg, #1c5bb6f0, #0b2d63f5); clip-path: polygon(6% 0, 100% 0, 100% 94%, 94% 100%, 0 100%, 0 6%); box-shadow: inset 0 0 0 3px #59c2ff; display: flex; flex-direction: column; gap: 1.2vh }
+.ss-pn { display: flex; justify-content: space-between; align-items: center } .ss-pn h2 { margin: 0; font-size: 6.4vh; font-weight: 400; font-style: italic; -webkit-text-stroke: 2px #0c1d3a; paint-order: stroke; text-shadow: 3px 3px 0 #0c1d3a }
+.ss-lead-badge { padding: .2vh 1vw; background: var(--yel, #ffd31a); color: #0c1d3a; font-size: 2.4vh; transform: skewX(-12deg) }
+.ss-ver { align-self: flex-start; padding: 0 1.4vw; background: #e7f4ff; color: #0c1d3a; font-size: 2.6vh; transform: skewX(-12deg) }
+.ss-stars { color: #ffd31a; font-size: 4vh; letter-spacing: .1em; text-shadow: 0 2px 0 #8a5a00 }
+.ss-skill { display: grid; grid-template-columns: auto 1fr; gap: .4vh 1.4vw; padding-top: 1vh; border-top: 2px solid #59c2ff55 }
+.ss-skill .lab { grid-column: 1; padding: 0 .8vw; background: var(--yel, #ffd31a); color: #0c1d3a; font-size: 2.2vh; align-self: start }
+.ss-skill b { grid-column: 1; font-size: 4vh; font-weight: 400; font-style: italic } .ss-skill ul { grid-column: 2; grid-row: 1 / 3; margin: 0; padding: 0; list-style: none; font-size: 2.6vh }
+.ss-skill li::before { content: "▶ "; color: #3ee6ff }
+.ss-z .lab, .ss-pow .lab { display: inline-block; padding: 0 .8vw; background: #0c2c62; box-shadow: inset 0 0 0 2px #59c2ff; font-size: 2.2vh }
+.ss-z p { margin: .4vh 0 0; font: 700 1.9vh/1.3 Inter, sans-serif; color: #d8ecff }
+.ss-pow { display: flex; align-items: center; justify-content: space-between } .ss-pow b { font-size: 5.6vh; font-weight: 400; color: #ffd31a; font-style: italic; text-shadow: 0 3px 0 #8a5a00 }
+.ss-boost { align-self: center; padding: .2vh 2vw; background: linear-gradient(90deg, #12b7e6, #3ee6ff); color: #0c1d3a; font-size: 2.6vh; transform: skewX(-12deg) }
+.ss-save { margin-top: auto; height: 8vh; font-size: 5vh; color: #0c1d3a !important; background: linear-gradient(180deg, #fff17a, #ffd31a 45%, #ffb300); clip-path: polygon(4% 0, 100% 0, 96% 100%, 0 100%); box-shadow: inset 0 0 0 3px #fff8c8 }
+.ss-coll { position: absolute; left: 0; right: 0; bottom: 12vh; height: 12vh; z-index: 5; display: flex; align-items: center; gap: 1.4vw; padding: 0 1.6vw; background: linear-gradient(180deg, #0d2f66f5, #0a2552f5); box-shadow: 0 -3px 0 #59c2ff }
+.ss-coll h3 { margin: 0; font-size: 3.2vh; font-weight: 400; font-style: italic; line-height: .95 }
+.ss-row { display: flex; gap: 1vw; flex: 1 }
+.ss-cc { width: 9vh; height: 9vh; padding: 0; background: #0c2c62; clip-path: polygon(12% 0, 100% 0, 88% 100%, 0 100%); box-shadow: inset 0 0 0 2px #59c2ff; display: grid; place-items: center; font-size: 3.4vh; position: relative }
+.ss-cc .ss-face { width: 100%; height: 100%; border-radius: 0; box-shadow: none }
+.ss-cc.in::after { content: "✓"; position: absolute; right: 8%; top: 4%; width: 3vh; height: 3vh; border-radius: 50%; background: #ffd31a; color: #0c1d3a; font: 900 2vh/3vh Inter, sans-serif }
+.ss-cc.lock { opacity: .55 }
+.ss-filt { display: flex; gap: .5vw } .ss-filt button { padding: .4vh 1.4vw; font-size: 2.6vh; background: #0c2c62; clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%); box-shadow: inset 0 0 0 2px #59c2ff }
+.ss-filt button.on { background: linear-gradient(180deg, #ffe45a, #ffb800); color: #0c1d3a }
