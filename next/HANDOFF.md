@@ -155,3 +155,12 @@ first 5 it happened to find.
 - **Rare** - Krillin (79), Zarbon (78), Dodoria (75)
 Cui was already in from wave 1. Nappa's spread was out of the Legendary floor (SPD 76 / IQ 74) and
 was pulled up to [93,80,85,81,92,80]; a band check runs in the wave scripts now.
+
+## Fighters screen rework (16+ roster)
+- Toolbar row: owned count, **rarity tabs** (ALL / MYTHIC / LEGENDARY / RARE, each with its owned
+  count, greyed out at zero) and **sort** (OVR / RARITY / NAME). State lives in `FRAR` / `FSORT`.
+- Category chips are one horizontally scrolling row now, not a wrapping block, and every category is
+  listed rather than the busiest eight - so the grid starts at 18.6vh instead of 21vh.
+- Grid columns dropped to `minmax(11.4vh, 1fr)`: 16 fighters fit on one screen at 16:9 with no scroll.
+- `sCard(c, { ovr: true })` draws an **OVR badge** on the tile, tinted per rarity. The IN SQUAD strip
+  moved up to 6.3vh so it clears that badge.

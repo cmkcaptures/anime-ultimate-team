@@ -25,11 +25,12 @@ const RNAME = { ...S7_RARITY, X: 'RAINBOW', E: 'EPIC', C: 'COMMON' }
 const rOf = c => (S7_RARITY[c?.r] ? c.r : 'R')
 const stars = n => '★'.repeat(Math.max(1, Math.min(7, n || 3)))
 // a card, shown as a card
-function sCard(c, { cls = '', w = '', name = true, key = true } = {}) {
+function sCard(c, { cls = '', w = '', name = true, key = true, ovr = false } = {}) {
   if (!c) return `<div class="sc-empty ${cls}" style="${w ? 'width:' + w : ''}">+</div>`
   return `<div class="sc r-${rOf(c)} ${cls}" style="${w ? 'width:' + w : ''}"${key ? ` data-key="${esc(c.key)}"` : ''}>
     <u style="background-image:url('${c.url}')"></u>
     <span class="rr">${RNAME[c.r] || 'CARD'}</span><span class="st">${stars(c.dia)}</span>
+    ${ovr ? `<span class="ov">${c.ovr || 0}</span>` : ''}
     ${name ? `<span class="nm"><b>${esc(c.name)}</b><s>${esc(c.ver || '')}</s></span>` : ''}</div>`
 }
 function logo() { return `<div class="ss-logo"><b>SEVEN</b><b>STARS</b></div>` }
@@ -127,23 +128,37 @@ function squad(el) {
 }
 
 // ---------------- FIGHTERS ----------------
-let FSEL = null, FFIL = 'ALL'
+let FSEL = null, FFIL = 'ALL', FRAR = 'ALL', FSORT = 'ovr'
+const SORTS = { ovr: 'OVR', rar: 'RARITY', name: 'NAME' }
+const RORDER = { M: 0, L: 1, R: 2 }
 function fighters(el) {
   const P = X.P(), owned = X.owned().map(c => X.eff(c))
   // busiest categories first, so the chip row stays useful as the roster grows
   const tally = {}
   for (const c of owned) for (const t of c.cat || []) tally[t] = (tally[t] || 0) + 1
-  const cats = ['ALL', ...Object.keys(tally).sort((x, y) => tally[y] - tally[x] || x.localeCompare(y)).slice(0, 8)]
+  const cats = ['ALL', ...Object.keys(tally).sort((x, y) => tally[y] - tally[x] || x.localeCompare(y))]
   if (FFIL !== 'ALL' && !cats.includes(FFIL)) FFIL = 'ALL'
-  const list = FFIL === 'ALL' ? owned : owned.filter(c => (c.cat || []).includes(FFIL))
+  // how many of each rarity we own, so the rarity tabs can show counts and grey out empties
+  const rc = { M: 0, L: 0, R: 0 }
+  for (const c of owned) rc[rOf(c)]++
+  let list = owned
+  if (FFIL !== 'ALL') list = list.filter(c => (c.cat || []).includes(FFIL))
+  if (FRAR !== 'ALL') list = list.filter(c => rOf(c) === FRAR)
+  list = list.slice().sort((x, y) => FSORT === 'name' ? x.name.localeCompare(y.name)
+    : FSORT === 'rar' ? (RORDER[rOf(x)] - RORDER[rOf(y)]) || (y.ovr || 0) - (x.ovr || 0)
+    : (y.ovr || 0) - (x.ovr || 0) || x.name.localeCompare(y.name))
   const cur = list.find(c => c.key === FSEL) || list[0] || null
   el.classList.add('ss-page', 'ss-squad-page', 'ss-fighters-page')
   el.innerHTML = `${layers()}${topBar('FIGHTERS')}
     <div class="ss-pool" style="left:16vh;top:20vh;width:46vh;height:46vh"></div>
-    <div class="ss-fcount"><b>${list.length}</b><small>FIGHTER${list.length === 1 ? '' : 'S'}</small></div>
+    <div class="ss-fbar">
+      <div class="ss-fcount"><b>${list.length}</b><small>FIGHTER${list.length === 1 ? '' : 'S'}</small></div>
+      <div class="ss-frar">${['ALL', 'M', 'L', 'R'].map(r => `<button class="${r === FRAR ? 'on' : ''} ${r !== 'ALL' && !rc[r] ? 'nil' : ''}" data-rar="${r}">${r === 'ALL' ? 'ALL' : S7_RARITY[r]}${r !== 'ALL' ? `<i>${rc[r]}</i>` : ''}</button>`).join('')}</div>
+      <div class="ss-fsort">${Object.keys(SORTS).map(k => `<button class="${k === FSORT ? 'on' : ''}" data-sort="${k}">${SORTS[k]}</button>`).join('')}</div>
+    </div>
     <div class="ss-ffilt">${cats.map(c => `<button class="glass ch ${c === FFIL ? 'on' : ''}" data-fil="${esc(c)}">${esc(c.toUpperCase())}</button>`).join('')}</div>
-    <div class="ss-fgrid">${list.map(c => sCard(c, { cls: (cur && c.key === cur.key ? 'sel ' : '') + (P.team.includes(c.key) ? 'inteam' : '') })).join('')}
-      ${Array.from({ length: Math.max(0, 8 - list.length) }, () => '<div class="sc-empty"></div>').join('')}</div>
+    <div class="ss-fgrid">${list.map(c => sCard(c, { ovr: true, cls: (cur && c.key === cur.key ? 'sel ' : '') + (P.team.includes(c.key) ? 'inteam' : '') })).join('')}
+      ${list.length ? '' : '<p class="ss-fnone">No fighters match that filter.</p>'}</div>
     ${cur ? `<aside class="ss-panel glass ch2">
       <div class="ss-pn"><h2>${esc(cur.name)}</h2>${P.team.includes(cur.key) ? '<span class="ss-badge">IN SQUAD</span>' : ''}</div>
       <div style="display:flex;gap:.6vh;align-items:center"><span class="ss-ver">${esc(cur.ver || '')}</span><span class="ss-stars">${stars(cur.dia)}</span></div>
@@ -156,6 +171,8 @@ function fighters(el) {
       <button class="ss-btn y ss-save" data-ss="team"><b>EDIT SQUAD</b></button></aside>` : ''}
     <div class="ss-vig"></div>${bottomNav('cards')}`
   el.querySelectorAll('[data-fil]').forEach(b => b.onclick = () => { FFIL = b.dataset.fil; X.rerender() })
+  el.querySelectorAll('[data-rar]').forEach(b => b.onclick = () => { FRAR = b.dataset.rar; X.rerender() })
+  el.querySelectorAll('[data-sort]').forEach(b => b.onclick = () => { FSORT = b.dataset.sort; X.rerender() })
   el.querySelectorAll('.ss-fgrid .sc[data-key]').forEach(b => b.onclick = () => { FSEL = b.dataset.key; X.rerender() })
   wire(el)
 }

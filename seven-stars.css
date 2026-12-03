@@ -200,18 +200,45 @@ body.s7 #arena .ar-hud > * { padding: .1vh .6vh; font: 400 1.3vh/1.7 Anton, sans
 body.s7 #arena .ar-stage { font-family: Anton, sans-serif; font-style: italic; letter-spacing: .1em }
 
 /* ---------- FIGHTERS ---------- */
-.ss-fcount { position: absolute; left: 3vh; top: 8vh; z-index: 20; display: flex; align-items: baseline; gap: .8vh }
-.ss-fcount b { font-size: 4.4vh; color: var(--yel); line-height: 1 }
-.ss-fcount small { font: 400 1.7vh/1 Anton, sans-serif; font-style: italic; letter-spacing: .24em; color: #9fd8ff }
-.ss-ffilt { position: absolute; left: 3vh; top: 14.4vh; z-index: 20; display: flex; gap: .5vh; flex-wrap: wrap; max-width: 86vh }
-.ss-ffilt button { padding: .4vh 1.4vh; font-size: 1.7vh; font-style: italic }
+/* toolbar: count, rarity tabs, sort - one row, so the grid starts high */
+.ss-fbar { position: absolute; left: 3vh; right: 52vh; top: 7.6vh; z-index: 20; display: flex; align-items: center; gap: 1.6vh }
+.ss-fcount { display: flex; align-items: baseline; gap: .7vh; flex: 0 0 auto }
+.ss-fcount b { font-size: 3.8vh; color: var(--yel); line-height: 1 }
+.ss-fcount small { font: 400 1.5vh/1 Anton, sans-serif; font-style: italic; letter-spacing: .22em; color: #9fd8ff }
+.ss-frar, .ss-fsort { display: flex; gap: .3vh; padding: .3vh; border-radius: .6vh; background: #0a152a99; border: 1px solid #ffffff1f }
+.ss-fsort { margin-left: auto }
+.ss-frar button, .ss-fsort button { font: 400 1.5vh/1 Anton, sans-serif; font-style: italic; letter-spacing: .1em;
+  color: #9fd8ff; background: none; border: 0; padding: .55vh 1.1vh; border-radius: .45vh; cursor: pointer; display: flex; align-items: center; gap: .5vh }
+.ss-frar button i { font-style: normal; font-size: 1.2vh; opacity: .75 }
+.ss-frar button:hover, .ss-fsort button:hover { color: #fff; background: #ffffff14 }
+.ss-frar button.on, .ss-fsort button.on { background: linear-gradient(180deg, #ffe176, var(--yel2)); color: #2a1c00 }
+.ss-frar button.nil { opacity: .35; pointer-events: none }
+
+.ss-ffilt { position: absolute; left: 3vh; right: 52vh; top: 13.4vh; z-index: 20; display: flex; gap: .5vh;
+  overflow-x: auto; overflow-y: hidden; padding-bottom: .5vh; scrollbar-width: none }
+.ss-ffilt::-webkit-scrollbar { display: none }
+.ss-ffilt button { padding: .4vh 1.3vh; font-size: 1.6vh; font-style: italic; white-space: nowrap; flex: 0 0 auto }
 .ss-ffilt button.on { background: linear-gradient(180deg, #ffe176, var(--yel2)); color: #2a1c00; border-color: #ffe9a8 }
-.ss-fgrid { position: absolute; left: 3vh; top: 21vh; right: 52vh; bottom: 12vh; z-index: 10; overflow-y: auto; overflow-x: hidden;
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(15vh, 1fr)); gap: 1.6vh; align-content: start; padding-right: 1vh }
+
+.ss-fgrid { position: absolute; left: 3vh; top: 18.6vh; right: 52vh; bottom: 11vh; z-index: 10; overflow-y: auto; overflow-x: hidden;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(11.4vh, 1fr)); gap: 1vh; align-content: start; padding-right: 1vh }
 .ss-fgrid::-webkit-scrollbar { width: .7vh } .ss-fgrid::-webkit-scrollbar-thumb { background: #2fb8ff55; border-radius: 1vh }
+.ss-fgrid .sc { cursor: pointer; transition: transform .14s ease, filter .14s ease }
+.ss-fgrid .sc:hover { transform: translateY(-.5vh) }
+.ss-fgrid .sc .nm b { font-size: 1.5vh }
+.ss-fgrid .sc .nm s { font-size: 1vh }
+.ss-fgrid .sc .rr { font-size: .95vh }
+.ss-fgrid .sc.sel { outline: .3vh solid #4fd8ff; outline-offset: .2vh }
 .ss-fgrid .sc.inteam { box-shadow: 0 1.4vh 3vh #00060f99, 0 0 0 .3vh var(--yel), 0 0 2.6vh #ffab1c55 }
-.ss-fgrid .sc.inteam::before { content: "IN SQUAD"; position: absolute; left: 0; right: 0; bottom: 4.6vh; z-index: 4; text-align: center;
-  font: 400 1.2vh/1.9 Anton, sans-serif; font-style: italic; background: #ffd93de6; color: #2a1c00; letter-spacing: .08em }
+.ss-fgrid .sc.inteam::before { content: "IN SQUAD"; position: absolute; left: 0; right: 0; bottom: 6.3vh; z-index: 4; text-align: center;
+  font: 400 1.1vh/1.8 Anton, sans-serif; font-style: italic; background: #ffd93de6; color: #2a1c00; letter-spacing: .08em }
+.ss-fnone { grid-column: 1 / -1; padding: 4vh 0; text-align: center; color: #9fd8ff; font-style: italic; letter-spacing: .12em }
+/* OVR corner badge, so the grid is readable without opening anything */
+.sc .ov { position: absolute; left: .4vh; bottom: 4.4vh; z-index: 5; min-width: 2.6vh; text-align: center;
+  font: 400 1.5vh/1.5 Anton, sans-serif; font-style: italic; color: #fff; background: #040c1ccc;
+  border: 1px solid #ffffff2e; border-radius: .4vh; padding: 0 .4vh; letter-spacing: .04em }
+.sc.r-M .ov { color: #ffd6fb; border-color: #ff6ad87a }
+.sc.r-L .ov { color: #ffe9a8; border-color: #ffcf3d7a }
 .ss-fovr { display: flex; align-items: baseline; gap: .8vh }
 .ss-fovr small { font: 400 1.5vh/1 Anton, sans-serif; font-style: italic; color: #9fd8ff; letter-spacing: .2em }
 .ss-fovr b { font-size: 3.6vh; color: var(--yel); line-height: 1 }
