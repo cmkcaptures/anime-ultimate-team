@@ -1,4 +1,4 @@
-import { isTurnPve, installTurnSide, canTurnSwitch, turnSwitchLeaving, beginTurnSide, damageTurnGauge, fixedTurnHand, preserveRunHp, baselineTurnEnemies, choosePveLineup } from './pve-turns.js?v=sx24'
+import { S7, isTurnPve, installTurnSide, canTurnSwitch, turnSwitchLeaving, beginTurnSide, damageTurnGauge, fixedTurnHand, preserveRunHp, baselineTurnEnemies, choosePveLineup } from './pve-turns.js?v=s7a'
 import { batchTax, batchDefense, batchTag, batchSpecial, batchUltimate, rewriteLethalHit, batchSupportSpecial } from './first-batch.js?v=balance-pass-1'
 import { chroniclePage } from './chronicle-ui.js?v=nc1'
 import { superCut, hasSuper } from './super-fx.js?v=sx24'
@@ -266,7 +266,7 @@ function drawOne(s) { if (s.deck) { if (!s.pile || !s.pile.length) { s.pile = []
 const ATTACK_ARTS = ['strike', 'blast', 'special', 'burst']
 const turnClock = side => side?.formTurn || 0
 const storyStrikeDiscount = (f, art, side) => art === 'strike' && PE(f).storyRush && f.storyStrikeClock !== turnClock(side) ? 1 : 0
-const artCost = (f, art, side, opponent) => Math.max(0, (side?.turnPve ? (art === 'strike' || art === 'blast' ? 0 : art === 'special' ? (f.pveFreeSpecial ? 0 : 2) : ARTS[art].cost) : ARTS[art].cost) + (f.fcFrostTax && ATTACK_ARTS.includes(art) ? 2 : 0) - (art === 'special' && f.crDiscount ? 2 : 0) - (art === 'special' && gtForm(f) === 2 && f.gtDiscountTurn === turnClock(side) ? 2 : 0) - storyStrikeDiscount(f, art, side) + Number(!!f.gravityArts && ATTACK_ARTS.includes(art)) + Number(!!f.sageTax && ATTACK_ARTS.includes(art)) + waveArtTax(side, opponent && act(opponent), ATTACK_ARTS.includes(art), PE) + (ATTACK_ARTS.includes(art) ? batchTax(art, side, opponent, PE) : 0))
+const artCost = (f, art, side, opponent) => Math.max(0, (side?.turnPve ? (art === 'strike' || art === 'blast' ? (S7 ? 1 : 0) : art === 'special' ? (f.pveFreeSpecial ? 0 : S7 ? 3 : 2) : ARTS[art].cost) : ARTS[art].cost) + (f.fcFrostTax && ATTACK_ARTS.includes(art) ? 2 : 0) - (art === 'special' && f.crDiscount ? 2 : 0) - (art === 'special' && gtForm(f) === 2 && f.gtDiscountTurn === turnClock(side) ? 2 : 0) - storyStrikeDiscount(f, art, side) + Number(!!f.gravityArts && ATTACK_ARTS.includes(art)) + Number(!!f.sageTax && ATTACK_ARTS.includes(art)) + waveArtTax(side, opponent && act(opponent), ATTACK_ARTS.includes(art), PE) + (ATTACK_ARTS.includes(art) ? batchTax(art, side, opponent, PE) : 0))
 const healHP = (f, amount) => {
   if (f.deadZoneEnemy) return 0 // Dead Zones: enemies never heal
   const reduced = amount > 0 && f.hp < f.max && f.crHealCut
@@ -953,7 +953,7 @@ function ghostDetonation(target, side, enemy, extra) {
 
 function playArt(B, who, idx) {
   const me = B[who], foe = B[who === 'you' ? 'ai' : 'you'], art = me.hand[idx], a = act(me), d = act(foe)
-  if (!ARTS[art] || (me.turnPve && me.pveActed)) return null
+  if (!ARTS[art] || (me.turnPve && me.pveActed && !S7)) return null
   const cost = artCost(a, art, me, foe)
   if (me.ki < cost || a.ko || d.ko) return null
   if (B.noDeathNote && art === 'deathnote') return null
@@ -962,8 +962,8 @@ function playArt(B, who, idx) {
   if (art === 'burst' && me.ki < 2) return null
   const firstStoryStrike = storyStrikeDiscount(a, art, me)
   if (firstStoryStrike) a.storyStrikeClock = turnClock(me)
-  me.ki -= cost; me.hand.splice(idx, 1)
-  if (me.turnPve) { me.pveActed = true; if (ARTS[art].item) me.pveItems[art]--; if (art === 'strike' || art === 'blast') me.ki++; if (art === 'special') a.pveFreeSpecial = false }
+  me.ki -= cost; me.hand.splice(idx, 1); if (S7 && me.turnPve) fixedTurnHand(me, ARTS, gtForm(a) === 4)
+  if (me.turnPve) { if (S7) me.pveCount = (me.pveCount || 0) + 1; else me.pveActed = true; if (ARTS[art].item) me.pveItems[art]--; if (!S7 && (art === 'strike' || art === 'blast')) me.ki++; if (art === 'special') a.pveFreeSpecial = false }
   if (ATTACK_ARTS.includes(art)) {
     if (foe.team.some(f => !f.ko && PE(f).batch === 'gowther')) me.batchMemory = art
     else me.batchMemory = null
@@ -1021,7 +1021,7 @@ function playArt(B, who, idx) {
   }
   me.seq.push(art)
   const combo = me.turnPve ? null : comboFor(me.seq), dmgArts = me.seq.filter(x => x !== 'guard').length
-  let chain = me.turnPve ? 1 : 1 + Math.min(.32, Math.max(0, dmgArts - 1) * .08) + (combo ? combo.bonus : 0)
+  let chain = me.turnPve ? (S7 ? 1 + .05 * Math.max(0, (me.pveCount || 1) - 1) : 1) : 1 + Math.min(.32, Math.max(0, dmgArts - 1) * .08) + (combo ? combo.bonus : 0)
   if (art !== 'guard' && me.chargeNext) { chain *= 1 + me.chargeNext / 100; ev.charged = me.chargeNext; me.chargeNext = 0 }
   if (combo) { ev.combo = combo.name; me.seq = [] }
   ev.chain = art === 'guard' ? 0 : me.turnPve ? 1 : dmgArts
@@ -1464,8 +1464,8 @@ function clearShinobiBuffs(fighter, damageOnly = false) {
 
 function ultimate(B, who, choice) {
   const me = B[who], foe = B[who === 'you' ? 'ai' : 'you'], a = act(me), d = act(foe)
-  if (me.gauge < GAUGE_MAX || a.ko || d.ko || (me.turnPve && (me.pveActed || me.ki < 4))) return null
-  if (me.turnPve) { me.pveActed = true; me.ki -= 4 }
+  if (me.gauge < GAUGE_MAX || a.ko || d.ko || (me.turnPve && (S7 ? (me.pveUlt || me.ki < 5) : (me.pveActed || me.ki < 4)))) return null
+  if (me.turnPve) { if (S7) { me.pveUlt = true; me.ki -= 5; me.pveCount = (me.pveCount || 0) + 1 } else { me.pveActed = true; me.ki -= 4 } }
   me.reworkAction = (me.reworkAction || 0) + 1
   me.gauge = 0
   const ghost = ghostDetonation(a, me, foe)
@@ -1958,6 +1958,7 @@ function planTurn(B, level, who = 'ai') {
 }
 function planPveTurn(B, who) {
   const me = B[who], foe = B[who === 'you' ? 'ai' : 'you'], events = []
+  if (S7 && !me.pveChain) { me.pveChain = true; const all = []; try { for (let i = 0; i < 6; i++) { const ev = planPveTurn(B, who); if (!ev.length) break; all.push(...ev); if (act(foe).ko || act(me).ko || me.ki < 1) break } } finally { me.pveChain = false } return all }
   if (me.pveActed || act(me).ko || act(foe).ko) return events
   if (act(me).hp / act(me).max < .25) {
     const index = me.team.findIndex((f, i) => canTurnSwitch(me, i) && f.hp / f.max > .6)
@@ -3261,7 +3262,7 @@ export function startBattle(stage) {
     el.classList.toggle('low', pct < 30)
     { const bn = el.querySelector('.bnum'), from = bn._hp ?? f.hp, to = f.hp; bn._hp = to; cancelAnimationFrame(bn._raf); if (from === to) bn.textContent = to.toLocaleString() + ' / ' + f.max.toLocaleString(); else { const t0 = performance.now(), D = 520; const step = t => { const k = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - k, 3); bn.textContent = Math.round(from + (to - from) * e).toLocaleString() + ' / ' + f.max.toLocaleString(); if (k < 1) bn._raf = requestAnimationFrame(step) }; bn._raf = requestAnimationFrame(step) } }
     el.querySelector('.battle-ult-readout').textContent = 'ULT ' + Math.floor(s.gauge) + '%'
-    el.querySelector('.be').innerHTML = `⚡ <b>${s.ki}</b>/${s.turnPve ? 6 : KI_MAX}`
+    el.querySelector('.be').innerHTML = `⚡ <b>${s.ki}</b>/${s.turnPve ? (S7 ? 8 : 6) : KI_MAX}`
     el.querySelector('.bk').innerHTML = s.team.map(g => `<i class="${g.ko ? 'ko' : ''}"></i>`).join('')
     
     $a('.bct-t').textContent = B.over ? 'FINISHED' : B.busy ? 'RESOLVING' : 'YOUR TURN'; { const vs = $a('.bct-vs b'); if (vs) vs.textContent = 'T' + B.turn }
@@ -3282,7 +3283,7 @@ export function startBattle(stage) {
     let tg = a.querySelector('.mtag'); if (!tg) { tg = document.createElement('div'); a.append(tg) } tg.className = 'mtag ' + (mu > 1 ? 'adv' : mu < 1 ? 'weak' : 'none'); tg.textContent = mu > 1 ? 'ADVANTAGE' : mu < 1 ? 'WEAKNESS' : ''
     a.setAttribute('aria-label', (side === 'you' ? 'Your fighter: ' : 'Enemy fighter: ') + battleName(f))
     a.onclick = () => inspect(f, side)
-    ov.querySelector('.ar-plate.' + side + ' .pe').innerHTML = `⚡<b>${s.ki}</b><small>/${s.turnPve ? 6 : KI_MAX}</small>`
+    ov.querySelector('.ar-plate.' + side + ' .pe').innerHTML = `⚡<b>${s.ki}</b><small>/${s.turnPve ? (S7 ? 8 : 6) : KI_MAX}</small>`
     { const bn0 = $a(`.ar-side.${side} .ar-bench`); bn0.classList.toggle('can-swap', side === 'you' && (!B.you.switched || B.you.conjunction) && !B.busy && !B.over); bn0.classList.toggle('tag-ready', side === 'you' && !B.you.switched && !B.over && (B.you.seq.includes('special') || B.you.ultTurn === B.turn)) }
     ov.querySelector('.ar-plate.' + side + ' .pk').innerHTML = s.team.map(g => `<i class="${g.ko ? 'ko' : ''}"></i>`).join('')
     { const p = passives(s), chips = []; if (p.heal) chips.push(`<b class="pc heal">+${p.heal}% HEAL</b>`); if (p.dr) chips.push(`<b class="pc dr">-${p.dr}% DMG TAKEN</b>`); if (p.dmg) chips.push(`<b class="pc dmg">+${p.dmg}% DMG</b>`); if (p.crit) chips.push(`<b class="pc crit">+${p.crit}% CRIT</b>`); if (p.gauge) chips.push(`<b class="pc gg">+${p.gauge}% ULT/TURN</b>`); ov.querySelector('.ar-plate.' + side + ' .pp').innerHTML = chips.join('') }
@@ -3434,7 +3435,7 @@ export function startBattle(stage) {
       dzWarning.hidden = !warning
       if (dzWarning.textContent !== warning) dzWarning.textContent = warning
     }
-    if (turnPve) { $a('.ar-end b').textContent = 'PASS'; $a('.ar-end small').textContent = 'TURN'; $a('.ar-end').title = 'Pass your attack and let the enemy act.' }
+    if (turnPve) { $a('.ar-end b').textContent = S7 ? 'END' : 'PASS'; $a('.ar-end small').textContent = S7 ? 'TURN · ' + (B.you.pveCount ? 'COMBO ×' + B.you.pveCount : B.you.ki + ' CARRY') : 'TURN'; $a('.ar-end').title = 'Pass your attack and let the enemy act.' }
     $a('.ar-end').disabled = !my
     $a('.ar-turn').textContent = 'TURN ' + B.turn
   }
@@ -3736,7 +3737,7 @@ export function startBattle(stage) {
     atk.style.setProperty('--ac', col)
     const [tx, ty] = ctr(tgtEl), [ax, ay] = ctr(atk)
     // 1) wind-up: specials/ultimates gather energy into the card first
-    if (ev.art === 'ultimate') { ov.classList.add('ult'); sfx('bcharge'); atk.classList.add('charging'); FXC.gather(ax, ay, col, .7, 34); FXC.screen(col, .22, .6); if (ev.awakened) { await awakenCut(A.card, ev, col); FXC.rays(ax, ay, col, 24, 1100, 1.8); FXC.screen('#ffffff', .6, .4) } else if (!window.__SIM && 'MX'.includes(A.card.r)) { if (hasSuper(A.card)) await superCut(A.card, ev.move, col, side === 'ai', ((ev.hits && ev.hits[0] && ev.hits[0].t) || act(side === 'ai' ? B.you : B.ai)).card, (ev.hits || []).reduce((n, x) => n + (x.hpDamage ?? x.dmg ?? 0), 0), sfx, !!(ev.hits && ev.hits[0] && ev.hits[0].t && ev.hits[0].t.hp <= 0)); else await ultraCut(A.card, ev.move, col, side === 'ai') } else { cutin(A.card, ev.move, side === 'ai' ? 'ENEMY' : 'ULTIMATE', col, true, ev.ult); await wait(1350) } }
+    if (ev.art === 'ultimate') { ov.classList.add('ult'); sfx('bcharge'); atk.classList.add('charging'); FXC.gather(ax, ay, col, .7, 34); FXC.screen(col, .22, .6); if (ev.awakened) { await awakenCut(A.card, ev, col); FXC.rays(ax, ay, col, 24, 1100, 1.8); FXC.screen('#ffffff', .6, .4) } else if (!window.__SIM && ('MX'.includes(A.card.r) || (S7 && hasSuper(A.card)))) { if (hasSuper(A.card)) await superCut(A.card, ev.move, col, side === 'ai', ((ev.hits && ev.hits[0] && ev.hits[0].t) || act(side === 'ai' ? B.you : B.ai)).card, (ev.hits || []).reduce((n, x) => n + (x.hpDamage ?? x.dmg ?? 0), 0), sfx, !!(ev.hits && ev.hits[0] && ev.hits[0].t && ev.hits[0].t.hp <= 0)); else await ultraCut(A.card, ev.move, col, side === 'ai') } else { cutin(A.card, ev.move, side === 'ai' ? 'ENEMY' : 'ULTIMATE', col, true, ev.ult); await wait(1350) } }
     else if (big) { sfx('bcharge'); atk.classList.add('charging'); FXC.gather(ax, ay, col, .55, 24); cutin(A.card, ev.move, side === 'ai' ? 'ENEMY' : 'SPECIAL', col); await wait(1000) }
     // 2) the card itself dashes into the target and slams it
     const reach = ev.art === 'blast' ? .42 : .82
@@ -3840,7 +3841,7 @@ export function startBattle(stage) {
       log('FORECAST FULFILLED · Enemy gains 2 Energy and 20% gauge.')
     }
     if (ev) { lvSend({ t: 'art', i }); await show(ev) }
-    B.busy = false; if (turnPve && ev && !B.over && !B.closed) return aiPhase(); if (!B.over) controls()
+    B.busy = false; if (turnPve && ev && !B.over && !B.closed && (!S7 || B.you.ki < 1)) return aiPhase(); if (!B.over) controls()
   }
   async function doSwitch(i) {
     if (turnPve && !canTurnSwitch(B.you, i)) return explainUnavailable('Switch', 'That fighter is on cooldown, or you already switched/attacked this turn.')
@@ -3893,7 +3894,7 @@ export function startBattle(stage) {
     const e = ultimate(B, 'you', choice)
     if (e) { lvSend({ t: 'ult', choice }); await show(e) }
     B.busy = false
-    if (turnPve && e && !B.over && !B.closed) return aiPhase()
+    if (turnPve && e && !B.over && !B.closed && (!S7 || B.you.ki < 1)) return aiPhase()
     if (!B.over) controls()
   }
   $a('.ar-ult').onclick = () => {
@@ -4012,7 +4013,7 @@ export function startBattle(stage) {
     }
     B.busy = true; controls()
     B.you.izaSnap = B.you.team.map(f => [f.hp, f.ko]); B.ai.izaSnap = B.ai.team.map(f => [f.hp, f.ko])
-    const s = B.ai; s.ki = Math.min(KI_MAX, s.ki + (turnPve && !s.pveTurns ? 0 : turnPve ? 1 : KI_PER_TURN) + (s.kiBonus || 0)); refill(s); s.switched = false; if (!turnPve) s.seq = []; startTurn(s); if (B.over) return; act(B.you).fort = 0
+    const s = B.ai; s.ki = Math.min(KI_MAX, s.ki + (turnPve && !s.pveTurns ? 0 : turnPve ? (S7 ? 3 : 1) : KI_PER_TURN) + (s.kiBonus || 0)); refill(s); s.switched = false; if (!turnPve) s.seq = []; startTurn(s); if (B.over) return; act(B.you).fort = 0
     if (deadZone && s.dzSkippedTurn === B.turn - 1 && (s.skip || act(s).frozen)) {
       s.skip = 0
       act(s).frozen = 0
@@ -4163,7 +4164,7 @@ export function startBattle(stage) {
     B.busy = true; lvMyTurnAt = 0; controls()
     const s = B.ai
     if (lvFirstRemote) lvFirstRemote = false
-    else { s.ki = Math.min(KI_MAX, s.ki + (turnPve && !s.pveTurns ? 0 : turnPve ? 1 : KI_PER_TURN) + (s.kiBonus || 0)); refill(s); s.switched = false; if (!turnPve) s.seq = []; startTurn(s); if (B.over) return; act(B.you).fort = 0
+    else { s.ki = Math.min(KI_MAX, s.ki + (turnPve && !s.pveTurns ? 0 : turnPve ? (S7 ? 3 : 1) : KI_PER_TURN) + (s.kiBonus || 0)); refill(s); s.switched = false; if (!turnPve) s.seq = []; startTurn(s); if (B.over) return; act(B.you).fort = 0
       if (deadZone && s.dzSkippedTurn === B.turn - 1 && (s.skip || act(s).frozen)) {
       s.skip = 0
       act(s).frozen = 0

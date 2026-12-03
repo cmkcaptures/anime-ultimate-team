@@ -12,7 +12,7 @@ import { cardCounterPage } from './card-counter.js?v=counter-1'
 import { matchesCard, spendableCopies, keepReveal } from './qol.js?v=qol-1'
 import { formCard } from './transformations.js?v=nc1'
 import { createFX } from './fx2d.js?v=mobile-render'
-import { initBattle, battlePage, startBattle, synergy, beats, SYN, combosFor, DRAGONS, isDragon, leadHits, leaderInfo, teamAuras, auraHits, AURA_PCT, tagsOf, teamLinks, squadBond, multiverse } from './battle.js?v=sx24'
+import { initBattle, battlePage, startBattle, synergy, beats, SYN, combosFor, DRAGONS, isDragon, leadHits, leaderInfo, teamAuras, auraHits, AURA_PCT, tagsOf, teamLinks, squadBond, multiverse } from './battle.js?v=s7b'
 const ARCH_ICON = { Protagonist: '🔥', Rival: '⚡', Mentor: '📖', Sovereign: '👑', Monster: '👹', Blademaster: '⚔️', Tactician: '🧠', Berserker: '💥', Guardian: '🛡️', Heroine: '🌸', Speedster: '💨' }
 const auraTag = t => t.startsWith('ARCH:') ? (ARCH_ICON[t.slice(5)] || '') + ' ' + t.slice(5) : t.startsWith('S:') ? ANAME(t.slice(2)) : t
 import * as ACC from './account.js?v=claude-backup-1'
@@ -1755,10 +1755,10 @@ function retryPanel(el, alternate) {
 // ================= BATTLE =================
 PAGES.battle = el => window.AUT_NEXT ? nextBattlePage(el) : battlePage(el)
 function nextBattlePage(el) {
-  const box = h('section', 'nx-battle', '<small>AUT NEXT · TEST BUILD</small><h2>SPRITE BATTLE</h2><p>3v3 sprite battles with the new Energy rules. Pick 3 of your squad, the first pick leads.</p>')
+  const box = h('section', 'nx-battle', '<small>SEVEN STARS · TEST BUILD</small><h2>BATTLE</h2><p>3v3 card battles. Pick 3 of your squad, the first pick leads. Ultimates play signature sprite cutscenes.</p>')
   const team = P.team.filter(Boolean).map(k => BYKEY[k]).filter(Boolean), row = h('div', 'nx-team'); team.forEach(c => row.append(cardImg(eff(c), 160))); box.append(row)
-  const b = h('button', 'btn gold big', 'ENTER BATTLE LAB'); b.onclick = () => { location.href = location.pathname.replace(/[^/]*$/, '') + 'lab.html' }; box.append(b)
-  box.append(h('p', 'muted', 'Sprites for Saiyan Saga Goku, Vegeta and Piccolo are on the way. Until then the lab uses the practice roster.'))
+  const b = h('button', 'btn gold big', '⚔ FIGHT · SAIYAN SAGA'); b.onclick = () => startBattle({ mode: 'quick', id: 's7-saiyan', label: 'SEVEN STARS', name: 'Saiyan Saga · Test Fight', level: 3, boost: 1, team: POOL.slice(0, 3).map(c => c.key), playerTeam: P.team.filter(Boolean) }); box.append(b)
+  box.append(h('p', 'muted', 'New rules: 4 Energy to start, max 8, +3 a turn. Strike/Blast 1 · Special 3 · Ultimate 5 (once per turn). Keep attacking until you press END TURN · +5% combo per action.'))
   el.append(box)
 }
 TITLES.battle = 'BATTLE'

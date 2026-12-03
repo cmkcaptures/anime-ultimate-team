@@ -1,5 +1,8 @@
 # AUT Next handoff
 
+## 3 Dec 2026 · Claude · Seven Stars card battles on the NEW rules
+Seven Stars Battle page now starts a real AUT card battle (startBattle quick stage s7-saiyan, mirror vs the Saiyan Saga trio, pick-3 lineup). js/pve-turns.js exports S7 (= window.AUT_NEXT); in S7: Energy 4 start / 8 max / +3 per turn, Strike & Blast cost 1 (no refund), Special 3, Ultimate 5 + full gauge once per turn, multiple actions per turn (pveActed never set; hand refilled after each art), combo +5% per earlier action (chain), switching allowed after acting (once per turn), turn auto-ends only at 0 Energy, PASS button reads END TURN with combo/carry, AI planPveTurn chains up to 6 actions. Main AUT game unaffected (S7 false). Cards nx_* carry sprite atlases + sigKey so their Ultimates play the sprite signature cutscenes (battle.js allows S7 cards with a SIG below Mythic).
+
 ## 3 Dec 2026 · Claude · DIRECTION CHANGE: /next/ = SEVEN STARS (Dragon Ball only)
 Micke decided: main site stays AUT (all anime). /next/ is a separate Dragon Ball-only CARD game named **Seven Stars**, same UI as AUT. Battles stay CARD battles (not sprite battles). Sprites are ONLY used in signature-move cutscenes (super-fx.js sprite mode). The sprite battle lab (lab.html) is shelved, kept for reference only. Renamed: title, boot screen and sidebar logo (#nav::before) say SEVEN STARS. Open question: battle rules for Seven Stars (new Energy 4/8/+3 rules vs current AUT card rules) — ask Micke.
 

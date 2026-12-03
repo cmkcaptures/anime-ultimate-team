@@ -1,4 +1,6 @@
 // Rules adapter for original AUT card-based PvE. Character and gear hooks stay in battle.js.
+// SEVEN STARS (/next/, window.AUT_NEXT): Energy 4 start / 8 max / +3 per turn, multiple actions per turn, combo.
+export const S7 = (typeof window !== 'undefined' && !!window.AUT_NEXT);
 export const isTurnPve = stage => !stage.live && !stage.pvp;
 export function installTurnSide(side, player = false) {
   side.turnPve = true;
@@ -12,10 +14,10 @@ export function installTurnSide(side, player = false) {
     f.pveBase = { max: f.max, pwr: f.pwr, ki: f.ki, def: f.def };
     f.pveReturnAt = 0;
   }
-  let energy = 3;
+  let energy = S7 ? 4 : 3;
   Object.defineProperty(side, 'ki', { configurable: true, enumerable: true,
     get: () => energy,
-    set: value => { energy = Math.max(0, Math.min(6, Number(value) || 0)); },
+    set: value => { energy = Math.max(0, Math.min(S7 ? 8 : 6, Number(value) || 0)); },
   });
   Object.defineProperty(side, 'gauge', { configurable: true, enumerable: true,
     get: () => side.team[side.active]?.pveGauge || 0,
@@ -24,7 +26,7 @@ export function installTurnSide(side, player = false) {
 }
 export function canTurnSwitch(side, index, forced = false) {
   const f = side.team[index];
-  return !!f && !f.ko && index !== side.active && (forced || (!side.switched && !side.pveActed && (f.pveReturnAt || 0) <= side.pveTurns));
+  return !!f && !f.ko && index !== side.active && (forced || (!side.switched && (S7 || !side.pveActed) && (f.pveReturnAt || 0) <= side.pveTurns));
 }
 export function turnSwitchLeaving(side, leaving) {
   if (side.turnPve && !leaving.ko) leaving.pveReturnAt = side.pveTurns + 3;
@@ -34,6 +36,8 @@ export function beginTurnSide(side) {
   side.pveTurns++;
   side.pveActed = false;
   side.switched = false;
+  side.pveCount = 0;
+  side.pveUlt = false;
   for (const f of side.team) {
     f.pveIncomingGauge = 0;
     f.pveDodgeGauge = false;
