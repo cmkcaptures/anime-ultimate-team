@@ -145,49 +145,99 @@ export const SIG = {
       if (fire > 0) { const ex = W + 60, ang = Math.atan2(ty - sy, tx - sx), len = (ex - sx) / Math.cos(ang) * fire, base = H * .22
         g.save(); g.translate(sx, sy); g.rotate(ang); E.beam(0, 0, len, base, t, a, [[1.8, RED, .25], [1.2, RED, .7]]); g.globalCompositeOperation = 'source-over'; g.fillStyle = rgba(DK, .92 * a); g.beginPath(); for (let x = 0; x <= len; x += 12) g.lineTo(x, -base * .32 * Math.min(1, x / 60 + .3) * (1 + Math.sin(x * .05 - t * .05) * .1)); for (let x = len; x >= 0; x -= 12) g.lineTo(x, base * .32 * Math.min(1, x / 60 + .3)); g.closePath(); g.fill(); g.restore()
         for (let q = 0; q < 2; q++) { const u = R(); E.bolt(sx + (tx - sx) * u, sy + (ty - sy) * u, sx + (tx - sx) * u + 120, sy + (ty - sy) * u + (R() - .5) * 200, [40, 0, 10], a, 6, 24) } } } },
-  sukuna_final: { col: '#ff3048', long: 1, quote: '"Domain Expansion: Malevolent Shrine."',
-    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // the shrine rises out of a sea of blood, the domain shreds everything with unseen slashes, then one World-Cutting Slash splits the screen
-      const g = E.g, RED = [255, 40, 60], rise = ease.out(seg(p, 0, .35)), shred = seg(p, .3, .78), cut = ease.out(seg(p, .78, 1))
-      g.globalCompositeOperation = 'source-over'; g.fillStyle = `rgba(60,0,8,${.55 * rise * a})`; g.fillRect(0, 0, W, H)
-      g.fillStyle = `rgba(120,0,14,${.8 * rise * a})`; g.fillRect(0, H * .78, W, H * .22)
-      // shrine silhouette: tiered roofs + skull-mouth gate
-      const bx = W * .5, by = H * .78 + H * .5 * (1 - rise), s = H * .5; g.fillStyle = `rgba(12,2,6,${.95 * a})`
-      for (let k = 0; k < 3; k++) { const w = s * (1.1 - k * .28), y = by - s * (.2 + k * .28); g.beginPath(); g.moveTo(bx - w * .62, y); g.quadraticCurveTo(bx, y - s * .16, bx + w * .62, y); g.lineTo(bx + w * .42, y + s * .06); g.lineTo(bx - w * .42, y + s * .06); g.closePath(); g.fill(); g.fillRect(bx - w * .32, y + s * .05, w * .64, s * .22) }
-      g.fillStyle = rgba(RED, .85 * a * rise); g.beginPath(); g.arc(bx, by - s * .12, s * .09, Math.PI, 0); g.fill(); for (let i = 0; i < 6; i++) g.fillRect(bx - s * .08 + i * s * .03, by - s * .12, s * .018, s * .04)
-      if (shred > 0 && shred < 1) { g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 10; i++) { const x = R() * W, y = R() * H * .8, L = 80 + R() * 220, ang = (R() - .5) * 2.4; g.strokeStyle = `rgba(255,255,255,${.9 * a})`; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(ang) * L, y + Math.sin(ang) * L); g.stroke() } for (let i = 0; i < 3; i++) E.add({ x: tx + (R() - .5) * 160, y: ty + (R() - .5) * 200, vx: (R() - .5) * 18, vy: (R() - .5) * 18, s: 2.5, d: .05, c: RED }) }
-      if (cut > 0) { const x0 = -40, y0 = H * .15, x1 = W + 40, y1 = H * .85; g.globalCompositeOperation = 'lighter'; for (const [lw, col] of [[26, RED], [10, WHITE], [3, WHITE]]) { g.strokeStyle = rgba(col, a); g.lineWidth = lw; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0 + (x1 - x0) * cut, y0 + (y1 - y0) * cut); g.stroke() } if (cut > .9) E.text('世界を断つ斬撃', W * .5, H * .3, 70, WHITE, a, -.35) } } },
-  gojo_is_back: { col: '#b05cff', long: 1, quote: '"Imaginary Technique: Purple."',
-    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // Reversal Red and Lapse Blue orbit in from opposite sides, collide, and fuse into a sphere of imaginary mass that erases a line through the world
-      const g = E.g, RED = [255, 60, 60], BLUE = [70, 140, 255], PUR = [190, 100, 255], come = ease.inout(seg(p, 0, .5)), fuse = ease.out(seg(p, .45, .62)), fire = ease.inout(seg(p, .62, .95))
-      const mx = cx + H * .2, my = cy - H * .05
-      if (fuse < 1) { const ang = (1 - come) * 2.2, d = H * .45 * (1 - come)
-        const rx = mx + Math.cos(Math.PI + ang) * d, ry = my + Math.sin(Math.PI + ang) * d, bx = mx + Math.cos(ang) * d, by = my + Math.sin(ang) * d
-        E.orb(rx, ry, H * .05, RED, a); E.orb(bx, by, H * .05, BLUE, a)
-        for (let i = 0; i < 3; i++) { E.add({ x: rx, y: ry, vx: (R() - .5) * 4, vy: (R() - .5) * 4, s: 2, d: .05, c: RED }); E.add({ x: bx, y: by, vx: (R() - .5) * 4, vy: (R() - .5) * 4, s: 2, d: .05, c: BLUE }) }
-        if (p < .45) { E.text('赫', rx, ry - H * .12, 60, RED, a); E.text('蒼', bx, by - H * .12, 60, BLUE, a) } }
-      if (fuse > 0) { const RR = H * (.06 + .06 * fuse), px = mx + (W + 200 - mx) * fire, py = my + (ty - my) * fire
-        if (fire > 0) { g.globalCompositeOperation = 'source-over'; g.fillStyle = `rgba(0,0,0,${.85 * a})`; g.beginPath(); g.moveTo(mx, my - RR); g.lineTo(px, py - RR * 1.4); g.lineTo(px, py + RR * 1.4); g.lineTo(mx, my + RR); g.closePath(); g.fill(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = rgba(PUR, .8 * a); g.lineWidth = 4; g.beginPath(); g.moveTo(mx, my - RR); g.lineTo(px, py - RR * 1.4); g.moveTo(mx, my + RR); g.lineTo(px, py + RR * 1.4); g.stroke() }
-        E.orb(px, py, RR * (1 + Math.sin(t * .03) * .08), PUR, a); g.globalCompositeOperation = 'source-over'; g.fillStyle = `rgba(20,0,30,${.8 * a})`; g.beginPath(); g.arc(px, py, RR * .45, 0, 7); g.fill()
-        for (let i = 0; i < 6; i++) { const ang = R() * 6.283, d = RR * 3; E.add({ x: px + Math.cos(ang) * d, y: py + Math.sin(ang) * d, vx: -Math.cos(ang) * 10, vy: -Math.sin(ang) * 10, s: 2, d: .05, f: 1, c: R() < .5 ? RED : BLUE }) }
-        if (fuse < 1 && R() < .5) E.ring(mx, my, RR, 14, PUR, 8, .8); if (fuse > .2 && fuse < .9) E.text('虚式「茈」', W * .5, H * .22, 80, PUR, a) } } },
-  madara_susanoo: { col: '#5fa8ff', long: 1, quote: '"Feel the power of the Perfect Susanoo."',
-    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // a towering blue spectral warrior forms behind him in layers — ribs, armour, wings — then its sword tears through the battlefield
-      const g = E.g, BL = [90, 170, 255], form = ease.out(seg(p, 0, .5)), swing = ease.inout(seg(p, .55, .9))
-      const ox = cx - W * .02, oy = cy + H * .1, S = H * .9 * (.85 + .15 * form)
+  sukuna_final: { clearTitle: true, col: '#ff2a40', long: 1, quote: '"Domain Expansion… Malevolent Shrine."',
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) {
+      // 1) hand sign + 伏魔御廚子 brushed in; 2) the world floods red-black, the shrine of skulls rises with burning eyes;
+      // 3) Dismantle (解) and Cleave (捌) carve hundreds of cuts that stay open and bleed light; 4) the World-Cutting Slash
+      // tears the whole screen apart along a diagonal seam.
+      const g = E.g, RED = [255, 30, 50], BLOOD = [120, 0, 16], open = ease.out(seg(p, 0, .22)), rise = ease.out(seg(p, .12, .45)), shred = seg(p, .4, .8), cut = ease.inout(seg(p, .8, .97))
+      // domain flood: dark red sky, blood sea with ripples
+      g.globalCompositeOperation = 'source-over'; const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, `rgba(10,0,4,${.9 * open * a})`); sky.addColorStop(.7, `rgba(70,0,12,${.85 * open * a})`); sky.addColorStop(1, `rgba(140,0,20,${.9 * open * a})`); g.fillStyle = sky; g.fillRect(0, 0, W, H)
+      const sea = H * .78; g.fillStyle = rgba(BLOOD, .95 * open * a); g.fillRect(0, sea, W, H - sea)
+      g.globalCompositeOperation = 'lighter'; for (let k = 0; k < 6; k++) { const rr = ((t * .08 + k * 90) % 540); g.strokeStyle = rgba(RED, .25 * open * a * (1 - rr / 540)); g.lineWidth = 2; g.beginPath(); g.ellipse(W * .5, sea + 20, rr * 1.6, rr * .18, 0, 0, 7); g.stroke() }
+      // brushed domain name
+      if (open > 0 && cut === 0) E.text('伏魔御廚子', W * .5, H * .16, 64 * open, [255, 220, 220], open * a * (1 - shred))
+      // the shrine: three curved roofs, skull ribbon, a gaping toothed mouth gate, horns, burning eyes
+      const bx = W * .5, s = H * .62, by = sea + 6 + s * .6 * (1 - rise)
+      g.globalCompositeOperation = 'source-over'; g.fillStyle = `rgba(8,0,4,${a})`; g.strokeStyle = rgba(RED, .6 * a * rise); g.lineWidth = 2
+      const roof = (y, w) => { g.beginPath(); g.moveTo(bx - w, y); g.quadraticCurveTo(bx - w * .5, y - s * .05, bx, y - s * .12); g.quadraticCurveTo(bx + w * .5, y - s * .05, bx + w, y); g.lineTo(bx + w * .78, y + s * .05); g.lineTo(bx - w * .78, y + s * .05); g.closePath(); g.fill(); g.stroke() }
+      g.fillRect(bx - s * .3, by - s * .5, s * .6, s * .5); roof(by - s * .5, s * .48); g.fillRect(bx - s * .2, by - s * .78, s * .4, s * .3); roof(by - s * .78, s * .36); g.fillRect(bx - s * .12, by - s * .98, s * .24, s * .22); roof(by - s * .98, s * .24)
+      for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(bx + sd * s * .1, by - s * 1.08); g.quadraticCurveTo(bx + sd * s * .3, by - s * 1.3, bx + sd * s * .2, by - s * 1.42); g.quadraticCurveTo(bx + sd * s * .2, by - s * 1.2, bx + sd * s * .04, by - s * 1.08); g.fill(); g.stroke() }
+      // skulls row
+      g.fillStyle = `rgba(230,210,200,${.85 * a * rise})`; for (let i = 0; i < 9; i++) { const x = bx - s * .28 + i * s * .07, y = by - s * .46; g.beginPath(); g.arc(x, y, s * .022, 0, 7); g.fill(); g.fillStyle = `rgba(10,0,4,${a})`; g.fillRect(x - s * .012, y, s * .008, s * .008); g.fillRect(x + s * .004, y, s * .008, s * .008); g.fillStyle = `rgba(230,210,200,${.85 * a * rise})` }
+      // mouth gate with teeth
+      g.fillStyle = `rgba(0,0,0,${a})`; g.beginPath(); g.ellipse(bx, by - s * .14, s * .16, s * .12, 0, 0, 7); g.fill(); g.fillStyle = `rgba(240,230,220,${a * rise})`; for (let i = 0; i < 8; i++) { const x = bx - s * .13 + i * s * .037; g.beginPath(); g.moveTo(x, by - s * .24); g.lineTo(x + s * .018, by - s * .18); g.lineTo(x + s * .036, by - s * .24); g.fill(); g.beginPath(); g.moveTo(x, by - s * .03); g.lineTo(x + s * .018, by - s * .09); g.lineTo(x + s * .036, by - s * .03); g.fill() }
+      // burning eyes
+      for (const sd of [-1, 1]) E.orb(bx + sd * s * .07, by - s * .62, s * .025 * (1 + Math.sin(t * .02) * .2), RED, a * rise)
+      // Dismantle / Cleave: thousands of cuts that stay open and glow
+      const cuts = this._cuts || (this._cuts = []); if (p < .05) cuts.length = 0
+      if (shred > 0 && shred < 1) { for (let i = 0; i < 4; i++) { const x = R() * W, y = R() * sea, L = 60 + R() * 260, ang = (R() - .5) * 2.6; cuts.push([x, y, x + Math.cos(ang) * L, y + Math.sin(ang) * L]) } if (R() < .25) E.text(R() < .5 ? '解' : '捌', tx + (R() - .5) * 220, ty + (R() - .5) * 200, 90, [255, 240, 240], a, (R() - .5) * .4) }
+      g.globalCompositeOperation = 'lighter'; for (const [x1, y1, x2, y2] of cuts.slice(-160)) { g.strokeStyle = rgba(RED, .5 * a); g.lineWidth = 4; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.strokeStyle = `rgba(255,240,240,${.9 * a})`; g.lineWidth = 1.2; g.stroke() }
+      if (shred > 0 && shred < 1) for (let i = 0; i < 4; i++) E.add({ x: tx + (R() - .5) * 200, y: ty + (R() - .5) * 240, vx: (R() - .5) * 20, vy: (R() - .5) * 20, s: 2.5, d: .05, c: RED })
+      // World-Cutting Slash: the screen is torn open along a seam; the void inside glows
+      if (cut > 0) { const x0 = -60, y0 = H * .05, x1 = W + 60, y1 = H * .95, ex = x0 + (x1 - x0) * cut, ey = y0 + (y1 - y0) * cut, nx = -(y1 - y0), ny = x1 - x0, nl = Math.hypot(nx, ny), gap = H * .06 * cut
+        g.globalCompositeOperation = 'source-over'; g.fillStyle = `rgba(0,0,0,${a})`; g.beginPath(); g.moveTo(x0 + nx / nl * gap, y0 + ny / nl * gap); g.lineTo(ex + nx / nl * gap, ey + ny / nl * gap); g.lineTo(ex - nx / nl * gap, ey - ny / nl * gap); g.lineTo(x0 - nx / nl * gap, y0 - ny / nl * gap); g.closePath(); g.fill()
+        g.globalCompositeOperation = 'lighter'; for (const sd of [-1, 1]) for (const [lw, col] of [[14, RED], [3, WHITE]]) { g.strokeStyle = rgba(col, a); g.lineWidth = lw; g.beginPath(); g.moveTo(x0 + sd * nx / nl * gap, y0 + sd * ny / nl * gap); g.lineTo(ex + sd * nx / nl * gap, ey + sd * ny / nl * gap); g.stroke() }
+        E.orb(ex, ey, H * .05, WHITE, a); if (cut > .5) E.text('世界を断つ斬撃', W * .5, H * .86, 58, WHITE, a, 0) } } },
+  madara_susanoo: { clearTitle: true, col: '#4f9dff', long: 1, quote: '"Wake up to reality."',
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) {
+      // blue chakra flames pour up, condense into a skeleton, then armour, the tengu mask with crescent horns and burning eyes,
+      // four arms and wings; it draws twin katana, and a cross-cut splits the ground open in a glowing fissure.
+      const g = E.g, BL = [80, 160, 255], PALE = [190, 225, 255], f1 = seg(p, 0, .2), f2 = ease.out(seg(p, .15, .42)), f3 = ease.out(seg(p, .35, .6)), draw2 = ease.out(seg(p, .55, .68)), swing = ease.inout(seg(p, .68, .92)), split = seg(p, .85, 1)
+      const ox = W * .34, oy = H * .95, S = H * .78
       g.globalCompositeOperation = 'lighter'
-      const fill = al => { const gr = g.createLinearGradient(ox, oy - S, ox, oy); gr.addColorStop(0, rgba(BL, al * a)); gr.addColorStop(1, rgba(BL, al * .2 * a)); return gr }
-      // ribcage (first layer)
-      for (let k = 0; k < 5; k++) { g.strokeStyle = rgba(BL, .6 * a * seg(form, 0, .4)); g.lineWidth = 6; g.beginPath(); g.ellipse(ox, oy - S * (.25 + k * .07), S * (.22 - k * .02), S * .05, 0, Math.PI, 0); g.stroke() }
-      // armoured body + head + tengu nose
-      if (form > .3) { const f2 = seg(form, .3, .75); g.fillStyle = fill(.35 * f2); g.beginPath(); g.moveTo(ox - S * .3, oy); g.lineTo(ox - S * .26, oy - S * .55); g.lineTo(ox - S * .12, oy - S * .72); g.lineTo(ox, oy - S * .86); g.lineTo(ox + S * .12, oy - S * .72); g.lineTo(ox + S * .26, oy - S * .55); g.lineTo(ox + S * .3, oy); g.closePath(); g.fill(); g.strokeStyle = rgba(WHITE, .5 * a * f2); g.lineWidth = 2; g.stroke()
-        g.fillStyle = rgba(WHITE, .9 * a * f2); g.beginPath(); g.ellipse(ox - S * .05, oy - S * .74, S * .02, S * .008, 0, 0, 7); g.ellipse(ox + S * .05, oy - S * .74, S * .02, S * .008, 0, 0, 7); g.fill() }
-      // wings
-      if (form > .6) { const f3 = seg(form, .6, 1); for (const sd of [-1, 1]) { g.fillStyle = fill(.25 * f3); g.beginPath(); g.moveTo(ox + sd * S * .22, oy - S * .6); g.quadraticCurveTo(ox + sd * S * .7, oy - S * 1.05, ox + sd * S * .78, oy - S * .3); g.quadraticCurveTo(ox + sd * S * .5, oy - S * .45, ox + sd * S * .24, oy - S * .4); g.closePath(); g.fill() } }
-      for (let i = 0; i < 3; i++) E.add({ k: 'glow', x: ox + (R() - .5) * S * .6, y: oy - R() * S * .8, vx: 0, vy: -1.5, s: 20 + R() * 20, d: .03, c: BL })
-      // the sword: a huge blue blade sweeping down across the target
-      if (swing > 0) { const a0 = -2.3, a1 = .5, Rr = S * .95, bx = ox + S * .2, by = oy - S * .5
-        E.crescent(bx, by, Rr, a0, a1, swing, BL, a, H * .05)
-        const ang = a0 + (a1 - a0) * swing; g.save(); g.translate(bx, by); g.rotate(ang); g.fillStyle = rgba(BL, .75 * a); g.fillRect(0, -H * .018, Rr * 1.05, H * .036); g.fillStyle = rgba(WHITE, a); g.fillRect(Rr * .2, -H * .006, Rr * .85, H * .012); g.restore() } } },
+      // chakra flames rising over the whole silhouette
+      for (let i = 0; i < 14; i++) E.add({ k: 'glow', x: ox + (R() - .5) * S * (.3 + f3 * .9), y: oy - R() * S * .2 * (1 + f2 * 3), vx: (R() - .5) * 1.5, vy: -3 - R() * 4, s: 26 + R() * 40, d: .03, f: .99, c: R() < .7 ? BL : PALE })
+      const glowFill = (al) => { const gr = g.createLinearGradient(0, oy - S, 0, oy); gr.addColorStop(0, rgba(PALE, al * a)); gr.addColorStop(.5, rgba(BL, al * .8 * a)); gr.addColorStop(1, rgba(BL, al * .15 * a)); return gr }
+      // skeleton: spine + ribs + skull
+      if (f1 > 0) { g.strokeStyle = rgba(PALE, .7 * a * f1); g.lineWidth = 7; g.beginPath(); g.moveTo(ox, oy - S * .2); g.lineTo(ox, oy - S * .74); g.stroke(); for (let k = 0; k < 6; k++) { g.beginPath(); g.ellipse(ox, oy - S * (.34 + k * .06), S * (.2 - k * .015), S * .04, 0, Math.PI * 1.05, -Math.PI * .05); g.stroke() } }
+      // armour: shoulders, chest plates, four arms, wings
+      if (f2 > 0) { g.fillStyle = glowFill(.4 * f2); g.strokeStyle = rgba(PALE, .7 * a * f2); g.lineWidth = 2
+        g.beginPath(); g.moveTo(ox - S * .34, oy - S * .2); g.lineTo(ox - S * .38, oy - S * .62); g.lineTo(ox - S * .16, oy - S * .7); g.lineTo(ox + S * .16, oy - S * .7); g.lineTo(ox + S * .38, oy - S * .62); g.lineTo(ox + S * .34, oy - S * .2); g.closePath(); g.fill(); g.stroke()
+        for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(ox - S * .28, oy - S * (.55 - k * .1)); g.lineTo(ox + S * .28, oy - S * (.55 - k * .1)); g.stroke() }
+        for (const [sd, yy, rot] of [[-1, .6, -.5], [1, .6, .5], [-1, .45, -.9], [1, .45, .9]]) { g.save(); g.translate(ox + sd * S * .36, oy - S * yy); g.rotate(rot); g.fillStyle = glowFill(.3 * f2); g.fillRect(-S * .04, 0, S * .08, S * .3); g.strokeRect(-S * .04, 0, S * .08, S * .3); g.restore() } }
+      if (f3 > 0) { for (const sd of [-1, 1]) { g.fillStyle = glowFill(.25 * f3); g.beginPath(); g.moveTo(ox + sd * S * .3, oy - S * .64); for (let k = 0; k < 5; k++) { const fx = ox + sd * S * (.5 + k * .1), fy = oy - S * (.95 - k * .1); g.quadraticCurveTo(fx - sd * S * .05, fy - S * .05, fx, fy) } g.lineTo(ox + sd * S * .4, oy - S * .4); g.closePath(); g.fill() }
+        // tengu head: helm, crescent horns, long nose, burning eyes
+        const hy = oy - S * .84; g.fillStyle = glowFill(.55 * f3); g.beginPath(); g.ellipse(ox, hy, S * .1, S * .12, 0, 0, 7); g.fill(); g.stroke()
+        g.strokeStyle = rgba(PALE, .9 * a * f3); g.lineWidth = 6; for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(ox + sd * S * .06, hy - S * .08); g.quadraticCurveTo(ox + sd * S * .22, hy - S * .2, ox + sd * S * .14, hy - S * .3); g.stroke() }
+        g.fillStyle = rgba(PALE, .8 * a * f3); g.beginPath(); g.moveTo(ox - S * .02, hy); g.lineTo(ox + S * .13, hy + S * .03); g.lineTo(ox - S * .01, hy + S * .05); g.closePath(); g.fill()
+        for (const sd of [-1, 1]) { E.orb(ox + sd * S * .045, hy - S * .02, S * .016, [255, 255, 255], a * f3); E.orb(ox + sd * S * .045, hy - S * .02, S * .03, [255, 60, 60], .5 * a * f3) } }
+      // twin katana: drawn, then a cross-cut sweeps the target
+      if (draw2 > 0) { const bladeL = S * .85
+        const blade = (bx, by, ang) => { g.save(); g.translate(bx, by); g.rotate(ang); g.fillStyle = rgba(BL, .6 * a); g.fillRect(0, -S * .022, bladeL, S * .044); g.fillStyle = rgba(WHITE, a); g.fillRect(bladeL * .1, -S * .007, bladeL * .9, S * .014); g.restore() }
+        const A1 = -1.9 + 2.6 * swing, A2 = -1.2 + 2.6 * swing * .9
+        blade(ox + S * .36, oy - S * .5, A1 * draw2); blade(ox - S * .3, oy - S * .55, (A2 - .4) * draw2)
+        if (swing > 0) { E.crescent(ox + S * .36, oy - S * .5, S * .85, -1.9, .7, swing, BL, a, H * .05); E.crescent(ox - S * .3, oy - S * .55, S * .85, -1.6, 1, Math.max(0, swing - .15), PALE, a * .9, H * .04) } }
+      // the ground splits in a glowing fissure under the target
+      if (split > 0) { const gy = H * .76, L = W * .5 * ease.out(split); g.globalCompositeOperation = 'source-over'; g.fillStyle = `rgba(0,0,0,${a})`; g.beginPath(); g.moveTo(tx - L, gy); for (let x = -L; x <= L; x += 20) g.lineTo(tx + x, gy - 8 - Math.abs(Math.sin(x * .05)) * 10); for (let x = L; x >= -L; x -= 20) g.lineTo(tx + x, gy + 8 + Math.abs(Math.sin(x * .07)) * 14); g.closePath(); g.fill(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = rgba(BL, a); g.lineWidth = 4; g.stroke(); for (let i = 0; i < 5; i++) E.add({ k: 'glow', x: tx + (R() - .5) * L * 2, y: gy, vx: 0, vy: -5 - R() * 5, s: 30, d: .04, c: BL }) } } },
+  gojo_is_back: { clearTitle: true, col: '#a85cff', long: 1, quote: '"Imaginary Technique: Purple."',
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) {
+      // the Six Eyes open; Lapse: Blue drags the world inward, Reversal: Red blasts it outward; he brings them together
+      // and imaginary mass is born — a purple sphere that erases a clean channel through everything, leaving void behind.
+      const g = E.g, RED = [255, 50, 60], BLUE = [60, 140, 255], PUR = [180, 90, 255], eye = ease.out(seg(p, 0, .14)) * (1 - seg(p, .16, .26)), blue = ease.out(seg(p, .14, .38)), red = ease.out(seg(p, .3, .52)), fuse = ease.out(seg(p, .5, .64)), fire = ease.inout(seg(p, .66, .96))
+      const mx = cx + H * .22, my = cy - H * .04
+      // 1) Six Eyes close-up: a glowing blue iris filling the middle of the screen
+      if (eye > 0) { g.save(); g.translate(W * .5, H * .46); g.globalCompositeOperation = 'source-over'; g.fillStyle = `rgba(0,0,0,${.6 * eye * a})`; g.fillRect(-W, -H, W * 2, H * 2)
+        const R0 = H * .2 * eye; const ir = g.createRadialGradient(0, 0, R0 * .1, 0, 0, R0); ir.addColorStop(0, `rgba(230,250,255,${a})`); ir.addColorStop(.25, `rgba(120,210,255,${a})`); ir.addColorStop(.75, `rgba(40,110,255,${a})`); ir.addColorStop(1, 'rgba(10,30,90,0)'); g.fillStyle = ir; g.beginPath(); g.arc(0, 0, R0, 0, 7); g.fill()
+        g.globalCompositeOperation = 'lighter'; g.strokeStyle = `rgba(200,240,255,${.5 * a})`; g.lineWidth = 1.5; for (let i = 0; i < 40; i++) { const an = i / 40 * 6.283; g.beginPath(); g.moveTo(Math.cos(an) * R0 * .2, Math.sin(an) * R0 * .2); g.lineTo(Math.cos(an) * R0 * .95, Math.sin(an) * R0 * .95); g.stroke() } g.fillStyle = `rgba(0,0,0,${a})`; g.beginPath(); g.arc(0, 0, R0 * .18, 0, 7); g.fill(); g.restore() }
+      // 2) Blue: a gravity well that drags debris and light inward
+      const bxp = mx - H * .22, byp = my
+      if (blue > 0 && fuse < 1) { const s = 1 - fuse; E.orb(bxp + (mx - bxp) * fuse, byp, H * .055 * blue, BLUE, a); for (let i = 0; i < 7; i++) { const an = R() * 6.283, d = H * (.2 + R() * .25); E.add({ x: bxp + Math.cos(an) * d, y: byp + Math.sin(an) * d, vx: -Math.cos(an + .6) * 12, vy: -Math.sin(an + .6) * 12, s: 2, d: .04, f: 1, c: BLUE }) } if (R() < .3) E.add({ k: 'rock', x: bxp + (R() - .5) * H * .5, y: byp + H * .25, vx: (R() - .5) * 2, vy: -6, g: 0, s: 6 + R() * 8, d: .02, vr: .2, c: BLUE })
+        if (blue < 1 && p < .38) E.text('術式順転「蒼」', bxp, byp - H * .17, 40, [160, 210, 255], a * s) }
+      // 3) Red: a repulsion burst that throws everything outward
+      const rxp = mx + H * .22, ryp = my
+      if (red > 0 && fuse < 1) { E.orb(rxp + (mx - rxp) * fuse, ryp, H * .055 * red, RED, a); for (let i = 0; i < 6; i++) { const an = R() * 6.283; E.add({ x: rxp, y: ryp, vx: Math.cos(an) * 16, vy: Math.sin(an) * 16, s: 2, d: .05, c: RED }) } if (R() < .2) E.ring(rxp, ryp, 10, 12, RED, 6, .6)
+        if (red < 1 && p < .52) E.text('術式反転「赫」', rxp, ryp - H * .17, 40, [255, 170, 170], a) }
+      // 4) collision + birth of imaginary mass
+      if (fuse > 0) { if (fuse < 1 && R() < .5) { E.ring(mx, my, H * .05, 16, PUR, 10, .9); E.bolt(mx - H * .06, my, mx + H * .06, my, WHITE, a, 6, 30) }
+        const RR = H * (.05 + .09 * fuse), px = mx + (W + 260 - mx) * fire, py = my + (ty - my) * fire * .5
+        // erased channel: pure black with sharp purple edges and particles disintegrating off it
+        if (fire > 0) { g.globalCompositeOperation = 'source-over'; g.fillStyle = `rgba(0,0,0,${a})`; g.beginPath(); g.moveTo(mx, my - RR * .9); g.lineTo(px, py - RR); g.lineTo(px, py + RR); g.lineTo(mx, my + RR * .9); g.closePath(); g.fill()
+          g.globalCompositeOperation = 'lighter'; for (const sd of [-1, 1]) for (const [lw, col] of [[10, PUR], [2, WHITE]]) { g.strokeStyle = rgba(col, a); g.lineWidth = lw; g.beginPath(); g.moveTo(mx, my + sd * RR * .9); g.lineTo(px, py + sd * RR); g.stroke() }
+          for (let i = 0; i < 8; i++) { const u = R(), x = mx + (px - mx) * u, y = my + (py - my) * u + (R() < .5 ? -1 : 1) * RR; E.add({ x, y, vx: (R() - .5) * 3, vy: (y < my ? -1 : 1) * (2 + R() * 4), s: 2, d: .03, c: R() < .5 ? PUR : WHITE }) } }
+        E.orb(px, py, RR * 1.25, PUR, a); g.globalCompositeOperation = 'source-over'; g.fillStyle = `rgba(0,0,0,${.9 * a})`; g.beginPath(); g.arc(px, py, RR * .6, 0, 7); g.fill(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = rgba(PUR, a); g.lineWidth = 3; g.beginPath(); g.arc(px, py, RR * .6, 0, 7); g.stroke()
+        for (let k = 0; k < 3; k++) { g.strokeStyle = rgba(k % 2 ? RED : BLUE, .6 * a); g.lineWidth = 2; g.beginPath(); g.ellipse(px, py, RR * 1.1, RR * .35, t * .006 + k * 1.05, 0, 7); g.stroke() }
+        if (fuse > .3 && fire < .5) E.text('虚式「茈」', W * .5, H * .2, 96, [220, 180, 255], a, 0) } } },
   gohan_father_son: { col: '#ffd23a', long: 1, spirit: 'atg/C_0883540cc3a0f215aacd6e59f57f9901.jpg', quote: '"Now, Gohan… let it all out!"',
     draw(E, t, p, a, C, { cx, cy, W, H }) { const sx = cx + H * .1, sy = cy - H * .02, ex = W + 40
       const push = p < .45 ? -.12 * ease.out(p / .45) : p < .72 ? -.12 + Math.sin(p * 60) * .015 : -.12 + 1.3 * ease.inout(seg(p, .72, 1)), mx = Math.min(ex, W * .62 + push * W)
