@@ -34,7 +34,10 @@ what you left unfinished, and any gotchas. Commit it with your work. This is how
 ## Current state (keep updated when it changes)
 - Only these battle modes are enabled: Campaign, Dead Zone, Live PvP, Story Arcs, Daily Boss, Season Pass
   (`MODES_ON` in `js/battle.js`). The others are paused until Micke says.
-- Balance: enemies scale 55% with your team (`TEAM_SCALING` in `js/pve-balance.js`). Dead Zone enemies can
-  never heal. Micke's taste: tough but beatable, and upgrading your team must matter.
+- Original card PvE now uses choose-three-from-six, one action per turn, Energy 3/6, personal gauge,
+  and two-full-turn switch cooldowns (`js/pve-turns.js`). Existing characters, kits and progression stay.
+- PvE enemies use a fixed baseline, overriding old team-scaled HP/damage and boss multipliers. Dead Zone
+  enemies never heal. Existing character kits remain strong until Micke requests individual reworks.
+- Live PvP retains its synchronized legacy rules. The separate sprite prototype stays under `/next/`.
 - Style: serious AAA-card-game UI, not goofy or Roblox. Never cover the card art with tints or banners.
 - Build battle effects by hand by default. Only look for assets online when Micke asks.

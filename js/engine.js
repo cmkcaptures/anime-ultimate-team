@@ -311,7 +311,7 @@ function rankP() {
 }
 // ---------- DAILY BOSS ----------
 const BOSS_TRIES = 3, BOSS_HP = 45
-const BOSS_RW = [{ at: 10000, label: '1,000 coins', coins: 1000 }, { at: 25000, label: 'Gold Pack', pack: 'standard' }, { at: 50000, label: '2,500 coins + ◆200', coins: 2500, shards: 200 }, { at: 90000, label: 'Premium Drop', pack: 'premium' }, { at: 150000, label: 'Lightning Pack', pack: 'lightning' }]
+const BOSS_RW = [{ at: 1000, label: '1,000 coins', coins: 1000 }, { at: 2500, label: 'Gold Pack', pack: 'standard' }, { at: 4000, label: '2,500 coins + ◆200', coins: 2500, shards: 200 }, { at: 6000, label: 'Premium Drop', pack: 'premium' }, { at: 8000, label: 'Lightning Pack', pack: 'lightning' }]
 function bossToday() {
   const day = Math.floor(Date.now() / 864e5), top = CARDS.filter(c => !c.season && 'MX'.includes(c.r)).sort((a, b) => a.key < b.key ? -1 : 1)
   if (!top.length) return null
@@ -366,7 +366,7 @@ function achList() {
     { id: 'arcs', g: 'BATTLE', name: 'Arc Hunter', d: 'Complete 3 Story Arcs', p: ARCS.filter(arc => arcCleared(P, arc)).length, need: 3, rw: { coins: 12000, title: 'Arc Hunter' } },
     { id: 'diamond', g: 'BATTLE', name: 'Diamond Hands', d: 'Reach Diamond in Ranked', p: P.rank ? P.rank.best : 0, need: 4, rw: { coins: 10000, title: 'Diamond' } },
     { id: 'legend', g: 'BATTLE', name: 'Living Legend', d: 'Reach Legend in Ranked', p: P.rank ? P.rank.best : 0, need: 6, rw: { coins: 30000, title: 'Legend' } },
-    { id: 'boss100k', g: 'BATTLE', name: 'Boss Breaker', d: 'Deal 100,000 damage to a Daily Boss in one fight', p: Math.max(P.bossBestEver || 0, (P.boss && P.boss.best) || 0), need: 100000, rw: { coins: 8000, title: 'Boss Breaker' } },
+    { id: 'boss100k', g: 'BATTLE', name: 'Boss Breaker', d: 'Deal 8,000 damage to a Daily Boss in one fight', p: Math.max(P.bossBestEver || 0, (P.boss && P.boss.best) || 0), need: 8000, rw: { coins: 8000, title: 'Boss Breaker' } },
     { id: 'pvp10', g: 'SOCIAL', name: 'Rival', d: 'Win 10 battles against other players', p: B.pvpW || 0, need: 10, rw: { coins: 5000, title: 'Duelist' } },
     { id: 'streak7', g: 'SOCIAL', name: 'Dedicated', d: 'Reach a 7-day login streak', p: P.login ? P.login.streak : 0, need: 7, rw: { coins: 5000, title: 'Dedicated' } },
     { id: 'rift1', g: 'MODES', name: 'Rift Sealer', d: 'Seal a Dimensional Rift', p: P.riftN || 0, need: 1, rw: { coins: 10000 } },
@@ -1936,7 +1936,7 @@ function act(a) {
         Bo.tries++; const dmg = Math.max(0, Math.min(2e6, Math.round(+a.dmg || 0))); Bo.total += dmg; const prev = Bo.best; Bo.best = Math.max(Bo.best, dmg); P.bossBestEver = Math.max(P.bossBestEver || 0, dmg); addXP(30)
         const got = []; for (let i = 0; i < BOSS_RW.length; i++) { const r = BOSS_RW[i]; if (Bo.best >= r.at && !Bo.got.includes(i)) { Bo.got.push(i); if (r.coins) P.coins += r.coins; if (r.shards) P.shards = (P.shards || 0) + r.shards; if (r.pack) P.pending[r.pack] = (P.pending[r.pack] || 0) + 1; got.push(r.label) } }
         if (Math.random() < .5) { const g = giveGear(Math.random() < .25 ? 'S' : 'B'); got.push(GEAR_BASES[g.b].name + ' (gear)') }
-        { const gs = 60 + Math.min(240, Math.round(dmg / 5000)), G = gearP(); G.shards = (G.shards || 0) + gs; got.push('◈' + gs + ' gear shards') }
+        { const gs = 60 + Math.min(240, Math.round(dmg / 40)), G = gearP(); G.shards = (G.shards || 0) + gs; got.push('◈' + gs + ' gear shards') }
         return { msg: `${dmg.toLocaleString()} damage to the boss${dmg > prev ? ' · NEW BEST' : ''}${got.length ? ' · Unlocked: ' + got.join(', ') : ''}` }
       }
       if (a.mode === 'ranked') {

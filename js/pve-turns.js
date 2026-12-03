@@ -1,0 +1,137 @@
+// Rules adapter for original AUT card-based PvE. Character and gear hooks stay in battle.js.
+export const isTurnPve = stage => !stage.live && !stage.pvp;
+export function installTurnSide(side, player = false) {
+  side.turnPve = true;
+  side.pvePlayer = player;
+  side.pveTurns = 0;
+  side.pveActed = false;
+  for (const f of side.team) {
+    f.pveGauge = 0;
+    f.pveIncomingGauge = 0;
+    f.pveDodgeGauge = false;
+    f.pveBase = { max: f.max, pwr: f.pwr, ki: f.ki, def: f.def };
+    f.pveReturnAt = 0;
+  }
+  let energy = 3;
+  Object.defineProperty(side, 'ki', { configurable: true, enumerable: true,
+    get: () => energy,
+    set: value => { energy = Math.max(0, Math.min(6, Number(value) || 0)); },
+  });
+  Object.defineProperty(side, 'gauge', { configurable: true, enumerable: true,
+    get: () => side.team[side.active]?.pveGauge || 0,
+    set: value => { const active = side.team[side.active]; if (active) active.pveGauge = Math.max(0, Math.min(100, Number(value) || 0)); },
+  });
+}
+export function canTurnSwitch(side, index, forced = false) {
+  const f = side.team[index];
+  return !!f && !f.ko && index !== side.active && (forced || (!side.switched && !side.pveActed && (f.pveReturnAt || 0) <= side.pveTurns));
+}
+export function turnSwitchLeaving(side, leaving) {
+  if (side.turnPve && !leaving.ko) leaving.pveReturnAt = side.pveTurns + 3;
+}
+export function beginTurnSide(side) {
+  if (!side.turnPve) return;
+  side.pveTurns++;
+  side.pveActed = false;
+  side.switched = false;
+  for (const f of side.team) {
+    f.pveIncomingGauge = 0;
+    f.pveDodgeGauge = false;
+  }
+}
+export function damageTurnGauge(side, fighter, result) {
+  if (!side?.turnPve || !fighter || fighter.ko) return;
+  let gain = 0;
+  if (result.dmg > 0 && fighter.pveIncomingGauge < 20) {
+    gain = Math.min(10, 20 - fighter.pveIncomingGauge);
+    fighter.pveIncomingGauge += gain;
+  }
+  if (/DODG|ERASED/.test(result.miss || '') && !fighter.pveDodgeGauge && (fighter.pe?.uiEnergy || fighter.pe?.muiCounter)) {
+    gain += 10;
+    fighter.pveDodgeGauge = true;
+  }
+  fighter.pveGauge = Math.min(100, fighter.pveGauge + gain);
+}
+export function fixedTurnHand(side, arts, rememberGuard = false) {
+  if (!side.pveItems) side.pveItems = { ...(side.deck || {}) };
+  const items = Object.keys(side.pveItems).filter(key => side.pveItems[key] > 0 && arts[key]?.item && key !== 'deathnote');
+  side.hand = ['strike', 'blast', 'special', ...(rememberGuard ? ['guard'] : []), ...items];
+}
+export function preserveRunHp(side, original) {
+  if (!side.turnPve || !original) return side.team.map(f => f.ko ? 0 : Math.min(1, f.hp / f.max));
+  const hp = original.slice();
+  for (const f of side.team) hp[f.pveSourceIndex] = f.ko ? 0 : Math.min(1, f.hp / f.max);
+  return hp;
+}
+export function baselineTurnEnemies(side, stage) {
+  const chapter = Number(stage.transfer?.chapter || 1);
+  const floor = Number(stage.pveFloor || stage.n || 1);
+  const progress = Math.min(1, Math.max(0, (floor - 1) / 12));
+  const solo = side.team.length === 1;
+  const hpBoost = (solo ? 2 : 1.12) + progress * .35 + Math.min(.35, Math.max(0, chapter - 1) * .06);
+  for (const f of side.team) {
+    const base = f.pveBase;
+    f.max = f.hp = Math.round(base.max * hpBoost);
+    f.pwr = Math.round(base.pwr * (1 + progress * .10));
+    f.ki = Math.round(base.ki * (1 + progress * .10));
+    f.def = Math.round(base.def * (1 + progress * .06));
+    f.newGenIncomingHitCap = null;
+    f.ngEnrage = false;
+    if (stage.rules?.dmg) f.pe.dmg -= stage.rules.dmg;
+  }
+  side.campaignDamage = 1;
+  return { hp: 1, damage: 1, scoreBoss: !!stage.boss, phase: false };
+}
+export function choosePveLineup(cards, stage, context, proceed) {
+  const { h, cardImg } = context;
+  const overlay = h('div', 'pve-lineup-overlay');
+  const box = h('section', 'pve-lineup-box');
+  const title = h('h2', '', 'CHOOSE YOUR THREE');
+  const text = h('p', '', 'Pick your lineup in order. The first fighter leads. Gear, levels and diamonds count for the selected three.');
+  const grid = h('div', 'pve-lineup-grid');
+  const status = h('p', 'pve-lineup-status');
+  const actions = h('div', 'pve-lineup-actions');
+  const start = h('button', 'btn gold', 'START BATTLE');
+  const cancel = h('button', 'btn dark', 'CANCEL');
+  const required = new Set();
+  if (stage.storyTeam || stage.rival || stage.rivalry || stage.lockedKit) required.add(0);
+  const carrier = stage.transfer?.data?.carrier;
+  if (carrier) { const i = cards.findIndex(c => c.id === carrier); if (i >= 0) required.add(i); }
+  const available = i => stage.crucible?.hp?.[i] !== 0 && stage.draft?.hp?.[i] !== 0;
+  const selected = [...required].filter(available);
+  for (let i = 0; i < cards.length && selected.length < 3; i++) if (available(i) && !selected.includes(i)) selected.push(i);
+  const buttons = cards.map((card, i) => {
+    const b = h('button', 'pve-lineup-card');
+    b.type = 'button';
+    b.append(cardImg(card, 200));
+    b.append(h('strong', '', card.name));
+    b.append(h('small', '', card.ver || card.role));
+    const badge = h('span', 'pve-lineup-order');
+    b.append(badge);
+    b.disabled = !available(i);
+    b.onclick = () => {
+      if (required.has(i)) return;
+      const index = selected.indexOf(i);
+      if (index >= 0) selected.splice(index, 1);
+      else if (selected.length < 3) selected.push(i);
+      else { status.textContent = 'Deselect a fighter before choosing another.'; return; }
+      update();
+    };
+    grid.append(b);
+    return { b, badge };
+  });
+  const count = Math.min(3, cards.filter((_, i) => available(i)).length);
+  function update() {
+    buttons.forEach(({ b, badge }, i) => {
+      const index = selected.indexOf(i);
+      b.classList.toggle('selected', index >= 0);
+      b.setAttribute('aria-pressed', String(index >= 0));
+      badge.textContent = index === 0 ? 'LEADER' : index >= 0 ? String(index + 1) : required.has(i) ? 'REQUIRED' : '';
+    });
+    status.textContent = selected.length + ' / ' + count + ' selected · only this lineup contributes team bonuses.';
+    start.disabled = selected.length !== count || !count;
+  }
+  start.onclick = () => { if (start.disabled) return; overlay.remove(); proceed(selected.slice()); };
+  cancel.onclick = () => overlay.remove();
+  actions.append(cancel, start);box.append(title, text, grid, status, actions);overlay.append(box);document.body.append(overlay);update();
+}

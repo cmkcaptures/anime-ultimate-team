@@ -1,3 +1,4 @@
+import { isTurnPve, installTurnSide, canTurnSwitch, turnSwitchLeaving, beginTurnSide, damageTurnGauge, fixedTurnHand, preserveRunHp, baselineTurnEnemies, choosePveLineup } from './pve-turns.js?v=pve-turns1'
 import { batchTax, batchDefense, batchTag, batchSpecial, batchUltimate, rewriteLethalHit, batchSupportSpecial } from './first-batch.js?v=balance-pass-1'
 import { chroniclePage } from './chronicle-ui.js?v=nc1'
 import { superCut, hasSuper } from './super-fx.js?v=sx21'
@@ -14,11 +15,11 @@ import { TRANSFER_CAMPAIGN, CAMPAIGN_ART, campaignMission, campaignScale, missio
 import { RESCUE_NAMES } from './last-door.js?v=claude-dzbal-1'
 import { recordWaveArt, waveArtTax } from './wave.js?v=wave-1'
 import { rivalryLead, chargeBarrier, hakaiStep, VEGETA } from './rivalry.js?v=claude-dzbal-1'
-import { artPreview, battleInfo, fighterStatuses } from './battle-tools.js?v=gearchip'
+import { artPreview, battleInfo, fighterStatuses } from './battle-tools.js?v=pve-turns1'
 import { addBattleRecap, addTurningPoints, createTurningPoints, recordWarMvp, warRecap } from './battle-recap.js?v=turning-1'
 import { fitWarPreset, warCardAllowed, warLineupError, warScore, WAR_REWARD, WAR_TITLE } from './war.js?v=qol-1'
 // AUT Battle — turn-based hybrid of DB Legends (Arts cards, Energy, Ultimates, switching) and TCG Pocket (turns, energy, bench).
-// Win by knocking out all 6 enemy fighters. 1 active fighter + 5 on the bench each side.
+// PvE: choose three fighters, one active, one action per turn. Legacy live PvP uses its synchronized six-card rules.
 import { TIER, TYPE, thumbURL } from './cardkit.js?v=nc1'
 import { sfx, sfxOn, music } from './sfx.js?v=claude-music-2'
 import { createFX } from './fx2d.js?v=mobile-render'
@@ -81,14 +82,14 @@ export function squadBond(cards) {
   return { ...best, tier, dr: [0, 10, 15, 20][tier], regen: [0, 0, 2, 3][tier], save: tier === 3 }
 }
 function applySquadBond(side) {
-  const b = squadBond(side.team.map(f => f.card)); side.bond = b; if (!b.tier) return
+  const b = squadBond(side.team.map(f => f.card)); if (side.turnPve) { b.tier = b.n >= 3 ? 1 : 0; b.dr = b.tier ? 8 : 0; b.regen = 0; b.save = false } side.bond = b; if (!b.tier) return
   for (const f of side.team) { f.pe = { ...(f.pe || {}) }; f.pe.dr = Math.min(45, (f.pe.dr || 0) + b.dr); if (b.regen) f.pe.regen = (f.pe.regen || 0) + b.regen }
   if (b.save && side.team[0]) side.team[0].endure = (side.team[0].endure || 0) + 1
 }
 // ---- MULTIVERSE: reward for mixing series (the counterweight to single-series synergy) ----
 export function multiverse(cards) { const n = new Set(cards.filter(Boolean).map(c => c.anime)).size; return { n, pct: n >= 5 ? 12 : n >= 4 ? 8 : n >= 3 ? 5 : 0, ki: n >= 5 ? 1 : 0 } }
 function applyMultiverse(side) {
-  const m = multiverse(side.team.map(f => f.card)); side.multi = m; if (!m.pct) return
+  const m = multiverse(side.team.map(f => f.card)); if (side.turnPve) { m.pct = m.n >= 3 ? 5 : m.n >= 2 ? 3 : 0; m.ki = 0 } side.multi = m; if (!m.pct) return
   for (const f of side.team) { f.max = f.hp = Math.round(f.max * (1 + m.pct / 100)); const k = 1 + m.pct / 100; f.pwr = Math.round(f.pwr * k); f.ki = Math.round(f.ki * k); f.def = Math.round(f.def * k) }
   side.kiBonus = (side.kiBonus || 0) + m.ki
 }
@@ -255,6 +256,7 @@ const pasNote = (f, extra) => {
 // bench passives: everyone waiting on the bench helps the active fighter
 const PASSIVE = { SUPPORT: ['heal', 4, 'MEDIC'], TANK: ['dr', 6, 'BULWARK'], ASSASSIN: ['crit', 4, 'KILLER INSTINCT'], FIGHTER: ['dmg', 3, 'BATTLE CRY'], SHOOTER: ['gauge', 5, 'SPOTTER'], STRIKER: ['gauge', 5, 'SPOTTER'] }
 function passives(s) {
+  if (s.turnPve) return { heal: 0, dr: 0, crit: 0, dmg: 0, gauge: 0 }
   const p = { heal: 0, dr: 0, crit: 0, dmg: 0, gauge: 0 }
   s.team.forEach((f, i) => { if (i === s.active || f.ko) return; const q = PASSIVE[f.card.role]; if (q) p[q[0]] += q[1] })
   p.dr = Math.min(p.dr, 18); p.dmg = Math.min(p.dmg, 12); p.crit = Math.min(p.crit, 12); p.heal = Math.min(p.heal, 12); p.gauge = Math.min(p.gauge, 15)
@@ -264,7 +266,7 @@ function drawOne(s) { if (s.deck) { if (!s.pile || !s.pile.length) { s.pile = []
 const ATTACK_ARTS = ['strike', 'blast', 'special', 'burst']
 const turnClock = side => side?.formTurn || 0
 const storyStrikeDiscount = (f, art, side) => art === 'strike' && PE(f).storyRush && f.storyStrikeClock !== turnClock(side) ? 1 : 0
-const artCost = (f, art, side, opponent) => ARTS[art].cost + (f.fcFrostTax && ATTACK_ARTS.includes(art) ? 2 : 0) - (art === 'special' && f.crDiscount ? 2 : 0) - (art === 'special' && gtForm(f) === 2 && f.gtDiscountTurn === turnClock(side) ? 2 : 0) - storyStrikeDiscount(f, art, side) + Number(!!f.gravityArts && ATTACK_ARTS.includes(art)) + Number(!!f.sageTax && ATTACK_ARTS.includes(art)) + waveArtTax(side, opponent && act(opponent), ATTACK_ARTS.includes(art), PE) + (ATTACK_ARTS.includes(art) ? batchTax(art, side, opponent, PE) : 0)
+const artCost = (f, art, side, opponent) => Math.max(0, (side?.turnPve ? (art === 'strike' || art === 'blast' ? 0 : art === 'special' ? (f.pveFreeSpecial ? 0 : 2) : ARTS[art].cost) : ARTS[art].cost) + (f.fcFrostTax && ATTACK_ARTS.includes(art) ? 2 : 0) - (art === 'special' && f.crDiscount ? 2 : 0) - (art === 'special' && gtForm(f) === 2 && f.gtDiscountTurn === turnClock(side) ? 2 : 0) - storyStrikeDiscount(f, art, side) + Number(!!f.gravityArts && ATTACK_ARTS.includes(art)) + Number(!!f.sageTax && ATTACK_ARTS.includes(art)) + waveArtTax(side, opponent && act(opponent), ATTACK_ARTS.includes(art), PE) + (ATTACK_ARTS.includes(art) ? batchTax(art, side, opponent, PE) : 0))
 const healHP = (f, amount) => {
   if (f.deadZoneEnemy) return 0 // Dead Zones: enemies never heal
   const reduced = amount > 0 && f.hp < f.max && f.crHealCut
@@ -276,16 +278,17 @@ const healHP = (f, amount) => {
 }
 const addFlame = f => { f.flame = Math.min(3, (f.flame || 0) + 1) }
 const artBit = { strike: 1, blast: 2, special: 4 }
-function setActive(side, index) {
+function setActive(side, index, forced = false) {
   if (side.active === index) return
   const leaving = act(side)
-  leaving.heat = 0
+  if (!forced) turnSwitchLeaving(side, leaving)
+  if (!side.turnPve) leaving.heat = 0
   if (leaving.pe.shisuiFlicker) leaving.flickerEntry = null
   side.active = index
   side.switchSerial = (side.switchSerial || 0) + 1
   const entering = act(side)
   const kit = PE(leaving)
-  if (!leaving.ko && kit.storyCover && !leaving.storyCoverUsed) {
+  if (!forced && !leaving.ko && kit.storyCover && !leaving.storyCoverUsed) {
     leaving.storyCoverUsed = true
     entering.shieldHp = Math.max(entering.shieldHp, Math.round(entering.max * kit.storyCover))
     side.ki = Math.min(KI_MAX, side.ki + (kit.storyCoverEnergy || 0))
@@ -294,6 +297,7 @@ function setActive(side, index) {
   if (entering.pe.shisuiFlicker) entering.flickerEntry = side.formTurn || 0
 }
 function refill(s) {
+  if (s.turnPve) { fixedTurnHand(s, ARTS, gtForm(act(s)) === 4); return }
   while (s.hand.length < HAND) s.hand.push(drawOne(s))
   // never get stuck: a hand with no attacks swaps its oldest card for a fresh draw (up to 3 tries)
   for (let t = 0; t < 3 && !s.hand.some(a => ATTACK_ARTS.includes(a)); t++) { s.hand.shift(); s.hand.push(drawOne(s)) }
@@ -342,6 +346,12 @@ function newGenSignatureBudget(att, def, side, kind) {
 }
 
 function hit(att, def, base, stat, pierce, A, D, kind, ranged = rangedHit(att, kind), mod = {}) {
+  if ((A?.turnPve || D?.turnPve) && (att.ko || def.ko)) return { dmg: 0, hpDamage: 0, crit: false, mu: 1, miss: 'KO' }
+  const result = legacyHit(att, def, base, stat, pierce, A, D, kind, ranged, mod)
+  damageTurnGauge(D, def, result)
+  return result
+}
+function legacyHit(att, def, base, stat, pierce, A, D, kind, ranged = rangedHit(att, kind), mod = {}) {
   const pa = A ? passives(A) : {}, pd = D ? passives(D) : {}, ea = PE(att), ed = ea.antiKit || mod.sever ? {} : PE(def) // Toji: enemy defensive kit is cancelled
   const offensive = ['strike', 'blast', 'special', 'ult'].includes(kind)
   const gtAction = A?.reworkAction
@@ -942,7 +952,9 @@ function ghostDetonation(target, side, enemy, extra) {
 }
 
 function playArt(B, who, idx) {
-  const me = B[who], foe = B[who === 'you' ? 'ai' : 'you'], art = me.hand[idx], a = act(me), d = act(foe), cost = artCost(a, art, me, foe)
+  const me = B[who], foe = B[who === 'you' ? 'ai' : 'you'], art = me.hand[idx], a = act(me), d = act(foe)
+  if (!ARTS[art] || (me.turnPve && me.pveActed)) return null
+  const cost = artCost(a, art, me, foe)
   if (me.ki < cost || a.ko || d.ko) return null
   if (B.noDeathNote && art === 'deathnote') return null
   if (art === 'wing' && !me.team.some(fighter => fighter.ko)) return null
@@ -951,6 +963,7 @@ function playArt(B, who, idx) {
   const firstStoryStrike = storyStrikeDiscount(a, art, me)
   if (firstStoryStrike) a.storyStrikeClock = turnClock(me)
   me.ki -= cost; me.hand.splice(idx, 1)
+  if (me.turnPve) { me.pveActed = true; if (ARTS[art].item) me.pveItems[art]--; if (art === 'strike' || art === 'blast') me.ki++; if (art === 'special') a.pveFreeSpecial = false }
   if (ATTACK_ARTS.includes(art)) {
     if (foe.team.some(f => !f.ko && PE(f).batch === 'gowther')) me.batchMemory = art
     else me.batchMemory = null
@@ -1007,11 +1020,11 @@ function playArt(B, who, idx) {
     return ev
   }
   me.seq.push(art)
-  const combo = comboFor(me.seq), dmgArts = me.seq.filter(x => x !== 'guard').length
-  let chain = 1 + Math.min(.32, Math.max(0, dmgArts - 1) * .08) + (combo ? combo.bonus : 0)
+  const combo = me.turnPve ? null : comboFor(me.seq), dmgArts = me.seq.filter(x => x !== 'guard').length
+  let chain = me.turnPve ? 1 : 1 + Math.min(.32, Math.max(0, dmgArts - 1) * .08) + (combo ? combo.bonus : 0)
   if (art !== 'guard' && me.chargeNext) { chain *= 1 + me.chargeNext / 100; ev.charged = me.chargeNext; me.chargeNext = 0 }
   if (combo) { ev.combo = combo.name; me.seq = [] }
-  ev.chain = art === 'guard' ? 0 : dmgArts
+  ev.chain = art === 'guard' ? 0 : me.turnPve ? 1 : dmgArts
   const pierce = /Ignores Guard/.test(kitTxt(a.card)), kit = PE(a)
   let finishingForm = false, frostEcho = false
   foe.waveArtRunning = ATTACK_ARTS.includes(art)
@@ -1358,7 +1371,7 @@ function playArt(B, who, idx) {
     else if (a.gtFirstArt && a.gtFirstArt !== art) {
       a.gtFirstArt = null
       a.gtDiscountTurn = clock
-      if (me.hand.length < 4) me.hand.push('special')
+      if (me.turnPve) a.pveFreeSpecial = true; else if (me.hand.length < 4) me.hand.push('special')
       else me.hand[3] = 'special'
       pasNote(a, 'GOLDEN MOMENTUM · DISCOUNTED SPECIAL')
     }
@@ -1393,7 +1406,8 @@ function playArt(B, who, idx) {
       if (a.violetReady) pasNote(a, 'VIOLET FLASH READY')
     }
   }
-  me.gauge = Math.min(GAUGE_MAX, me.gauge + (6 + dealt / 90) * (1 + (PE(a).gaugeBoost || 0) / 100)); foe.gauge = Math.min(GAUGE_MAX, foe.gauge + dealt / 140 * (frostEcho ? .5 : 1) * (1 - (d.gaugeDeny || 0) / 100))
+  if (me.turnPve) { me.gauge += art === 'special' ? 30 : 20; me.seq = me.seq.slice(-8) }
+  else { me.gauge = Math.min(GAUGE_MAX, me.gauge + (6 + dealt / 90) * (1 + (PE(a).gaugeBoost || 0) / 100)); foe.gauge = Math.min(GAUGE_MAX, foe.gauge + dealt / 140 * (frostEcho ? .5 : 1) * (1 - (d.gaugeDeny || 0) / 100)) }
   if (art === 'special') ev.kit = [...(ev.kit || []), ...kitEffects(me, a)]
   return ev
 }
@@ -1450,7 +1464,8 @@ function clearShinobiBuffs(fighter, damageOnly = false) {
 
 function ultimate(B, who, choice) {
   const me = B[who], foe = B[who === 'you' ? 'ai' : 'you'], a = act(me), d = act(foe)
-  if (me.gauge < GAUGE_MAX || a.ko || d.ko) return null
+  if (me.gauge < GAUGE_MAX || a.ko || d.ko || (me.turnPve && (me.pveActed || me.ki < 4))) return null
+  if (me.turnPve) { me.pveActed = true; me.ki -= 4 }
   me.reworkAction = (me.reworkAction || 0) + 1
   me.gauge = 0
   const ghost = ghostDetonation(a, me, foe)
@@ -1754,7 +1769,7 @@ function ultimate(B, who, choice) {
   if (ea.ultAoe) { for (const t of alive(foe)) H(t, t === d ? base * (ea.yusuke ? 1.5 : 1) : base * .55);
     if (ea.yuta) for (const ally of alive(me)) ally.guard = 1
     if (ea.todoroki && !d.ko) d.frozen = 1; if (ea.ultHeal) healHP(a, Math.round(a.max * ea.ultHeal / 100)); return finish() }
-  if (ea.doubleUlt || ea.twinUlt) { const k = ea.twinUlt ? .6 : 1; H(d, base * k); if (!d.ko) H(d, base * k); else { const n = alive(foe)[0]; if (n) H(n, base * k * .7) } return finish() }
+  if (ea.doubleUlt || ea.twinUlt) { const k = ea.twinUlt ? .6 : 1; H(d, base * k); if (!d.ko) H(d, base * k); else if (!me.turnPve) { const n = alive(foe)[0]; if (n) H(n, base * k * .7) } return finish() }
   if (ea.ultHeal) healHP(a, Math.round(a.max * ea.ultHeal / 100))
   if (ea.natsuRework) { healHP(a, a.max * .12); me.ki = Math.min(KI_MAX, me.ki + 2) }
   if (a.card.tag) { H(d, base * .62, pierce); H(d, base * .62, true) }
@@ -1767,8 +1782,8 @@ function ultimate(B, who, choice) {
 }
 function switchFighter(B, who, index) {
   const side = B[who], foe = B[who === 'you' ? 'ai' : 'you'], leaving = act(side)
-  if (index === side.active) return null
-  const standardTag = side.seq.includes('special') || side.ultTurn === B.turn
+  if (index === side.active || (side.turnPve && !canTurnSwitch(side, index))) return null
+  const standardTag = !side.turnPve && (side.seq.includes('special') || side.ultTurn === B.turn)
   setActive(side, index)
   const entering = act(side), target = act(foe)
   const wingAssist = batchTag(side, leaving, entering, PE, healHP, pasNote)
@@ -1803,7 +1818,7 @@ function switchFighter(B, who, index) {
   return { who, art: 'strike', before: trap, move: wingAssist ? 'FIERCE WINGS' : duoAssist ? 'SPLIT SOUL KATANA' : fairyAssist ? 'FAIRY TAIL FOLLOW-UP' : 'TAG ASSIST',
     hits: [{ t: target, ...hit(entering, target, wingAssist ? 590 : duoAssist ? 420 : fairyAssist ? 300 : 200, Math.max(entering.pwr, entering.ki), duoAssist || wingAssist, side, foe, 'strike') }] }
 }
-function nextAlive(s) { const i = s.team.findIndex(f => !f.ko); if (i >= 0) setActive(s, i); return i >= 0 }
+function nextAlive(s) { if (s.turnPve && s.pvePlayer && act(s).ko && alive(s).length) s.needsReplacement = true; const i = s.team.findIndex(f => !f.ko); if (i >= 0) setActive(s, i); return i >= 0 }
 
 // ---------------- AI ----------------
 // ===== smart Auto brain (level 5): estimates damage, looks for lethal, plans energy =====
@@ -1893,6 +1908,7 @@ function smartTurn(B, who) {
   return evs
 }
 function planTurn(B, level, who = 'ai') {
+  if (B[who].turnPve) return planPveTurn(B, who)
   if (level >= 5) return smartTurn(B, who)
   const me = B[who], foe = B[who === 'ai' ? 'you' : 'ai'], evs = []
   const smart = level >= 3, clever = level >= 2
@@ -1939,6 +1955,25 @@ function planTurn(B, level, who = 'ai') {
     const e = playArt(B, who, pick[1]); if (!e) break; evs.push(e)
   }
   return evs
+}
+function planPveTurn(B, who) {
+  const me = B[who], foe = B[who === 'you' ? 'ai' : 'you'], events = []
+  if (me.pveActed || act(me).ko || act(foe).ko) return events
+  if (act(me).hp / act(me).max < .25) {
+    const index = me.team.findIndex((f, i) => canTurnSwitch(me, i) && f.hp / f.max > .6)
+    if (index >= 0) { const assist = switchFighter(B, who, index); me.switched = true; events.push({ who, swap: true }); if (assist) events.push(assist) }
+  }
+  const current = act(me)
+  const emergency = gtForm(current) === 4 && !current.gtRemembered ? 'guard' : current.hp < current.max * .35 ? 'senzu' : null
+  if (emergency && me.hand.includes(emergency) && artCost(current, emergency, me, foe) <= me.ki) {
+    const event = playArt(B, who, me.hand.indexOf(emergency)); if (event) return [...events, event]
+  }
+  if (me.gauge >= GAUGE_MAX && me.ki >= 4) { const event = ultimate(B, who); if (event) return [...events, event] }
+  const attacks = me.hand.map((art, index) => ({ art, index }))
+    .filter(({ art }) => ['strike', 'blast', 'special'].includes(art) && artCost(act(me), art, me, foe) <= me.ki && !(art === 'special' && me.confiscated && !unwritten(act(me))) && !(PE(act(foe)).absorbRanged && rangedHit(act(me), art) && !PE(act(me)).antiKit))
+  const choice = attacks.find(x => x.art === 'special') || attacks.sort((a, b) => estArt(me, foe, b.art, 0) - estArt(me, foe, a.art, 0))[0]
+  if (choice) { const event = playArt(B, who, choice.index); if (event) events.push(event) }
+  return events
 }
 const aiTurn = (B, level) => planTurn(B, level, 'ai')
 
@@ -2007,9 +2042,9 @@ function bossPage(el, ok) {
   const hero = h('section', 'bosshero')
   hero.style.setProperty('--art', `url("${c.url}")`); hero.style.setProperty('--fx', Math.round((c.fx ?? .5) * 100) + '%'); hero.style.setProperty('--fy', Math.round((c.fy ?? .22) * 100) + '%')
   hero.innerHTML = `<i class="bh-art"></i><div class="bh-info"><small>デイリーボス · NEW BOSS IN <b class="timer" data-until="${BD.ends}"></b></small><h2>DAILY BOSS</h2>
-    <div class="bh-name"><b>${c.name}</b><span>${c.ver} · SQUAD-SCALED</span></div>
-    <div class="bh-ab"><b>BOSS SKILL · ${BD.ab.name}</b><span>${BD.ab.d}</span></div>
-    <p>Deal as much damage as you can before the boss retreats. Watch for its special attack every third round and increased pressure from round six. Your best attempt counts.</p>
+    <div class="bh-name"><b>${c.name}</b><span>${c.ver} · THREE-FIGHTER PVE</span></div>
+    <div class="bh-ab"><b>SIGNATURE · ${c.mv}</b><span>${c.pas?.d || 'The boss uses its current character kit.'}</span></div>
+    <p>Choose three fighters and defeat the boss with alternating turns. Its stats use a fixed baseline. Your best damage attempt counts towards daily rewards.</p>
     <div class="cx-slot"></div><div class="rk-stats"><span><b>${me.best.toLocaleString()}</b>BEST DAMAGE</span><span><b>${left}/${BD.tries}</b>ATTEMPTS LEFT</span><span><b>${me.total.toLocaleString()}</b>TOTAL TODAY</span></div></div>`
   const go = h('button', 'btn gold big rk-go', left > 0 ? 'FIGHT THE BOSS' : 'COME BACK TOMORROW'); go.disabled = !ok || left < 1
   go.onclick = () => go2({ mode: 'boss', id: 0, boss: BD.hpMult, bossAb: BD.ab, label: 'Daily Boss · ' + c.name, name: c.name, level: 5, team: [BD.key], arena: ARENA_KEYS[BD.day % ARENA_KEYS.length] })
@@ -2135,8 +2170,8 @@ function raidPage(el, ok) {
   hero.innerHTML = `<i class="bh-art"></i><div class="bh-info"><small>レイド · ${R.active ? 'ENDS IN <b class="timer" data-until="' + R.ends + '"></b>' : 'NEXT RAID IN <b class="timer" data-until="' + R.next + '"></b>'}</small><h2>RAID WEEKEND</h2>
     <div class="bh-name"><b>${c ? c.name : 'RAID BOSS'}</b><span>${c ? c.ver : ''} · SHARED BY EVERY PLAYER</span></div>
     <div class="rd-hp"><i><s style="width:100%"></s></i><span>Loading boss HP…</span></div>
-    <div class="bh-ab"><b>RAID SKILL · ${R.ab.name}</b><span>${R.ab.d}</span></div>
-    <p>Every player fights the same boss from Friday to Sunday. All damage is added together. The boss enrages in round six. Bring it to 0 before Monday and everyone who hit it shares the victory reward: 2 Premium Drops, 20,000 coins and 5 Training Tickets.</p>
+    <div class="bh-ab"><b>SIGNATURE · ${c?.mv || 'RAID ATTACK'}</b><span>The boss uses its current character kit.</span></div>
+    <p>Every player fights the same boss from Friday to Sunday. All damage is added together. Choose three fighters for each attempt. Bring the shared boss HP to 0 before Monday and everyone who hit it shares the victory reward: 2 Premium Drops, 20,000 coins and 5 Training Tickets.</p>
     <div class="rk-stats"><span><b>${me.total.toLocaleString()}</b>YOUR DAMAGE</span><span><b>${me.best.toLocaleString()}</b>BEST HIT</span><span><b>${R.active ? left + '/' + R.tries : '—'}</b>ATTEMPTS TODAY</span></div></div>`
   const go = h('button', 'btn gold big rk-go', !R.active ? 'RAID OPENS FRIDAY' : left > 0 ? 'ATTACK THE RAID BOSS' : 'COME BACK TOMORROW'); go.disabled = !ok || !R.active || left < 1
   go.onclick = () => go2({ mode: 'raid', id: 0, boss: R.hpMult, bossAb: R.ab, label: 'Raid · ' + (c ? c.name : 'Boss'), name: c ? c.name : 'Raid Boss', level: 5, team: [R.key], raidId: R.id })
@@ -2836,7 +2871,7 @@ export function battlePage(el) {
     if (team.length < 6 && MODE !== 'arcs') { const w = h('div', 'panel pad', `<b>Your team needs 6 fighters.</b>`); const b = h('button', 'btn gold', 'GO TO MY TEAM'); b.onclick = () => X.go('team'); w.append(b); el.append(w) }
     return (MODE === 'live' ? livePage : MODE === 'crucible' ? cruciblePage : MODE === 'redzone' ? redzonePage : MODE === 'rift' ? riftPage : MODE === 'raid' ? raidPage : MODE === 'boss' ? bossPage : MODE === 'ranked' ? rankedPage : MODE === 'tower' ? towerPage : MODE === 'arcs' ? arcsPage : eventPage)(el, team.length >= 6)
   }
-  const hero = h('section', 'bhero', `<div><span class="sh-tag">STORY MODE</span><h2>BATTLE</h2><p>Turn-based fights with Arts cards. Build Energy, play Strikes, Blasts and Specials, fill your gauge for an Ultimate, and knock out all 6 enemy fighters.</p></div><div class="bstat"><b>${prog}</b><span>/ ${STAGES.length} CLEARED</span></div>`)
+  const hero = h('section', 'bhero', `<div><span class="sh-tag">STORY MODE</span><h2>BATTLE</h2><p>Choose three fighters from your squad. Take one action each turn, build personal Ultimate gauges and switch for free with a two-turn return cooldown. Gear and current character kits apply.</p></div><div class="bstat"><b>${prog}</b><span>/ ${STAGES.length} CLEARED</span></div>`)
   el.append(hero)
   { const t = h('button', 'btn dark', '📖 HOW TO PLAY'); t.style.marginTop = '12px'; t.onclick = () => tutorial(); el.append(t) }
   if (team.length < 6) {
@@ -2877,13 +2912,21 @@ function battleDeck(deck, stage, random = Math.random) {
 export function startBattle(stage) {
   const { h, cardImg, eff, BYKEY, P } = X
   const LV = stage.live || null
-  const yours = LV ? LV.myTeam : stage.draft ? stage.draft.picks.map(key => BYKEY[key]) : stage.storyTeam ? stage.storyTeam.map(k => BYKEY[k]) : (stage.playerTeam || P.team).filter(Boolean).map((k, i) => (((stage.rivalry || stage.rival) && i === 0) || ((stage.transfer || i === 0) && !P.club.cards[k])) ? BYKEY[k] : eff(BYKEY[k])).filter(Boolean)
+  let yours = LV ? LV.myTeam : stage.draft ? stage.draft.picks.map(key => BYKEY[key]) : stage.storyTeam ? stage.storyTeam.map(k => BYKEY[k]) : (stage.playerTeam || P.team).filter(Boolean).map((k, i) => (((stage.rivalry || stage.rival) && i === 0) || ((stage.transfer || i === 0) && !P.club.cards[k])) ? BYKEY[k] : eff(BYKEY[k])).filter(Boolean)
+  const turnPve = isTurnPve(stage)
+  if (turnPve && !stage.pveLineup) {
+    if (!yours.length) { X.toast('Choose a team before entering battle.'); return }
+    if (yours.length > 3) return choosePveLineup(yours, stage, X, indices => startBattle({ ...stage, pveLineup: indices }))
+    stage = { ...stage, pveLineup: yours.map((_, i) => i) }
+  }
+  if (turnPve) yours = stage.pveLineup.map(i => yours[i]).filter(Boolean)
   const lockedKit = stage.rivalrySetup || (stage.lockedKit && { kit: stage.lockedKit, form: stage.lockedForm })
   if (lockedKit?.kit && yours[0]) yours[0] = rivalryLead(yours[0], lockedKit, X.POOL)
-  const B = { you: newSide(yours), ai: newSide(enemyTeam(stage)), turn: 1, over: false, busy: false, noDeathNote: blocksDeathNote(stage), pvp: !!(stage.live || stage.pvp), deadZone: stage.mode === 'redzone' }
+  const B = { you: newSide(yours), ai: newSide(turnPve ? enemyTeam(stage).slice(0, 3) : enemyTeam(stage)), turn: 1, over: false, busy: false, noDeathNote: blocksDeathNote(stage), pvp: !!(stage.live || stage.pvp), deadZone: stage.mode === 'redzone' }
+  if (turnPve) { installTurnSide(B.you, true); installTurnSide(B.ai); B.you.team.forEach((f, i) => { f.pveSourceIndex = stage.pveLineup[i] }); B.you.pveTurns = 1 }
   PASLOG = []
   if (stage.draft) {
-    B.you.team.forEach((f, i) => { f.ko = stage.draft.hp[i] === 0 })
+    B.you.team.forEach((f, i) => { f.ko = stage.draft.hp[f.pveSourceIndex ?? i] === 0 })
     B.you.active = B.you.team.findIndex(f => !f.ko)
   }
   const mission = stage.transfer
@@ -2920,7 +2963,7 @@ export function startBattle(stage) {
       if (f.ko) continue
       const e = PE(f)
       if (e.energy) me.ki = Math.min(KI_MAX, me.ki + e.energy)
-      if (e.ultStart) me.gauge = Math.max(me.gauge, e.ultStart)
+      if (e.ultStart) { if (me.turnPve) f.pveGauge = Math.max(f.pveGauge, e.ultStart); else me.gauge = Math.max(me.gauge, e.ultStart) }
       if (e.teamDmg) me.teamDmg = Math.max(me.teamDmg || 0, e.teamDmg)
       if (e.guardianAngel) me.angel = f
       if (e.slow) foe.ki = Math.max(0, foe.ki - e.slow)
@@ -2945,7 +2988,7 @@ export function startBattle(stage) {
   applySquadBond(B.you); if (LV) applySquadBond(B.ai)
   applyMultiverse(B.you); if (LV) applyMultiverse(B.ai)
   if (stage.crucible) {
-    B.you.team.forEach((f, i) => { const p = stage.crucible.hp[i]; f.crucibleHalf = 1; if (p === 0) { f.ko = true; f.hp = 0 } else if (p != null) f.hp = Math.max(1, Math.round(f.max * p)) })
+    B.you.team.forEach((f, i) => { const p = stage.crucible.hp[f.pveSourceIndex ?? i]; f.crucibleHalf = 1; if (p === 0) { f.ko = true; f.hp = 0 } else if (p != null) f.hp = Math.max(1, Math.round(f.max * p)) })
     B.you.active = Math.max(0, B.you.team.findIndex(f => !f.ko)); B.you.gauge = stage.crucible.gauge || 0
     for (const e of B.ai.team) { e.max = e.hp = Math.max(1, Math.round(e.max * .62)); e.pwr = Math.round(e.pwr * 1.08); e.ki = Math.round(e.ki * 1.08) } // Crucible: shorter fights, same threat
     if (stage.crucible.n >= 4) for (const e of B.ai.team) e.ngEnrage = true // past the tutorial stages, enemies enrage when low
@@ -2969,7 +3012,7 @@ export function startBattle(stage) {
     floor: stage.pveFloor, enemies: B.ai.team.length, finale: stage.pveFinal,
     progression: stage.pveProgress ?? (stage.mode === 'rivalry' ? Number(stage.id === 'mastery') : stage.war ? (stage.level - 1) / 4 : ((stage.n || 1) - 1) / 9),
   })
-  if (newGen) Object.assign(balance, newGenBalance(stage.newGen, pveSquadPower(B.you.team), stage.ngAdj))
+  if (newGen && !turnPve) Object.assign(balance, newGenBalance(stage.newGen, pveSquadPower(B.you.team), stage.ngAdj))
   if (balance) {
     if (deadZone) for (const enemy of B.ai.team) {
       enemy.deadZoneEnemy = true
@@ -2998,7 +3041,8 @@ export function startBattle(stage) {
   }
   if (stage.chapterRule === 'mirror' && !unwritten(act(B.you))) {
     const copy = fighter(act(B.you).card)
-    B.ai.team.push(copy)
+    if (turnPve) { const temp = { team: [copy], active: 0 }; installTurnSide(temp); if (B.ai.team.length >= 3) B.ai.team[2] = copy; else B.ai.team.push(copy) }
+    else B.ai.team.push(copy)
   }
   if (['returning', 'reversal'].includes(stage.chapterRule)) {
     const saved = X.ST().campP?.rescued || []
@@ -3026,8 +3070,9 @@ export function startBattle(stage) {
   if (stage.rival === 'overload') B.you.gauge = 70
   for (const side of [B.you, B.ai]) for (const f of side.team) f.startingMax = f.max
   if (stage.draft) B.you.team.forEach((f, i) => {
-    f.hp = f.ko ? 0 : Math.max(1, Math.round(f.max * stage.draft.hp[i]))
+    f.hp = f.ko ? 0 : Math.max(1, Math.round(f.max * stage.draft.hp[f.pveSourceIndex ?? i]))
   })
+  if (turnPve) { Object.assign(balance || {}, baselineTurnEnemies(B.ai, stage)); for (const side of [B.you, B.ai]) for (const f of side.team) f.startingMax = f.max }
   const sealNow = () => { for (const [me, foe] of [[B.you, B.ai], [B.ai, B.you]]) { const a = act(me), o = act(foe); if (a && o && PE(a).nullPassive && !a.ko) o.sealed = 1 } }
   for (const side of [B.you, B.ai]) {
     const active = act(side)
@@ -3041,12 +3086,13 @@ export function startBattle(stage) {
   const fA = PE(act(B.you)).first, fB = PE(act(B.ai)).first
   let youFirst = fA && !fB ? true : fB && !fA ? false : act(B.you).spd >= act(B.ai).spd
   if (LV) { const H = LV.role === 'h' ? B.you : B.ai, G = H === B.you ? B.ai : B.you, fH = PE(act(H)).first, fG = PE(act(G)).first, hostFirst = fH && !fG ? true : fG && !fH ? false : act(H).spd >= act(G).spd; youFirst = LV.role === 'h' ? hostFirst : !hostFirst }
-  if (newGen) youFirst = true
+  if (newGen || turnPve) youFirst = true
   if (youFirst && PE(act(B.you)).stopFirst) B.ai.skip = 1
   if (!youFirst && PE(act(B.ai)).stopFirst) B.you.skip = 1
 
   const AR = stage.arena && ARENAS[stage.arena] ? stage.arena : ARENA_KEYS[stage.live ? stage.live.seed % ARENA_KEYS.length : Math.floor(Math.random() * ARENA_KEYS.length)]
   const ov = h('div', 'bc battle-redesign v3 th-' + AR); ov.id = 'arena'
+  if (turnPve) ov.classList.add('turn-pve')
   ov.innerHTML = `<div class="bcs"><div class="bcs-wall"></div><div class="bcs-rig r1">${'<i></i>'.repeat(14)}</div><div class="bcs-rig r2">${'<i></i>'.repeat(10)}</div><i class="bcs-spot s1"></i><i class="bcs-spot s2"></i><i class="bcs-spot s3"></i><div class="bcs-crowd"></div><div class="bcs-board"><span>ANIME ULTIMATE TEAM · LIVE · ANIME ULTIMATE TEAM · LIVE · ANIME ULTIMATE TEAM · LIVE · ANIME ULTIMATE TEAM · LIVE · </span></div><div class="bcs-floor"><i class="ln"></i><i class="cc"></i><i class="ccd"></i></div><div class="bcs-haze"></div></div><div class="env"><i class="e-sky"></i><i class="e-far"></i><i class="e-near"></i><i class="e-amb"></i><i class="e-vig"></i></div><div class="stage3"><div class="st-sky"></div><div class="st-pillars"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="st-floor"><div class="st-plat"><i class="r1"></i><i class="r2"></i><i class="mid"></i><i class="pad ai"></i><i class="pad you"></i></div></div></div>
     <header class="ar-top"><button class="ar-quit">✕ QUIT</button><button class="ar-mute"></button><button class="ar-speed"></button><button class="ar-auto"${stage.live ? " hidden" : ""}>AUTO</button>${stage.live ? "<span class=\"pvp-clock\">⏳</span>" : ""}<span class="ar-stage">${stage.label ? stage.label.toUpperCase() : stage.pvp ? 'VS ' + stage.name.toUpperCase() : 'STAGE ' + stage.n + ' · ' + stage.name.toUpperCase()}</span><span class="ar-form-timer" hidden></span><span class="ar-turn"></span></header>
     <div class="bct"><div class="bct-s you"></div><div class="bct-vs"><b>VS</b><small class="bct-t" role="status"></small></div><div class="bct-s ai"></div></div><div class="battle-objectives"></div><div class="ar-plate ai"><span class="pe"></span><span class="pp"></span><span class="pn">${stage.pvp ? stage.name.toUpperCase() : 'ENEMY · ' + stage.name.toUpperCase()}</span><span class="pk"></span></div><div class="mat"><div class="mat-in"><i class="mat-surf"></i><i class="mat-emb"></i><div class="mat-line"></div><span class="mat-tag t-ai">ENEMY ACTIVE</span><span class="mat-tag t-you">YOUR ACTIVE</span><div class="ar-side ai"><div class="ar-bench"></div><button type="button" class="ar-active"></button><div class="ar-hud"></div></div>
@@ -3215,7 +3261,7 @@ export function startBattle(stage) {
     el.classList.toggle('low', pct < 30)
     { const bn = el.querySelector('.bnum'), from = bn._hp ?? f.hp, to = f.hp; bn._hp = to; cancelAnimationFrame(bn._raf); if (from === to) bn.textContent = to.toLocaleString() + ' / ' + f.max.toLocaleString(); else { const t0 = performance.now(), D = 520; const step = t => { const k = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - k, 3); bn.textContent = Math.round(from + (to - from) * e).toLocaleString() + ' / ' + f.max.toLocaleString(); if (k < 1) bn._raf = requestAnimationFrame(step) }; bn._raf = requestAnimationFrame(step) } }
     el.querySelector('.battle-ult-readout').textContent = 'ULT ' + Math.floor(s.gauge) + '%'
-    el.querySelector('.be').innerHTML = `⚡ <b>${s.ki}</b>/${KI_MAX}`
+    el.querySelector('.be').innerHTML = `⚡ <b>${s.ki}</b>/${s.turnPve ? 6 : KI_MAX}`
     el.querySelector('.bk').innerHTML = s.team.map(g => `<i class="${g.ko ? 'ko' : ''}"></i>`).join('')
     
     $a('.bct-t').textContent = B.over ? 'FINISHED' : B.busy ? 'RESOLVING' : 'YOUR TURN'; { const vs = $a('.bct-vs b'); if (vs) vs.textContent = 'T' + B.turn }
@@ -3236,11 +3282,11 @@ export function startBattle(stage) {
     let tg = a.querySelector('.mtag'); if (!tg) { tg = document.createElement('div'); a.append(tg) } tg.className = 'mtag ' + (mu > 1 ? 'adv' : mu < 1 ? 'weak' : 'none'); tg.textContent = mu > 1 ? 'ADVANTAGE' : mu < 1 ? 'WEAKNESS' : ''
     a.setAttribute('aria-label', (side === 'you' ? 'Your fighter: ' : 'Enemy fighter: ') + battleName(f))
     a.onclick = () => inspect(f, side)
-    ov.querySelector('.ar-plate.' + side + ' .pe').innerHTML = `⚡<b>${s.ki}</b><small>/${KI_MAX}</small>`
+    ov.querySelector('.ar-plate.' + side + ' .pe').innerHTML = `⚡<b>${s.ki}</b><small>/${s.turnPve ? 6 : KI_MAX}</small>`
     { const bn0 = $a(`.ar-side.${side} .ar-bench`); bn0.classList.toggle('can-swap', side === 'you' && (!B.you.switched || B.you.conjunction) && !B.busy && !B.over); bn0.classList.toggle('tag-ready', side === 'you' && !B.you.switched && !B.over && (B.you.seq.includes('special') || B.you.ultTurn === B.turn)) }
     ov.querySelector('.ar-plate.' + side + ' .pk').innerHTML = s.team.map(g => `<i class="${g.ko ? 'ko' : ''}"></i>`).join('')
     { const p = passives(s), chips = []; if (p.heal) chips.push(`<b class="pc heal">+${p.heal}% HEAL</b>`); if (p.dr) chips.push(`<b class="pc dr">-${p.dr}% DMG TAKEN</b>`); if (p.dmg) chips.push(`<b class="pc dmg">+${p.dmg}% DMG</b>`); if (p.crit) chips.push(`<b class="pc crit">+${p.crit}% CRIT</b>`); if (p.gauge) chips.push(`<b class="pc gg">+${p.gauge}% ULT/TURN</b>`); ov.querySelector('.ar-plate.' + side + ' .pp').innerHTML = chips.join('') }
-    const bn = $a(`.ar-side.${side} .ar-bench`), bkey = s.active + '|' + s.team.map(g => g.card.id + (g.ko ? 'x' : '')).join(',')
+    const bn = $a(`.ar-side.${side} .ar-bench`), bkey = (s.turnPve ? s.pveTurns + ':' + s.switched + ':' + B.busy + ':' + s.team.map(f => f.pveGauge + '/' + f.pveReturnAt).join(',') : '') + s.active + '|' + s.team.map(g => g.card.id + (g.ko ? 'x' : '')).join(',')
     if (bn.dataset.k === bkey) { let j = 0; s.team.forEach((g, i) => { if (i === s.active) return; const el = bn.children[j++], bar = el && el.querySelector('i'); if (bar) bar.style.width = (g.hp / g.max * 100) + '%' }); return }
     bn.dataset.k = bkey; bn.innerHTML = ''
     s.team.forEach((g, i) => {
@@ -3248,7 +3294,11 @@ export function startBattle(stage) {
       const b = document.createElement('button'); b.className = 'bslot' + (g.ko ? ' ko' : ''); b.title = battleName(g); b.append(img(g, 160))
       b.append(Object.assign(document.createElement('i'), { style: `width:${g.hp / g.max * 100}%` }))
       if (side === 'you' && g.ko && s.team.some(z => !z.ko && PE(z).zerefRevive && (z.zerefUsed || 0) < 2)) { b.classList.toggle('revive-mark', s.reviveMark === i); b.onclick = () => { s.reviveMark = i; log('Zeref will revive ' + g.card.name + ' with his next Special.'); bn.dataset.k = ''; draw() }; bn.append(b); return }
-      b.onclick = () => inspect(g, side, side === 'you' && !g.ko && (!B.you.switched || B.you.conjunction) && !B.busy && !B.over ? () => doSwitch(i) : null)
+      if (s.turnPve) {
+        const gauge = h('small', 'pve-ult', Math.floor(g.pveGauge || 0) + '% ULT'); b.append(gauge)
+        if (g.pveReturnAt > s.pveTurns) b.append(h('small', 'pve-cooldown', 'READY T' + g.pveReturnAt))
+      }
+      b.onclick = () => inspect(g, side, side === 'you' && !g.ko && (s.turnPve ? canTurnSwitch(s, i) : (!B.you.switched || B.you.conjunction)) && !B.busy && !B.over ? () => doSwitch(i) : null)
       bn.append(b)
     })
   }
@@ -3274,6 +3324,7 @@ export function startBattle(stage) {
   const unavailableArt = kind => {
     if (B.busy || B.over) return 'Wait for your turn.'
     const s = B.you, f = act(s)
+    if (s.turnPve && s.pveActed) return 'Your action has been used this turn.'
     if (kind === 'special' && s.confiscated && !unwritten(f)) return 'Your Special is sealed.'
     if (kind === 'deathnote' && B.noDeathNote) return 'Death Note is unavailable in this mode.'
     if (kind === 'wing' && !s.team.some(fighter => fighter.ko)) return 'No knocked-out teammate to revive.'
@@ -3284,15 +3335,16 @@ export function startBattle(stage) {
     battleInfo(ov, title, [reason])
   }
   function controls() {
-    const s = B.you, my = !B.busy && !B.over
-    updateMarkup($a('.ar-ki'), `<div class="kring" style="--k:${s.ki / KI_MAX}"><b>${s.ki}</b><small>ENERGY</small></div><div class="kpips">${Array.from({ length: KI_MAX }, (_, i) => `<i class="${i < s.ki ? 'on' : ''}"></i>`).join('')}</div>`)
+    const s = B.you, my = !B.busy && !B.over && !s.needsReplacement && (!s.turnPve || !s.pveActed)
+    if (s.turnPve) refill(s)
+    updateMarkup($a('.ar-ki'), `<div class="kring" style="--k:${s.ki / (s.turnPve ? 6 : KI_MAX)}"><b>${s.ki}</b><small>ENERGY</small></div><div class="kpips">${Array.from({ length: s.turnPve ? 6 : KI_MAX }, (_, i) => `<i class="${i < s.ki ? 'on' : ''}"></i>`).join('')}</div>`)
     const hand = $a('.ar-hand'), f = act(s), hkey = f.card.id + '|' + s.hand.join(',')
     if (hand.dataset.k === hkey && hand.children.length === s.hand.length) { s.hand.forEach((a, i) => { const el = hand.children[i]; el.querySelector('.gem b').textContent = a === 'burst' ? 'ALL' : artCost(f, a, s, B.ai); el.disabled = !my || s.ki < artCost(f, a, s, B.ai) || (a === 'burst' && s.ki < 2) }) }
     else { hand.dataset.k = hkey; hand.innerHTML = ''
     const rc = X.tierCol(f.card.r), fx = Math.round((f.card.fx ?? .5) * 100), fy = Math.round((f.card.fy ?? .22) * 100)
     const KIND = { strike: ['PHYSICAL', '#ff3d4a', '#ff9a3a'], blast: ['ENERGY', '#ffb020', '#fff04a'], guard: ['DEFENSE', '#20e0a0', '#a8ffda'], special: ['SIGNATURE', tcol(f.card), '#ffffff'], burst: ['TACTIC', '#ff3b6b', '#ffd0dc'], senzu: ['ITEM', '#3aa83a', '#d8ffb0'], cylinder: ['ITEM', '#c8102e', '#ffd23a'], rumble: ['ITEM', '#ff7ab0', '#ffe0ee'], finger: ['ITEM', '#8a0a2a', '#ffb0c0'], deathnote: ['ITEM', '#111', '#e0e0e0'], hogyoku: ['ITEM', '#7a3aff', '#e0d0ff'], wing: ['ITEM', '#ff9a1a', '#fff0a0'], scroll: ['ITEM', '#c8a050', '#fff3d0'], clock: ['ITEM', '#3a8aff', '#d0e8ff'], charge: ['TACTIC', '#ff9a00', '#ffe2a8'], transfer: ['TACTIC', '#3ab8ff', '#c8ecff'], heal: ['TACTIC', '#2fe0b0', '#c8fff0'], cleanse: ['TACTIC', '#a46bff', '#e8d8ff'] }
     s.hand.forEach((a, i) => {
-      const d = gtArt(f, a) || ARTS[a], sp = a === 'special', [kind, c1, c2] = KIND[a], b = document.createElement('button')
+      const d = gtArt(f, a) || (s.turnPve && (a === 'strike' || a === 'blast') ? { ...ARTS[a], cost: 0, desc: '+1 Energy · +20% personal gauge' } : s.turnPve && a === 'special' ? { ...ARTS[a], cost: 2, desc: 'Signature · +30% personal gauge' } : ARTS[a]), sp = a === 'special', [kind, c1, c2] = KIND[a], b = document.createElement('button')
       b.className = 'art2 ' + a + (d.item ? ' item' : ''); b.addEventListener('pointerdown', () => { if (b.disabled) return; b.classList.remove('fire'); void b.offsetWidth; b.classList.add('fire') })
       b.style.cssText = `--c1:${c1};--c2:${c2};--rc:${rc};--i:${i - (s.hand.length - 1) / 2};--art:url("${d.item || f.card.url}");--fx:${d.item ? 50 : fx}%;--fy:${d.item ? 50 : fy}%`
       b.innerHTML = `<span class="fr"></span><span class="pic"></span><span class="holo"></span><span class="glints"><i></i><i></i><i></i><i></i></span>
@@ -3350,9 +3402,9 @@ export function startBattle(stage) {
       if (next) tb.setAttribute('aria-label', 'Transform to ' + next.ver + '. ' + status + '. ' + next.requirement)
       else tb.removeAttribute('aria-label')
     }
-    const u = $a('.ar-ult'); u.disabled = false; u.setAttribute('aria-disabled', String(!my || s.gauge < GAUGE_MAX)); u.classList.toggle('ready', s.gauge >= GAUGE_MAX)
+    const u = $a('.ar-ult'); u.disabled = false; u.setAttribute('aria-disabled', String(!my || s.gauge < GAUGE_MAX || (s.turnPve && s.ki < 4))); u.classList.toggle('ready', s.gauge >= GAUGE_MAX)
     const ult = signatureUltimate(f, act(B.ai)) || ultOf(f.card)
-    u.style.setProperty('--g', s.gauge / GAUGE_MAX); u.querySelector('small').textContent = s.gauge >= GAUGE_MAX ? ult[0] : Math.floor(s.gauge) + '%'; u.title = ult.join(': ')
+    u.style.setProperty('--g', s.gauge / GAUGE_MAX); u.querySelector('small').textContent = s.gauge >= GAUGE_MAX ? (s.turnPve ? '4 ENERGY · ' : '') + ult[0] : Math.floor(s.gauge) + '%'; u.title = ult.join(': ')
     if (mission) {
       const counter = $a('.transfer-status'), action = $a('.transfer-action')
       if (operation?.kind === 'work') {
@@ -3377,11 +3429,12 @@ export function startBattle(stage) {
       const intent = B.dzIntent
       const warning = intent && intent.enemy === act(B.ai) && !intent.enemy.ko
         ? newGen ? newGenWarning(intent, ARTS[intent.art]?.name) : intent.art ? (intent.triggered ? 'READ LANDED · Boss retaliation incoming' : 'ENEMY READ · Avoid ' + ARTS[intent.art].name)
-          : 'HEAVY RUSH · Guard, shield or switch'
+          : 'HEAVY RUSH · Switch, shield or use kit-based Guard'
         : ''
       dzWarning.hidden = !warning
       if (dzWarning.textContent !== warning) dzWarning.textContent = warning
     }
+    if (turnPve) { $a('.ar-end b').textContent = 'PASS'; $a('.ar-end small').textContent = 'TURN'; $a('.ar-end').title = 'Pass your attack and let the enemy act.' }
     $a('.ar-end').disabled = !my
     $a('.ar-turn').textContent = 'TURN ' + B.turn
   }
@@ -3508,6 +3561,7 @@ export function startBattle(stage) {
   }) }
   // the enemy fires a big move: offer the player a clash
   async function maybeClash(ev) {
+    if (turnPve) return
     const me = B.you, foe = B.ai, mine = act(me), theirs = act(foe); if (!mine || !theirs || B.over || stage.live) return
     if (me.ki < 3 || !(ev.hits || []).some(x => x.dmg > 0)) return
     const C = clashOf(theirs.card, me.team)
@@ -3524,6 +3578,7 @@ export function startBattle(stage) {
   }
   // the player fires their Ultimate: strong AI enemies may clash back (resolved automatically)
   async function aiClash(ev) {
+    if (turnPve) return
     const me = B.ai, foe = B.you, mine = act(me), theirs = act(foe); if (!mine || !theirs || B.over || stage.live || (stage.level || 1) < 5 || me.ki < 3 || Math.random() > .35) return
     const C = clashOf(theirs.card, me.team); me.ki -= 3; banner(C.name, act(B.ai).card.name + ' clashes back!', '#ff3d6a'); await wait(700)
     const win = await tapBattle(C, mine, theirs, true)
@@ -3754,12 +3809,19 @@ export function startBattle(stage) {
     }
   }
   function pickReplacement() {
-    return new Promise(res => {
-      log('Your fighter is down. Choose who goes in next.')
-      const best = B.you.team.map((f, i) => [f, i]).filter(([f]) => !f.ko)
-      setActive(B.you, best[0][1]); draw()
-      // the first healthy one is sent in; the player can still switch once next turn
-      setTimeout(res, 500)
+    B.you.needsReplacement = false
+    const choices = B.you.team.map((f, i) => ({ f, i })).filter(({ f }) => !f.ko)
+    if (!turnPve || AUTO || choices.length <= 1) { if (choices.length) setActive(B.you, choices[0].i, true); draw(); return Promise.resolve() }
+    return new Promise(resolve => {
+      log('Choose your replacement. Switch cooldowns are bypassed.')
+      const overlay = h('div', 'pve-replacement'), box = h('section'), buttons = h('div', 'choices')
+      box.append(h('h3', '', 'CHOOSE YOUR NEXT FIGHTER'))
+      for (const { f, i } of choices) {
+        const button = h('button', '', f.card.name + ' · ' + Math.round(f.hp / f.max * 100) + '% HP · ' + Math.round(f.pveGauge || 0) + '% ULT')
+        button.onclick = () => { setActive(B.you, i, true); B.you.needsReplacement = false; overlay.remove(); draw(); resolve() }
+        buttons.append(button)
+      }
+      box.append(buttons); overlay.append(box); ov.append(overlay)
     })
   }
   async function doArt(i) {
@@ -3778,11 +3840,12 @@ export function startBattle(stage) {
       log('FORECAST FULFILLED · Enemy gains 2 Energy and 20% gauge.')
     }
     if (ev) { lvSend({ t: 'art', i }); await show(ev) }
-    B.busy = false; if (!B.over) controls()
+    B.busy = false; if (turnPve && ev && !B.over && !B.closed) return aiPhase(); if (!B.over) controls()
   }
   async function doSwitch(i) {
+    if (turnPve && !canTurnSwitch(B.you, i)) return explainUnavailable('Switch', 'That fighter is on cooldown, or you already switched/attacked this turn.')
     if (B.busy || B.over || (B.you.switched && !B.you.conjunction) || B.you.team[i].ko) return
-    const free = B.you.conjunction && PE(act(B.you)).conjunction
+    const free = !turnPve && B.you.conjunction && PE(act(B.you)).conjunction
     B.you.conjunction = false
     const assist = switchFighter(B, 'you', i)
     if (stage.chapterRule === 'forecast') B.calledArt = null
@@ -3830,12 +3893,14 @@ export function startBattle(stage) {
     const e = ultimate(B, 'you', choice)
     if (e) { lvSend({ t: 'ult', choice }); await show(e) }
     B.busy = false
+    if (turnPve && e && !B.over && !B.closed) return aiPhase()
     if (!B.over) controls()
   }
   $a('.ar-ult').onclick = () => {
     if (ov.querySelector('.omnipotence-picker')) return
     if (B.busy || B.over) return explainUnavailable('Ultimate', 'Wait for your turn.')
     if (B.you.gauge < GAUGE_MAX) return explainUnavailable('Ultimate', 'Need ' + Math.ceil(GAUGE_MAX - B.you.gauge) + '% more Ultimate gauge.')
+    if (turnPve && B.you.ki < 4) return explainUnavailable('Ultimate', 'Need 4 Energy and a full personal gauge.')
     const kit = PE(act(B.you))
     if (kit.shinobi !== 14 && kit.batch !== 'star') return playerUltimate()
     const picker = document.createElement('div')
@@ -3894,6 +3959,8 @@ export function startBattle(stage) {
   }
   async function aiPhase() {
     if (B.over || sweepKO()) return
+    B.busy = true; controls()
+    if (turnPve && B.you.needsReplacement) await pickReplacement()
     if (!carrierReady()) { log('MISSION FAILED · The marker carrier fell.'); return end(false) }
     if (deadZone && B.dzIntentTurn !== B.turn) B.dzIntent = null
     if (operation?.kind === 'hold') {
@@ -3906,14 +3973,14 @@ export function startBattle(stage) {
       log('ECHO HOLLOW · It comes out of cover. Break its Guard.')
     }
     if ((stage.level || 1) >= 5 && canTransform(act(B.ai), B.ai)) await transform(B.ai, 'ai')
-    if (stage.boss && B.turn >= 12 && !B.over) { log('Time up! The boss retreats.'); return end(false) }
-    if (stage.bossAb && balance?.scoreBoss && B.turn === 6) {
+    if (!turnPve && stage.boss && B.turn >= 12 && !B.over) { log('Time up! The boss retreats.'); return end(false) }
+    if (!turnPve && stage.bossAb && balance?.scoreBoss && B.turn === 6) {
       B.ai.campaignDamage *= 1.2
       B.ai.gauge = Math.min(GAUGE_MAX, B.ai.gauge + 30)
       log('BOSS ENRAGED · +20% damage and +30% Ultimate gauge.')
       turnBanner('BOSS ENRAGED', false)
     }
-    if (stage.bossAb && B.turn % 3 === 0 && !B.over) {
+    if (!turnPve && stage.bossAb && B.turn % 3 === 0 && !B.over) {
       const ab = stage.bossAb, you = B.you, boss = act(B.ai)
       B.busy = true; controls(); sfx('charge', 6); shake(3); wash('#ff3b6b', true)
       cutin(boss.card, ab.name, 'BOSS SKILL', '#ff3b6b', true, ab.name); await wait(1300)
@@ -3945,13 +4012,13 @@ export function startBattle(stage) {
     }
     B.busy = true; controls()
     B.you.izaSnap = B.you.team.map(f => [f.hp, f.ko]); B.ai.izaSnap = B.ai.team.map(f => [f.hp, f.ko])
-    const s = B.ai; s.ki = Math.min(KI_MAX, s.ki + KI_PER_TURN + (s.kiBonus || 0)); refill(s); s.switched = false; s.seq = []; startTurn(s); if (B.over) return; act(B.you).fort = 0
+    const s = B.ai; s.ki = Math.min(KI_MAX, s.ki + (turnPve && !s.pveTurns ? 0 : turnPve ? 1 : KI_PER_TURN) + (s.kiBonus || 0)); refill(s); s.switched = false; if (!turnPve) s.seq = []; startTurn(s); if (B.over) return; act(B.you).fort = 0
     if (deadZone && s.dzSkippedTurn === B.turn - 1 && (s.skip || act(s).frozen)) {
       s.skip = 0
       act(s).frozen = 0
       log('ENEMY RECOVERS · Cannot be stopped two rounds in a row.')
     }
-    if (!unwritten(act(s)) && (s.skip || act(s).frozen)) { if (deadZone) s.dzSkippedTurn = B.turn; s.skip = 0; act(s).frozen = 0; log('Enemy loses its turn!'); turnBanner('TIME STOPPED', false); await wait(900); B.turn++; const y = B.you; y.ki = Math.min(KI_MAX, y.ki + KI_PER_TURN); refill(y); y.switched = false; y.seq = []; startTurn(y); if (B.over) return; if (operation?.kind === 'hold' && enemyRounds >= operation.count) return end(true); B.busy = false; log('Your turn'); turnBanner('YOUR TURN', true); draw(); if (AUTO) autoTurn(); return }
+    if (!unwritten(act(s)) && (s.skip || act(s).frozen)) { if (deadZone) s.dzSkippedTurn = B.turn; s.skip = 0; act(s).frozen = 0; log('Enemy loses its turn!'); turnBanner('TIME STOPPED', false); await wait(900); B.turn++; const y = B.you; y.ki = Math.min(KI_MAX, y.ki + (turnPve ? 1 : KI_PER_TURN)); refill(y); y.switched = false; if (!turnPve) y.seq = []; startTurn(y); if (B.over) return; if (turnPve && B.you.needsReplacement) await pickReplacement(); if (operation?.kind === 'hold' && enemyRounds >= operation.count) return end(true); B.busy = false; log('Your turn'); turnBanner('YOUR TURN', true); draw(); if (AUTO) autoTurn(); return }
     if (stage.chapterRule === 'open-guard' || stage.encounter === 'break-guard') act(s).guard = 1
     if (stage.encounter === 'pressure' && B.turn % 2 === 0) {
       s.gauge = Math.min(GAUGE_MAX, s.gauge + 40)
@@ -3986,6 +4053,7 @@ export function startBattle(stage) {
       }
       if (phase === 'fire') {
         const target = act(B.you)
+        if (turnPve) s.pveActed = true
         const strike = hit(boss, target, stage.id === 'mastery' ? 1050 : 850, boss.ki, false, B.ai, B.you, 'special', false)
         if (!target.ko) B.hakaiSurvived = true
         highlight('ai', 'Toppo fired Hakai. ' + target.card.name + (target.ko ? ' was knocked out.' : ' survived.'), 96)
@@ -4020,7 +4088,7 @@ export function startBattle(stage) {
       if (B.turn === 5) log('ENRAGED · Enemy damage climbs each round.')
     }
     for (const ev of aiTurn(B, stage.mode === 'ranked' && (stage.rating || 0) >= 80 ? 5 : stage.level)) { if (B.over) return; await show(ev); if (B.over) return }
-    const stomp = apeStomp('ai')
+    const stomp = !turnPve && apeStomp('ai')
     if (stomp) { await show(stomp); if (B.over || B.closed) return }
     if (operation?.kind === 'hold' && enemyRounds >= operation.count) {
       if (!sweepKO()) return end(true)
@@ -4030,16 +4098,18 @@ export function startBattle(stage) {
       log('HOLDOUT COMPLETE · You bought enough time.')
       return end(true)
     }
-    if (!unwritten(act(B.you)) && (B.you.skip || act(B.you).frozen)) { B.you.skip = 0; act(B.you).frozen = 0; log('You lose your turn!'); turnBanner('TIME STOPPED', true); await wait(900); B.turn++; return aiPhase() }
+    if (!unwritten(act(B.you)) && (B.you.skip || act(B.you).frozen)) { B.you.skip = 0; act(B.you).frozen = 0; log('You lose your turn!'); turnBanner('TIME STOPPED', true); await wait(900); B.turn++; if (turnPve) beginTurnSide(B.you); return aiPhase() }
     B.turn++
     if (B.over || sweepKO()) return
-    const y = B.you; y.ki = Math.min(KI_MAX, y.ki + KI_PER_TURN + (y.kiBonus || 0)); refill(y); y.switched = false; y.seq = []; startTurn(y); if (B.over) return; act(B.ai).fort = 0
+    const y = B.you; y.ki = Math.min(KI_MAX, y.ki + (turnPve ? 1 : KI_PER_TURN) + (y.kiBonus || 0)); refill(y); y.switched = false; if (!turnPve) y.seq = []; startTurn(y); if (B.over) return; act(B.ai).fort = 0
     if (await chronTurn()) return
+    if (turnPve && B.you.needsReplacement) await pickReplacement()
     B.busy = false; log('Your turn'); turnBanner('YOUR TURN', true); sfx('bturn'); draw(); flushPas(); if (AUTO) autoTurn()
   }
   function apeStomp(who) {
     const me = B[who], foe = B[who === 'you' ? 'ai' : 'you'], goku = act(me)
-    if (gtForm(goku) !== 4 || goku.gtRage < 3 || goku.gtRemembered || goku.ko || act(foe).ko) return null
+    if (gtForm(goku) !== 4 || goku.gtRage < 3 || goku.gtRemembered || goku.ko || act(foe).ko || (me.turnPve && me.pveActed)) return null
+    if (me.turnPve) me.pveActed = true
     goku.gtRage = 0
     goku.hp = Math.max(1, goku.hp - Math.round(goku.max * .1))
     me.reworkAction = (me.reworkAction || 0) + 1
@@ -4051,7 +4121,7 @@ export function startBattle(stage) {
   async function endTurn() {
     if (B.busy || B.over) return
     ov.querySelector('.omnipotence-picker')?.remove()
-    const stomp = apeStomp('you')
+    const stomp = (!turnPve || !B.you.pveActed) && apeStomp('you')
     if (stomp) {
       B.busy = true
       controls()
@@ -4093,13 +4163,13 @@ export function startBattle(stage) {
     B.busy = true; lvMyTurnAt = 0; controls()
     const s = B.ai
     if (lvFirstRemote) lvFirstRemote = false
-    else { s.ki = Math.min(KI_MAX, s.ki + KI_PER_TURN + (s.kiBonus || 0)); refill(s); s.switched = false; s.seq = []; startTurn(s); if (B.over) return; act(B.you).fort = 0
+    else { s.ki = Math.min(KI_MAX, s.ki + (turnPve && !s.pveTurns ? 0 : turnPve ? 1 : KI_PER_TURN) + (s.kiBonus || 0)); refill(s); s.switched = false; if (!turnPve) s.seq = []; startTurn(s); if (B.over) return; act(B.you).fort = 0
       if (deadZone && s.dzSkippedTurn === B.turn - 1 && (s.skip || act(s).frozen)) {
       s.skip = 0
       act(s).frozen = 0
       log('ENEMY RECOVERS · Cannot be stopped two rounds in a row.')
     }
-    if (!unwritten(act(s)) && (s.skip || act(s).frozen)) { if (deadZone) s.dzSkippedTurn = B.turn; s.skip = 0; act(s).frozen = 0; log(LV.oppName + ' loses their turn!'); turnBanner('TIME STOPPED', false); await wait(900); B.turn++; const y = B.you; y.ki = Math.min(KI_MAX, y.ki + KI_PER_TURN + (y.kiBonus || 0)); refill(y); y.switched = false; y.seq = []; startTurn(y); if (B.over) return; act(B.ai).fort = 0; B.busy = false; turnBanner('YOUR TURN', true); draw(); myTurnStart(); return } }
+    if (!unwritten(act(s)) && (s.skip || act(s).frozen)) { if (deadZone) s.dzSkippedTurn = B.turn; s.skip = 0; act(s).frozen = 0; log(LV.oppName + ' loses their turn!'); turnBanner('TIME STOPPED', false); await wait(900); B.turn++; const y = B.you; y.ki = Math.min(KI_MAX, y.ki + (turnPve ? 1 : KI_PER_TURN) + (y.kiBonus || 0)); refill(y); y.switched = false; if (!turnPve) y.seq = []; startTurn(y); if (B.over) return; act(B.ai).fort = 0; B.busy = false; turnBanner('YOUR TURN', true); draw(); myTurnStart(); return } }
     lvLast = Date.now(); log(LV.oppName + "'s turn"); turnBanner(LV.oppName.toUpperCase() + "'S TURN", false); draw()
     for (;;) { const a = await lvNext(); if (!a || B.over) return
       if (a.t === 'end') { lvApply(a.sn); break }
@@ -4122,7 +4192,7 @@ export function startBattle(stage) {
       if (B.over) return }
     B.turn++
     if (B.over || sweepKO()) return
-    const y = B.you; y.ki = Math.min(KI_MAX, y.ki + KI_PER_TURN + (y.kiBonus || 0)); refill(y); y.switched = false; y.seq = []; startTurn(y); if (B.over) return; act(B.ai).fort = 0
+    const y = B.you; y.ki = Math.min(KI_MAX, y.ki + (turnPve ? 1 : KI_PER_TURN) + (y.kiBonus || 0)); refill(y); y.switched = false; if (!turnPve) y.seq = []; startTurn(y); if (B.over) return; act(B.ai).fort = 0
     if (!unwritten(act(y)) && (y.skip || act(y).frozen)) { y.skip = 0; act(y).frozen = 0; log('You lose your turn!'); turnBanner('TIME STOPPED', true); draw(); await wait(900); lvSend({ t: 'end' }); return remotePhase() }
     if (await chronTurn()) return
     B.busy = false; log('Your turn'); turnBanner('YOUR TURN', true); sfx('bturn'); draw(); myTurnStart()
@@ -4141,10 +4211,10 @@ export function startBattle(stage) {
       B.dzIntent = deadZoneIntent(stage.pveFloor, B.turn, act(B.you), act(B.ai), rnd(B.ai))
       if (B.dzIntent) {
         log(B.dzIntent.art ? 'ENEMY READ · Avoid ' + ARTS[B.dzIntent.art].name + ' this turn.'
-          : 'HEAVY RUSH · Guard, shield or switch before the enemy attacks.')
+          : 'HEAVY RUSH · Switch, shield or use kit-based Guard before the enemy attacks.')
       }
     }
-    if (stage.bossAb && balance?.scoreBoss && B.turn < 12 && B.turn % 3 === 0) {
+    if (!turnPve && stage.bossAb && balance?.scoreBoss && B.turn < 12 && B.turn % 3 === 0) {
       log('BOSS SKILL INCOMING · ' + stage.bossAb.name)
       turnBanner('BOSS SKILL INCOMING', false)
     }
@@ -4170,6 +4240,8 @@ export function startBattle(stage) {
     }
   }
   function startTurn(s) {
+    beginTurnSide(s)
+    if (s.turnPve) { const foe = s === B.you ? B.ai : B.you; for (const f of foe.team) { f.pveIncomingGauge = 0; f.pveDodgeGauge = false } }
     for (const f of s.team) if (f.toonT > 0 && --f.toonT === 0) { f.pe = { ...(f.pe || {}), dodge: f.toonBase.dodge, reflect: f.toonBase.reflect }; s.skip = 1; log(f.card.name + ' is exhausted after Toon Force and loses a turn.') }
     for (const f of s.team) if (f.koFuryT > 0 && --f.koFuryT === 0) { f.rage -= f.koFuryAmt || 0; f.koFuryAmt = 0 }
     s.chainReward = false
@@ -4223,7 +4295,7 @@ export function startBattle(stage) {
     if (e.energyTurn) s.ki = Math.min(KI_MAX, s.ki + e.energyTurn)
     if (e.haki) { const o = act(foe); if (o && o.card.ovr < a0.card.ovr) foe.ki = Math.max(0, foe.ki - e.haki) }
     for (const f of s.team) { const fe = PE(f); if (fe.teamHeal && !f.ko) for (const g of s.team) if (!g.ko) healHP(g, Math.round(g.max * fe.teamHeal / 100)) }
-    if (e.specDraw && rnd(s) * 100 < e.specDraw) { s.hand[0] = 'special' }
+    if (e.specDraw && rnd(s) * 100 < e.specDraw) { if (s.turnPve) { a0.pveFreeSpecial = true; pasNote(a0, 'SPECIAL DRAW · NEXT SPECIAL COSTS 0') } else s.hand[0] = 'special' }
     if (e.timeStop && rnd(s) * 100 < e.timeStop) { foe.skip = 1; pasNote(a0, 'TIME STOP') }
     if (e.charge && s.lastSkipped) a0.rage = Math.max(a0.rage || 0, e.charge)
     s.confiscated = 0; sealNow()
@@ -4231,12 +4303,13 @@ export function startBattle(stage) {
   function chronHud(left) { let el = $a('.chr-hud'); if (!el) { el = document.createElement('div'); el.className = 'chr-hud'; ($a('.ar-top') || ov).append(el) } el.innerHTML = '<small>' + (stage.limitText || 'TIME UP') + ' IN</small><b>' + Math.max(0, left) + '</b><small>TURNS</small>'; el.classList.toggle('crit', left <= 3) }
   // ---- TEAM ATTACKS: partner pairs on your team charge a one-time combo strike ----
   function teamPairs() { const T = B.you.team, out = []; for (const x of TEAM_COMBOS) { if (B.you.taUsed && B.you.taUsed.includes(x.n)) continue; const has = n => T.find(f => !f.ko && f.card.name.split(' & ').map(s => s.trim()).includes(n)); const fa = has(x.a), fb = has(x.b); if (fa && fb && fa !== fb && (act(B.you) === fa || act(B.you) === fb)) out.push({ x, fa, fb }) } return out }
-  function teamBtn() { let btn = $a('.ar-team'); const ok = !B.over && !stage.live && !stage.pvp; if (!ok) return; const pr = teamPairs()[0], ch = Math.min(100, B.you.taCharge || 0)
+  function teamBtn() { let btn = $a('.ar-team'); const ok = !B.over && !turnPve && !stage.live && !stage.pvp; if (!ok) return; const pr = teamPairs()[0], ch = Math.min(100, B.you.taCharge || 0)
     if (!btn) { btn = document.createElement('button'); btn.className = 'ar-team'; btn.onclick = teamAttack; ($a('.ar-btns') || ov).prepend(btn) }
     btn.hidden = !pr; if (!pr) return; const ready = ch >= 100 && !B.busy
     btn.classList.toggle('ready', ready); btn.style.setProperty('--tc', ch + '%'); btn.innerHTML = '<small>TEAM ATTACK</small><b>' + pr.x.n + '</b><em>' + (ch >= 100 ? 'READY' : ch + '%') + '</em>' }
   async function teamAttack() {
-    const pr = teamPairs()[0]; if (!pr || B.busy || B.over || (B.you.taCharge || 0) < 100) return
+    const pr = teamPairs()[0]; if (!pr || B.busy || B.over || (turnPve && B.you.pveActed) || (B.you.taCharge || 0) < 100) return
+    if (turnPve) B.you.pveActed = true
     B.busy = true; controls(); B.you.taUsed = [...(B.you.taUsed || []), pr.x.n]; B.you.taCharge = 0
     const M = TEAM_MOMENTS[pr.x.a + '|' + pr.x.b] || { m: '', dmg: 32, splash: 12 }
     sfx('bcharge'); await teamCut(pr.fa.card, pr.fb.card, pr.x.n, M.m); sfx('bimpact', true); shake(3)
@@ -4251,14 +4324,14 @@ export function startBattle(stage) {
     if (M.ki) { B.you.ki = Math.min(KI_MAX, B.you.ki + M.ki); notes.push('+' + M.ki + ' Energy') }
     log('TEAM ATTACK · ' + pr.x.n + '! ' + main.toLocaleString() + ' damage' + (splash ? ' + ' + splash.toLocaleString() + ' to the bench' : '') + (notes.length ? ' · ' + notes.join(', ') : '') + '.')
     try { const el = $a('.ar-side.ai .ar-active'); floatTag(el, 'TEAM ATTACK', 'crit'); const [x, y] = ctr(el); FXC.hit(x, y, '#ffd27a', 3) } catch { }
-    B.busy = false; if (sweepKO()) return; draw(); teamBtn()
+    B.busy = false; if (sweepKO()) return; draw(); teamBtn(); if (turnPve) await aiPhase()
   }
   async function chronTurn() {
     if (!B.over) { B.you.taCharge = Math.min(100, (B.you.taCharge || 0) + 25); teamBtn() }
     if (!stage.chronicle) return false
     if (stage.fury && !B.chFury && B.you.team.some(f => f.ko)) { B.chFury = 1; for (const f of B.you.team) if (!f.ko) f.pe = { ...(f.pe || {}), dmg: ((f.pe || {}).dmg || 0) + 25, typeNeutral: 1 }; ov.classList.add('chr-fury'); turnBanner('SUPER SAIYAN FURY', true); log('SUPER SAIYAN FURY · +25% damage and no type disadvantage.'); sfx('bcharge'); await wait(1000) }
     if (stage.turnLimit) { const left = stage.turnLimit - B.turn + 1; chronHud(left); if (left <= 0) { turnBanner(stage.limitText || 'TIME UP', false); log((stage.limitText || 'TIME UP') + '!'); shake(3); await wait(1200); end(false); return true } if (left <= 3) log('⏳ ' + left + ' turn' + (left > 1 ? 's' : '') + ' left!') }
-    if (stage.bossAb && stage.bossAb.warn && B.turn % 3 === 0) { turnBanner(stage.bossAb.warn, false); log(stage.bossAb.warn + ' (' + act(B.ai).card.name + ')'); await wait(900) }
+    if (!turnPve && stage.bossAb && stage.bossAb.warn && B.turn % 3 === 0) { turnBanner(stage.bossAb.warn, false); log(stage.bossAb.warn + ' (' + act(B.ai).card.name + ')'); await wait(900) }
     return false
   }
   async function autoTurn() {
@@ -4275,7 +4348,7 @@ export function startBattle(stage) {
     if (side !== f.partnerSide) { lvSend({ t: 'partner' }); draw(); flushPas() }
     for (const ev of planTurn(B, 5, 'you')) { if (B.over) return; await show(ev); if (B.over) return }
     // auto Tag Assist: after a Special/Ultimate, tag in the best bench fighter for a free hit
-    if (!B.over && !B.you.switched && (B.you.seq.includes('special') || B.you.ultTurn === B.turn)) { const foe = act(B.ai), cur = act(B.you), sc = f => (matchup(f, foe) - matchup(foe, f)) * 2 + f.hp / f.max, best = B.you.team.map((f, i) => [f, i]).filter(([f, i]) => !f.ko && i !== B.you.active && f.hp / f.max > .35).sort((x, y) => sc(y[0]) - sc(x[0]))[0]; if (best && sc(best[0]) >= sc(cur) - .3) { B.busy = false; await doSwitch(best[1]); B.busy = true } }
+    if (!turnPve && !B.over && !B.you.switched && (B.you.seq.includes('special') || B.you.ultTurn === B.turn)) { const foe = act(B.ai), cur = act(B.you), sc = f => (matchup(f, foe) - matchup(foe, f)) * 2 + f.hp / f.max, best = B.you.team.map((f, i) => [f, i]).filter(([f, i]) => !f.ko && i !== B.you.active && f.hp / f.max > .35).sort((x, y) => sc(y[0]) - sc(x[0]))[0]; if (best && sc(best[0]) >= sc(cur) - .3) { B.busy = false; await doSwitch(best[1]); B.busy = true } }
     B.busy = false; if (!B.over && AUTO) await endTurn()
   }
   { const sb = $a('.ar-speed'), sd = () => { sb.textContent = SPEED + '×'; sb.classList.toggle('on', SPEED > 1) }; sb.onclick = () => { SPEED = SPEED === 1 ? 2 : SPEED === 2 ? 3 : 1; try { localStorage.setItem('aut-bspeed', SPEED) } catch { } ov.style.setProperty('--spd', SPEED); sd() }; ov.style.setProperty('--spd', SPEED); sd()
@@ -4283,7 +4356,7 @@ export function startBattle(stage) {
 
   async function crucibleEnd(won) {
     await wait(600)
-    const n = stage.crucible.n, hp = B.you.team.map(f => f.ko ? 0 : Math.min(1, f.hp / f.max))
+    const n = stage.crucible.n, hp = preserveRunHp(B.you, stage.crucible.hp)
     const r = await X.act('crucibleResult', { stage: n, won, hp, gauge: B.you.gauge })
     sfx(won ? 'win' : 'lose')
     const box = h('div', 'ar-result cru-result ' + (won ? 'win' : 'lose'))
@@ -4291,7 +4364,7 @@ export function startBattle(stage) {
     box.innerHTML = '<div class="rs-burst"></div><h2>' + (r.done ? 'CRUCIBLE CLEARED' : won ? 'STAGE ' + n + ' CLEARED' : 'DEFEATED') + '</h2>'
     const p = h('p'); p.textContent = (r.msg || r.error || '') + (r.got ? ' ' + (r.first ? 'First clear: ' : 'Replay: ') + crucibleRewardText(r.got) : ''); box.append(p)
     if (won && run && !r.done) {
-      const team = h('div', 'cru-hp'); B.you.team.forEach((f, i) => { const x = run.hp[i], row = h('div', 'cru-hpr' + (x === 0 ? ' ko' : '')); row.innerHTML = '<b></b><i><u style="width:' + Math.round(x * 100) + '%"></u></i><small>' + (x === 0 ? 'KO' : Math.round(x * 100) + '%') + '</small>'; row.querySelector('b').textContent = f.card.name; team.append(row) }); box.append(team)
+      const team = h('div', 'cru-hp'); B.you.team.forEach((f, i) => { const x = run.hp[f.pveSourceIndex ?? i], row = h('div', 'cru-hpr' + (x === 0 ? ' ko' : '')); row.innerHTML = '<b></b><i><u style="width:' + Math.round(x * 100) + '%"></u></i><small>' + (x === 0 ? 'KO' : Math.round(x * 100) + '%') + '</small>'; row.querySelector('b').textContent = f.card.name; team.append(row) }); box.append(team)
       const nx = CRUCIBLE_STAGES[run.stage - 1]; if (nx) { const pv = h('div', 'cru-next'); pv.textContent = 'NEXT · Stage ' + nx.n + ' · ' + nx.name + ' · ' + nx.enemy.map(e => cardById(e)?.name || e).join(', '); box.append(pv) }
     }
     const actions = h('div', 'battle-result-actions')
@@ -4317,7 +4390,7 @@ export function startBattle(stage) {
       return result
     }
     const recordDraft = () => X.act('draftResult', { id: stage.draft.id, round: stage.draft.round, won,
-      hp: B.you.team.map(f => f.ko ? 0 : Math.min(1, f.hp / f.max)) })
+      hp: preserveRunHp(B.you, stage.draft.hp) })
     const r = stage.chronicle ? await X.act('chronResult', { ...stage.chronicle, won, lost: B.you.team.filter(f => f.ko).length }) : stage.draft ? await recordDraft() : (stage.rivalry || stage.rival) ? await X.act('rivalryResult', { mode: stage.id, rival: stage.rival, won, mastered: B.rivalMastered, survived: B.hakaiSurvived, explosion: B.finalExplosionKO }) : stage.war ? await recordWar() : stage.pvp ? await X.act('pvp', { won, name: stage.name, uid: stage.uid }) : await X.act('battle', stage.mode ? { mode: stage.mode, id: stage.id, won, dmg: B.you.team.reduce((n, f) => n + f.dealt, 0), ko: B.you.team.filter(f => f.ko).length, turns: B.turn, rescued: stage.chapterRule === 'rescue' ? rescueCards().map((card, i) => B.you.team.some(f => f.key === card.key && !f.ko) ? RESCUE_NAMES[i] : null).filter(Boolean) : undefined } : { stage: stage.n, won })
     if (stage.mode === 'raid' && r && r.raidTotal != null && X.raidPost) { try { await X.raidPost(stage.raidId, r.raidTotal); RAIDCACHE.at = 0 } catch (e) { console.warn('raid post failed', e) } }
     sfx(stage.boss ? 'claim' : won ? 'win' : 'lose')
@@ -4403,7 +4476,7 @@ export function startBattle(stage) {
     const first = youFirst ? B.you : B.ai, second = youFirst ? B.ai : B.you
     first.flameTarget = act(second).key
     first.lastActive = act(first).key
-    if (youFirst) { announceChapterRule(); log(`You move first (${act(B.you).card.name} is faster)`); myTurnStart() } else { log(`${act(B.ai).card.name} is faster · ${LV ? LV.oppName : 'enemy'} moves first`); if (LV) { B.busy = true; controls() } setTimeout(LV ? remotePhase : aiPhase, 600) } }
+    if (youFirst) { announceChapterRule(); log(`You move first${turnPve ? ' · opening PvE turn' : ' (' + act(B.you).card.name + ' is faster)'}`); myTurnStart() } else { log(`${act(B.ai).card.name} is faster · ${LV ? LV.oppName : 'enemy'} moves first`); if (LV) { B.busy = true; controls() } setTimeout(LV ? remotePhase : aiPhase, 600) } }
   { // VS intro: both leaders slam in with their leader skills (tap to skip)
     const L = s => { const f = s.team[0], ld = f.card.lead; return `<div class="vsi-card"><div class="vsi-img"></div><b>${f.card.name}</b><small>${ld ? 'LEADER · ' + ld.cats.map(k => X.ANAME(k) || k).join(' / ') + ' +' + ld.pct + '%' : 'NO LEADER SKILL'}</small><em>${s.leadN || 0}/${s.team.length} BOOSTED</em></div>` }
     const o = document.createElement('div'); o.className = 'vsi'; o.innerHTML = `<div class="vsi-l you">${L(B.you)}</div><div class="vsi-vs">VS</div><div class="vsi-l ai">${L(B.ai)}</div><div class="vsi-tap">${stage.label || ''}</div>`
@@ -4416,16 +4489,16 @@ export function startBattle(stage) {
 
 // ---------------- tutorial ----------------
 const STEPS = [
-  { t: 'THE GOAL', d: 'Battles are 6 vs 6. You fight with <b>one active fighter</b> while the other 5 wait on the <b>bench</b>. Knock out <b>all 6</b> enemy fighters to win.', ic: '🏆' },
-  { t: 'TURNS & ENERGY', d: 'You and the enemy take turns. Every turn you gain <b>+3 Energy</b> (the blue bar, max 10). Energy you don\'t spend carries over, so you can save up for a big turn.', ic: '⚡' },
-  { t: 'ARTS CARDS', d: 'You hold <b>4 Arts cards</b>, refilled each turn. Tap one to use it; the number in the corner is its Energy cost.<br><span class="tk s">STRIKE</span> 1 Energy · quick hit using PWR<br><span class="tk b">BLAST</span> 2 Energy · stronger energy attack using ENG<br><span class="tk g">GUARD</span> 1 Energy · halves the next hit you take<br><span class="tk p">SPECIAL</span> 4 Energy · your fighter\'s signature move', ic: '🃏' },
-  { t: 'YOUR ARTS DECK', d: 'Your 4 cards are drawn from your <b>20-card Arts Deck</b> (Team → Arts Deck). Besides attacks it can hold <b>Tactic cards</b>: <b>Burst</b> spends all your Energy on one huge hit, <b>Power Charge</b> boosts your next attack, <b>Energy Link</b> gives +2 Energy, <b>Recover</b> heals, <b>Cleanse</b> removes burns.', ic: '🃏' },
+  { t: 'THE GOAL', d: 'Choose <b>three fighters</b> from your six-card squad for PvE. Fight with <b>one active fighter</b> and two on the bench. Knock out every enemy to win.', ic: '🏆' },
+  { t: 'TURNS & ENERGY', d: 'PvE teams take one action per turn. Start with <b>3 Energy</b>, hold up to <b>6</b> and gain <b>1 per turn</b>. Strike and Blast generate 1 Energy. Special costs 2. Ultimate costs 4 and a full personal gauge. Kit and gear effects can modify these costs and gains.', ic: '⚡' },
+  { t: 'ARTS CARDS', d: 'Your attack commands are always available. <b>Strike</b> uses PWR, <b>Blast</b> uses ENG, and <b>Special</b> uses your existing signature kit. One action ends your turn automatically. Universal Guard is replaced by character-specific defensive mechanics.', ic: '🃏' },
+  { t: 'YOUR ARTS DECK', d: 'Choose <b>three fighters</b> from your six-card squad before entering PvE. Only the selected three contribute leader skills, auras and support. Equipped battle items from your loadout become fixed commands, use your action and have limited uses per battle.', ic: '🃏' },
   { t: 'SPECIALS', d: 'Each fighter\'s Special uses their real card move. Moves that say <b>"all enemies"</b> hit the active fighter <b>and</b> splash the whole enemy bench.', ic: '💥' },
-  { t: 'ULTIMATE', d: 'Dealing and taking damage fills the <b>purple gauge</b> under your HP. When it turns <b>gold</b>, the ULTIMATE button lights up: a huge free attack that costs no Energy.', ic: '🌟' },
-  { t: 'SWITCHING', d: 'Tap a fighter on <b>your bench</b> to swap them in, <b>once per turn</b>, free. Swap out a hurt fighter to save them, or bring in someone stronger. When a fighter is KO\'d, the next one comes in automatically.', ic: '🔄' },
-  { t: 'BONUSES', d: '<b>Type advantage</b>: some types beat others (look for the green ADVANTAGE tag) for +30% damage.<br><b>Synergy</b>: 3+ fighters from one anime boost your team.<br><b>Combos</b>: famous pairs like Naruto + Sasuke unlock +6% damage.<br><b>Passives</b>: every card has a unique ⚡ Moment ability.', ic: '✨' },
-  { t: 'WHO GOES FIRST', d: 'The fighter with the higher <b>SPD</b> stat moves first. Stronger cards also have more HP, so a well-built team matters. Use <b>Auto Build</b> on My Team if you\'re unsure.', ic: '🏃' },
-  { t: 'TIPS', d: '• Save Energy for a Special instead of spending it all on Strikes.<br>• Guard before the enemy\'s turn when your fighter is low.<br>• Fire your Ultimate as soon as it\'s ready.<br>• Hit <b>END TURN</b> when you\'re done.<br><br>Clear stages for coins, and the first clear of stages 5, 8 and 10 gives free packs.', ic: '💡' },
+  { t: 'ULTIMATE', d: 'Every fighter keeps their own Ultimate gauge when switching. Basic attacks build <b>20%</b>, Specials <b>30%</b>. Taking a damaging hit gives <b>10%</b>, up to 20% per enemy turn. Existing kit effects can add more. Ultimates require full gauge and 4 Energy.', ic: '🌟' },
+  { t: 'SWITCHING', d: 'Switch before attacking, once per turn, for free. The outgoing fighter waits the next <b>two full turns</b> before returning. The bench displays their ready turn and personal gauge. Forced entry after a KO bypasses cooldowns.', ic: '🔄' },
+  { t: 'BONUSES', d: '<b>Type advantage</b>: some types beat others (look for the green ADVANTAGE tag) for +30% damage.<br><b>Synergy</b>: your selected three determine leader, aura and link bonuses.<br><b>Passives</b>: every card has a unique ⚡ Moment ability.', ic: '✨' },
+  { t: 'WHO GOES FIRST', d: 'You take the opening PvE turn. Your selected leader provides their leader skill. Gear, levels, diamonds and Limit Breaks feed into your existing card stats and kit.', ic: '🏃' },
+  { t: 'TIPS', d: 'Build Energy with basic attacks. Switch before a dangerous enemy turn. Dodge rolls automatically from character kits. Transform when its kit conditions are met and keep your action. You can pass your action to end the turn. Live PvP uses its synchronized battle rules.', ic: '💡' },
 ]
 export function tutorial(onDone) {
   const ov = document.createElement('div'); ov.className = 'tut'; let i = 0
