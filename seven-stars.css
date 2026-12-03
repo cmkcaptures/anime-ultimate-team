@@ -282,3 +282,12 @@ body.s7 #arena .ar-stage { font-family: Anton, sans-serif; font-style: italic; l
 .ss-prof.r-L .ss-rr-big { background: linear-gradient(135deg, #ffe176, #d99400); color: #2a1c00 }
 .ss-prof.r-M .ss-rr-big { background: linear-gradient(135deg, #ffc6f5, #b23bff 60%, #6a1bd8); color: #fff }
 .ss-prof.r-M .ss-prof-box { border-color: #ff6ad877; box-shadow: 0 3vh 7vh #000a, 0 0 6vh #c44bff33, inset 0 .5vh 0 #ffffff1f }
+
+/* tier read-out + Legends-style tier weighting: Extremes plain, Limiteds premium */
+.ss-tier { padding: .1vh .8vh; font: 400 1.4vh/1.8 Anton, sans-serif; font-style: italic; letter-spacing: .12em;
+  background: #ffffff14; border: 1px solid #ffffff2b; color: #cfe4ff }
+.sc.r-R { box-shadow: 0 1vh 2.2vh #00060f88, 0 0 0 .2vh #7f9bb5 }
+.sc.r-R .rr { background: linear-gradient(135deg, #dfe9f2, #8296a8); color: #1b2a38 }
+.sc.r-R u { filter: saturate(.94) }
+.sc.r-M { box-shadow: 0 1.6vh 3.4vh #00060f99, 0 0 0 .28vh #ff6ad8, 0 0 3.4vh #c44bff7a }
+.sc.r-M .st { color: #ffd6fb }

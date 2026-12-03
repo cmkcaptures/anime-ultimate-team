@@ -12,8 +12,15 @@ const IC = {
   filter: SV('<path d="M5 9h38L29 26v14l-10 5V26z"/>'),
 }
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
-// Seven Stars ships three rarities for now: Rare, Legendary, Mythic. Rainbow (X) comes later.
+// Seven Stars ships three rarities for now; Rainbow (X) comes later.
+// They map onto Dragon Ball Legends' tiers, and that mapping drives power budget, not just the label:
+//   R = EXTREME        support / filler, clearly weaker, kits stay simple
+//   L = SPARKING       the real roster, full kits, most cards live here
+//   M = LEGENDS LIMITED  rare and deliberately game-defining
 export const S7_RARITY = { R: 'RARE', L: 'LEGENDARY', M: 'MYTHIC' }
+// power budget per tier: [ovr floor, ovr ceiling, stat floor, stat ceiling]
+export const S7_BAND = { R: [70, 80, 66, 82], L: [84, 92, 80, 94], M: [93, 99, 90, 99] }
+export const S7_TIER = { R: 'EXTREME', L: 'SPARKING', M: 'LEGENDS LIMITED' }
 const RNAME = { ...S7_RARITY, X: 'RAINBOW', E: 'EPIC', C: 'COMMON' }
 const rOf = c => (S7_RARITY[c?.r] ? c.r : 'R')
 const stars = n => '★'.repeat(Math.max(1, Math.min(7, n || 3)))
@@ -165,7 +172,7 @@ function openProfile(key) {
         ${inSquad ? '<span class="ss-prof-tag">IN SQUAD</span>' : ''}</div>
       <div class="ss-prof-main">
         <div class="ss-pn"><h2>${esc(c.name)}</h2><span class="ss-stars">${stars(c.dia)}</span></div>
-        <div class="ss-prof-sub"><span class="ss-rr-big">${RNAME[c.r] || 'CARD'}</span><span class="ss-ver">${esc(c.ver || '')}</span>
+        <div class="ss-prof-sub"><span class="ss-rr-big">${RNAME[c.r] || 'CARD'}</span>${S7_TIER[rOf(c)] ? `<span class="ss-tier">${S7_TIER[rOf(c)]}</span>` : ''}<span class="ss-ver">${esc(c.ver || '')}</span>
           <span class="chip ki">${esc(c.role || 'FIGHTER')}</span>
           <span class="ss-prof-ovr"><small>OVR</small><b>${c.ovr || 0}</b></span></div>
         <div class="ss-prof-stats">${STATN.map((k, i) => { const v = (c.st || [])[i] ?? 0

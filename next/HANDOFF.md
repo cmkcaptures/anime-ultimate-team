@@ -104,3 +104,24 @@ Put art in `atg/` named `<R>_nx_<id>.webp` (e.g. `M_nx_gohan_saiyan.webp`) and s
 Portrait, roughly 3:4, character centred with headroom — the card crops to `background-position: 50% 16%`.
 Cards carry `next: true` so the main game filters them out, plus `cat` (categories), `lead`, `aura`,
 `pas`, `mv` (signature name), `tx[0]` (its description), `ovr` and `st` (6 values: PWR/SPD/ENG/TEC/DEF/IQ).
+
+## Rarity = Legends tier mapping (2026-12-03)
+The three rarities are the Dragon Ball Legends tiers. This drives the power budget, not just the label:
+
+| Rarity | Legends tier     | Role                                             | OVR    | Stats  |
+|--------|------------------|--------------------------------------------------|--------|--------|
+| R      | EXTREME          | support / filler, clearly weaker, simple kits     | 70–80  | 66–82  |
+| L      | SPARKING         | the real roster, full kits, most cards live here  | 84–92  | 80–94  |
+| M      | LEGENDS LIMITED  | rare, deliberately game-defining                  | 93–99  | 90–99  |
+
+`S7_BAND` and `S7_TIER` in seven-stars.js hold these. Build every new card inside its band — an
+Extreme that stats like a Sparking defeats the point of the tier.
+
+Design intent per tier, mirroring Legends:
+- EXTREME: one signature, no second ability, no revive/survive effects, modest leader skill or none.
+- SPARKING: full kit — signature, leader skill, Z ability. The baseline for a playable unit.
+- LEGENDS LIMITED: everything a Sparking has plus one genuinely unique mechanic. Keep these scarce;
+  their value comes from rarity, so do not hand out more than a couple per saga.
+
+Visually, Extremes are deliberately plainer (flatter ring, slightly desaturated art) and Limiteds get
+the strongest ring, glow and the foil sweep. The profile popup prints the Legends tier under the name.

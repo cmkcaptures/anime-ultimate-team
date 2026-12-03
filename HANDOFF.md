@@ -429,3 +429,4 @@ Engine helpers on `E`: `orb(x,y,r,C,a)`, `beam(sx,sy,len,base,t,a,layers,dir)`, 
 - Seven Stars: sprites removed (cards perform attacks), Fighters screen redesigned. See next/HANDOFF.md.
 - Seven Stars: long-press any card for a full profile popup (stats, kit, leader skill, Z ability, gear).
 - Seven Stars: three rarities (Rare/Legendary/Mythic) with distinct card frames; Rainbow deferred.
+- Seven Stars: rarities map to Legends tiers (Rare=Extreme, Legendary=Sparking, Mythic=Legends Limited) with power bands.
