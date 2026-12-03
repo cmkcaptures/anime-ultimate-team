@@ -238,6 +238,33 @@ export const SIG = {
         E.orb(px, py, RR * 1.25, PUR, a); g.globalCompositeOperation = 'source-over'; g.fillStyle = `rgba(0,0,0,${.9 * a})`; g.beginPath(); g.arc(px, py, RR * .6, 0, 7); g.fill(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = rgba(PUR, a); g.lineWidth = 3; g.beginPath(); g.arc(px, py, RR * .6, 0, 7); g.stroke()
         for (let k = 0; k < 3; k++) { g.strokeStyle = rgba(k % 2 ? RED : BLUE, .6 * a); g.lineWidth = 2; g.beginPath(); g.ellipse(px, py, RR * 1.1, RR * .35, t * .006 + k * 1.05, 0, 7); g.stroke() }
         if (fuse > .3 && fire < .5) E.text('虚式「茈」', W * .5, H * .2, 96, [220, 180, 255], a, 0) } } },
+
+  // ===== AUT Next · Saiyan Saga sprite signatures (sprite poses drive the cutscene) =====
+  goku_ss: { col: '#58b8ff', long: 1, clearTitle: true, quote: '"Ka… me… ha… me…"',
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) {
+      const PW = Math.min(H * .56, W * .42), hx = cx + PW * .24, hy = cy - PW * .02, BL = [90, 190, 255], charge = ease.out(seg(p, 0, .5)), fire = ease.out(seg(p, .5, .72))
+      const words = ['KA…', 'ME…', 'HA…', 'ME…'], wi = Math.min(3, Math.floor(p / .125))
+      if (p < .5) { E.text(words[wi], W * .5, H * .2, 90 + wi * 14, WHITE, a, -.04); for (let i = 0; i < 7; i++) { const an = R() * 6.283, d = H * (.14 + R() * .12); E.add({ x: hx + Math.cos(an) * d, y: hy + Math.sin(an) * d, vx: -Math.cos(an) * 9, vy: -Math.sin(an) * 9, s: 2.2, d: .05, f: 1, c: BL }) } if (R() < .1) E.ring(hx, hy, H * .03, 7, BL, 5, .7) }
+      else if (p < .62) E.text('HA!!!', W * .5, H * .2, 150 * ease.back(seg(p, .5, .58)), [180, 230, 255], a, -.06)
+      E.orb(hx, hy, H * (.015 + .07 * charge) * (fire > 0 ? 1.4 : 1), BL, a)
+      if (fire > 0) { const len = (W + 60 - hx) * fire; E.beam(hx, hy, len, H * .22, t, a, [[1.8, BL, .2], [1.2, BL, .55], [.75, [190, 235, 255], .9], [.36, WHITE, 1]]); for (let i = 0; i < 6; i++) E.add({ x: hx + R() * len, y: hy + (R() - .5) * H * .2, vx: 22, vy: (R() - .5) * 4, s: 2, d: .05, c: WHITE }); if (R() < .1) E.ring(hx + R() * len, hy, H * .1, 6, WHITE, 4, .5) } } },
+  goku_ss_x4: { col: '#ff4038', long: 1, clearTitle: true, quote: '"KAIOKEN… TIMES FOUR!!"',
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) {
+      const PW = Math.min(H * .56, W * .42), hx = cx + PW * .24, hy = cy - PW * .02, RED = [255, 50, 40], BL = [90, 190, 255], charge = ease.out(seg(p, 0, .5)), fire = ease.out(seg(p, .5, .72))
+      E.aura(cx, cy + PW * .05, PW * .8, PW * 1.1, RED, t, a * (.6 + .4 * charge))
+      if (p < .5) { E.text(p < .25 ? 'KAIOKEN…' : 'TIMES FOUR!!', W * .5, H * .2, p < .25 ? 90 : 110, p < .25 ? WHITE : [255, 120, 110], a, -.05); for (let i = 0; i < 8; i++) { const an = R() * 6.283, d = H * (.15 + R() * .14); E.add({ x: hx + Math.cos(an) * d, y: hy + Math.sin(an) * d, vx: -Math.cos(an) * 11, vy: -Math.sin(an) * 11, s: 2.4, d: .05, f: 1, c: R() < .5 ? RED : BL }) } for (let q = 0; q < 2; q++) E.bolt(hx + (R() - .5) * 200, hy + (R() - .5) * 200, hx, hy, RED, a * charge, 6, 18) }
+      else if (p < .62) E.text('×4!!', W * .5, H * .2, 170 * ease.back(seg(p, .5, .58)), [255, 110, 100], a, -.06)
+      E.orb(hx, hy, H * (.02 + .09 * charge) * (fire > 0 ? 1.45 : 1), BL, a); E.orb(hx, hy, H * .05 * charge, RED, .6 * a)
+      if (fire > 0) { const len = (W + 60 - hx) * fire; E.beam(hx, hy, len, H * .3, t, a, [[1.8, RED, .3], [1.25, [255, 90, 80], .5], [.8, BL, .85], [.38, WHITE, 1]]); for (let q = 0; q < 3; q++) { const x0 = hx + R() * len; E.bolt(x0, hy + (R() < .5 ? -1 : 1) * H * .16, x0 + 150, hy + (R() - .5) * H * .3, RED, a, 7, 30) } if (fire > .7) { E.g.globalCompositeOperation = 'lighter'; E.g.fillStyle = 'rgba(255,60,40,.12)'; E.g.fillRect(0, 0, W, H) } } } },
+  vegeta_ss: { col: '#a46bff', long: 1, clearTitle: true, quote: '"Galick… GUN!!"',
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) {
+      const PW = Math.min(H * .56, W * .42), hx = cx + PW * .2, hy = cy - PW * .04, VIO = [170, 100, 255], PINK = [255, 120, 230], charge = ease.out(seg(p, 0, .52)), fire = ease.out(seg(p, .52, .74))
+      if (p < .52) { E.text('GALICK…', W * .5, H * .2, 100, [220, 190, 255], a, -.04); for (let q = 0; q < 3; q++) E.bolt(hx + (R() - .5) * H * .3, hy + (R() - .5) * H * .3, hx, hy, R() < .5 ? VIO : PINK, a * charge, 6, 20); for (let i = 0; i < 6; i++) { const an = R() * 6.283, d = H * .2; E.add({ x: hx + Math.cos(an) * d, y: hy + Math.sin(an) * d, vx: -Math.cos(an) * 9, vy: -Math.sin(an) * 9, s: 2, d: .05, f: 1, c: VIO }) } }
+      else if (p < .64) E.text('GUN!!!', W * .5, H * .2, 160 * ease.back(seg(p, .52, .6)), [230, 170, 255], a, -.06)
+      E.orb(hx, hy, H * (.02 + .08 * charge) * (fire > 0 ? 1.3 : 1), VIO, a)
+      if (fire > 0) { const len = (W + 60 - hx) * fire; E.beam(hx, hy, len, H * .24, t, a, [[1.8, VIO, .22], [1.2, VIO, .6], [.7, PINK, .8], [.32, WHITE, 1]]); for (let q = 0; q < 4; q++) { const x0 = hx + R() * len; E.bolt(x0, hy + (R() < .5 ? -1 : 1) * H * .13, x0 + 140, hy + (R() - .5) * H * .26, [235, 200, 255], a, 7, 28) } for (let i = 0; i < 5; i++) E.add({ x: hx + R() * len, y: hy + (R() - .5) * H * .2, vx: 20, vy: (R() - .5) * 6, s: 2, d: .05, c: PINK }) } } },
+  piccolo_ss: { col: '#c07bff', long: 1, clearTitle: true, quote: '"Special… Beam… CANNON!"',
+    draw(E, t, p, a, C, ctx) { SIG.gohan_beast.draw.call(this, E, t, p, a, C, { ...ctx, cy: ctx.cy - Math.min(ctx.H * .56, ctx.W * .42) * .12 }); if (p > .55 && p < .9) E.text('UNDODGEABLE', ctx.W * .5, ctx.H * .85, 54, [255, 220, 120], a, 0) } },
   gohan_father_son: { col: '#ffd23a', long: 1, spirit: 'atg/C_0883540cc3a0f215aacd6e59f57f9901.jpg', quote: '"Now, Gohan… let it all out!"',
     draw(E, t, p, a, C, { cx, cy, W, H }) { const sx = cx + H * .1, sy = cy - H * .02, ex = W + 40
       const push = p < .45 ? -.12 * ease.out(p / .45) : p < .72 ? -.12 + Math.sin(p * 60) * .015 : -.12 + 1.3 * ease.inout(seg(p, .72, 1)), mx = Math.min(ex, W * .62 + push * W)
@@ -371,7 +398,7 @@ export const SIG = {
       for (let i = 0; i < 6; i++) E.add({ k: 'smoke', x: kx - R() * 80, y: cy + (R() - .5) * 60, vx: -6 - R() * 6, vy: (R() - .5) * 2, s: 30 + R() * 20, d: .04 })
       if (k > 0) E.orb(kx, cy, 30, [255, 255, 255], a) } },
 }
-const sigFor = c => { if (!c) return null; const raw = String(c.id || ''); return SIG[raw] || SIG[raw.replace(/_phase\d+$|_form$/, '')] || null }
+const sigFor = c => { if (!c) return null; if (c.sigKey && SIG[c.sigKey]) return SIG[c.sigKey]; const raw = String(c.id || ''); return SIG[raw] || SIG[raw.replace(/_phase\d+$|_form$/, '')] || null }
 export const hasSuper = c => !!sigFor(c)
 
 function drawFinish(E, id, elapsed, C, x, y, W, H) {
@@ -435,7 +462,8 @@ export function superCut(card, move, col, foe, foeCard, dmg, sfx = () => { }, ko
   const sig = sigFor(card); if (!sig) return Promise.resolve()
   return new Promise(res => {
     const C = hex(sig.col || col), TL = sig.timeline || (sig.quiet ? { cut: 420, atk: 1400, hit: 2500, out: 3500, end: 4000 } : sig.long ? TLL : TL0)
-    const o = document.createElement('div'); o.className = 'sx'; o.style.setProperty('--c', rgba(C, 1))
+    const SP = card.sprite, FS = foeCard && foeCard.sprite, poseAt = (sp, i) => (sp.cols > 1 ? ((i % sp.cols) / (sp.cols - 1)) * 100 : 0) + '% ' + (sp.rows > 1 ? (Math.floor(i / sp.cols) / (sp.rows - 1)) * 100 : 0) + '%'
+    const o = document.createElement('div'); o.className = 'sx' + (SP ? ' sx-sprite' : ''); o.style.setProperty('--c', rgba(C, 1))
     o.innerHTML = `<div class="sx-cam"><i class="sx-dim"></i><i class="sx-bg"></i><div class="sx-kan">必殺</div><div class="sx-spirit"></div>
       <div class="sx-char"><i class="sx-art"></i><i class="sx-ghost"></i><i class="sx-edge"></i></div><canvas class="sx-fx"></canvas>
       <div class="sx-foe"><svg class="sx-crk" viewBox="0 0 100 140" preserveAspectRatio="none"><path d="M52 58 L30 20 L22 4 M52 58 L78 26 L90 10 M52 58 L20 70 L4 66 M52 58 L84 82 L98 96 M52 58 L46 100 L40 138 M52 58 L64 112 L70 138 M30 20 L14 26 M78 26 L94 34 M20 70 L12 88 M84 82 L76 104"/></svg><i class="sx-hurt"></i></div><b class="sx-ex">!?</b><b class="sx-ko">K.O.</b><i class="sx-tone"></i><i class="sx-flash"></i></div><i class="sx-bars"></i>
@@ -443,7 +471,8 @@ export function superCut(card, move, col, foe, foeCard, dmg, sfx = () => { }, ko
     const q = s => o.querySelector(s)
     const pos = c => Math.round((c.fx ?? .5) * 100) + '% ' + Math.round((c.fy ?? .25) * 100) + '%'
     q('.sx-art').style.backgroundImage = q('.sx-ghost').style.backgroundImage = `url('${card.url}')`; q('.sx-art').style.backgroundPosition = q('.sx-ghost').style.backgroundPosition = pos(card)
-    if (foeCard) { q('.sx-foe').style.backgroundImage = `url('${foeCard.url}')`; q('.sx-foe').style.backgroundPosition = pos(foeCard) }
+    if (foeCard) { q('.sx-foe').style.backgroundImage = `url('${FS ? FS.url : foeCard.url}')`; q('.sx-foe').style.backgroundPosition = FS ? poseAt(FS, FS.idle || 0) : pos(foeCard); if (FS) { q('.sx-foe').style.backgroundSize = FS.cols * 100 + '% ' + FS.rows * 100 + '%'; q('.sx-foe').classList.add('spr') } }
+    if (SP) for (const el of [q('.sx-art'), q('.sx-ghost')]) { el.style.backgroundImage = `url('${SP.url}')`; el.style.backgroundSize = SP.cols * 100 + '% ' + SP.rows * 100 + '%'; el.style.backgroundPosition = poseAt(SP, SP.charge ?? 7) }
     if (sig.spirit) q('.sx-spirit').style.backgroundImage = `url('${sig.spirit}')`
     q('.sx-names small').textContent = card.name + (card.ver ? ' · ' + card.ver : ''); q('.sx-names b').textContent = move || card.mv || 'ULTIMATE'; q('.sx-quote').textContent = sig.quote || ''
     document.body.append(o); requestAnimationFrame(() => o.classList.add('on')); try { sfx('bcharge') } catch { }
@@ -476,6 +505,8 @@ export function superCut(card, move, col, foe, foeCard, dmg, sfx = () => { }, ko
       const outA = 1 - seg(t, TL.out, TL.end)
       q('.sx-dim').style.opacity = .9 * seg(t, 0, 160) * outA; q('.sx-bg').style.opacity = seg(t, TL.cut, TL.cut + 120) * outA
       const kp = seg(t, 0, TL.cut + 80); q('.sx-kan').style.opacity = kp < .15 ? kp / .15 : kp > .7 ? (1 - kp) / .3 : 1; q('.sx-kan').style.transform = `scale(${2.2 - 1.2 * ease.out(Math.min(1, kp / .3)) - kp * .08})`
+      if (SP) { const ps = poseAt(SP, t < TL.atk ? (SP.charge ?? 7) : (SP.ult ?? 8)); q('.sx-art').style.backgroundPosition = q('.sx-ghost').style.backgroundPosition = ps }
+      if (FS) q('.sx-foe').style.backgroundPosition = poseAt(FS, t < TL.hit ? (FS.idle || 0) : ko && t > TL.hit + 380 ? (FS.ko ?? FS.hurt) : FS.hurt)
       const ci = seg(t, TL.cut, TL.cut + 480); q('.sx-char').style.opacity = ci > 0 ? outA : 0; const lunge = t > TL.atk ? Math.sin(Math.PI * seg(t, TL.atk, TL.atk + 300)) * 3 : 0, breathe = Math.sin(t * .008) * .012 * (t < TL.atk ? 1 : 0); q('.sx-char').style.transform = `translateX(${(1 - ease.back(ci)) * -70 + lunge}vw) rotate(${-14 * (1 - ease.out(ci)) - 3 + Math.sin(t * .005) * 1.2}deg) skewX(${Math.sin(t * .006) * 1.5}deg) scale(${.75 + .25 * ease.out(ci) + .06 * seg(t, TL.cut + 480, TL.atk) + breathe})`
       q('.sx-ghost').style.opacity = t > TL.atk && t < TL.hit ? .5 + R() * .3 : 0; q('.sx-ghost').style.transform = `translate(${(R() - .5) * 14}px, ${(R() - .5) * 8}px) scale(1.04)`
       const np = seg(t, TL.cut + 260, TL.cut + 560); q('.sx-names').style.opacity = np > 0 ? outA * ((sig.clearTitle || sig.avatar && sig !== SIG.madara_susanoo) ? 1 - seg(t, TL.atk - 200, TL.atk + 150) : 1) : 0; q('.sx-names').style.transform = `translateX(${(1 - ease.out(np)) * 60}px) scale(${1 + (1 - ease.back(np)) * .6})`
@@ -487,7 +518,7 @@ export function superCut(card, move, col, foe, foeCard, dmg, sfx = () => { }, ko
         else if (!sig.quiet) { const k = seg(t, TL.hit, TL.hit + 420), back = ease.out(k); x = 30 + 140 * Math.sin(Math.PI * k) * (1 - k * .4) + 40 * back; y = -40 * Math.sin(Math.PI * k) + 18 * back; rz = 4 + (ko ? 70 : 14) * back; sc = .97 - .05 * back; fl = `brightness(${k < .2 ? 4 : 1}) grayscale(${ko ? .9 * back : .35 * back})` }
         else { const k = seg(t, TL.hit, TL.hit + 700), back = ease.out(k); x = 30 + Math.min(W * .12, 150) * back; y = -32 * Math.sin(Math.PI * k) + 20 * back; rz = 4 + (ko ? 70 : 21) * back; sc = .97 - .12 * back; fl = `brightness(${k < .06 ? 2.5 : 1}) grayscale(${ko ? .9 * back : .25 * back})` }
         impactX += x; impactY += y
-        fe.style.opacity = fo * outA; fe.style.transform = `translate(${x}px,${y}px) rotate(${rz}deg) scale(${sc})`; fe.style.filter = fl
+        fe.style.opacity = fo * outA; fe.style.transform = `translate(${x}px,${y}px) rotate(${rz}deg) scale(${sc})` + (FS ? ' scaleX(-1)' : ''); fe.style.filter = fl
         q('.sx-crk').style.opacity = t > TL.hit ? 1 : 0; q('.sx-hurt').style.opacity = t > TL.hit ? Math.max(0, .55 - seg(t, TL.hit, TL.hit + 900) * .4) : 0
         const ex = seg(t, TL.cut + 520, TL.cut + 700) * (1 - seg(t, TL.atk + 100, TL.atk + 300)); q('.sx-ex').style.opacity = ex; q('.sx-ex').style.transform = `translate(-50%,-50%) scale(${.6 + .4 * ease.back(ex)}) rotate(8deg)`
         const kz = ko ? seg(t, TL.hit + 380, TL.hit + 620) : 0; q('.sx-ko').style.opacity = kz * outA; q('.sx-ko').style.transform = `translate(-50%,-50%) rotate(-12deg) scale(${2.4 - 1.4 * ease.back(kz)})` }

@@ -1,4 +1,4 @@
-import { ROSTER } from "./engine.js?v=next3";
+import { ROSTER } from "./engine.js?v=next4";
 let g, width, height;
 const clamp = (n) => Math.max(0, Math.min(1, n));
 const segment = (t, a, b) => clamp((t - a) / (b - a));
@@ -227,6 +227,92 @@ function lotus(x, y, p, t) {
   g.restore();
 }
 
+
+// ---------- Saiyan Saga fighter effects (hand-built, additive canvas) ----------
+const rgbs = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+function softOrb(x, y, r, c, a = 1) {
+  g.save(); g.globalCompositeOperation = "lighter";
+  for (const [k, al] of [[3, 0.16], [1.7, 0.4], [1, 0.95]]) {
+    const gr = g.createRadialGradient(x, y, 0, x, y, r * k);
+    gr.addColorStop(0, `rgba(255,255,255,${al * a})`); gr.addColorStop(0.35, rgbs(c, al * a)); gr.addColorStop(1, rgbs(c, 0));
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, r * k, 0, 7); g.fill();
+  }
+  g.restore();
+}
+function impactStar(x, y, r, c, a = 1, spin = 0) {
+  if (a <= 0) return;
+  g.save(); g.globalCompositeOperation = "lighter"; g.translate(x, y); g.rotate(spin);
+  for (const [k, col, al] of [[1, c, 0.7], [0.55, [255, 255, 255], 1]]) {
+    g.fillStyle = rgbs(col, al * a); g.beginPath();
+    for (let i = 0; i < 16; i++) { const ang = (i / 16) * Math.PI * 2, rr = (i % 2 ? 0.28 : 1) * r * k * (0.85 + ((i * 37) % 7) / 20); g.lineTo(Math.cos(ang) * rr, Math.sin(ang) * rr); }
+    g.closePath(); g.fill();
+  }
+  g.restore(); softOrb(x, y, r * 0.35, c, a);
+}
+function speedLines(x, y, dir, len, c, a) {
+  g.save(); g.globalCompositeOperation = "lighter"; g.strokeStyle = rgbs(c, 0.55 * a); g.lineCap = "round";
+  for (let i = 0; i < 9; i++) { const yy = y + (i - 4) * len * 0.07 + Math.sin(i * 7.3) * 6, l = len * (0.5 + ((i * 53) % 10) / 20); g.lineWidth = 2 + (i % 3); g.beginPath(); g.moveTo(x - dir * len * 0.15, yy); g.lineTo(x - dir * (len * 0.15 + l), yy); g.stroke(); }
+  g.restore();
+}
+function flameAura(x, y, size, c, t, a) {
+  g.save(); g.globalCompositeOperation = "lighter";
+  for (let i = 0; i < 18; i++) {
+    const u = i / 17, px = x - size * 0.32 + u * size * 0.64 + Math.sin(t * 6 + i) * 5, hh = size * (0.55 + 0.45 * Math.abs(Math.sin(t * 3.4 + i * 1.7))), py = y;
+    const gr = g.createLinearGradient(px, py, px, py - hh); gr.addColorStop(0, rgbs(c, 0)); gr.addColorStop(0.18, rgbs(c, 0.42 * a)); gr.addColorStop(1, rgbs(c, 0));
+    g.fillStyle = gr; g.beginPath(); g.moveTo(px - size * 0.05, py); g.quadraticCurveTo(px + Math.sin(t * 9 + i) * size * 0.04, py - hh * 0.6, px + Math.sin(t * 7 + i * 2) * size * 0.05, py - hh); g.quadraticCurveTo(px + size * 0.02, py - hh * 0.5, px + size * 0.05, py); g.fill();
+  }
+  g.restore();
+}
+function sparkles(x, y, size, c, t, a) {
+  g.save(); g.globalCompositeOperation = "lighter";
+  for (let i = 0; i < 14; i++) { const ph = (t * 0.7 + i / 14) % 1, px = x + Math.sin(i * 12.9) * size * 0.3, py = y - ph * size * 0.9; g.fillStyle = rgbs(c, (1 - ph) * a); g.beginPath(); g.arc(px, py, 2 + (i % 3), 0, 7); g.fill(); }
+  g.restore();
+}
+const KAIO = [255, 50, 40], PRIDE = [170, 110, 255], NAMEK = [120, 255, 130];
+// unit-level auras drawn BEHIND the sprite
+function auras(u, x, y, size, now) {
+  if (!u) return;
+  const t = now / 1000;
+  if (u.kaioken > 0) { flameAura(x, y, size, KAIO, t, 0.9); softOrb(x, y - size * 0.45, size * 0.2, KAIO, 0.25); }
+  if (u.kaiokenAt && Date.now() - u.kaiokenAt < 900) { const k = (Date.now() - u.kaiokenAt) / 900; impactStar(x, y - size * 0.5, size * (0.4 + k), KAIO, 1 - k, k); }
+  if (u.id === "vegeta_ss" && u.pride >= 20) flameAura(x, y, size * 0.9, PRIDE, t, 0.55);
+  if (u.regenAt && Date.now() - u.regenAt < 1600) { const k = (Date.now() - u.regenAt) / 1600; sparkles(x, y, size, NAMEK, t, 1 - k); softOrb(x, y - size * 0.45, size * 0.16, NAMEK, 0.5 * (1 - k)); }
+  if (u.mentored && Date.now() - u.mentored < 1400) { const k = (Date.now() - u.mentored) / 1400; sparkles(x, y, size, [255, 220, 90], t, 1 - k); }
+}
+// per-character Strike / Special effects. p = animation progress 0..1
+function fighterFx(move, p, sx, sy, tx, ty, size, now, dir) {
+  const id = move.attacker, landed = !move.results?.every((r) => r.dodged), t = now / 1000;
+  const C = id === "goku_ss" ? (move.kaioken ? KAIO : [255, 170, 60]) : id === "vegeta_ss" ? PRIDE : NAMEK;
+  if (move.kind === "strike") {
+    if (p < 0.4) speedLines(sx + dir * size * 0.1, sy, dir, size * 1.2, [255, 255, 255], Math.sin((p / 0.4) * Math.PI));
+    const hit = segment(p, 0.42, 0.7);
+    if (hit > 0 && hit < 1 && landed) impactStar(tx - dir * size * 0.1, ty, size * 0.32 * (0.6 + hit), C, 1 - hit, hit);
+    return true;
+  }
+  if (move.kind !== "special") return false;
+  if (id === "goku_ss") { // Kaioken Rush: red afterimage streak, three heavy blows
+    if (p < 0.5) speedLines(sx + dir * size * 0.15, sy, dir, size * 1.6, KAIO, 1);
+    for (const [k, at] of [[0, 0.45], [1, 0.58], [2, 0.71]]) { const h = segment(p, at, at + 0.16); if (h > 0 && h < 1 && landed) impactStar(tx - dir * size * 0.08 + (k - 1) * 14, ty + (k - 1) * size * 0.12, size * (0.25 + 0.15 * k) * (0.6 + h), KAIO, 1 - h, k + h); }
+    return true;
+  }
+  if (id === "vegeta_ss") { // Rapid Ki Barrage: five purple ki blasts in a stream, popping on the target
+    const hx = sx + dir * size * 0.32, hy = sy - size * 0.02;
+    softOrb(hx, hy, size * 0.05 * (1 + Math.sin(t * 30) * 0.3), PRIDE, segment(p, 0.25, 0.35) * (1 - segment(p, 0.85, 1)));
+    for (let i = 0; i < 5; i++) { const st = 0.3 + i * 0.09, f = segment(p, st, st + 0.18); if (f <= 0) continue; const x = hx + (tx - hx) * f, y = hy + (ty - hy) * f + Math.sin(i * 2.1) * size * 0.08 * f; if (f < 1) softOrb(x, y, size * 0.045, PRIDE, 1); const pop = segment(p, st + 0.18, st + 0.3); if (pop > 0 && pop < 1 && landed) impactStar(tx + Math.sin(i * 3) * size * 0.12, ty + Math.cos(i * 2) * size * 0.12, size * 0.2 * (0.5 + pop), PRIDE, 1 - pop, i); }
+    return true;
+  }
+  if (id === "piccolo_ss") { // Masenko: hands above the head, a wide yellow wave
+    const hx = sx + dir * size * 0.05, hy = sy - size * 0.36, ch = segment(p, 0.1, 0.35), f = out(segment(p, 0.35, 0.6)), fade = 1 - segment(p, 0.75, 1);
+    softOrb(hx, hy, size * (0.03 + 0.07 * ch), [255, 230, 90], ch * fade);
+    if (f > 0) { const ex = hx + (tx - hx) * f, ey = hy + (ty - hy) * f; g.save(); g.globalCompositeOperation = "lighter";
+      for (const [w, c, al] of [[0.2, [255, 210, 60], 0.3], [0.11, [255, 235, 120], 0.7], [0.04, [255, 255, 255], 1]]) { g.strokeStyle = rgbs(c, al * fade); g.lineWidth = size * w; g.lineCap = "round"; g.beginPath(); g.moveTo(hx, hy); g.lineTo(ex, ey); g.stroke(); }
+      g.restore(); softOrb(ex, ey, size * 0.12, [255, 220, 80], fade); }
+    const h = segment(p, 0.6, 0.85); if (h > 0 && h < 1 && landed) impactStar(tx, ty, size * 0.4 * (0.6 + h), [255, 220, 80], 1 - h, h);
+    return true;
+  }
+  return false;
+}
+
 const P12 = { idle: 0, idle2: 1, dash: 2, windup: 3, strike: 4, blast: 5, guard: 6, charge: 7, ult: 8, hurt: 9, ko: 10, win: 11 };
 export function createRenderer(canvas, readState) {
   g = canvas.getContext("2d");
@@ -287,7 +373,6 @@ export function createRenderer(canvas, readState) {
   function frame(now) {
     if (disposed) return;
     requestAnimationFrame(frame);
-    if (now - previous < 30) return;
     previous = now;
     if (!width || !height) return;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -353,11 +438,15 @@ export function createRenderer(canvas, readState) {
     if (b && b.hp <= 0) rightPose = "ko";
     if (state?.winner === "player") leftPose = "win";
     if (state?.winner === "enemy") rightPose = "win";
-    if (a) sprite(a, left, y + Math.sin(now * 0.003) * 1.5, size, leftPose);
+    auras(a, left, y, size, now); auras(b, right, y, size, now);
+    const ghost = (u, x, pose, mirror) => { if (u?.sheet === 12 && (pose === "dash" || pose === "strike")) for (const k of [2, 1]) sprite(u, x - (mirror ? -1 : 1) * k * size * 0.09, y, size, pose, mirror, 0.18 / k); };
+    if (move) { if (move.side === "enemy") ghost(b, right, rightPose, true); else ghost(a, left, leftPose, false); }
+    const shake = (pose) => (pose === "hurt" ? (Math.random() - 0.5) * 10 : 0);
+    if (a) sprite(a, left + shake(leftPose), y + Math.sin(now * 0.003) * 1.5, size, leftPose);
     if (b)
       sprite(
         b,
-        right,
+        right + shake(rightPose),
         y + Math.sin(now * 0.003 + 1) * 1.5,
         size,
         rightPose,
@@ -372,7 +461,8 @@ export function createRenderer(canvas, readState) {
       const allDodged = move.results?.every((r) => r.dodged),
         impact = segment(progress, 0.55, 0.8);
       g.save();
-      if (move.attacker === "natsu") {
+      if (["goku_ss", "vegeta_ss", "piccolo_ss"].includes(move.attacker) && move.kind !== "ultimate" && fighterFx(move, progress, sx, sy, tx, ty, size, now, enemy ? -1 : 1)) {
+      } else if (move.attacker === "natsu") {
         if (progress < 0.35)
           fireFist(
             sx + (enemy ? -1 : 1) * size * 0.16,
@@ -473,6 +563,7 @@ export function createRenderer(canvas, readState) {
   requestAnimationFrame(frame);
   return {
     ready,
+    kaioken() {},
     play(event) {
       if (animation) animation.resolve();
       return new Promise((resolve) => {

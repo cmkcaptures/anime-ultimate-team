@@ -38,3 +38,10 @@
 .sx-hurt { position: absolute; inset: 0; background: radial-gradient(circle at 50% 45%, transparent 20%, rgba(255,20,40,.7) 90%); opacity: 0 }
 .sx-ex { position: absolute; left: 74%; top: 30%; z-index: 9; font: 700 clamp(48px, 8vh, 90px)/1 Teko, Inter, sans-serif; color: #fff; text-shadow: 0 4px 0 #000, 0 0 20px #ff3b5c; opacity: 0; pointer-events: none }
 .sx-ko { position: absolute; left: 70%; top: 50%; z-index: 74; font: 700 clamp(90px, 16vw, 230px)/1 Teko, Inter, sans-serif; letter-spacing: .02em; color: #ff2a3a; -webkit-text-stroke: 4px #fff; text-shadow: 0 8px 0 #000, 0 0 40px #ff2a3a; opacity: 0; pointer-events: none }
+
+/* sprite mode: Treasure-Cruise sprites instead of card art */
+.sx.sx-sprite .sx-char { width: min(56vh, 42vw); aspect-ratio: 1; filter: drop-shadow(0 18px 24px rgba(0,0,0,.6)) drop-shadow(0 0 18px var(--c)) }
+.sx.sx-sprite .sx-art, .sx.sx-sprite .sx-ghost { clip-path: none; border-radius: 0; background-repeat: no-repeat }
+.sx.sx-sprite .sx-edge { display: none }
+.sx-foe.spr { width: min(40vh, 30vw); aspect-ratio: 1; box-shadow: none; border-radius: 0; background-repeat: no-repeat; filter: drop-shadow(0 14px 18px rgba(0,0,0,.6)) }
+.sx-foe.spr .sx-crk, .sx-foe.spr .sx-hurt { display: none }

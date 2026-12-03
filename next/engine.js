@@ -1,8 +1,8 @@
 // AUT Next has its own state, rules and roster. No imports from the original game.
 export const ROSTER = [
-  { id: "goku_ss", sheet: 12, name: "Goku", form: "Saiyan Saga", series: "Dragon Ball", hp: 4800, strike: 480, special: 880, ultimate: 1650, color: "#ff9a3a", role: "Practice fighter", specialName: "Kaioken Rush", ultimateName: "Kamehameha", description: "Practice kit while this character is designed. 12-pose sprite." },
-  { id: "vegeta_ss", sheet: 12, name: "Vegeta", form: "Saiyan Saga", series: "Dragon Ball", hp: 4700, strike: 500, special: 920, ultimate: 1700, color: "#7d8cff", role: "Practice fighter", specialName: "Rapid Ki Barrage", ultimateName: "Galick Gun", description: "Practice kit while this character is designed. 12-pose sprite." },
-  { id: "piccolo_ss", sheet: 12, name: "Piccolo", form: "Saiyan Saga", series: "Dragon Ball", hp: 5200, strike: 450, special: 850, ultimate: 1600, color: "#7be06a", role: "Practice fighter", specialName: "Masenko", ultimateName: "Special Beam Cannon", description: "Practice kit while this character is designed. 12-pose sprite." },
+  { id: "goku_ss", sheet: 12, approved: true, name: "Goku", form: "Saiyan Saga", series: "Dragon Ball", tags: ["Saiyan", "Earth"], hp: 4800, strike: 480, special: 880, ultimate: 1650, specialHits: 3, color: "#ff9a3a", role: "Burst · Kaioken", specialName: "Kaioken Rush", ultimateName: "Kamehameha", description: "KAIOKEN (free action): for 2 of your turns +25% damage and +10% dodge, but loses 6% max HP at the start of each of your turns. 2-turn recovery after. Ultimate during Kaioken becomes Kaioken ×4 Kamehameha (2,100) and ends Kaioken. Leader: Earth fighters +5% damage." },
+  { id: "vegeta_ss", sheet: 12, approved: true, name: "Vegeta", form: "Saiyan Saga", series: "Dragon Ball", tags: ["Saiyan"], hp: 4700, strike: 500, special: 920, ultimate: 1700, specialHits: 5, color: "#9b6bff", role: "Pressure · Pride", specialName: "Rapid Ki Barrage", ultimateName: "Galick Gun", description: "PRIDE: every hit he takes gives +4% damage (max +20%), resets on switch-out. ELITE WARRIOR: below 35% HP Galick Gun costs 4 Energy. SCOUTER: reads the enemy gauge. Leader: Saiyans +5% damage." },
+  { id: "piccolo_ss", sheet: 12, approved: true, name: "Piccolo", form: "Saiyan Saga", series: "Dragon Ball", tags: ["Earth"], hp: 5200, strike: 450, special: 850, ultimate: 1600, color: "#8fe36a", role: "Anchor · Mentor", specialName: "Masenko", ultimateName: "Special Beam Cannon", description: "REGENERATION: heals 5% max HP at the start of each of your turns while active. Special Beam Cannon can't be dodged. MENTOR: when switched out, the incoming fighter gains +15% gauge. Leader: all selected fighters +8% HP." },
   {
     id: "natsu",
     name: "Natsu",
@@ -121,6 +121,10 @@ export function createBattle(ids, random = Math.random) {
     transformed: false,
     dodgeBoost: false,
     returnAt: 0,
+    kaioken: 0,
+    kaiokenCD: 0,
+    pride: 0,
+    dmgMul: 1,
   });
   const state = {
     phase: "player",
@@ -146,6 +150,15 @@ export function createBattle(ids, random = Math.random) {
         f.max = Math.round(f.max * 1.05);
         f.hp = f.max;
       }
+  const leader = (team) => {
+    const L = team[0]?.id, has = (f, t) => (f.tags || []).includes(t);
+    for (const f of team) {
+      if (L === "goku_ss" && has(f, "Earth")) f.dmgMul *= 1.05;
+      if (L === "vegeta_ss" && has(f, "Saiyan")) f.dmgMul *= 1.05;
+      if (L === "piccolo_ss") { f.max = Math.round(f.max * 1.08); f.hp = f.max; }
+    }
+  };
+  leader(state.team); leader(state.enemies);
   const add = (text) => {
     state.events.unshift(text);
     state.events.length = Math.min(30, state.events.length);
@@ -173,12 +186,21 @@ export function createBattle(ids, random = Math.random) {
         add(state.enemies[state.enemyActive].name + " enters the battle.");
     }
   }
+  function turnStart(team, active) {
+    for (const f of team) if (f.kaiokenCD > 0 && !f.kaioken) f.kaiokenCD--;
+    const f = team[active];
+    if (!f || f.hp <= 0) return;
+    if (f.id === "piccolo_ss") { const h = Math.min(f.max - f.hp, Math.round(f.max * 0.05)); if (h > 0) { f.hp += h; f.regen = h; f.regenAt = Date.now(); add("Piccolo regenerates " + h + " HP."); } }
+    if (f.kaioken > 0) { const cost = Math.min(f.hp - 1, Math.round(f.max * 0.06)); f.hp -= cost; f.kaioken--; add("Kaioken strains Goku · −" + cost + " HP."); if (!f.kaioken) { f.kaiokenCD = 2; add("Kaioken fades. Goku needs 2 turns to recover."); } }
+  }
+  state.turnStart = turnStart;
   function nextPlayer() {
     state.turn++;
     state.energy = Math.min(RULES.energyMax, state.energy + RULES.energyPerTurn);
     state.switched = false;
     state.combo = 0;
     state.ultUsed = false;
+    turnStart(state.team, state.active);
     state.phase = state.team[state.active].hp > 0 ? "player" : "replace";
   }
   function strike(side, kind) {
@@ -190,7 +212,7 @@ export function createBattle(ids, random = Math.random) {
         player ? state.enemyActive : state.active
       ];
     const key = player ? "energy" : "enemyEnergy",
-      cost = RULES.cost[kind], comboKey = player ? "combo" : "enemyCombo", ultKey = player ? "ultUsed" : "enemyUltUsed";
+      cost = RULES.cost[kind] - (kind === "ultimate" && a && a.id === "vegeta_ss" && a.hp / a.max < 0.35 ? 1 : 0), comboKey = player ? "combo" : "enemyCombo", ultKey = player ? "ultUsed" : "enemyUltUsed";
     if (
       !a ||
       a.hp <= 0 ||
@@ -208,14 +230,19 @@ export function createBattle(ids, random = Math.random) {
     let potency = a[kind];
     if (a.id === "natsu" && a.transformed)
       potency = { strike: 550, special: 1000, ultimate: 1950 }[kind];
-    const hits = kind === "ultimate" ? 3 : 1,
+    let x4 = false;
+    if (a.kaioken > 0) { if (kind === "ultimate") { potency = 2100; x4 = true; a.kaioken = 0; a.kaiokenCD = 2; } else potency *= 1.25; }
+    potency *= (1 + (a.pride || 0) / 100) * (a.dmgMul || 1);
+    const hits = kind === "ultimate" ? (a.id === "piccolo_ss" ? 1 : 3) : kind === "special" ? (a.specialHits || 1) : 1,
       total = Math.round(potency * comboMult),
       results = [];
     let gaugeEarned = 0,
       dodgeReward = false,
       landed = false;
     for (let i = 0; i < hits && d.hp > 0; i++) {
-      const chance = d.id === "goku" ? (d.dodgeBoost ? 0.6 : 0.4) : 0;
+      let chance = d.id === "goku" ? (d.dodgeBoost ? 0.6 : 0.4) : 0;
+      if (d.kaioken > 0) chance += 0.1;
+      if (a.id === "piccolo_ss" && kind === "ultimate") chance = 0;
       const dodged = chance > 0 && random() < chance;
       if (dodged) {
         results.push({ dodged: true, damage: 0 });
@@ -228,6 +255,7 @@ export function createBattle(ids, random = Math.random) {
       const amount = Math.floor(total / hits) + (i < total % hits ? 1 : 0),
         taken = Math.min(d.hp, amount);
       d.hp -= taken;
+      if (d.id === "vegeta_ss" && d.hp > 0 && d.pride < 20) d.pride += 4;
       results.push({ dodged: false, damage: taken });
       landed = true;
       if (gaugeEarned < 20) {
@@ -271,6 +299,9 @@ export function createBattle(ids, random = Math.random) {
       results,
       damage: dealt,
       combo: state[comboKey],
+      x4,
+      kaioken: a.kaioken > 0 || x4,
+      ko: d.hp <= 0,
       transformed: a.transformed,
     };
   }
@@ -314,6 +345,7 @@ export function createBattle(ids, random = Math.random) {
         state.enemyEnergy = Math.min(RULES.energyMax, state.enemyEnergy + RULES.energyPerTurn);
       state.enemyCombo = 0;
       state.enemyUltUsed = false;
+      turnStart(state.enemies, state.enemyActive);
       state.phase = "enemy";
     },
     enemyIntent() {
@@ -364,10 +396,19 @@ export function createBattle(ids, random = Math.random) {
         return false;
       const outgoing = state.team[state.active];
       if (!forced) outgoing.returnAt = state.turn + 3;
+    if (outgoing.id === "vegeta_ss") outgoing.pride = 0;
+    if (outgoing.id === "piccolo_ss" && outgoing.hp > 0) { next.gauge = Math.min(100, next.gauge + 15); next.mentored = Date.now(); add("Mentor · " + next.name + " gains 15% gauge."); }
       state.active = index;
       state.switched = true;
       state.phase = "player";
       add(next.name + " switches in" + (forced ? " after a KO." : "."));
+      return true;
+    },
+    kaioken() {
+      const f = state.team[state.active];
+      if (state.phase !== "player" || f.id !== "goku_ss" || f.kaioken > 0 || f.kaiokenCD > 0) return false;
+      f.kaioken = 2; f.kaiokenAt = Date.now();
+      add("KAIOKEN! Goku's power surges · +25% damage, +10% dodge.");
       return true;
     },
     transform() {

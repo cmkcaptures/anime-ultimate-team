@@ -18,6 +18,9 @@ Approved rules
 - Use the current AUT stat scale, fresh baseline enemy balance. Numbers are flat test damage targets in this prototype, without original game's damage formula.
 
 Approved kits
+- Goku (Saiyan Saga, goku_ss): 4,800 HP; Strike 480 / Kaioken Rush 880 (3 hits) / Kamehameha 1,650. KAIOKEN free action: 2 own turns, +25% damage, +10% dodge, −6% max HP at the start of each own turn, 2-turn recovery. Ultimate during Kaioken = Kaioken ×4 Kamehameha 2,100 and ends Kaioken. Leader: Earth fighters +5% damage.
+- Vegeta (Saiyan Saga, vegeta_ss): 4,700 HP; Strike 500 / Rapid Ki Barrage 920 (5 hits) / Galick Gun 1,700. PRIDE +4% damage per hit taken (max +20%), resets on switch-out. Below 35% HP Galick Gun costs 4. Scouter (reads enemy gauge, UI pending). Leader: Saiyans +5% damage.
+- Piccolo (Saiyan Saga, piccolo_ss): 5,200 HP; Strike 450 / Masenko 850 / Special Beam Cannon 1,600 (1 hit, cannot be dodged). Regenerates 5% max HP at the start of each own turn while active. MENTOR: on switch-out the incoming fighter gains +15% gauge. Leader: selected fighters +8% HP.
 - Natsu: 5,100 HP; Strike 500 / Special 900 / Ultimate 1,650. All landed attacks Burn 125 for two enemy turns, refresh duration. Landed Special/Ultimate heals 5% max HP. Burn immunity. At three attacking turns may enter E.N.D. for Strike 550 / Special 1,000 / Ultimate 1,950 / Burn 175. Leader gives selected Fairy Tail allies +5% HP. Original Rainbow Ultimate name is Crimson Lotus: Fire Dragon's Fist, E.N.D. uses Flames of Destruction.
 - UI Goku: 4,500 HP; Strike 450 / Special 800 / Ultimate 1,700. 40% dodge per hit, first dodge per enemy turn grants 10% gauge. Special boosts dodge to 60% for next enemy turn. Starts UI, no transformation. Leader pending.
 - Gogeta, Luffy, Boruto, Gon are clearly marked practice kits. Their final kits are not approved yet.
