@@ -256,7 +256,7 @@ function go(name, arg, opts = {}) {
   const from = CUR, fi = TABS.indexOf(from), ti = TABS.indexOf(name)
   const dir = opts.dir || (fi >= 0 && ti >= 0 ? (ti >= fi ? 1 : -1) : 1)
   CUR = name; CURARG = arg
-  if (!opts.silent) history.replaceState(null, '', '#' + name + (arg ? '-' + arg : ''))
+  if (!opts.silent) history.replaceState(null, '', location.pathname + location.search + '#' + name + (arg ? '-' + arg : ''))
   const el = h('section', 'page'); el.style.setProperty('--dir', dir * 26 + 'px')
   closeModal()
   if (curEl) { const old = curEl; old.classList.add('out'); old.style.setProperty('--dir', dir * 26 + 'px'); setTimeout(() => old.remove(), 240) }
@@ -378,7 +378,7 @@ PAGES.pack = (el, type) => {
     const btns = [...sel.querySelectorAll('.pk3')]
     btns.forEach((b, i) => { const d = i - idx; b.className = 'pk3 ' + (d === 0 ? 'c' : 'l'); b.style.transform = `translateX(${d * 190}px) translateZ(${d ? -200 : 0}px) rotateY(${-d * 30}deg) scale(${d ? .78 : 1})`; b.style.opacity = Math.abs(d) > 1 ? 0 : 1; b.style.zIndex = 5 - Math.abs(d) })
     const t = types[idx], pk = ST.packs[t], pend = P.pending[t] || 0, pool = packPool(t)
-    history.replaceState(null, '', '#pack-' + t); CURARG = t; (window.requestIdleCallback || setTimeout)(() => packURL(t).catch(() => {}))
+    history.replaceState(null, '', location.pathname + location.search + '#pack-' + t); CURARG = t; (window.requestIdleCallback || setTimeout)(() => packURL(t).catch(() => {}))
     name.innerHTML = `<h2>${pk.name.toUpperCase()}</h2><p>${pool.length} cards · ${t === 'premium' ? 'guaranteed Epic or better' : pk.anime ? ANAME(pk.anime) + ' only' : 'every series'} · +5 pack points</p>${pk.anime ? (() => { const n = (ST.PITY_N || 10) - ((ST.spity || {})[t] || 0); return '<p class="pity">⭐ Legendary+ guaranteed ' + (n <= 1 ? '<b>next pack!</b>' : 'in <b>' + n + '</b> packs') + '</p>' })() : ''}`
     acts.innerHTML = ''
     const free = t === 'standard' && ST.free.charges > 0
@@ -1400,10 +1400,11 @@ const bootDone = () => { const o = document.getElementById('boot'); if (o) { o.c
   const hsh = location.hash.slice(1), [name, ...rest] = hsh.split('-')
   bootDone()
   if (new URLSearchParams(location.search).has('supers')) { try { const M = await import('./super-fx.js?v=sx23'); const p = h('div', 'sx-test'); p.innerHTML = '<b>SUPER ATTACK TEST</b>'; const foe = BYKEY[Object.keys(BYKEY).find(k => BYKEY[k].id === 'kira_light')] || POOL[0]; for (const id of Object.keys(M.SIG)) { const c = POOL.find(x => x.id === id); if (!c) continue; const b = h('button', '', c.name + ' · ' + c.mv); b.onclick = () => M.superCut(c, c.mv, '#ffd23a', false, foe, 180000 + Math.floor(Math.random() * 90000)); p.append(b) } document.body.append(p) } catch (e) { console.warn('supers', e) } }
-  if (introDue()) { try { await playIntro({ team: P.team.map(k => k && BYKEY[k] || null), pool: POOL, cardImg, eff, sfx, name: (() => { try { return myPub().name || 'PLAYER' } catch { return 'PLAYER' } })(), level: (ST.level && ST.level.lv) || 1, tierCol }) } catch (e) { console.warn('intro', e) } }
+  if (!window.AUT_NEXT && introDue()) { try { await playIntro({ team: P.team.map(k => k && BYKEY[k] || null), pool: POOL, cardImg, eff, sfx, name: (() => { try { return myPub().name || 'PLAYER' } catch { return 'PLAYER' } })(), level: (ST.level && ST.level.lv) || 1, tierCol }) } catch (e) { console.warn('intro', e) } }
   await showPatchNotes(P, async version => !(await act('ackPatchNotes', { version })).error)
   try { await showArrivals({ P, POOL, cardImg, eff, ANAME, act, ascPreview: c => ascendCard({ ...eff(c), ascension: c.ascension }) }) } catch (e) { console.warn('arrivals', e) }
-  go(PAGES[name] ? name : 'home', rest.join('-') || null, { silent: !hsh })
+  if (window.AUT_NEXT) document.body.classList.add('next-mode')
+  go(PAGES[name] ? name : (window.AUT_NEXT ? 'team' : 'home'), rest.join('-') || null, { silent: !hsh })
   setInterval(async () => {
     if (document.hidden || document.body.classList.contains('in-battle') || document.body.classList.contains('in-opener')) return
     await refresh()
@@ -1752,7 +1753,14 @@ function retryPanel(el, alternate) {
 }
 
 // ================= BATTLE =================
-PAGES.battle = el => battlePage(el)
+PAGES.battle = el => window.AUT_NEXT ? nextBattlePage(el) : battlePage(el)
+function nextBattlePage(el) {
+  const box = h('section', 'nx-battle', '<small>AUT NEXT · TEST BUILD</small><h2>SPRITE BATTLE</h2><p>3v3 sprite battles with the new Energy rules. Pick 3 of your squad, the first pick leads.</p>')
+  const team = P.team.filter(Boolean).map(k => BYKEY[k]).filter(Boolean), row = h('div', 'nx-team'); team.forEach(c => row.append(cardImg(eff(c), 160))); box.append(row)
+  const b = h('button', 'btn gold big', 'ENTER BATTLE LAB'); b.onclick = () => { location.href = location.pathname.replace(/[^/]*$/, '') + 'lab.html' }; box.append(b)
+  box.append(h('p', 'muted', 'Sprites for Saiyan Saga Goku, Vegeta and Piccolo are on the way. Until then the lab uses the practice roster.'))
+  el.append(box)
+}
 TITLES.battle = 'BATTLE'
 initBattle({ ACC, openModal, closeModal, cardDetail, matchesCard, raidPost: (rid, t) => ACC.raidPost(rid, t), raidStatus: rid => ACC.raidStatus(rid), h, $, cardImg, eff, ST: () => ST, lb: f => ACC.leaderboard(f), get BYKEY() { return BYKEY }, get POOL() { return POOL }, get P() { return P }, act, go, toast, tierCol, ANAME, prepareRetry })
 

@@ -27,6 +27,7 @@ const SB = true
 async function cloudLoad() { const d = await loadSave(); return d ? { data: d } : null }
 let cloudBusy = false, cloudAgain = false
 async function cloudSave() {
+  if (typeof window !== 'undefined' && window.AUT_NEXT) return
   if (cloudBusy) { cloudAgain = true; return }
   cloudBusy = true
   try { await storeSave(S); setSync('ok'); publish(summary()) } catch (error) {
@@ -2272,18 +2273,20 @@ function applyPlayerGrant(save, grant) {
   return true
 }
 
+const NEXT = typeof window !== 'undefined' && !!window.AUT_NEXT
 async function boot() {
   CARDS = await (await fetch('cards-list.json', { cache: 'no-cache' })).json()
+  CARDS = NEXT ? CARDS.filter(c => c.next) : CARDS.filter(c => !c.next)
   for (const card of CARDS) {
     const unlock = campaignRewardUnlocks.get(card.id)
     if (unlock) card.campaignUnlock = unlock
   }
-  const who = await initAccount(CFG); LS_SAVE = 'aut-save-v3-' + who.uid
+  const who = NEXT ? { uid: 'next', profile: { nameLower: 'tester', name: 'Tester', friends: [] } } : await initAccount(CFG); LS_SAVE = NEXT ? 'aut-next-save-v1' : 'aut-save-v3-' + who.uid
   let local = null; try { local = JSON.parse(localStorage.getItem(LS_SAVE)) } catch { }
   let cloud = null
-  try { const row = await cloudLoad(); cloud = row && row.data; setSync('ok') } catch { setSync('err') }
+  if (!NEXT) try { const row = await cloudLoad(); cloud = row && row.data; setSync('ok') } catch { setSync('err') }
   // first login: bring over the old save from before accounts existed (only if this account has nothing yet)
-  if (!cloud && !local) { const old = await legacySave(); if (old) { cloud = old; try { localStorage.removeItem('aut-key') } catch { } } }
+  if (!NEXT && !cloud && !local) { const old = await legacySave(); if (old) { cloud = old; try { localStorage.removeItem('aut-key') } catch { } } }
   // newest save wins (cloud vs this device)
   const cloudGrantRevision = cloud?.playerGrantRevision || 0
   const localGrantRevision = local?.playerGrantRevision || 0
@@ -2298,13 +2301,14 @@ async function boot() {
       }
     } catch (error) { console.warn('Coin grant will retry on reload', error) }
   }
-  if (CFG.playerGrantsEnabled) {
+  if (CFG.playerGrantsEnabled && !NEXT) {
     try {
       S = await claimPlayerGrants(S, applyPlayerGrant)
       try { localStorage.setItem(LS_SAVE, JSON.stringify(S)) } catch { }
     } catch (error) { console.warn('Player grants will retry on reload', error) }
   }
   const f = fresh(); S.profile = { ...f.profile, ...S.profile };
+  if (NEXT) { const P = S.profile; for (const c of CARDS) if (!P.club.cards[c.key]) giveCard(c.key); if (!P.team.some(Boolean)) P.team = [...CARDS.map(c => c.key), null, null, null, null, null, null].slice(0, 6) }
   { const P = S.profile, MV = { 'Mythic/6a3757dfa1ec3cc09a1a5a0285629427.jpg': 'Epic/ymir fritz.jpg', "Mythic/gon adult fomr.jpg": "Rainbow Secret/gon adult form.jpg", "Mythic/bakugo final fight.jpg": "Legendary/bakugo final war.jpg", "Mythic/877e64711800d36475ab18d47cb52ff0.jpg": "Legendary/mahito and nanami overtime.jpg", "Rainbow Secret/cd2b91a9d5b3c5eda9fc036f9b0a9f7e.jpg": "Mythic/kaneki centipede kakuja.jpg", "Rainbow Secret/ssj4 gogeta.jpg": "Mythic/ssj4 gogeta.jpg", "Rainbow Secret/a61ea8da5cd57be12cee748daf693e12.jpg": "Mythic/bakugo and deku shared ofa.jpg", "Mythic/9d78a90d873ce4e02dd42183df76693b.jpg": "Legendary/vegito super saiyan blue.jpg" }; for (const [o, n] of Object.entries(MV)) { const c = P.club.cards; if (c[o]) { if (c[n]) c[n].n = (c[n].n || 1) + (c[o].n || 1); else c[n] = c[o]; delete c[o] } for (const L of [P.team, ...((P.presets || []).map(p => p && p.team || p))]) if (Array.isArray(L)) L.forEach((k, i) => { if (k === o) L[i] = n }); if (P.avatar === o) P.avatar = n } }
   { const P = S.profile; if (P.allBak) { P.club.cards = P.allBak; delete P.allBak } }
   { const g = new URLSearchParams(location.search).get('gift'), P = S.profile; if (g === 'c7cf6964acf8' && Date.now() < 1795543065026 && !(P.gifts || {})[g]) { (P.gifts = P.gifts || {})[g] = 1; P.coins += 10000000; P.shards = (P.shards || 0) + 30000; S.savedAt = Date.now() } }
@@ -2348,7 +2352,7 @@ async function boot() {
   refreshWonder(true)
   const seenPatchVersion = Math.max(S.profile.seenPatchVersion || 0, local?.profile?.seenPatchVersion || 0, cloud?.profile?.seenPatchVersion || 0)
   if (seenPatchVersion) S.profile.seenPatchVersion = seenPatchVersion
-  save(); publish(summary(), true)
+  save(); if (!NEXT) publish(summary(), true)
   setInterval(() => refreshWonder(), 10000)
   // pull fresh cloud data when coming back to the tab (e.g. played on the other device)
   document.addEventListener('visibilitychange', async () => {

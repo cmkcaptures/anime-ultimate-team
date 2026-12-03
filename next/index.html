@@ -1,123 +1,82 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="theme-color" content="#101015" />
-    <title>AUT Next · PvE Battle Lab</title>
-    <link rel="stylesheet" href="next.css?v=next1" />
-  </head>
-  <body>
-    <header>
-      <a class="brand" href="./">AUT <span>NEXT</span></a
-      ><span class="lab-label">PVE BATTLE LAB</span
-      ><a class="original" href="../" target="_blank" rel="noopener"
-        >Original AUT</a
-      >
-    </header>
-    <main id="lineup">
-      <div class="intro">
-        <div>
-          <p class="eyebrow">BUILD YOUR LINEUP</p>
-          <h1>Six options.<br /><em>Three fighters.</em></h1>
-          <p class="intro-copy">
-            Choose your team. Your first selection leads the lineup.
-          </p>
-        </div>
-        <div class="rules-card">
-          <strong>A new way to battle</strong>
-          <p>
-            One active fighter. Shared Energy. Free switches with a two-turn
-            return cooldown.
-          </p>
-          <p>Dodge rolls automatically. Guard comes from character kits.</p>
-        </div>
-      </div>
-      <div id="roster" class="roster"></div>
-      <section class="lineup-bar">
-        <div>
-          <strong id="selectionLabel">3 / 3 selected</strong>
-          <p id="leaderInfo"></p>
-        </div>
-        <button id="start" class="primary">Start PvE battle</button>
-      </section>
-      <p class="footnote">
-        Natsu and Goku use the agreed kits. Four practice kits let us test team
-        selection while the roster develops.
-      </p>
-      <details class="rules">
-        <summary>Battle rules</summary>
-        <p>
-          Start with 3 shared Energy, maximum 6. Gain 1 at the start of each
-          turn after the opening turn. Strike generates 1 Energy and 20% gauge.
-          Special costs 2 Energy and builds 30% gauge. Ultimate costs 4 Energy
-          and full gauge. Taking damage builds 10% gauge per hit, capped at 20%
-          per enemy turn.
-        </p>
-        <p>
-          Switch before attacking, once per turn. A fighter switched out waits
-          two full player turns before returning. Forced entry after a KO
-          bypasses the cooldown. Bench fighters keep HP, gauge and form.
-          Multi-hit moves stop on a KO.
-        </p>
-      </details>
-    </main>
-    <main id="battle" hidden>
-      <section class="battle-top">
-        <div>
-          <p class="eyebrow" id="turnLabel">TURN 1</p>
-          <h1 id="phaseLabel">Your move</h1>
-        </div>
-        <div class="energy-box">
-          <span>TEAM ENERGY</span>
-          <div id="energy"></div>
-        </div>
-        <button id="leave" class="quiet">Change lineup</button>
-      </section>
-      <section class="battle-hud">
-        <div class="active-info" id="playerInfo"></div>
-        <div class="versus">VS</div>
-        <div class="active-info enemy-info" id="enemyInfo"></div>
-      </section>
-      <section id="arena">
-        <canvas id="scene" aria-label="Three versus three PvE battle"></canvas>
-        <div id="message" role="status" aria-live="polite"></div>
-      </section>
-      <section class="battle-controls">
-        <div class="teams">
-          <div>
-            <p class="eyebrow">YOUR LINEUP <span id="switchHint"></span></p>
-            <div id="team"></div>
-          </div>
-          <div>
-            <p class="eyebrow">OPPONENTS</p>
-            <div id="enemyTeam"></div>
-          </div>
-        </div>
-        <div id="actions" class="actions"></div>
-        <div class="battle-meta">
-          <span id="intent"></span
-          ><button id="kitButton" class="text-button">View active kit</button>
-        </div>
-        <details class="combat-log">
-          <summary>Battle log</summary>
-          <ol id="log"></ol>
-        </details>
-      </section>
-    </main>
-    <dialog id="kit">
-      <button id="closeKit" class="quiet close">Close</button>
-      <div id="kitContent"></div>
-    </dialog>
-    <dialog id="result">
-      <p class="eyebrow">BATTLE COMPLETE</p>
-      <h2 id="resultTitle"></h2>
-      <p id="resultText"></p>
-      <div class="dialog-actions">
-        <button id="rematch" class="primary">Rematch</button
-        ><button id="reselect" class="quiet">Choose lineup</button>
-      </div>
-    </dialog>
-    <script type="module" src="next.js?v=next2"></script>
-  </body>
+<head><base href="../"><script>window.AUT_NEXT = { pool: "dbz-test" }</script><script>(function(){try{var o=localStorage.getItem("aut-perf");var low=(navigator.deviceMemory&&navigator.deviceMemory<=4)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4);if(o==="lite"||(o!=="full"&&low))document.documentElement.classList.add("perf-lite")}catch(e){}})()</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#2a1258">
+<title>AUT Next</title>
+<script>(function(){var f=function(){document.documentElement.style.setProperty("--apph",window.innerHeight+"px")};f();addEventListener("resize",f);addEventListener("orientationchange",function(){setTimeout(f,300)})})()</script>
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AUT">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@500;600;700;800&family=Nunito:wght@600;700;800;900&family=Sofia+Sans+Extra+Condensed:ital,wght@0,800;0,900;1,800;1,900&family=Sofia+Sans:wght@500;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@800;900&display=swap&text=%E9%99%90%E5%AE%9A%E6%B3%A8%E7%9B%AE%E3%83%90%E3%83%88%E3%83%AB%E5%8F%AC%E5%96%9A%E3%83%81%E3%83%BC%E3%83%A0%E3%82%B3%E3%83%AC%E3%82%AF%E3%82%B7%E3%83%A7%E3%83%B3%E3%83%9E%E3%82%B1%E3%83%83%E7%84%A1%E6%96%99%E3%83%AF%E3%83%80%E3%83%91%E3%82%B9%E3%83%A9%E3%82%AD%E3%82%B0%E3%83%87%E3%82%A4%E3%83%AA%E3%83%9C">
+<link rel="stylesheet" href="app.css?v=pack-continue-1">
+<link rel="stylesheet" href="forms.css?v=mobile-render">
+<link rel="stylesheet" href="war.css?v=war-kits-1">
+<link rel="stylesheet" href="card-counter.css?v=counter-1">
+<link rel="stylesheet" href="rivalry.css?v=rivalry-1">
+<link rel="stylesheet" href="battle-recap.css?v=results-2">
+<link rel="stylesheet" href="qol.css?v=claude-gf">
+<link rel="stylesheet" href="ult-fx.css?v=claude-ta-2">
+<link rel="stylesheet" href="chronicle.css?v=claude-chron-4">
+<link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="battle-v3.css?v=hpd1">
+<link rel="stylesheet" href="pull-storm.css?v=claude-storm-2">
+  <link rel="stylesheet" href="intro.css?v=intro8">
+  <link rel="stylesheet" href="super-fx.css?v=sx4">
+<link rel="stylesheet" href="perf.css?v=claude-perf-1">
+<link rel="stylesheet" href="battle-tools.css?v=clarity-1">
+<link rel="stylesheet" href="ambient-palette.css?v=dark-1">
+<link rel="stylesheet" href="battle-tabs.css?v=qol1">
+<link rel="stylesheet" href="team-auras.css?v=2">
+<link rel="stylesheet" href="draft-gauntlet.css?v=1">
+  <link rel="stylesheet" href="battle-redesign.css?v=1">
+<link rel="stylesheet" href="transform-fx.css?v=2">
+<link rel="stylesheet" href="dead-zone-brief.css?v=1">
+<link rel="stylesheet" href="training.css?v=1">
+<link rel="stylesheet" href="patch-notes.css?v=1">
+<link rel="stylesheet" href="pull-cinematic.css?v=1">
+<link rel="stylesheet" href="pve-turns.css?v=pve-turns1">
+<style>body.next-mode [data-go="shop"], body.next-mode [data-go="home"] { display: none !important } .nx-battle { max-width: 760px; margin: 24px auto; padding: 22px; text-align: center; border: 1px solid rgba(230,196,106,.35); border-radius: 8px; background: linear-gradient(160deg, #1a1230, #0d0a1a) } .nx-battle small { color: #e6c46a; letter-spacing: .3em; font-weight: 800 } .nx-battle h2 { margin: 6px 0; font: 600 44px Teko, Inter, sans-serif } .nx-team { display: flex; gap: 10px; justify-content: center; margin: 16px 0 } .nx-team img { width: 140px; border-radius: 8px }</style></head>
+<body>
+<div id="boot"><div class="bt-in"><b>ANIME<br>ULTIMATE TEAM</b><i><s id="btBar"></s></i><small id="btTx">Loading…</small></div></div>
+<div id="backdrop"></div>
+<div id="app">
+  <header id="top">
+    <button class="lvl" id="lvlBtn" aria-label="Your level and missions">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="4"/><circle id="lvlRing" cx="24" cy="24" r="21" fill="none" stroke="url(#lg)" stroke-width="4" stroke-linecap="round" stroke-dasharray="132" stroke-dashoffset="132"/><defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#ff9ecb"/><stop offset=".5" stop-color="#a8ffcf"/><stop offset="1" stop-color="#9ad8ff"/></linearGradient></defs></svg>
+      <span class="face" id="lvlNum">1</span><small id="lvlTag">LV</small>
+    </button>
+    <span class="ptitle" id="ptitle"></span>
+    <div class="chips2">
+      <span class="cur" id="ppChip" title="Pack Points"><i class="pp-i"></i><span id="ppVal">0</span></span>
+      <span class="cur" id="coinChip" title="Coins"><i class="coin-i"></i><span id="coinVal">0</span></span>
+    </div>
+  </header>
+  <main id="pages"></main>
+  <button class="fab" id="fab" aria-label="Missions"><svg viewBox="0 0 24 24" fill="none" stroke="#063a33" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.5h6V4M8.5 12l2.2 2.2L15.5 9.5"/></svg><span>Missions</span><b class="dot" id="fabDot" hidden></b></button>
+  <nav id="nav" aria-label="Main">
+    <div class="pill" id="navPill"></div>
+    <button data-go="home" aria-label="Home"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.2 2.8 11a1 1 0 0 0 1.3 1.5l.9-.8V20a1 1 0 0 0 1 1h4.5v-5.5h3V21H18a1 1 0 0 0 1-1v-8.3l.9.8A1 1 0 0 0 21.2 11Z"/></svg><span>HOME</span></button>
+    <button data-go="cards" aria-label="My cards"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="4" y="3" width="13" height="17" rx="2"/><path d="M8 7h5M20 7v13a1 1 0 0 1-1 1H8"/></svg><span>CARDS</span></button>
+    <button data-go="team" aria-label="My team"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="7" r="3.2"/><circle cx="5" cy="10" r="2.4"/><circle cx="19" cy="10" r="2.4"/><path d="M6.5 20a5.5 5.5 0 0 1 11 0M1.5 19a3.6 3.6 0 0 1 5-3.3M22.5 19a3.6 3.6 0 0 0-5-3.3"/></svg><span>TEAM</span></button>
+    <button data-go="battle" aria-label="Battle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 3.5 20.5 3.5 20.5 9.5 9 21 3 15Z"/><path d="M7 13l4 4M3.5 20.5l3-3"/></svg><span>BATTLE</span></button>
+    <button data-go="shop" aria-label="Shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M5 8h14l-1.2 12.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8Z"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10"/></svg><span>SHOP</span></button>
+  </nav>
+  <div id="sideProfile"></div>
+  <div id="toasts" role="status" aria-live="polite"></div>
+  <div id="modal" hidden></div>
+</div>
+<script src="config.js?v=player-grants-live-1"></script>
+<script type="module" src="js/engine.js?v=nx3"></script>
+<script type="module" src="js/app.js?v=nx3"></script>
+<script type="module" src="js/battle-tabs.js?v=tab-scroll-1"></script>
+
+</body>
 </html>
