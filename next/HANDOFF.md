@@ -147,3 +147,11 @@ Added with art in `atg/<R>_nx_<id>.webp`:
 New category **Earthlings** added to `S7_CATS` in js/battle.js for Tien and Yamcha.
 The Fighters chip row now sorts categories by how many owned cards carry them and shows 8, not the
 first 5 it happened to find.
+
+## Roster wave 2 (2026-12-03) - Namek saga, 16 fighters
+- **Legendary** - Vegeta (Namek Saga, 92, Galick Gun, leads Saiyans & Vegeta Family +36% +1 Energy),
+  Frieza (First Form, 91, Death Beam, leads Frieza Force & Frost Demons +38%),
+  Ginyu Force (Full Squad, 89, Fighting Pose, leads Frieza Force +34%)
+- **Rare** - Krillin (79), Zarbon (78), Dodoria (75)
+Cui was already in from wave 1. Nappa's spread was out of the Legendary floor (SPD 76 / IQ 74) and
+was pulled up to [93,80,85,81,92,80]; a band check runs in the wave scripts now.
