@@ -71,7 +71,10 @@ export const SYN = { 3: 4, 4: 6, 5: 8, 6: 10 }
 export const leadHits = (lead, c) => !!(lead && c && lead.cats.some(k => k === c.anime || (c.cat || []).includes(k)))
 // ---- TEAM AURAS: every fighter buffs teammates that match one of its aura tags; grows with diamonds ----
 const ROLE_TAG = { FIGHTER: 'Fighters', TANK: 'Tanks', SHOOTER: 'Shooters', ASSASSIN: 'Assassins', SUPPORT: 'Supports' }
-export const AURA_PCT = { 3: 3, 4: 4, 5: 5, 6: 7, 7: 10 }, AURA_CAP = 40
+// Seven Stars categories (tags). Cards list theirs in card.cat; Leader Skill = card.lead (Dokkan-style),
+// Z Ability = card.aura (Legends-style: buffs allies with that tag, scaled by the card's diamonds).
+export const S7_CATS = ['Saiyans', 'Hybrid Saiyans', 'God Ki', 'Namekians', 'Movie Bosses', 'Androids', 'Future Fighters', 'Daima', 'Dragon Ball', 'Fused Beings', 'Kids', 'Regeneration', 'Son Family', 'Vegeta Family', 'Universe Reps', 'GT', 'Otherworld Fighters', 'Girls', 'Frieza Force', 'Movie Made', 'Powerful Opponent', 'Frost Demons']
+export const AURA_PCT = (typeof window !== 'undefined' && !!window.AUT_NEXT) ? { 3: 6, 4: 8, 5: 10, 6: 12, 7: 15 } : { 3: 3, 4: 4, 5: 5, 6: 7, 7: 10 }, AURA_CAP = (typeof window !== 'undefined' && !!window.AUT_NEXT) ? 60 : 40
 export const tagsOf = c => ['S:' + c.anime, c.faction, ...(c.cat || []), ...(c.arch || []), ROLE_TAG[c.role] || 'Fighters']
 export const auraHits = (src, c) => !!(src && c && src.aura && src.aura.some(t => tagsOf(c).includes(t)))
 // ---- SQUAD BOND: fighters that share a team aura tag protect each other (rewards themed favourite teams) ----
@@ -82,13 +85,14 @@ export function squadBond(cards) {
   return { ...best, tier, dr: [0, 10, 15, 20][tier], regen: [0, 0, 2, 3][tier], save: tier === 3 }
 }
 function applySquadBond(side) {
-  const b = squadBond(side.team.map(f => f.card)); if (side.turnPve) { b.tier = b.n >= 3 ? 1 : 0; b.dr = b.tier ? 8 : 0; b.regen = 0; b.save = false } side.bond = b; if (!b.tier) return
+  if ((typeof window !== 'undefined' && !!window.AUT_NEXT)) { side.bond = { tier: 0, n: 0, dr: 0 }; return } const b = squadBond(side.team.map(f => f.card)); if (side.turnPve) { b.tier = b.n >= 3 ? 1 : 0; b.dr = b.tier ? 8 : 0; b.regen = 0; b.save = false } side.bond = b; if (!b.tier) return
   for (const f of side.team) { f.pe = { ...(f.pe || {}) }; f.pe.dr = Math.min(45, (f.pe.dr || 0) + b.dr); if (b.regen) f.pe.regen = (f.pe.regen || 0) + b.regen }
   if (b.save && side.team[0]) side.team[0].endure = (side.team[0].endure || 0) + 1
 }
 // ---- MULTIVERSE: reward for mixing series (the counterweight to single-series synergy) ----
 export function multiverse(cards) { const n = new Set(cards.filter(Boolean).map(c => c.anime)).size; return { n, pct: n >= 5 ? 12 : n >= 4 ? 8 : n >= 3 ? 5 : 0, ki: n >= 5 ? 1 : 0 } }
 function applyMultiverse(side) {
+  if ((typeof window !== 'undefined' && !!window.AUT_NEXT)) { side.multi = { n: 1, pct: 0, ki: 0 }; return }
   const m = multiverse(side.team.map(f => f.card)); if (side.turnPve) { m.pct = m.n >= 3 ? 5 : m.n >= 2 ? 3 : 0; m.ki = 0 } side.multi = m; if (!m.pct) return
   for (const f of side.team) { f.max = f.hp = Math.round(f.max * (1 + m.pct / 100)); const k = 1 + m.pct / 100; f.pwr = Math.round(f.pwr * k); f.ki = Math.round(f.ki * k); f.def = Math.round(f.def * k) }
   side.kiBonus = (side.kiBonus || 0) + m.ki
