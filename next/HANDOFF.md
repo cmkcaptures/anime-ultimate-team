@@ -134,7 +134,8 @@ Rare (`r: 'R'`) = the EX tier: support/filler, simple kits, **no Ultimate at all
   `.ar-ult { display: none !important }` injected at the end of head loses), so the HUD sets
   `style="display:none!important"` inline and removes it again for non-Extremes. Don't "tidy" that
   back into CSS.
-- Bands stay as mapped: R 70-80 OVR / 66-82 stats, L 84-92 / 80-94, M 93-99 / 90-99.
+- Bands: R 70-80 OVR / 66-82 stats, L 84-92 / 80-94, M 92-95 / 88-96. Mythics sit just above
+  Sparkings on paper - their edge is the kit and the Leader Skill, not a huge OVR gap.
 
 ## Roster wave 1 (2026-12-03) - 10 fighters
 Added with art in `atg/<R>_nx_<id>.webp`:

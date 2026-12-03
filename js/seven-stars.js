@@ -19,7 +19,7 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
 //   M = LEGENDS LIMITED  rare and deliberately game-defining
 export const S7_RARITY = { R: 'RARE', L: 'LEGENDARY', M: 'MYTHIC' }
 // power budget per tier: [ovr floor, ovr ceiling, stat floor, stat ceiling]
-export const S7_BAND = { R: [70, 80, 66, 82], L: [84, 92, 80, 94], M: [93, 99, 90, 99] }
+export const S7_BAND = { R: [70, 80, 66, 82], L: [84, 92, 80, 94], M: [92, 95, 88, 96] }
 export const S7_TIER = { R: 'EXTREME', L: 'SPARKING', M: 'LEGENDS LIMITED' }
 const RNAME = { ...S7_RARITY, X: 'RAINBOW', E: 'EPIC', C: 'COMMON' }
 const rOf = c => (S7_RARITY[c?.r] ? c.r : 'R')
