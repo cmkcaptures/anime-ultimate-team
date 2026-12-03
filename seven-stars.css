@@ -198,3 +198,26 @@ body.s7 #arena .ar-hud { display: flex; flex-wrap: wrap; gap: .4vh; justify-cont
 body.s7 #arena .ar-hud > * { padding: .1vh .6vh; font: 400 1.3vh/1.7 Anton, sans-serif; font-style: italic; border-radius: .3vh;
   background: #2fb8ff2e; color: #9fe4ff; border: 1px solid #2fb8ff66 }
 body.s7 #arena .ar-stage { font-family: Anton, sans-serif; font-style: italic; letter-spacing: .1em }
+
+/* ---------- FIGHTERS ---------- */
+.ss-fcount { position: absolute; left: 3vh; top: 8vh; z-index: 20; display: flex; align-items: baseline; gap: .8vh }
+.ss-fcount b { font-size: 4.4vh; color: var(--yel); line-height: 1 }
+.ss-fcount small { font: 400 1.7vh/1 Anton, sans-serif; font-style: italic; letter-spacing: .24em; color: #9fd8ff }
+.ss-ffilt { position: absolute; left: 3vh; top: 14.4vh; z-index: 20; display: flex; gap: .5vh; flex-wrap: wrap; max-width: 86vh }
+.ss-ffilt button { padding: .4vh 1.4vh; font-size: 1.7vh; font-style: italic }
+.ss-ffilt button.on { background: linear-gradient(180deg, #ffe176, var(--yel2)); color: #2a1c00; border-color: #ffe9a8 }
+.ss-fgrid { position: absolute; left: 3vh; top: 21vh; right: 52vh; bottom: 12vh; z-index: 10; overflow-y: auto; overflow-x: hidden;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(15vh, 1fr)); gap: 1.6vh; align-content: start; padding-right: 1vh }
+.ss-fgrid::-webkit-scrollbar { width: .7vh } .ss-fgrid::-webkit-scrollbar-thumb { background: #2fb8ff55; border-radius: 1vh }
+.ss-fgrid .sc.inteam { box-shadow: 0 1.4vh 3vh #00060f99, 0 0 0 .3vh var(--yel), 0 0 2.6vh #ffab1c55 }
+.ss-fgrid .sc.inteam::before { content: "IN SQUAD"; position: absolute; left: 0; right: 0; bottom: 4.6vh; z-index: 4; text-align: center;
+  font: 400 1.2vh/1.9 Anton, sans-serif; font-style: italic; background: #ffd93de6; color: #2a1c00; letter-spacing: .08em }
+.ss-fovr { display: flex; align-items: baseline; gap: .8vh }
+.ss-fovr small { font: 400 1.5vh/1 Anton, sans-serif; font-style: italic; color: #9fd8ff; letter-spacing: .2em }
+.ss-fovr b { font-size: 3.6vh; color: var(--yel); line-height: 1 }
+.ss-fovr .chip { margin-left: auto }
+.ss-fstats { display: grid; grid-template-columns: repeat(6, 1fr); gap: .8vh; border-top: 1px solid #ffffff26; border-bottom: 1px solid #ffffff26; padding: 1vh 0 }
+.ss-fstats div { text-align: center } .ss-fstats small { display: block; font: 400 1.4vh/1 Anton, sans-serif; font-style: italic; color: #9fd8ff; letter-spacing: .16em }
+.ss-fstats b { font-size: 2.2vh; color: #fff }
+.ss-fcats { display: flex; flex-wrap: wrap; gap: .4vh }
+.ss-fighters-page .ss-panel { top: 8vh }

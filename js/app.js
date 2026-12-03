@@ -12,11 +12,11 @@ import { cardCounterPage } from './card-counter.js?v=counter-1'
 import { matchesCard, spendableCopies, keepReveal } from './qol.js?v=qol-1'
 import { formCard } from './transformations.js?v=nc1'
 import { createFX } from './fx2d.js?v=mobile-render'
-import { initBattle, battlePage, startBattle, synergy, beats, SYN, combosFor, DRAGONS, isDragon, leadHits, leaderInfo, teamAuras, auraHits, AURA_PCT, tagsOf, teamLinks, squadBond, multiverse } from './battle.js?v=s7c'
+import { initBattle, battlePage, startBattle, synergy, beats, SYN, combosFor, DRAGONS, isDragon, leadHits, leaderInfo, teamAuras, auraHits, AURA_PCT, tagsOf, teamLinks, squadBond, multiverse } from './battle.js?v=s7nosp'
 const ARCH_ICON = { Protagonist: '🔥', Rival: '⚡', Mentor: '📖', Sovereign: '👑', Monster: '👹', Blademaster: '⚔️', Tactician: '🧠', Berserker: '💥', Guardian: '🛡️', Heroine: '🌸', Speedster: '💨' }
 const auraTag = t => t.startsWith('ARCH:') ? (ARCH_ICON[t.slice(5)] || '') + ' ' + t.slice(5) : t.startsWith('S:') ? ANAME(t.slice(2)) : t
 import * as ACC from './account.js?v=claude-backup-1'
-import { installS7 } from './seven-stars.js?v=s7ds3'
+import { installS7 } from './seven-stars.js?v=s7f2'
 import { introDue, playIntro } from './intro.js?v=intro9'
 import { sfx, sfxOn, music, musicOn } from './sfx.js?v=claude-music-2'
 // ANIME ULTIMATE TEAM — app shell + pages
@@ -1400,7 +1400,7 @@ const bootDone = () => { const o = document.getElementById('boot'); if (o) { o.c
   bootP(1, 'Ready!')
   const hsh = location.hash.slice(1), [name, ...rest] = hsh.split('-')
   bootDone()
-  if (new URLSearchParams(location.search).has('supers')) { try { const M = await import('./super-fx.js?v=sx24'); const p = h('div', 'sx-test'); p.innerHTML = '<b>SUPER ATTACK TEST</b>'; const foe = BYKEY[Object.keys(BYKEY).find(k => BYKEY[k].id === 'kira_light')] || POOL[0]; for (const id of Object.keys(M.SIG)) { const c = POOL.find(x => x.id === id); if (!c) continue; const b = h('button', '', c.name + ' · ' + c.mv); b.onclick = () => M.superCut(c, c.mv, '#ffd23a', false, foe, 180000 + Math.floor(Math.random() * 90000)); p.append(b) } document.body.append(p) } catch (e) { console.warn('supers', e) } }
+  if (new URLSearchParams(location.search).has('supers')) { try { const M = await import('./super-fx.js?v=s7nosp'); const p = h('div', 'sx-test'); p.innerHTML = '<b>SUPER ATTACK TEST</b>'; const foe = BYKEY[Object.keys(BYKEY).find(k => BYKEY[k].id === 'kira_light')] || POOL[0]; for (const id of Object.keys(M.SIG)) { const c = POOL.find(x => x.id === id); if (!c) continue; const b = h('button', '', c.name + ' · ' + c.mv); b.onclick = () => M.superCut(c, c.mv, '#ffd23a', false, foe, 180000 + Math.floor(Math.random() * 90000)); p.append(b) } document.body.append(p) } catch (e) { console.warn('supers', e) } }
   if (!window.AUT_NEXT && introDue()) { try { await playIntro({ team: P.team.map(k => k && BYKEY[k] || null), pool: POOL, cardImg, eff, sfx, name: (() => { try { return myPub().name || 'PLAYER' } catch { return 'PLAYER' } })(), level: (ST.level && ST.level.lv) || 1, tierCol }) } catch (e) { console.warn('intro', e) } }
   await showPatchNotes(P, async version => !(await act('ackPatchNotes', { version })).error)
   try { await showArrivals({ P, POOL, cardImg, eff, ANAME, act, ascPreview: c => ascendCard({ ...eff(c), ascension: c.ascension }) }) } catch (e) { console.warn('arrivals', e) }
@@ -1757,7 +1757,7 @@ function retryPanel(el, alternate) {
 // ================= BATTLE =================
 PAGES.battle = el => window.AUT_NEXT ? nextBattlePage(el) : battlePage(el)
 function nextBattlePage(el) {
-  const box = h('section', 'nx-battle', '<small>SEVEN STARS · TEST BUILD</small><h2>BATTLE</h2><p>3v3 card battles. Pick 3 of your squad, the first pick leads. Ultimates play signature sprite cutscenes.</p>')
+  const box = h('section', 'nx-battle', '<small>SEVEN STARS · TEST BUILD</small><h2>BATTLE</h2><p>3v3 card battles. Pick 3 of your squad, the first pick leads. Ultimates play signature cutscenes with the card itself.</p>')
   const team = P.team.filter(Boolean).map(k => BYKEY[k]).filter(Boolean), row = h('div', 'nx-team'); team.forEach(c => row.append(cardImg(eff(c), 160))); box.append(row)
   const b = h('button', 'btn gold big', '⚔ FIGHT · SAIYAN SAGA'); b.onclick = () => startBattle({ mode: 'quick', id: 's7-saiyan', label: 'SEVEN STARS', name: 'Saiyan Saga · Test Fight', level: 3, boost: 1, team: POOL.slice(0, 3).map(c => c.key), playerTeam: P.team.filter(Boolean) }); box.append(b)
   box.append(h('p', 'muted', 'New rules: 4 Energy to start, max 8, +3 a turn. Strike/Blast 1 · Special 3 · Ultimate 5 (once per turn). Keep attacking until you press END TURN · +5% combo per action.'))

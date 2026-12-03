@@ -239,7 +239,7 @@ export const SIG = {
         for (let k = 0; k < 3; k++) { g.strokeStyle = rgba(k % 2 ? RED : BLUE, .6 * a); g.lineWidth = 2; g.beginPath(); g.ellipse(px, py, RR * 1.1, RR * .35, t * .006 + k * 1.05, 0, 7); g.stroke() }
         if (fuse > .3 && fire < .5) E.text('虚式「茈」', W * .5, H * .2, 96, [220, 180, 255], a, 0) } } },
 
-  // ===== AUT Next · Saiyan Saga sprite signatures (sprite poses drive the cutscene) =====
+  // ===== AUT Next · Saiyan Saga signatures (card-driven: the card itself performs the move) =====
   goku_ss: { col: '#58b8ff', long: 1, clearTitle: true, quote: '"Ka… me… ha… me…"',
     draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) {
       const PW = Math.min(H * .56, W * .42), hx = cx + PW * .24, hy = cy - PW * .02, BL = [90, 190, 255], charge = ease.out(seg(p, 0, .5)), fire = ease.out(seg(p, .5, .72))

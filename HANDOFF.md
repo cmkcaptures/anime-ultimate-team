@@ -426,3 +426,4 @@ Engine helpers on `E`: `orb(x,y,r,C,a)`, `beam(sx,sy,len,base,t,a,layers,dir)`, 
 - Supers: Luffy Nika rebuilt (toon white sun-burst world, Drums of Liberation beat rings + bouncy DON, inflating cartoon fist w/ ink outline, Armament Haki coating + red Conqueror lightning, stretching rubber arm, squash/stretch, SHISHISHI). Boruto rebuilt (Jōgan eye opens, near-invisible tiny rasengan w/ ripple, staged pop-pop-POP expansions into a 5-arm spiral galaxy with wind shells + debris sucked in). Debug: set window.__SX_T = ms to freeze a cutscene at an exact time.
 
 - Seven Stars: Deep Space UI (dark Legends-style). Home + Squad Formation rebuilt around cards, gear rig added (display-only), battle restyled over the real arena art. See next/HANDOFF.md.
+- Seven Stars: sprites removed (cards perform attacks), Fighters screen redesigned. See next/HANDOFF.md.

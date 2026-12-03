@@ -116,9 +116,41 @@ function squad(el) {
   wire(el)
 }
 
+// ---------------- FIGHTERS ----------------
+let FSEL = null, FFIL = 'ALL'
+function fighters(el) {
+  const P = X.P(), owned = X.owned().map(c => X.eff(c))
+  const cats = ['ALL', ...Array.from(new Set(owned.flatMap(c => c.cat || []))).slice(0, 5)]
+  if (FFIL !== 'ALL' && !cats.includes(FFIL)) FFIL = 'ALL'
+  const list = FFIL === 'ALL' ? owned : owned.filter(c => (c.cat || []).includes(FFIL))
+  const cur = list.find(c => c.key === FSEL) || list[0] || null
+  el.classList.add('ss-page', 'ss-squad-page', 'ss-fighters-page')
+  el.innerHTML = `${layers()}${topBar('FIGHTERS')}
+    <div class="ss-pool" style="left:16vh;top:20vh;width:46vh;height:46vh"></div>
+    <div class="ss-fcount"><b>${list.length}</b><small>FIGHTER${list.length === 1 ? '' : 'S'}</small></div>
+    <div class="ss-ffilt">${cats.map(c => `<button class="glass ch ${c === FFIL ? 'on' : ''}" data-fil="${esc(c)}">${esc(c.toUpperCase())}</button>`).join('')}</div>
+    <div class="ss-fgrid">${list.map(c => sCard(c, { cls: (cur && c.key === cur.key ? 'sel ' : '') + (P.team.includes(c.key) ? 'inteam' : '') })).join('')}
+      ${Array.from({ length: Math.max(0, 8 - list.length) }, () => '<div class="sc-empty"></div>').join('')}</div>
+    ${cur ? `<aside class="ss-panel glass ch2">
+      <div class="ss-pn"><h2>${esc(cur.name)}</h2>${P.team.includes(cur.key) ? '<span class="ss-badge">IN SQUAD</span>' : ''}</div>
+      <div style="display:flex;gap:.6vh;align-items:center"><span class="ss-ver">${esc(cur.ver || '')}</span><span class="ss-stars">${stars(cur.dia)}</span></div>
+      <div class="ss-fovr"><small>OVR</small><b>${cur.ovr || 0}</b><span class="chip ki">${esc(cur.role || 'FIGHTER')}</span></div>
+      <div class="ss-fstats">${['PWR', 'SPD', 'ENG', 'TEC', 'DEF', 'IQ'].map((k, i) => `<div><small>${k}</small><b>${(cur.st || [])[i] ?? '-'}</b></div>`).join('')}</div>
+      <div class="ss-fcats">${(cur.cat || []).map(t => `<span class="chip ki">${esc(t.toUpperCase())}</span>`).join('') || '<span class="chip ki">NO CATEGORIES</span>'}</div>
+      ${cur.lead ? `<div class="ss-skill"><span class="lab">LEADER SKILL</span><b>${esc(cur.lead.cats.join(' & ').toUpperCase())}</b>
+        <ul><li>+${cur.lead.pct}% HP</li><li>+${cur.lead.pct}% ATK &amp; DEF</li>${cur.lead.ki ? `<li>+${cur.lead.ki} Energy per turn</li>` : ''}</ul></div>` : ''}
+      <div class="ss-z"><span class="lab cy">Z ABILITY</span><p>${esc((cur.pas?.d || '').split('Z Ability:')[1] || '—')}</p></div>
+      <button class="ss-btn y ss-save" data-ss="team"><b>EDIT SQUAD</b></button></aside>` : ''}
+    <div class="ss-vig"></div>${bottomNav('cards')}`
+  el.querySelectorAll('[data-fil]').forEach(b => b.onclick = () => { FFIL = b.dataset.fil; X.rerender() })
+  el.querySelectorAll('.ss-fgrid .sc[data-key]').forEach(b => b.onclick = () => { FSEL = b.dataset.key; X.rerender() })
+  wire(el)
+}
+
 export function installS7(ctx) {
   X = ctx
   document.body.classList.add('s7')
   ctx.PAGES.home = home
   ctx.PAGES.team = squad
+  ctx.PAGES.cards = fighters
 }

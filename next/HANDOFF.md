@@ -44,3 +44,22 @@ dark DB-Legends-style treatment, which CSS *is* good at. Cards are shown as card
 - Battle: NOT rewritten. The existing AUT battle DOM and arena backgrounds are kept; `body.s7 #arena`
   rules add vignette, per-side glow pools, angled actives, glass plates, chamfered hand cards and a
   gold END TURN. Safe visual props only, so battle.js logic is untouched.
+
+## Sprites removed + Fighters screen (2026-12-03)
+Sprites are gone from Seven Stars. The cards themselves perform the attacks.
+
+- Deleted `sprite` from nx_goku/vegeta/piccolo in cards-list.json, and deleted the three
+  `next/assets/*_ss-v2.webp` atlases. `superCut()` branches on `card.sprite`, so with no sprite data it
+  falls back to card-art mode automatically — the signature effects (Kamehameha beam, Galick Gun, etc.)
+  are canvas-drawn and were never sprite-dependent, so they all still play. Verified: the cutscene now
+  shows Goku's CARD performing the move with the foe's card reacting.
+- `sigKey` is kept on all three; that is what maps a card to its signature in `SIG`.
+- The sprite-mode code path in super-fx.js is left in place (harmless, used by nothing now). If a
+  character ever needs sprites again, re-adding a `sprite` object to the card is all it takes.
+- `next/lab.html` (the old sprite battle lab) remains shelved and unused.
+
+### Fighters screen
+`ctx.PAGES.cards = fighters` in seven-stars.js. Card grid on the left (scrolls, auto-fill), category
+filter chips built from the cards' own `cat` arrays, and a detail panel on the right.
+- Stats come from `card.ovr` and `card.st` (a 6-array), labelled PWR / SPD / ENG / TEC / DEF / IQ —
+  the same order the main game uses in cardkit.js and battle.js. There are no hp/atk/def fields.
