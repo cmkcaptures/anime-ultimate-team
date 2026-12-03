@@ -176,3 +176,12 @@ was pulled up to [93,80,85,81,92,80]; a band check runs in the wave scripts now.
 - The 1-6 squad tabs now say saved squads come later rather than silently doing nothing.
 - Gotcha: `.sc::after` is the full-card scrim at `inset: 0`. Any `.sc...::after` override must set
   `top: auto` or it covers the whole card and hides the art.
+
+## Roster wave 3 (2026-12-03) - Cell & Buu sagas, 30 fighters
+Adds the **Majin** category to `S7_CATS`.
+- **Mythic (5 now)** - Kid Buu (95), Gohan SSJ2 (95), Goku Super Saiyan Awakened (94), Future Trunks (93)
+- **Legendary** - Super Buu (92), Frieza Final Form (92), Android 17 & 18 (91), Gohan Super Saiyan (89),
+  Majin Buu Innocent (88)
+- **Rare** - Vegeta SSJ (80), Goku SSJ (80), Buuhan (80), Android 16 (79), Imperfect Cell (76)
+Note the deliberate inversion: the *first* Super Saiyan transformations of Goku and Vegeta are
+Extremes, while their later awakened forms are Mythic. Rarity tracks the moment, not the character.
