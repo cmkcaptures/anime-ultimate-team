@@ -391,41 +391,48 @@ export function createRenderer(canvas, readState) {
       right = rx,
       leftPose = 0,
       rightPose = 0;
+    let cam = { zoom: 1, fx: width / 2, fy: y - size * 0.5, sx: 0, sy: 0, flash: 0 };
     if (move) {
-      const enemy = move.side === "enemy",
-        source = enemy ? rx : lx,
-        dest = enemy ? lx : rx,
-        sign = enemy ? -1 : 1;
-      const rush =
-        move.kind === "ultimate"
-          ? out(segment(progress, 0.35, 0.6)) - out(segment(progress, 0.82, 1))
-          : out(segment(progress, 0, 0.38)) - out(segment(progress, 0.65, 1));
-      const offset = Math.abs(dest - source) * 0.4 * rush * sign;
-      const pose =
-        move.kind === "ultimate"
-          ? progress < 0.35
-            ? "charge"
-            : "ult"
-          : move.kind === "special"
-            ? progress < 0.3 ? "windup" : "blast"
-            : progress < 0.2 ? "dash" : progress < 0.35 ? "windup" : "strike";
-      const landed = !move.results?.every((r) => r.dodged), hurt = landed && progress > 0.55 && progress < 0.85 ? "hurt" : 0;
-      if (enemy) {
-        right += offset;
-        rightPose = pose;
-        leftPose = hurt;
-        left -= Math.sin(segment(progress, 0.5, 1) * Math.PI) * 12;
+      const enemy = move.side === "enemy", dir = enemy ? -1 : 1, home = enemy ? rx : lx, foeHome = enemy ? lx : rx;
+      const landed = !move.results?.every((r) => r.dodged), contactX = foeHome - dir * size * 0.42;
+      const kind = move.kind, rush = kind === "strike" || (kind === "special" && move.attacker === "goku_ss");
+      // contact moments (progress) per move
+      const contacts = kind === "strike" ? [0.42] : move.attacker === "goku_ss" ? [0.45, 0.58, 0.71] : move.attacker === "vegeta_ss" ? [0.48, 0.57, 0.66, 0.75, 0.84] : move.attacker === "piccolo_ss" ? [0.62] : [0.55];
+      let ax = home, pose = "idle", dx = 0, dPose = 0;
+      if (kind === "ultimate") { pose = progress < 0.35 ? "charge" : "ult"; }
+      else if (rush) {
+        const back = segment(progress, 0, 0.15), go = segment(progress, 0.15, contacts[0]), ret = segment(progress, 0.8, 0.97);
+        ax = home - dir * 18 * Math.sin(back * Math.PI) + (contactX - home) * (go * go) * (1 - ret) ;
+        pose = progress < 0.15 ? "windup" : progress < contacts[0] ? "dash" : progress < 0.8 ? (contacts.length > 1 ? (Math.floor((progress - contacts[0]) / 0.065) % 2 ? "windup" : "strike") : "strike") : "dash";
+        if (progress >= 0.97) pose = "idle";
       } else {
-        left += offset;
-        leftPose = pose;
-        rightPose = hurt;
-        right += Math.sin(segment(progress, 0.5, 1) * Math.PI) * 12;
+        // projectile specials: step in, wind up, release
+        ax = home + dir * size * 0.12 * Math.sin(segment(progress, 0, 0.3) * Math.PI / 2) * (1 - segment(progress, 0.85, 1));
+        pose = progress < 0.3 ? "windup" : progress < 0.88 ? "blast" : "idle";
       }
-      if (move.attacker === "natsu" && !move.transformed) {
+      // defender: flinch + knockback on every landed contact, slide back home afterwards
+      let kb = 0, hurtNow = false, flash = 0, shake = 0;
+      for (const c of contacts) { const k = segment(progress, c, c + 0.12); if (progress >= c && landed) { kb += 26 * (1 - (1 - k) ** 3); if (progress < c + 0.12) hurtNow = true; } const f = progress >= c && progress < c + 0.05 ? 1 - (progress - c) / 0.05 : 0; flash = Math.max(flash, f); shake = Math.max(shake, progress >= c && progress < c + 0.14 ? 1 - (progress - c) / 0.14 : 0); }
+      if (kind !== "ultimate" && landed) { const settle = segment(progress, 0.86, 1); dx = dir * kb * (1 - settle); dPose = progress > contacts[0] && progress < 0.9 ? "hurt" : 0; }
+      if (!landed && progress > contacts[0] - 0.05 && progress < contacts[0] + 0.2) dx = dir * size * 0.18 * Math.sin(segment(progress, contacts[0] - 0.05, contacts[0] + 0.2) * Math.PI); // dodge sidestep
+      if (enemy) { right = ax; rightPose = pose; left = foeHome + dx; leftPose = dPose; }
+      else { left = ax; leftPose = pose; right = foeHome + dx; rightPose = dPose; }
+      // camera: drift toward the action, punch in on contact, shake on impact
+      if (kind !== "ultimate") {
+        const engage = Math.sin(segment(progress, 0.05, 0.95) * Math.PI);
+        cam.fx = width / 2 + (foeHome - width / 2) * 0.35 * engage;
+        cam.zoom = 1 + 0.06 * engage + 0.08 * shake;
+        cam.sx = (Math.random() - 0.5) * 18 * shake; cam.sy = (Math.random() - 0.5) * 12 * shake;
+        cam.flash = flash * (landed ? 0.35 : 0);
+        cam.hit = landed && flash > 0 ? { x: foeHome + dx, y: y - size * 0.5 } : null;
+      }
+      if (move.attacker === "natsu" && !move.transformed && kind === "ultimate") {
         if (enemy) rightPose = progress < 0.35 ? 0 : progress < 0.6 ? 1 : 2;
         else leftPose = progress < 0.35 ? 0 : progress < 0.6 ? 1 : 2;
       }
     }
+    // apply camera to everything drawn in the world
+    g.setTransform(dpr * cam.zoom, 0, 0, dpr * cam.zoom, dpr * (cam.fx * (1 - cam.zoom) + cam.sx), dpr * (cam.fy * (1 - cam.zoom) + cam.sy));
     const heat = move?.attacker === "natsu" ? 0.45 : 0.08;
     background(now / 1000, heat);
     for (const x of [left, right]) {
@@ -441,8 +448,12 @@ export function createRenderer(canvas, readState) {
     auras(a, left, y, size, now); auras(b, right, y, size, now);
     const ghost = (u, x, pose, mirror) => { if (u?.sheet === 12 && (pose === "dash" || pose === "strike")) for (const k of [2, 1]) sprite(u, x - (mirror ? -1 : 1) * k * size * 0.09, y, size, pose, mirror, 0.18 / k); };
     if (move) { if (move.side === "enemy") ghost(b, right, rightPose, true); else ghost(a, left, leftPose, false); }
-    const shake = (pose) => (pose === "hurt" ? (Math.random() - 0.5) * 10 : 0);
+    const shake = () => 0;
+    const whiteA = cam.hit && move && move.side === "enemy", whiteB = cam.hit && move && move.side !== "enemy";
+    if (whiteA) { g.save(); g.filter = "brightness(4) saturate(0)"; }
     if (a) sprite(a, left + shake(leftPose), y + Math.sin(now * 0.003) * 1.5, size, leftPose);
+    if (whiteA) g.restore();
+    if (whiteB) { g.save(); g.filter = "brightness(4) saturate(0)"; }
     if (b)
       sprite(
         b,
@@ -452,6 +463,8 @@ export function createRenderer(canvas, readState) {
         rightPose,
         true,
       );
+    if (whiteB) { g.restore(); }
+    if (cam.hit) { const hx = cam.hit.x; g.save(); g.globalCompositeOperation = "lighter"; for (let i = 0; i < 5; i++) { const gr = g.createRadialGradient(hx + (i - 2) * 14, y, 0, hx + (i - 2) * 14, y, 40); gr.addColorStop(0, "rgba(220,200,190,.28)"); gr.addColorStop(1, "rgba(220,200,190,0)"); g.fillStyle = gr; g.fillRect(hx - 120, y - 50, 240, 80); } g.restore(); }
     if (move) {
       const enemy = move.side === "enemy",
         sx = enemy ? right : left,
@@ -542,17 +555,21 @@ export function createRenderer(canvas, readState) {
       if (impact > 0 && progress < 0.95) {
         g.save();
         g.textAlign = "center";
-        g.font = "800 " + Math.max(20, size * 0.15) + "px Barlow,Arial";
+        const pop = 1 + (1 - Math.min(1, impact * 4)) * 0.8;
+        g.translate(tx, y - size * 0.86 - impact * 26); g.scale(pop, pop); g.translate(-tx, -(y - size * 0.86 - impact * 26));
+        g.font = "900 " + Math.max(30, size * 0.22) + "px Teko, Barlow, Arial";
+        g.lineWidth = 6; g.strokeStyle = "#000"; g.strokeText(allDodged ? "DODGE" : move.damage.toLocaleString(), tx, y - size * 0.86 - impact * 26);
         g.shadowColor = "#000";
         g.shadowBlur = 15;
         g.fillStyle = allDodged ? "#b5e8ff" : "#ffdfb2";
         g.fillText(
           allDodged ? "DODGE" : move.damage.toLocaleString(),
           tx,
-          y - size * 0.86 - impact * 16,
+          y - size * 0.86 - impact * 26,
         );
         g.restore();
       }
+      if (cam.flash > 0) { g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = "rgba(255,255,255," + cam.flash + ")"; g.fillRect(0, 0, width, height); }
       if (progress >= 1) {
         const resolve = animation.resolve;
         animation = null;
@@ -574,8 +591,8 @@ export function createRenderer(canvas, readState) {
             event.kind === "ultimate"
               ? 3.6
               : event.kind === "special"
-                ? 1.45
-                : 1.05,
+                ? 1.75
+                : 1.25,
           resolve,
         };
       });
