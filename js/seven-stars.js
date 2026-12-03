@@ -12,12 +12,15 @@ const IC = {
   filter: SV('<path d="M5 9h38L29 26v14l-10 5V26z"/>'),
 }
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
-const RNAME = { M: 'MYTHIC', X: 'RAINBOW', L: 'LEGEND', E: 'EPIC', R: 'RARE', C: 'COMMON' }
+// Seven Stars ships three rarities for now: Rare, Legendary, Mythic. Rainbow (X) comes later.
+export const S7_RARITY = { R: 'RARE', L: 'LEGENDARY', M: 'MYTHIC' }
+const RNAME = { ...S7_RARITY, X: 'RAINBOW', E: 'EPIC', C: 'COMMON' }
+const rOf = c => (S7_RARITY[c?.r] ? c.r : 'R')
 const stars = n => '★'.repeat(Math.max(1, Math.min(7, n || 3)))
 // a card, shown as a card
 function sCard(c, { cls = '', w = '', name = true, key = true } = {}) {
   if (!c) return `<div class="sc-empty ${cls}" style="${w ? 'width:' + w : ''}">+</div>`
-  return `<div class="sc ${cls}" style="${w ? 'width:' + w : ''}"${key ? ` data-key="${esc(c.key)}"` : ''}>
+  return `<div class="sc r-${rOf(c)} ${cls}" style="${w ? 'width:' + w : ''}"${key ? ` data-key="${esc(c.key)}"` : ''}>
     <u style="background-image:url('${c.url}')"></u>
     <span class="rr">${RNAME[c.r] || 'CARD'}</span><span class="st">${stars(c.dia)}</span>
     ${name ? `<span class="nm"><b>${esc(c.name)}</b><s>${esc(c.ver || '')}</s></span>` : ''}</div>`
@@ -154,7 +157,7 @@ function openProfile(key) {
   const raw = X.BYKEY[key]; if (!raw) return
   const c = X.eff(raw), P = X.P(), inSquad = P.team.includes(c.key)
   closeProfile()
-  const o = document.createElement('div'); o.className = 'ss-prof'
+  const o = document.createElement('div'); o.className = 'ss-prof r-' + rOf(c)
   o.innerHTML = `<div class="ss-prof-bd"></div>
     <div class="ss-prof-box glass ch2">
       <button class="ss-prof-x" aria-label="Close">✕</button>
@@ -162,7 +165,7 @@ function openProfile(key) {
         ${inSquad ? '<span class="ss-prof-tag">IN SQUAD</span>' : ''}</div>
       <div class="ss-prof-main">
         <div class="ss-pn"><h2>${esc(c.name)}</h2><span class="ss-stars">${stars(c.dia)}</span></div>
-        <div class="ss-prof-sub"><span class="ss-ver">${esc(c.ver || '')}</span>
+        <div class="ss-prof-sub"><span class="ss-rr-big">${RNAME[c.r] || 'CARD'}</span><span class="ss-ver">${esc(c.ver || '')}</span>
           <span class="chip ki">${esc(c.role || 'FIGHTER')}</span>
           <span class="ss-prof-ovr"><small>OVR</small><b>${c.ovr || 0}</b></span></div>
         <div class="ss-prof-stats">${STATN.map((k, i) => { const v = (c.st || [])[i] ?? 0

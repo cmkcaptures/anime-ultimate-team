@@ -428,3 +428,4 @@ Engine helpers on `E`: `orb(x,y,r,C,a)`, `beam(sx,sy,len,base,t,a,layers,dir)`, 
 - Seven Stars: Deep Space UI (dark Legends-style). Home + Squad Formation rebuilt around cards, gear rig added (display-only), battle restyled over the real arena art. See next/HANDOFF.md.
 - Seven Stars: sprites removed (cards perform attacks), Fighters screen redesigned. See next/HANDOFF.md.
 - Seven Stars: long-press any card for a full profile popup (stats, kit, leader skill, Z ability, gear).
+- Seven Stars: three rarities (Rare/Legendary/Mythic) with distinct card frames; Rainbow deferred.

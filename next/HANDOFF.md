@@ -82,3 +82,25 @@ a click inside `.ss-prof`. If you add other press-and-hold gestures, do the same
 
 Verified: long-press opens from Home hero, Squad front row and the Fighters grid; close button works;
 a short tap still swaps squad members as before.
+
+## Rarities (2026-12-03)
+Seven Stars ships THREE rarities for now. Rainbow (`X`) is deliberately held back.
+
+`export const S7_RARITY = { R: 'RARE', L: 'LEGENDARY', M: 'MYTHIC' }` in seven-stars.js.
+`rOf(card)` falls back to `R` for anything outside that set, so a stray E/C/X card still renders.
+
+Frames (`.sc.r-R` / `.r-L` / `.r-M` in seven-stars.css):
+- R — silver-blue ring, cool label.
+- L — gold ring with a warm glow.
+- M — magenta/violet ring, stronger glow, plus an animated foil sweep (`ssFoil`) over the card.
+`.lead` and `.sel` rings are declared after the rarity rules so they still win on squad screens.
+The profile popup carries `r-<R|L|M>` on its root and tints its big rarity chip and panel border to match.
+
+When Rainbow lands: add `X: 'RAINBOW'` to S7_RARITY, add a `.sc.r-X` frame, and give it a stronger
+prismatic treatment than `ssFoil`.
+
+### Art hand-off convention for new cards
+Put art in `atg/` named `<R>_nx_<id>.webp` (e.g. `M_nx_gohan_saiyan.webp`) and set `url` to that path.
+Portrait, roughly 3:4, character centred with headroom — the card crops to `background-position: 50% 16%`.
+Cards carry `next: true` so the main game filters them out, plus `cat` (categories), `lead`, `aura`,
+`pas`, `mv` (signature name), `tx[0]` (its description), `ovr` and `st` (6 values: PWR/SPD/ENG/TEC/DEF/IQ).

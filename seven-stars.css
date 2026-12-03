@@ -262,3 +262,23 @@ body.s7 #arena .ar-stage { font-family: Anton, sans-serif; font-style: italic; l
 .ss-prof-box { background: linear-gradient(180deg, #16386b 0%, #0d2448 42%, #071630 100%);
   border: 1px solid #5fc8ff66; box-shadow: 0 3vh 7vh #000a, inset 0 .5vh 0 #ffffff1f; backdrop-filter: none }
 .ss-prof-bd { background: #02070fe8 }
+
+/* ---------- rarity frames: Rare / Legendary / Mythic (Rainbow comes later) ---------- */
+.sc.r-R { box-shadow: 0 1.4vh 3vh #00060f99, 0 0 0 .22vh #9fc4e8 }
+.sc.r-R .rr { background: linear-gradient(135deg, #eef6ff, #8fb3d4); color: #16304d }
+.sc.r-L { box-shadow: 0 1.4vh 3vh #00060f99, 0 0 0 .24vh #ffcf3d, 0 0 2vh #ffab1c44 }
+.sc.r-L .rr { background: linear-gradient(135deg, #ffe176, #d99400); color: #2a1c00 }
+.sc.r-M { box-shadow: 0 1.4vh 3vh #00060f99, 0 0 0 .26vh #ff6ad8, 0 0 2.6vh #c44bff66 }
+.sc.r-M .rr { background: linear-gradient(135deg, #ffc6f5, #b23bff 60%, #6a1bd8); color: #fff; text-shadow: 0 .1vh .2vh #0008 }
+.sc.r-M::before { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background: linear-gradient(126deg, #0000 38%, #ff8ae633 48%, #7ad0ff33 56%, #0000 66%); background-size: 240% 100%;
+  animation: ssFoil 4.6s ease-in-out infinite }
+@keyframes ssFoil { 0% { background-position: 130% 0 } 55%, 100% { background-position: -40% 0 } }
+/* leader / selected rings still win over the rarity ring */
+.sc.lead { box-shadow: 0 1.4vh 3vh #00060f99, 0 0 0 .3vh var(--yel), 0 0 3vh #ffab1c66 }
+.sc.sel { box-shadow: 0 1.4vh 3vh #00060f99, 0 0 0 .3vh #4fd8ff, 0 0 3vh #2fb8ff77 }
+.ss-rr-big { padding: .1vh .9vh; font: 400 1.6vh/1.7 Anton, sans-serif; font-style: italic }
+.ss-prof.r-R .ss-rr-big { background: linear-gradient(135deg, #eef6ff, #8fb3d4); color: #16304d }
+.ss-prof.r-L .ss-rr-big { background: linear-gradient(135deg, #ffe176, #d99400); color: #2a1c00 }
+.ss-prof.r-M .ss-rr-big { background: linear-gradient(135deg, #ffc6f5, #b23bff 60%, #6a1bd8); color: #fff }
+.ss-prof.r-M .ss-prof-box { border-color: #ff6ad877; box-shadow: 0 3vh 7vh #000a, 0 0 6vh #c44bff33, inset 0 .5vh 0 #ffffff1f }
