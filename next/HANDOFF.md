@@ -125,3 +125,13 @@ Design intent per tier, mirroring Legends:
 
 Visually, Extremes are deliberately plainer (flatter ring, slightly desaturated art) and Limiteds get
 the strongest ring, glow and the foil sweep. The profile popup prints the Legends tier under the name.
+
+## Extremes are weak, like Legends EX
+Rare (`r: 'R'`) = the EX tier: support/filler, simple kits, **no Ultimate at all**.
+- `ultimate()` in js/battle.js returns null for `S7 && card.r === 'R'`, so the engine can never fire one.
+- The HUD hides the `.ar-ult` button for an Extreme (`exNoUlt`). The `hidden` attribute alone is not
+  enough here and **a stylesheet rule does not win the cascade on this button** (even
+  `.ar-ult { display: none !important }` injected at the end of head loses), so the HUD sets
+  `style="display:none!important"` inline and removes it again for non-Extremes. Don't "tidy" that
+  back into CSS.
+- Bands stay as mapped: R 70-80 OVR / 66-82 stats, L 84-92 / 80-94, M 93-99 / 90-99.

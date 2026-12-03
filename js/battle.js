@@ -1468,6 +1468,8 @@ function clearShinobiBuffs(fighter, damageOnly = false) {
 
 function ultimate(B, who, choice) {
   const me = B[who], foe = B[who === 'you' ? 'ai' : 'you'], a = act(me), d = act(foe)
+  // Seven Stars: Extremes (rarity R) are the Legends EX tier - no Ultimate at all, by design.
+  if (S7 && a.card && a.card.r === 'R') return null
   if (me.gauge < GAUGE_MAX || a.ko || d.ko || (me.turnPve && (S7 ? (me.pveUlt || me.ki < 5) : (me.pveActed || me.ki < 4)))) return null
   if (me.turnPve) { if (S7) { me.pveUlt = true; me.ki -= 5; me.pveCount = (me.pveCount || 0) + 1 } else { me.pveActed = true; me.ki -= 4 } }
   me.reworkAction = (me.reworkAction || 0) + 1
@@ -3407,7 +3409,13 @@ export function startBattle(stage) {
       if (next) tb.setAttribute('aria-label', 'Transform to ' + next.ver + '. ' + status + '. ' + next.requirement)
       else tb.removeAttribute('aria-label')
     }
-    const u = $a('.ar-ult'); u.disabled = false; u.setAttribute('aria-disabled', String(!my || s.gauge < GAUGE_MAX || (s.turnPve && s.ki < 4))); u.classList.toggle('ready', s.gauge >= GAUGE_MAX)
+    const u = $a('.ar-ult'); u.disabled = false
+    // Seven Stars: Extremes have no Ultimate, so hide the control rather than leave it dead
+    const exNoUlt = S7 && act(s) && act(s).card && act(s).card.r === 'R'
+    u.hidden = !!exNoUlt
+    // a stylesheet rule loses the cascade here, so take the control out of the layout inline
+    if (exNoUlt) u.style.setProperty('display', 'none', 'important'); else u.style.removeProperty('display')
+    u.setAttribute('aria-disabled', String(!my || exNoUlt || s.gauge < GAUGE_MAX || (s.turnPve && s.ki < 4))); u.classList.toggle('ready', !exNoUlt && s.gauge >= GAUGE_MAX)
     const ult = signatureUltimate(f, act(B.ai)) || ultOf(f.card)
     u.style.setProperty('--g', s.gauge / GAUGE_MAX); u.querySelector('small').textContent = s.gauge >= GAUGE_MAX ? (s.turnPve ? '4 ENERGY · ' : '') + ult[0] : Math.floor(s.gauge) + '%'; u.title = ult.join(': ')
     if (mission) {
