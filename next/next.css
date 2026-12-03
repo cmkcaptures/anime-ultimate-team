@@ -814,3 +814,6 @@ dialog .close {
     right: 4%;
   }
 }
+
+/* 12-pose (4x3) sprite atlases */
+[style*="-v2.webp"] { background-size: 400% 300% !important }

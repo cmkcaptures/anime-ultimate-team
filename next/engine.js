@@ -1,5 +1,8 @@
 // AUT Next has its own state, rules and roster. No imports from the original game.
 export const ROSTER = [
+  { id: "goku_ss", sheet: 12, name: "Goku", form: "Saiyan Saga", series: "Dragon Ball", hp: 4800, strike: 480, special: 880, ultimate: 1650, color: "#ff9a3a", role: "Practice fighter", specialName: "Kaioken Rush", ultimateName: "Kamehameha", description: "Practice kit while this character is designed. 12-pose sprite." },
+  { id: "vegeta_ss", sheet: 12, name: "Vegeta", form: "Saiyan Saga", series: "Dragon Ball", hp: 4700, strike: 500, special: 920, ultimate: 1700, color: "#7d8cff", role: "Practice fighter", specialName: "Rapid Ki Barrage", ultimateName: "Galick Gun", description: "Practice kit while this character is designed. 12-pose sprite." },
+  { id: "piccolo_ss", sheet: 12, name: "Piccolo", form: "Saiyan Saga", series: "Dragon Ball", hp: 5200, strike: 450, special: 850, ultimate: 1600, color: "#7be06a", role: "Practice fighter", specialName: "Masenko", ultimateName: "Special Beam Cannon", description: "Practice kit while this character is designed. 12-pose sprite." },
   {
     id: "natsu",
     name: "Natsu",
@@ -132,7 +135,7 @@ export function createBattle(ids, random = Math.random) {
     active: 0,
     enemyActive: 0,
     team: ids.map(make),
-    enemies: ["gogeta", "boruto", "gon"].map(make),
+    enemies: (ids.some((i) => ["gogeta", "boruto", "gon"].includes(i)) ? ["goku_ss", "vegeta_ss", "piccolo_ss"].filter((i) => !ids.includes(i)).concat(["natsu", "luffy"]).slice(0, 3) : ["gogeta", "boruto", "gon"]).map(make),
     switched: false,
     events: [],
     winner: null,

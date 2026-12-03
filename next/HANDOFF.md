@@ -1,5 +1,8 @@
 # AUT Next handoff
 
+## 3 Dec 2026 · Claude · Saiyan Saga sprites (12-pose)
+Micke supplied 4x3 / 12-pose sheets (Downloads/ATG/Sprites/AUT-Final-Sprite-Sheets: saiyan saga goku / vegeta saiyan saga / piccolo saiyan saga). New slicer tools/sprites/slice.py → next/assets/<id>-v2.webp (1024x768, 256 cells, one scale per character, shared ground line, halo + edge specks trimmed). Pose order: idle, idle2, dash, windup / strike, blast, guard, charge / ult, hurt, ko, win. Roster gained goku_ss, vegeta_ss, piccolo_ss (sheet: 12, PRACTICE kits — not approved). Renderer: loads atlas per roster entry, 12-pose mapping (idle breathing alternates idle/idle2, strike = dash→windup→strike, special = windup→blast, ultimate = charge→ult, defender plays hurt on landed hits, KO pose on 0 HP, win pose for the winner). Old 6-pose sheets still work. Lineup defaults to the Saiyan trio (storage key aut-next-lineup-v2). Known: KO pose slightly clipped on the left in the atlas.
+
 ## 2 Dec 2026 · Codex
 Created isolated /next/ PvE project on the original GitHub Pages site. Six-option lineup selection with three chosen fighters, sprite battlefield, shared Energy, individual gauge, automatic dodge, cooldown switching, forced replacements, Natsu E.N.D. and fixed baseline AI. Separate local-only lineup storage. Source sprites were taken from final approved sheets and packed into small transparent WebP atlases. Four practice character kits are marked provisional. Original AUT is available through the header link.
 

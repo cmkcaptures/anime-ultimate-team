@@ -1,3 +1,4 @@
+import { ROSTER } from "./engine.js?v=next3";
 let g, width, height;
 const clamp = (n) => Math.max(0, Math.min(1, n));
 const segment = (t, a, b) => clamp((t - a) / (b - a));
@@ -226,6 +227,7 @@ function lotus(x, y, p, t) {
   g.restore();
 }
 
+const P12 = { idle: 0, idle2: 1, dash: 2, windup: 3, strike: 4, blast: 5, guard: 6, charge: 7, ult: 8, hurt: 9, ko: 10, win: 11 };
 export function createRenderer(canvas, readState) {
   g = canvas.getContext("2d");
   const images = {};
@@ -234,7 +236,7 @@ export function createRenderer(canvas, readState) {
     disposed = false,
     dpr = 1;
   const ready = Promise.all(
-    ["natsu", "goku", "gogeta", "luffy", "boruto", "gon"].map(
+    ROSTER.map((r) => r.id).map(
       (id) =>
         new Promise((resolve, reject) => {
           const image = new Image();
@@ -243,7 +245,7 @@ export function createRenderer(canvas, readState) {
             resolve();
           };
           image.onerror = () => reject(Error("Could not load " + id));
-          image.src = "assets/" + id + "-v1.webp";
+          image.src = "assets/" + id + (ROSTER.find((r) => r.id === id)?.sheet === 12 ? "-v2.webp" : "-v1.webp");
         }),
     ),
   );
@@ -265,10 +267,14 @@ export function createRenderer(canvas, readState) {
     g.globalAlpha = alpha;
     g.translate(x, y);
     g.scale(mirror ? -1 : 1, 1);
+    const twelve = unit.sheet === 12;
+    if (twelve) pose = typeof pose === "string" ? P12[pose] ?? 0 : pose === 0 ? (Math.floor(performance.now() / 520) % 2) : [0, 2, 4, 9, 7, 8][pose] ?? 0;
+    else if (typeof pose === "string") pose = { idle: 0, dash: 1, windup: 1, strike: 2, blast: 2, hurt: 3, charge: 4, ult: 5, ko: 3, win: 0, guard: 0 }[pose] ?? 0;
+    const cols = twelve ? 4 : 3;
     g.drawImage(
       im,
-      (pose % 3) * 256,
-      Math.floor(pose / 3) * 256,
+      (pose % cols) * 256,
+      Math.floor(pose / cols) * 256,
       256,
       256,
       -size * 0.5,
@@ -313,18 +319,21 @@ export function createRenderer(canvas, readState) {
       const pose =
         move.kind === "ultimate"
           ? progress < 0.35
-            ? 4
-            : 5
-          : progress < 0.35
-            ? 1
-            : 2;
+            ? "charge"
+            : "ult"
+          : move.kind === "special"
+            ? progress < 0.3 ? "windup" : "blast"
+            : progress < 0.2 ? "dash" : progress < 0.35 ? "windup" : "strike";
+      const landed = !move.results?.every((r) => r.dodged), hurt = landed && progress > 0.55 && progress < 0.85 ? "hurt" : 0;
       if (enemy) {
         right += offset;
         rightPose = pose;
+        leftPose = hurt;
         left -= Math.sin(segment(progress, 0.5, 1) * Math.PI) * 12;
       } else {
         left += offset;
         leftPose = pose;
+        rightPose = hurt;
         right += Math.sin(segment(progress, 0.5, 1) * Math.PI) * 12;
       }
       if (move.attacker === "natsu" && !move.transformed) {
@@ -340,6 +349,10 @@ export function createRenderer(canvas, readState) {
       g.ellipse(x, y + 2, size * 0.25, 7, 0, 0, 7);
       g.fill();
     }
+    if (a && a.hp <= 0) leftPose = "ko";
+    if (b && b.hp <= 0) rightPose = "ko";
+    if (state?.winner === "player") leftPose = "win";
+    if (state?.winner === "enemy") rightPose = "win";
     if (a) sprite(a, left, y + Math.sin(now * 0.003) * 1.5, size, leftPose);
     if (b)
       sprite(

@@ -1,12 +1,12 @@
-import { ROSTER, RULES, createBattle } from "./engine.js?v=next2";
-import { createRenderer } from "./renderer.js?v=next1";
+import { ROSTER, RULES, createBattle } from "./engine.js?v=next3";
+import { createRenderer } from "./renderer.js?v=next3";
 const $ = (id) => document.getElementById(id);
-let selected = ["natsu", "goku", "gogeta"],
+let selected = ["goku_ss", "vegeta_ss", "piccolo_ss"],
   battle = null,
   busy = false,
   run = 0;
 try {
-  const saved = JSON.parse(localStorage.getItem("aut-next-lineup-v1"));
+  const saved = JSON.parse(localStorage.getItem("aut-next-lineup-v2"));
   if (
     Array.isArray(saved) &&
     saved.length === 3 &&
@@ -15,7 +15,7 @@ try {
   )
     selected = saved;
 } catch {}
-const art = (id) => "assets/" + id + "-v1.webp";
+const art = (id) => "assets/" + id + (ROSTER.find((r) => r.id === id)?.sheet === 12 ? "-v2.webp" : "-v1.webp");
 const renderer = createRenderer($("scene"), () => battle?.state);
 function roster() {
   $("roster").innerHTML = ROSTER.map((c) => {
@@ -48,7 +48,7 @@ $("roster").onclick = (e) => {
 };
 function persist() {
   try {
-    localStorage.setItem("aut-next-lineup-v1", JSON.stringify(selected));
+    localStorage.setItem("aut-next-lineup-v2", JSON.stringify(selected));
   } catch {}
 }
 async function start() {
