@@ -99,6 +99,7 @@ export const ROSTER = [
       "Practice kit while this character is designed. Uses baseline attacks and the shared Energy and gauge rules.",
   },
 ];
+export const RULES = { energyStart: 4, energyMax: 8, energyPerTurn: 3, cost: { strike: 1, special: 3, ultimate: 5 }, gauge: { strike: 15, special: 25 }, comboStep: 0.05 }
 export function createBattle(ids, random = Math.random) {
   if (
     ids.length !== 3 ||
@@ -121,8 +122,13 @@ export function createBattle(ids, random = Math.random) {
   const state = {
     phase: "player",
     turn: 1,
-    energy: 3,
-    enemyEnergy: 3,
+    energy: RULES.energyStart,
+    enemyEnergy: RULES.energyStart,
+    combo: 0,
+    enemyCombo: 0,
+    ultUsed: false,
+    enemyUltUsed: false,
+    enemyTurns: 0,
     active: 0,
     enemyActive: 0,
     team: ids.map(make),
@@ -166,8 +172,10 @@ export function createBattle(ids, random = Math.random) {
   }
   function nextPlayer() {
     state.turn++;
-    state.energy = Math.min(6, state.energy + 1);
+    state.energy = Math.min(RULES.energyMax, state.energy + RULES.energyPerTurn);
     state.switched = false;
+    state.combo = 0;
+    state.ultUsed = false;
     state.phase = state.team[state.active].hp > 0 ? "player" : "replace";
   }
   function strike(side, kind) {
@@ -179,25 +187,26 @@ export function createBattle(ids, random = Math.random) {
         player ? state.enemyActive : state.active
       ];
     const key = player ? "energy" : "enemyEnergy",
-      cost = kind === "strike" ? 0 : kind === "special" ? 2 : 4;
+      cost = RULES.cost[kind], comboKey = player ? "combo" : "enemyCombo", ultKey = player ? "ultUsed" : "enemyUltUsed";
     if (
       !a ||
       a.hp <= 0 ||
       !d ||
       d.hp <= 0 ||
       state[key] < cost ||
-      (kind === "ultimate" && a.gauge < 100)
+      (kind === "ultimate" && (a.gauge < 100 || state[ultKey]))
     )
       return null;
     state[key] -= cost;
-    if (kind === "strike") state[key] = Math.min(6, state[key] + 1);
-    if (kind === "ultimate") a.gauge = 0;
-    else a.gauge = Math.min(100, a.gauge + (kind === "strike" ? 20 : 30));
+    if (kind === "ultimate") { a.gauge = 0; state[ultKey] = true; }
+    else a.gauge = Math.min(100, a.gauge + RULES.gauge[kind]);
+    const comboMult = 1 + RULES.comboStep * state[comboKey];
+    state[comboKey]++;
     let potency = a[kind];
     if (a.id === "natsu" && a.transformed)
       potency = { strike: 550, special: 1000, ultimate: 1950 }[kind];
     const hits = kind === "ultimate" ? 3 : 1,
-      total = Math.round(potency),
+      total = Math.round(potency * comboMult),
       results = [];
     let gaugeEarned = 0,
       dodgeReward = false,
@@ -247,7 +256,7 @@ export function createBattle(ids, random = Math.random) {
               : a.ultimateName) +
         " · " +
         dealt.toLocaleString() +
-        " damage" +
+        " damage" + (comboMult > 1 ? " · combo ×" + state[comboKey] : "") +
         (dodges ? " · " + dodges + " dodged" : ""),
     );
     if (d.hp <= 0) add(d.name + " was KO’d. Remaining hits stop.");
@@ -258,6 +267,7 @@ export function createBattle(ids, random = Math.random) {
       target: d.id,
       results,
       damage: dealt,
+      combo: state[comboKey],
       transformed: a.transformed,
     };
   }
@@ -274,8 +284,18 @@ export function createBattle(ids, random = Math.random) {
       state.phase = "resolving";
       return result;
     },
+    canAct() {
+      if (state.phase !== "player") return false;
+      return state.energy >= RULES.cost.strike;
+    },
     finishPlayer() {
       if (state.phase !== "resolving") return;
+      if (endCheck()) return;
+      activeEnemy();
+      state.phase = "player";
+    },
+    endTurn() {
+      if (state.phase !== "player") return;
       if (endCheck()) return;
       activeEnemy();
       // Burn expires on the affected side's turns, including while on the bench.
@@ -287,27 +307,37 @@ export function createBattle(ids, random = Math.random) {
         }
       if (endCheck()) return;
       activeEnemy();
-      if (state.turn > 1)
-        state.enemyEnergy = Math.min(6, state.enemyEnergy + 1);
+      if (state.enemyTurns++ > 0)
+        state.enemyEnergy = Math.min(RULES.energyMax, state.enemyEnergy + RULES.energyPerTurn);
+      state.enemyCombo = 0;
+      state.enemyUltUsed = false;
       state.phase = "enemy";
     },
     enemyIntent() {
       const f = state.enemies[state.enemyActive];
       if (!f) return null;
-      return f.gauge >= 100 && state.enemyEnergy >= 4
-        ? "ultimate"
-        : state.enemyEnergy >= 2
-          ? "special"
-          : "strike";
+      if (f.gauge >= 100 && !state.enemyUltUsed && state.enemyEnergy >= RULES.cost.ultimate) return "ultimate";
+      if (f.gauge >= 75 && !state.enemyUltUsed && state.enemyEnergy < RULES.cost.ultimate + RULES.cost.strike) return state.enemyEnergy >= RULES.cost.strike && state.enemyEnergy - RULES.cost.strike >= RULES.cost.ultimate ? "strike" : null;
+      if (state.enemyEnergy >= RULES.cost.special) return "special";
+      if (state.enemyEnergy >= RULES.cost.strike) return "strike";
+      return null;
     },
     enemyAttack() {
       if (state.phase !== "enemy") return null;
-      const result = strike("enemy", this.enemyIntent());
+      const intent = this.enemyIntent();
+      if (!intent) return null;
+      const result = strike("enemy", intent);
       if (result) state.phase = "enemy-resolving";
       return result;
     },
+    enemyContinue() {
+      if (state.phase !== "enemy-resolving") return false;
+      if (endCheck()) return false;
+      state.phase = "enemy";
+      return state.team[state.active].hp > 0 && !!this.enemyIntent();
+    },
     finishEnemy() {
-      if (state.phase !== "enemy-resolving") return;
+      if (state.phase !== "enemy-resolving" && state.phase !== "enemy") return;
       if (endCheck()) return;
       for (const f of state.team)
         if (f.hp > 0 && f.burnTurns > 0) {

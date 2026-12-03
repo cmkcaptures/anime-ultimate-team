@@ -8,10 +8,10 @@ Keep new CSS/JS imports versioned through next/index.html. Run root node tools/c
 
 Approved rules
 - Choose three different fighters from six options, first selected is leader. One active per team.
-- Alternating player/enemy turns, one attack per turn. Chance-based dodge per incoming hit. Guard requires an explicit character kit.
-- Shared Energy starts at 3, max 6. Gain 1 at each subsequent player turn. Strike grants 1 Energy +20% gauge. Special costs 2 and grants 30% gauge. Ultimate costs 4 and 100% gauge.
+- Alternating player/enemy turns. A turn has NO attack limit: attack as many times as Energy allows, then End Turn. Chance-based dodge per incoming hit. Guard requires an explicit character kit.
+- Shared Energy starts at 4, max 8. Gain 3 at the start of each later turn (leftover carries over). Strike costs 1 Energy +15% gauge. Special costs 3 Energy +25% gauge. Ultimate costs 5 Energy + 100% gauge, max once per turn. Combo: each consecutive attack in the same turn deals +5% more (resets each turn). Enemies use the same rules. (Locked by Micke 3 Dec 2026; numbers in engine.js RULES, tune there.)
 - Each damaging hit grants 10% gauge, max 20% per enemy turn. Benched fighters retain gauge.
-- Free switch before attack, once per turn. Outgoing unit sits out the NEXT TWO FULL player turns, then is selectable. Forced KO replacement bypasses cooldown and keeps the player's next attack.
+- Free switch at any point in your turn, once per turn. Outgoing unit sits out the NEXT TWO FULL player turns, then is selectable. Forced KO replacement bypasses cooldown and keeps the player's next attack.
 - Multi-hit attacks stop on target KO. All three enemies must be KO'd to win.
 - Transform conditions are kit-specific. Transformation preserves HP percentage and gauge, keeps attack available and persists through switching.
 - Leader and auras use selected three only. Bench support requires explicit kit text.

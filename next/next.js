@@ -1,4 +1,4 @@
-import { ROSTER, createBattle } from "./engine.js?v=next1";
+import { ROSTER, RULES, createBattle } from "./engine.js?v=next2";
 import { createRenderer } from "./renderer.js?v=next1";
 const $ = (id) => document.getElementById(id);
 let selected = ["natsu", "goku", "gogeta"],
@@ -134,10 +134,10 @@ function render() {
             ? "Resolving…"
             : "Your move";
   $("energy").innerHTML = Array.from(
-    { length: 6 },
+    { length: RULES.energyMax },
     (_, i) => `<i class="energy-pip ${i < s.energy ? "on" : ""}"></i>`,
   ).join("");
-  $("energy").setAttribute("aria-label", s.energy + " of 6 Energy");
+  $("energy").setAttribute("aria-label", s.energy + " of " + RULES.energyMax + " Energy");
   $("playerInfo").innerHTML = info(f);
   if (enemy) $("enemyInfo").innerHTML = info(enemy);
   $("team").innerHTML = s.team.map((f, i) => teamButton(f, i)).join("");
@@ -146,17 +146,17 @@ function render() {
     .join("");
   $("switchHint").textContent = s.switched
     ? "Switched this turn"
-    : "Free · before attack";
+    : "Free · once per turn";
   const allowed = !busy && s.phase === "player";
   $("actions").innerHTML =
     s.phase === "replace"
       ? '<div class="forced">Your active fighter was KO’d. Select a surviving teammate above. Cooldowns are bypassed.</div>'
-      : `<button data-move="strike" ${allowed ? "" : "disabled"}><strong>Strike</strong><small>Free · +1 Energy · +20% gauge</small></button><button data-move="special" ${allowed && s.energy >= 2 ? "" : "disabled"}><strong>Special</strong><small>2 Energy · +30% gauge</small></button><button class="ult" data-move="ultimate" ${allowed && s.energy >= 4 && f.gauge >= 100 ? "" : "disabled"}><strong>Ultimate</strong><small>4 Energy · 100% gauge</small></button><button class="transform" id="transform" ${allowed && f.id === "natsu" && !f.transformed && f.attacks >= 3 ? "" : "disabled"}><strong>${f.transformed ? "E.N.D. active" : "Transform"}</strong><small>${f.id === "natsu" ? "3 attacking turns · free action" : "Character-specific mechanic"}</small></button>`;
+      : `<button data-move="strike" ${allowed && s.energy >= 1 ? "" : "disabled"}><strong>Strike</strong><small>1 Energy · +15% gauge</small></button><button data-move="special" ${allowed && s.energy >= 3 ? "" : "disabled"}><strong>Special</strong><small>3 Energy · +25% gauge</small></button><button class="ult" data-move="ultimate" ${allowed && s.energy >= 5 && f.gauge >= 100 && !s.ultUsed ? "" : "disabled"}><strong>Ultimate</strong><small>${s.ultUsed ? "Used this turn" : "5 Energy · 100% gauge"}</small></button><button class="endturn" id="endTurn" ${allowed ? "" : "disabled"}><strong>End turn</strong><small>${s.combo ? "Combo ×" + s.combo + " · " : ""}${s.energy} Energy carries over</small></button><button class="transform" id="transform" ${allowed && f.id === "natsu" && !f.transformed && f.attacks >= 3 ? "" : "disabled"}><strong>${f.transformed ? "E.N.D. active" : "Transform"}</strong><small>${f.id === "natsu" ? "3 attacking turns · free action" : "Character-specific mechanic"}</small></button>`;
   const intent = battle.enemyIntent();
   $("intent").textContent = enemy
     ? "Enemy Energy " +
       s.enemyEnergy +
-      "/6 · " +
+      "/" + RULES.energyMax + " · " +
       (s.phase === "enemy"
         ? "Preparing " + intent
         : "Defeat all three opponents.")
@@ -186,6 +186,7 @@ $("team").onclick = (e) => {
 $("actions").onclick = async (e) => {
   const move = e.target.closest("[data-move]");
   if (move) await attack(move.dataset.move);
+  else if (e.target.closest("#endTurn")) await endTurn();
   else if (e.target.closest("#transform") && battle?.transform()) {
     $("message").textContent = "E.N.D. awakened. You can still attack.";
     render();
@@ -211,28 +212,42 @@ async function attack(kind) {
   await renderer.play(event);
   if (generation !== run) return;
   battle.finishPlayer();
+  busy = false;
   render();
-  if (battle.state.phase === "enemy") {
+  if (battle.state.phase === "player") {
+    if (!battle.canAct()) return endTurn();
+    $("message").textContent = (event.combo > 1 ? "Combo ×" + event.combo + "! " : "") + "Keep attacking, or end your turn.";
+  }
+}
+async function endTurn() {
+  if (!battle || busy || battle.state.phase !== "player") return;
+  busy = true;
+  const generation = run;
+  battle.endTurn();
+  render();
+  while (battle.state.phase === "enemy") {
     const enemy = battle.state.enemies[battle.state.enemyActive];
-    $("message").textContent =
-      enemy.name + " prepares " + battle.enemyIntent() + ".";
-    await wait(650);
+    const intent = battle.enemyIntent();
+    if (!intent) break;
+    $("message").textContent = enemy.name + " uses " + intent + ".";
+    await wait(450);
     if (generation !== run) return;
     const response = battle.enemyAttack();
-    if (response) {
-      render();
-      await renderer.play(response);
-      if (generation !== run) return;
-      battle.finishEnemy();
-    }
+    if (!response) break;
+    render();
+    await renderer.play(response);
+    if (generation !== run) return;
+    if (!battle.enemyContinue()) break;
+    render();
   }
+  if (battle.state.phase === "enemy" || battle.state.phase === "enemy-resolving") battle.finishEnemy();
   busy = false;
   render();
   if (battle.state.phase !== "ended")
     $("message").textContent =
       battle.state.phase === "replace"
         ? "Choose a surviving fighter to enter."
-        : "Your turn. Switch or attack.";
+        : "Your turn · " + battle.state.energy + " Energy. Attack as much as your Energy allows.";
 }
 $("kitButton").onclick = () => {
   if (!battle) return;
