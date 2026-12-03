@@ -48,7 +48,7 @@ function home(el) {
   el.classList.add('ss-page', 'ss-home-page')
   el.innerHTML = `${layers()}${topBar('')}
     <div class="ss-pool" style="left:7vw;top:15vh;width:52vh;height:52vh"></div>
-    <div class="ss-heroCard">${sCard(lead, { cls: 'lead', key: false })}</div>
+    <div class="ss-heroCard">${sCard(lead, { cls: 'lead' })}</div>
     <div class="ss-heroChips">${lead?.lead ? `<span class="chip ki">LEADER</span><span class="chip up">${esc(lead.lead.cats[0].toUpperCase())} +${lead.lead.pct}%</span>` : ''}</div>
     <div class="ss-saga"><div class="ss-kick">CONTINUE YOUR SAGA</div><h2>SAIYAN SAGA</h2>
       <span class="ss-tag glass">CHAPTER 1 • STAGE ${done + 1}</span>
@@ -56,7 +56,7 @@ function home(el) {
     <button class="ss-btn y ch ss-story" data-act="story"><b>STORY</b><small>CONTINUE</small><i>›</i></button>
     <button class="ss-btn c ch ss-battle" data-ss="battle"><b>BATTLE</b><small>CHOOSE A FIGHT</small><i>›</i></button>
     <div class="ss-mysquad glass ch" data-ss="team"><b>MY<br>SQUAD</b>
-      ${team.slice(0, 3).map((c, i) => sCard(c, { cls: i === 0 ? 'lead' : '', name: false, key: false, w: '6vh' })).join('')}
+      ${team.slice(0, 3).map((c, i) => sCard(c, { cls: i === 0 ? 'lead' : '', name: false, w: '6vh' })).join('')}
       <em>${IC.edit} EDIT</em></div>
     <button class="ss-event glass ch">${sCard(team[1], { name: false, key: false, w: '4.6vh' })}
       <div><b>THE SAIYAN INVASION</b><br><small>CHAPTER 1</small></div></button>
@@ -73,7 +73,7 @@ function squad(el) {
   const LI = X.leaderInfo(team.slice(0, 3).filter(Boolean)), power = X.teamPower(team.filter(Boolean))
   const owned = X.owned().map(c => X.eff(c))
   const slot = (i, big) => team[i]
-    ? sCard(team[i], { cls: (i === 0 ? 'lead ' : '') + (SEL === i ? 'sel ' : '') + (big ? 'big' : ''), key: false }).replace('<div class="sc ', `<div data-slot="${i}" class="sc `)
+    ? sCard(team[i], { cls: (i === 0 ? 'lead ' : '') + (SEL === i ? 'sel ' : '') + (big ? 'big' : '') }).replace('<div class="sc ', `<div data-slot="${i}" class="sc `)
     : `<div class="sc-empty ${SEL === i ? 'sel' : ''} ${big ? 'big' : ''}" data-slot="${i}">+</div>`
   // gear rig: same 3-slot shape as the main game (Gold / Silver / Bronze), no items wired up yet
   const rig = `<div class="ss-rig"><span class="lab">GEAR</span>
@@ -147,10 +147,72 @@ function fighters(el) {
   wire(el)
 }
 
+// ---------------- PROFILE (long-press any card) ----------------
+const STATN = ['PWR', 'SPD', 'ENG', 'TEC', 'DEF', 'IQ']
+function closeProfile() { const o = document.querySelector('.ss-prof'); if (o) { o.classList.add('out'); setTimeout(() => o.remove(), 180) } }
+function openProfile(key) {
+  const raw = X.BYKEY[key]; if (!raw) return
+  const c = X.eff(raw), P = X.P(), inSquad = P.team.includes(c.key)
+  closeProfile()
+  const o = document.createElement('div'); o.className = 'ss-prof'
+  o.innerHTML = `<div class="ss-prof-bd"></div>
+    <div class="ss-prof-box glass ch2">
+      <button class="ss-prof-x" aria-label="Close">✕</button>
+      <div class="ss-prof-art">${sCard(c, { key: false })}
+        ${inSquad ? '<span class="ss-prof-tag">IN SQUAD</span>' : ''}</div>
+      <div class="ss-prof-main">
+        <div class="ss-pn"><h2>${esc(c.name)}</h2><span class="ss-stars">${stars(c.dia)}</span></div>
+        <div class="ss-prof-sub"><span class="ss-ver">${esc(c.ver || '')}</span>
+          <span class="chip ki">${esc(c.role || 'FIGHTER')}</span>
+          <span class="ss-prof-ovr"><small>OVR</small><b>${c.ovr || 0}</b></span></div>
+        <div class="ss-prof-stats">${STATN.map((k, i) => { const v = (c.st || [])[i] ?? 0
+          return `<div><small>${k}</small><i><u style="width:${Math.max(4, Math.min(100, v))}%"></u></i><b>${v || '-'}</b></div>` }).join('')}</div>
+        <div class="ss-fcats">${(c.cat || []).map(t => `<span class="chip ki">${esc(t.toUpperCase())}</span>`).join('')}</div>
+        <div class="ss-prof-kit">
+          <div class="ss-prof-mv"><span class="lab">SIGNATURE</span><b>${esc(c.mv || 'None')}</b>
+            <p>${esc((c.tx && c.tx[0]) || 'No description yet.')}</p></div>
+          ${c.lead ? `<div class="ss-skill"><span class="lab">LEADER SKILL</span><b>${esc(c.lead.cats.join(' & ').toUpperCase())}</b>
+            <ul><li>+${c.lead.pct}% HP</li><li>+${c.lead.pct}% ATK &amp; DEF</li>${c.lead.ki ? `<li>+${c.lead.ki} Energy per turn</li>` : ''}</ul></div>` : ''}
+          <div class="ss-z"><span class="lab cy">${esc(c.pas?.n || 'Z ABILITY')}</span><p>${esc((c.pas?.d || '').split('Z Ability:')[1] || c.pas?.d || '—')}</p></div>
+          <div class="ss-rig"><span class="lab">GEAR</span>
+            <div class="ss-rigrow">
+              <div class="ss-slot g"><i>G</i><b>+</b><small>SLOT 1</small></div>
+              <div class="ss-slot s"><i>S</i><b>+</b><small>SLOT 2</small></div>
+              <div class="ss-slot b"><i>B</i><b>+</b><small>SLOT 3</small></div>
+              <div class="ss-rigtot"><b>+0</b><small>GEAR POWER</small></div></div></div>
+        </div></div></div>`
+  document.body.append(o)
+  o.querySelector('.ss-prof-x').onclick = closeProfile
+  o.querySelector('.ss-prof-bd').onclick = closeProfile
+  o.querySelectorAll('.ss-slot').forEach(s => s.onclick = () => X.toast('Gear comes to Seven Stars next'))
+}
+// long-press (and right-click) on any card opens the profile; installed once, survives rerenders
+let LPT = null, LPAT = 0
+function installLongPress() {
+  const cardOf = e => e.target.closest && e.target.closest('.sc[data-key]')
+  const cancel = () => { if (LPT) { clearTimeout(LPT); LPT = null } }
+  document.addEventListener('pointerdown', e => {
+    if (!document.body.classList.contains('s7') || e.button === 2) return
+    const el = cardOf(e); if (!el) return
+    cancel(); LPT = setTimeout(() => { LPT = null; LPAT = Date.now(); el.classList.add('held'); setTimeout(() => el.classList.remove('held'), 300); openProfile(el.dataset.key) }, 420)
+  }, true)
+  for (const ev of ['pointerup', 'pointercancel', 'pointermove', 'scroll']) document.addEventListener(ev, cancel, true)
+  // swallow only the click that the long-press itself produced: time-bounded, and never inside the popup
+  document.addEventListener('click', e => {
+    if (!LPAT || Date.now() - LPAT > 500) return
+    LPAT = 0
+    if (e.target.closest && e.target.closest('.ss-prof')) return
+    e.stopPropagation(); e.preventDefault()
+  }, true)
+  document.addEventListener('contextmenu', e => { const el = cardOf(e); if (el && document.body.classList.contains('s7')) { e.preventDefault(); openProfile(el.dataset.key) } })
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeProfile() })
+}
+
 export function installS7(ctx) {
   X = ctx
   document.body.classList.add('s7')
   ctx.PAGES.home = home
   ctx.PAGES.team = squad
   ctx.PAGES.cards = fighters
+  installLongPress()
 }

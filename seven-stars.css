@@ -221,3 +221,44 @@ body.s7 #arena .ar-stage { font-family: Anton, sans-serif; font-style: italic; l
 .ss-fstats b { font-size: 2.2vh; color: #fff }
 .ss-fcats { display: flex; flex-wrap: wrap; gap: .4vh }
 .ss-fighters-page .ss-panel { top: 8vh }
+
+/* ---------- PROFILE popup (long-press a card) ---------- */
+.sc.held { transform: scale(.95) !important; filter: brightness(1.2) }
+.ss-prof { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; font-family: Anton, Impact, sans-serif;
+  --cy: #42e5ff; --yel: #ffd93d; --yel2: #f0a800; animation: ssProfIn .18s ease-out both }
+.ss-prof.out { animation: ssProfIn .16s ease-in reverse both }
+@keyframes ssProfIn { from { opacity: 0 } }
+.ss-prof-bd { position: absolute; inset: 0; background: #02070fd9; backdrop-filter: blur(6px) }
+.ss-prof-box { position: relative; z-index: 2; width: min(104vh, 94vw); max-height: 92vh; display: grid;
+  grid-template-columns: 30vh 1fr; gap: 2.4vh; padding: 2.4vh; color: #fff; animation: ssProfPop .22s cubic-bezier(.2,1.2,.3,1) both }
+@keyframes ssProfPop { from { opacity: 0; transform: translateY(2.4vh) scale(.97) } }
+.ss-prof-x { position: absolute; right: 1.4vh; top: 1.4vh; z-index: 5; width: 4.4vh; height: 4.4vh; border-radius: 50%;
+  background: #ffffff1a; border: 1px solid #ffffff2b; color: #fff; font-size: 2vh; cursor: pointer }
+.ss-prof-x:hover { background: #ffffff2e }
+.ss-prof-art { position: relative }
+.ss-prof-art .sc { width: 100%; cursor: default }
+.ss-prof-art .sc:hover { transform: none }
+.ss-prof-tag { position: absolute; left: 50%; bottom: -1.6vh; transform: translateX(-50%); padding: .3vh 1.4vh;
+  font: 400 1.6vh/1.6 Anton, sans-serif; font-style: italic; background: linear-gradient(180deg, #ffe176, var(--yel2)); color: #2a1c00 }
+.ss-prof-main { display: grid; gap: 1.2vh; align-content: start; overflow-y: auto; padding-right: .8vh; min-height: 0 }
+.ss-prof-main::-webkit-scrollbar { width: .7vh } .ss-prof-main::-webkit-scrollbar-thumb { background: #2fb8ff55; border-radius: 1vh }
+.ss-prof-main h2 { font-size: 5.2vh; line-height: .92; font-weight: 400; font-style: italic; margin: 0 }
+.ss-prof-sub { display: flex; align-items: center; gap: .8vh; flex-wrap: wrap }
+.ss-prof-ovr { margin-left: auto; display: flex; align-items: baseline; gap: .6vh }
+.ss-prof-ovr small { font: 400 1.5vh/1 Anton, sans-serif; font-style: italic; color: #9fd8ff; letter-spacing: .2em }
+.ss-prof-ovr b { font-size: 3.6vh; color: var(--yel); font-style: italic; font-weight: 400 }
+.ss-prof-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: .6vh 2vh;
+  border-top: 1px solid #ffffff26; border-bottom: 1px solid #ffffff26; padding: 1.2vh 0 }
+.ss-prof-stats div { display: flex; align-items: center; gap: .8vh }
+.ss-prof-stats small { width: 5vh; font: 400 1.5vh/1 Anton, sans-serif; font-style: italic; color: #9fd8ff; letter-spacing: .12em }
+.ss-prof-stats i { flex: 1; height: 1.2vh; background: #0b2246; border: 1px solid #ffffff1f; overflow: hidden; transform: skewX(-20deg) }
+.ss-prof-stats i u { display: block; height: 100%; background: linear-gradient(90deg, #1b86e8, #8ff2ff); box-shadow: 0 0 1vh #2fd0ff88 }
+.ss-prof-stats b { width: 4vh; text-align: right; font-size: 2vh; font-style: italic; font-weight: 400 }
+.ss-prof-kit { display: grid; gap: 1.2vh }
+.ss-prof-mv { display: grid; gap: .4vh; padding: 1.2vh; background: #ffd93d14; border: 1px solid #ffd93d4d }
+.ss-prof-mv b { font-size: 3.2vh; font-style: italic; font-weight: 400; color: var(--yel) }
+.ss-prof-mv p { font: 400 1.7vh/1.4 Inter, system-ui, sans-serif; color: #e8f2ff; margin: 0 }
+@media (max-aspect-ratio: 13/10) { .ss-prof-box { grid-template-columns: 1fr; max-height: 94vh } .ss-prof-art { display: none } }
+.ss-prof-box { background: linear-gradient(180deg, #16386b 0%, #0d2448 42%, #071630 100%);
+  border: 1px solid #5fc8ff66; box-shadow: 0 3vh 7vh #000a, inset 0 .5vh 0 #ffffff1f; backdrop-filter: none }
+.ss-prof-bd { background: #02070fe8 }

@@ -63,3 +63,22 @@ Sprites are gone from Seven Stars. The cards themselves perform the attacks.
 filter chips built from the cards' own `cat` arrays, and a detail panel on the right.
 - Stats come from `card.ovr` and `card.st` (a 6-array), labelled PWR / SPD / ENG / TEC / DEF / IQ —
   the same order the main game uses in cardkit.js and battle.js. There are no hp/atk/def fields.
+
+## Card profile popup (2026-12-03)
+Long-press (420ms) — or right-click on desktop — any card on any Seven Stars screen opens a full
+profile. `openProfile(key)` / `closeProfile()` in seven-stars.js; `installLongPress()` is called once
+from `installS7`, binds at document level in the capture phase, so it keeps working across rerenders
+and on cards that did not exist when it was installed.
+
+Shows: card art, name, stars, version, role, OVR, all six stats (PWR/SPD/ENG/TEC/DEF/IQ) with bars,
+category chips, SIGNATURE (`card.mv` + `card.tx[0]`), leader skill, Z ability and the gear rig.
+Close with the X, the backdrop, or Escape.
+
+GOTCHA worth remembering: the long-press has to swallow the click its own pointerup produces, or the
+card's normal tap fires too. The first version set a boolean flag that was only cleared by the next
+click — which meant the click after a long-press (usually the popup's own close button) got eaten and
+the popup looked frozen. It is now time-bounded (`LPAT` timestamp, 500ms window) and never suppresses
+a click inside `.ss-prof`. If you add other press-and-hold gestures, do the same.
+
+Verified: long-press opens from Home hero, Squad front row and the Fighters grid; close button works;
+a short tap still swaps squad members as before.
