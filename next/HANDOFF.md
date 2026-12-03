@@ -1,5 +1,8 @@
 # AUT Next handoff
 
+## 3 Dec 2026 · Claude · DIRECTION CHANGE: /next/ = SEVEN STARS (Dragon Ball only)
+Micke decided: main site stays AUT (all anime). /next/ is a separate Dragon Ball-only CARD game named **Seven Stars**, same UI as AUT. Battles stay CARD battles (not sprite battles). Sprites are ONLY used in signature-move cutscenes (super-fx.js sprite mode). The sprite battle lab (lab.html) is shelved, kept for reference only. Renamed: title, boot screen and sidebar logo (#nav::before) say SEVEN STARS. Open question: battle rules for Seven Stars (new Energy 4/8/+3 rules vs current AUT card rules) — ask Micke.
+
 ## 3 Dec 2026 · Claude · Attack choreography + camera
 renderer.js frame(): strikes (and Goku's Kaioken Rush) now wind up, dash all the way to the opponent (contactX = foe − 0.42·size), hit at defined contact moments (strike 0.42; Rush 0.45/0.58/0.71; Vegeta barrage 5 pops; Masenko 0.62), then dash back home. Projectile specials step in and fire. Defender: hurt pose + knockback per landed contact, settles home; dodge = sidestep. Camera: drifts toward the target, punches in on contact (zoom), shake on impact; whole-screen white flash and defender white-flash on contact; skid dust. Damage numbers bigger (Teko, outlined, pop then rise). Durations strike 1.25s, special 1.75s. Cache next5.
 
