@@ -431,3 +431,4 @@ Engine helpers on `E`: `orb(x,y,r,C,a)`, `beam(sx,sy,len,base,t,a,layers,dir)`, 
 - Seven Stars: three rarities (Rare/Legendary/Mythic) with distinct card frames; Rainbow deferred.
 - Seven Stars: rarities map to Legends tiers (Rare=Extreme, Legendary=Sparking, Mythic=Legends Limited) with power bands.
 - Seven Stars: Extremes (Rare) have no Ultimate - engine gate + HUD hides the button.
+- Seven Stars roster wave 1: Tien, Gohan, Nappa, Great Ape Vegeta, Yamcha, Saibamen, Cui (10 fighters).

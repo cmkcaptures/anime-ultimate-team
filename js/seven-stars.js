@@ -130,7 +130,10 @@ function squad(el) {
 let FSEL = null, FFIL = 'ALL'
 function fighters(el) {
   const P = X.P(), owned = X.owned().map(c => X.eff(c))
-  const cats = ['ALL', ...Array.from(new Set(owned.flatMap(c => c.cat || []))).slice(0, 5)]
+  // busiest categories first, so the chip row stays useful as the roster grows
+  const tally = {}
+  for (const c of owned) for (const t of c.cat || []) tally[t] = (tally[t] || 0) + 1
+  const cats = ['ALL', ...Object.keys(tally).sort((x, y) => tally[y] - tally[x] || x.localeCompare(y)).slice(0, 8)]
   if (FFIL !== 'ALL' && !cats.includes(FFIL)) FFIL = 'ALL'
   const list = FFIL === 'ALL' ? owned : owned.filter(c => (c.cat || []).includes(FFIL))
   const cur = list.find(c => c.key === FSEL) || list[0] || null

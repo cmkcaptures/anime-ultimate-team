@@ -135,3 +135,14 @@ Rare (`r: 'R'`) = the EX tier: support/filler, simple kits, **no Ultimate at all
   `style="display:none!important"` inline and removes it again for non-Extremes. Don't "tidy" that
   back into CSS.
 - Bands stay as mapped: R 70-80 OVR / 66-82 stats, L 84-92 / 80-94, M 93-99 / 90-99.
+
+## Roster wave 1 (2026-12-03) - 10 fighters
+Added with art in `atg/<R>_nx_<id>.webp`:
+- **Mythic** - Great Ape Vegeta (Moonlit Prince, OVR 96, lead Saiyans/Vegeta Family +50% +1 Energy)
+- **Legendary** - Tien (Tri-Beam, 87), Gohan (Hidden Potential, 85), Nappa (Break Cannon, 88),
+  plus the existing Goku / Vegeta / Piccolo
+- **Rare** - Yamcha (76), Saibamen (72), Cui (74) - Extreme tier, no Ultimate
+
+New category **Earthlings** added to `S7_CATS` in js/battle.js for Tien and Yamcha.
+The Fighters chip row now sorts categories by how many owned cards carry them and shows 8, not the
+first 5 it happened to find.
