@@ -526,3 +526,9 @@ so they keep their state, handlers and the radio panel.
 - Chronicle Break: empty COMING SOON shell on purpose - Micke is designing it.
 - byId() helper: some S7 keys aren't Next/<id>.webp (goku is .jpg), so modes look enemies up by id.
 - tags: engine s7d2, app s7d1, seven-stars.js s7d1, css s7d1.
+
+## 2026-12-04 Dead Zone tuning
+- Bug: in turn-PvE, `baselineTurnEnemies` resets hp/pwr from pveBase AFTER stage.boost / boss multiplier, so S7 Dead Zone boost and boss 45x HP were silently wiped. S7 modes now pass `hp`/`atk`, applied by `s7StageScale` after baseline.
+- S7_DEADZONES hp/atk: DZ-1 1.5/1.3, DZ-2 3.0/1.4, DZ-3 3.9/1.5, DZ-4 1.3/1.6, DZ-5 1.5/1.75; resist 30. Set to ~85% (final ~94%) of the best squad's sim threshold.
+- tools/s7-dz-tune.cjs mirrors the live setup order and binary-searches the HP each squad (starter / meta / counter) can beat. Re-run after any kit or stage change.
+- Boss launch now hp: hpMult/2, atk .9 - not playtested yet.

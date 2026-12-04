@@ -694,7 +694,7 @@ function bossMode(el) {
     <div class="bs-rw">${B.rw.map((r, i) => `<div class="bs-t glass ${me.got.includes(i) ? 'got' : ''}"><b>${r.at.toLocaleString()}</b><small>DAMAGE</small><span>${me.got.includes(i) ? '✓ ' : ''}${esc(r.label)}</span></div>`).join('')}</div>
     <div class="ss-vig"></div>${bottomNav('battle')}`
   el.querySelector('.bs-go').onclick = () => { const t = needSquad(); if (!t) return
-    X.startBattle({ mode: 'boss', id: 0, boss: B.hpMult, bossAb: B.ab, label: 'Daily Boss · ' + c.name, name: c.name, level: 5, team: [B.key], playerTeam: t, s7arena: 'buu' }) }
+    X.startBattle({ mode: 'boss', id: 0, boss: B.hpMult, hp: Math.round(B.hpMult / 2), atk: .9, bossAb: B.ab, label: 'Daily Boss · ' + c.name, name: c.name, level: 5, team: [B.key], playerTeam: t, s7arena: 'buu' }) }
   wire(el)
 }
 function deadZone(el) {
@@ -708,7 +708,7 @@ function deadZone(el) {
       return `<div class="dz-st glass ch2 ${open ? '' : 'locked'} ${clr ? 'done' : ''} ${st.final ? 'final' : ''}" style="--i:${i}">
         <div class="dz-art" style="background-image:url('${boss ? turl(boss.url) : ''}')"><span>DZ-${st.n}${st.final ? ' · FINAL' : ''}</span></div>
         <div class="dz-body"><b>${esc(st.name.toUpperCase())}${clr ? ' <em>✓ CLEARED</em>' : ''}</b>
-          <div class="dz-foes">${st.enemy.map(byId).filter(Boolean).map(c => esc(c.name)).join(' · ')} <i>· ENEMY POWER x${st.boost}</i></div>
+          <div class="dz-foes">${st.enemy.map(byId).filter(Boolean).map(c => esc(c.name)).join(' · ')} <i>· ENEMY HP x${st.hp} · ATK x${st.atk}</i></div>
           <div class="dz-rules">${st.rules.map(r => `<span><b>${esc(r[0])}</b> ${esc(r[1])}</span>`).join('')}</div>
           <div class="dz-weak">WEAK TO: ${st.weak.map(esc).join(', ')} <i>(+${st.weakB}% damage)</i></div>
           <div class="dz-tip">${esc(st.tip)}</div></div>
@@ -717,7 +717,8 @@ function deadZone(el) {
     <div class="ss-vig"></div>${bottomNav('battle')}`
   el.querySelectorAll('[data-dz]').forEach(b => b.onclick = () => { const t = needSquad(); if (!t) return
     const st = Z.stages[+b.dataset.dz], team = st.enemy.map(byId).filter(Boolean).map(c => c.key)
-    X.startBattle({ mode: 'redzone', id: Z.id + ':' + st.n, label: 'Dead Zone · ' + st.name, name: st.name, level: 5, boost: st.boost, team, playerTeam: t,
+    const dmg = st.rules.reduce((n, r) => n + (r[2].dmg || 0), 0)
+    X.startBattle({ mode: 'redzone', id: Z.id + ':' + st.n, label: 'Dead Zone · ' + st.name, name: st.name, level: 5, hp: st.hp, atk: +(st.atk * (1 + dmg / 100)).toFixed(3), team, playerTeam: t,
       pveFloor: st.n, pveFinal: st.final, s7arena: 'buu', rules: Object.assign({ weakTo: st.weak, weakB: st.weakB, resist: st.resist }, ...st.rules.map(r => r[2])) }) })
   wire(el)
 }
