@@ -1927,3 +1927,7 @@ html.s7-calm .sm2-rays, html.s7-calm .sm2-balls i, html.s7-calm .sm2-sparks { an
 .sc.tcg { contain: layout paint }
 /* nothing animates while the tab is in the background */
 html.s7-hid *, html.s7-hid *::before, html.s7-hid *::after { animation-play-state: paused !important }
+/* ---- perf: don't render the menu page underneath an open battle ---- */
+body.s7.in-battle #app, body.s7.in-battle #backdrop { visibility: hidden; content-visibility: hidden }
+/* card images that are still being drawn show nothing, not their alt text */
+body.s7 img:not([src]), body.s7 img[src=""] { visibility: hidden }
