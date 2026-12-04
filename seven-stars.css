@@ -1857,3 +1857,62 @@ body.s7 .ss-squad-page .ss-bench .ss-rowb > * { width: 9.6vh }
 body.s7 #nav button[data-go] { height: clamp(36px, 6.2vh, 56px) !important; min-height: 0 !important; flex: 0 0 clamp(36px, 6.2vh, 56px) !important; max-height: clamp(36px, 6.2vh, 56px) !important }
 body.s7 .s7-brand { padding: clamp(8px, 2.2vh, 22px) 18px clamp(8px, 2vh, 20px) }
 @media (max-height: 860px) { body.s7 #sideProfile { transform: scale(.88); transform-origin: bottom left } }
+
+/* ===== Summon v2 ===== */
+.sm2 .sm-feat, .sm2 .sm-side { display: none }
+.sm2-list { position: absolute; left: 2.4vw; top: 10vh; bottom: 13vh; width: 17vw; z-index: 6; display: flex; flex-direction: column; gap: 1.2vh }
+.sm2-tab { position: relative; height: 11vh; border: 0; padding: 0 1.4vh; text-align: left; cursor: pointer; overflow: hidden; color: #fff;
+  background: rgba(8,10,24,.75); clip-path: polygon(1.2vh 0,100% 0,100% calc(100% - 1.2vh),calc(100% - 1.2vh) 100%,0 100%,0 1.2vh);
+  display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: 1.2vh; transition: transform .2s, filter .2s; filter: saturate(.6) brightness(.75) }
+.sm2-tab i { position: absolute; inset: 0; background-size: cover; background-position: 50% 20%; opacity: .55; mask-image: linear-gradient(90deg, transparent 15%, #000 70%) }
+.sm2-tab b, .sm2-tab small { position: relative }
+.sm2-tab b { font: 900 italic 2.4vh/1 'Sofia Sans Extra Condensed', Anton, sans-serif; letter-spacing: .01em }
+.sm2-tab small { font: 700 1.1vh 'Barlow Condensed', sans-serif; letter-spacing: .2em; color: var(--bc) }
+.sm2-tab::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: .45vh; background: var(--bc) }
+.sm2-tab:hover { filter: none; transform: translateX(.6vh) }
+.sm2-tab.on { filter: none; transform: translateX(1vh); box-shadow: inset 0 0 0 1px var(--bc) }
+.sm2-soon { margin-top: auto; font: 700 1.1vh 'Barlow Condensed', sans-serif; letter-spacing: .3em; color: rgba(200,215,255,.35); text-align: center; border: 1px dashed rgba(200,215,255,.15); padding: 1.6vh 0 }
+.sm2-stage { position: absolute; left: 21vw; right: 2.4vw; top: 10vh; bottom: 13vh; z-index: 5; overflow: hidden;
+  clip-path: polygon(2vh 0,100% 0,100% calc(100% - 2vh),calc(100% - 2vh) 100%,0 100%,0 2vh);
+  background: radial-gradient(120% 90% at 62% 40%, color-mix(in srgb, var(--bc) 30%, transparent), rgba(6,8,20,.92) 62%) }
+.sm2-rays { position: absolute; left: 62%; top: 40%; width: 200vh; height: 200vh; margin: -100vh 0 0 -100vh; opacity: .35;
+  background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--bc) 60%, transparent) 0 4deg, transparent 4deg 14deg); animation: sm2spin 60s linear infinite;
+  mask-image: radial-gradient(circle, #000 5%, transparent 45%) }
+.sm2-ring { position: absolute; left: 62%; top: 42%; width: 62vh; height: 62vh; margin: -31vh 0 0 -31vh; border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--bc) 70%, transparent); box-shadow: 0 0 6vh color-mix(in srgb, var(--bc) 50%, transparent), inset 0 0 6vh color-mix(in srgb, var(--bc) 40%, transparent); animation: sm2pulse 3.2s ease-in-out infinite }
+@keyframes sm2spin { to { transform: rotate(360deg) } }
+@keyframes sm2pulse { 50% { transform: scale(1.06); opacity: .6 } }
+.sm2-arts { position: absolute; left: 34%; right: 0; top: 0; bottom: 0 }
+.sm2-art { position: absolute; inset: -4%; background-size: cover; opacity: 0; transform: scale(1.08) translateX(3%); transition: opacity .9s, transform 5s ease-out;
+  mask-image: linear-gradient(90deg, transparent 0, #000 28%, #000 85%, transparent 100%), linear-gradient(0deg, transparent 0, #000 22%); mask-composite: intersect }
+.sm2-art.on { opacity: 1; transform: scale(1) translateX(0) }
+.sm2-balls i { position: absolute; width: 4.2vh; height: 4.2vh; border-radius: 50%; left: calc(40% + var(--i) * 8%); top: calc(12% + (var(--i) * 37 % 60) * 1%);
+  background: radial-gradient(circle at 35% 30%, #fff6c8, #ffb02a 35%, #e0620a 75%, #7a2a00); box-shadow: 0 0 2vh rgba(255,170,40,.7);
+  display: grid; place-items: center; animation: sm2float calc(5s + var(--i) * .6s) ease-in-out calc(var(--i) * -.8s) infinite; z-index: 2; opacity: .9 }
+.sm2-balls b { font-size: .7vh; color: #d0200a; letter-spacing: -.1em; width: 60%; text-align: center; line-height: 1 }
+@keyframes sm2float { 50% { transform: translateY(-2.4vh) rotate(12deg) } }
+.sm2-sparks i { position: absolute; left: var(--x); bottom: -2vh; width: .5vh; height: .5vh; border-radius: 50%; background: #fff; box-shadow: 0 0 1vh var(--bc);
+  animation: sm2rise calc(4s / var(--s)) linear var(--d) infinite; opacity: 0; z-index: 3 }
+@keyframes sm2rise { 10% { opacity: 1 } 100% { transform: translateY(-80vh); opacity: 0 } }
+.sm2-title { position: absolute; left: 3vh; top: 4vh; z-index: 4; max-width: 40% }
+.sm2-title small { font: 700 1.3vh 'Barlow Condensed', sans-serif; letter-spacing: .3em; color: var(--bc) }
+.sm2-title h2 { margin: .4vh 0; font: 900 italic 8vh/.86 'Sofia Sans Extra Condensed', Anton, sans-serif; color: #fff; text-shadow: 0 .4vh 0 rgba(0,0,0,.4), 0 0 4vh color-mix(in srgb, var(--bc) 60%, transparent); animation: sm2in .6s cubic-bezier(.2,1.3,.3,1) both }
+.sm2-title p { font: 500 1.6vh Inter, sans-serif; color: #b9c6e4; letter-spacing: .04em }
+@keyframes sm2in { from { transform: translateX(-4vh); opacity: 0 } }
+.sm2-who { position: absolute; left: 3vh; top: 27vh; z-index: 4; display: grid; gap: .8vh }
+.sm2-dot { border: 0; background: none; text-align: left; cursor: pointer; padding: .4vh 0 .4vh 1.4vh; border-left: 2px solid rgba(255,255,255,.15); color: rgba(220,230,255,.5); transition: .25s }
+.sm2-dot b { display: block; font: 900 italic 2.2vh/1 'Sofia Sans Extra Condensed', sans-serif } .sm2-dot small { font: 600 1.1vh 'Barlow Condensed', sans-serif; letter-spacing: .14em }
+.sm2-dot.on { color: #fff; border-left-color: var(--bc); padding-left: 2vh }
+.sm2-rates { position: absolute; left: 3vh; bottom: 3vh; z-index: 4; display: flex; gap: .8vh; flex-wrap: wrap; max-width: 36%; align-items: center }
+.sm2-rates span { padding: .5vh 1vh; background: rgba(0,0,0,.45); font: 900 italic 1.9vh 'Sofia Sans Extra Condensed', sans-serif; color: #fff }
+.sm2-rates span i { font: 700 1vh 'Barlow Condensed', sans-serif; letter-spacing: .18em; font-style: normal; margin-right: .6vh; color: #9fb2d8 }
+.sm2-rates .r-M i { color: #ff7ad0 } .sm2-rates .r-L i { color: #ffc83a }
+.sm2-rates em { width: 100%; font: 700 1.1vh 'Barlow Condensed', sans-serif; letter-spacing: .2em; color: #ffc83a; font-style: normal }
+.sm2-pull { position: absolute; right: 3vh; bottom: 3vh; z-index: 5; display: grid; gap: 1vh; justify-items: end }
+.sm2-btns { display: flex; gap: 1.2vh }
+.sm2-btns .ss-btn { min-width: 19vh; height: 7.4vh } .sm2-btns .ss-btn b { font-size: 2.6vh } .sm2-btns .ss-btn small { font-size: 1.1vh }
+.sm2-x10 { animation: sm2glow 2.2s ease-in-out infinite }
+@keyframes sm2glow { 50% { filter: brightness(1.18) drop-shadow(0 0 1.4vh rgba(255,200,58,.7)) } }
+.sm2-free { min-width: 40vh } .sm2-freeoff { font: 700 1.1vh 'Barlow Condensed', sans-serif; letter-spacing: .24em; color: rgba(200,215,255,.5) }
+.sm2-note { font: 500 1.15vh Inter, sans-serif; color: #8fa6c8 }
+html.s7-calm .sm2-rays, html.s7-calm .sm2-balls i, html.s7-calm .sm2-sparks { animation: none !important }
