@@ -1,4 +1,4 @@
-import { S7, isTurnPve, installTurnSide, canTurnSwitch, turnSwitchLeaving, beginTurnSide, damageTurnGauge, fixedTurnHand, preserveRunHp, baselineTurnEnemies, choosePveLineup } from './pve-turns.js?v=s7k1'
+import { S7, isTurnPve, installTurnSide, canTurnSwitch, turnSwitchLeaving, beginTurnSide, damageTurnGauge, fixedTurnHand, preserveRunHp, baselineTurnEnemies, choosePveLineup } from './pve-turns.js?v=ki10'
 import { batchTax, batchDefense, batchTag, batchSpecial, batchUltimate, rewriteLethalHit, batchSupportSpecial } from './first-batch.js?v=balance-pass-1'
 import { chroniclePage } from './chronicle-ui.js?v=s7ch1'
 import { superCut, hasSuper } from './super-fx.js?v=s7sig9'
@@ -33,6 +33,8 @@ export const storyScene = (...a) => scene(...a)
 const AUT_RING = ['ki', 'curse', 'chak', 'haki', 'mana', 'quirk', 'ego', 'breath', 'nen', 'magic', 'devil', 'stand', 'ghoul', 'reiatsu', 'kaiju', 'psychic', 'flame', 'hero']
 // Seven Stars colour wheel (Micke, 4 Dec 2026): Red > Yellow > Purple > Green > Blue > Red.
 // beats() is "the next one round the ring", so the order here IS the wheel.
+// Seven Stars calls the resource Ki (cap 10); the main game keeps Energy
+const EN = () => S7 ? 'Ki' : 'Energy'
 const S7_RING = ['red', 'yellow', 'purple', 'green', 'blue']
 export const S7_COLOURS = S7_RING
 const RING = S7 ? S7_RING : AUT_RING
@@ -362,7 +364,7 @@ function hit(att, def, base, stat, pierce, A, D, kind, ranged = rangedHit(att, k
   if ((A?.turnPve || D?.turnPve) && (att.ko || def.ko)) return { dmg: 0, hpDamage: 0, crit: false, mu: 1, miss: 'KO' }
   const result = legacyHit(att, def, base, stat, pierce, A, D, kind, ranged, mod)
   damageTurnGauge(D, def, result)
-  if (S7 && A && def.ko && PE(att).s7koKi && !def.s7koPaid) { def.s7koPaid = 1; A.ki = Math.min(8, A.ki + PE(att).s7koKi); pasNote(att, 'KO · +' + PE(att).s7koKi + ' ENERGY') }
+  if (S7 && A && def.ko && PE(att).s7koKi && !def.s7koPaid) { def.s7koPaid = 1; A.ki = Math.min(10, A.ki + PE(att).s7koKi); pasNote(att, 'KO · +' + PE(att).s7koKi + ' KI') }
   return result
 }
 function legacyHit(att, def, base, stat, pierce, A, D, kind, ranged = rangedHit(att, kind), mod = {}) {
@@ -1606,13 +1608,13 @@ function ultimate(B, who, choice) {
     if (sig === 'beerus') {
       // SPHERE OF DESTRUCTION - the whole field, through any Guard. A god doesn't pay for it: +2 Energy.
       for (const t of alive(foe)) H(t, base * (t === d ? 1.15 : .7), true, { area: true })
-      if (ev.hits.some(x => x.dmg > 0)) { me.ki = Math.min(8, me.ki + 2); pasNote(a, 'DESTROYER · +2 ENERGY') }
+      if (ev.hits.some(x => x.dmg > 0)) { me.ki = Math.min(10, me.ki + 2); pasNote(a, 'DESTROYER · +2 KI') }
       return finish()
     }
     if (sig === 'golden') {
       // NOVA STRIKE - one golden charge through Guard. A KO hands back 30% of the gauge and 2 Energy.
       H(d, base * 1.45, true, { area: false })
-      if (d.ko) { me.gauge = Math.min(GAUGE_MAX, me.gauge + Math.round(GAUGE_MAX * .3)); me.ki = Math.min(8, me.ki + 2); pasNote(a, 'GOLDEN · +30% ULT +2 ENERGY') }
+      if (d.ko) { me.gauge = Math.min(GAUGE_MAX, me.gauge + Math.round(GAUGE_MAX * .3)); me.ki = Math.min(10, me.ki + 2); pasNote(a, 'GOLDEN · +30% ULT +2 KI') }
       return finish()
     }
     if (sig === 'bardock') {
@@ -3383,7 +3385,7 @@ export function startBattle(stage) {
     el.classList.toggle('low', pct < 30)
     { const bn = el.querySelector('.bnum'), from = bn._hp ?? f.hp, to = f.hp; bn._hp = to; cancelAnimationFrame(bn._raf); if (from === to) bn.textContent = to.toLocaleString() + ' / ' + f.max.toLocaleString(); else { const t0 = performance.now(), D = 520; const step = t => { const k = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - k, 3); bn.textContent = Math.round(from + (to - from) * e).toLocaleString() + ' / ' + f.max.toLocaleString(); if (k < 1) bn._raf = requestAnimationFrame(step) }; bn._raf = requestAnimationFrame(step) } }
     el.querySelector('.battle-ult-readout').textContent = 'ULT ' + Math.floor(s.gauge) + '%'; el.style.setProperty('--g', Math.floor(s.gauge) + '%'); el.style.setProperty('--cc', tcol(f.card))
-    el.querySelector('.be').innerHTML = `⚡ <b>${s.ki}</b>/${s.turnPve ? (S7 ? 8 : 6) : KI_MAX}`
+    el.querySelector('.be').innerHTML = `⚡ <b>${s.ki}</b>/${s.turnPve ? (S7 ? 10 : 6) : KI_MAX}`
     el.querySelector('.bk').innerHTML = s.team.map(g => `<i class="${g.ko ? 'ko' : ''}"></i>`).join('')
     
     $a('.bct-t').textContent = B.over ? 'FINISHED' : B.busy ? 'RESOLVING' : 'YOUR TURN'; { const vs = $a('.bct-vs b'); if (vs) vs.textContent = 'T' + B.turn }
@@ -3404,7 +3406,7 @@ export function startBattle(stage) {
     let tg = a.querySelector('.mtag'); if (!tg) { tg = document.createElement('div'); a.append(tg) } tg.className = 'mtag ' + (mu > 1 ? 'adv' : mu < 1 ? 'weak' : 'none'); tg.textContent = mu > 1 ? 'ADVANTAGE' : mu < 1 ? 'WEAKNESS' : ''
     a.setAttribute('aria-label', (side === 'you' ? 'Your fighter: ' : 'Enemy fighter: ') + battleName(f))
     a.onclick = () => inspect(f, side)
-    ov.querySelector('.ar-plate.' + side + ' .pe').innerHTML = `⚡<b>${s.ki}</b><small>/${s.turnPve ? (S7 ? 8 : 6) : KI_MAX}</small>`
+    ov.querySelector('.ar-plate.' + side + ' .pe').innerHTML = `⚡<b>${s.ki}</b><small>/${s.turnPve ? (S7 ? 10 : 6) : KI_MAX}</small>`
     { const bn0 = $a(`.ar-side.${side} .ar-bench`); bn0.classList.toggle('can-swap', side === 'you' && (!B.you.switched || B.you.conjunction) && !B.busy && !B.over); bn0.classList.toggle('tag-ready', side === 'you' && !B.you.switched && !B.over && (B.you.seq.includes('special') || B.you.ultTurn === B.turn)) }
     ov.querySelector('.ar-plate.' + side + ' .pk').innerHTML = s.team.map(g => `<i class="${g.ko ? 'ko' : ''}"></i>`).join('')
     { const p = passives(s), chips = []; if (p.heal) chips.push(`<b class="pc heal">+${p.heal}% HEAL</b>`); if (p.dr) chips.push(`<b class="pc dr">-${p.dr}% DMG TAKEN</b>`); if (p.dmg) chips.push(`<b class="pc dmg">+${p.dmg}% DMG</b>`); if (p.crit) chips.push(`<b class="pc crit">+${p.crit}% CRIT</b>`); if (p.gauge) chips.push(`<b class="pc gg">+${p.gauge}% ULT/TURN</b>`); ov.querySelector('.ar-plate.' + side + ' .pp').innerHTML = chips.join('') }
@@ -3451,7 +3453,7 @@ export function startBattle(stage) {
     if (kind === 'deathnote' && B.noDeathNote) return 'Death Note is unavailable in this mode.'
     if (kind === 'wing' && !s.team.some(fighter => fighter.ko)) return 'No knocked-out teammate to revive.'
     const missing = Math.max(kind === 'burst' ? 2 : 0, artCost(f, kind, s, B.ai)) - s.ki
-    return missing > 0 ? 'Need ' + missing + ' more Energy.' : ''
+    return missing > 0 ? 'Need ' + missing + ' more ' + EN() + '.' : ''
   }
   function explainUnavailable(title, reason) {
     battleInfo(ov, title, [reason])
@@ -3462,7 +3464,7 @@ export function startBattle(stage) {
     // sandbox: keep ULT lit the whole time, so a signature can be replayed back to back without
     // ending the turn. Topping up here rather than only on the turn roll is the whole point.
     if (stage.sandbox && !B.over) { s.gauge = GAUGE_MAX; s.ki = KI_MAX; s.pveUlt = false; for (const f of s.team) f.pveGauge = GAUGE_MAX }
-    updateMarkup($a('.ar-ki'), `<div class="kring" style="--k:${s.ki / (s.turnPve ? (S7 ? 8 : 6) : KI_MAX)}"><b>${s.ki}</b><small>ENERGY</small></div><div class="kpips">${Array.from({ length: s.turnPve ? (S7 ? 8 : 6) : KI_MAX }, (_, i) => `<i class="${i < s.ki ? 'on' : ''}"></i>`).join('')}</div>`)
+    updateMarkup($a('.ar-ki'), `<div class="kring" style="--k:${s.ki / (s.turnPve ? (S7 ? 10 : 6) : KI_MAX)}"><b>${s.ki}</b><small>${S7 ? 'KI' : 'ENERGY'}</small></div><div class="kpips">${Array.from({ length: s.turnPve ? (S7 ? 10 : 6) : KI_MAX }, (_, i) => `<i class="${i < s.ki ? 'on' : ''}"></i>`).join('')}</div>`)
     const hand = $a('.ar-hand'), f = act(s), hkey = f.card.id + '|' + s.hand.join(',')
     if (hand.dataset.k === hkey && hand.children.length === s.hand.length) { s.hand.forEach((a, i) => { const el = hand.children[i]; el.querySelector('.gem b').textContent = a === 'burst' ? 'ALL' : artCost(f, a, s, B.ai); el.disabled = !my || s.ki < artCost(f, a, s, B.ai) || (a === 'burst' && s.ki < 2) }) }
     else { hand.dataset.k = hkey; hand.innerHTML = ''
@@ -3477,7 +3479,7 @@ export function startBattle(stage) {
         <span class="sym">${ICON[a] || `<b class="tac-ic">${TAC_ICON[a]}</b>`}</span>
         <span class="plate"><b>${sp ? f.card.mv : d.name}</b><small>${sp ? (isAoe(f.card) ? 'HITS ALL ENEMIES' : 'MASSIVE SINGLE HIT') : d.desc.toUpperCase()}</small></span>`
       b.disabled = !my || s.ki < artCost(f, a, s, B.ai) || (a === 'burst' && s.ki < 2)
-      { let lp; b.addEventListener('pointerdown', () => { clearTimeout(lp); lp = setTimeout(() => { b.__lp = 1; battleInfo(ov, sp ? f.card.mv : d.name, [sp ? (f.card.tx || []).join(' ') || d.desc : d.desc, 'Cost: ' + (a === 'burst' ? 'all' : artCost(f, a, s, B.ai)) + ' Energy']) }, 450) }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, () => clearTimeout(lp))); b.addEventListener('contextmenu', e => e.preventDefault()) }
+      { let lp; b.addEventListener('pointerdown', () => { clearTimeout(lp); lp = setTimeout(() => { b.__lp = 1; battleInfo(ov, sp ? f.card.mv : d.name, [sp ? (f.card.tx || []).join(' ') || d.desc : d.desc, 'Cost: ' + (a === 'burst' ? 'all' : artCost(f, a, s, B.ai)) + ' ' + EN()]) }, 450) }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, () => clearTimeout(lp))); b.addEventListener('contextmenu', e => e.preventDefault()) }
       b.onclick = () => { if (b.__lp) { b.__lp = 0; return } doArt(i) }
       hand.append(b)
     }) }
@@ -3535,7 +3537,7 @@ export function startBattle(stage) {
     if (exNoUlt) u.style.setProperty('display', 'none', 'important'); else u.style.removeProperty('display')
     u.setAttribute('aria-disabled', String(!my || exNoUlt || s.gauge < GAUGE_MAX || (s.turnPve && s.ki < 4))); u.classList.toggle('ready', !exNoUlt && s.gauge >= GAUGE_MAX)
     const ult = signatureUltimate(f, act(B.ai)) || ultOf(f.card)
-    u.style.setProperty('--g', s.gauge / GAUGE_MAX); u.querySelector('small').textContent = s.gauge >= GAUGE_MAX ? (s.turnPve ? ULT_KI + ' ENERGY · ' : '') + ult[0] : Math.floor(s.gauge) + '%'; u.title = ult.join(': ')
+    u.style.setProperty('--g', s.gauge / GAUGE_MAX); u.querySelector('small').textContent = s.gauge >= GAUGE_MAX ? (s.turnPve ? ULT_KI + (S7 ? ' KI · ' : ' ENERGY · ') : '') + ult[0] : Math.floor(s.gauge) + '%'; u.title = ult.join(': ')
     if (mission) {
       const counter = $a('.transfer-status'), action = $a('.transfer-action')
       if (operation?.kind === 'work') {
@@ -3549,7 +3551,7 @@ export function startBattle(stage) {
         if (finishAfterWork && steps >= operation.count) counter.textContent = 'Defeat All For One'
         if (!carrierReady()) counter.textContent = 'The marker carrier has fallen'
         action.hidden = !!(finishAfterWork && steps >= operation.count)
-        action.textContent = label + ' · ' + workCost() + ' Energy'
+        action.textContent = label + ' · ' + workCost() + ' ' + EN()
         action.disabled = !canWork() || !my || workedAt === B.turn || s.ki < workCost() || act(s).ko
       } else if (operation?.kind === 'hold') counter.textContent = enemyRounds + ' / ' + operation.count + ' enemy rounds survived'
       else if (operation?.kind === 'threshold') counter.textContent = 'Objective · ' + operation.action
@@ -4031,7 +4033,7 @@ export function startBattle(stage) {
     if (ov.querySelector('.omnipotence-picker')) return
     if (B.busy || B.over) return explainUnavailable('Ultimate', 'Wait for your turn.')
     if (B.you.gauge < GAUGE_MAX) return explainUnavailable('Ultimate', 'Need ' + Math.ceil(GAUGE_MAX - B.you.gauge) + '% more Ultimate gauge.')
-    if (turnPve && B.you.ki < ULT_KI) return explainUnavailable('Ultimate', 'Need ' + ULT_KI + ' Energy and a full personal gauge.')
+    if (turnPve && B.you.ki < ULT_KI) return explainUnavailable('Ultimate', 'Need ' + ULT_KI + ' ' + EN() + ' and a full personal gauge.')
     const kit = PE(act(B.you))
     if (kit.shinobi !== 14 && kit.batch !== 'star') return playerUltimate()
     const picker = document.createElement('div')
@@ -4646,12 +4648,12 @@ const STEPS = [
 // so it gets its own walkthrough. Keep these numbers in step with S7 in pve-turns.js and ULT_KI.
 const S7_STEPS = [
   { t: 'THE GOAL', d: 'Bring <b>three fighters</b>: one fights, two wait on the bench. Knock out all three enemies to win. Your first fighter is your <b>leader</b> and gives the team its Leader Skill.', ic: '🏆' },
-  { t: 'ENERGY', d: 'You start with <b>4 Energy</b>, hold up to <b>8</b>, and gain <b>3</b> at the start of every turn. Energy you don\'t spend carries over.', ic: '⚡' },
+  { t: 'KI', d: 'You start with <b>4 Ki</b>, hold up to <b>10</b>, and gain <b>3</b> at the start of every turn. Ki you don\'t spend carries over.', ic: '⚡' },
   { t: 'ACTIONS', d: '<b>Strike</b> and <b>Blast</b> cost 1. <b>Special</b> costs 3 and is the fighter\'s own move. Keep acting until you run out or press <b>END TURN</b>. Every extra action in the same turn adds <b>+5% combo</b> damage.', ic: '🃏' },
-  { t: 'ULTIMATE', d: 'Each fighter has an Ultimate gauge. Strikes and Blasts fill <b>20%</b>, Specials <b>30%</b>, getting hit <b>10%</b>. A full gauge plus <b>5 Energy</b> fires it, once per turn. Mythics have their own signature Ultimates. <b>Rares have no Ultimate.</b>', ic: '🌟' },
+  { t: 'ULTIMATE', d: 'Each fighter has an Ultimate gauge. Strikes and Blasts fill <b>20%</b>, Specials <b>30%</b>, getting hit <b>10%</b>. A full gauge plus <b>5 Ki</b> fires it, once per turn. Mythics have their own signature Ultimates. <b>Rares have no Ultimate.</b>', ic: '🌟' },
   { t: 'COLOURS', d: 'Every fighter has a colour. <b style="color:#ff5a5a">Red</b> beats <b style="color:#25d366">Green</b> beats <b style="color:#2d9cff">Blue</b> beats <b style="color:#ffcc1f">Yellow</b> beats <b style="color:#b05cff">Purple</b> beats <b style="color:#ff5a5a">Red</b>. Hitting the colour you beat does <b>30% more</b>; hitting the one that beats you does <b>20% less</b>. Watch the <b>ADVANTAGE</b> / <b>WEAKNESS</b> tag over your fighter.', ic: '🎨' },
   { t: 'TAGGING', d: 'Tap a bench fighter to tag them in, <b>once per turn</b>, even after attacking. The fighter who leaves sits out your next <b>two turns</b>. Tagging in the right colour is the main way to turn a fight around.', ic: '🔄' },
-  { t: 'TIPS', d: 'Save Energy for your Ultimate when the gauge is nearly full. Tag a fighter out before they get knocked out. The last fight of each saga is much harder than the stages before it.', ic: '💡' },
+  { t: 'TIPS', d: 'Save Ki for your Ultimate when the gauge is nearly full. Tag a fighter out before they get knocked out. The last fight of each saga is much harder than the stages before it.', ic: '💡' },
 ]
 const tutKey = () => S7 ? 's7-tut' : 'aut-tut'
 

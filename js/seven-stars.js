@@ -118,7 +118,7 @@ function bottomNav(active) {
 // a drifting page word, a light sweep and a ticker of real game tips. All pointer-events: none.
 const TIPS = ['RED beats YELLOW · YELLOW beats PURPLE · PURPLE beats GREEN · GREEN beats BLUE · BLUE beats RED',
   'Advantage hits for +30% · Disadvantage hits for -20%', 'Every extra action in a turn adds +5% combo',
-  'Energy: start on 4, +3 a turn, cap 8', 'Ultimates cost 5 and need a full gauge - once per turn',
+  'Ki: start on 4, +3 a turn, cap 10', 'Ultimates cost 5 and need a full gauge - once per turn',
   'Tagged-out fighters sit out for two turns', 'Each saga ends on a boss wall - bring the right colour',
   'Long-press any card to open its full profile']
 // Faint painted scene behind a page: saga-tinted sky, drifting fog, a big faded fighter
@@ -338,7 +338,7 @@ function squad(el) {
       <div style="display:flex;gap:.6vw;align-items:center"><span class="ss-ver">${esc(lead?.ver || '')}</span><span class="ss-stars">${stars(lead?.dia)}</span></div>
       <div class="ss-rig7"></div>
       <div class="ss-skill"><span class="lab">LEADER SKILL</span><b>${lead?.lead ? esc(lead.lead.cats.join(' & ').toUpperCase()) : '—'}</b>
-        <ul>${lead?.lead ? `<li>+${lead.lead.pct}% HP</li><li>+${lead.lead.pct}% ATK &amp; DEF</li>${lead.lead.ki ? `<li>+${lead.lead.ki} Energy per turn</li>` : ''}` : '<li>No leader set</li>'}</ul></div>
+        <ul>${lead?.lead ? `<li>+${lead.lead.pct}% HP</li><li>+${lead.lead.pct}% ATK &amp; DEF</li>${lead.lead.ki ? `<li>+${lead.lead.ki} Ki per turn</li>` : ''}` : '<li>No leader set</li>'}</ul></div>
       <div class="ss-z"><span class="lab cy">Z ABILITY</span><p>${esc((lead?.pas?.d || '').split('Z Ability:')[1] || '—')}</p></div>${lead?.kit ? `<div class="ss-z"><span class="lab cy">PASSIVE</span><p>${esc(lead.kit)}</p></div>` : ''}
       ${colourBlock(lead)}
       ${sigBlock(lead)}
@@ -478,7 +478,7 @@ function showcase(c, inSquad) {
       <div class="ssf-ovr"><b data-count="${c.ovr || 0}">0</b><small>OVR</small><span>${esc(c.cls || c.role || 'FIGHTER')}</span></div>
       <div class="ssf-stats">${STAT_N.map((k, i) => { const v = (c.st || [])[i] ?? 0; return `<div><small>${k}</small><u><s style="--v:${Math.max(0, Math.min(100, v))}%;--k:${i}"></s></u><b>${v}</b></div>` }).join('')}</div>
       <div class="ssf-lines">
-        ${c.lead ? `<p><em>LEADER</em><b>${esc(c.lead.cats.join(' & ').toUpperCase())}</b> +${c.lead.pct}% HP, ATK &amp; DEF${c.lead.ki ? ' · +' + c.lead.ki + ' Energy a turn' : ''}</p>` : ''}
+        ${c.lead ? `<p><em>LEADER</em><b>${esc(c.lead.cats.join(' & ').toUpperCase())}</b> +${c.lead.pct}% HP, ATK &amp; DEF${c.lead.ki ? ' · +' + c.lead.ki + ' Ki a turn' : ''}</p>` : ''}
         ${z ? `<p><em>Z ABILITY</em>${esc(z.trim())}</p>` : ''}
         ${c.kit ? `<p><em>PASSIVE</em>${esc(c.kit)}</p>` : ''}
         <p><em>COLOUR</em>Beats <b class="c-${beatsOf(c.t)}">${CNAME[beatsOf(c.t)] || ''}</b> · weak to <b class="c-${losesTo(c.t)}">${CNAME[losesTo(c.t)] || ''}</b></p>
@@ -517,7 +517,7 @@ function startStage(saga, st) {
 }
 // ---------------- SIGNATURE TEST ----------------
 // A sandbox for looking at the signature Ultimates on their own: pick a card, it leads a fight
-// against three punching bags, and your gauge and Energy refill every turn so you can fire the
+// against three punching bags, and your gauge and Ki refill every turn so you can fire the
 // Ultimate immediately and as many times as you like. Nothing here touches your save.
 function sigTeam() {
   return [...new Map(Object.values(X.BYKEY).filter(c => c && c.next && c.pas?.e?.s7Ult).map(c => [c.id, c])).values()].sort((a, b) => (b.ovr || 0) - (a.ovr || 0))
@@ -645,7 +645,7 @@ function openProfile(key) {
           ${colourBlock(c)}
           ${sigBlock(c)}
           ${c.lead ? `<div class="ss-skill"><span class="lab">LEADER SKILL</span><b>${esc(c.lead.cats.join(' & ').toUpperCase())}</b>
-            <ul><li>+${c.lead.pct}% HP</li><li>+${c.lead.pct}% ATK &amp; DEF</li>${c.lead.ki ? `<li>+${c.lead.ki} Energy per turn</li>` : ''}</ul></div>` : ''}
+            <ul><li>+${c.lead.pct}% HP</li><li>+${c.lead.pct}% ATK &amp; DEF</li>${c.lead.ki ? `<li>+${c.lead.ki} Ki per turn</li>` : ''}</ul></div>` : ''}
           <div class="ss-z"><span class="lab cy">${esc(c.pas?.n || 'Z ABILITY')}</span><p>${esc((c.pas?.d || '').split('Z Ability:')[1] || c.pas?.d || '—')}</p></div>${c.kit ? `<div class="ss-z"><span class="lab cy">PASSIVE</span><p>${esc(c.kit)}</p></div>` : ''}
           <div class="ss-rig"><span class="lab">GEAR</span>
             <div class="ss-rigrow">
@@ -901,6 +901,8 @@ function bossMode(el) {
 }
 let DZSEL = -1
 const REWARDS_DZ = { s7dz1: null, s7dz2: 'nx_goku_ssjb_kk' }
+// zones split into parts list every part's unlock instead of one clear reward
+const partCards = Z => (Z.stages || []).map(st => st.reward && st.reward.card).filter(Boolean).map(byId).filter(Boolean)
 function deadZone(el) {
   el.classList.add('ss-page', 'ss-dz-page')
   const S = ST7(), ZL = S.deadzones || [], rzA = S.rzAll || {}
@@ -908,12 +910,12 @@ function deadZone(el) {
   const Z = ZL[DZSEL] || ZL[0]
   const zDone = z => z && ((S.rzAll || {})[z.id] || []).length >= z.stages.length
   const zLocked = z => z.after && !zDone(ZL.find(o => o.id === z.after))
-  const rw = Z && byId(REWARDS_DZ[Z.id]); el.classList.toggle('has-rw', !!rw)
+  const rw = Z && byId(REWARDS_DZ[Z.id]), pcs = Z ? partCards(Z) : []; el.classList.toggle('has-rw', !!rw || pcs.length > 0)
   if (!Z) { el.innerHTML = `${layers('DEAD ZONE', '#ff3a4a')}${topBar('DEAD ZONE')}<div class="md-empty glass ch2">Dead Zone is not open yet.</div>${bottomNav('battle')}`; return wire(el) }
   const done = (S.rzAll || {})[Z.id] || []
   el.innerHTML = `${scene('buu', [byId(Z.stages[Z.stages.length - 1].boss)].filter(Boolean).map(c => X.eff(c)))}${layers('DEAD ZONE', '#ff3a4a')}${topBar('DEAD ZONE')}
     <div class="dz-tabs">${ZL.map((z, i) => `<button class="ss-btn ${i === DZSEL ? 'y' : 'c'} ch" data-zt="${i}"><b>${zLocked(z) ? '🔒 ' : ''}${esc(z.name.toUpperCase())}</b></button>`).join('')}</div>
-    ${rw ? `<div class="dz-reward glass ch2"><small>CLEAR REWARD</small>${sCard(rw,{name:false})}<b>${esc(rw.name)}</b></div>` : ''}
+    ${rw ? `<div class="dz-reward glass ch2"><small>CLEAR REWARD</small>${sCard(rw,{name:false})}<b>${esc(rw.name)}</b></div>` : pcs.length ? `<div class="dz-reward dz-parts glass ch2"><small>PART UNLOCKS</small><div>${pcs.map(c => `<span class="${X.P().club.cards[c.key] ? 'got' : ''}">${sCard(c, { name: false })}<b>${esc(c.name)}</b></span>`).join('')}</div></div>` : ''}
     <div class="qol-dzlast">${lastSquadBtn('deadzone')}</div><div class="dz-head"><div class="ss-kick">${esc(Z.sub.toUpperCase())}</div><h2>${esc(Z.name.toUpperCase())}</h2><small>${done.length} / ${Z.stages.length} CLEARED · Built to be lost to. Read the rules, bring the counter.</small></div>
     <div class="dz-list">${Z.stages.map((st, i) => { const open = !zLocked(Z) && (st.n === 1 || done.includes(st.n - 1)), clr = done.includes(st.n), boss = byId(st.boss)
       return `<div class="dz-st glass ch2 ${open ? '' : 'locked'} ${clr ? 'done' : ''} ${st.final ? 'final' : ''}" style="--i:${i}">
@@ -923,7 +925,7 @@ function deadZone(el) {
           <div class="dz-rules">${st.rules.map(r => `<span><b>${esc(r[0])}</b> ${esc(r[1])}</span>`).join('')}</div>
           <div class="dz-weak">WEAK TO: ${st.weak.map(esc).join(', ')} <i>(+${st.weakB}% damage)</i></div>
           <div class="dz-tip">${esc(st.tip)}</div></div>
-        <div class="dz-side"><span class="dz-rw">${clr ? 'REPLAY: 1,500' : st.reward.coins.toLocaleString()} COINS</span>
+        <div class="dz-side">${st.part ? `<span class="dz-part">PART · ${esc(st.part)}</span>` : ''}<span class="dz-rw">${clr ? 'REPLAY: 1,500' : st.reward.coins.toLocaleString()} COINS${!clr && st.reward.card && byId(st.reward.card) ? ' + ' + esc(byId(st.reward.card).name) : ''}</span>
           <button class="ss-btn ${st.final ? 'y' : 'c'} ch" data-dz="${i}" ${open ? '' : 'disabled'}><b>${open ? (clr ? 'REPLAY' : 'FIGHT') : 'LOCKED'}</b></button>${open ? `<button class="ss-btn c ch qol-ctr" data-ctr="${i}"><b>COUNTER SQUAD</b></button>` : ''}</div></div>` }).join('')}</div>
     <div class="ss-vig"></div>${bottomNav('battle')}`
   el.querySelectorAll('[data-zt]').forEach(b => b.onclick = () => { DZSEL = +b.dataset.zt; deadZone(el) })

@@ -1,4 +1,4 @@
-import { PATCH_VERSION, S7_PATCH_VERSION } from './patch-notes.js?v=s7pn3'
+import { PATCH_VERSION, S7_PATCH_VERSION } from './patch-notes.js?v=s7pn4'
 import { LV_MAX, lvNeed, trainingQuote } from './training.js?v=1'
 import { CRUCIBLE_STAGES, CRUCIBLE_ITEM_CAP, crucibleReward } from './crucible.js?v=claude-gshard'
 import { chronById, CHRONICLES } from './chronicle.js?v=s7ch1'
@@ -976,6 +976,32 @@ const S7_DEADZONES = [{ id: 's7dz1', name: 'Nightmare Sagas', sub: 'Dead Zone ·
     rules: [['Time Skip', 'Enemies survive their first KO', { endure: 1 }], ['Pure Progress', 'Enemies deal +20% damage', { dmg: 20 }], ['Perfect Contract', 'Enemies take 15% less damage', { dr: 15 }]],
     weak: ['Gods', 'Super Saiyan God'], weakB: 65, resist: 35, tip: 'Harder than Pure Destruction. Hit skips time once and never misses. Only Gods and God Ki break his contract.',
     reward: { coins: 80000 } },
+] }, { id: 's7dz3', name: 'Movie Villains', sub: 'Dead Zone · Seven Stars', after: 's7dz2', parts: true, stages: [
+  // Four movie villains in release order. Each villain is a two-stage part; beating the part unlocks that villain.
+  { n: 1, part: 'TURLES', name: 'Planet Eater', boss: 'nx_turles', enemy: ['nx_turles'], hp: 5.2, atk: 1.6,
+    rules: [['Crusher Corps', 'Enemies deal +20% damage', { dmg: 20 }]],
+    weak: ['Son Family', 'Saiyans'], weakB: 55, resist: 35, tip: 'Turles alone, fed on the Tree of Might. Saiyans of the Son family know his face.', reward: { coins: 30000 } },
+  { n: 2, part: 'TURLES', name: 'Fruit of the Tree of Might', boss: 'nx_turles', enemy: ['nx_turles'], hp: 6.3, atk: 1.7,
+    rules: [['Fruit of Might', 'Enemies get +8% damage every turn (up to +48%)', { ramp: 8, rampMax: 48 }], ['Kill Driver', 'Enemy Strikes pierce Guard', { pierceStrike: 1 }]],
+    weak: ['Son Family', 'Saiyans'], weakB: 60, resist: 35, tip: 'Every turn the fruit makes him stronger. End it fast.', reward: { coins: 40000, card: 'nx_turles' } },
+  { n: 3, part: 'COOLER', name: "Cooler's Revenge", boss: 'nx_cooler', enemy: ['nx_cooler'], hp: 2.9, atk: 1.6,
+    rules: [['Armored Squadron', 'Enemies take 15% less damage', { dr: 15 }], ['Death Beam', 'Enemies deal +20% damage', { dmg: 20 }]],
+    weak: ['Saiyans', 'Super Saiyan'], weakB: 55, resist: 35, tip: 'Cooler is not Frieza. He does not play with his food.', reward: { coins: 40000 } },
+  { n: 4, part: 'COOLER', name: 'The Final Form', boss: 'nx_cooler', enemy: ['nx_cooler', 'nx_turles'], hp: 1.38, atk: 1.6,
+    rules: [['Supernova', 'Enemies deal +25% damage', { dmg: 25 }], ['Cold Blood', 'Enemies take 15% less damage', { dr: 15 }]],
+    weak: ['Super Saiyan', 'God Ki'], weakB: 60, resist: 35, tip: 'Two tyrants from two movies. Kill Cooler before the Supernova lands.', reward: { coins: 50000, card: 'nx_cooler' } },
+  { n: 5, part: 'BROLY', name: 'The Legendary Super Saiyan', boss: 'nx_broly_ssj', enemy: ['nx_broly_ssj'], hp: 2.27, atk: 1.6,
+    rules: [['Endless Rage', 'Enemies get +10% damage every turn (up to +50%)', { ramp: 10, rampMax: 50 }], ['Saiyan Body', 'Enemies take 15% less damage', { dr: 15 }]],
+    weak: ['Vegeta Family', 'Son Family'], weakB: 60, resist: 35, tip: 'Broly only gets angrier. Burst him down early.', reward: { coins: 50000 } },
+  { n: 6, part: 'BROLY', name: 'Kakarot!', boss: 'nx_broly_ssj', enemy: ['nx_broly_ssj', 'nx_cooler'], hp: 2.3, atk: 1.6,
+    rules: [['Gigantic Meteor', 'Enemy Strikes pierce Guard', { pierceStrike: 1 }], ['Endless Rage', 'Enemies get +8% damage every turn (up to +48%)', { ramp: 8, rampMax: 48 }], ['Legendary Body', 'Enemies take 15% less damage', { dr: 15 }]],
+    weak: ['Son Family', 'Vegeta Family'], weakB: 65, resist: 35, tip: 'Broly and Cooler together. The Son and Vegeta families are the only answer.', reward: { coins: 60000, card: 'nx_broly_ssj' } },
+  { n: 7, part: 'JANEMBA', name: 'Fusion Reborn', boss: 'nx_janemba', enemy: ['nx_janemba'], hp: 2.5, atk: 1.65,
+    rules: [['Hell Gate', 'Enemies survive their first KO', { endure: 1 }], ['Demon Slash', 'Enemies deal +20% damage', { dmg: 20 }]],
+    weak: ['Fused Beings', 'Otherworld Fighters'], weakB: 60, resist: 35, tip: 'Janemba gets back up once. Save something for the second life.', reward: { coins: 60000 } },
+  { n: 8, part: 'JANEMBA', name: 'Hell Itself', boss: 'nx_janemba', final: true, enemy: ['nx_janemba', 'nx_broly_ssj', 'nx_cooler'], hp: 0.92, atk: 1.5,
+    rules: [['Hell Gate', 'Enemies survive their first KO', { endure: 1 }], ['Dimensional Rift', 'Enemies deal +20% damage', { dmg: 20 }], ['Demon Realm', 'Enemies take 15% less damage', { dr: 15 }]],
+    weak: ['Otherworld Fighters', 'God Ki'], weakB: 65, resist: 35, tip: 'The hardest fight in Part 1. Every movie villain at once, in Hell.', reward: { coins: 100000, card: 'nx_janemba' } },
 ] }]
 const dzList = () => NEXT ? S7_DEADZONES : DEADZONES
 // ---------- VILLAIN CAMPAIGN ----------
@@ -2064,8 +2090,11 @@ function act(a) {
         if (w.premium) { P.pending.premium = (P.pending.premium || 0) + w.premium; got.push(w.premium + ' Premium Drop' + (w.premium > 1 ? 's' : '')) }
         if (w.shards) { P.shards = (P.shards || 0) + w.shards; got.push('◆' + w.shards.toLocaleString() + ' shards') }
         if (w.tickets) { P.tickets = (P.tickets || 0) + w.tickets; got.push(w.tickets + ' Training Tickets') }
-        const clearReward = grantDeadZoneCard(Z)
-        if (clearReward) got.push(clearReward.name + ' · ' + clearReward.ver)
+        // multi-part zones unlock a fighter at the end of each part
+        let partCard = null
+        if (w.card) { const pc = CARDS.find(c => c.id === w.card); if (pc) { giveCard(pc.key); partCard = pc; got.push(pc.name + ' · ' + pc.ver + ' UNLOCKED') } }
+        const clearReward = grantDeadZoneCard(Z) || partCard
+        if (clearReward && clearReward !== partCard) got.push(clearReward.name + ' · ' + clearReward.ver)
         if (!NEXT) { const gs = 200 + n * 25 + (st.final ? 300 : 0), G = gearP(); G.shards = (G.shards || 0) + gs; got.push('◈' + gs + ' gear shards') }
         { const g = giveGear(st.final && Math.random() < .5 ? 'G' : Math.random() < .55 ? 'S' : 'B'); got.push(GEAR_BASES[g.b].name + ' (gear)') }
         return { reward: clearReward?.key, msg: `💀 DEAD ZONE ${st.final ? 'CONQUERED' : 'CLEARED'}: ${st.name}! +${got.join(', ')}.` }

@@ -599,3 +599,10 @@ so they keep their state, handlers and the radio panel.
 - Drops in S7: Story wins give shards (+ gear on first clears, Gold/Silver from first boss clears, 15% on replays); Daily Boss and Dead Zone now drop gear + shards in S7 too.
 - Squad screen: 3 rarity-framed gear sockets under every fighter (`gstrip` in squad(), opens `X.gearPicker`), and the main game `loadoutRig` in the side panel (AUTO-EQUIP, ARMORY). app.js `afterGear` refreshes the S7 page instead of opening the card sheet.
 - Gear tags (S7 only): `S7_TAGS` in gear.js re-tags 18 Dragon Ball pieces to S7 categories (Saiyans, Son Family, Vegeta Family, Frieza Force, God Ki, Androids, Majin...), applied at load when window.AUT_NEXT.
+
+## 2026-12-04 - End of Part 1: Movie Villains + Ki
+- New cards: nx_turles (R red ATTACK), nx_cooler (L purple ALL AROUND), nx_janemba (L yellow DEFENSE), nx_broly_ssj (L green ATTACK), all src deadzone, Movie Bosses + Powerful Opponent.
+- Dead Zone `s7dz3` Movie Villains (after s7dz2): 8 stages, 2 per villain in release order. `st.part` labels a part; `st.reward.card` grants that card in the redzone handler (partCard). UI shows PART UNLOCKS panel (`partCards`).
+- Tuned with s7-dz-tune.cjs 5 x 2: hp set at 75%->92% of the META squad threshold, rising per stage.
+- Energy renamed Ki in S7 (battle.js `EN()`), S7 cap 8 -> 10 (pve-turns + battle UI + s7koKi/destroyer/golden caps).
+- This is the last wave of PART 1. After it, power creep starts: new cards get bigger kits.

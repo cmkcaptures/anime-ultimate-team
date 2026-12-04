@@ -4,8 +4,8 @@ export const PATCH_VERSION = 2026113030
 // Seven Stars keeps its own notes and its own version. The two games ship separately,
 // so they also track "seen" separately (seenPatchVersion vs seenS7PatchVersion) - otherwise
 // reading one game's notes would silently mark the other's as read.
-export const S7_PATCH_VERSION = 2026120402
-const S7_META = { kicker: 'Seven Stars', title: 'Break the Timeline', date: '4 Dec 2026', iso: '2026-12-04' }
+export const S7_PATCH_VERSION = 2026120403
+const S7_META = { kicker: 'Seven Stars', title: 'End of Part 1', date: '4 Dec 2026', iso: '2026-12-04' }
 const S7_NOTES = [
   ['NEW: Chronicle Break', [
     'Take your own squad into a turning point of Dragon Ball history and rewrite it. First up: PLANET VEGETA, the night Frieza destroys the Saiyans.',
@@ -23,6 +23,19 @@ const S7_NOTES = [
     'In battle, Mythics stand out with their own aura. Battles now show full cards instead of oval cut-outs.',
     'Every Mythic now has a signature Ultimate. New: GOLDEN FRIEZA, BEERUS and BARDOCK (What-If).',
     'NEW: SIGNATURE MOVES on the Battle screen - watch every Mythic Ultimate on its own, or fight with it in a sandbox.',
+  ]],
+  ['NEW: Dead Zone - Movie Villains', [
+    'The last wave of Part 1. Four movie villains in release order: TURLES, COOLER, BROLY and JANEMBA. Each is a two-stage part.',
+    'Beat a part to unlock that villain: Rare TURLES, and Legendary COOLER, SSJ BROLY and JANEMBA.',
+    'Opens after Universe 6, and every stage is harder than the last. Hell Itself is the hardest fight in Part 1.',
+  ]],
+  ['Energy is now Ki', [
+    'The battle resource is now called KI, and the cap is raised from 8 to 10. You still start on 4 and gain 3 a turn.',
+  ]],
+  ['Gear', [
+    'Gear comes to Seven Stars: three sockets under every fighter, Bronze / Silver / Gold rarities, upgrades, rerolls and the Armory.',
+    'Dragon Ball gear only. Many pieces are locked to a family: Saiyans, Frieza Force, God Ki, Androids, Majin and more.',
+    'Gear drops from Story, the Daily Boss and Dead Zones.',
   ]],
   ['Quality of Life', [
     'RETRY on every Story, Dead Zone and Chronicle result, plus CHANGE SQUAD after a loss.',

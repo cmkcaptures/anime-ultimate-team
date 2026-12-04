@@ -17,7 +17,7 @@ export function installTurnSide(side, player = false) {
   let energy = S7 ? 4 : 3;
   Object.defineProperty(side, 'ki', { configurable: true, enumerable: true,
     get: () => energy,
-    set: value => { energy = Math.max(0, Math.min(S7 ? 8 : 6, Number(value) || 0)); },
+    set: value => { energy = Math.max(0, Math.min(S7 ? 10 : 6, Number(value) || 0)); },
   });
   Object.defineProperty(side, 'gauge', { configurable: true, enumerable: true,
     get: () => side.team[side.active]?.pveGauge || 0,
@@ -49,7 +49,7 @@ export function beginTurnSide(side) {
     const e = f.pe || {};
     // heals on the turn he tags in (s7on just became 1), at most 3 times a fight
     if (e.s7heal && f === on && f.s7on === 1 && !f.ko && (f.s7heals || 0) < 3) { f.s7heals = (f.s7heals || 0) + 1; for (const g of side.team) if (!g.ko) g.hp = Math.min(g.max, g.hp + Math.round(g.max * e.s7heal / 100)); }
-    if (e.s7kiTurn && f === on && !f.ko) side.ki = Math.min(8, side.ki + e.s7kiTurn);
+    if (e.s7kiTurn && f === on && !f.ko) side.ki = Math.min(10, side.ki + e.s7kiTurn);
   }
 }
 export function damageTurnGauge(side, fighter, result) {

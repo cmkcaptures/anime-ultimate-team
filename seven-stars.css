@@ -1847,3 +1847,8 @@ html.s7-calm .ss-page *, html.s7-calm .ss-page *::before, html.s7-calm .ss-page 
 .ss-bench .s7g-s { width: 3.3vh; height: 3.3vh }
 body.s7 .ss-squad-page .ss-bench { top: 47vh }
 body.s7 .ss-squad-page .ss-bench .ss-rowb > * { width: 9.6vh }
+
+.dz-parts > div { display: grid; grid-template-columns: 1fr 1fr; gap: .8vh }
+.dz-parts span { display: grid; gap: .3vh; text-align: center } .dz-parts span b { font-size: 1.3vh }
+.dz-parts span:not(.got) .sc { filter: grayscale(.7) brightness(.6) }
+.dz-part { font: 700 1.1vh 'Barlow Condensed', sans-serif; letter-spacing: .2em; color: #ffc83a }

@@ -59,6 +59,6 @@ const fs = require('fs'), path = require('path'), os = require('os')
   console.log('runs', runs, '· HP threshold (enemy HP mult where squad drops below 50%) at atk per stage', ATK.join(','))
   console.log('STAGE'.padEnd(26) + 'starter'.padStart(10) + 'meta M'.padStart(10) + 'counter'.padStart(10))
   for (const st of Z.stages) { const atk = (process.argv[4] ? st.atk : ATK[st.n - 1]) * (1 + ((st.rules.find(r => r[2].dmg) || [0, 0, { dmg: 0 }])[2].dmg) / 100)
-    console.log(('DZ-' + st.n + ' ' + st.name).padEnd(26) + [STARTER, META, COUNTER[st.n]].map(s => String(thresh(s, st, atk)).padStart(10)).join('')) }
+    console.log(('DZ-' + st.n + ' ' + st.name).padEnd(26) + [STARTER, META, COUNTER[st.n] || ['nx_beerus', 'nx_golden_frieza', 'nx_goku_ssjb']].map(s => String(thresh(s, st, atk)).padStart(10)).join('')) }
   fs.rmSync(dir, { recursive: true, force: true })
 })()
