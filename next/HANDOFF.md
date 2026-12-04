@@ -1,3 +1,7 @@
+## 3 Dec 2026 · Codex · Seven Stars Buu Saga trio
+
+Added Mythic SSJ3 Goku & SSJ2 Vegeta (95), Sparking Supreme Kai (87), and Extreme Dabura (79), using Micke’s three supplied portraits. The duo uses the existing two-hit tag Ultimate; it has no partner toggle or custom cutscene. Shin and Dabura use standard battle mechanics with category-based Leader Skills and Z Abilities. Dabura has no Ultimate.
+
 # AUT Next handoff
 
 ## 3 Dec 2026 · Claude · Seven Stars UI (from Micke's ChatGPT mockups)

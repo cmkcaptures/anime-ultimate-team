@@ -1,3 +1,7 @@
+## 3 Dec 2026 · Codex · Seven Stars Buu Saga trio
+
+Added Mythic SSJ3 Goku & SSJ2 Vegeta (95), Sparking Supreme Kai (87), and Extreme Dabura (79), using Micke’s three supplied portraits. The duo uses the existing two-hit tag Ultimate; it has no partner toggle or custom cutscene. Shin and Dabura use standard battle mechanics with category-based Leader Skills and Z Abilities. Dabura has no Ultimate.
+
 ## 3 Dec 2026 · Claude · Sukuna, Madara, Gojo signatures v2
 
 Sukuna: domain flood (red-black sky, blood sea ripples, 伏魔御廚子), detailed shrine (3 roofs, horns, skull row, toothed mouth gate, burning eyes), Dismantle/Cleave cuts that stay open + 解/捌 stamps, World-Cutting Slash tears a black seam across the screen. Madara: chakra flames, skeleton → armour (4 arms) → wings → tengu head w/ crescent horns + red eyes, twin katana cross-cut, ground fissure. Gojo: Six Eyes iris close-up, 術式順転「蒼」 gravity well pulling debris, 術式反転「赫」 repulsion, collision → 虚式「茈」 sphere erasing a black channel with disintegrating edges. All three use clearTitle so the move name fades once the attack starts. Cache sx23.
