@@ -544,3 +544,7 @@ so they keep their state, handlers and the radio panel.
 - shellNav() adds Summon + Missions to #nav and a Dragon Ball brand (replaces the #nav::before logo). Home/Shop nav buttons un-hidden.
 - Theme vars on body.s7: --db-or/--db-or2/--db-bl/--db-gold. Fights (#arena) still cover the full screen.
 - _mock/home.html is a local mockup, not committed.
+
+## 2026-12-04 Inner pages Dragon Ball pass
+- seven-stars.css: cyan chrome swapped to orange outside #arena rules (#2fb8ff->#ff8a1f, #42e5ff->#ffb347, #9fe9ff->#ffd9a8, #cfe6ff->#ffe6c8, squad #2fd8ff->#2f7bff). Battle arena untouched.
+- New block "DRAGON BALL PASS: inner pages": ink+orange/blue glow bg, .glass = flat dark panel, 1px warm line, 2px left edge in the page colour (--pa), no blur. Headings Sofia italic 900.

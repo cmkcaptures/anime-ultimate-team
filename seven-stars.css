@@ -5,13 +5,13 @@
 body.s7 #pages, body.s7 .page { padding: 0 !important }
 body.s7 .ss-page > .ss-logo, body.s7 .ss-page > .ss-cur, body.s7 .ss-page .ss-nav, body.s7 .ss-page > .ss-title { display: none !important }
 
-.ss-page { --cy: #42e5ff; --cy2: #9fe9ff; --yel: #ffd93d; --yel2: #f0a800; --ink: #02070f;
+.ss-page { --cy: #ffb347; --cy2: #ffd9a8; --yel: #ffd93d; --yel2: #f0a800; --ink: #02070f;
   position: absolute; inset: 0; overflow: hidden; color: #fff; font-family: Anton, Impact, sans-serif; letter-spacing: .02em;
   background: radial-gradient(90% 70% at 26% 54%, #123a6e 0%, #0a1c3c 44%, #04091a 100%) }
 .ss-squad-page { background: radial-gradient(80% 70% at 50% 34%, #14406f 0%, #0a1c3c 46%, #04091a 100%) }
 .ss-page button { font-family: inherit; cursor: pointer; border: 0; color: inherit; padding: 0 }
 .ss-page h1, .ss-page h2, .ss-page h3, .ss-page b { font-weight: 400; font-style: italic }
-.ss-grid { position: absolute; inset: 0; z-index: 1; background: repeating-linear-gradient(68deg, #0000 0 7vh, #2fb8ff0d 7vh 7.4vh) }
+.ss-grid { position: absolute; inset: 0; z-index: 1; background: repeating-linear-gradient(68deg, #0000 0 7vh, #ff8a1f0d 7vh 7.4vh) }
 .ss-mote { position: absolute; inset: 0; z-index: 2; background:
   radial-gradient(1.5px 1.5px at 12% 22%, #9fd8ff88 50%, #0000), radial-gradient(2px 2px at 31% 64%, #9fd8ff66 50%, #0000),
   radial-gradient(1.5px 1.5px at 48% 31%, #ffffff55 50%, #0000), radial-gradient(2px 2px at 67% 74%, #9fd8ff55 50%, #0000),
@@ -19,7 +19,7 @@ body.s7 .ss-page > .ss-logo, body.s7 .ss-page > .ss-cur, body.s7 .ss-page .ss-na
   radial-gradient(2px 2px at 91% 66%, #9fd8ff3d 50%, #0000) }
 .ss-vig { position: absolute; inset: 0; z-index: 9; pointer-events: none; background: radial-gradient(120% 95% at 50% 50%, #0000 46%, #02060faa 100%) }
 .ss-pool { position: absolute; border-radius: 50%; z-index: 3; filter: blur(1vh); pointer-events: none;
-  background: radial-gradient(circle, #2fb8ff4d 0%, #1b64d833 42%, #0000 70%) }
+  background: radial-gradient(circle, #ff8a1f4d 0%, #1b64d833 42%, #0000 70%) }
 .glass { background: linear-gradient(180deg, #ffffff1c, #ffffff06); border: 1px solid #ffffff2b; backdrop-filter: blur(10px) }
 .ch { clip-path: polygon(1.2vh 0, 100% 0, calc(100% - 1.2vh) 100%, 0 100%) }
 .ch2 { clip-path: polygon(1.6vh 0, 100% 0, 100% calc(100% - 1.6vh), calc(100% - 1.6vh) 100%, 0 100%, 0 1.6vh) }
@@ -36,11 +36,11 @@ body.s7 .ss-page > .ss-logo, body.s7 .ss-page > .ss-cur, body.s7 .ss-page .ss-na
   background: linear-gradient(135deg, #ffe176, var(--yel2)); color: #2a1c00 }
 .sc .st { position: absolute; right: .4vh; top: .4vh; z-index: 3; font-size: 1.3vh; color: var(--yel); letter-spacing: -.04em; text-shadow: 0 .2vh 0 #00000099 }
 .sc.lead { box-shadow: 0 1.4vh 3vh #00060f99, 0 0 0 .3vh var(--yel), 0 0 3vh #ffab1c66 }
-.sc.sel { box-shadow: 0 1.4vh 3vh #00060f99, 0 0 0 .3vh #4fd8ff, 0 0 3vh #2fb8ff77 }
+.sc.sel { box-shadow: 0 1.4vh 3vh #00060f99, 0 0 0 .3vh #4fd8ff, 0 0 3vh #ff8a1f77 }
 .sc:hover { transform: translateY(-.8vh) }
 .sc-empty { aspect-ratio: 3/4.1; border: .22vh dashed #ffffff33; border-radius: .6vh; display: grid; place-items: center;
   font-size: 3vh; color: #ffffff4d; background: #0a163055; flex: none; cursor: pointer }
-.sc-empty.sel { border-color: #4fd8ff; color: #9fe9ff; box-shadow: 0 0 2.4vh #2fb8ff55 }
+.sc-empty.sel { border-color: #4fd8ff; color: #ffd9a8; box-shadow: 0 0 2.4vh #ff8a1f55 }
 
 /* ---------- chrome ---------- */
 .ss-logo { position: absolute; left: 1.4vh; top: 1.4vh; z-index: 25; line-height: .76; transform: rotate(-4deg) }
@@ -75,10 +75,10 @@ body.s7 .ss-page > .ss-logo, body.s7 .ss-page > .ss-cur, body.s7 .ss-page .ss-na
 .chip { display: inline-flex; align-items: center; gap: .3vh; padding: .1vh .5vh; font: 400 1.3vh/1.7 Anton; font-style: italic; border-radius: .3vh }
 .chip.up { background: #1fc24a2e; color: #8bffa6; border: 1px solid #1fc24a66 }
 .chip.dn { background: #e2293f2e; color: #ff9fab; border: 1px solid #e2293f66 }
-.chip.ki { background: #2fb8ff2e; color: #9fe4ff; border: 1px solid #2fb8ff66 }
+.chip.ki { background: #ff8a1f2e; color: #9fe4ff; border: 1px solid #ff8a1f66 }
 .ss-seg { display: flex; gap: .35vw }
 .ss-seg s { flex: 1; height: 1.2vh; background: #ffffff14; border: 1px solid #ffffff1f; text-decoration: none; transform: skewX(-20deg) }
-.ss-seg s.f { background: linear-gradient(180deg, #b6f4ff, #2fd0ff); border-color: #9fe9ff; box-shadow: 0 0 1.2vh #2fd0ff }
+.ss-seg s.f { background: linear-gradient(180deg, #b6f4ff, #2fd0ff); border-color: #ffd9a8; box-shadow: 0 0 1.2vh #2fd0ff }
 .ss-btn { display: grid; align-content: center; padding-left: 3vh; position: relative; overflow: hidden }
 .ss-btn b { font-size: 4.2vh; line-height: .9 }
 .ss-btn small { font: 400 1.5vh/1 Anton; font-style: italic; letter-spacing: .2em; opacity: .85 }
@@ -87,7 +87,7 @@ body.s7 .ss-page > .ss-logo, body.s7 .ss-page > .ss-cur, body.s7 .ss-page .ss-na
   background-size: 260% 100%; animation: ssSw 3.6s ease-in-out infinite; pointer-events: none }
 @keyframes ssSw { 0% { background-position: 140% 0 } 60%, 100% { background-position: -50% 0 } }
 .ss-btn.y { background: linear-gradient(100deg, #ffd451, #f29b00); color: #2a1c00; box-shadow: 0 0 4vh #ffab1c55 }
-.ss-btn.c { background: linear-gradient(100deg, #6fe6ff, #1b86e8); color: #03203a; box-shadow: 0 0 4vh #2fb8ff55 }
+.ss-btn.c { background: linear-gradient(100deg, #6fe6ff, #1b86e8); color: #03203a; box-shadow: 0 0 4vh #ff8a1f55 }
 
 /* ---------- HOME ---------- */
 .ss-heroCard { position: absolute; left: 16vh; top: 14vh; width: 32vh; z-index: 6; transform: rotate(-3deg) }
@@ -122,7 +122,7 @@ body.s7 .ss-page > .ss-logo, body.s7 .ss-page > .ss-cur, body.s7 .ss-page .ss-na
 .ss-ver { padding: .1vh .7vh; font-size: 1.6vh; font-style: italic; background: #ffffff14; border: 1px solid #ffffff26 }
 .ss-stars { color: var(--yel); font-size: 2.2vh }
 .lab { padding: .1vh .6vh; justify-self: start; font: 400 1.5vh/1.7 Anton; font-style: italic; background: linear-gradient(180deg, #ffe176, var(--yel2)); color: #2a1c00 }
-.lab.cy { background: #2fb8ff2e; color: #9fe4ff; border: 1px solid #2fb8ff66 }
+.lab.cy { background: #ff8a1f2e; color: #9fe4ff; border: 1px solid #ff8a1f66 }
 .ss-skill { border-top: 1px solid #ffffff26; border-bottom: 1px solid #ffffff26; padding: 1vh 0; display: grid; gap: .5vh }
 .ss-skill b { font-size: 2.8vh }
 .ss-skill ul { list-style: none; display: grid; gap: .3vh; font: 400 1.7vh/1.35 Inter, sans-serif; padding: 0; margin: 0 }
@@ -131,7 +131,7 @@ body.s7 .ss-page > .ss-logo, body.s7 .ss-page > .ss-cur, body.s7 .ss-page .ss-na
 .ss-pow { display: flex; align-items: center; gap: .8vh; border-top: 1px solid #ffffff26; padding-top: 1vh }
 .ss-pow span { font-size: 1.8vh; font-style: italic; color: #9fd8ff }
 .ss-pow b { margin-left: auto; font-size: 4vh; color: var(--yel); line-height: 1 }
-.ss-boost { text-align: center; padding: .3vh 0; font-size: 1.7vh; font-style: italic; color: #9fe4ff; background: #2fb8ff1f; border: 1px solid #2fb8ff4d }
+.ss-boost { text-align: center; padding: .3vh 0; font-size: 1.7vh; font-style: italic; color: #9fe4ff; background: #ff8a1f1f; border: 1px solid #ff8a1f4d }
 .ss-save { height: 6.6vh; display: grid; place-items: center; padding: 0 }
 .ss-save b { font-size: 3.4vh }
 /* gear rig (same shape as the main game's .rig, no items yet) */
@@ -158,7 +158,7 @@ body.s7 .ss-page > .ss-logo, body.s7 .ss-page > .ss-cur, body.s7 .ss-page .ss-na
 .ss-coll .ss-row { flex: 1 1 auto; display: flex; gap: .7vh; align-items: center; overflow-x: auto; overflow-y: hidden;
   padding-bottom: .4vh; scrollbar-width: thin; scroll-behavior: smooth }
 .ss-coll .ss-row::-webkit-scrollbar { height: .6vh }
-.ss-coll .ss-row::-webkit-scrollbar-thumb { background: #2fb8ff55; border-radius: 1vh }
+.ss-coll .ss-row::-webkit-scrollbar-thumb { background: #ff8a1f55; border-radius: 1vh }
 .ss-coll .sc, .ss-coll .sc-empty { flex: 0 0 auto; width: 9.6vh; cursor: pointer; transition: transform .14s ease }
 .ss-coll .sc:hover { transform: translateY(-.4vh) }
 .ss-coll .sc.used { opacity: .55; filter: saturate(.6) }
@@ -191,7 +191,7 @@ body.s7 #arena::after { content: ""; position: absolute; inset: 0; z-index: 2; p
 body.s7 #arena .ar-side { position: relative }
 body.s7 #arena .ar-side::before { content: ""; position: absolute; left: 50%; top: 42%; width: 42vh; height: 42vh; margin: -21vh 0 0 -21vh;
   z-index: 0; pointer-events: none; border-radius: 50%; filter: blur(1.2vh);
-  background: radial-gradient(circle, #2fb8ff4d 0%, #1b64d82e 42%, #0000 70%) }
+  background: radial-gradient(circle, #ff8a1f4d 0%, #1b64d82e 42%, #0000 70%) }
 body.s7 #arena .ar-side.ai::before { background: radial-gradient(circle, #e2293f47 0%, #8c143026 42%, #0000 70%) }
 /* angle the two actives toward each other and lift them */
 body.s7 #arena .ar-side.you .ar-active { transform: rotate(-4deg) scale(1.06); transition: transform .2s }
@@ -209,7 +209,7 @@ body.s7 #arena .ar-end b, body.s7 #arena .ar-end small { color: #2a1c00 }
 /* buff / debuff chips wherever the HUD lists effects */
 body.s7 #arena .ar-hud { display: flex; flex-wrap: wrap; gap: .4vh; justify-content: center }
 body.s7 #arena .ar-hud > * { padding: .1vh .6vh; font: 400 1.3vh/1.7 Anton, sans-serif; font-style: italic; border-radius: .3vh;
-  background: #2fb8ff2e; color: #9fe4ff; border: 1px solid #2fb8ff66 }
+  background: #ff8a1f2e; color: #9fe4ff; border: 1px solid #ff8a1f66 }
 body.s7 #arena .ar-stage { font-family: Anton, sans-serif; font-style: italic; letter-spacing: .1em }
 
 /* ---------- FIGHTERS ---------- */
@@ -235,7 +235,7 @@ body.s7 #arena .ar-stage { font-family: Anton, sans-serif; font-style: italic; l
 
 .ss-fgrid { position: absolute; left: 3vh; top: 18.6vh; right: 52vh; bottom: 11vh; z-index: 10; overflow-y: auto; overflow-x: hidden;
   display: grid; grid-template-columns: repeat(auto-fill, minmax(11.4vh, 1fr)); gap: 1vh; align-content: start; padding-right: 1vh }
-.ss-fgrid::-webkit-scrollbar { width: .7vh } .ss-fgrid::-webkit-scrollbar-thumb { background: #2fb8ff55; border-radius: 1vh }
+.ss-fgrid::-webkit-scrollbar { width: .7vh } .ss-fgrid::-webkit-scrollbar-thumb { background: #ff8a1f55; border-radius: 1vh }
 .ss-fgrid .sc { cursor: pointer; transition: transform .14s ease, filter .14s ease }
 .ss-fgrid .sc:hover { transform: translateY(-.5vh) }
 .ss-fgrid .sc .nm b { font-size: 1.5vh }
@@ -265,7 +265,7 @@ body.s7 #arena .ar-stage { font-family: Anton, sans-serif; font-style: italic; l
 /* ---------- PROFILE popup (long-press a card) ---------- */
 .sc.held { transform: scale(.95) !important; filter: brightness(1.2) }
 .ss-prof { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; font-family: Anton, Impact, sans-serif;
-  --cy: #42e5ff; --yel: #ffd93d; --yel2: #f0a800; animation: ssProfIn .18s ease-out both }
+  --cy: #ffb347; --yel: #ffd93d; --yel2: #f0a800; animation: ssProfIn .18s ease-out both }
 .ss-prof.out { animation: ssProfIn .16s ease-in reverse both }
 @keyframes ssProfIn { from { opacity: 0 } }
 .ss-prof-bd { position: absolute; inset: 0; background: #02070fd9; backdrop-filter: blur(6px) }
@@ -281,7 +281,7 @@ body.s7 #arena .ar-stage { font-family: Anton, sans-serif; font-style: italic; l
 .ss-prof-tag { position: absolute; left: 50%; bottom: -1.6vh; transform: translateX(-50%); padding: .3vh 1.4vh;
   font: 400 1.6vh/1.6 Anton, sans-serif; font-style: italic; background: linear-gradient(180deg, #ffe176, var(--yel2)); color: #2a1c00 }
 .ss-prof-main { display: grid; gap: 1.2vh; align-content: start; overflow-y: auto; padding-right: .8vh; min-height: 0 }
-.ss-prof-main::-webkit-scrollbar { width: .7vh } .ss-prof-main::-webkit-scrollbar-thumb { background: #2fb8ff55; border-radius: 1vh }
+.ss-prof-main::-webkit-scrollbar { width: .7vh } .ss-prof-main::-webkit-scrollbar-thumb { background: #ff8a1f55; border-radius: 1vh }
 .ss-prof-main h2 { font-size: 5.2vh; line-height: .92; font-weight: 400; font-style: italic; margin: 0 }
 .ss-prof-sub { display: flex; align-items: center; gap: .8vh; flex-wrap: wrap }
 .ss-prof-ovr { margin-left: auto; display: flex; align-items: baseline; gap: .6vh }
@@ -321,7 +321,7 @@ body.s7 #arena .ar-stage { font-family: Anton, sans-serif; font-style: italic; l
 @keyframes ssFoil { 0% { background-position: 130% 0 } 55%, 100% { background-position: -40% 0 } }
 /* leader / selected rings still win over the rarity ring */
 .sc.lead { box-shadow: 0 1.4vh 3vh #00060f99, 0 0 0 .3vh var(--yel), 0 0 3vh #ffab1c66 }
-.sc.sel { box-shadow: 0 1.4vh 3vh #00060f99, 0 0 0 .3vh #4fd8ff, 0 0 3vh #2fb8ff77 }
+.sc.sel { box-shadow: 0 1.4vh 3vh #00060f99, 0 0 0 .3vh #4fd8ff, 0 0 3vh #ff8a1f77 }
 .ss-rr-big { padding: .1vh .9vh; font: 400 1.6vh/1.7 Anton, sans-serif; font-style: italic }
 .ss-prof.r-R .ss-rr-big { background: linear-gradient(135deg, #eef6ff, #8fb3d4); color: #16304d }
 .ss-prof.r-L .ss-rr-big { background: linear-gradient(135deg, #ffe176, #d99400); color: #2a1c00 }
@@ -350,14 +350,14 @@ body.s7 #arena#arena.v3.turn-pve .ar-ki::after { content: "+3 NEXT TURN" }
 .ss-sagas .ss-sgb b { font-size: 2.3vh; line-height: 1 }
 .ss-sagas .ss-sgb small { font: 400 1.4vh/1.2 Inter, sans-serif; color: #9fd8ff; opacity: .85 }
 .ss-sagas .ss-sgb i { justify-self: start; margin-top: .4vh; padding: .1vh .7vh; font: 400 1.3vh/1.6 Anton, sans-serif;
-  font-style: italic; letter-spacing: .12em; background: #2fb8ff2e; color: #9fe4ff; border: 1px solid #2fb8ff5c }
+  font-style: italic; letter-spacing: .12em; background: #ff8a1f2e; color: #9fe4ff; border: 1px solid #ff8a1f5c }
 .ss-sagas .ss-sgb.on { border-color: #ffd93d; box-shadow: 0 0 2.6vh #ffab1c3d }
 .ss-sagas .ss-sgb.on i { background: linear-gradient(180deg, #ffe176, var(--yel2)); color: #2a1c00; border-color: #ffe9a8 }
 .ss-sagas .ss-sgb.locked { opacity: .4; cursor: not-allowed }
 
 .ss-stages { position: absolute; left: 35vh; right: 3vh; top: 8vh; bottom: 11vh; z-index: 20;
   overflow-y: auto; display: grid; align-content: start; gap: .9vh; padding-right: 1vh }
-.ss-stages::-webkit-scrollbar { width: .7vh } .ss-stages::-webkit-scrollbar-thumb { background: #2fb8ff55; border-radius: 1vh }
+.ss-stages::-webkit-scrollbar { width: .7vh } .ss-stages::-webkit-scrollbar-thumb { background: #ff8a1f55; border-radius: 1vh }
 .ss-stage { display: flex; align-items: center; gap: 1.4vh; padding: .9vh 1.4vh; cursor: pointer;
   background: linear-gradient(90deg, #0d1c3ae6, #0a152ab3); border: 1px solid #ffffff1f;
   clip-path: polygon(1.2vh 0, 100% 0, 100% calc(100% - 1.2vh), calc(100% - 1.2vh) 100%, 0 100%, 0 1.2vh);
@@ -373,7 +373,7 @@ body.s7 #arena#arena.v3.turn-pve .ar-ki::after { content: "+3 NEXT TURN" }
 .ss-stfoes { flex: 0 0 auto; display: flex; gap: .4vh }
 .ss-stgo { flex: 0 0 9vh; text-align: center; padding: .5vh 0; font: 400 1.5vh/1.6 Anton, sans-serif;
   font-style: italic; letter-spacing: .1em; background: linear-gradient(180deg, #ffe176, var(--yel2)); color: #2a1c00 }
-.ss-stage.done .ss-stgo { background: #2fb8ff2e; color: #9fe4ff; border: 1px solid #2fb8ff5c }
+.ss-stage.done .ss-stgo { background: #ff8a1f2e; color: #9fe4ff; border: 1px solid #ff8a1f5c }
 .ss-stage.done .ss-stn::after { content: " ✓"; color: #8bffa6; font-size: 2vh }
 .ss-stage.locked { opacity: .42; cursor: not-allowed }
 .ss-stage.locked .ss-stgo { background: #ffffff14; color: #9fd8ff }
@@ -550,7 +550,7 @@ body.s7 #arena#arena.v3.turn-pve .ar-ki::after { content: "+3 NEXT TURN" }
   clip-path: polygon(0 0, 100% 0, calc(100% - .7vh) 100%, 0 100%) }
 #arena.s7-ar .ar-top > button.on { background: linear-gradient(180deg, #ffe176, #ffab1c) !important; color: #2a1c00 !important }
 #arena.s7-ar .ar-stage { position: absolute; left: 0; top: 4vh; font: 700 1.2vh/1 var(--cond) !important;
-  letter-spacing: .24em !important; color: #cfe6ff80 !important; white-space: nowrap }
+  letter-spacing: .24em !important; color: #ffe6c880 !important; white-space: nowrap }
 #arena.s7-ar .ar-turn { display: none }
 
 /* ---- the fighters: standing on the stage, not cards in frames ---- */
@@ -600,7 +600,7 @@ body.s7 #arena#arena.v3.turn-pve .ar-ki::after { content: "+3 NEXT TURN" }
 #arena.s7-ar .ar-mid { position: absolute; left: 50%; bottom: 23vh; transform: translateX(-50%); width: 48vw;
   z-index: 22; background: none !important; border: 0 !important; padding: 0 !important; pointer-events: none }
 #arena.s7-ar .ar-log { background: #02070dad !important; border: 0 !important; border-left: .3vh solid #ffffff2b !important;
-  border-radius: 0 !important; font: 500 1.35vh/1.5 Inter, sans-serif !important; color: #cfe6ffcc !important }
+  border-radius: 0 !important; font: 500 1.35vh/1.5 Inter, sans-serif !important; color: #ffe6c8cc !important }
 #arena.s7-ar .ar-ctrl { position: absolute !important; left: 0; right: 0; bottom: 0; height: 22vh; z-index: 30;
   display: block !important; padding: 0 !important; margin: 0 !important; border: 0 !important;
   background: linear-gradient(180deg, transparent, #010610f0 46%) !important; box-shadow: none !important }
@@ -764,7 +764,7 @@ body.s7 #arena#arena.v3.turn-pve .ar-ki::after { content: "+3 NEXT TURN" }
 
 
 /* ---- patch notes, Seven Stars edition ---- */
-.ss-news { font: 700 1.3vh/1 'Barlow Condensed', Inter, sans-serif; letter-spacing: .18em; color: #cfe6ff;
+.ss-news { font: 700 1.3vh/1 'Barlow Condensed', Inter, sans-serif; letter-spacing: .18em; color: #ffe6c8;
   padding: 0 1.2vh; height: 3.2vh; border: 0; cursor: pointer;
   clip-path: polygon(.8vh 0, 100% 0, calc(100% - .8vh) 100%, 0 100%) }
 dialog.patch-notes.s7-patch { border-left: .4vh solid #ffc83a }
@@ -943,7 +943,7 @@ html body #arena#arena.v3.s7-ar .ar-active .mtag.none { display: none !important
    so the slanted clip cut the first and last letter off ("IOW TO PLAY", "IEWS"). */
 .ss-cur .ss-news { flex: none; width: auto; height: 3.2vh; padding: 0 1.5vh; white-space: nowrap;
   display: inline-grid; place-items: center;
-  font: 700 1.35vh/1 'Barlow Condensed', Inter, sans-serif; font-style: normal; letter-spacing: .16em; color: #cfe6ff;
+  font: 700 1.35vh/1 'Barlow Condensed', Inter, sans-serif; font-style: normal; letter-spacing: .16em; color: #ffe6c8;
   clip-path: polygon(.8vh 0, 100% 0, calc(100% - .8vh) 100%, 0 100%) }
 .ss-cur .ss-news:hover { color: #fff; background: linear-gradient(180deg, #ffffff2e, #ffffff0d) }
 
@@ -1096,7 +1096,7 @@ html body #arena#arena.v3.s7-ar .ar-active .mtag.none { display: none !important
 /* ---- sound / music / Anime Radio in the Seven Stars top bar ---- */
 .ss-snd { display: inline-flex; gap: .5vh }
 .ss-snd .sndbtn { width: 3.6vh; height: 3.2vh; padding: 0; display: grid; place-items: center; border: 0; cursor: pointer;
-  color: #cfe6ff; font-size: 1.6vh; background: linear-gradient(180deg, #ffffff1c, #ffffff06); box-shadow: inset 0 0 0 1px #ffffff2b;
+  color: #ffe6c8; font-size: 1.6vh; background: linear-gradient(180deg, #ffffff1c, #ffffff06); box-shadow: inset 0 0 0 1px #ffffff2b;
   clip-path: polygon(.6vh 0, 100% 0, calc(100% - .6vh) 100%, 0 100%) }
 .ss-snd .sndbtn svg { width: 1.8vh; height: 1.8vh }
 .ss-snd .sndbtn:hover { color: #fff; background: linear-gradient(180deg, #ffffff2e, #ffffff0d) }
@@ -1144,7 +1144,7 @@ html body #arena#arena.v3.s7-ar .ar-active .mtag.none { display: none !important
 @keyframes amSweep { 0% { background-position: 150% 0 } 50%, 100% { background-position: -50% 0 } }
 /* ticker of real tips, just above the bottom nav */
 .ss-tick { position: absolute; left: 0; right: 0; bottom: 9.2vh; z-index: 3; height: 2.6vh; overflow: hidden; pointer-events: none;
-  background: linear-gradient(90deg, #0000, #05101ecc 12%, #05101ecc 88%, #0000); border-block: 1px solid #2fb8ff22 }
+  background: linear-gradient(90deg, #0000, #05101ecc 12%, #05101ecc 88%, #0000); border-block: 1px solid #ff8a1f22 }
 .ss-tick > div { display: flex; width: max-content; height: 100%; align-items: center; animation: ssfDrift 80s linear infinite }
 .ss-tick span { font: 700 1.25vh/1 'Barlow Condensed', Inter, sans-serif; letter-spacing: .16em; color: #9fc4e6; padding-right: 5vh; white-space: nowrap; text-transform: uppercase }
 .ss-tick b { color: #ffc83a; margin-right: 1.4vh; font-size: 1vh }
@@ -1169,8 +1169,8 @@ html body #arena#arena.v3.s7-ar .ar-active .mtag.none { display: none !important
 /* squad: slots breathe, the leader glows, empties call for a fighter */
 .ss-squad-page .sc.lead { animation: ssfSel 2.6s ease-in-out infinite; --gl: #ffc83a }
 .ss-squad-page .sc-empty { animation: amEmpty 2s ease-in-out infinite }
-@keyframes amEmpty { 50% { border-color: #2fb8ffcc; box-shadow: 0 0 2vh -.4vh #2fb8ff inset; color: #bfe6ff } }
-.ss-squad-page .ss-pow b { text-shadow: 0 0 1.6vh #2fb8ff88; font-variant-numeric: tabular-nums }
+@keyframes amEmpty { 50% { border-color: #ff8a1fcc; box-shadow: 0 0 2vh -.4vh #ff8a1f inset; color: #bfe6ff } }
+.ss-squad-page .ss-pow b { text-shadow: 0 0 1.6vh #ff8a1f88; font-variant-numeric: tabular-nums }
 /* story: rows slide in, the current stage calls you, bosses smoulder */
 .ss-story-page .ss-stage { animation: ssUpIn .45s cubic-bezier(.2,1.2,.3,1) calc(var(--i) * .06s + .1s) both }
 .ss-story-page .ss-stage.am-cur { box-shadow: 0 0 0 1px #ffc83a88, 0 0 2.6vh -.4vh #ffc83a }
@@ -1185,7 +1185,7 @@ html body #arena#arena.v3.s7-ar .ar-active .mtag.none { display: none !important
 @media (prefers-reduced-motion: reduce) { .ss-amb, .ss-tick > div { animation: none !important } .ss-amb * { animation: none !important; opacity: 0 } }
 /* squad: the side panel never pushes the page; long kits scroll inside it */
 .ss-squad-page { overflow: hidden }
-.ss-squad-page .ss-panel { bottom: auto !important; max-height: calc(100vh - 7vh - 10.6vh); overflow-y: auto; scrollbar-width: thin; scrollbar-color: #2fb8ff55 #0000 }
+.ss-squad-page .ss-panel { bottom: auto !important; max-height: calc(100vh - 7vh - 10.6vh); overflow-y: auto; scrollbar-width: thin; scrollbar-color: #ff8a1f55 #0000 }
 
 
 /* ================= faint painted scenes behind S7 pages ================= */
@@ -1271,7 +1271,7 @@ body:has(#arena) .ss-amb, body:has(#arena) .ss-scene, body:has(#arena) .ss-tick 
 /* FX OFF switch on the top bar (s7-lite): everything still, no ambient layers */
 .s7-lite .ss-page *, .s7-lite .ss-page *::before, .s7-lite .ss-page *::after { animation-iteration-count: 1 !important }
 .s7-lite .ss-tick { display: none }
-.ss-fx { font: 700 1.3vh/1 'Barlow Condensed', Inter, sans-serif; letter-spacing: .18em; color: #cfe6ff; padding: 0 1.2vh; height: 3.2vh; border: 0; cursor: pointer;
+.ss-fx { font: 700 1.3vh/1 'Barlow Condensed', Inter, sans-serif; letter-spacing: .18em; color: #ffe6c8; padding: 0 1.2vh; height: 3.2vh; border: 0; cursor: pointer;
   clip-path: polygon(.8vh 0, 100% 0, calc(100% - .8vh) 100%, 0 100%) }
 .s7-lite .ss-fx { color: #ffc83a }
 .ssf-sweep { display: none }
@@ -1324,7 +1324,7 @@ body:has(#arena) .ss-amb, body:has(#arena) .ss-scene, body:has(#arena) .ss-tick 
 .ss-btn[disabled] { opacity: .45; filter: grayscale(.6); cursor: not-allowed }
 .sm-note { font: 600 1.25vh/1.5 Inter, sans-serif; color: #8fa9c4 }
 /* ---- pull reveal ---- */
-.s7-pull { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; --pc: #2fb8ff; overflow: hidden }
+.s7-pull { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; --pc: #ff8a1f; overflow: hidden }
 .s7-pull.r-L { --pc: #ffc83a } .s7-pull.r-M { --pc: #ff6ad8 }
 .s7-pull.out { animation: plOut .2s ease-in both }
 @keyframes plOut { to { opacity: 0 } }
@@ -1372,7 +1372,7 @@ body:has(#arena) .ss-amb, body:has(#arena) .ss-scene, body:has(#arena) .ss-tick 
 .mi-r { display: grid; grid-template-columns: 1fr auto; gap: .6vh 1.2vh; align-items: center; padding: 1.2vh 0; border-bottom: 1px solid #ffffff10; animation: ssUpIn .4s ease-out calc(var(--i) * .05s + .1s) both }
 .mi-t b { font: 700 1.6vh/1.2 Inter, sans-serif; color: #eaf4ff } .mi-t small { margin-left: .8vh; font: 700 1.3vh/1 'Barlow Condensed'; color: #8fa9c4 }
 .mi-bar { grid-column: 1; height: .6vh; background: #ffffff12; overflow: hidden }
-.mi-bar i { display: block; height: 100%; background: linear-gradient(90deg, #2fb8ff, #9fd8ff); transform-origin: left }
+.mi-bar i { display: block; height: 100%; background: linear-gradient(90deg, #ff8a1f, #9fd8ff); transform-origin: left }
 .mi-c { grid-column: 2; grid-row: 1; font: 800 1.5vh/1 'Barlow Condensed'; color: #ffc83a }
 .mi-cb, .mi-st { grid-column: 2; grid-row: 2 } .mi-cb { position: relative; height: 3.6vh; width: 10vh } .mi-cb b { font-size: 1.7vh }
 .mi-st { font: 800 1.1vh/1 Inter; letter-spacing: .16em; color: #5f7a96 }
@@ -1382,7 +1382,7 @@ body:has(#arena) .ss-amb, body:has(#arena) .ss-scene, body:has(#arena) .ss-tick 
 .mn-bd { position: absolute; inset: 0; background: #02060fcc; animation: ssProfIn .18s ease-out both }
 .mn-box { position: relative; width: min(92vw, 110vh); animation: ssProfPop .22s cubic-bezier(.2,1.2,.3,1) both }
 .mn-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.4vh; margin-top: 1.2vh }
-.mn-t { height: 13vh; border: 0; cursor: pointer; text-align: left; padding: 1.6vh; color: #eaf4ff; display: flex; flex-direction: column; justify-content: flex-end; border-left: .3vh solid #2fb8ff }
+.mn-t { height: 13vh; border: 0; cursor: pointer; text-align: left; padding: 1.6vh; color: #eaf4ff; display: flex; flex-direction: column; justify-content: flex-end; border-left: .3vh solid #ff8a1f }
 .mn-t:first-child { border-left-color: #ffc83a }
 .mn-t b { font: italic 900 3vh/1 'Sofia Sans Extra Condensed', Anton, sans-serif } .mn-t small { font: 600 1.25vh/1.4 Inter; color: #9fc4e6 }
 .mn-t:hover { filter: brightness(1.18) }
@@ -1399,13 +1399,13 @@ body:has(#arena) .ss-amb, body:has(#arena) .ss-scene, body:has(#arena) .ss-tick 
 
 /* ================= colour pass: every screen gets its own accent =================
    Layout untouched. Panels, labels, nav and scene pick up the page colour instead of grey-white. */
-.ss-page { --pa: #2fb8ff; --pb: #7a5cff }
+.ss-page { --pa: #ff8a1f; --pb: #7a5cff }
 .ss-home-page { --pa: #ff9a2f; --pb: #ff3d6e }
-.ss-squad-page { --pa: #2fd8ff; --pb: #3a6bff }
+.ss-squad-page { --pa: #2f7bff; --pb: #3a6bff }
 .ss-story-page { --pa: #ff7a2f; --pb: #ffcf3a }
 .ss-fighters-page { --pa: #b46bff; --pb: #ff5ad0 }
 .ss-summon-page { --pa: #ff5ad0; --pb: #ffc83a }
-.ss-shop-page { --pa: #2fe0b0; --pb: #2fb8ff }
+.ss-shop-page { --pa: #2fe0b0; --pb: #ff8a1f }
 .ss-mis-page { --pa: #5fa8ff; --pb: #9a6bff }
 /* panels: tinted with the page colour, a coloured top edge, no flat grey */
 .ss-page .glass { background: linear-gradient(160deg, color-mix(in srgb, var(--pa) 26%, #0a1020cc), color-mix(in srgb, var(--pb) 14%, #060a16cc) 70%);
@@ -1423,7 +1423,7 @@ body:has(#arena) .ss-amb, body:has(#arena) .ss-scene, body:has(#arena) .ss-tick 
     radial-gradient(50vw 45vh at 100% 0%, color-mix(in srgb, var(--pb) 22%, #0000), #0000 70%) }
 .ss-amb { --ac: var(--pa) }
 /* bottom nav: each tab has its own colour */
-.ss-nav .ss-nb[data-ss=cards] { --nc: #b46bff } .ss-nav .ss-nb[data-ss=team] { --nc: #2fd8ff }
+.ss-nav .ss-nb[data-ss=cards] { --nc: #b46bff } .ss-nav .ss-nb[data-ss=team] { --nc: #2f7bff }
 .ss-nav .ss-nb[data-ss=battle] { --nc: #ff4a5a } .ss-nav .ss-nb[data-ss=menu] { --nc: #2fe0b0 }
 .ss-nav .ss-nb:not(.on) { background: linear-gradient(180deg, color-mix(in srgb, var(--nc) 30%, #0a1020e6), #060a16e6);
   border-color: color-mix(in srgb, var(--nc) 55%, #0000); box-shadow: inset 0 2px 0 var(--nc) }
@@ -1562,3 +1562,16 @@ body.s7 #fab svg { stroke: #1d0d00 }
 body.s7 #nav::before { display: none !important }
 body.s7 #nav button[data-go=home], body.s7 #nav button[data-go=shop] { display: flex !important }
 body.s7 #nav button.on { background: linear-gradient(90deg, rgba(255,138,31,.2), transparent) !important; box-shadow: inset 2px 0 0 var(--db-or) !important }
+
+/* ================= DRAGON BALL PASS: inner pages ================= */
+body.s7 .ss-page { --cy: #ffb347; --cy2: #ffd9a8; --yel: #ffc83a; --yel2: #e2740f;
+  background: radial-gradient(70% 60% at 80% -5%, rgba(255,138,31,.16), transparent 60%), radial-gradient(60% 70% at 0% 110%, rgba(29,107,255,.16), transparent 60%), var(--db-ink) }
+body.s7 .ss-page .glass { border: 1px solid var(--db-line); border-radius: 4px; box-shadow: inset 2px 0 0 var(--pa), 0 10px 24px rgba(0,0,0,.35);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--pa) 14%, rgba(14,22,42,.86)), rgba(9,14,28,.9) 70%); backdrop-filter: none }
+body.s7 .ss-page h1, body.s7 .ss-page h2, body.s7 .ss-page h3 { font-family: 'Sofia Sans Extra Condensed', Anton, sans-serif; font-style: italic; font-weight: 900; letter-spacing: .01em }
+body.s7 .ss-page .ss-kick, body.s7 .ss-page small { font-family: 'Barlow Condensed', Inter, sans-serif; letter-spacing: .18em }
+body.s7 .ss-page .ss-kick { color: var(--db-or2) }
+body.s7 .ss-page .ss-btn.y, body.s7 .ss-page .ss-btn.c { background: linear-gradient(180deg, #ffb347, #e2740f); color: #1d0d00; box-shadow: 0 0 18px rgba(255,138,31,.35); border-radius: 4px }
+body.s7 .ss-page .ss-tick { border-top: 1px solid var(--db-line); background: linear-gradient(90deg, rgba(255,138,31,.12), transparent) }
+body.s7 .ss-page .ss-tick b { color: var(--db-or) }
+body.s7 .ss-page .ss-grid { opacity: .35 }
