@@ -1118,3 +1118,71 @@ html body #arena#arena.v3.s7-ar .ar-active .mtag.none { display: none !important
 .ssf .ssf-info .ssf-go:hover { filter: brightness(1.08) }
 /* clear the logo in the top-left corner */
 .ssf-info { top: 12.5vh }
+
+
+/* ================= living screens (all S7 pages) ================= */
+.ss-amb { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden }
+.ss-amb .am-rays { position: absolute; left: 50%; top: 45%; width: 180vmax; height: 180vmax; margin: -90vmax 0 0 -90vmax; opacity: .07;
+  background: repeating-conic-gradient(from 0deg, var(--ac) 0deg 1.2deg, #0000 3deg 22deg);
+  -webkit-mask: radial-gradient(closest-side, #000 0, #0006 22%, #0000 48%); mask: radial-gradient(closest-side, #000 0, #0006 22%, #0000 48%);
+  animation: ssfSpin 90s linear infinite }
+.ss-amb .am-word { position: absolute; left: 0; top: 13vh; display: flex; white-space: nowrap; width: max-content;
+  font: italic 900 17vh/1 'Sofia Sans Extra Condensed', Anton, sans-serif; letter-spacing: -.01em;
+  color: #0000; -webkit-text-stroke: 1px color-mix(in srgb, var(--ac) 22%, #0000); opacity: .7; animation: ssfDrift 70s linear infinite }
+.ss-amb .am-word span { padding-right: 4vh }
+.ss-amb .am-strk i { position: absolute; left: 0; top: var(--y); width: var(--w); height: 1px;
+  background: linear-gradient(90deg, #0000, var(--ac), #fff); opacity: 0; filter: drop-shadow(0 0 .5vh var(--ac));
+  animation: amStrk var(--d) linear var(--t) infinite }
+@keyframes amStrk { 0% { transform: translateX(-30vw); opacity: 0 } 8% { opacity: .55 } 60% { opacity: .35 } 100% { transform: translateX(130vw); opacity: 0 } }
+.ss-amb .am-emb i { position: absolute; left: var(--x); bottom: -2vh; width: .55vh; height: .55vh; border-radius: 50%;
+  background: #fff; box-shadow: 0 0 .9vh .3vh var(--ac); opacity: 0; transform: scale(var(--s));
+  animation: amEmb var(--d) ease-in var(--t) infinite }
+@keyframes amEmb { 0% { opacity: 0; transform: translate(0, 0) scale(var(--s)) } 12% { opacity: .9 }
+  80% { opacity: .5 } 100% { opacity: 0; transform: translate(var(--dx), -95vh) scale(calc(var(--s) * .3)) } }
+.ss-amb .am-sweep { position: absolute; inset: 0; background: linear-gradient(105deg, #0000 40%, color-mix(in srgb, var(--ac) 9%, #0000) 50%, #0000 60%);
+  background-size: 300% 100%; animation: amSweep 9s ease-in-out infinite }
+@keyframes amSweep { 0% { background-position: 150% 0 } 50%, 100% { background-position: -50% 0 } }
+/* ticker of real tips, just above the bottom nav */
+.ss-tick { position: absolute; left: 0; right: 0; bottom: 9.2vh; z-index: 3; height: 2.6vh; overflow: hidden; pointer-events: none;
+  background: linear-gradient(90deg, #0000, #05101ecc 12%, #05101ecc 88%, #0000); border-block: 1px solid #2fb8ff22 }
+.ss-tick > div { display: flex; width: max-content; height: 100%; align-items: center; animation: ssfDrift 80s linear infinite }
+.ss-tick span { font: 700 1.25vh/1 'Barlow Condensed', Inter, sans-serif; letter-spacing: .16em; color: #9fc4e6; padding-right: 5vh; white-space: nowrap; text-transform: uppercase }
+.ss-tick b { color: #ffc83a; margin-right: 1.4vh; font-size: 1vh }
+.ssf .ss-tick { display: none }
+/* home: energy rings breathing behind the leader, a live NEXT FIGHT panel */
+.ss-home-page .am-ring { position: absolute; left: 7vw; top: 15vh; width: 52vh; height: 52vh; z-index: 2; pointer-events: none }
+.ss-home-page .am-ring i { position: absolute; inset: 22%; border-radius: 50%; border: 1px solid #ffc83a66; box-shadow: 0 0 2vh #ffc83a33 inset, 0 0 2vh #ffc83a22;
+  animation: amRing 4.2s ease-out infinite }
+.ss-home-page .am-ring i:nth-child(2) { animation-delay: -1.4s } .ss-home-page .am-ring i:nth-child(3) { animation-delay: -2.8s }
+@keyframes amRing { 0% { transform: scale(.55); opacity: 0 } 20% { opacity: .9 } 100% { transform: scale(1.35); opacity: 0 } }
+.ss-home-page .ss-heroCard .sc { animation: ssfFloat 4s ease-in-out infinite }
+.ss-home-page .ss-mysquad .sc { animation: ssfFloat 3.4s ease-in-out infinite }
+.ss-home-page .ss-mysquad .sc:nth-of-type(2) { animation-delay: -1.1s } .ss-home-page .ss-mysquad .sc:nth-of-type(3) { animation-delay: -2.2s }
+.ss-home-page .ss-story { box-shadow: 0 0 0 0 #ffc83a; animation: ssIn .5s cubic-bezier(.2,1,.3,1) .07s both, amCall 2.4s ease-in-out 1s infinite }
+@keyframes amCall { 50% { box-shadow: 0 0 3vh -.2vh #ffc83aaa } }
+.ss-home-page .am-next { cursor: pointer; text-align: left }
+.ss-home-page .am-next .sc { animation: ssfFloat 3s ease-in-out infinite } .ss-home-page .am-next .sc:nth-of-type(2) { animation-delay: -1s } .ss-home-page .am-next .sc:nth-of-type(3) { animation-delay: -2s }
+.am-live { color: #ff5a4a; letter-spacing: .2em; font-weight: 800 }
+.am-live::before { content: ''; display: inline-block; width: .8vh; height: .8vh; border-radius: 50%; background: #ff5a4a; margin-right: .7vh; vertical-align: middle;
+  box-shadow: 0 0 1vh #ff5a4a; animation: ssfPulse 1.2s ease-in-out infinite }
+.ss-home-page .ss-seg s.f { background-image: linear-gradient(100deg, #0000 30%, #fff8 50%, #0000 70%); background-size: 300% 100%; animation: amSweep 3s linear infinite }
+/* squad: slots breathe, the leader glows, empties call for a fighter */
+.ss-squad-page .sc.lead { animation: ssfSel 2.6s ease-in-out infinite; --gl: #ffc83a }
+.ss-squad-page .sc-empty { animation: amEmpty 2s ease-in-out infinite }
+@keyframes amEmpty { 50% { border-color: #2fb8ffcc; box-shadow: 0 0 2vh -.4vh #2fb8ff inset; color: #bfe6ff } }
+.ss-squad-page .ss-pow b { text-shadow: 0 0 1.6vh #2fb8ff88; font-variant-numeric: tabular-nums }
+/* story: rows slide in, the current stage calls you, bosses smoulder */
+.ss-story-page .ss-stage { animation: ssUpIn .45s cubic-bezier(.2,1.2,.3,1) calc(var(--i) * .06s + .1s) both }
+.ss-story-page .ss-stage.am-cur { box-shadow: 0 0 0 1px #ffc83a88, 0 0 2.6vh -.4vh #ffc83a }
+.ss-story-page .ss-stage.am-cur::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(100deg, #0000 35%, #ffc83a22 50%, #0000 65%); background-size: 300% 100%; animation: amSweep 2.8s linear infinite }
+.ss-story-page .ss-stage.am-cur .ss-stgo { animation: amCall 1.6s ease-in-out infinite }
+.ss-story-page .ss-stage.boss:not(.locked) { animation: ssUpIn .45s cubic-bezier(.2,1.2,.3,1) calc(var(--i) * .06s + .1s) both, amBoss 2.2s ease-in-out 1s infinite }
+@keyframes amBoss { 50% { box-shadow: 0 0 2.6vh -.6vh #ff3a3a, inset 0 0 2vh -1vh #ff3a3a } }
+.ss-story-page .ss-stfoes .sc { animation: ssfFloat 3.2s ease-in-out infinite }
+.ss-story-page .ss-stfoes .sc:nth-child(2) { animation-delay: -1s } .ss-story-page .ss-stfoes .sc:nth-child(3) { animation-delay: -2s }
+.ss-story-page .ss-sgb.on { animation: amCall 2.4s ease-in-out infinite }
+@media (prefers-reduced-motion: reduce) { .ss-amb, .ss-tick > div { animation: none !important } .ss-amb * { animation: none !important; opacity: 0 } }
+/* squad: the side panel never pushes the page; long kits scroll inside it */
+.ss-squad-page { overflow: hidden }
+.ss-squad-page .ss-panel { bottom: auto !important; max-height: calc(100vh - 7vh - 10.6vh); overflow-y: auto; scrollbar-width: thin; scrollbar-color: #2fb8ff55 #0000 }

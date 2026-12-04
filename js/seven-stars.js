@@ -74,7 +74,21 @@ function bottomNav(active) {
     <button class="ss-home ${active === 'home' ? 'on' : ''}" data-ss="home"><i class="ss-ball"></i>HOME</button>
     ${it('battle', 'BATTLES', IC.battles)}${it('menu', 'MENU', IC.menu)}</nav>`
 }
-const layers = () => `<div class="ss-grid"></div><div class="ss-mote"></div>`
+// Shared living backdrop for every screen: slow colour rays, rising ki embers, energy streaks,
+// a drifting page word, a light sweep and a ticker of real game tips. All pointer-events: none.
+const TIPS = ['RED beats GREEN · GREEN beats BLUE · BLUE beats YELLOW · YELLOW beats PURPLE · PURPLE beats RED',
+  'Advantage hits for +30% · Disadvantage hits for -20%', 'Every extra action in a turn adds +5% combo',
+  'Energy: start on 4, +3 a turn, cap 8', 'Ultimates cost 5 and need a full gauge - once per turn',
+  'Tagged-out fighters sit out for two turns', 'Each saga ends on a boss wall - bring the right colour',
+  'Long-press any card to open its full profile']
+const R = (a, b) => (a + Math.random() * (b - a)).toFixed(2)
+const layers = (word = '', ac = '#2fb8ff') => `<div class="ss-grid"></div><div class="ss-mote"></div>
+  <div class="ss-amb" style="--ac:${ac}" aria-hidden="true"><div class="am-rays"></div>
+    ${word ? `<div class="am-word"><span>${(word + ' · ').repeat(8)}</span><span>${(word + ' · ').repeat(8)}</span></div>` : ''}
+    <div class="am-strk">${Array.from({ length: 6 }, () => `<i style="--y:${R(8, 92)}%;--d:${R(3, 7)}s;--t:-${R(0, 7)}s;--w:${R(8, 22)}vw"></i>`).join('')}</div>
+    <div class="am-emb">${Array.from({ length: 26 }, () => `<i style="--x:${R(0, 100)}%;--d:${R(5, 11)}s;--t:-${R(0, 11)}s;--s:${R(.4, 1.3)};--dx:${R(-4, 4)}vh"></i>`).join('')}</div>
+    <div class="am-sweep"></div></div>
+  <div class="ss-tick" aria-hidden="true"><div>${[...TIPS, ...TIPS].map(t => `<span><b>◆</b>${t}</span>`).join('')}</div></div>`
 function wire(el) {
   // Seven Stars pages are full-screen and cover the main header, so move its sound / music /
   // radio buttons into this page's top bar. Moving (not cloning) keeps their state and handlers.
@@ -87,8 +101,10 @@ const squadCards = () => X.P().team.map(k => k && X.BYKEY[k]).map(c => c ? X.eff
 function home(el) {
   const team = squadCards(), lead = team[0], P = X.P(), done = 0, total = 8
   el.classList.add('ss-page', 'ss-home-page')
-  el.innerHTML = `${layers()}${topBar('')}
+  const nx = nextFight()
+  el.innerHTML = `${layers('SEVEN STARS', '#ffc83a')}${topBar('')}
     <div class="ss-pool" style="left:7vw;top:15vh;width:52vh;height:52vh"></div>
+    <div class="am-ring" aria-hidden="true"><i></i><i></i><i></i></div>
     <div class="ss-heroCard">${sCard(lead, { cls: 'lead' })}</div>
     <div class="ss-heroChips">${lead?.lead ? `<span class="chip ki">LEADER</span><span class="chip up">${esc(lead.lead.cats[0].toUpperCase())} +${lead.lead.pct}%</span>` : ''}</div>
     <div class="ss-saga"><div class="ss-kick">CONTINUE YOUR SAGA</div><h2>SAIYAN SAGA</h2>
@@ -99,10 +115,10 @@ function home(el) {
     <div class="ss-mysquad glass ch" data-ss="team"><b>MY<br>SQUAD</b>
       ${team.slice(0, 3).map((c, i) => sCard(c, { cls: i === 0 ? 'lead' : '', name: false, w: '6vh' })).join('')}
       <em>${IC.edit} EDIT</em></div>
-    <button class="ss-event glass ch">${sCard(team[1], { name: false, key: false, w: '4.6vh' })}
-      <div><b>THE SAIYAN INVASION</b><br><small>CHAPTER 1</small></div></button>
+    <button class="ss-event glass ch am-next" data-act="story">${nx ? nx.foes.map(c => sCard(c, { name: false, key: false, w: '4.6vh' })).join('') : ''}
+      <div><small class="am-live">NEXT FIGHT</small><br><b>${nx ? esc(nx.st.name.toUpperCase()) : 'ALL SAGAS CLEARED'}</b><br><small>${nx ? esc(nx.saga.name) + ' · STAGE ' + nx.st.n + (nx.st.boss ? ' · BOSS' : '') : 'REPLAY ANY STAGE'}</small></div></button>
     <div class="ss-vig"></div>${bottomNav('home')}`
-  el.querySelector('[data-act=story]').onclick = () => X.go('story')
+  el.querySelectorAll('[data-act=story]').forEach(b => b.onclick = () => X.go('story'))
   wire(el)
 }
 
@@ -132,7 +148,7 @@ function squad(el) {
       <div class="ss-slot s"><i>S</i><b>+</b><small>SLOT 2</small></div>
       <div class="ss-slot b"><i>B</i><b>+</b><small>SLOT 3</small></div>
       <div class="ss-rigtot"><b>+0</b><small>GEAR POWER</small></div></div></div>`
-  el.innerHTML = `${layers()}${topBar('SQUAD FORMATION')}
+  el.innerHTML = `${layers('FORMATION', '#2fb8ff')}${topBar('SQUAD FORMATION')}
     <div class="ss-teams">${[0, 1, 2, 3, 4, 5].map(i => { const filled = i === STAB ? P.team.some(Boolean) : presetTeam(presets[i]).some(Boolean); return `<button class="glass ch ${i === STAB ? 'on' : ''} ${filled ? '' : 'empty'}" data-stab="${i}" title="Squad ${i + 1}">${i + 1}</button>` }).join('')}</div>
     <div class="ss-pool" style="left:12vw;top:22vh;width:44vh;height:44vh"></div>
     <div class="ss-front"><div class="ss-kick">BATTLE FIGHTERS &nbsp;${team.slice(0, 3).filter(Boolean).length} / 3</div>
@@ -148,7 +164,7 @@ function squad(el) {
       ${colourBlock(lead)}
       ${sigBlock(lead)}
       ${rig}
-      <div class="ss-pow"><span>SQUAD POWER</span><b>${power.toLocaleString()}</b></div>
+      <div class="ss-pow"><span>SQUAD POWER</span><b data-count="${power}">0</b></div>
       <div class="ss-boost">+${LI.lead ? LI.lead.pct : 0}% TEAM BOOST · ${LI.n}/3 BOOSTED</div>
       <button class="ss-btn y ss-save"><b>SAVE SQUAD</b></button></aside>
     <div class="ss-coll glass">
@@ -184,7 +200,7 @@ function squad(el) {
   // keep the fighter you are about to place in view when the strip is long
   const sel = el.querySelector('.ss-coll .sc.sel') || el.querySelector('.ss-coll .sc.used')
   if (sel) sel.scrollIntoView({ block: 'nearest', inline: 'nearest' })
-  wire(el)
+  liven(el); wire(el)
 }
 
 // ---------------- FIGHTERS ----------------
@@ -210,7 +226,7 @@ function fighters(el) {
   const cur = list.find(c => c.key === FSEL) || list[0] || null
   const inSq = c => P.team.includes(c.key)
   el.classList.add('ss-page', 'ss-fighters-page', 'ssf')
-  el.innerHTML = `${layers()}${topBar('FIGHTERS')}
+  el.innerHTML = `${layers('FIGHTERS', '#b46bff')}${topBar('FIGHTERS')}
     <section class="ssf-stage">${cur ? showcase(cur, inSq(cur)) : ''}</section>
     <section class="ssf-side">
       <div class="ssf-bar">
@@ -273,7 +289,7 @@ function showcase(c, inSquad) {
 function liven(root) {
   const b = root.querySelector('[data-count]'); if (!b) return
   const to = +b.dataset.count, t0 = performance.now(), D = 650
-  const step = t => { const k = Math.min(1, (t - t0) / D); b.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step) }
+  const step = t => { const k = Math.min(1, (t - t0) / D); b.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))).toLocaleString(); if (k < 1) requestAnimationFrame(step) }
   requestAnimationFrame(step)
 }
 
@@ -354,7 +370,8 @@ function story(el) {
   const saga = S7_SAGAS[SAGA]
   const done = saga.stages.filter(st => p[stageId(saga, st)]).length
   el.classList.add('ss-page', 'ss-story-page')
-  el.innerHTML = `${layers()}${topBar('STORY')}
+  const cur = saga.stages.findIndex((st, i) => stageOpen(saga, i, p) && !p[stageId(saga, st)])
+  el.innerHTML = `${layers(saga.name, '#ff7a2f')}${topBar('STORY')}
     <div class="ss-pool" style="left:10vh;top:24vh;width:48vh;height:48vh"></div>
     <div class="ss-sagas">${S7_SAGAS.map((sg, i) => {
       const open = sagaOpen(i, p), cleared = sagaCleared(sg, p)
@@ -367,7 +384,7 @@ function story(el) {
       <div class="ss-kick">${esc(saga.name)} &nbsp; ${done} / ${saga.stages.length}</div>
       ${saga.stages.map((st, i) => {
         const open = stageOpen(saga, i, p), cleared = !!p[stageId(saga, st)]
-        return `<div class="ss-stage ${open ? '' : 'locked'} ${cleared ? 'done' : ''} ${st.boss ? 'boss' : ''}" ${open ? `data-stage="${i}"` : ''}>
+        return `<div style="--i:${i}" class="ss-stage ${open ? '' : 'locked'} ${cleared ? 'done' : ''} ${st.boss ? 'boss' : ''} ${i === cur ? 'am-cur' : ''}" ${open ? `data-stage="${i}"` : ''}>
           <span class="ss-stn">${st.n}</span>
           <div class="ss-stmain"><b>${esc(st.name)}${st.boss ? ' <em>BOSS</em>' : ''}</b>
             <span class="ss-stdiff">${'<i></i>'.repeat(Math.max(1, Math.min(5, Math.round(st.atk * 3 - 1.6))))}</span></div>
@@ -386,6 +403,16 @@ function story(el) {
 
 // ---------------- PROFILE (long-press any card) ----------------
 const STATN = ['PWR', 'SPD', 'ENG', 'TEC', 'DEF', 'IQ']
+// first stage you haven't cleared, across all sagas - drives the home NEXT FIGHT panel
+function nextFight() {
+  const p = storyProgress()
+  for (let s = 0; s < S7_SAGAS.length; s++) {
+    const saga = S7_SAGAS[s]; if (!sagaOpen(s, p)) break
+    const i = saga.stages.findIndex((st, j) => stageOpen(saga, j, p) && !p[stageId(saga, st)])
+    if (i >= 0) { const st = saga.stages[i]; return { saga, st, foes: st.team.map(id => X.BYKEY[keyOf(id)]).filter(Boolean).map(c => X.eff(c)) } }
+  }
+  return null
+}
 function closeProfile() { const o = document.querySelector('.ss-prof'); if (o) { o.classList.add('out'); setTimeout(() => o.remove(), 180) } }
 function openProfile(key) {
   const raw = X.BYKEY[key]; if (!raw) return

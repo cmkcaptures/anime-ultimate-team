@@ -478,3 +478,10 @@ so they keep their state, handlers and the radio panel.
 - Result screen in S7 now has CONTINUE + MAIN MENU (MAIN MENU -> close({route:false}) then X.go('home')).
 - close() routes S7 non-story fights to 'home' instead of the AUT-only 'battle' page (which didn't exist in S7, so you got stuck).
 - battle.js s7b2, app.js s7f2.
+
+## 2026-12-04 Living screens
+- layers(word, accent) now builds .ss-amb (rays, 26 embers, 6 streaks, drifting outline word, sweep) + .ss-tick tips ticker on every page. All pointer-events none; reduced-motion off.
+- Home: breathing rings behind leader, floating cards, STORY button pulse, ss-event is now a real NEXT FIGHT panel (nextFight() = first uncleared stage).
+- Story: rows stagger in, current stage = .am-cur (NOT .cur - app.css has a global .cur rule), bosses smoulder, foe cards bob.
+- Squad: SQUAD POWER count-up, leader glow, empty slots pulse; .ss-panel capped + scrolls (was 64px taller than the screen and scrolled the page).
+- seven-stars.js s7f3, app.js s7f4, css s7f8.
