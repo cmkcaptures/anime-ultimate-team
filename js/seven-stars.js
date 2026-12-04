@@ -163,7 +163,7 @@ function hub(el) {
   const team = squadCards(), lead = team[0], nx = nextFight()
   const ms = pool().filter(c => c.r === 'M'), feat = ms[Math.floor(Date.now() / 864e5) % Math.max(1, ms.length)]
   const art = c => c ? "--a:url('" + c.url + "')" : ''
-  const tick = ['DAILY BOSS LIVE', 'DEAD ZONE: NIGHTMARE SAGAS', nx ? 'NEXT FIGHT: ' + nx.st.name.toUpperCase() : 'ALL SAGAS CLEARED', 'SHENRON SUMMON: BOOSTED MYTHIC RATES', pool().length + ' FIGHTERS', ...TIPS.slice(0, 3)]
+  const tick = ['DAILY BOSS LIVE', 'NEW DEAD ZONE: UNIVERSE 6 · WIN SSJB KAIOKEN X20 GOKU', 'CHRONICLE BREAK: PLANET VEGETA', nx ? 'NEXT FIGHT: ' + nx.st.name.toUpperCase() : 'ALL SAGAS CLEARED', 'SHENRON SUMMON: BOOSTED MYTHIC RATES', pool().length + ' FIGHTERS', ...TIPS.slice(0, 3)]
   el.classList.add('s7-hub')
   el.innerHTML = `<div class="hb-tick"><b>LIVE</b><div><p>${[...tick, ...tick].map(t => '<span>' + esc(t) + '</span>').join('')}</p></div></div>
     <div class="hb-grid">
@@ -763,7 +763,7 @@ function battles(el) {
   const S = ST7(), B = S.boss, ZS = S.deadzones || [], rz = S.rzAll || {}, p = storyProgress()
   const storyDone = S7_SAGAS.reduce((n, sg) => n + sg.stages.filter(st => p[stageId(sg, st)]).length, 0), storyAll = S7_SAGAS.reduce((n, sg) => n + sg.stages.length, 0)
   const bossLeft = B ? B.tries - (B.me ? B.me.tries : 0) : 0, bc = B && X.BYKEY[B.key]
-  const dz = ZS[0], dzDone = dz ? (rz[dz.id] || []).length : 0, dzBoss = dz && byId(dz.stages[dz.stages.length - 1].boss)
+  const dz = ZS.find(z => (rz[z.id] || []).length < z.stages.length) || ZS[ZS.length - 1], dzDone = dz ? (rz[dz.id] || []).length : 0, dzBoss = dz && byId(dz.stages[dz.stages.length - 1].boss)
   const tile = (k, cls, title, sub, info, art, badge) => `<button class="bt-t glass ch2 ${cls}" data-ss="${k}">${art ? `<i class="bt-art" style="background-image:url('${turl(art.url)}')"></i>` : ''}
     <div class="bt-tx"><small>${sub}</small><b>${title}</b><span>${info}</span></div>${badge ? `<em class="ss-badge">${badge}</em>` : ''}</button>`
   el.innerHTML = `${scene('saiyan', bc ? [X.eff(bc)] : [])}${layers('BATTLES', '#ff4a5a')}${topBar('BATTLES')}
@@ -798,14 +798,16 @@ function bossMode(el) {
     X.startBattle({ mode: 'boss', id: 0, boss: B.hpMult, hp: Math.round(B.hpMult / 2), atk: 1.5, bossAb: B.ab, label: 'Daily Boss · ' + c.name, name: c.name, level: 5, team: [B.key], playerTeam: t, s7arena: 'buu' }) }
   wire(el)
 }
-let DZSEL = 0
+let DZSEL = -1
 const REWARDS_DZ = { s7dz1: null, s7dz2: 'nx_goku_ssjb_kk' }
 function deadZone(el) {
   el.classList.add('ss-page', 'ss-dz-page')
-  const S = ST7(), ZL = S.deadzones || [], Z = ZL[DZSEL] || ZL[0]
+  const S = ST7(), ZL = S.deadzones || [], rzA = S.rzAll || {}
+  if (DZSEL < 0) DZSEL = Math.max(0, ZL.findIndex(z => (rzA[z.id] || []).length < z.stages.length))
+  const Z = ZL[DZSEL] || ZL[0]
   const zDone = z => z && ((S.rzAll || {})[z.id] || []).length >= z.stages.length
   const zLocked = z => z.after && !zDone(ZL.find(o => o.id === z.after))
-  const rw = Z && byId(REWARDS_DZ[Z.id])
+  const rw = Z && byId(REWARDS_DZ[Z.id]); el.classList.toggle('has-rw', !!rw)
   if (!Z) { el.innerHTML = `${layers('DEAD ZONE', '#ff3a4a')}${topBar('DEAD ZONE')}<div class="md-empty glass ch2">Dead Zone is not open yet.</div>${bottomNav('battle')}`; return wire(el) }
   const done = (S.rzAll || {})[Z.id] || []
   el.innerHTML = `${scene('buu', [byId(Z.stages[Z.stages.length - 1].boss)].filter(Boolean).map(c => X.eff(c)))}${layers('DEAD ZONE', '#ff3a4a')}${topBar('DEAD ZONE')}
