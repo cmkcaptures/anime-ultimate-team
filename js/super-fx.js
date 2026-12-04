@@ -611,6 +611,10 @@ export function superCut(card, move, col, foe, foeCard, dmg, sfx = () => { }, ko
     const crackFrom = (x0, y0, n, len) => { for (let i = 0; i < n; i++) { let x = x0, y = y0, a = (R() < .5 ? Math.PI : 0) + (R() - .5) * .9; const pts = [[x, y]]; for (let k = 0; k < 7; k++) { a += (R() - .5) * .8; x += Math.cos(a) * len / 7; y += Math.abs(Math.sin(a)) * len / 22; pts.push([x, y]) } cracks.push({ pts, born: 0 }) } }
     const finish = () => { if (over) return; over = true; o.classList.add('out'); setTimeout(() => { o.remove(); res() }, 300) }
     q('.sx-skip').onclick = e => { e.stopPropagation(); finish() }
+    // Seven Stars setting: a signature you have already watched jumps straight to the hit
+    try { const seen = JSON.parse(localStorage.getItem('s7-cutseen') || '[]'), id = card.id || card.key
+      if (localStorage.getItem('s7-cutshort') === 'on' && seen.includes(id)) setTimeout(finish, TL.hit + 500)
+      else if (!seen.includes(id)) { seen.push(id); localStorage.setItem('s7-cutseen', JSON.stringify(seen)) } } catch { }
     const frame = now => {
       if (over) return
       if (now - lastDraw < 32 && window.__SX_T == null) { requestAnimationFrame(frame); return }

@@ -8,7 +8,7 @@ function ctx() {
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null
   A = new AC()
   const comp = A.createDynamicsCompressor(); comp.threshold.value = -18; comp.knee.value = 12; comp.ratio.value = 4; comp.attack.value = .003; comp.release.value = .2
-  OUT = A.createGain(); OUT.gain.value = .55; OUT.connect(comp); comp.connect(A.destination)
+  OUT = A.createGain(); OUT.gain.value = .55 * VOL; OUT.connect(comp); comp.connect(A.destination)
   // reverb: generated stereo impulse (a smooth hall tail)
   const len = A.sampleRate * 2.2, ir = A.createBuffer(2, len, A.sampleRate)
   for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2) }
@@ -101,6 +101,9 @@ const S = {
 // ================= MUSIC (generative, Web Audio) =================
 let MUS = true; try { MUS = localStorage.getItem('aut-music') !== 'off' } catch { }
 let DUCK = false
+// master (sfx + music) and music-only volume, 0..1, from the Seven Stars settings
+let VOL = 1, MVOL = 1
+export function setVolume(v, m) { VOL = Math.max(0, Math.min(1, v)); MVOL = Math.max(0, Math.min(1, m)); if (OUT) OUT.gain.value = .55 * VOL; if (MG && A && mTimer) MG.gain.setTargetAtTime(.9 * MVOL, A.currentTime, .1) }
 export function musicDuck(v) { DUCK = !!v; music() }
 let MG = null, mTimer = null, mTrack = null, mStep = 0, mNext = 0
 const TRACKS = {
@@ -149,7 +152,7 @@ export function music(track) {
   const a = ctx(); if (!a) return
   if (a.state === 'suspended') a.resume()
   mBus(); MG.gain.cancelScheduledValues(a.currentTime); MG.gain.setTargetAtTime(.0001, a.currentTime, .05)
-  setTimeout(() => { mStep = 0; mNext = A.currentTime + .1; MG.gain.setTargetAtTime(.9, A.currentTime, .6) }, 250)
+  setTimeout(() => { mStep = 0; mNext = A.currentTime + .1; MG.gain.setTargetAtTime(.9 * MVOL, A.currentTime, .6) }, 250)
   if (!mTimer) mTimer = setInterval(mTick, 90)
 }
 export function musicOn(v) { if (v !== undefined) { MUS = !!v; try { localStorage.setItem('aut-music', MUS ? 'on' : 'off') } catch { } music() } return MUS }

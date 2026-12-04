@@ -1,6 +1,6 @@
 import { showPatchNotes } from './patch-notes.js?v=s7w1'
 import { GEAR_BASES, TIERS as GEAR_TIERS, SLOT_TIER, MAIN_LABEL, gearIcon, mainStats, subText, applyGear, gearReqOk, GEAR_REQ } from './gear.js?v=nc1'
-import { radioButton } from './radio.js?v=claude-music-2'
+import { radioButton } from './radio.js?v=qol1'
 import { cardStorm } from './pull-storm.js?v=nc1'
 import { homeLife } from './home-life.js?v=claude-home-1'
 import { gearFrameURL, GEAR_CLIP } from './gear-frame.js?v=claude-unique-1'
@@ -12,13 +12,13 @@ import { cardCounterPage } from './card-counter.js?v=counter-1'
 import { matchesCard, spendableCopies, keepReveal } from './qol.js?v=qol-1'
 import { formCard } from './transformations.js?v=nc1'
 import { createFX } from './fx2d.js?v=mobile-render'
-import { initBattle, battlePage, startBattle, tutorial, seenTutorial, synergy, beats, SYN, combosFor, DRAGONS, isDragon, leadHits, leaderInfo, teamAuras, auraHits, AURA_PCT, tagsOf, teamLinks, squadBond, multiverse, storyScene } from './battle.js?v=s7w8'
+import { initBattle, battlePage, startBattle, tutorial, seenTutorial, synergy, beats, SYN, combosFor, DRAGONS, isDragon, leadHits, leaderInfo, teamAuras, auraHits, AURA_PCT, tagsOf, teamLinks, squadBond, multiverse, storyScene } from './battle.js?v=s7w9'
 const ARCH_ICON = { Protagonist: '🔥', Rival: '⚡', Mentor: '📖', Sovereign: '👑', Monster: '👹', Blademaster: '⚔️', Tactician: '🧠', Berserker: '💥', Guardian: '🛡️', Heroine: '🌸', Speedster: '💨' }
 const auraTag = t => t.startsWith('ARCH:') ? (ARCH_ICON[t.slice(5)] || '') + ' ' + t.slice(5) : t.startsWith('S:') ? ANAME(t.slice(2)) : t
 import * as ACC from './account.js?v=claude-backup-1'
-import { installS7 } from './seven-stars.js?v=s7d20'
+import { installS7 } from './seven-stars.js?v=s7d21'
 import { introDue, playIntro } from './intro.js?v=intro10'
-import { sfx, sfxOn, music, musicOn } from './sfx.js?v=claude-music-2'
+import { sfx, sfxOn, music, musicOn, setVolume } from './sfx.js?v=qol1'
 // ANIME ULTIMATE TEAM — app shell + pages
 import { TIER, ORDER, ANIME, TYPE, RB, getArt, drawCard, thumbURL, fontsReady, fitFont, DISP, RARITY_MARK, loadImg, gradeOf, GRADE_COL } from './cardkit.js?v=s7b2'
 
@@ -69,7 +69,7 @@ async function act(type, data = {}) {
   return r
 }
 let lastCoins = null
-function navDots() { try { const G = ST.gear || { items: {}, eq: {} }, used = new Set(Object.values(G.eq || {}).flat()), spareGear = Object.entries(G.items || {}).filter(([u]) => !used.has(u)).map(([, it]) => it), dot = (p, on) => document.querySelectorAll(`[data-go="${p}"]`).forEach(b => b.classList.toggle('has-dot', !!on)); dot('shop', ST.free && ST.free.charges > 0); dot('home', (ST.login && ST.login.can) || (ST.achievements || []).some(a => a.done && !a.claimed)); dot('team', P.team.some(k => k && BYKEY[k] && ((G.eq || {})[k] || [null, null, null]).filter(Boolean).length < 3 && spareGear.some(it => gearReqOk(BYKEY[k], it)))) } catch { } }
+function navDots() { if (window.AUT_NEXT && window.__s7dots) return window.__s7dots(); try { const G = ST.gear || { items: {}, eq: {} }, used = new Set(Object.values(G.eq || {}).flat()), spareGear = Object.entries(G.items || {}).filter(([u]) => !used.has(u)).map(([, it]) => it), dot = (p, on) => document.querySelectorAll(`[data-go="${p}"]`).forEach(b => b.classList.toggle('has-dot', !!on)); dot('shop', ST.free && ST.free.charges > 0); dot('home', (ST.login && ST.login.can) || (ST.achievements || []).some(a => a.done && !a.claimed)); dot('team', P.team.some(k => k && BYKEY[k] && ((G.eq || {})[k] || [null, null, null]).filter(Boolean).length < 3 && spareGear.some(it => gearReqOk(BYKEY[k], it)))) } catch { } }
 function applyState(s) {
   ST = s; P = s.profile; setTimeout(navDots, 0)
   ambience()
@@ -1402,13 +1402,13 @@ const bootDone = () => { const o = document.getElementById('boot'); if (o) { o.c
   bootP(1, 'Ready!')
   const hsh = location.hash.slice(1), [name, ...rest] = hsh.split('-')
   bootDone()
-  if (new URLSearchParams(location.search).has('supers')) { try { const M = await import('./super-fx.js?v=s7sig8'); const p = h('div', 'sx-test'); p.innerHTML = '<b>SUPER ATTACK TEST</b>'; const foe = BYKEY[Object.keys(BYKEY).find(k => BYKEY[k].id === 'kira_light')] || POOL[0]; for (const id of Object.keys(M.SIG)) { const c = POOL.find(x => x.id === id); if (!c) continue; const b = h('button', '', c.name + ' · ' + c.mv); b.onclick = () => M.superCut(c, c.mv, '#ffd23a', false, foe, 180000 + Math.floor(Math.random() * 90000)); p.append(b) } document.body.append(p) } catch (e) { console.warn('supers', e) } }
+  if (new URLSearchParams(location.search).has('supers')) { try { const M = await import('./super-fx.js?v=s7sig9'); const p = h('div', 'sx-test'); p.innerHTML = '<b>SUPER ATTACK TEST</b>'; const foe = BYKEY[Object.keys(BYKEY).find(k => BYKEY[k].id === 'kira_light')] || POOL[0]; for (const id of Object.keys(M.SIG)) { const c = POOL.find(x => x.id === id); if (!c) continue; const b = h('button', '', c.name + ' · ' + c.mv); b.onclick = () => M.superCut(c, c.mv, '#ffd23a', false, foe, 180000 + Math.floor(Math.random() * 90000)); p.append(b) } document.body.append(p) } catch (e) { console.warn('supers', e) } }
   if (!window.AUT_NEXT && introDue()) { try { await playIntro({ team: P.team.map(k => k && BYKEY[k] || null), pool: POOL, cardImg, eff, sfx, name: (() => { try { return myPub().name || 'PLAYER' } catch { return 'PLAYER' } })(), level: (ST.level && ST.level.lv) || 1, tierCol }) } catch (e) { console.warn('intro', e) } }
   await showPatchNotes(P, async version => !(await act('ackPatchNotes', { version })).error)
   // Seven Stars has its own reveals; the old-game arrivals reel draws cards with the main-game renderer (blank for S7 art)
   if (!window.AUT_NEXT) try { await showArrivals({ P, POOL, cardImg, eff, ANAME, act, ascPreview: c => ascendCard({ ...eff(c), ascension: c.ascension }) }) } catch (e) { console.warn('arrivals', e) }
   if (window.AUT_NEXT) document.body.classList.add('next-mode')
-  if (window.AUT_NEXT) installS7({ PAGES, P: () => P, ST: () => ST, soundButtons: () => SND, presets: () => ST.presets || [], tutorial, seenTutorial, openPatchNotes: () => showPatchNotes(P, async version => !(await act('ackPatchNotes', { version })).error, true), get BYKEY() { return BYKEY }, eff, owned, leaderInfo, teamPower, act, go, toast, rerender, startBattle, storyScene, level: () => (ST.level && ST.level.lv) || 1 })
+  if (window.AUT_NEXT) installS7({ PAGES, P: () => P, ST: () => ST, soundButtons: () => SND, presets: () => ST.presets || [], tutorial, seenTutorial, setVolume, openPatchNotes: () => showPatchNotes(P, async version => !(await act('ackPatchNotes', { version })).error, true), get BYKEY() { return BYKEY }, eff, owned, leaderInfo, teamPower, act, go, toast, rerender, startBattle, storyScene, level: () => (ST.level && ST.level.lv) || 1 })
   go(PAGES[name] ? name : (window.AUT_NEXT ? 'team' : 'home'), rest.join('-') || null, { silent: !hsh })
   setInterval(async () => {
     if (document.hidden || document.body.classList.contains('in-battle') || document.body.classList.contains('in-opener')) return

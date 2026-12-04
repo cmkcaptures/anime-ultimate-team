@@ -1789,3 +1789,25 @@ body.s7 .ss-squad-page .ss-coll { bottom: 4.2vh }
 .ss-dz-page.has-rw .dz-list { right: 18vw }
 .dz-tabs { top: 12vh } .dz-tabs .ss-btn { height: 4vh; padding: 0 1.4vh } .dz-tabs .ss-btn b { font-size: 1.5vh; white-space: nowrap }
 .dz-reward { top: 18vh }
+
+/* ---- QoL pass ---- */
+.ssf-q { display: flex; flex-wrap: wrap; gap: .8vh; align-items: center; margin: .6vh 0 }
+.ssf-search { flex: 1 1 14vw; min-width: 12vw; height: 3.6vh; padding: 0 1.2vh; background: rgba(8,12,28,.7); border: 1px solid rgba(160,200,255,.25); color: #eaf4ff; font: 600 1.5vh Inter, sans-serif; clip-path: polygon(.6vh 0,100% 0,calc(100% - .6vh) 100%,0 100%) }
+.ssf-search:focus { outline: none; border-color: #ffc83a }
+.ssf-colf button i { display: inline-block; width: 1.4vh; height: 1.4vh; border-radius: 50%; vertical-align: middle }
+.ssf-colf .c-red i { background: #ff4a4a } .ssf-colf .c-green i { background: #3ee07a } .ssf-colf .c-blue i { background: #3aa0ff } .ssf-colf .c-yellow i { background: #ffd23a } .ssf-colf .c-purple i { background: #b46bff }
+button.ssf-lock { cursor: pointer }
+.qol-row { display: flex; gap: .8vh; flex-wrap: wrap; align-items: center }
+.qol-row > .ss-btn { flex: 1 }
+.qol-ctr { margin-top: .6vh; font-size: .85em }
+.qol-dzlast { position: absolute; top: 12vh; right: 30vw; z-index: 6 }
+.s7-set { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center }
+.s7-set .mn-bd { position: absolute; inset: 0; background: rgba(2,4,12,.72); backdrop-filter: blur(6px) }
+.st-box { position: relative; width: min(40vw, 560px); padding: 2.4vh; display: grid; gap: 1.4vh; background: rgba(10,14,30,.95) }
+.st-row { display: flex; justify-content: space-between; align-items: center; gap: 2vh; border-bottom: 1px solid rgba(160,200,255,.1); padding-bottom: 1vh }
+.st-row b { display: block; font: 900 italic 2vh 'Sofia Sans Extra Condensed', sans-serif; color: #eaf4ff; letter-spacing: .02em }
+.st-row small { color: #8fa6c8; font: 500 1.3vh Inter, sans-serif }
+.st-row input[type=range] { width: 14vw; accent-color: #ffc83a }
+.st-row .ss-btn { min-width: 8vh }
+html.s7-calm .ss-page *, html.s7-calm .ss-page *::before, html.s7-calm .ss-page *::after { animation-duration: .001s !important; animation-iteration-count: 1 !important; transition-duration: .001s !important }
+.st-close { height: 5vh } .st-close b { font-size: 2.2vh !important }

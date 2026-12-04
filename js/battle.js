@@ -1,7 +1,7 @@
 import { S7, isTurnPve, installTurnSide, canTurnSwitch, turnSwitchLeaving, beginTurnSide, damageTurnGauge, fixedTurnHand, preserveRunHp, baselineTurnEnemies, choosePveLineup } from './pve-turns.js?v=s7k1'
 import { batchTax, batchDefense, batchTag, batchSpecial, batchUltimate, rewriteLethalHit, batchSupportSpecial } from './first-batch.js?v=balance-pass-1'
 import { chroniclePage } from './chronicle-ui.js?v=s7ch1'
-import { superCut, hasSuper } from './super-fx.js?v=s7sig8'
+import { superCut, hasSuper } from './super-fx.js?v=s7sig9'
 import { ultraCut, victoryPose, teamCut } from './ult-fx.js?v=claude-ta-2'
 import { CRUCIBLE_STAGES, CRUCIBLE_ITEMS, crucibleReward, crucibleRewardText } from './crucible.js?v=claude-gshard'
 import { newGenBalance, newGenIntent, newGenFailed, newGenWarning } from './new-gen-zones.js?v=top1'
@@ -21,7 +21,7 @@ import { fitWarPreset, warCardAllowed, warLineupError, warScore, WAR_REWARD, WAR
 // AUT Battle — turn-based hybrid of DB Legends (Arts cards, Energy, Ultimates, switching) and TCG Pocket (turns, energy, bench).
 // PvE: choose three fighters, one active, one action per turn. Legacy live PvP uses its synchronized six-card rules.
 import { TIER, TYPE, thumbURL } from './cardkit.js?v=s7b2'
-import { sfx, sfxOn, music } from './sfx.js?v=claude-music-2'
+import { sfx, sfxOn, music } from './sfx.js?v=qol1'
 import { createFX } from './fx2d.js?v=mobile-render'
 import { nextTransformation, enterTransformation, advanceFormTurn } from './transformations.js?v=nc1'
 
@@ -3590,7 +3590,7 @@ export function startBattle(stage) {
   }
   const FX = () => ov.querySelector('.fxl')
   const ctr = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2] }
-  function shake(level) { ov.classList.remove('shk1', 'shk2', 'shk3'); void ov.offsetWidth; ov.classList.add('shk' + level); setTimeout(() => ov.classList.remove('shk' + level), 600) }
+  function shake(level) { if (document.documentElement.classList.contains('s7-noshake')) return; ov.classList.remove('shk1', 'shk2', 'shk3'); void ov.offsetWidth; ov.classList.add('shk' + level); setTimeout(() => ov.classList.remove('shk' + level), 600) }
   function wash(col, strong) { const w = document.createElement('div'); w.className = 'wash' + (strong ? ' strong' : ''); w.style.setProperty('--wc', col); FX().append(w); setTimeout(() => w.remove(), 900) }
   function sparks(el, col, n = 16) {
     const [x, y] = ctr(el)
@@ -4572,7 +4572,11 @@ export function startBattle(stage) {
       close({ immediate: true })
       stage.nextFight()
     })
-    if (!stage.war && !stage.pvp && !stage.live && !r.error && ['transfer-campaign', 'camp', 'arc', 'tower', 'redzone', 'villain', 'rivalry', undefined].includes(stage.mode)) {
+    // Seven Stars: every non-sandbox fight gets RETRY (with whatever squad you have now) and a way to change it
+    if (S7 && !stage.sandbox && !stage.pvp && !stage.live && !r.error && stage.mode !== 'boss') {
+      shortcut('RETRY', () => { close({ immediate: true, route: false }); const t = (X.P.team || []).filter(Boolean); startBattle(t.length >= 3 ? { ...stage, playerTeam: t } : stage) })
+      if (!won) shortcut('CHANGE SQUAD', () => { close({ route: false }); X.go('team') })
+    } else if (!stage.war && !stage.pvp && !stage.live && !r.error && ['transfer-campaign', 'camp', 'arc', 'tower', 'redzone', 'villain', 'rivalry', undefined].includes(stage.mode)) {
       shortcut('RETRY', () => { close({ immediate: true, route: false }); startBattle(stage) })
       if (!won && !stage.storyTeam && !stage.draft) {
         const canEditTeam = !!stage.retryLineup || (!stage.playerTeam && !stage.rivalry && !stage.rival)

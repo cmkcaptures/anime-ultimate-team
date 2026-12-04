@@ -1,7 +1,7 @@
 // SEVEN STARS UI (Dragon Ball-only game at /next/). Deep Space treatment: dark navy, glow pools,
 // glass chamfered panels, cards shown as cards. Installed by app.js when window.AUT_NEXT is set.
 import { thumbURL } from './cardkit.js?v=s7b2'
-import { superCut } from './super-fx.js?v=s7sig8'
+import { superCut } from './super-fx.js?v=s7sig9'
 import { CHRONICLES, chronById, ENDING_COUNT, BOSS_AB } from './chronicle.js?v=s7ch1'
 import { S7_SAGAS, stageId, storyProgress, clearStage, sagaCleared, sagaOpen, stageOpen } from './s7-story.js?v=s7c4'
 
@@ -104,7 +104,7 @@ function topBar(title) {
     <button class="ss-news glass ch" data-ss="howto">HOW TO PLAY</button>
     <button class="ss-fx glass ch" data-ss="fx" title="Turn background effects on or off">FX ${document.documentElement.classList.contains('s7-lite') ? 'OFF' : 'ON'}</button>
     <button class="ss-news glass ch" data-ss="patch">NEWS</button>
-    <button class="ss-gear glass">${IC.gear}</button></div>`
+    <button class="ss-gear glass" data-ss="settings" title="Settings">${IC.gear}</button></div>`
 }
 function bottomNav(active) {
   const it = (k, label, ico) => `<button class="ss-nb glass ch ${active === k ? 'on' : ''}" data-ss="${k}"><span class="ico">${ico}</span>${label}</button>`
@@ -143,8 +143,68 @@ function wire(el) {
   // the old-game shell (sidebar + top bar) frames every page now and keeps its own sound buttons
   // pages are fixed layouts: a focused / scrolled-into-view child could scroll the page itself and slide rows under the tray
   if (!el.dataset.nos) { el.dataset.nos = 1; el.addEventListener('scroll', () => { if (el.scrollTop) el.scrollTop = 0 }) } el.scrollTop = 0
-  el.querySelectorAll('[data-ss]').forEach(b => b.onclick = () => { const k = b.dataset.ss; if (k === 'menu') return openMenu(); if (k === 'fx') { const lite = document.documentElement.classList.contains('s7-lite'); try { localStorage.setItem('s7-fx', lite ? 'on' : 'off') } catch { } applyFx(); return X.rerender() } if (k === 'patch') return X.openPatchNotes && X.openPatchNotes(); if (k === 'howto') return X.tutorial && X.tutorial(); X.go(k) })
+  el.querySelectorAll('[data-ss]').forEach(b => b.onclick = () => { const k = b.dataset.ss; if (k === 'menu') return openMenu(); if (k === 'fx') { const lite = document.documentElement.classList.contains('s7-lite'); try { localStorage.setItem('s7-fx', lite ? 'on' : 'off') } catch { } applyFx(); return X.rerender() } if (k === 'patch') return X.openPatchNotes && X.openPatchNotes(); if (k === 'howto') return X.tutorial && X.tutorial(); if (k === 'settings') return openSettings(); X.go(k) })
+  // missions that became claimable since the last screen (usually right after a fight)
+  const n = claimable(); if (LASTCL != null && n > LASTCL) X.toast((n - LASTCL) + ' mission' + (n - LASTCL > 1 ? 's' : '') + ' ready to claim', 'ok'); LASTCL = n
+  s7Dots()
 }
+let LASTCL = null
+// sidebar dots only for things you can act on in Seven Stars
+function s7Dots() {
+  const dot = (p, on) => document.querySelectorAll(`#nav [data-go="${p}"]`).forEach(b => b.classList.toggle('has-dot', !!on))
+  try { dot('team', (X.P().team || []).slice(0, 3).filter(Boolean).length < 3); dot('shop', false); dot('home', false); dot('summon', freeReady()); dot('missions', claimable() > 0) } catch { }
+}
+window.__s7dots = () => s7Dots()
+// ---------------- SETTINGS ----------------
+const PREF = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v } catch { return d } }
+const setPref = (k, v) => { try { localStorage.setItem(k, v) } catch { } }
+function applyPrefs() {
+  const h = document.documentElement
+  h.classList.toggle('s7-noshake', PREF('s7-shake', 'on') === 'off')
+  h.classList.toggle('s7-calm', PREF('s7-motion', 'full') === 'reduced')
+  X.setVolume && X.setVolume(+PREF('s7-vol', 100) / 100, +PREF('s7-mvol', 100) / 100)
+}
+function openSettings() {
+  if (document.querySelector('.s7-set')) return
+  const o = document.createElement('div'); o.className = 's7-set'
+  const tog = (k, d, on, off, label, sub) => `<div class="st-row"><div><b>${label}</b><small>${sub}</small></div><button class="ss-btn ${PREF(k, d) === on ? 'y' : 'c'} ch" data-tog="${k}" data-on="${on}" data-off="${off}" data-d="${d}"><b>${PREF(k, d) === on ? 'ON' : 'OFF'}</b></button></div>`
+  const sl = (k, label) => `<div class="st-row"><div><b>${label}</b><small><span data-v="${k}">${PREF(k, 100)}</span>%</small></div><input type="range" min="0" max="100" step="5" value="${PREF(k, 100)}" data-sl="${k}"></div>`
+  o.innerHTML = `<div class="mn-bd"></div><div class="st-box glass ch2"><div class="ss-kick">SETTINGS</div>
+    ${sl('s7-vol', 'MASTER VOLUME')}${sl('s7-mvol', 'MUSIC VOLUME')}
+    ${tog('s7-shake', 'on', 'on', 'off', 'SCREEN SHAKE', 'Camera shake on big hits')}
+    ${tog('s7-motion', 'full', 'full', 'reduced', 'FULL MOTION', 'Off = calmer menus, fewer moving effects')}
+    ${tog('s7-cutshort', 'off', 'on', 'off', 'QUICK CUTSCENES', 'Signature moves you have already seen jump straight to the hit')}
+    ${tog('s7-fx', 'on', 'on', 'off', 'BACKGROUND FX', 'Rays, embers and light sweeps behind menus')}
+    <button class="ss-btn y ch st-close"><b>DONE</b></button></div>`
+  document.body.append(o)
+  const close = () => { o.remove(); X.rerender() }
+  o.querySelector('.mn-bd').onclick = close; o.querySelector('.st-close').onclick = close
+  o.querySelectorAll('[data-tog]').forEach(b => b.onclick = () => { const k = b.dataset.tog, now = PREF(k, b.dataset.d) === b.dataset.on, v = now ? b.dataset.off : b.dataset.on; setPref(k, v)
+    b.classList.toggle('y', v === b.dataset.on); b.classList.toggle('c', v !== b.dataset.on); b.querySelector('b').textContent = v === b.dataset.on ? 'ON' : 'OFF'; if (k === 's7-fx') applyFx(); applyPrefs() })
+  o.querySelectorAll('[data-sl]').forEach(r => r.oninput = () => { setPref(r.dataset.sl, r.value); o.querySelector(`[data-v="${r.dataset.sl}"]`).textContent = r.value; applyPrefs() })
+}
+// ---------------- COUNTER SQUAD ----------------
+// Best three owned fighters against a list of enemies: OVR, plus colour advantage over each
+// enemy, plus the stage's WEAK TO categories; minus fighters the enemies beat. Bench = next three.
+function counterSquad(enemies, weak = []) {
+  const foes = enemies.filter(Boolean), score = c => { let s = c.ovr || 0
+    for (const f of foes) { if (beatsOf(c.t) === f.t) s += 14; if (beatsOf(f.t) === c.t) s -= 10 }
+    if ((c.cat || []).some(t => weak.includes(t))) s += 18
+    return s }
+  const ranked = X.owned().map(c => X.eff(c)).sort((a, b) => score(b) - score(a))
+  return ranked.slice(0, 6).map(c => c.key)
+}
+async function useCounter(enemies, weak) {
+  const t = counterSquad(enemies, weak); while (t.length < 6) t.push(null)
+  const r = await X.act('team', { team: t }); if (r.error) return X.toast(r.error, 'err')
+  X.toast('Counter squad set: ' + t.slice(0, 3).filter(Boolean).map(k => X.BYKEY[k].name).join(', '), 'ok'); X.rerender()
+}
+// last squad used per mode, so Dead Zone does not inherit your Story team
+const LSQ = m => { try { return JSON.parse(localStorage.getItem('s7-lastsq-' + m) || 'null') } catch { return null } }
+function rememberSquad(m) { try { localStorage.setItem('s7-lastsq-' + m, JSON.stringify(X.P().team)) } catch { } }
+function lastSquadBtn(m) { const t = LSQ(m); return t && t.some(Boolean) && JSON.stringify(t) !== JSON.stringify(X.P().team) ? `<button class="ss-btn c ch qol-last" data-last="${m}"><b>LAST ${m.toUpperCase()} SQUAD</b></button>` : '' }
+function wireLast(el) { el.querySelectorAll('[data-last]').forEach(b => b.onclick = async () => { const t = LSQ(b.dataset.last).filter(k => !k || X.P().club.cards[k]); while (t.length < 6) t.push(null)
+  const r = await X.act('team', { team: t }); if (!r.error) { X.toast('Squad restored', 'ok'); X.rerender() } }) }
 const squadCards = () => X.P().team.map(k => k && X.BYKEY[k]).map(c => c ? X.eff(c) : null)
 
 // ---------------- HUB (old-game home layout, Dragon Ball theme) ----------------
@@ -277,7 +337,7 @@ function squad(el) {
       ${rig}
       <div class="ss-pow"><span>SQUAD POWER</span><b data-count="${power}">0</b></div>
       <div class="ss-boost">+${LI.lead ? LI.lead.pct : 0}% TEAM BOOST · ${LI.n}/3 BOOSTED</div>
-      <button class="ss-btn y ss-save"><b>SAVE SQUAD</b></button></aside>
+      <div class="qol-row"><button class="ss-btn y ss-save"><b>SAVE SQUAD</b></button><button class="ss-btn c ss-rename"><b>RENAME</b></button></div></aside>
     <div class="ss-coll glass">
       <div class="ss-collhd">
         <b>FIGHTER COLLECTION</b>
@@ -293,7 +353,10 @@ function squad(el) {
     const r = await X.act('team', { team: t }); if (!r.error) X.rerender()
   })
   el.querySelectorAll('[data-srar]').forEach(b => b.onclick = () => { SRAR = b.dataset.srar; X.rerender() })
-  const saveTab = () => X.act('teamPreset', { i: STAB, name: 'Squad ' + (STAB + 1), team: P.team })
+  const tabName = i => (presets[i] && presets[i].name) || 'Squad ' + (i + 1)
+  const saveTab = (name) => X.act('teamPreset', { i: STAB, name: name || tabName(STAB), team: P.team })
+  el.querySelectorAll('[data-stab]').forEach(b => { const i = +b.dataset.stab; if (presets[i] && presets[i].name && !/^Squad \d$/.test(presets[i].name)) b.textContent = presets[i].name.slice(0, 12) })
+  const rn = el.querySelector('.ss-rename'); if (rn) rn.onclick = async () => { const n = (prompt('Name this squad', tabName(STAB)) || '').trim().slice(0, 18); if (!n) return; const r = await saveTab(n); if (!r.error) { X.toast('Squad renamed to ' + n, 'ok'); X.rerender() } }
   el.querySelectorAll('[data-stab]').forEach(b => b.onclick = async () => {
     const i = +b.dataset.stab
     if (i === STAB || el.dataset.busy) return
@@ -307,7 +370,7 @@ function squad(el) {
     } finally { delete el.dataset.busy }
   })
   el.querySelectorAll('.ss-slot').forEach(s => s.onclick = () => X.toast('Gear comes to Seven Stars next'))
-  el.querySelector('.ss-save').onclick = async () => { const r = await saveTab(); if (!r.error) X.toast('Squad ' + (STAB + 1) + ' saved', 'ok') }
+  el.querySelector('.ss-save').onclick = async () => { const r = await saveTab(); if (!r.error) X.toast(tabName(STAB) + ' saved', 'ok') }
   // keep the fighter you are about to place in view when the strip is long
   const sel = el.querySelector('.ss-coll .sc.sel') || el.querySelector('.ss-coll .sc.used')
   if (sel) sel.scrollIntoView({ block: 'nearest', inline: 'nearest' })
@@ -315,7 +378,9 @@ function squad(el) {
 }
 
 // ---------------- FIGHTERS ----------------
-let FOWN = 'OWNED', FSEL = null, FFIL = 'ALL', FRAR = 'ALL', FSORT = 'ovr'
+let FOWN = 'OWNED', FSEL = null, FFIL = 'ALL', FRAR = 'ALL', FSORT = 'ovr', FQ = '', FCOL = 'ALL', FTYPE = 'ALL', FSRC = 'ALL'
+const SRCN = { ALL: 'ALL', banner: 'BANNER', deadzone: 'DEAD ZONE', chronicle: 'CHRONICLE', story: 'STORY' }
+const srcOf = c => c.src || 'banner'
 const SORTS = { ovr: 'OVR', rar: 'RARITY', name: 'NAME' }
 const RORDER = { M: 0, L: 1, R: 2 }
 function fighters(el) {
@@ -333,6 +398,10 @@ function fighters(el) {
   let list = owned
   if (FFIL !== 'ALL') list = list.filter(c => (c.cat || []).includes(FFIL))
   if (FRAR !== 'ALL') list = list.filter(c => rOf(c) === FRAR)
+  if (FCOL !== 'ALL') list = list.filter(c => c.t === FCOL)
+  if (FTYPE !== 'ALL') list = list.filter(c => (c.cls || '').toUpperCase() === FTYPE)
+  if (FSRC !== 'ALL') list = list.filter(c => srcOf(c) === FSRC)
+  if (FQ) { const q = FQ.toLowerCase(); list = list.filter(c => (c.name + ' ' + (c.ver || '') + ' ' + (c.cat || []).join(' ')).toLowerCase().includes(q)) }
   list = list.slice().sort((x, y) => FSORT === 'name' ? x.name.localeCompare(y.name)
     : FSORT === 'rar' ? (RORDER[rOf(x)] - RORDER[rOf(y)]) || (y.ovr || 0) - (x.ovr || 0)
     : (y.ovr || 0) - (x.ovr || 0) || x.name.localeCompare(y.name))
@@ -348,6 +417,10 @@ function fighters(el) {
         <div class="ssf-seg ssf-own">${['OWNED', 'ALL'].map(k => `<button class="${k === FOWN ? 'on' : ''}" data-own="${k}">${k === 'ALL' ? 'ALL CARDS' : 'OWNED'}</button>`).join('')}</div>
         <div class="ssf-seg ssf-sort">${Object.keys(SORTS).map(k => `<button class="${k === FSORT ? 'on' : ''}" data-sort="${k}">${SORTS[k]}</button>`).join('')}</div>
       </div>
+      <div class="ssf-q"><input class="ssf-search" type="search" placeholder="Search fighters…" value="${esc(FQ)}">
+        <div class="ssf-seg ssf-colf">${['ALL', ...S7_WHEEL].map(k => `<button class="${k === FCOL ? 'on' : ''} ${k !== 'ALL' ? 'c-' + k : ''}" data-fcol="${k}">${k === 'ALL' ? 'ALL' : '<i></i>'}</button>`).join('')}</div>
+        <div class="ssf-seg">${['ALL', 'ATTACK', 'DEFENSE', 'SUPPORT', 'ALL AROUND'].map(k => `<button class="${k === FTYPE ? 'on' : ''}" data-ftype="${k}">${k === 'ALL' ? 'ANY TYPE' : k}</button>`).join('')}</div>
+        <div class="ssf-seg">${Object.keys(SRCN).map(k => `<button class="${k === FSRC ? 'on' : ''}" data-fsrc="${k}">${k === 'ALL' ? 'ANY SOURCE' : SRCN[k]}</button>`).join('')}</div></div>
       <div class="ssf-cats">${cats.map(c => `<button class="${c === FFIL ? 'on' : ''}" data-fil="${esc(c)}">${esc(c.toUpperCase())}</button>`).join('')}</div>
       <div class="ssf-grid">${list.map((c, i) => sCard(c, { ovr: true, tag: c.unowned ? 'NOT OWNED' : inSq(c) ? 'IN SQUAD' : '', cls: (c.unowned ? 'unowned ' : '') + (cur && c.key === cur.key ? 'sel ' : '') }).replace('<div class="sc ', `<div style="--i:${Math.min(i, 24)}" class="sc `)).join('')}
         ${list.length ? '' : '<p class="ss-fnone">No fighters match that filter.</p>'}</div>
@@ -357,6 +430,11 @@ function fighters(el) {
   el.querySelectorAll('[data-rar]').forEach(b => b.onclick = () => { FRAR = b.dataset.rar; X.rerender() })
   el.querySelectorAll('[data-own]').forEach(b => b.onclick = () => { FOWN = b.dataset.own; X.rerender() })
   el.querySelectorAll('[data-sort]').forEach(b => b.onclick = () => { FSORT = b.dataset.sort; X.rerender() })
+  el.querySelectorAll('[data-fcol]').forEach(b => b.onclick = () => { FCOL = b.dataset.fcol; X.rerender() })
+  el.querySelectorAll('[data-ftype]').forEach(b => b.onclick = () => { FTYPE = b.dataset.ftype; X.rerender() })
+  el.querySelectorAll('[data-fsrc]').forEach(b => b.onclick = () => { FSRC = b.dataset.fsrc; if (FSRC !== 'ALL' && FSRC !== 'banner') FOWN = 'ALL'; X.rerender() })
+  const sq = el.querySelector('.ssf-search'); let sqT = 0
+  sq.oninput = () => { clearTimeout(sqT); sqT = setTimeout(() => { FQ = sq.value.trim(); const pos = sq.selectionStart; X.rerender(); const n = document.querySelector('.ssf-search'); if (n) { n.focus(); n.setSelectionRange(pos, pos) } }, 220) }
   // Picking a card only swaps the showcase. A full re-render would replay the whole grid's
   // entrance and lose the scroll position every click.
   const stage = el.querySelector('.ssf-stage')
@@ -398,7 +476,7 @@ function showcase(c, inSquad) {
         ${c.ultD ? `<p class="ult"><em>ULTIMATE</em>${esc(c.ultD)}</p>` : r === 'R' ? '<p><em>ULTIMATE</em>Extreme units have no Ultimate.</p>' : ''}
       </div>
       <div class="ssf-chips">${(c.cat || []).map(t => `<span>${esc(t.toUpperCase())}</span>`).join('')}</div>
-      ${c.unowned ? `<div class="ss-btn ssf-go ssf-lock"><b>NOT OWNED · ${c.src === 'story' ? 'STORY REWARD' : c.src ? esc(String(c.src).toUpperCase()) : 'SUMMON / SHOP'}</b></div>` : `<button class="ss-btn y ssf-go" data-ss="team"><b>${inSquad ? 'EDIT SQUAD' : 'ADD TO SQUAD'}</b></button>`}
+      ${c.unowned ? `<button class="ss-btn c ssf-go ssf-lock" data-ss="${c.src === 'story' ? 'story' : c.src === 'deadzone' ? 'deadzone' : c.src === 'chronicle' ? 'chronicle' : 'summon'}"><b>NOT OWNED · GET IT: ${c.src === 'story' ? 'STORY' : c.src === 'deadzone' ? 'DEAD ZONE' : c.src === 'chronicle' ? 'CHRONICLE BREAK' : 'SUMMON / SHOP'} ›</b></button>` : `<button class="ss-btn y ssf-go" data-ss="team"><b>${inSquad ? 'EDIT SQUAD' : 'ADD TO SQUAD'}</b></button>`}
     </div>`
 }
 // count the OVR up so a new pick lands with a bit of life
@@ -416,6 +494,7 @@ function startStage(saga, st) {
   const team = (X.P().team || []).filter(Boolean)
   if (team.length < 3) { X.toast('Pick three fighters in your squad first'); return }
   if (X.tutorial && X.seenTutorial && !X.seenTutorial()) return X.tutorial(() => startStage(saga, st))
+  rememberSquad('story')
   X.startBattle({
     s7: true, s7arena: saga.arena || saga.id, s7first: !storyProgress()[stageId(saga, st)], s7reward: st.reward || null, s7boss: !!st.boss, mode: 'quick', id: 's7-' + saga.id + '-' + st.n, label: saga.name,
     name: st.n + '. ' + st.name, level: 3, boost: 1,
@@ -605,6 +684,7 @@ function installLongPress() {
 
 export function installS7(ctx) {
   X = ctx
+  setTimeout(() => { try { applyPrefs() } catch { } }, 0)
   document.body.classList.add('s7')
   ctx.PAGES.home = hub
   shellNav()
@@ -790,11 +870,12 @@ function bossMode(el) {
       <div class="bs-ab"><b>${esc(B.ab.name)}</b><span>${esc(B.ab.d)}</span></div>
       <p class="bs-p">Your squad of three against one boss that hits 50% harder than normal. You won't knock it out - deal as much damage as you can. Your best attempt today unlocks the rewards below.</p>
       <div class="bs-stats"><span><b>${me.best.toLocaleString()}</b>BEST DAMAGE</span><span><b>${left} / ${B.tries}</b>ATTEMPTS LEFT</span><span><b>${me.total.toLocaleString()}</b>TOTAL TODAY</span></div>
-      <button class="ss-btn y ch bs-go" ${left > 0 ? '' : 'disabled'}><b>${left > 0 ? 'FIGHT THE BOSS' : 'COME BACK TOMORROW'}</b></button>
+      <div class="qol-row"><button class="ss-btn y ch bs-go" ${left > 0 ? '' : 'disabled'}><b>${left > 0 ? 'FIGHT THE BOSS' : 'COME BACK TOMORROW'}</b></button><button class="ss-btn c ch qol-counter"><b>AUTO COUNTER SQUAD</b></button>${lastSquadBtn('boss')}</div>
     </div>
     <div class="bs-rw">${B.rw.map((r, i) => `<div class="bs-t glass ${me.got.includes(i) ? 'got' : ''}"><b>${r.at.toLocaleString()}</b><small>DAMAGE</small><span>${me.got.includes(i) ? '✓ ' : ''}${esc(r.label)}</span></div>`).join('')}</div>
     <div class="ss-vig"></div>${bottomNav('battle')}`
-  el.querySelector('.bs-go').onclick = () => { const t = needSquad(); if (!t) return
+  el.querySelector('.qol-counter').onclick = () => useCounter([c]); wireLast(el)
+  el.querySelector('.bs-go').onclick = () => { const t = needSquad(); if (!t) return; rememberSquad('boss')
     X.startBattle({ mode: 'boss', id: 0, boss: B.hpMult, hp: Math.round(B.hpMult / 2), atk: 1.5, bossAb: B.ab, label: 'Daily Boss · ' + c.name, name: c.name, level: 5, team: [B.key], playerTeam: t, s7arena: 'buu' }) }
   wire(el)
 }
@@ -813,7 +894,7 @@ function deadZone(el) {
   el.innerHTML = `${scene('buu', [byId(Z.stages[Z.stages.length - 1].boss)].filter(Boolean).map(c => X.eff(c)))}${layers('DEAD ZONE', '#ff3a4a')}${topBar('DEAD ZONE')}
     <div class="dz-tabs">${ZL.map((z, i) => `<button class="ss-btn ${i === DZSEL ? 'y' : 'c'} ch" data-zt="${i}"><b>${zLocked(z) ? '🔒 ' : ''}${esc(z.name.toUpperCase())}</b></button>`).join('')}</div>
     ${rw ? `<div class="dz-reward glass ch2"><small>CLEAR REWARD</small>${sCard(rw,{name:false})}<b>${esc(rw.name)}</b></div>` : ''}
-    <div class="dz-head"><div class="ss-kick">${esc(Z.sub.toUpperCase())}</div><h2>${esc(Z.name.toUpperCase())}</h2><small>${done.length} / ${Z.stages.length} CLEARED · Built to be lost to. Read the rules, bring the counter.</small></div>
+    <div class="qol-dzlast">${lastSquadBtn('deadzone')}</div><div class="dz-head"><div class="ss-kick">${esc(Z.sub.toUpperCase())}</div><h2>${esc(Z.name.toUpperCase())}</h2><small>${done.length} / ${Z.stages.length} CLEARED · Built to be lost to. Read the rules, bring the counter.</small></div>
     <div class="dz-list">${Z.stages.map((st, i) => { const open = !zLocked(Z) && (st.n === 1 || done.includes(st.n - 1)), clr = done.includes(st.n), boss = byId(st.boss)
       return `<div class="dz-st glass ch2 ${open ? '' : 'locked'} ${clr ? 'done' : ''} ${st.final ? 'final' : ''}" style="--i:${i}">
         <div class="dz-art" style="background-image:url('${boss ? turl(boss.url) : ''}')"><span>DZ-${st.n}${st.final ? ' · FINAL' : ''}</span></div>
@@ -823,10 +904,11 @@ function deadZone(el) {
           <div class="dz-weak">WEAK TO: ${st.weak.map(esc).join(', ')} <i>(+${st.weakB}% damage)</i></div>
           <div class="dz-tip">${esc(st.tip)}</div></div>
         <div class="dz-side"><span class="dz-rw">${clr ? 'REPLAY: 1,500' : st.reward.coins.toLocaleString()} COINS</span>
-          <button class="ss-btn ${st.final ? 'y' : 'c'} ch" data-dz="${i}" ${open ? '' : 'disabled'}><b>${open ? (clr ? 'REPLAY' : 'FIGHT') : 'LOCKED'}</b></button></div></div>` }).join('')}</div>
+          <button class="ss-btn ${st.final ? 'y' : 'c'} ch" data-dz="${i}" ${open ? '' : 'disabled'}><b>${open ? (clr ? 'REPLAY' : 'FIGHT') : 'LOCKED'}</b></button>${open ? `<button class="ss-btn c ch qol-ctr" data-ctr="${i}"><b>COUNTER SQUAD</b></button>` : ''}</div></div>` }).join('')}</div>
     <div class="ss-vig"></div>${bottomNav('battle')}`
   el.querySelectorAll('[data-zt]').forEach(b => b.onclick = () => { DZSEL = +b.dataset.zt; deadZone(el) })
-  el.querySelectorAll('[data-dz]').forEach(b => b.onclick = () => { const t = needSquad(); if (!t) return
+  el.querySelectorAll('[data-ctr]').forEach(b => b.onclick = () => { const st = Z.stages[+b.dataset.ctr]; useCounter(st.enemy.map(byId).filter(Boolean).map(c => X.eff(c)), st.weak || []) }); wireLast(el)
+  el.querySelectorAll('[data-dz]').forEach(b => b.onclick = () => { const t = needSquad(); if (!t) return; rememberSquad('deadzone')
     const st = Z.stages[+b.dataset.dz], team = st.enemy.map(byId).filter(Boolean).map(c => c.key)
     const dmg = st.rules.reduce((n, r) => n + (r[2].dmg || 0), 0)
     X.startBattle({ mode: 'redzone', id: Z.id + ':' + st.n, label: 'Dead Zone · ' + st.name, name: st.name, level: 5, hp: st.hp, atk: +(st.atk * (1 + dmg / 100)).toFixed(3), team, playerTeam: t,
