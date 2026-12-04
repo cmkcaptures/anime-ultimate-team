@@ -2,7 +2,7 @@ import { PATCH_VERSION, S7_PATCH_VERSION } from './patch-notes.js?v=s7pn3'
 import { LV_MAX, lvNeed, trainingQuote } from './training.js?v=1'
 import { CRUCIBLE_STAGES, CRUCIBLE_ITEM_CAP, crucibleReward } from './crucible.js?v=claude-gshard'
 import { chronById, CHRONICLES } from './chronicle.js?v=s7ch1'
-import { GEAR_BASES, TIERS as GEAR_TIERS, SLOT_TIER, rollGear, rollSub, gearReqOk, GEAR_REQ } from './gear.js?v=nc1'
+import { GEAR_BASES, TIERS as GEAR_TIERS, SLOT_TIER, rollGear, rollSub, gearReqOk, GEAR_REQ, S7_GEAR } from './gear.js?v=s7g1'
 import { NEW_GEN_ZONES } from './new-gen-zones.js?v=top1'
 import { draftWeek, draftOffers, createDraft, pickDraftCard, draftEnemyTeam, finishDraftRound, DRAFT_REWARDS } from './draft-gauntlet.js?v=1'
 import { deadZoneReward, deadZoneCleared } from './deadzone-rewards.js?v=u6dz1'
@@ -1554,7 +1554,7 @@ function gearP() {
 }
 function giveGear(tier, base) {
   const G = S.profile.gear || (S.profile.gear = { items: {}, eq: {}, shards: 0 })
-  const pool = Object.keys(GEAR_BASES).filter(b => GEAR_BASES[b].t !== 'U' && (!tier || GEAR_BASES[b].t === tier)), b = base || pool[Math.floor(Math.random() * pool.length)]
+  const pool = Object.keys(GEAR_BASES).filter(b => GEAR_BASES[b].t !== 'U' && (!NEXT || S7_GEAR.has(b)) && (!tier || GEAR_BASES[b].t === tier)), b = base || pool[Math.floor(Math.random() * pool.length)]
   const uid = 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), it = rollGear(b); G.items[uid] = it; it.uid = uid; return it
 }
 function act(a) {
@@ -1700,12 +1700,16 @@ function act(a) {
       if (!NEXT) return { error: 'Unknown action.' }
       const coins = a.won ? (a.first ? (a.boss ? 6000 : 1500) : 400) : 100, xp = a.won ? (a.first ? 120 : 60) : 20
       if (a.won) bump('s7win')
+      // story drops: shards every win, a piece of gear on first clears (bosses can drop Gold) and sometimes on replays
+      let gearMsg = ''
+      if (a.won) { const G = gearP(), gs = a.first ? (a.boss ? 120 : 40) : 15; G.shards = (G.shards || 0) + gs; gearMsg = ' · ◈' + gs + ' gear shards'
+        if (a.first || Math.random() < .15) { const g = giveGear(a.boss && a.first ? (Math.random() < .5 ? 'G' : 'S') : Math.random() < .3 ? 'S' : 'B'); gearMsg += ' · ' + GEAR_BASES[g.b].name + ' (gear)' } }
       P.coins += coins; addXP(a.won ? 20 : 5)
       for (const k of (a.team || []).slice(0, 6)) { const o = P.club.cards[k]; if (o) addCardXP(o, xp) }
       // story-only fighters join you on the first clear of their stage
       let got = ''
       if (a.won && a.first && a.reward) { const rc = CARDS.find(c => c.id === a.reward && c.next && c.src === 'story'); if (rc) { giveCard(rc.key); got = ' · ' + rc.name + ' (' + rc.ver + ') joins you!' } }
-      return { msg: (a.won ? (a.first ? 'First clear! ' : 'Cleared. ') : 'Defeated. ') + '+' + coins.toLocaleString() + ' coins · +' + xp + ' fighter XP' + got, coins, reward: got ? a.reward : null }
+      return { msg: (a.won ? (a.first ? 'First clear! ' : 'Cleared. ') : 'Defeated. ') + '+' + coins.toLocaleString() + ' coins · +' + xp + ' fighter XP' + got + gearMsg, coins, reward: got ? a.reward : null }
     }
     case 's7buy': {
       // Seven Stars shop: buy a fighter outright for coins (a copy you own raises its stars, like a pull)
@@ -1889,7 +1893,7 @@ function act(a) {
       const G = gearP(); P.coins -= O[1]; G.shards = (G.shards || 0) + O[0]; return { msg: '+' + O[0] + ' gear shards!' }
     }
     case 'gearBuy': {
-      if (a.base) { const G = gearP(), B = GEAR_BASES[a.base]; if (!B) return { error: 'Unknown gear.' }; if (B.t === 'U' && Object.values(G.items || {}).some(it => it.b === a.base)) return { error: 'You already own ' + B.name + '. Uniques are one per player.' }; const cost = GEAR_TIERS[B.t].box * (B.t === 'U' ? 4 : 4); if ((G.shards || 0) < cost) return { error: 'You need ' + cost + ' gear shards.' }; G.shards -= cost; const it = giveGear(B.t, a.base); return { msg: 'Got ' + B.name + '!', gear: it.uid } }
+      if (a.base) { const G = gearP(), B = GEAR_BASES[a.base]; if (!B || (NEXT && !S7_GEAR.has(a.base))) return { error: 'Unknown gear.' }; if (B.t === 'U' && Object.values(G.items || {}).some(it => it.b === a.base)) return { error: 'You already own ' + B.name + '. Uniques are one per player.' }; const cost = GEAR_TIERS[B.t].box * (B.t === 'U' ? 4 : 4); if ((G.shards || 0) < cost) return { error: 'You need ' + cost + ' gear shards.' }; G.shards -= cost; const it = giveGear(B.t, a.base); return { msg: 'Got ' + B.name + '!', gear: it.uid } }
       const G = gearP(), t = a.tier; if (!GEAR_TIERS[t]) return { error: 'Bad box.' }
       const cost = GEAR_TIERS[t].box; if ((G.shards || 0) < cost) return { error: 'You need ' + cost + ' gear shards.' }
       G.shards -= cost; const it = giveGear(t); return { msg: 'Got ' + GEAR_BASES[it.b].name + '!', gear: it.uid }
@@ -2029,8 +2033,8 @@ function act(a) {
         const Bo = bossP(), BD = bossToday(); if (Bo.tries >= BOSS_TRIES) return { error: 'No boss attempts left today.' }
         Bo.tries++; const dmg = Math.max(0, Math.min(2e6, Math.round(+a.dmg || 0))); Bo.total += dmg; const prev = Bo.best; Bo.best = Math.max(Bo.best, dmg); P.bossBestEver = Math.max(P.bossBestEver || 0, dmg); addXP(30)
         const got = []; const RW = NEXT ? S7_BOSS_RW : BOSS_RW; for (let i = 0; i < RW.length; i++) { const r = RW[i]; if (Bo.best >= r.at && !Bo.got.includes(i)) { Bo.got.push(i); if (r.coins) P.coins += r.coins; if (r.shards) P.shards = (P.shards || 0) + r.shards; if (r.pack) P.pending[r.pack] = (P.pending[r.pack] || 0) + 1; got.push(r.label) } }
-        if (!NEXT && Math.random() < .5) { const g = giveGear(Math.random() < .25 ? 'S' : 'B'); got.push(GEAR_BASES[g.b].name + ' (gear)') }
-        if (!NEXT) { const gs = 60 + Math.min(240, Math.round(dmg / 40)), G = gearP(); G.shards = (G.shards || 0) + gs; got.push('◈' + gs + ' gear shards') }
+        if (Math.random() < .5) { const g = giveGear(Math.random() < .25 ? 'S' : 'B'); got.push(GEAR_BASES[g.b].name + ' (gear)') }
+        { const gs = 60 + Math.min(240, Math.round(dmg / 40)), G = gearP(); G.shards = (G.shards || 0) + gs; got.push('◈' + gs + ' gear shards') }
         return { msg: `${dmg.toLocaleString()} damage to the boss${dmg > prev ? ' · NEW BEST' : ''}${got.length ? ' · Unlocked: ' + got.join(', ') : ''}` }
       }
       if (a.mode === 'ranked') {
@@ -2054,7 +2058,7 @@ function act(a) {
         if (n > 1 && !done.includes(n - 1)) return { error: 'Clear the previous Dead Zone stage first.' }
         if (n === 1 && Z.after && !deadZoneCleared(dzList().find(z => z.id === Z.after), R[Z.after])) return { error: 'Clear the previous Dead Zone first.' }
         if (!a.won) { addXP(20); return {} }
-        if (done.includes(n)) { P.coins += 1500; addXP(30); let extra = NEXT ? '' : ' + ◈60 gear shards'; if (!NEXT) { const G = gearP(); G.shards = (G.shards || 0) + 60 } if (!NEXT && Math.random() < .25) { const g = giveGear(Math.random() < .3 ? 'S' : 'B'); extra = ' + ' + GEAR_BASES[g.b].name + ' (gear)' } return { msg: 'Dead Zone stage replayed. +1,500 coins' + extra + '.' } }
+        if (done.includes(n)) { P.coins += 1500; addXP(30); let extra = ' + ◈60 gear shards'; { const G = gearP(); G.shards = (G.shards || 0) + 60 } if (!NEXT && Math.random() < .25) { const g = giveGear(Math.random() < .3 ? 'S' : 'B'); extra = ' + ' + GEAR_BASES[g.b].name + ' (gear)' } return { msg: 'Dead Zone stage replayed. +1,500 coins' + extra + '.' } }
         done.push(n); addXP(250); const w = st.reward, got = []
         P.coins += w.coins; got.push(w.coins.toLocaleString() + ' coins')
         if (w.premium) { P.pending.premium = (P.pending.premium || 0) + w.premium; got.push(w.premium + ' Premium Drop' + (w.premium > 1 ? 's' : '')) }
@@ -2063,7 +2067,7 @@ function act(a) {
         const clearReward = grantDeadZoneCard(Z)
         if (clearReward) got.push(clearReward.name + ' · ' + clearReward.ver)
         if (!NEXT) { const gs = 200 + n * 25 + (st.final ? 300 : 0), G = gearP(); G.shards = (G.shards || 0) + gs; got.push('◈' + gs + ' gear shards') }
-        if (!NEXT) { const g = giveGear(st.final && Math.random() < .5 ? 'G' : Math.random() < .55 ? 'S' : 'B'); got.push(GEAR_BASES[g.b].name + ' (gear)') }
+        { const g = giveGear(st.final && Math.random() < .5 ? 'G' : Math.random() < .55 ? 'S' : 'B'); got.push(GEAR_BASES[g.b].name + ' (gear)') }
         return { reward: clearReward?.key, msg: `💀 DEAD ZONE ${st.final ? 'CONQUERED' : 'CLEARED'}: ${st.name}! +${got.join(', ')}.` }
       }
       if (a.mode === 'villain') return { error: 'The previous Campaign has retired.' }

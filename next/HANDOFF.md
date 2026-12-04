@@ -593,3 +593,8 @@ so they keep their state, handlers and the radio panel.
 - **QoL**: S7 results get RETRY (current squad) + CHANGE SQUAD; COUNTER SQUAD (`counterSquad()` - OVR + colour edge + WEAK TO); last squad per mode (`s7-lastsq-*` localStorage); fighters search + colour/type/source filters + GET IT routing; squad RENAME (preset name); S7 nav dots via `window.__s7dots` (app `navDots` defers to it); mission-ready toast in `wire()`; Settings panel (gear) - `s7-vol`, `s7-mvol` (sfx.js `setVolume`), `s7-shake` (html.s7-noshake, battle `shake()`), `s7-motion` (html.s7-calm), `s7-cutshort` + `s7-cutseen` (super-fx auto-finish), `s7-fx`.
 - **Patch notes**: S7 edition "Break the Timeline", `S7_PATCH_VERSION = 2026120402`.
 - Next: S7 Gear (Mickel has a plan).
+
+## 2026-12-04 - Seven Stars gear v1
+- Reuses the main game gear system (gear.js, armory, gear picker, loadout rig). `S7_GEAR` in gear.js = Dragon Ball-only bases; engine `giveGear` + `gearBuy` and the armory catalog are limited to it when NEXT / AUT_NEXT.
+- Drops in S7: Story wins give shards (+ gear on first clears, Gold/Silver from first boss clears, 15% on replays); Daily Boss and Dead Zone now drop gear + shards in S7 too.
+- Squad screen: 3 rarity-framed gear sockets under every fighter (`gstrip` in squad(), opens `X.gearPicker`), and the main game `loadoutRig` in the side panel (AUTO-EQUIP, ARMORY). app.js `afterGear` refreshes the S7 page instead of opening the card sheet.

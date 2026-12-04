@@ -1,6 +1,8 @@
 // SEVEN STARS UI (Dragon Ball-only game at /next/). Deep Space treatment: dark navy, glow pools,
 // glass chamfered panels, cards shown as cards. Installed by app.js when window.AUT_NEXT is set.
 import { thumbURL } from './cardkit.js?v=s7b2'
+import { GEAR_BASES, TIERS as GEAR_TIERS, gearIcon } from './gear.js?v=s7g1'
+import { gearFrameURL, GEAR_CLIP } from './gear-frame.js?v=claude-unique-1'
 import { superCut } from './super-fx.js?v=s7sig9'
 import { CHRONICLES, chronById, ENDING_COUNT, BOSS_AB } from './chronicle.js?v=s7ch1'
 import { S7_SAGAS, stageId, storyProgress, clearStage, sagaCleared, sagaOpen, stageOpen } from './s7-story.js?v=s7c4'
@@ -309,8 +311,13 @@ function squad(el) {
   // the strip scrolls, so show everything - best first, and the rarity tabs narrow it
   const pool = (SRAR === 'ALL' ? owned : owned.filter(c => rOf(c) === SRAR))
     .slice().sort((x, y) => (y.ovr || 0) - (x.ovr || 0) || x.name.localeCompare(y.name))
+  // three gear sockets under every fighter, framed by the gear's rarity (Unique / Gold / Silver / Bronze)
+  const G = ST7().gear || { items: {}, eq: {} }
+  const gstrip = c => `<div class="s7g">${[0, 1, 2].map(s => { const u = ((G.eq || {})[c.key] || [])[s], it = u && G.items[u], gb = it && GEAR_BASES[it.b]
+    return gb ? `<button class="s7g-s t-${gb.t}" data-gk="${esc(c.key)}" data-gs="${s}" title="${esc(gb.name)} · ${GEAR_TIERS[gb.t].name}${it.lvl ? ' +' + it.lvl : ''}"><img class="s7g-a" src="${gearIcon(it.b)}" style="clip-path:${GEAR_CLIP}" alt=""><img class="s7g-f" src="${gearFrameURL(gb.t)}" alt="">${it.lvl ? `<em>+${it.lvl}</em>` : ''}</button>`
+      : `<button class="s7g-s empty" data-gk="${esc(c.key)}" data-gs="${s}" title="Equip gear">+</button>` }).join('')}</div>`
   const slot = (i, big) => team[i]
-    ? sCard(team[i], { cls: (i === 0 ? 'lead ' : '') + (SEL === i ? 'sel ' : '') + (big ? 'big' : '') }).replace('<div class="sc ', `<div data-slot="${i}" class="sc `)
+    ? `<div class="s7slot">${sCard(team[i], { cls: (i === 0 ? 'lead ' : '') + (SEL === i ? 'sel ' : '') + (big ? 'big' : '') }).replace('<div class="sc ', `<div data-slot="${i}" class="sc `)}${gstrip(team[i])}</div>`
     : `<div class="sc-empty ${SEL === i ? 'sel' : ''} ${big ? 'big' : ''}" data-slot="${i}">+</div>`
   // gear rig: same 3-slot shape as the main game (Gold / Silver / Bronze), no items wired up yet
   const rig = `<div class="ss-rig"><span class="lab">GEAR</span>
@@ -329,12 +336,12 @@ function squad(el) {
     <aside class="ss-panel glass ch2">
       <div class="ss-pn"><h2>${esc(lead?.name || '—')}</h2>${lead ? '<span class="ss-badge">LEADER</span>' : ''}</div>
       <div style="display:flex;gap:.6vw;align-items:center"><span class="ss-ver">${esc(lead?.ver || '')}</span><span class="ss-stars">${stars(lead?.dia)}</span></div>
+      <div class="ss-rig7"></div>
       <div class="ss-skill"><span class="lab">LEADER SKILL</span><b>${lead?.lead ? esc(lead.lead.cats.join(' & ').toUpperCase()) : '—'}</b>
         <ul>${lead?.lead ? `<li>+${lead.lead.pct}% HP</li><li>+${lead.lead.pct}% ATK &amp; DEF</li>${lead.lead.ki ? `<li>+${lead.lead.ki} Energy per turn</li>` : ''}` : '<li>No leader set</li>'}</ul></div>
       <div class="ss-z"><span class="lab cy">Z ABILITY</span><p>${esc((lead?.pas?.d || '').split('Z Ability:')[1] || '—')}</p></div>${lead?.kit ? `<div class="ss-z"><span class="lab cy">PASSIVE</span><p>${esc(lead.kit)}</p></div>` : ''}
       ${colourBlock(lead)}
       ${sigBlock(lead)}
-      ${rig}
       <div class="ss-pow"><span>SQUAD POWER</span><b data-count="${power}">0</b></div>
       <div class="ss-boost">+${LI.lead ? LI.lead.pct : 0}% TEAM BOOST · ${LI.n}/3 BOOSTED</div>
       <div class="qol-row"><button class="ss-btn y ss-save"><b>SAVE SQUAD</b></button><button class="ss-btn c ss-rename"><b>RENAME</b></button></div></aside>
@@ -347,6 +354,7 @@ function squad(el) {
       <div class="ss-row">${pool.map(c => sCard(c, { ovr: true, cls: P.team.includes(c.key) ? 'used' : '', tag: P.team.includes(c.key) ? 'IN SQUAD' : '', name: false })).join('') || '<p class="ss-fnone">Nothing at that rarity.</p>'}</div></div>
     <div class="ss-vig"></div>${bottomNav('team')}`
   el.querySelectorAll('[data-slot]').forEach(s => s.onclick = () => { SEL = +s.dataset.slot; swapPicker(SEL) })
+  el.querySelectorAll('[data-gk]').forEach(b => b.onclick = e => { e.stopPropagation(); X.gearPicker && X.gearPicker(b.dataset.gk, +b.dataset.gs) })
   el.querySelectorAll('.ss-coll .sc[data-key]').forEach(b => b.onclick = async () => {
     const k = b.dataset.key, t = P.team.slice(), from = t.indexOf(k)
     if (from >= 0) [t[from], t[SEL]] = [t[SEL], t[from]]; else t[SEL] = k
@@ -369,7 +377,9 @@ function squad(el) {
       X.rerender()
     } finally { delete el.dataset.busy }
   })
-  el.querySelectorAll('.ss-slot').forEach(s => s.onclick = () => X.toast('Gear comes to Seven Stars next'))
+  // real gear: the main game's loadout rig (sockets open the gear picker, ARMORY opens the armory)
+  { const box = el.querySelector('.ss-rig7'), L = team[SEL] || lead; const r = L && X.loadoutRig && X.loadoutRig(L.key, L)
+    if (box && r) { box.append(r); const cap = document.createElement('div'); cap.className = 'ss-rig7-who'; cap.textContent = 'GEAR · ' + L.name; box.prepend(cap) } }
   el.querySelector('.ss-save').onclick = async () => { const r = await saveTab(); if (!r.error) X.toast(tabName(STAB) + ' saved', 'ok') }
   // keep the fighter you are about to place in view when the strip is long
   const sel = el.querySelector('.ss-coll .sc.sel') || el.querySelector('.ss-coll .sc.used')

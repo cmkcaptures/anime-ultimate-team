@@ -1826,3 +1826,24 @@ html.s7-calm .ss-page *, html.s7-calm .ss-page *::before, html.s7-calm .ss-page 
 .ss-shop-page .sh-it { width: 10vw; padding: 1vh }
 .ss-shop-page .sh-it .ss-btn { height: 4.4vh }
 .sh-dz { justify-content: center }
+
+/* Seven Stars gear rig (main-game loadoutRig in the squad panel) */
+.ss-rig7 { margin: .6vh 0 }
+.ss-rig7-who { font: 700 1.2vh 'Barlow Condensed', sans-serif; letter-spacing: .2em; color: #ffc83a; margin-bottom: .4vh }
+.ss-rig7 .rig { transform-origin: top left; max-width: 100%; background: rgba(8,12,28,.55); border: 1px solid rgba(160,200,255,.15) }
+
+/* gear sockets under each squad fighter */
+.s7slot { display: flex; flex-direction: column; align-items: center; gap: .6vh }
+.s7g { display: flex; gap: .5vh; justify-content: center }
+.s7g-s { position: relative; width: 4.4vh; height: 4.4vh; padding: 0; border: 0; background: rgba(8,12,28,.7); cursor: pointer; transition: transform .15s }
+.s7g-s:hover { transform: translateY(-2px) scale(1.06) }
+.s7g-s img { position: absolute; inset: 0; width: 100%; height: 100% }
+.s7g-s .s7g-a { inset: 14%; width: 72%; height: 72% }
+.s7g-s em { position: absolute; right: -2px; bottom: -3px; font: 900 italic 1.1vh 'Sofia Sans Extra Condensed', sans-serif; color: #fff; text-shadow: 0 1px 2px #000; z-index: 2 }
+.s7g-s.empty { border: 1px dashed rgba(160,200,255,.35); color: rgba(200,220,255,.6); font: 700 1.8vh Inter, sans-serif; clip-path: polygon(22% 0,78% 0,100% 22%,100% 78%,78% 100%,22% 100%,0 78%,0 22%) }
+.s7g-s.t-U { filter: drop-shadow(0 0 .6vh rgba(255,79,216,.6)) } .s7g-s.t-G { filter: drop-shadow(0 0 .5vh rgba(255,200,58,.5)) }
+.s7slot > .sc { width: 100% }
+.ss-row3 > .s7slot:has(.sc.big) { width: 19vh }
+.ss-bench .s7g-s { width: 3.3vh; height: 3.3vh }
+body.s7 .ss-squad-page .ss-bench { top: 47vh }
+body.s7 .ss-squad-page .ss-bench .ss-rowb > * { width: 9.6vh }

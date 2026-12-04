@@ -1,5 +1,5 @@
 import { showPatchNotes } from './patch-notes.js?v=s7pn3'
-import { GEAR_BASES, TIERS as GEAR_TIERS, SLOT_TIER, MAIN_LABEL, gearIcon, mainStats, subText, applyGear, gearReqOk, GEAR_REQ } from './gear.js?v=nc1'
+import { GEAR_BASES, TIERS as GEAR_TIERS, SLOT_TIER, MAIN_LABEL, gearIcon, mainStats, subText, applyGear, gearReqOk, GEAR_REQ, S7_GEAR } from './gear.js?v=s7g1'
 import { radioButton } from './radio.js?v=qol1'
 import { cardStorm } from './pull-storm.js?v=nc1'
 import { homeLife } from './home-life.js?v=claude-home-1'
@@ -16,7 +16,7 @@ import { initBattle, battlePage, startBattle, tutorial, seenTutorial, synergy, b
 const ARCH_ICON = { Protagonist: '🔥', Rival: '⚡', Mentor: '📖', Sovereign: '👑', Monster: '👹', Blademaster: '⚔️', Tactician: '🧠', Berserker: '💥', Guardian: '🛡️', Heroine: '🌸', Speedster: '💨' }
 const auraTag = t => t.startsWith('ARCH:') ? (ARCH_ICON[t.slice(5)] || '') + ' ' + t.slice(5) : t.startsWith('S:') ? ANAME(t.slice(2)) : t
 import * as ACC from './account.js?v=claude-backup-1'
-import { installS7 } from './seven-stars.js?v=s7d22'
+import { installS7 } from './seven-stars.js?v=s7d25'
 import { introDue, playIntro } from './intro.js?v=intro10'
 import { sfx, sfxOn, music, musicOn, setVolume } from './sfx.js?v=qol1'
 // ANIME ULTIMATE TEAM — app shell + pages
@@ -1408,7 +1408,7 @@ const bootDone = () => { const o = document.getElementById('boot'); if (o) { o.c
   // Seven Stars has its own reveals; the old-game arrivals reel draws cards with the main-game renderer (blank for S7 art)
   if (!window.AUT_NEXT) try { await showArrivals({ P, POOL, cardImg, eff, ANAME, act, ascPreview: c => ascendCard({ ...eff(c), ascension: c.ascension }) }) } catch (e) { console.warn('arrivals', e) }
   if (window.AUT_NEXT) document.body.classList.add('next-mode')
-  if (window.AUT_NEXT) installS7({ PAGES, P: () => P, ST: () => ST, soundButtons: () => SND, presets: () => ST.presets || [], tutorial, seenTutorial, setVolume, openPatchNotes: () => showPatchNotes(P, async version => !(await act('ackPatchNotes', { version })).error, true), get BYKEY() { return BYKEY }, eff, owned, leaderInfo, teamPower, act, go, toast, rerender, startBattle, storyScene, level: () => (ST.level && ST.level.lv) || 1 })
+  if (window.AUT_NEXT) installS7({ PAGES, P: () => P, ST: () => ST, soundButtons: () => SND, presets: () => ST.presets || [], tutorial, seenTutorial, setVolume, loadoutRig: (k, c) => ST.gear ? loadoutRig(k, c) : null, gearPicker, openPatchNotes: () => showPatchNotes(P, async version => !(await act('ackPatchNotes', { version })).error, true), get BYKEY() { return BYKEY }, eff, owned, leaderInfo, teamPower, act, go, toast, rerender, startBattle, storyScene, level: () => (ST.level && ST.level.lv) || 1 })
   go(PAGES[name] ? name : (window.AUT_NEXT ? 'team' : 'home'), rest.join('-') || null, { silent: !hsh })
   setInterval(async () => {
     if (document.hidden || document.body.classList.contains('in-battle') || document.body.classList.contains('in-opener')) return
@@ -2771,6 +2771,8 @@ function gearLines(it) {
 }
 const TIER_RANK = { U: 4, G: 3, S: 2, B: 1 }
 function gearScore(it) { const B = GEAR_BASES[it.b]; return (TIER_RANK[B.t] || 0) * 1000 + (it.lvl || 0) * 40 + (B.tag || B.only ? 120 : 0) + (it.subs || []).length * 10 }
+// Seven Stars shows the rig on its squad screen, so gear changes refresh that page instead of opening the card sheet
+const afterGear = key => { if (window.AUT_NEXT) { closeModal(); rerender() } else cardDetail(key) }
 async function autoEquip(key) {
   const G = ST.gear, card = BYKEY[key]; if (!G || !card) return
   const mates = new Set([P.team, ...(ST.presets || []).map(p => Array.isArray(p) ? p : p && p.team)].filter(Array.isArray).filter(t => t.includes(key)).flat().filter(k => k && k !== key))
@@ -2798,7 +2800,7 @@ function loadoutRig(key, c) {
   const G = ST.gear, eq = G.eq[key] || [null, null, null], box = h('section', 'rig')
   box.innerHTML = '<header><small>装備 · LOADOUT RIG</small><button class="rig-arm">ARMORY ›</button></header><div class="rig-stage"><svg class="rig-lines" viewBox="0 0 300 260"><path d="M150 130 L150 34"/><path d="M150 130 L44 222"/><path d="M150 130 L256 222"/></svg><div class="rig-core"></div></div><div class="rig-tot"></div>'
   box.querySelector('.rig-arm').onclick = () => { closeModal(); go('armory') }
-  { const ae = h('button', 'rig-auto', '⚡ AUTO-EQUIP BEST'); box.querySelector('header').append(ae); ae.onclick = async () => { ae.disabled = true; try { await autoEquip(key) } finally { cardDetail(key) } } }
+  { const ae = h('button', 'rig-auto', '⚡ AUTO-EQUIP BEST'); box.querySelector('header').append(ae); ae.onclick = async () => { ae.disabled = true; try { await autoEquip(key) } finally { afterGear(key) } } }
   const core = box.querySelector('.rig-core'); core.append(cardImg(c, 220))
   const stage = box.querySelector('.rig-stage')
   ;['top', 'bl', 'br'].forEach((pos, slot) => {
@@ -2821,7 +2823,7 @@ function gearMatch(b, q, kind) {
   return kind === 'ALL' || (kind === 'TAG' && B.tag) || (kind === 'UNI' && B.t === 'U') || (kind === 'DMG' && has('dmg', 'spec', 'pierce', 'teamDmg', 'ramp')) || (kind === 'CRIT' && has('crit')) || (kind === 'DEF' && (has('dr', 'shield', 'dodge') || B.main === 'def')) || (kind === 'HEAL' && has('regen', 'teamHeal', 'drain')) || (kind === 'SPD' && has('first', 'dodge'))
 }
 function gearFilterBar(state, redraw) {
-  const bar = h('div', 'gf-bar'), inp = h('input', 'gf-q'); inp.placeholder = 'Search gear, e.g. Espada, crit, heal'; inp.value = state.q || ''
+  const bar = h('div', 'gf-bar'), inp = h('input', 'gf-q'); inp.placeholder = window.AUT_NEXT ? 'Search gear, e.g. Senzu, crit, heal' : 'Search gear, e.g. Espada, crit, heal'; inp.value = state.q || ''
   inp.oninput = () => { state.q = inp.value; redraw() }
   const chips = h('div', 'gf-chips'); for (const [k, l] of GF_KINDS) { const c = h('button', 'gf-chip' + ((state.kind || 'ALL') === k ? ' on' : ''), l); c.onclick = () => { state.kind = k; chips.querySelectorAll('.gf-chip').forEach(x => x.classList.toggle('on', x === c)); redraw() }; chips.append(c) }
   bar.append(inp, chips); return bar
@@ -2843,7 +2845,7 @@ function gearPicker(key, slot) {
       const q = B.only ? { text: 'EXCLUSIVE · ' + B.onlyName } : B.tag ? { text: (B.tagName || B.tag).toUpperCase() + ' ONLY' + (GEAR_REQ[B.t] ? ' · ' + GEAR_REQ[B.t].text : '') } : GEAR_REQ[B.t]; if (q) { const rq = h('small', 'gp-req' + (ok ? '' : ' no')); rq.textContent = (ok ? '✓ ' : '✗ ') + (B.only ? '' : 'Requires ') + q.text; info.append(rq) }
       const ow = owner(sel); if (ow && ow !== key) { const n = h('small', 'gp-own'); n.textContent = 'Also on ' + (BYKEY[ow]?.name || 'another card') + ' · fine if they’re in different teams'; info.append(n) }
       const btn = h('button', 'btn ' + (sel === cur ? 'dark' : 'gold') + ' big', sel === cur ? 'UNEQUIP' : 'EQUIP'); btn.disabled = !ok && sel !== cur
-      btn.onclick = async () => { const r = await act('gearEquip', { key, slot, uid: sel === cur ? null : sel }); if (r.error) return; closeModal(); if (CUR === 'team') rerender(); else { cardDetail(key); setTimeout(() => document.querySelector('.rig')?.classList.add('zap'), 60) } }
+      btn.onclick = async () => { const r = await act('gearEquip', { key, slot, uid: sel === cur ? null : sel }); if (r.error) return; closeModal(); if (CUR === 'team') rerender(); else { afterGear(key); setTimeout(() => document.querySelector('.rig')?.classList.add('zap'), 60) } }
       det.append(gearTile(it), info, btn)
     }
     const drawGrid = () => {
@@ -2864,7 +2866,7 @@ function gearPicker(key, slot) {
 }
 PAGES.armory = el => {
   const G = ST.gear, items = Object.entries(G.items)
-  const head = h('section', 'arm-head', '<div><small>武器庫 · ARMORY</small><h2>THE ARMORY</h2><p>Gear earned in the Crucible, Dead Zones and Daily Boss. Upgrade it, reforge its substats, or salvage spares into gear shards.</p></div><div class="arm-cur"><b></b><span>GEAR SHARDS</span></div>')
+  const head = h('section', 'arm-head', '<div><small>武器庫 · ARMORY</small><h2>THE ARMORY</h2><p>' + (window.AUT_NEXT ? 'Gear earned in Story, Dead Zones and the Daily Boss.' : 'Gear earned in the Crucible, Dead Zones and Daily Boss.') + ' Upgrade it, reforge its substats, or salvage spares into gear shards.</p></div><div class="arm-cur"><b></b><span>GEAR SHARDS</span></div>')
   head.querySelector('.arm-cur b').textContent = (G.shards || 0).toLocaleString(); el.append(head)
   const tabs = h('div', 'mtabs'); let f = window.__armF || 'ALL'
   for (const k of ['ALL', 'U', 'G', 'S', 'B']) { const b = h('button', 'mtab' + (f === k ? ' on' : ''), k === 'ALL' ? 'ALL' : GEAR_TIERS[k].name); b.onclick = () => { window.__armF = k; rerender() }; tabs.append(b) }
@@ -2891,7 +2893,7 @@ function gearCatalog(tf = 'G') {
     sh.append(h('h2', '', '🎯 GEAR CATALOG'), h('p', 'muted', 'Buy the exact piece you want with gear shards. You have ◈ ' + (G.shards || 0).toLocaleString() + '. Salvage spare gear for more shards.'))
     const tabs = h('div', 'mtabs'); for (const t of ['U', 'G', 'S', 'B']) { const b = h('button', 'mtab' + (t === tf ? ' on' : ''), GEAR_TIERS[t].name); b.onclick = () => { closeModal(); gearCatalog(t) }; tabs.append(b) } sh.append(tabs)
     const cost = GEAR_TIERS[tf].box * 4, q = GEAR_REQ[tf], list = h('div', 'gcat')
-    for (const [id, B] of Object.entries(GEAR_BASES).filter(([, B]) => B.t === tf).sort((x, y) => x[1].name.localeCompare(y[1].name))) {
+    for (const [id, B] of Object.entries(GEAR_BASES).filter(([id, B]) => B.t === tf && (!window.AUT_NEXT || S7_GEAR.has(id))).sort((x, y) => x[1].name.localeCompare(y[1].name))) {
       const row = h('div', 'gcat-r'), info = h('div', 'gcat-i'), ms = mainStats({ b: id, lvl: 0 }); row.dataset.b = id
       info.append(h('b', '', B.name), h('small', '', Object.entries(ms).map(([k, v]) => '+' + v.toLocaleString() + ' ' + MAIN_LABEL[k]).join(' · ')))
       if (B.fxText) info.append(h('span', 'gcat-fx', '✦ ' + B.fxText))
