@@ -1186,3 +1186,37 @@ html body #arena#arena.v3.s7-ar .ar-active .mtag.none { display: none !important
 /* squad: the side panel never pushes the page; long kits scroll inside it */
 .ss-squad-page { overflow: hidden }
 .ss-squad-page .ss-panel { bottom: auto !important; max-height: calc(100vh - 7vh - 10.6vh); overflow-y: auto; scrollbar-width: thin; scrollbar-color: #2fb8ff55 #0000 }
+
+
+/* ================= faint painted scenes behind S7 pages ================= */
+.ss-scene { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+  --s1: #0a0f1e; --s2: #1a2a52; --s3: #4a7fd0; --hz: #9fd8ff; --h1: #142040; --h2: #070b16 }
+.sn-saiyan { --s1: #120a08; --s2: #4a2312; --s3: #c0662c; --hz: #ffb060; --h1: #3a1e10; --h2: #120806 }
+.sn-frieza { --s1: #04121a; --s2: #0b3a46; --s3: #2fb08c; --hz: #7dffd8; --h1: #0e4436; --h2: #03140f }
+.sn-cell   { --s1: #071626; --s2: #1a4a70; --s3: #6aa6d8; --hz: #cfeaff; --h1: #3a3020; --h2: #120d06 }
+.sn-buu    { --s1: #14051a; --s2: #4a0f48; --s3: #b0408e; --hz: #ff9ae4; --h1: #3a1034; --h2: #12040e }
+.sn-sky { position: absolute; inset: 0; opacity: .55;
+  background: radial-gradient(120% 60% at 50% 78%, color-mix(in srgb, var(--s3) 55%, #0000), #0000 60%),
+    linear-gradient(180deg, var(--s1) 0%, var(--s2) 62%, var(--s3) 80%, var(--h2) 100%) }
+.sn-art { position: absolute; top: 4vh; bottom: 6vh; width: 70vh; background: center top / cover no-repeat; opacity: .17;
+  filter: saturate(1.2) contrast(1.05) blur(.5px); mix-blend-mode: screen;
+  -webkit-mask: radial-gradient(closest-side, #000 35%, #0000 100%); mask: radial-gradient(closest-side, #000 35%, #0000 100%);
+  animation: snPan 26s ease-in-out infinite alternate }
+.sn-art.a0 { left: 50%; margin-left: -35vh }
+.sn-art.a1 { left: 64%; width: 52vh; opacity: .1; animation-duration: 32s; animation-delay: -9s }
+@keyframes snPan { from { transform: scale(1.04) translate(-1.5vh, .5vh) } to { transform: scale(1.12) translate(1.5vh, -1vh) } }
+.sn-fog { position: absolute; width: 90vw; height: 50vh; border-radius: 50%; filter: blur(6vh); opacity: .22;
+  background: radial-gradient(closest-side, var(--s3), #0000) }
+.sn-fog.f1 { left: -20vw; top: 40vh; animation: snFog 34s ease-in-out infinite alternate }
+.sn-fog.f2 { right: -25vw; top: 10vh; opacity: .14; background: radial-gradient(closest-side, var(--hz), #0000); animation: snFog 41s ease-in-out -12s infinite alternate-reverse }
+@keyframes snFog { to { transform: translate(18vw, -6vh) scale(1.2) } }
+.sn-hills { position: absolute; left: -5vw; right: -5vw; bottom: 0 }
+.sn-hills.far { height: 30vh; opacity: .55; background: linear-gradient(180deg, var(--h1), var(--h2));
+  clip-path: polygon(0 62%, 7% 44%, 13% 55%, 21% 30%, 29% 50%, 36% 38%, 44% 58%, 52% 34%, 60% 52%, 68% 26%, 76% 48%, 84% 36%, 92% 54%, 100% 40%, 100% 100%, 0 100%) }
+.sn-hills.near { height: 20vh; opacity: .85; background: linear-gradient(180deg, color-mix(in srgb, var(--h1) 70%, #000), var(--h2));
+  clip-path: polygon(0 50%, 9% 62%, 18% 40%, 27% 58%, 38% 46%, 49% 66%, 58% 44%, 70% 60%, 80% 38%, 90% 56%, 100% 46%, 100% 100%, 0 100%) }
+.sn-hz { position: absolute; left: 0; right: 0; bottom: 21vh; height: 1px; opacity: .4;
+  background: linear-gradient(90deg, #0000, var(--hz), #0000); box-shadow: 0 0 3vh 1vh color-mix(in srgb, var(--hz) 25%, #0000) }
+/* the page's own flat background must not paint over the scene */
+.ss-page:has(> .ss-scene) .ss-grid { opacity: .5 }
+@media (prefers-reduced-motion: reduce) { .ss-scene * { animation: none !important } }

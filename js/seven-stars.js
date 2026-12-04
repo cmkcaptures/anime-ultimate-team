@@ -81,6 +81,16 @@ const TIPS = ['RED beats GREEN · GREEN beats BLUE · BLUE beats YELLOW · YELLO
   'Energy: start on 4, +3 a turn, cap 8', 'Ultimates cost 5 and need a full gauge - once per turn',
   'Tagged-out fighters sit out for two turns', 'Each saga ends on a boss wall - bring the right colour',
   'Long-press any card to open its full profile']
+// Faint painted scene behind a page: saga-tinted sky, drifting fog, a big faded fighter
+// illustration (the saga's boss) and layered horizon hills. Sits under everything else.
+function scene(sagaId = 'saiyan', arts = []) {
+  const art = arts.filter(Boolean).slice(0, 2)
+  return `<div class="ss-scene sn-${sagaId}" aria-hidden="true"><div class="sn-sky"></div>
+    ${art.map((c, i) => `<div class="sn-art a${i}" style="background-image:url('${c.url}')"></div>`).join('')}
+    <div class="sn-fog f1"></div><div class="sn-fog f2"></div>
+    <div class="sn-hills far"></div><div class="sn-hills near"></div><div class="sn-hz"></div></div>`
+}
+const bossArt = saga => { const b = saga.stages.find(st => st.boss) || saga.stages[saga.stages.length - 1]; return b.team.map(id => X.BYKEY[keyOf(id)]).filter(Boolean) }
 const R = (a, b) => (a + Math.random() * (b - a)).toFixed(2)
 const layers = (word = '', ac = '#2fb8ff') => `<div class="ss-grid"></div><div class="ss-mote"></div>
   <div class="ss-amb" style="--ac:${ac}" aria-hidden="true"><div class="am-rays"></div>
@@ -99,16 +109,17 @@ const squadCards = () => X.P().team.map(k => k && X.BYKEY[k]).map(c => c ? X.eff
 
 // ---------------- HOME ----------------
 function home(el) {
-  const team = squadCards(), lead = team[0], P = X.P(), done = 0, total = 8
+  const team = squadCards(), lead = team[0], P = X.P()
   el.classList.add('ss-page', 'ss-home-page')
-  const nx = nextFight()
-  el.innerHTML = `${layers('SEVEN STARS', '#ffc83a')}${topBar('')}
+  const nx = nextFight(), hs = nx ? nx.saga : S7_SAGAS[S7_SAGAS.length - 1], sp = storyProgress()
+  const total = hs.stages.length, done = hs.stages.filter(st => sp[stageId(hs, st)]).length
+  el.innerHTML = `${scene(hs.id, bossArt(hs))}${layers('SEVEN STARS', '#ffc83a')}${topBar('')}
     <div class="ss-pool" style="left:7vw;top:15vh;width:52vh;height:52vh"></div>
     <div class="am-ring" aria-hidden="true"><i></i><i></i><i></i></div>
     <div class="ss-heroCard">${sCard(lead, { cls: 'lead' })}</div>
     <div class="ss-heroChips">${lead?.lead ? `<span class="chip ki">LEADER</span><span class="chip up">${esc(lead.lead.cats[0].toUpperCase())} +${lead.lead.pct}%</span>` : ''}</div>
-    <div class="ss-saga"><div class="ss-kick">CONTINUE YOUR SAGA</div><h2>SAIYAN SAGA</h2>
-      <span class="ss-tag glass">CHAPTER 1 • STAGE ${done + 1}</span>
+    <div class="ss-saga"><div class="ss-kick">CONTINUE YOUR SAGA</div><h2>${esc(hs.name)}</h2>
+      <span class="ss-tag glass">CHAPTER ${S7_SAGAS.indexOf(hs) + 1} • STAGE ${nx ? nx.st.n : total}</span>
       <div class="ss-seg" style="margin-top:1.2vh">${Array.from({ length: total }, (_, i) => `<s class="${i < done ? 'f' : ''}"></s>`).join('')}</div></div>
     <button class="ss-btn y ch ss-story" data-act="story"><b>STORY</b><small>CONTINUE</small><i>›</i></button>
     <button class="ss-btn c ch ss-battle" data-ss="battle"><b>BATTLE</b><small>CHOOSE A FIGHT</small><i>›</i></button>
@@ -148,7 +159,7 @@ function squad(el) {
       <div class="ss-slot s"><i>S</i><b>+</b><small>SLOT 2</small></div>
       <div class="ss-slot b"><i>B</i><b>+</b><small>SLOT 3</small></div>
       <div class="ss-rigtot"><b>+0</b><small>GEAR POWER</small></div></div></div>`
-  el.innerHTML = `${layers('FORMATION', '#2fb8ff')}${topBar('SQUAD FORMATION')}
+  el.innerHTML = `${scene((nextFight() || { saga: S7_SAGAS[0] }).saga.id, [lead, team[1]])}${layers('FORMATION', '#2fb8ff')}${topBar('SQUAD FORMATION')}
     <div class="ss-teams">${[0, 1, 2, 3, 4, 5].map(i => { const filled = i === STAB ? P.team.some(Boolean) : presetTeam(presets[i]).some(Boolean); return `<button class="glass ch ${i === STAB ? 'on' : ''} ${filled ? '' : 'empty'}" data-stab="${i}" title="Squad ${i + 1}">${i + 1}</button>` }).join('')}</div>
     <div class="ss-pool" style="left:12vw;top:22vh;width:44vh;height:44vh"></div>
     <div class="ss-front"><div class="ss-kick">BATTLE FIGHTERS &nbsp;${team.slice(0, 3).filter(Boolean).length} / 3</div>
@@ -371,7 +382,7 @@ function story(el) {
   const done = saga.stages.filter(st => p[stageId(saga, st)]).length
   el.classList.add('ss-page', 'ss-story-page')
   const cur = saga.stages.findIndex((st, i) => stageOpen(saga, i, p) && !p[stageId(saga, st)])
-  el.innerHTML = `${layers(saga.name, '#ff7a2f')}${topBar('STORY')}
+  el.innerHTML = `${scene(saga.id, bossArt(saga))}${layers(saga.name, '#ff7a2f')}${topBar('STORY')}
     <div class="ss-pool" style="left:10vh;top:24vh;width:48vh;height:48vh"></div>
     <div class="ss-sagas">${S7_SAGAS.map((sg, i) => {
       const open = sagaOpen(i, p), cleared = sagaCleared(sg, p)

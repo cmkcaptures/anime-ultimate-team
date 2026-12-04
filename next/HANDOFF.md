@@ -485,3 +485,9 @@ so they keep their state, handlers and the radio panel.
 - Story: rows stagger in, current stage = .am-cur (NOT .cur - app.css has a global .cur rule), bosses smoulder, foe cards bob.
 - Squad: SQUAD POWER count-up, leader glow, empty slots pulse; .ss-panel capped + scrolls (was 64px taller than the screen and scrolled the page).
 - seven-stars.js s7f3, app.js s7f4, css s7f8.
+
+## 2026-12-04 Painted scenes
+- scene(sagaId, arts) adds .ss-scene (z0): saga-tinted sky, 1-2 faded masked fighter arts (screen blend, slow pan), drifting fog, two clip-path hill layers, horizon glow. Palettes .sn-saiyan/frieza/cell/buu.
+- Home + Story use the saga boss art (bossArt), Squad uses leader + 2nd fighter.
+- Home saga header was hardcoded SAIYAN SAGA / 8 segs / stage 1 - now from nextFight().
+- seven-stars.js s7f4, app.js s7f5, css s7f9.
