@@ -1240,3 +1240,38 @@ html body #arena#arena.v3.s7-ar .ar-active .mtag.none { display: none !important
 /* Low-power mode the main game already sets: drop the ambient layer entirely */
 .perf-lite .ss-amb, .perf-lite .sn-fog, .perf-lite .sn-art, .s7-lite .ss-amb, .s7-lite .sn-fog, .s7-lite .sn-art { display: none }
 .s7-lite .ss-page .sc { animation: none !important }
+
+/* ================= perf pass 2: compositor-only motion =================
+   Anything that animated background-position, box-shadow or filter repainted every frame
+   (the full-screen sweep repainted the whole 1920x900 screen ~60x a second). Every looping
+   effect below now moves with transform/opacity only, which the GPU does without repainting. */
+@keyframes amSlide { 0% { transform: translateX(-120%) } 55%, 100% { transform: translateX(320%) } }
+/* full-screen sweep -> one strip sliding across */
+.ss-amb .am-sweep { animation: none; background: none; will-change: auto }
+.ss-amb .am-sweep::before { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 35%;
+  background: linear-gradient(105deg, #0000, color-mix(in srgb, var(--ac) 9%, #0000), #0000); animation: amSlide 9s ease-in-out infinite; will-change: transform }
+/* button + Mythic foil shines: same strip trick, parents already clip */
+.ss-btn::after { animation: amSlide 3.6s ease-in-out infinite; background: linear-gradient(110deg, #0000, #ffffff55, #0000); background-size: auto; inset: 0 auto 0 0; width: 35%; will-change: transform }
+.sc.r-M::before { animation: amSlide 4.6s ease-in-out infinite; background: linear-gradient(126deg, #0000, #ff8ae633, #7ad0ff33, #0000); background-size: auto; inset: 0 auto 0 0; width: 45%; will-change: transform }
+.ss-home-page .ss-seg s.f { animation: none; background-image: none }
+.ss-story-page .ss-stage.am-cur { overflow: hidden; position: relative }
+.ss-story-page .ss-stage.am-cur::after { animation: amSlide 3s linear infinite; background: linear-gradient(100deg, #0000, #ffc83a22, #0000); background-size: auto; inset: 0 auto 0 0; width: 30% }
+/* glow pulses (box-shadow/filter) -> static glows */
+.ss-home-page .ss-story { animation: ssIn .5s cubic-bezier(.2,1,.3,1) .07s both; box-shadow: 0 0 2.4vh -.4vh #ffc83a99 }
+.ss-story-page .ss-stage.am-cur .ss-stgo, .ss-story-page .ss-sgb.on { animation: none }
+.ss-story-page .ss-stage.boss:not(.locked) { animation: ssUpIn .45s cubic-bezier(.2,1.2,.3,1) calc(var(--i) * .06s + .1s) both; box-shadow: 0 0 2.4vh -.8vh #ff3a3a }
+.ss-squad-page .sc.lead { animation: none; filter: none; box-shadow: 0 0 0 .26vh #ffc83a, 0 0 2.4vh -.4vh #ffc83a }
+.ss-squad-page .sc-empty { animation: none }
+.ssf-grid .sc.sel { animation: ssfCardIn .5s cubic-bezier(.2, 1, .3, 1) both }
+/* keep the ambient layers in their own boxes so they never invalidate the UI above */
+.ss-amb, .ss-scene { contain: strict }
+/* nothing behind a battle needs to move: pause the whole menu while the arena is open */
+body:has(#arena) .ss-page, body:has(#arena) .ss-page * { animation-play-state: paused !important }
+body:has(#arena) .ss-amb, body:has(#arena) .ss-scene, body:has(#arena) .ss-tick { display: none }
+/* FX OFF switch on the top bar (s7-lite): everything still, no ambient layers */
+.s7-lite .ss-page *, .s7-lite .ss-page *::before, .s7-lite .ss-page *::after { animation-iteration-count: 1 !important }
+.s7-lite .ss-tick { display: none }
+.ss-fx { font: 700 1.3vh/1 'Barlow Condensed', Inter, sans-serif; letter-spacing: .18em; color: #cfe6ff; padding: 0 1.2vh; height: 3.2vh; border: 0; cursor: pointer;
+  clip-path: polygon(.8vh 0, 100% 0, calc(100% - .8vh) 100%, 0 100%) }
+.s7-lite .ss-fx { color: #ffc83a }
+.ssf-sweep { display: none }

@@ -46,8 +46,11 @@ function sigBlock(c, cls = 'ss-prof-mv') {
     <p>${esc(c.ultD)}</p></div>`
 }
 // Small cards load the 300px thumbnail (atg/t/), not the 720x1280 original - ~6x less to download
-// Weaker devices (<=4 cores or <=4GB) get the lighter backdrop automatically
-try { if ((navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4) document.documentElement.classList.add('s7-lite') } catch { }
+// FX: 'off' = still screens (s7-lite), 'on' = full, unset = auto (lite on <=4 cores / <=4GB)
+const fxPref = () => { try { return localStorage.getItem('s7-fx') } catch { return null } }
+const weakDevice = () => (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4
+const applyFx = () => document.documentElement.classList.toggle('s7-lite', fxPref() === 'off' || (fxPref() !== 'on' && weakDevice()))
+applyFx()
 const turl = u => (u && u.startsWith('atg/') && u.indexOf('/', 4) < 0) ? 'atg/t/' + u.slice(4) : u
 function sCard(c, { cls = '', w = '', name = true, key = true, ovr = false, tag = '' } = {}) {
   if (!c) return `<div class="sc-empty ${cls}" style="${w ? 'width:' + w : ''}">+</div>`
@@ -69,6 +72,7 @@ function topBar(title) {
     <span class="ss-pill coin glass ch"><i></i>${(P.coins || 0).toLocaleString()}</span>
     <span class="ss-snd"></span>
     <button class="ss-news glass ch" data-ss="howto">HOW TO PLAY</button>
+    <button class="ss-fx glass ch" data-ss="fx" title="Turn background effects on or off">FX ${document.documentElement.classList.contains('s7-lite') ? 'OFF' : 'ON'}</button>
     <button class="ss-news glass ch" data-ss="patch">NEWS</button>
     <button class="ss-gear glass">${IC.gear}</button></div>`
 }
@@ -107,7 +111,7 @@ function wire(el) {
   // Seven Stars pages are full-screen and cover the main header, so move its sound / music /
   // radio buttons into this page's top bar. Moving (not cloning) keeps their state and handlers.
   { const slot = el.querySelector('.ss-snd'); if (slot && X.soundButtons) slot.append(...X.soundButtons()) }
-  el.querySelectorAll('[data-ss]').forEach(b => b.onclick = () => { const k = b.dataset.ss; if (k === 'menu') return X.toast('Menu coming soon'); if (k === 'patch') return X.openPatchNotes && X.openPatchNotes(); if (k === 'howto') return X.tutorial && X.tutorial(); X.go(k) })
+  el.querySelectorAll('[data-ss]').forEach(b => b.onclick = () => { const k = b.dataset.ss; if (k === 'menu') return X.toast('Menu coming soon'); if (k === 'fx') { const lite = document.documentElement.classList.contains('s7-lite'); try { localStorage.setItem('s7-fx', lite ? 'on' : 'off') } catch { } applyFx(); return X.rerender() } if (k === 'patch') return X.openPatchNotes && X.openPatchNotes(); if (k === 'howto') return X.tutorial && X.tutorial(); X.go(k) })
 }
 const squadCards = () => X.P().team.map(k => k && X.BYKEY[k]).map(c => c ? X.eff(c) : null)
 

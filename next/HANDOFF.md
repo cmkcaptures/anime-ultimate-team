@@ -497,3 +497,11 @@ so they keep their state, handlers and the radio panel.
 - Ambient: rays static, embers 14 (gradient glow, no box-shadow), streaks 4 (no filter), fog/art no blur/blend, will-change on moving layers; small-card idle bobbing removed; content-visibility on strips.
 - s7-lite class auto-added on <=4 cores or <=4GB: hides ambient/fog/art and card animations. perf-lite does the same.
 - seven-stars.js s7f5, app.js s7f6, css s7p1.
+
+## 2026-12-04 Perf pass 2 (PC lagging on open)
+- Cause: looping animations on background-position / box-shadow / filter repaint every frame; the full-screen am-sweep repainted 1920x900 at 60fps, plus button/foil/stage sweeps and glow pulses.
+- Now: amSlide (transform strip) for every sweep incl. .ss-btn::after and Mythic foil; glow pulses -> static glows; .ssf-sweep off; contain:strict on .ss-amb/.ss-scene.
+- body:has(#arena) pauses all menu animation and hides the ambient layers during battles.
+- FX button (data-ss=fx) on top bar: localStorage s7-fx on/off, unset=auto (weak device -> s7-lite).
+- RULE: new looping S7 effects must animate transform/opacity only.
+- seven-stars.js s7f6, app.js s7f7, css s7p2.
