@@ -798,14 +798,21 @@ function bossMode(el) {
     X.startBattle({ mode: 'boss', id: 0, boss: B.hpMult, hp: Math.round(B.hpMult / 2), atk: 1.5, bossAb: B.ab, label: 'Daily Boss · ' + c.name, name: c.name, level: 5, team: [B.key], playerTeam: t, s7arena: 'buu' }) }
   wire(el)
 }
+let DZSEL = 0
+const REWARDS_DZ = { s7dz1: null, s7dz2: 'nx_goku_ssjb_kk' }
 function deadZone(el) {
   el.classList.add('ss-page', 'ss-dz-page')
-  const S = ST7(), Z = (S.deadzones || [])[0]
+  const S = ST7(), ZL = S.deadzones || [], Z = ZL[DZSEL] || ZL[0]
+  const zDone = z => z && ((S.rzAll || {})[z.id] || []).length >= z.stages.length
+  const zLocked = z => z.after && !zDone(ZL.find(o => o.id === z.after))
+  const rw = Z && byId(REWARDS_DZ[Z.id])
   if (!Z) { el.innerHTML = `${layers('DEAD ZONE', '#ff3a4a')}${topBar('DEAD ZONE')}<div class="md-empty glass ch2">Dead Zone is not open yet.</div>${bottomNav('battle')}`; return wire(el) }
   const done = (S.rzAll || {})[Z.id] || []
   el.innerHTML = `${scene('buu', [byId(Z.stages[Z.stages.length - 1].boss)].filter(Boolean).map(c => X.eff(c)))}${layers('DEAD ZONE', '#ff3a4a')}${topBar('DEAD ZONE')}
+    <div class="dz-tabs">${ZL.map((z, i) => `<button class="ss-btn ${i === DZSEL ? 'y' : 'c'} ch" data-zt="${i}"><b>${zLocked(z) ? '🔒 ' : ''}${esc(z.name.toUpperCase())}</b></button>`).join('')}</div>
+    ${rw ? `<div class="dz-reward glass ch2"><small>CLEAR REWARD</small>${sCard(rw,{name:false})}<b>${esc(rw.name)}</b></div>` : ''}
     <div class="dz-head"><div class="ss-kick">${esc(Z.sub.toUpperCase())}</div><h2>${esc(Z.name.toUpperCase())}</h2><small>${done.length} / ${Z.stages.length} CLEARED · Built to be lost to. Read the rules, bring the counter.</small></div>
-    <div class="dz-list">${Z.stages.map((st, i) => { const open = st.n === 1 || done.includes(st.n - 1), clr = done.includes(st.n), boss = byId(st.boss)
+    <div class="dz-list">${Z.stages.map((st, i) => { const open = !zLocked(Z) && (st.n === 1 || done.includes(st.n - 1)), clr = done.includes(st.n), boss = byId(st.boss)
       return `<div class="dz-st glass ch2 ${open ? '' : 'locked'} ${clr ? 'done' : ''} ${st.final ? 'final' : ''}" style="--i:${i}">
         <div class="dz-art" style="background-image:url('${boss ? turl(boss.url) : ''}')"><span>DZ-${st.n}${st.final ? ' · FINAL' : ''}</span></div>
         <div class="dz-body"><b>${esc(st.name.toUpperCase())}${clr ? ' <em>✓ CLEARED</em>' : ''}</b>
@@ -816,6 +823,7 @@ function deadZone(el) {
         <div class="dz-side"><span class="dz-rw">${clr ? 'REPLAY: 1,500' : st.reward.coins.toLocaleString()} COINS</span>
           <button class="ss-btn ${st.final ? 'y' : 'c'} ch" data-dz="${i}" ${open ? '' : 'disabled'}><b>${open ? (clr ? 'REPLAY' : 'FIGHT') : 'LOCKED'}</b></button></div></div>` }).join('')}</div>
     <div class="ss-vig"></div>${bottomNav('battle')}`
+  el.querySelectorAll('[data-zt]').forEach(b => b.onclick = () => { DZSEL = +b.dataset.zt; deadZone(el) })
   el.querySelectorAll('[data-dz]').forEach(b => b.onclick = () => { const t = needSquad(); if (!t) return
     const st = Z.stages[+b.dataset.dz], team = st.enemy.map(byId).filter(Boolean).map(c => c.key)
     const dmg = st.rules.reduce((n, r) => n + (r[2].dmg || 0), 0)

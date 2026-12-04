@@ -7,7 +7,7 @@ import { gearFrameURL, GEAR_CLIP } from './gear-frame.js?v=claude-unique-1'
 import { showArrivals } from './arrivals.js?v=claude-chron-1'
 import { LV_MAX, trainingQuote } from './training.js?v=1'
 import { playerGrantsPage } from './player-grants.js?v=2'
-import { deadZoneReward } from './deadzone-rewards.js?v=top1'
+import { deadZoneReward } from './deadzone-rewards.js?v=u6dz1'
 import { cardCounterPage } from './card-counter.js?v=counter-1'
 import { matchesCard, spendableCopies, keepReveal } from './qol.js?v=qol-1'
 import { formCard } from './transformations.js?v=nc1'
@@ -16,7 +16,7 @@ import { initBattle, battlePage, startBattle, tutorial, seenTutorial, synergy, b
 const ARCH_ICON = { Protagonist: '🔥', Rival: '⚡', Mentor: '📖', Sovereign: '👑', Monster: '👹', Blademaster: '⚔️', Tactician: '🧠', Berserker: '💥', Guardian: '🛡️', Heroine: '🌸', Speedster: '💨' }
 const auraTag = t => t.startsWith('ARCH:') ? (ARCH_ICON[t.slice(5)] || '') + ' ' + t.slice(5) : t.startsWith('S:') ? ANAME(t.slice(2)) : t
 import * as ACC from './account.js?v=claude-backup-1'
-import { installS7 } from './seven-stars.js?v=s7d17'
+import { installS7 } from './seven-stars.js?v=s7d18'
 import { introDue, playIntro } from './intro.js?v=intro10'
 import { sfx, sfxOn, music, musicOn } from './sfx.js?v=claude-music-2'
 // ANIME ULTIMATE TEAM — app shell + pages

@@ -22,7 +22,7 @@ const fs = require('fs'), path = require('path'), os = require('os')
   // the zone lives in engine.js; pull the literal out rather than booting the whole engine
   const src = fs.readFileSync('js/engine.js', 'utf8'), a = src.indexOf('const S7_DEADZONES = '), b = src.indexOf('\nconst dzList')
   const ZONES = eval(src.slice(a + 'const S7_DEADZONES = '.length, b))
-  const Z = ZONES[0]
+  const Z = ZONES[+(process.argv[4] || 0)]
 
   function battle(you, st, hp, atk, seed) {
     const B = { you: q.newSide(you.map(byId)), ai: q.newSide(st.enemy.map(byId)), turn: 1 }
@@ -54,10 +54,11 @@ const fs = require('fs'), path = require('path'), os = require('os')
   const META = ['nx_gohan_ssj2', 'nx_goku_vegeta_buu', 'nx_goku_ssj_rage'], STARTER = ['nx_goku_saiyan', 'nx_vegeta_saiyan', 'nx_piccolo_saiyan']
   const COUNTER = { 1: ['nx_tien', 'nx_piccolo_saiyan', 'nx_gohan_ssj2'], 2: ['nx_goku_ssj_rage', 'nx_goku_vegeta_buu', 'nx_vegeta_namek'],
     3: ['nx_great_ape_vegeta', 'nx_gohan_cape', 'nx_goku_vegeta_buu'], 4: ['nx_trunks_ssj', 'nx_gohan_ssj2', 'nx_goku_ssj_rage'], 5: ['nx_gohan_ssj2', 'nx_trunks_ssj', 'nx_goku_vegeta_buu'] }
+  if (process.argv[4]) { const GODS = ['nx_beerus', 'nx_golden_frieza', 'nx_goku_ssjb']; COUNTER[1] = COUNTER[2] = COUNTER[3] = GODS }
   const ATK = (process.argv[3] || '1.3,1.4,1.5,1.6,1.75').split(',').map(Number)
   console.log('runs', runs, '· HP threshold (enemy HP mult where squad drops below 50%) at atk per stage', ATK.join(','))
   console.log('STAGE'.padEnd(26) + 'starter'.padStart(10) + 'meta M'.padStart(10) + 'counter'.padStart(10))
-  for (const st of Z.stages) { const atk = ATK[st.n - 1] * (1 + ((st.rules.find(r => r[2].dmg) || [0, 0, { dmg: 0 }])[2].dmg) / 100)
+  for (const st of Z.stages) { const atk = (process.argv[4] ? st.atk : ATK[st.n - 1]) * (1 + ((st.rules.find(r => r[2].dmg) || [0, 0, { dmg: 0 }])[2].dmg) / 100)
     console.log(('DZ-' + st.n + ' ' + st.name).padEnd(26) + [STARTER, META, COUNTER[st.n]].map(s => String(thresh(s, st, atk)).padStart(10)).join('')) }
   fs.rmSync(dir, { recursive: true, force: true })
 })()

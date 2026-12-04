@@ -5,7 +5,7 @@ import { chronById } from './chronicle.js?v=s7ch1'
 import { GEAR_BASES, TIERS as GEAR_TIERS, SLOT_TIER, rollGear, rollSub, gearReqOk, GEAR_REQ } from './gear.js?v=nc1'
 import { NEW_GEN_ZONES } from './new-gen-zones.js?v=top1'
 import { draftWeek, draftOffers, createDraft, pickDraftCard, draftEnemyTeam, finishDraftRound, DRAFT_REWARDS } from './draft-gauntlet.js?v=1'
-import { deadZoneReward, deadZoneCleared } from './deadzone-rewards.js?v=top1'
+import { deadZoneReward, deadZoneCleared } from './deadzone-rewards.js?v=u6dz1'
 import { campaignMission, campaignRewardUnlocks } from './transfer-campaign.js?v=claude-1'
 import { LAST_DOOR_CHAPTERS, LAST_DOOR_ZONES, LAST_DOOR_ARCS, LAST_DOOR_RIVALS, RESCUE_NAMES } from './last-door.js?v=claude-dzbal-1'
 import { RIVALRY_TITLE } from './rivalry.js?v=claude-dzbal-1'
@@ -962,6 +962,20 @@ const S7_DEADZONES = [{ id: 's7dz1', name: 'Nightmare Sagas', sub: 'Dead Zone ·
     rules: [['Pure Chaos', 'Enemies deal +20% damage', { dmg: 20 }], ['Regeneration', 'Enemies survive their first KO', { endure: 1 }], ['Planet Burst', 'Enemy Specials deal +30%', { spec: 30 }]],
     weak: ['Fused Beings', 'Saiyans'], weakB: 65, resist: 30, tip: 'The hardest fight in Seven Stars. Every Buu regenerates once. Only a fused or full-Saiyan burst wins it.',
     reward: { coins: 60000 } },
+] }, { id: 's7dz2', name: 'Universe 6', sub: 'Dead Zone · Seven Stars', after: 's7dz1', stages: [
+  // Universe 6 opens only once Nightmare Sagas is fully cleared, and every stage sits above DZ-5 in difficulty.
+  { n: 1, name: "Frost's Trap", boss: 'nx_frost', enemy: ['nx_frost', 'nx_cabba_ssj'], hp: 5.0, atk: 1.6,
+    rules: [['Poison Needle', 'Enemy Strikes pierce Guard', { pierceStrike: 1 }], ['Hidden Weapons', 'Enemies deal +20% damage', { dmg: 20 }]],
+    weak: ['Super Saiyan God', 'Saiyans'], weakB: 55, resist: 35, tip: 'Frost fights dirty: Guard will not save you from his Strikes. Hit him hard before the needle lands twice.',
+    reward: { coins: 30000 } },
+  { n: 2, name: 'Pride of Sadala', boss: 'nx_cabba_ssj', enemy: ['nx_cabba_ssj', 'nx_frost', 'nx_hit'], hp: 1.2, atk: 1.55,
+    rules: [['Getting Angry', 'Enemies get +8% damage every turn (up to +48%)', { ramp: 8, rampMax: 48 }], ['Champion Tournament', 'Enemies take 15% less damage', { dr: 15 }]],
+    weak: ['Super Saiyan God', 'Gods'], weakB: 60, resist: 35, tip: 'Cabba learns fast and gets stronger every turn. Gods and God-Ki Saiyans end it before he catches up.',
+    reward: { coins: 40000 } },
+  { n: 3, name: 'The Legendary Assassin', boss: 'nx_hit', final: true, enemy: ['nx_hit', 'nx_cabba_ssj', 'nx_frost'], hp: 0.9, atk: 1.4,
+    rules: [['Time Skip', 'Enemies survive their first KO', { endure: 1 }], ['Pure Progress', 'Enemies deal +20% damage', { dmg: 20 }], ['Perfect Contract', 'Enemies take 15% less damage', { dr: 15 }]],
+    weak: ['Gods', 'Super Saiyan God'], weakB: 65, resist: 35, tip: 'Harder than Pure Destruction. Hit skips time once and never misses. Only Gods and God Ki break his contract.',
+    reward: { coins: 80000 } },
 ] }]
 const dzList = () => NEXT ? S7_DEADZONES : DEADZONES
 // ---------- VILLAIN CAMPAIGN ----------
@@ -2030,6 +2044,7 @@ function act(a) {
         const [zid, ns] = String(a.id).includes(':') ? String(a.id).split(':') : ['rz1', a.id], Z = dzList().find(z => z.id === zid), n = +ns, st = Z && Z.stages.find(s => s.n === n); if (!st) return { error: 'Unknown stage.' }
         const R = (P.rz = P.rz || {}), done = R[Z.id] || (R[Z.id] = [])
         if (n > 1 && !done.includes(n - 1)) return { error: 'Clear the previous Dead Zone stage first.' }
+        if (n === 1 && Z.after && !deadZoneCleared(dzList().find(z => z.id === Z.after), R[Z.after])) return { error: 'Clear the previous Dead Zone first.' }
         if (!a.won) { addXP(20); return {} }
         if (done.includes(n)) { P.coins += 1500; addXP(30); let extra = NEXT ? '' : ' + ◈60 gear shards'; if (!NEXT) { const G = gearP(); G.shards = (G.shards || 0) + 60 } if (!NEXT && Math.random() < .25) { const g = giveGear(Math.random() < .3 ? 'S' : 'B'); extra = ' + ' + GEAR_BASES[g.b].name + ' (gear)' } return { msg: 'Dead Zone stage replayed. +1,500 coins' + extra + '.' } }
         done.push(n); addXP(250); const w = st.reward, got = []

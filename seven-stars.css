@@ -1781,3 +1781,11 @@ body.s7 .ss-squad-page .ss-coll { bottom: 4.2vh }
 .bt-grid { grid-template-columns: repeat(6, 1fr) }
 .bt-grid > .bt-t { grid-column: span 2 }
 .bt-grid > .bt-t:nth-child(-n+2) { grid-column: span 3 }
+
+.dz-tabs { position: absolute; top: 10.5vh; right: 3vw; display: flex; gap: .8vh; z-index: 6 }
+.dz-reward { position: absolute; right: 3vw; top: 16vh; width: 13vw; padding: 1vh; z-index: 6; text-align: center; display: grid; gap: .6vh }
+.dz-reward small { font: 700 1.2vh 'Barlow Condensed'; letter-spacing: .2em; color: #ffc83a }
+.dz-reward b { font: 900 italic 1.8vh 'Sofia Sans Extra Condensed'; color: #fff }
+.ss-dz-page .dz-list { right: 18vw }
+.dz-tabs { top: 12vh } .dz-tabs .ss-btn { height: 4vh; padding: 0 1.4vh } .dz-tabs .ss-btn b { font-size: 1.5vh; white-space: nowrap }
+.dz-reward { top: 18vh }
