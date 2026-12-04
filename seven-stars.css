@@ -1766,3 +1766,13 @@ body.s7 .ss-squad-page .ss-coll { bottom: 4.2vh }
 .spk-grid .sc:hover { transform: translateY(-.6vh) scale(1.03) }
 .spk-grid .sc.sel { outline: .3vh solid #ffd27a; outline-offset: .3vh }
 @keyframes spkIn { from { opacity: 0 } } @keyframes spkPop { from { transform: scale(.94); opacity: 0 } }
+/* the frame-only foil sweep leaked across the art as a hard vertical line (its mask did not hold), so it is off */
+.sc.tcg.r-M::after { display: none !important }
+/* the ring carries the shimmer instead */
+.sc.tcg.r-M::before { animation: mythSpin 4s linear infinite, mythGlint 2.6s ease-in-out infinite }
+@keyframes mythGlint { 50% { filter: drop-shadow(0 0 1.4vh rgba(255,150,245,.9)) brightness(1.35) } }
+/* the masked ring also leaked a seam across the art. The ring is now a solid rainbow plate BEHIND the
+   card (no mask at all): the opaque card face covers the middle, so only the edge shows. */
+.sc.tcg.r-M { isolation: isolate }
+.sc.tcg.r-M::before { z-index: -1 !important; inset: -.4vh !important; padding: 0 !important; border-radius: 1.6vh;
+  -webkit-mask: none !important; mask: none !important }

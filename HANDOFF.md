@@ -499,3 +499,4 @@ Engine helpers on `E`: `orb(x,y,r,C,a)`, `beam(sx,sy,len,base,t,a,layers,dir)`, 
 - Squad: tapping a slot opens swapPicker(slot), a full-screen box of every owned fighter (rarity filter, OVR/colour/name sort, REMOVE for non-leader slots). It swaps if the fighter is already in the squad.
 - Fighters: layout A. Grid on the left, a slim detail panel on the right (card face + name/OVR, stats, kit, button). The big art scene is hidden.
 - Tags: seven-stars.js s7d17, app s7d20, css s7d18.
+- Fix: the vertical line across Mythic card art came from the masked ::before ring and ::after sweep (the masks did not hold). The sweep is off; the ring is now an unmasked rainbow plate behind the card (z-index -1, isolation). css s7d20.
