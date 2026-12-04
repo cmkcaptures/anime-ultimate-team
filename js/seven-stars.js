@@ -1,5 +1,7 @@
 // SEVEN STARS UI (Dragon Ball-only game at /next/). Deep Space treatment: dark navy, glow pools,
 // glass chamfered panels, cards shown as cards. Installed by app.js when window.AUT_NEXT is set.
+import { S7_SAGAS, stageId, storyProgress, clearStage, sagaCleared, sagaOpen, stageOpen } from './s7-story.js?v=s7st1'
+
 let X = null
 const SV = (d) => '<svg class="ss-ic" viewBox="0 0 48 48" aria-hidden="true">' + d + '</svg>'
 const IC = {
@@ -72,7 +74,7 @@ function home(el) {
     <button class="ss-event glass ch">${sCard(team[1], { name: false, key: false, w: '4.6vh' })}
       <div><b>THE SAIYAN INVASION</b><br><small>CHAPTER 1</small></div></button>
     <div class="ss-vig"></div>${bottomNav('home')}`
-  el.querySelector('[data-act=story]').onclick = () => X.toast('Story mode is next on the roadmap!')
+  el.querySelector('[data-act=story]').onclick = () => X.go('story')
   wire(el)
 }
 
@@ -188,6 +190,59 @@ function fighters(el) {
   wire(el)
 }
 
+
+// ---------------- STORY ----------------
+let SAGA = 0
+const keyOf = id => 'Next/' + id + '.webp'
+function startStage(saga, st) {
+  const team = (X.P().team || []).filter(Boolean)
+  if (team.length < 3) { X.toast('Pick three fighters in your squad first'); return }
+  X.startBattle({
+    s7: true, mode: 'quick', id: 's7-' + saga.id + '-' + st.n, label: saga.name,
+    name: st.n + '. ' + st.name, level: 3, boost: 1,
+    n: st.floor, pveFloor: st.floor, hp: st.hp, atk: st.atk,
+    rules: st.ult ? { ultStart: st.ult } : undefined,
+    team: st.team.map(keyOf), playerTeam: team,
+    // close() routes to the Story screen before this runs, so re-render to show the unlock
+    afterWin: () => { clearStage(stageId(saga, st)); X.toast(st.name + ' cleared', 'ok'); X.go('story') },
+  })
+}
+function story(el) {
+  const p = storyProgress()
+  if (!sagaOpen(SAGA, p)) SAGA = 0
+  const saga = S7_SAGAS[SAGA]
+  const done = saga.stages.filter(st => p[stageId(saga, st)]).length
+  el.classList.add('ss-page', 'ss-story-page')
+  el.innerHTML = `${layers()}${topBar('STORY')}
+    <div class="ss-pool" style="left:10vh;top:24vh;width:48vh;height:48vh"></div>
+    <div class="ss-sagas">${S7_SAGAS.map((sg, i) => {
+      const open = sagaOpen(i, p), cleared = sagaCleared(sg, p)
+      const n = sg.stages.filter(st => p[stageId(sg, st)]).length
+      return `<button class="ss-sgb glass ch ${i === SAGA ? 'on' : ''} ${open ? '' : 'locked'}" data-saga="${i}" ${open ? '' : 'disabled'}>
+        <b>${esc(sg.name)}</b><small>${esc(sg.sub)}</small>
+        <i>${open ? (cleared ? 'CLEARED' : n + ' / ' + sg.stages.length) : 'LOCKED'}</i></button>`
+    }).join('')}</div>
+    <div class="ss-stages">
+      <div class="ss-kick">${esc(saga.name)} &nbsp; ${done} / ${saga.stages.length}</div>
+      ${saga.stages.map((st, i) => {
+        const open = stageOpen(saga, i, p), cleared = !!p[stageId(saga, st)]
+        return `<div class="ss-stage ${open ? '' : 'locked'} ${cleared ? 'done' : ''} ${st.boss ? 'boss' : ''}" ${open ? `data-stage="${i}"` : ''}>
+          <span class="ss-stn">${st.n}</span>
+          <div class="ss-stmain"><b>${esc(st.name)}${st.boss ? ' <em>BOSS</em>' : ''}</b>
+            <span class="ss-stdiff">${'<i></i>'.repeat(Math.max(1, Math.min(5, Math.round(st.atk * 3 - 1.6))))}</span></div>
+          <div class="ss-stfoes">${st.team.map(id => {
+            const c = X.BYKEY[keyOf(id)]
+            return c ? sCard(X.eff(c), { cls: 'mini', name: false, key: false, w: '6.4vh' }) : ''
+          }).join('')}</div>
+          <span class="ss-stgo">${cleared ? 'REPLAY' : open ? 'FIGHT' : 'LOCKED'}</span></div>`
+      }).join('')}
+    </div>
+    <div class="ss-vig"></div>${bottomNav('story')}`
+  el.querySelectorAll('[data-saga]').forEach(b => b.onclick = () => { SAGA = +b.dataset.saga; X.rerender() })
+  el.querySelectorAll('[data-stage]').forEach(b => b.onclick = () => startStage(saga, saga.stages[+b.dataset.stage]))
+  wire(el)
+}
+
 // ---------------- PROFILE (long-press any card) ----------------
 const STATN = ['PWR', 'SPD', 'ENG', 'TEC', 'DEF', 'IQ']
 function closeProfile() { const o = document.querySelector('.ss-prof'); if (o) { o.classList.add('out'); setTimeout(() => o.remove(), 180) } }
@@ -255,5 +310,6 @@ export function installS7(ctx) {
   ctx.PAGES.home = home
   ctx.PAGES.team = squad
   ctx.PAGES.cards = fighters
+  ctx.PAGES.story = story
   installLongPress()
 }

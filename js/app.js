@@ -12,11 +12,11 @@ import { cardCounterPage } from './card-counter.js?v=counter-1'
 import { matchesCard, spendableCopies, keepReveal } from './qol.js?v=qol-1'
 import { formCard } from './transformations.js?v=nc1'
 import { createFX } from './fx2d.js?v=mobile-render'
-import { initBattle, battlePage, startBattle, synergy, beats, SYN, combosFor, DRAGONS, isDragon, leadHits, leaderInfo, teamAuras, auraHits, AURA_PCT, tagsOf, teamLinks, squadBond, multiverse } from './battle.js?v=s7bal1'
+import { initBattle, battlePage, startBattle, synergy, beats, SYN, combosFor, DRAGONS, isDragon, leadHits, leaderInfo, teamAuras, auraHits, AURA_PCT, tagsOf, teamLinks, squadBond, multiverse } from './battle.js?v=s7st4'
 const ARCH_ICON = { Protagonist: '🔥', Rival: '⚡', Mentor: '📖', Sovereign: '👑', Monster: '👹', Blademaster: '⚔️', Tactician: '🧠', Berserker: '💥', Guardian: '🛡️', Heroine: '🌸', Speedster: '💨' }
 const auraTag = t => t.startsWith('ARCH:') ? (ARCH_ICON[t.slice(5)] || '') + ' ' + t.slice(5) : t.startsWith('S:') ? ANAME(t.slice(2)) : t
 import * as ACC from './account.js?v=claude-backup-1'
-import { installS7 } from './seven-stars.js?v=s7r7'
+import { installS7 } from './seven-stars.js?v=s7st6'
 import { introDue, playIntro } from './intro.js?v=intro9'
 import { sfx, sfxOn, music, musicOn } from './sfx.js?v=claude-music-2'
 // ANIME ULTIMATE TEAM — app shell + pages
@@ -1405,7 +1405,7 @@ const bootDone = () => { const o = document.getElementById('boot'); if (o) { o.c
   await showPatchNotes(P, async version => !(await act('ackPatchNotes', { version })).error)
   try { await showArrivals({ P, POOL, cardImg, eff, ANAME, act, ascPreview: c => ascendCard({ ...eff(c), ascension: c.ascension }) }) } catch (e) { console.warn('arrivals', e) }
   if (window.AUT_NEXT) document.body.classList.add('next-mode')
-  if (window.AUT_NEXT) installS7({ PAGES, P: () => P, get BYKEY() { return BYKEY }, eff, owned, leaderInfo, teamPower, act, go, toast, rerender, level: () => (ST.level && ST.level.lv) || 1 })
+  if (window.AUT_NEXT) installS7({ PAGES, P: () => P, get BYKEY() { return BYKEY }, eff, owned, leaderInfo, teamPower, act, go, toast, rerender, startBattle, level: () => (ST.level && ST.level.lv) || 1 })
   go(PAGES[name] ? name : (window.AUT_NEXT ? 'team' : 'home'), rest.join('-') || null, { silent: !hsh })
   setInterval(async () => {
     if (document.hidden || document.body.classList.contains('in-battle') || document.body.classList.contains('in-opener')) return

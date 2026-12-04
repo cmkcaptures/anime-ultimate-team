@@ -441,3 +441,4 @@ Engine helpers on `E`: `orb(x,y,r,C,a)`, `beam(sx,sy,len,base,t,a,layers,dir)`, 
 - Seven Stars Squad screen reworked: scrolling collection strip, real rarity filter, slot hint.
 - Seven Stars roster wave 3: Buu and Cell sagas, 14 cards, 30 fighters total.
 - Seven Stars balance pass: leader Energy removed, second-mover compensation, sim tool added.
+- Seven Stars: story mode - 4 sagas / 21 stages, tuned difficulty curve, unlock progression

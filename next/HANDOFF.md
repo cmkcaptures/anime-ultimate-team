@@ -210,3 +210,35 @@ Where it sits now (60 runs each):
 - with synergy equal, rarity wins (built Mythic beats built Legendary 100% both ways)
 - built Rare vs mixed Legendary 2%, so rarity still floors out
 - fights last 11-24 turns
+
+## Story mode (Seven Stars) — 2026-12-04
+
+Four sagas, 21 stages, in `js/s7-story.js` (data + progress) and `story()` in `js/seven-stars.js` (UI).
+
+- **Sagas**: Saiyan (5), Frieza (6), Android & Cell (5), Buu (5). A saga unlocks when the one
+  before it is fully cleared; a stage unlocks when the stage before it is cleared.
+  Progress is `localStorage['aut-next-story-v1']`, keyed `<saga>-<n>`.
+- **Difficulty**: `baselineTurnEnemies` only reaches about x1.47 HP, nowhere near enough of a
+  curve across four sagas, so each stage carries its own `hp` / `atk` multipliers applied by
+  `s7StageScale()` in battle.js. HP is the main dial — attack scaling compounds with HP and is
+  far more lethal, so `atk` stays in 1.0–1.55.
+- **Tuning**: `tools/s7-story-tune.cjs` binary-searches the HP multiplier where the intended
+  squad stops winning, then stages sit at 0.72x of that threshold and bosses at 0.92x.
+  `tools/s7-story-sim.cjs` prints win% per stage against four reference squads. Both sides run
+  the same PvE brain, so win rates are near-binary — treat the sim as a threshold finder, not a
+  probability model, and leave bosses near the line because a human aims and times better.
+  Measured: starter squad clears Saiyan, fades through Frieza/Cell, loses Buu; a built Mythic
+  squad clears everything. Fights run 11–25 turns.
+- **No `atk` on a lone enemy**: a 1-card enemy only gets 2x HP from the baseline, so 3v1 duels
+  are a stomp. Every boss is a full 3-card team.
+
+### Gotchas
+- `.ss-saga` was already taken by the home screen's big saga panel (absolute, right-aligned).
+  The story rail's buttons are `.ss-sgb`, and its rules are written as `.ss-sagas .ss-sgb`
+  because `.glass` / `.ch` live in a later stylesheet and win at equal specificity. Don't
+  shorten those selectors.
+- Story stages set `s7: true`. That flag does three things in battle.js: skips the
+  `X.act('battle', ...)` record (which answered "Unknown stage." and, via `!r.error`, swallowed
+  `afterWin`), writes its own result line, and routes CONTINUE back to `story` instead of
+  `battle`. `close()` routes *before* `afterWin` runs, so `afterWin` re-renders the page itself
+  to show the unlock.

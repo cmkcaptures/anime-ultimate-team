@@ -1,0 +1,170 @@
+[
+ {
+  "saga": "saiyan",
+  "n": 1,
+  "name": "Saibamen Ambush",
+  "boss": false,
+  "threshold": 3.66,
+  "hp": 2.64
+ },
+ {
+  "saga": "saiyan",
+  "n": 2,
+  "name": "The Scout Dies First",
+  "boss": false,
+  "threshold": 2.69,
+  "hp": 1.94
+ },
+ {
+  "saga": "saiyan",
+  "n": 3,
+  "name": "Nappa Rampages",
+  "boss": false,
+  "threshold": 2.4,
+  "hp": 1.73
+ },
+ {
+  "saga": "saiyan",
+  "n": 4,
+  "name": "The Prince Steps In",
+  "boss": false,
+  "threshold": 1.9,
+  "hp": 1.37
+ },
+ {
+  "saga": "saiyan",
+  "n": 5,
+  "name": "Moonlight",
+  "boss": true,
+  "threshold": 1.37,
+  "hp": 1.26
+ },
+ {
+  "saga": "frieza",
+  "n": 1,
+  "name": "Frieza Force Patrol",
+  "boss": false,
+  "threshold": 3.27,
+  "hp": 2.35
+ },
+ {
+  "saga": "frieza",
+  "n": 2,
+  "name": "Dodoria's Hunt",
+  "boss": false,
+  "threshold": 3.08,
+  "hp": 2.22
+ },
+ {
+  "saga": "frieza",
+  "n": 3,
+  "name": "Zarbon's Transformation",
+  "boss": false,
+  "threshold": 2.85,
+  "hp": 2.05
+ },
+ {
+  "saga": "frieza",
+  "n": 4,
+  "name": "The Ginyu Force",
+  "boss": false,
+  "threshold": 2.4,
+  "hp": 1.73
+ },
+ {
+  "saga": "frieza",
+  "n": 5,
+  "name": "First Form",
+  "boss": false,
+  "threshold": 1.92,
+  "hp": 1.39
+ },
+ {
+  "saga": "frieza",
+  "n": 6,
+  "name": "Emperor of the Universe",
+  "boss": true,
+  "threshold": 1.45,
+  "hp": 1.33
+ },
+ {
+  "saga": "cell",
+  "n": 1,
+  "name": "Red Ribbon Revived",
+  "boss": false,
+  "threshold": 2.48,
+  "hp": 1.78
+ },
+ {
+  "saga": "cell",
+  "n": 2,
+  "name": "The Twins",
+  "boss": false,
+  "threshold": 1.92,
+  "hp": 1.39
+ },
+ {
+  "saga": "cell",
+  "n": 3,
+  "name": "Something Is Hunting Them",
+  "boss": false,
+  "threshold": 2.11,
+  "hp": 1.52
+ },
+ {
+  "saga": "cell",
+  "n": 4,
+  "name": "Absorption",
+  "boss": false,
+  "threshold": 1.74,
+  "hp": 1.25
+ },
+ {
+  "saga": "cell",
+  "n": 5,
+  "name": "The Cell Games",
+  "boss": true,
+  "threshold": 1.53,
+  "hp": 1.41
+ },
+ {
+  "saga": "buu",
+  "n": 1,
+  "name": "The Demon King",
+  "boss": false,
+  "threshold": 2.5,
+  "hp": 1.8
+ },
+ {
+  "saga": "buu",
+  "n": 2,
+  "name": "Majin Awakened",
+  "boss": false,
+  "threshold": 1.9,
+  "hp": 1.37
+ },
+ {
+  "saga": "buu",
+  "n": 3,
+  "name": "Malice Incarnate",
+  "boss": false,
+  "threshold": 1.58,
+  "hp": 1.14
+ },
+ {
+  "saga": "buu",
+  "n": 4,
+  "name": "He Took Gohan",
+  "boss": false,
+  "threshold": 1.48,
+  "hp": 1.06
+ },
+ {
+  "saga": "buu",
+  "n": 5,
+  "name": "Pure Evil",
+  "boss": true,
+  "threshold": 1.26,
+  "hp": 1.16
+ }
+]

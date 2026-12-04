@@ -2012,6 +2012,17 @@ const STAGES = [
   { n: 9, enemy: ['toppo_god_of_destruction','jiren_full_power'], name: 'Tournament of Power', rating: 93, level: 4, coins: 10000, arena: 'cosmos' },
   { n: 10, enemy: ['BEERUS'], encounter: 'second-phase', name: 'Gods of Destruction', rating: 96, level: 5, coins: 15000, arena: 'cosmos', pack: 'premium' },
 ]
+// Seven Stars story difficulty. baselineTurnEnemies tops out around x1.47 HP, which is nowhere near
+// enough of a curve across four sagas, so a stage carries its own multipliers on top.
+export function s7StageScale(side, stage) {
+  if (!S7 || (!stage.hp && !stage.atk)) return
+  const hp = stage.hp || 1, atk = stage.atk || 1
+  for (const f of side.team) {
+    f.max = f.hp = Math.round(f.max * hp)
+    f.pwr = Math.round(f.pwr * atk); f.ki = Math.round(f.ki * atk)
+    f.def = Math.round(f.def * (1 + (atk - 1) * .6))
+  }
+}
 function enemyTeam(stage) {
   if (stage.live) return stage.live.oppTeam
   if (stage.enemy?.length) return campTeam([stage.enemy].flat()).map(key => X.BYKEY[key]).filter(Boolean)
@@ -3084,7 +3095,7 @@ export function startBattle(stage) {
   if (stage.draft) B.you.team.forEach((f, i) => {
     f.hp = f.ko ? 0 : Math.max(1, Math.round(f.max * stage.draft.hp[f.pveSourceIndex ?? i]))
   })
-  if (turnPve) { Object.assign(balance || {}, baselineTurnEnemies(B.ai, stage)); for (const side of [B.you, B.ai]) for (const f of side.team) f.startingMax = f.max }
+  if (turnPve) { Object.assign(balance || {}, baselineTurnEnemies(B.ai, stage)); s7StageScale(B.ai, stage); for (const side of [B.you, B.ai]) for (const f of side.team) f.startingMax = f.max }
   const sealNow = () => { for (const [me, foe] of [[B.you, B.ai], [B.ai, B.you]]) { const a = act(me), o = act(foe); if (a && o && PE(a).nullPassive && !a.ko) o.sealed = 1 } }
   for (const side of [B.you, B.ai]) {
     const active = act(side)
@@ -3967,7 +3978,8 @@ export function startBattle(stage) {
     ST3?.dispose()
     if (immediate) ov.remove()
     else { ov.classList.add('out'); setTimeout(() => ov.remove(), 300) }
-    if (route) X.go(stage.pvp ? 'players' : 'battle')
+    // Seven Stars story stages came from the Story screen, so that is where CONTINUE belongs
+    if (route) X.go(stage.s7 ? 'story' : stage.pvp ? 'players' : 'battle')
   }
 
   // safety net: nobody can sit on 0 HP without being knocked out, and a KO'd active fighter is always replaced
@@ -4409,7 +4421,7 @@ export function startBattle(stage) {
     }
     const recordDraft = () => X.act('draftResult', { id: stage.draft.id, round: stage.draft.round, won,
       hp: preserveRunHp(B.you, stage.draft.hp) })
-    const r = stage.chronicle ? await X.act('chronResult', { ...stage.chronicle, won, lost: B.you.team.filter(f => f.ko).length }) : stage.draft ? await recordDraft() : (stage.rivalry || stage.rival) ? await X.act('rivalryResult', { mode: stage.id, rival: stage.rival, won, mastered: B.rivalMastered, survived: B.hakaiSurvived, explosion: B.finalExplosionKO }) : stage.war ? await recordWar() : stage.pvp ? await X.act('pvp', { won, name: stage.name, uid: stage.uid }) : await X.act('battle', stage.mode ? { mode: stage.mode, id: stage.id, won, dmg: B.you.team.reduce((n, f) => n + f.dealt, 0), ko: B.you.team.filter(f => f.ko).length, turns: B.turn, rescued: stage.chapterRule === 'rescue' ? rescueCards().map((card, i) => B.you.team.some(f => f.key === card.key && !f.ko) ? RESCUE_NAMES[i] : null).filter(Boolean) : undefined } : { stage: stage.n, won })
+    const r = stage.s7 ? { msg: won ? stage.name + ' cleared.' : '' } : stage.chronicle ? await X.act('chronResult', { ...stage.chronicle, won, lost: B.you.team.filter(f => f.ko).length }) : stage.draft ? await recordDraft() : (stage.rivalry || stage.rival) ? await X.act('rivalryResult', { mode: stage.id, rival: stage.rival, won, mastered: B.rivalMastered, survived: B.hakaiSurvived, explosion: B.finalExplosionKO }) : stage.war ? await recordWar() : stage.pvp ? await X.act('pvp', { won, name: stage.name, uid: stage.uid }) : await X.act('battle', stage.mode ? { mode: stage.mode, id: stage.id, won, dmg: B.you.team.reduce((n, f) => n + f.dealt, 0), ko: B.you.team.filter(f => f.ko).length, turns: B.turn, rescued: stage.chapterRule === 'rescue' ? rescueCards().map((card, i) => B.you.team.some(f => f.key === card.key && !f.ko) ? RESCUE_NAMES[i] : null).filter(Boolean) : undefined } : { stage: stage.n, won })
     if (stage.mode === 'raid' && r && r.raidTotal != null && X.raidPost) { try { await X.raidPost(stage.raidId, r.raidTotal); RAIDCACHE.at = 0 } catch (e) { console.warn('raid post failed', e) } }
     sfx(stage.boss ? 'claim' : won ? 'win' : 'lose')
     const dealt = B.you.team.reduce((n, f) => n + f.dealt, 0), kos = B.you.team.reduce((n, f) => n + f.kos, 0)

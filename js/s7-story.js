@@ -1,0 +1,64 @@
+// Seven Stars story ladder: four sagas, each ending on its hardest fight.
+// `floor` drives the enemy scaling in baselineTurnEnemies (HP x1.12 at floor 1 up to x1.47 at 12+,
+// plus +10% attack and +6% defence across that range), so it is the main difficulty dial.
+// A one-enemy stage gets double HP from the same function, which is what makes the duels work.
+// `ult` gives the enemy a head start on their Ultimate gauge. Tuned with tools/s7-balance.cjs.
+export const S7_SAGAS = [
+  {
+    id: 'saiyan', name: 'SAIYAN SAGA', sub: "They came for the Dragon Balls",
+    stages: [
+      { n: 1, name: "Saibamen Ambush", floor: 1, hp: 1.35, atk: 1, team: ["nx_saibamen", "nx_saibamen", "nx_saibamen"] },
+      { n: 2, name: "The Scout Dies First", floor: 2, hp: 1.35, atk: 1.02, team: ["nx_saibamen", "nx_saibamen", "nx_nappa"] },
+      { n: 3, name: "Nappa Rampages", floor: 3, hp: 1.35, atk: 1.05, team: ["nx_nappa", "nx_saibamen", "nx_cui"] },
+      { n: 4, name: "The Prince Steps In", floor: 4, hp: 1.35, atk: 1.08, team: ["nx_vegeta_saiyan", "nx_nappa", "nx_saibamen"] },
+      { n: 5, name: "Moonlight", floor: 6, hp: 1.26, atk: 1.12, ult: 30, boss: true, team: ["nx_great_ape_vegeta", "nx_vegeta_saiyan", "nx_nappa"] },
+    ],
+  },
+  {
+    id: 'frieza', name: 'FRIEZA SAGA', sub: "Namek is burning",
+    stages: [
+      { n: 1, name: "Frieza Force Patrol", floor: 3, hp: 1.8, atk: 1.1, team: ["nx_cui", "nx_dodoria", "nx_zarbon"] },
+      { n: 2, name: "Dodoria's Hunt", floor: 4, hp: 1.8, atk: 1.13, team: ["nx_dodoria", "nx_cui", "nx_zarbon"] },
+      { n: 3, name: "Zarbon's Transformation", floor: 5, hp: 1.8, atk: 1.16, team: ["nx_zarbon", "nx_dodoria", "nx_cui"] },
+      { n: 4, name: "The Ginyu Force", floor: 6, hp: 1.73, atk: 1.19, team: ["nx_ginyu_force", "nx_zarbon", "nx_cui"] },
+      { n: 5, name: "First Form", floor: 7, hp: 1.39, atk: 1.22, team: ["nx_frieza_1st", "nx_ginyu_force", "nx_zarbon"] },
+      { n: 6, name: "Emperor of the Universe", floor: 9, hp: 1.33, atk: 1.27, ult: 40, boss: true, team: ["nx_frieza_final", "nx_frieza_1st", "nx_ginyu_force"] },
+    ],
+  },
+  {
+    id: 'cell', name: 'ANDROID & CELL SAGA', sub: "A future that already lost",
+    stages: [
+      { n: 1, name: "Red Ribbon Revived", floor: 5, hp: 1.78, atk: 1.22, team: ["nx_android16", "nx_cell_1st", "nx_vegeta_ssj"] },
+      { n: 2, name: "The Twins", floor: 7, hp: 1.39, atk: 1.26, team: ["nx_android17_18", "nx_android16", "nx_vegeta_ssj"] },
+      { n: 3, name: "Something Is Hunting Them", floor: 8, hp: 1.52, atk: 1.29, team: ["nx_cell_1st", "nx_android16", "nx_goku_ssj"] },
+      { n: 4, name: "Absorption", floor: 9, hp: 1.25, atk: 1.32, team: ["nx_cell_1st", "nx_android17_18", "nx_android16"] },
+      { n: 5, name: "The Cell Games", floor: 11, hp: 1.41, atk: 1.38, ult: 40, boss: true, team: ["nx_android17_18", "nx_cell_1st", "nx_android16"] },
+    ],
+  },
+  {
+    id: 'buu', name: 'BUU SAGA', sub: "Something older than all of it",
+    stages: [
+      { n: 1, name: "The Demon King", floor: 7, hp: 1.8, atk: 1.34, team: ["nx_dabura", "nx_vegeta_ssj", "nx_cell_1st"] },
+      { n: 2, name: "Majin Awakened", floor: 9, hp: 1.37, atk: 1.38, team: ["nx_fat_buu", "nx_dabura", "nx_vegeta_ssj"] },
+      { n: 3, name: "Malice Incarnate", floor: 10, hp: 1.14, atk: 1.42, team: ["nx_super_buu", "nx_fat_buu", "nx_dabura"] },
+      { n: 4, name: "He Took Gohan", floor: 11, hp: 1.06, atk: 1.46, ult: 30, team: ["nx_buuhan", "nx_super_buu", "nx_fat_buu"] },
+      { n: 5, name: "Pure Evil", floor: 14, hp: 1.16, atk: 1.55, ult: 50, boss: true, team: ["nx_kid_buu", "nx_super_buu", "nx_buuhan"] },
+    ],
+  },
+]
+
+export const S7_STORY_KEY = 'aut-next-story-v1'
+export const stageId = (saga, st) => saga.id + '-' + st.n
+// one flat ladder: a saga opens once the saga before it is cleared
+export function storyProgress() {
+  try { return JSON.parse(localStorage.getItem(S7_STORY_KEY)) || {} } catch { return {} }
+}
+export function clearStage(id) {
+  const p = storyProgress(); p[id] = true
+  try { localStorage.setItem(S7_STORY_KEY, JSON.stringify(p)) } catch { }
+  return p
+}
+export function sagaCleared(saga, p = storyProgress()) { return saga.stages.every(st => p[stageId(saga, st)]) }
+export function sagaOpen(i, p = storyProgress()) { return i === 0 || sagaCleared(S7_SAGAS[i - 1], p) }
+// stages unlock in order inside a saga
+export function stageOpen(saga, idx, p = storyProgress()) { return idx === 0 || !!p[stageId(saga, saga.stages[idx - 1])] }

@@ -334,3 +334,43 @@ body.s7 #arena .ar-stage { font-family: Anton, sans-serif; font-style: italic; l
 
 /* Seven Stars grants +3 Energy a turn, not the main game's +1 */
 body.s7 #arena#arena.v3.turn-pve .ar-ki::after { content: "+3 NEXT TURN" }
+
+/* ---------- STORY ---------- */
+/* NOT .ss-saga: that name is already the home screen's big saga panel (absolute, right-aligned) */
+.ss-sagas { position: absolute; left: 3vh; top: 8vh; bottom: 11vh; width: 30vh; z-index: 20;
+  display: grid; grid-template-columns: 1fr; grid-template-rows: repeat(4, 1fr); gap: 1.1vh }
+.ss-sagas .ss-sgb { position: relative; width: 100%; min-width: 0; display: grid; align-content: center; gap: .3vh; padding: 1.2vh 1.6vh; text-align: left; cursor: pointer }
+/* grid items default to min-content width, so without min-width:0 the text escapes the panel */
+.ss-sagas .ss-sgb b, .ss-sagas .ss-sgb small { min-width: 0; justify-self: stretch; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.ss-sagas .ss-sgb b { font-size: 2.3vh; line-height: 1 }
+.ss-sagas .ss-sgb small { font: 400 1.4vh/1.2 Inter, sans-serif; color: #9fd8ff; opacity: .85 }
+.ss-sagas .ss-sgb i { justify-self: start; margin-top: .4vh; padding: .1vh .7vh; font: 400 1.3vh/1.6 Anton, sans-serif;
+  font-style: italic; letter-spacing: .12em; background: #2fb8ff2e; color: #9fe4ff; border: 1px solid #2fb8ff5c }
+.ss-sagas .ss-sgb.on { border-color: #ffd93d; box-shadow: 0 0 2.6vh #ffab1c3d }
+.ss-sagas .ss-sgb.on i { background: linear-gradient(180deg, #ffe176, var(--yel2)); color: #2a1c00; border-color: #ffe9a8 }
+.ss-sagas .ss-sgb.locked { opacity: .4; cursor: not-allowed }
+
+.ss-stages { position: absolute; left: 35vh; right: 3vh; top: 8vh; bottom: 11vh; z-index: 20;
+  overflow-y: auto; display: grid; align-content: start; gap: .9vh; padding-right: 1vh }
+.ss-stages::-webkit-scrollbar { width: .7vh } .ss-stages::-webkit-scrollbar-thumb { background: #2fb8ff55; border-radius: 1vh }
+.ss-stage { display: flex; align-items: center; gap: 1.4vh; padding: .9vh 1.4vh; cursor: pointer;
+  background: linear-gradient(90deg, #0d1c3ae6, #0a152ab3); border: 1px solid #ffffff1f;
+  clip-path: polygon(1.2vh 0, 100% 0, 100% calc(100% - 1.2vh), calc(100% - 1.2vh) 100%, 0 100%, 0 1.2vh);
+  transition: transform .14s ease, border-color .14s ease }
+.ss-stage:not(.locked):hover { transform: translateX(.6vh); border-color: #4fd8ff }
+.ss-stn { flex: 0 0 auto; width: 4vh; text-align: center; font-size: 3.4vh; color: #4a6fa5; line-height: 1 }
+.ss-stmain { flex: 1 1 auto; min-width: 0 }
+.ss-stmain b { display: block; font-size: 2.2vh; line-height: 1.1 }
+.ss-stmain em { font-style: italic; font-size: 1.3vh; padding: 0 .5vh; margin-left: .5vh;
+  background: linear-gradient(180deg, #ff8f6a, #e03c00); color: #2a0c00; letter-spacing: .1em }
+.ss-stdiff { display: inline-flex; gap: .3vh; margin-top: .4vh }
+.ss-stdiff i { width: 1.5vh; height: .5vh; background: #ffd93d; border-radius: .3vh }
+.ss-stfoes { flex: 0 0 auto; display: flex; gap: .4vh }
+.ss-stgo { flex: 0 0 9vh; text-align: center; padding: .5vh 0; font: 400 1.5vh/1.6 Anton, sans-serif;
+  font-style: italic; letter-spacing: .1em; background: linear-gradient(180deg, #ffe176, var(--yel2)); color: #2a1c00 }
+.ss-stage.done .ss-stgo { background: #2fb8ff2e; color: #9fe4ff; border: 1px solid #2fb8ff5c }
+.ss-stage.done .ss-stn::after { content: " ✓"; color: #8bffa6; font-size: 2vh }
+.ss-stage.locked { opacity: .42; cursor: not-allowed }
+.ss-stage.locked .ss-stgo { background: #ffffff14; color: #9fd8ff }
+.ss-stage.boss { border-color: #ff8f6a7a; background: linear-gradient(90deg, #2a0f1ee6, #140a1ab3) }
+.ss-stage.boss .ss-stn { color: #ff8f6a }
