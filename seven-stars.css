@@ -1587,3 +1587,9 @@ body.s7 .ss-squad-page .ss-teams { top: 2vh }
 body.s7 .ss-squad-page .ss-front { top: 8.5vh }
 body.s7 .ss-squad-page .ss-bench { top: 41vh }
 body.s7 .ss-squad-page .ss-coll { bottom: 4.2vh }
+
+/* story stage: the fighter its first clear recruits */
+.ss-strw { display: inline-block; margin: .3vh 0 .2vh; padding: .15vh .8vh; border-radius: .3vh; background: linear-gradient(90deg, rgba(255,200,58,.28), rgba(255,138,31,.08));
+  border: 1px solid rgba(255,200,58,.5); color: #ffe08a; font: 700 1.15vh/1.4 'Barlow Condensed', sans-serif; letter-spacing: .14em }
+.ss-strw s { text-decoration: none; opacity: .7 }
+.ss-strw.got { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.16); color: #9fb0c8 }

@@ -1,6 +1,6 @@
 // SEVEN STARS UI (Dragon Ball-only game at /next/). Deep Space treatment: dark navy, glow pools,
 // glass chamfered panels, cards shown as cards. Installed by app.js when window.AUT_NEXT is set.
-import { S7_SAGAS, stageId, storyProgress, clearStage, sagaCleared, sagaOpen, stageOpen } from './s7-story.js?v=s7c2'
+import { S7_SAGAS, stageId, storyProgress, clearStage, sagaCleared, sagaOpen, stageOpen } from './s7-story.js?v=s7c3'
 
 let X = null
 const SV = (d) => '<svg class="ss-ic" viewBox="0 0 48 48" aria-hidden="true">' + d + '</svg>'
@@ -352,7 +352,7 @@ function startStage(saga, st) {
   if (team.length < 3) { X.toast('Pick three fighters in your squad first'); return }
   if (X.tutorial && X.seenTutorial && !X.seenTutorial()) return X.tutorial(() => startStage(saga, st))
   X.startBattle({
-    s7: true, s7arena: saga.id, s7first: !storyProgress()[stageId(saga, st)], s7boss: !!st.boss, mode: 'quick', id: 's7-' + saga.id + '-' + st.n, label: saga.name,
+    s7: true, s7arena: saga.arena || saga.id, s7first: !storyProgress()[stageId(saga, st)], s7reward: st.reward || null, s7boss: !!st.boss, mode: 'quick', id: 's7-' + saga.id + '-' + st.n, label: saga.name,
     name: st.n + '. ' + st.name, level: 3, boost: 1,
     n: st.floor, pveFloor: st.floor, hp: st.hp, atk: st.atk,
     rules: st.ult ? { ultStart: st.ult } : undefined,
@@ -437,7 +437,7 @@ function story(el) {
         const open = stageOpen(saga, i, p), cleared = !!p[stageId(saga, st)]
         return `<div style="--i:${i}" class="ss-stage ${open ? '' : 'locked'} ${cleared ? 'done' : ''} ${st.boss ? 'boss' : ''} ${i === cur ? 'am-cur' : ''}" ${open ? `data-stage="${i}"` : ''}>
           <span class="ss-stn">${st.n}</span>
-          <div class="ss-stmain"><b>${esc(st.name)}${st.boss ? ' <em>BOSS</em>' : ''}</b>
+          <div class="ss-stmain"><b>${esc(st.name)}${st.boss ? ' <em>BOSS</em>' : ''}</b>${st.reward && X.BYKEY[keyOf(st.reward)] ? `<span class="ss-strw ${cleared ? 'got' : ''}">${cleared ? 'RECRUITED' : 'FIRST CLEAR'} · ${esc(X.BYKEY[keyOf(st.reward)].name)} <s>${esc(X.BYKEY[keyOf(st.reward)].ver)}</s></span>` : ''}
             <span class="ss-stdiff">${'<i></i>'.repeat(Math.max(1, Math.min(5, Math.round(st.atk * 3 - 1.6))))}</span></div>
           <div class="ss-stfoes">${st.team.map(id => {
             const c = X.BYKEY[keyOf(id)]
@@ -560,7 +560,8 @@ export function installS7(ctx) {
 const ST7 = () => (X.ST && X.ST()) || {}
 const claimable = () => (ST7().rewards || []).filter(r => r.done && !r.claimed).length
 const freeReady = () => ((ST7().free || {}).charges || 0) > 0
-const pool = () => [...new Map(Object.values(X.BYKEY).filter(c => c && c.key && S7_RARITY[c.r]).map(c => [c.key, c])).values()]
+// Summon + Shop pool. Cards with src ('story', later 'deadzone' / 'chronicle') are earned in their mode, never pulled or bought.
+const pool = () => [...new Map(Object.values(X.BYKEY).filter(c => c && c.key && S7_RARITY[c.r] && !c.src).map(c => [c.key, c])).values()]
 // Rates per banner. 10x on Shenron guarantees at least one Legendary or better.
 const BANNERS = [
   { id: 'standard', name: 'DRAGON SUMMON', sub: 'Every fighter in Seven Stars', cost: 1500, rates: { R: 82, L: 15, M: 3 }, col: '#2fb8ff' },

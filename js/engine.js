@@ -1681,12 +1681,15 @@ function act(a) {
       if (a.won) bump('s7win')
       P.coins += coins; addXP(a.won ? 20 : 5)
       for (const k of (a.team || []).slice(0, 6)) { const o = P.club.cards[k]; if (o) addCardXP(o, xp) }
-      return { msg: (a.won ? (a.first ? 'First clear! ' : 'Cleared. ') : 'Defeated. ') + '+' + coins.toLocaleString() + ' coins · +' + xp + ' fighter XP', coins }
+      // story-only fighters join you on the first clear of their stage
+      let got = ''
+      if (a.won && a.first && a.reward) { const rc = CARDS.find(c => c.id === a.reward && c.next && c.src === 'story'); if (rc) { giveCard(rc.key); got = ' · ' + rc.name + ' (' + rc.ver + ') joins you!' } }
+      return { msg: (a.won ? (a.first ? 'First clear! ' : 'Cleared. ') : 'Defeated. ') + '+' + coins.toLocaleString() + ' coins · +' + xp + ' fighter XP' + got, coins, reward: got ? a.reward : null }
     }
     case 's7buy': {
       // Seven Stars shop: buy a fighter outright for coins (a copy you own raises its stars, like a pull)
       if (!NEXT) return { error: 'Unknown action.' }
-      const c = byKey(a.key), cost = c && S7_SHOP_COST[c.r]; if (!cost) return { error: 'That fighter is not for sale.' }
+      const c = byKey(a.key), cost = c && !c.src && S7_SHOP_COST[c.r]; if (!cost) return { error: 'That fighter is not for sale.' }
       if (P.coins < cost) return { error: `You need ${cost.toLocaleString()} coins.` }
       P.coins -= cost; giveCard(a.key); P.last = [a.key]; return { msg: c.name + ' joined your roster.' }
     }
@@ -1707,7 +1710,7 @@ function act(a) {
     }
     case 'openPack': {
       if ((a.keys || []).some(k => deadZoneReward(byKey(k)))) return { error: 'Earn this card by clearing its Dead Zone.' }
-      if ((a.keys || []).some(k => byKey(k)?.arcReward || campaignLocked(byKey(k)))) return { error: 'Story rewards are earned by clearing the story.' }
+      if ((a.keys || []).some(k => byKey(k)?.arcReward || byKey(k)?.src || campaignLocked(byKey(k)))) return { error: 'Story rewards are earned by clearing the story.' }
       if (!(P.pending[a.pack] > 0)) return { error: 'No unopened pack of that type.' }
       P.pending[a.pack]--; P.club.packs++; bump('opened'); P.last = []; let itemMsg = ''
       if (Math.random() < (a.pack === 'bronze' || a.pack === 'silver' ? .04 : .08)) { const ks = Object.keys(ITEMS), ik = ks[Math.floor(Math.random() * ks.length)], it = itemsP(); it[ik] = (it[ik] || 0) + 1; itemMsg = 'Bonus item: ' + ITEMS[ik].name + '!' }

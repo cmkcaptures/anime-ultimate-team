@@ -56,9 +56,12 @@ const fs = require('fs'), path = require('path'), os = require('os')
     frieza: ['nx_vegeta_namek', 'nx_goku_saiyan', 'nx_gohan_cape'],
     cell: ['nx_vegeta_namek', 'nx_goku_saiyan', 'nx_gohan_cape'],
     buu: ['nx_gohan_ssj2', 'nx_goku_ssj_rage', 'nx_great_ape_vegeta'],
+    super: ['nx_gohan_ssj2', 'nx_goku_vegeta_buu', 'nx_goku_ssj_rage'],
   }
+  const ONLY = process.argv[2] // optional saga id, e.g. node tools/s7-story-tune.cjs super
   const out = []
   for (const saga of S.S7_SAGAS) {
+    if (ONLY && saga.id !== ONLY) continue
     const sq = SQUAD[saga.id]
     for (const st of saga.stages) {
       const th = threshold(sq, st)
@@ -68,7 +71,7 @@ const fs = require('fs'), path = require('path'), os = require('os')
         'threshold x' + th.toFixed(2), '-> use hp x' + target)
     }
   }
-  fs.writeFileSync(path.join(root, 'tools', 's7-story-hp.json'), JSON.stringify(out, null, 1))
+  if (!ONLY) fs.writeFileSync(path.join(root, 'tools', 's7-story-hp.json'), JSON.stringify(out, null, 1))
   console.log('\nwrote tools/s7-story-hp.json')
   fs.rmSync(dir, { recursive: true, force: true })
 })().catch(e => { console.error(e); process.exitCode = 1 })
