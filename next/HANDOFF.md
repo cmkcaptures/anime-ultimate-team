@@ -532,3 +532,8 @@ so they keep their state, handlers and the radio panel.
 - S7_DEADZONES hp/atk: DZ-1 1.5/1.3, DZ-2 3.0/1.4, DZ-3 3.9/1.5, DZ-4 1.3/1.6, DZ-5 1.5/1.75; resist 30. Set to ~85% (final ~94%) of the best squad's sim threshold.
 - tools/s7-dz-tune.cjs mirrors the live setup order and binary-searches the HP each squad (starter / meta / counter) can beat. Re-run after any kit or stage change.
 - Boss launch now hp: hpMult/2, atk .9 - not playtested yet.
+
+## 2026-12-04 Daily Boss tuning
+- Sim (8 runs, boss cannot die, fight ends when your squad falls): at atk .9 starters dealt ~24k vs a top tier of 8k, so every reward went on try one.
+- Now atk 1.5: starter squad ~13k (3 of 5 tiers), meta squad ~28k (all 5). S7_BOSS_RW in engine.js is coins only (old-game packs were wrong for S7).
+- Boss specials (stun/aoe/etc.) only fire in non-turn PvE, so they do not apply in S7 fights.

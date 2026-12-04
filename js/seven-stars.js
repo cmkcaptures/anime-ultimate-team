@@ -687,14 +687,14 @@ function bossMode(el) {
       <div class="ss-kick">TODAY'S BOSS · NEW IN ${fmtLeft(B.ends - Date.now())}</div>
       <h2>${esc(c.name)}</h2><div class="bs-ver">${esc(c.ver || '')}</div>
       <div class="bs-ab"><b>${esc(B.ab.name)}</b><span>${esc(B.ab.d)}</span></div>
-      <p class="bs-p">Your squad of three against one boss with ${B.hpMult}x HP. You won't knock it out - deal as much damage as you can. Your best attempt today unlocks the rewards below.</p>
+      <p class="bs-p">Your squad of three against one boss that hits 50% harder than normal. You won't knock it out - deal as much damage as you can. Your best attempt today unlocks the rewards below.</p>
       <div class="bs-stats"><span><b>${me.best.toLocaleString()}</b>BEST DAMAGE</span><span><b>${left} / ${B.tries}</b>ATTEMPTS LEFT</span><span><b>${me.total.toLocaleString()}</b>TOTAL TODAY</span></div>
       <button class="ss-btn y ch bs-go" ${left > 0 ? '' : 'disabled'}><b>${left > 0 ? 'FIGHT THE BOSS' : 'COME BACK TOMORROW'}</b></button>
     </div>
     <div class="bs-rw">${B.rw.map((r, i) => `<div class="bs-t glass ${me.got.includes(i) ? 'got' : ''}"><b>${r.at.toLocaleString()}</b><small>DAMAGE</small><span>${me.got.includes(i) ? '✓ ' : ''}${esc(r.label)}</span></div>`).join('')}</div>
     <div class="ss-vig"></div>${bottomNav('battle')}`
   el.querySelector('.bs-go').onclick = () => { const t = needSquad(); if (!t) return
-    X.startBattle({ mode: 'boss', id: 0, boss: B.hpMult, hp: Math.round(B.hpMult / 2), atk: .9, bossAb: B.ab, label: 'Daily Boss · ' + c.name, name: c.name, level: 5, team: [B.key], playerTeam: t, s7arena: 'buu' }) }
+    X.startBattle({ mode: 'boss', id: 0, boss: B.hpMult, hp: Math.round(B.hpMult / 2), atk: 1.5, bossAb: B.ab, label: 'Daily Boss · ' + c.name, name: c.name, level: 5, team: [B.key], playerTeam: t, s7arena: 'buu' }) }
   wire(el)
 }
 function deadZone(el) {

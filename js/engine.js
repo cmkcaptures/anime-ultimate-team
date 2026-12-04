@@ -312,6 +312,8 @@ function rankP() {
 }
 // ---------- DAILY BOSS ----------
 const BOSS_TRIES = 3, BOSS_HP = 45
+// Seven Stars boss (atk x1.5, sim: starter squad ~13k dmg, meta ~28k) - coins only, no old-game packs
+const S7_BOSS_RW = [{ at: 3000, label: '1,000 coins', coins: 1000 }, { at: 7000, label: '2,500 coins', coins: 2500 }, { at: 12000, label: '4,000 coins', coins: 4000 }, { at: 18000, label: '6,000 coins', coins: 6000 }, { at: 25000, label: '10,000 coins', coins: 10000 }]
 const BOSS_RW = [{ at: 1000, label: '1,000 coins', coins: 1000 }, { at: 2500, label: 'Gold Pack', pack: 'standard' }, { at: 4000, label: '2,500 coins + ◆200', coins: 2500, shards: 200 }, { at: 6000, label: 'Premium Drop', pack: 'premium' }, { at: 8000, label: 'Lightning Pack', pack: 'lightning' }]
 function bossToday() {
   const day = Math.floor(Date.now() / 864e5), top = CARDS.filter(c => !c.season && 'MX'.includes(c.r)).sort((a, b) => a.key < b.key ? -1 : 1)
@@ -326,7 +328,7 @@ function bossToday() {
     { id: 'rage', d: 'Every 3rd turn it powers up: +15% damage, stacking all fight long.' },
   ]
   const ab = AB[day % AB.length]
-  return { day, key: c.key, hpMult: BOSS_HP, tries: BOSS_TRIES, rw: BOSS_RW, ends: (day + 1) * 864e5, ab: { ...ab, name: c.mv || 'BOSS ATTACK' } }
+  return { day, key: c.key, hpMult: BOSS_HP, tries: BOSS_TRIES, rw: NEXT ? S7_BOSS_RW : BOSS_RW, ends: (day + 1) * 864e5, ab: { ...ab, name: c.mv || 'BOSS ATTACK' } }
 }
 // ---------- RAID WEEKENDS ----------
 // Fri 00:00 -> Mon 00:00 UTC. Everyone hits one shared boss; its HP lives in Firestore.
@@ -2001,7 +2003,7 @@ function act(a) {
       if (a.mode === 'boss') {
         const Bo = bossP(), BD = bossToday(); if (Bo.tries >= BOSS_TRIES) return { error: 'No boss attempts left today.' }
         Bo.tries++; const dmg = Math.max(0, Math.min(2e6, Math.round(+a.dmg || 0))); Bo.total += dmg; const prev = Bo.best; Bo.best = Math.max(Bo.best, dmg); P.bossBestEver = Math.max(P.bossBestEver || 0, dmg); addXP(30)
-        const got = []; for (let i = 0; i < BOSS_RW.length; i++) { const r = BOSS_RW[i]; if (Bo.best >= r.at && !Bo.got.includes(i)) { Bo.got.push(i); if (r.coins) P.coins += r.coins; if (r.shards) P.shards = (P.shards || 0) + r.shards; if (r.pack) P.pending[r.pack] = (P.pending[r.pack] || 0) + 1; got.push(r.label) } }
+        const got = []; const RW = NEXT ? S7_BOSS_RW : BOSS_RW; for (let i = 0; i < RW.length; i++) { const r = RW[i]; if (Bo.best >= r.at && !Bo.got.includes(i)) { Bo.got.push(i); if (r.coins) P.coins += r.coins; if (r.shards) P.shards = (P.shards || 0) + r.shards; if (r.pack) P.pending[r.pack] = (P.pending[r.pack] || 0) + 1; got.push(r.label) } }
         if (!NEXT && Math.random() < .5) { const g = giveGear(Math.random() < .25 ? 'S' : 'B'); got.push(GEAR_BASES[g.b].name + ' (gear)') }
         if (!NEXT) { const gs = 60 + Math.min(240, Math.round(dmg / 40)), G = gearP(); G.shards = (G.shards || 0) + gs; got.push('◈' + gs + ' gear shards') }
         return { msg: `${dmg.toLocaleString()} damage to the boss${dmg > prev ? ' · NEW BEST' : ''}${got.length ? ' · Unlocked: ' + got.join(', ') : ''}` }
