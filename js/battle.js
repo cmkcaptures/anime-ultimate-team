@@ -20,7 +20,7 @@ import { addBattleRecap, addTurningPoints, createTurningPoints, recordWarMvp, wa
 import { fitWarPreset, warCardAllowed, warLineupError, warScore, WAR_REWARD, WAR_TITLE } from './war.js?v=qol-1'
 // AUT Battle — turn-based hybrid of DB Legends (Arts cards, Energy, Ultimates, switching) and TCG Pocket (turns, energy, bench).
 // PvE: choose three fighters, one active, one action per turn. Legacy live PvP uses its synchronized six-card rules.
-import { TIER, TYPE, thumbURL } from './cardkit.js?v=s7col1'
+import { TIER, TYPE, thumbURL } from './cardkit.js?v=s7ui1'
 import { sfx, sfxOn, music } from './sfx.js?v=claude-music-2'
 import { createFX } from './fx2d.js?v=mobile-render'
 import { nextTransformation, enterTransformation, advanceFormTurn } from './transformations.js?v=nc1'
@@ -3173,7 +3173,7 @@ export function startBattle(stage) {
   if (!youFirst && PE(act(B.ai)).stopFirst) B.you.skip = 1
 
   const AR = stage.arena && ARENAS[stage.arena] ? stage.arena : ARENA_KEYS[stage.live ? stage.live.seed % ARENA_KEYS.length : Math.floor(Math.random() * ARENA_KEYS.length)]
-  const ov = h('div', 'bc battle-redesign v3 th-' + AR); ov.id = 'arena'
+  const ov = h('div', 'bc battle-redesign v3 th-' + AR + (stage.s7 ? ' s7-ar s7-' + (stage.s7arena || 'saiyan') : '')); ov.id = 'arena'
   if (turnPve) ov.classList.add('turn-pve')
   ov.innerHTML = `<div class="bcs"><div class="bcs-wall"></div><div class="bcs-rig r1">${'<i></i>'.repeat(14)}</div><div class="bcs-rig r2">${'<i></i>'.repeat(10)}</div><i class="bcs-spot s1"></i><i class="bcs-spot s2"></i><i class="bcs-spot s3"></i><div class="bcs-crowd"></div><div class="bcs-board"><span>ANIME ULTIMATE TEAM · LIVE · ANIME ULTIMATE TEAM · LIVE · ANIME ULTIMATE TEAM · LIVE · ANIME ULTIMATE TEAM · LIVE · </span></div><div class="bcs-floor"><i class="ln"></i><i class="cc"></i><i class="ccd"></i></div><div class="bcs-haze"></div></div><div class="env"><i class="e-sky"></i><i class="e-far"></i><i class="e-near"></i><i class="e-amb"></i><i class="e-vig"></i></div><div class="stage3"><div class="st-sky"></div><div class="st-pillars"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="st-floor"><div class="st-plat"><i class="r1"></i><i class="r2"></i><i class="mid"></i><i class="pad ai"></i><i class="pad you"></i></div></div></div>
     <header class="ar-top"><button class="ar-quit">✕ QUIT</button><button class="ar-mute"></button><button class="ar-speed"></button><button class="ar-auto"${stage.live ? " hidden" : ""}>AUTO</button>${stage.live ? "<span class=\"pvp-clock\">⏳</span>" : ""}<span class="ar-stage">${stage.label ? stage.label.toUpperCase() : stage.pvp ? 'VS ' + stage.name.toUpperCase() : 'STAGE ' + stage.n + ' · ' + stage.name.toUpperCase()}</span><span class="ar-form-timer" hidden></span><span class="ar-turn"></span></header>
@@ -3342,7 +3342,7 @@ export function startBattle(stage) {
     if (pct < was - .1) { el.classList.remove('dmgd'); void el.offsetWidth; el.classList.add('dmgd') }
     el.classList.toggle('low', pct < 30)
     { const bn = el.querySelector('.bnum'), from = bn._hp ?? f.hp, to = f.hp; bn._hp = to; cancelAnimationFrame(bn._raf); if (from === to) bn.textContent = to.toLocaleString() + ' / ' + f.max.toLocaleString(); else { const t0 = performance.now(), D = 520; const step = t => { const k = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - k, 3); bn.textContent = Math.round(from + (to - from) * e).toLocaleString() + ' / ' + f.max.toLocaleString(); if (k < 1) bn._raf = requestAnimationFrame(step) }; bn._raf = requestAnimationFrame(step) } }
-    el.querySelector('.battle-ult-readout').textContent = 'ULT ' + Math.floor(s.gauge) + '%'
+    el.querySelector('.battle-ult-readout').textContent = 'ULT ' + Math.floor(s.gauge) + '%'; el.style.setProperty('--g', Math.floor(s.gauge) + '%'); el.style.setProperty('--cc', tcol(f.card))
     el.querySelector('.be').innerHTML = `⚡ <b>${s.ki}</b>/${s.turnPve ? (S7 ? 8 : 6) : KI_MAX}`
     el.querySelector('.bk').innerHTML = s.team.map(g => `<i class="${g.ko ? 'ko' : ''}"></i>`).join('')
     
@@ -3356,7 +3356,7 @@ export function startBattle(stage) {
   }
   function field(side, s) {
     const a = $a(`.ar-side.${side} .ar-active`), f = act(s)
-    if (a.dataset.k !== f.card.id) { a.innerHTML = ''; const im = img(f, 360); a.append(im); a.dataset.k = f.card.id; a.classList.remove('enter'); void a.offsetWidth; a.classList.add('enter') }
+    if (a.dataset.k !== f.card.id) { a.innerHTML = ''; const im = S7 ? Object.assign(new Image(), { src: f.card.url, alt: f.card.name, draggable: false }) : img(f, 360); a.append(im); a.dataset.k = f.card.id; a.classList.remove('enter'); void a.offsetWidth; a.classList.add('enter') }
     a.style.setProperty('--rc', X.tierCol(f.card.r)); a.classList.toggle('aura', !!f.aura); a.classList.toggle('formed', !!f.transformed && !f.aura)
     let hb = a.querySelector('.hpb'); if (!hb) { hb = document.createElement('div'); hb.className = 'hpb'; a.append(hb) }
     updateMarkup(hb, `<b>${f.hp.toLocaleString()}</b><i><s style="width:${f.hp / f.max * 100}%"></s></i>`)
@@ -3373,7 +3373,7 @@ export function startBattle(stage) {
     bn.dataset.k = bkey; bn.innerHTML = ''
     s.team.forEach((g, i) => {
       if (i === s.active) return
-      const b = document.createElement('button'); b.className = 'bslot' + (g.ko ? ' ko' : ''); b.title = battleName(g); b.append(img(g, 160))
+      const b = document.createElement('button'); b.className = 'bslot' + (g.ko ? ' ko' : ''); b.title = battleName(g); b.append(S7 ? Object.assign(new Image(), { src: g.card.url, alt: g.card.name, draggable: false }) : img(g, 160)); if (S7) b.style.setProperty('--cc', tcol(g.card))
       b.append(Object.assign(document.createElement('i'), { style: `width:${g.hp / g.max * 100}%` }))
       if (side === 'you' && g.ko && s.team.some(z => !z.ko && PE(z).zerefRevive && (z.zerefUsed || 0) < 2)) { b.classList.toggle('revive-mark', s.reviveMark === i); b.onclick = () => { s.reviveMark = i; log('Zeref will revive ' + g.card.name + ' with his next Special.'); bn.dataset.k = ''; draw() }; bn.append(b); return }
       if (s.turnPve) {
@@ -3422,7 +3422,7 @@ export function startBattle(stage) {
     // sandbox: keep ULT lit the whole time, so a signature can be replayed back to back without
     // ending the turn. Topping up here rather than only on the turn roll is the whole point.
     if (stage.sandbox && !B.over) { s.gauge = GAUGE_MAX; s.ki = KI_MAX; s.pveUlt = false; for (const f of s.team) f.pveGauge = GAUGE_MAX }
-    updateMarkup($a('.ar-ki'), `<div class="kring" style="--k:${s.ki / (s.turnPve ? 6 : KI_MAX)}"><b>${s.ki}</b><small>ENERGY</small></div><div class="kpips">${Array.from({ length: s.turnPve ? 6 : KI_MAX }, (_, i) => `<i class="${i < s.ki ? 'on' : ''}"></i>`).join('')}</div>`)
+    updateMarkup($a('.ar-ki'), `<div class="kring" style="--k:${s.ki / (s.turnPve ? (S7 ? 8 : 6) : KI_MAX)}"><b>${s.ki}</b><small>ENERGY</small></div><div class="kpips">${Array.from({ length: s.turnPve ? (S7 ? 8 : 6) : KI_MAX }, (_, i) => `<i class="${i < s.ki ? 'on' : ''}"></i>`).join('')}</div>`)
     const hand = $a('.ar-hand'), f = act(s), hkey = f.card.id + '|' + s.hand.join(',')
     if (hand.dataset.k === hkey && hand.children.length === s.hand.length) { s.hand.forEach((a, i) => { const el = hand.children[i]; el.querySelector('.gem b').textContent = a === 'burst' ? 'ALL' : artCost(f, a, s, B.ai); el.disabled = !my || s.ki < artCost(f, a, s, B.ai) || (a === 'burst' && s.ki < 2) }) }
     else { hand.dataset.k = hkey; hand.innerHTML = ''

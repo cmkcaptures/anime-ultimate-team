@@ -353,3 +353,35 @@ colours landed, and it was retuned from 0.94 to 1.02.
   ring is untouched.
 - Re-run `tools/s7-story-sim.cjs` after any colour change. The four reference squads have fixed
   colours, so a stage can swing hard just from what the enemy team happens to be.
+
+## Seven Stars · battle arena rebuild (s7-ar)
+The whole battle UI was rebuilt to the approved mock (next/battle-mock2.html), scoped to
+`#arena.s7-ar` so the main game's arena is completely untouched. battle.js now adds
+`s7-ar s7-<saga>` to the arena element when `stage.s7` is set, and seven-stars.js passes
+`s7arena: saga.id` from startStage.
+
+Nothing new is rendered: every piece of the layout is an element the engine already builds,
+moved and repainted.
+  .env + .stage3  -> the saga stage (sky, two suns, ridge, 6 spires, perspective floor, grading).
+                     Both layers are display:none under the stadium themes, so s7-ar forces them back.
+  .bct-s          -> the full-width skewed name plate: display-type name, version in the
+                     fighter's colour, segmented skewed HP with the number outside the bar,
+                     and the Ultimate gauge as a thin underline.
+  .bct-vs         -> the centre turn pill (T7 / YOUR TURN), which it already held.
+  .ar-active      -> the fighter standing on the stage. In Seven Stars the slot gets the raw
+                     illustration (card.url) instead of a rendered card.
+  .ar-bench       -> a vertical side rail with the art cropped and a colour edge.
+  .ar-ki          -> the skewed energy pip row + "N/8 ENERGY" + "+3 NEXT TURN".
+  .ar-hand        -> chamfered arts; .ar-ult is a wider violet art at the end of the hand.
+  .ar-end         -> the angled gold END TURN, bottom right.
+
+Saga palettes are four CSS variable sets (--sk1/2/3 sky, --gl glow, --fl1/2 floor, --sp silhouettes)
+on #arena.s7-saiyan / .s7-frieza / .s7-cell / .s7-buu.
+
+Two real fixes came out of it:
+  - the energy pip row was hardcoded to 6 pips; Seven Stars caps at 8, so it was two short.
+  - bcHud now sets --g (ult %) and --cc (the fighter's colour) on the plate.
+
+Known: the art feather is a tight ellipse because several Seven Stars illustrations have a
+pale backdrop baked in - a looser mask leaves a visible light rectangle behind the fighter.
+The spires sit behind the floor plane and read as faint silhouettes only.

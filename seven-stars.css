@@ -410,3 +410,354 @@ body.s7 #arena#arena.v3.turn-pve .ar-ki::after { content: "+3 NEXT TURN" }
 .ss-col b { font-size: 2.2vh; font-style: italic; font-weight: 400; color: var(--col); line-height: 1 }
 .ss-col p { margin: 0; font: 400 1.5vh/1.35 Inter, system-ui, sans-serif; color: #e8f2ff }
 .ss-col i { font-style: normal; font-weight: 700; color: var(--col) }
+
+
+/* ============================================================================
+   SEVEN STARS · battle arena rebuild (s7-ar)
+   Scoped to #arena.s7-ar so the main game's arena is untouched. Nothing here
+   adds markup: every piece of the new layout is an element the engine already
+   builds, moved and repainted. Map:
+     .env/.stage3  -> the saga stage (sky, suns, ridge, spires, floor, grade)
+     .bct-s        -> the skewed name plate (name, version, HP, ult underline)
+     .bct-vs       -> the centre turn pill (T7 / YOUR TURN)
+     .ar-active    -> the fighter, standing on the stage, edges feathered
+     .ar-bench     -> a side rail instead of floating cards
+     .ar-ki        -> the skewed energy pip row
+     .ar-hand      -> the chamfered fanned hand
+   ========================================================================== */
+
+#arena.s7-ar { --disp: 'Sofia Sans Extra Condensed', Anton, sans-serif; --cond: 'Barlow Condensed', Inter, sans-serif;
+  --gold: #ffc83a; --dim: #93a8c6 }
+
+/* ---- stage palettes, one per saga ---- */
+#arena.s7-saiyan { --sk1: #140a06; --sk2: #4a2310; --sk3: #a8572a; --gl: #ff9a3a; --fl1: #6b4126; --fl2: #1d1008; --sp: #1a0d06 }
+#arena.s7-frieza { --sk1: #04121c; --sk2: #0b3a46; --sk3: #1c6f61; --gl: #62ffd1; --fl1: #1d7a5c; --fl2: #04150f; --sp: #05201a }
+#arena.s7-cell   { --sk1: #061420; --sk2: #15405e; --sk3: #4e8ec0; --gl: #9fd8ff; --fl1: #8a7148; --fl2: #150f08; --sp: #10202e }
+#arena.s7-buu    { --sk1: #10040f; --sk2: #3c0b3a; --sk3: #8a2a6e; --gl: #ff6ad5; --fl1: #5a2447; --fl2: #12040e; --sp: #1c0618 }
+
+/* the AUT stadium, its mat dressing and the old objective strip have no place here */
+#arena.s7-ar .bcs, #arena.s7-ar .battle-objectives, #arena.s7-ar .mat-surf, #arena.s7-ar .mat-emb,
+#arena.s7-ar .mat-line, #arena.s7-ar .mat-tag, #arena.s7-ar .st-sky, #arena.s7-ar .st-plat > *,
+#arena.s7-ar .bct-s .bp, #arena.s7-ar .ar-hud, #arena.s7-ar .ar-active .hpb,
+#arena.s7-ar .ar-mid .battle-info-tools, #arena.s7-ar .ar-plate .pn, #arena.s7-ar .ar-plate .pe { display: none !important }
+
+/* ---- the stage: sky, two suns, a ridge, spires, a floor, then grading ---- */
+#arena.s7-ar .env, #arena.s7-ar .stage3 { position: absolute; inset: 0; z-index: 0; filter: none !important; opacity: 1 !important }
+#arena.s7-ar .env > * { position: absolute; inset: 0; background: none; opacity: 1; filter: none }
+#arena.s7-ar .e-sky { background:
+  radial-gradient(80% 50% at 50% 78%, var(--sk3) 0%, transparent 60%),
+  linear-gradient(176deg, var(--sk1) 0%, var(--sk2) 34%, var(--sk3) 62%, var(--sk1) 100%) !important }
+/* two suns, drawn as one layer so no element is wasted */
+#arena.s7-ar .e-near { background:
+  radial-gradient(circle 11vh at 12% 16%, #fff 0%, var(--gl) 26%, #0000 60%),
+  radial-gradient(circle 5.5vh at 74% 8%, #fff8 0%, var(--gl) 30%, #0000 62%) !important; opacity: .62 !important }
+#arena.s7-ar .e-far { background: linear-gradient(180deg, transparent 52%, var(--sp) 92%) !important; opacity: .55 !important }
+#arena.s7-ar .e-amb { left: 50%; top: 56%; right: auto; bottom: auto; width: 86vh; height: 30vh; margin: -15vh 0 0 -43vh;
+  background: radial-gradient(ellipse, color-mix(in srgb, var(--gl) 22%, transparent) 0%, transparent 68%) !important; filter: blur(3vh) !important }
+#arena.s7-ar .e-vig { background:
+  radial-gradient(58% 46% at 50% 56%, transparent 28%, #010a07cc 100%),
+  linear-gradient(180deg, #02070ddd 0%, transparent 22%, transparent 62%, #01060bf2 100%) !important; z-index: 3 }
+#arena.s7-ar .st-pillars { position: absolute; inset: 0 }
+#arena.s7-ar .st-pillars i { position: absolute; bottom: 29%; left: 0; width: 0; height: 0; background: none;
+  border-left: 5vh solid transparent; border-right: 5vh solid transparent; border-bottom: 16vh solid var(--sp);
+  filter: drop-shadow(0 0 2vh #000) }
+#arena.s7-ar .st-pillars i:nth-child(1) { left: 2%; transform: scale(1.3) }
+#arena.s7-ar .st-pillars i:nth-child(2) { left: 83%; transform: scale(1.7) }
+#arena.s7-ar .st-pillars i:nth-child(3) { left: 29%; transform: scale(.55); opacity: .55 }
+#arena.s7-ar .st-pillars i:nth-child(4) { left: 61%; transform: scale(.45); opacity: .45 }
+#arena.s7-ar .st-pillars i:nth-child(5) { left: 44%; transform: scale(.34); opacity: .3 }
+#arena.s7-ar .st-pillars i:nth-child(6) { left: 72%; transform: scale(.28); opacity: .26 }
+#arena.s7-ar .st-floor { position: absolute; left: -40%; right: -40%; bottom: -18%; top: auto; height: 70%; overflow: hidden;
+  background: linear-gradient(180deg, var(--fl1) 0%, var(--fl2) 62%, #02060a 100%);
+  transform: perspective(50vh) rotateX(62deg); transform-origin: 50% 0 }
+#arena.s7-ar .st-floor::after { content: ""; position: absolute; inset: 0; opacity: .45; background:
+  repeating-linear-gradient(90deg, #ffffff12 0 1px, transparent 1px 9vh),
+  repeating-linear-gradient(0deg, #ffffff12 0 1px, transparent 1px 9vh) }
+
+/* ---- the name plates ---- */
+#arena.s7-ar > .bct { position: absolute !important; left: 0 !important; right: 0 !important; top: 0 !important;
+  width: auto !important; max-width: none !important; margin: 0 !important; display: block !important;
+  background: none !important; border: 0 !important; z-index: 24; pointer-events: none }
+#arena.s7-ar .bct-s { position: absolute; top: 2.2vh; width: 40vw; min-width: 0 !important; padding: 1vh 1.6vh 1.1vh !important;
+  background: linear-gradient(100deg, #060d18f2, #060d1899) !important; border: 0 !important; border-radius: 0 !important;
+  box-shadow: none !important; backdrop-filter: blur(6px); overflow: visible !important; pointer-events: auto;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 3.4vh) 100%, 0 100%);
+  border-left: .45vh solid var(--cc, var(--gold)) !important }
+#arena.s7-ar .bct-s.you { left: 0 }
+#arena.s7-ar .bct-s.ai { right: 0; text-align: right; background: linear-gradient(260deg, #060d18f2, #060d1899) !important;
+  clip-path: polygon(3.4vh 0, 100% 0, 100% 100%, 0 100%);
+  border-left: 0 !important; border-right: .45vh solid var(--cc, #ff3b3b) !important }
+#arena.s7-ar .bct-s .bi { position: relative; display: block; width: 100% }
+#arena.s7-ar .bct-s .bn { display: flex; align-items: baseline; gap: .8vh; line-height: .84 }
+#arena.s7-ar .bct-s.ai .bn { justify-content: flex-end; flex-direction: row-reverse }
+#arena.s7-ar .bct-s .bn b { font: 900 italic 4.4vh/.84 var(--disp) !important; letter-spacing: -.01em !important;
+  text-transform: uppercase; background: linear-gradient(180deg, #fff, #b9cfe8);
+  -webkit-background-clip: text; background-clip: text; color: transparent !important }
+#arena.s7-ar .bct-s .bn small { font: 700 1.5vh/1 var(--cond) !important; letter-spacing: .22em !important;
+  color: var(--cc, var(--gold)) !important; text-transform: uppercase; opacity: 1 }
+#arena.s7-ar .bct-s .bn .ml { font: 700 1.3vh/1 var(--cond); color: var(--gold); font-style: normal }
+
+/* HP: a skewed segmented bar with the number riding outside it */
+#arena.s7-ar .bct-s .bh { position: relative; height: 1.25vh !important; margin: .7vh 9.4vh 0 0; border-radius: 0 !important;
+  background: none !important; box-shadow: none !important; overflow: visible !important; display: block }
+#arena.s7-ar .bct-s.ai .bh { margin: .7vh 0 0 9.4vh }
+#arena.s7-ar .bct-s .bh::before { content: ""; position: absolute; inset: 0; transform: skewX(-22deg);
+  background: #000000a6; box-shadow: inset 0 0 0 1px #ffffff1a }
+#arena.s7-ar .bct-s .bh .gh, #arena.s7-ar .bct-s .bh .fg { position: absolute; left: 0; top: 0; bottom: 0;
+  transform: skewX(-22deg); border-radius: 0 !important }
+#arena.s7-ar .bct-s .bh .gh { background: #ffffff2e !important; box-shadow: none !important }
+#arena.s7-ar .bct-s .bh .fg { background: linear-gradient(180deg, #b6ffd8, #22d47a 55%, #0f9c57) !important;
+  box-shadow: 0 0 1.6vh #22d47a73 !important }
+#arena.s7-ar .bct-s.ai .bh .fg { background: linear-gradient(180deg, #ffc2c2, #f0434f 55%, #a81824) !important;
+  box-shadow: 0 0 1.6vh #f0434f73 !important }
+#arena.s7-ar .bct-s .bh.hp-mid .fg { background: linear-gradient(180deg, #fff0b0, #ffc01f 55%, #c98400) !important }
+#arena.s7-ar .bct-s .bh.hp-crit .fg { background: linear-gradient(180deg, #ffc2c2, #ff3b3b 55%, #a40f18) !important }
+#arena.s7-ar .bct-s .bh::after { content: ""; position: absolute; inset: 0; pointer-events: none; transform: skewX(-22deg);
+  background: repeating-linear-gradient(90deg, transparent 0 calc(20% - .2vh), #000000a6 calc(20% - .2vh) 20%) }
+#arena.s7-ar .bct-s .bh .bnum { position: absolute; left: 100%; top: 50%; transform: translateY(-50%); margin-left: 1.2vh;
+  width: 8.2vh; text-align: left; white-space: nowrap; z-index: 2;
+  font: 900 italic 1.9vh/1 var(--disp) !important; letter-spacing: .01em !important; color: #dff0ff !important;
+  text-shadow: 0 .2vh .6vh #000 !important }
+#arena.s7-ar .bct-s.ai .bh .bnum { left: auto; right: 100%; margin: 0 1.2vh 0 0; text-align: right }
+
+/* the Ultimate gauge: a thin underline, not a second bar competing with HP */
+#arena.s7-ar .bct-s .bm { display: block !important; position: relative; margin-top: .9vh; height: auto;
+  font: 700 1.15vh/1 var(--cond) !important; letter-spacing: .2em !important; color: #ffd98a99 !important }
+#arena.s7-ar .bct-s .bm::before { content: ""; display: block; height: .42vh; background: #ffffff14; transform: skewX(-22deg) }
+#arena.s7-ar .bct-s .bm::after { content: ""; position: absolute; left: 0; top: 0; height: .42vh; width: var(--g, 0%);
+  transform: skewX(-22deg); background: linear-gradient(90deg, #ffb020, #fff3b0); box-shadow: 0 0 1vh #ffd23a99 }
+#arena.s7-ar .bct-s.ai .bm::after { left: auto; right: 0 }
+#arena.s7-ar .bct-s .bm .be, #arena.s7-ar .bct-s .bm .bk { display: none }
+#arena.s7-ar .bct-s .bm .battle-ult-readout { display: block; margin-top: .4vh }
+#arena.s7-ar .bct-s .battle-status { display: flex; flex-wrap: wrap; gap: .3vh; margin-top: .6vh }
+#arena.s7-ar .bct-s.ai .battle-status { justify-content: flex-end }
+#arena.s7-ar .bct-s .battle-status-chip { font: 700 1.1vh/1.6 var(--cond) !important; letter-spacing: .1em;
+  padding: 0 .6vh !important; border-radius: 0 !important }
+
+/* ---- centre turn pill ---- */
+#arena.s7-ar .bct-vs { position: absolute; left: 50%; top: 2.4vh; transform: translateX(-50%);
+  min-width: 0 !important; display: grid !important; justify-items: center; gap: .1vh; z-index: 26 }
+#arena.s7-ar .bct-vs b { font: 900 italic 3vh/1 var(--disp) !important; color: #fff !important;
+  text-shadow: 0 .3vh 1.2vh #000 !important; letter-spacing: 0 !important }
+#arena.s7-ar .bct-t { font: 700 1.15vh/1 var(--cond) !important; letter-spacing: .24em !important; color: var(--gold) !important }
+
+/* ---- system buttons: quiet until you want them ---- */
+#arena.s7-ar .ar-top { position: absolute; left: 1.4vh; top: 11vh; right: auto; display: flex; gap: .5vh; z-index: 26;
+  background: none !important; border: 0 !important; padding: 0 !important }
+#arena.s7-ar .ar-top > button { min-width: 4.6vh; height: 3.3vh; padding: 0 .6vh; background: #060d18a6 !important;
+  border: 1px solid #ffffff1f !important; border-radius: 0 !important; color: var(--dim) !important;
+  font: 700 1.2vh/1 var(--cond) !important; letter-spacing: .12em !important;
+  clip-path: polygon(0 0, 100% 0, calc(100% - .7vh) 100%, 0 100%) }
+#arena.s7-ar .ar-top > button.on { background: linear-gradient(180deg, #ffe176, #ffab1c) !important; color: #2a1c00 !important }
+#arena.s7-ar .ar-stage { position: absolute; left: 0; top: 4vh; font: 700 1.2vh/1 var(--cond) !important;
+  letter-spacing: .24em !important; color: #cfe6ff80 !important; white-space: nowrap }
+#arena.s7-ar .ar-turn { display: none }
+
+/* ---- the fighters: standing on the stage, not cards in frames ---- */
+#arena.s7-ar .mat { position: absolute !important; inset: 0 !important; margin: 0 !important; padding: 0 !important;
+  background: none !important; border: 0 !important; z-index: 12; max-width: none !important }
+#arena.s7-ar .mat-in { position: absolute; inset: 0; background: none !important; border: 0 !important;
+  border-radius: 0 !important; box-shadow: none !important; display: block !important; transform: none !important }
+#arena.s7-ar .ar-side { position: static !important; display: block !important; padding: 0 !important; background: none !important }
+#arena.s7-ar .ar-side::before { display: none }
+#arena.s7-ar .ar-active { position: absolute; bottom: 20%; width: auto !important; height: 50vh !important;
+  background: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+  padding: 0 !important; overflow: visible !important; transform: none !important; aspect-ratio: auto !important }
+#arena.s7-ar .ar-side.you .ar-active { left: 6vw; filter: drop-shadow(0 1.6vh 2.4vh #000c) drop-shadow(0 0 2.4vh #ffcc1f3d) }
+#arena.s7-ar .ar-side.ai .ar-active { right: 6vw; filter: drop-shadow(0 1.6vh 2.4vh #000c) drop-shadow(0 0 2.4vh #ff3b3b3d) }
+/* these arts are full illustrations with their own scenery baked in, so there is no flat
+   background to cut away: feathering the edges is what stops them reading as rectangles */
+#arena.s7-ar .ar-active img, #arena.s7-ar .ar-active canvas { height: 100% !important; width: auto !important;
+  max-width: none !important; display: block; object-fit: contain; border-radius: 0 !important; transform: none !important;
+  -webkit-mask-image: radial-gradient(68% 62% at 50% 44%, #000 52%, transparent 92%);
+  mask-image: radial-gradient(68% 62% at 50% 44%, #000 52%, transparent 92%) }
+#arena.s7-ar .ar-active::after { content: ""; position: absolute; left: 50%; bottom: -1.4vh; width: 20vh; height: 3vh;
+  margin-left: -10vh; background: radial-gradient(ellipse, #000c 0%, transparent 70%); z-index: -1 }
+/* the matchup read, on the fighter it applies to */
+#arena.s7-ar .ar-active .mtag { position: absolute; left: 50%; top: -1vh; transform: translateX(-50%);
+  padding: .3vh 1.2vh; font: 900 italic 1.6vh/1 var(--disp) !important; letter-spacing: .04em; white-space: nowrap;
+  border-radius: 0 !important; clip-path: polygon(1vh 0, 100% 0, calc(100% - 1vh) 100%, 0 100%) }
+#arena.s7-ar .ar-active .mtag.adv { background: #17c26cd9; color: #04170e }
+#arena.s7-ar .ar-active .mtag.weak { background: #e0304ad9; color: #fff }
+#arena.s7-ar .ar-active .mtag.none { display: none }
+
+/* ---- bench: a rail, not floating cards ---- */
+#arena.s7-ar .ar-bench { position: absolute; top: 50%; transform: translateY(-50%); z-index: 26;
+  display: grid !important; gap: .6vh; width: auto !important; padding: 0 !important; background: none !important }
+#arena.s7-ar .ar-side.you .ar-bench { left: 0 }
+#arena.s7-ar .ar-side.ai .ar-bench { right: 0 }
+#arena.s7-ar .ar-bench .bslot { position: relative; width: 8.6vh !important; height: 8.6vh !important;
+  background-size: cover !important; background-position: 50% 12% !important; border: 0 !important;
+  border-radius: 0 !important; box-shadow: none !important; padding: 0 !important; overflow: hidden;
+  border-left: .4vh solid var(--cc, #ffffff40) !important; transition: transform .14s ease;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 1.6vh) 100%, 0 100%) }
+#arena.s7-ar .ar-side.ai .ar-bench .bslot { border-left: 0 !important; border-right: .4vh solid var(--cc, #ffffff40) !important;
+  clip-path: polygon(1.6vh 0, 100% 0, 100% 100%, 0 100%) }
+#arena.s7-ar .ar-side.you .ar-bench .bslot:hover { transform: translateX(.6vh) }
+#arena.s7-ar .ar-bench .bslot > * { font: 700 1.1vh/1.5 var(--cond) !important; letter-spacing: .1em !important }
+
+/* ---- command bar ---- */
+#arena.s7-ar .ar-mid { position: absolute; left: 50%; bottom: 23vh; transform: translateX(-50%); width: 48vw;
+  z-index: 22; background: none !important; border: 0 !important; padding: 0 !important; pointer-events: none }
+#arena.s7-ar .ar-log { background: #02070dad !important; border: 0 !important; border-left: .3vh solid #ffffff2b !important;
+  border-radius: 0 !important; font: 500 1.35vh/1.5 Inter, sans-serif !important; color: #cfe6ffcc !important }
+#arena.s7-ar .ar-ctrl { position: absolute !important; left: 0; right: 0; bottom: 0; height: 22vh; z-index: 30;
+  display: block !important; padding: 0 !important; margin: 0 !important; border: 0 !important;
+  background: linear-gradient(180deg, transparent, #010610f0 46%) !important; box-shadow: none !important }
+
+/* energy: a skewed pip row, bottom-left */
+#arena.s7-ar .ar-ki { position: absolute; left: 2vh; bottom: 3vh; width: 24vh; display: grid !important; gap: .6vh;
+  filter: none !important; background: none !important; border: 0 !important; padding: 0 !important }
+#arena.s7-ar .ar-ki .kpips { order: 1; display: flex !important; gap: .45vh; align-items: flex-end; height: 3.2vh;
+  width: 100% !important }
+#arena.s7-ar .ar-ki .kpips i { flex: 1; width: auto !important; height: 100% !important; border-radius: 0 !important;
+  background: #ffffff14 !important; transform: skewX(-20deg); box-shadow: inset 0 0 0 1px #ffffff14 !important }
+#arena.s7-ar .ar-ki .kpips i.on { background: linear-gradient(180deg, #bfe6ff, #2d9cff) !important;
+  box-shadow: 0 0 1.4vh #2d9cff8c !important }
+#arena.s7-ar .ar-ki .kring { order: 2; width: auto !important; height: auto !important; border-radius: 0 !important;
+  background: none !important; box-shadow: none !important; display: flex !important; align-items: baseline; gap: .6vh }
+#arena.s7-ar .ar-ki .kring::before, #arena.s7-ar .ar-ki .kring::after { display: none }
+#arena.s7-ar .ar-ki .kring b { font: 900 italic 2.4vh/1 var(--disp) !important; color: #cfe9ff !important }
+#arena.s7-ar .ar-ki .kring small { font: 700 1.15vh/1 var(--cond) !important; letter-spacing: .18em !important;
+  color: #9fd8ff !important }
+#arena.s7-ar#arena.v3.turn-pve .ar-ki::after { order: 3; position: static; content: "+3 NEXT TURN";
+  font: 700 1.15vh/1 var(--cond); letter-spacing: .18em; color: #9fd8ff99; background: none; border: 0; padding: 0 }
+
+/* the hand: chamfered arts, centred, breaking the baseline */
+#arena.s7-ar .ar-hand { position: absolute; left: 50%; bottom: 1.4vh; transform: translateX(-50%);
+  display: flex !important; align-items: flex-end; gap: .9vh; padding: 0 !important; margin: 0 !important;
+  width: auto !important; perspective: none !important }
+#arena.s7-ar .ar-hand .art2 { position: relative; width: 12vh !important; height: auto !important;
+  aspect-ratio: 3 / 4.05; margin: 0 !important; border: 0 !important; border-radius: 0 !important;
+  box-shadow: 0 1.6vh 3.4vh #000b !important; transform: none !important;
+  background: linear-gradient(170deg, #101a2e, #070c17) !important;
+  clip-path: polygon(0 1.4vh, 1.4vh 0, 100% 0, 100% calc(100% - 1.4vh), calc(100% - 1.4vh) 100%, 0 100%);
+  display: grid !important; align-content: end; gap: .25vh; padding: .9vh !important;
+  transition: transform .14s ease }
+#arena.s7-ar .ar-hand .art2:hover { transform: translateY(-1.2vh) !important }
+#arena.s7-ar .ar-hand .art2 .fr, #arena.s7-ar .ar-hand .art2 .holo, #arena.s7-ar .ar-hand .art2 .glints,
+#arena.s7-ar .ar-hand .art2 .sym { display: none !important }
+#arena.s7-ar .ar-hand .art2 .pic { position: absolute; inset: 0; clip-path: inherit; opacity: .3;
+  background-image: var(--art); background-size: cover; background-position: var(--fx) var(--fy);
+  -webkit-mask-image: linear-gradient(180deg, #000, transparent 62%); mask-image: linear-gradient(180deg, #000, transparent 62%) }
+#arena.s7-ar .ar-hand .art2::before { content: ""; position: absolute; inset: 0; clip-path: inherit; opacity: .5;
+  background: linear-gradient(170deg, var(--c1, #5a6b88) 0%, transparent 42%) }
+#arena.s7-ar .ar-hand .art2 .gem { position: absolute; left: .7vh; top: .5vh; width: auto !important; height: auto !important;
+  background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important }
+#arena.s7-ar .ar-hand .art2 .gem b { font: 900 italic 2.4vh/1 var(--disp) !important; color: var(--c1) !important;
+  text-shadow: 0 .2vh .6vh #000 !important }
+#arena.s7-ar .ar-hand .art2 .kind { position: absolute; right: .7vh; top: .8vh; background: none !important;
+  border: 0 !important; padding: 0 !important; font: 700 1.05vh/1 var(--cond) !important; letter-spacing: .14em !important;
+  color: #8fa8c8 !important }
+#arena.s7-ar .ar-hand .art2 .plate { position: relative; display: grid; gap: .2vh; background: none !important;
+  border: 0 !important; padding: 0 !important; box-shadow: none !important }
+#arena.s7-ar .ar-hand .art2 .plate b { font: 900 italic 1.85vh/1 var(--disp) !important; letter-spacing: .01em !important;
+  color: #eaf4ff !important; text-transform: uppercase }
+#arena.s7-ar .ar-hand .art2 .plate small { font: 500 1.05vh/1.25 Inter, sans-serif !important; color: #8fa8c8 !important;
+  letter-spacing: 0 !important; text-transform: none }
+#arena.s7-ar .ar-hand .art2[aria-disabled="true"], #arena.s7-ar .ar-hand .art2.art-unavailable { opacity: .42; filter: grayscale(.55) }
+
+/* Ultimate sits at the end of the hand as its own wider art; END TURN anchors the right */
+#arena.s7-ar .ar-btns { position: static !important; display: block !important; padding: 0 !important; background: none !important }
+#arena.s7-ar .ar-ult { position: absolute; left: 50%; bottom: 1.4vh; margin-left: 25.6vh; width: 13.6vh;
+  aspect-ratio: 3 / 4.05; height: auto !important; display: grid !important; align-content: end; gap: .25vh;
+  padding: .9vh !important; border: 0 !important; border-radius: 0 !important; z-index: 31;
+  background: linear-gradient(170deg, #2a1046, #0a0714) !important;
+  box-shadow: 0 1.6vh 3.4vh #000b !important;
+  clip-path: polygon(0 1.4vh, 1.4vh 0, 100% 0, 100% calc(100% - 1.4vh), calc(100% - 1.4vh) 100%, 0 100%) }
+#arena.s7-ar .ar-ult::before { content: ""; position: absolute; inset: 0; clip-path: inherit; opacity: .55;
+  background: linear-gradient(170deg, #b05cff 0%, transparent 44%) }
+#arena.s7-ar .ar-ult svg { position: absolute; right: .5vh; top: .5vh; width: 3.2vh; height: 3.2vh; opacity: .85 }
+#arena.s7-ar .ar-ult b { position: relative; font: 900 italic 1.85vh/1 var(--disp) !important; color: #f6eaff !important;
+  text-transform: uppercase; letter-spacing: .01em !important }
+#arena.s7-ar .ar-ult small { position: relative; font: 500 1.05vh/1.25 Inter, sans-serif !important;
+  color: #c6a8e8 !important; letter-spacing: 0 !important }
+#arena.s7-ar .ar-ult:not(.ready) { opacity: .42; filter: grayscale(.55) }
+#arena.s7-ar .ar-ult.ready { box-shadow: 0 1.6vh 3.4vh #000b, 0 0 2.6vh #b05cff73 !important }
+
+#arena.s7-ar .ar-end { position: absolute; right: 2vh; bottom: 3vh; width: 18vh; height: 7vh;
+  display: grid !important; align-content: center; justify-items: center; gap: .1vh;
+  border: 0 !important; border-radius: 0 !important;
+  background: linear-gradient(180deg, #ffe176, #ff9f0a) !important; color: #2a1c00 !important;
+  box-shadow: 0 1.4vh 3vh #ff9f0a40 !important;
+  clip-path: polygon(1.6vh 0, 100% 0, calc(100% - 1.6vh) 100%, 0 100%) }
+#arena.s7-ar .ar-end b { font: 900 italic 2.6vh/1 var(--disp) !important; color: #2a1c00 !important; letter-spacing: .03em !important }
+#arena.s7-ar .ar-end small { font: 700 1.15vh/1 var(--cond) !important; letter-spacing: .14em !important; color: #5a3f00 !important }
+/* transform / fusion tags tuck above END TURN rather than crowding the hand */
+#arena.s7-ar .ar-trans { position: absolute; right: 2vh; bottom: 11vh; width: 18vh; height: 4.4vh;
+  display: grid !important; align-content: center; justify-items: center; border: 0 !important; border-radius: 0 !important;
+  background: #060d18cc !important; box-shadow: inset 0 0 0 1px #ffffff26 !important;
+  clip-path: polygon(1.2vh 0, 100% 0, calc(100% - 1.2vh) 100%, 0 100%) }
+#arena.s7-ar .ar-trans.ar-fusion-tag { bottom: 16.4vh }
+#arena.s7-ar .ar-trans b { font: 900 italic 1.7vh/1 var(--disp) !important; color: #eaf4ff !important }
+#arena.s7-ar .ar-trans small { font: 700 1.05vh/1 var(--cond) !important; letter-spacing: .14em !important; color: #9fd8ff !important }
+
+@media (max-width: 760px) {
+  #arena.s7-ar .bct-s { width: 49vw; padding: .7vh 1vh .8vh !important }
+  #arena.s7-ar .bct-s .bn b { font: 900 italic 3vh/.84 var(--disp) !important }
+  #arena.s7-ar .ar-active { height: 34vh !important; bottom: 26% }
+  #arena.s7-ar .ar-side.you .ar-active { left: 1vw } #arena.s7-ar .ar-side.ai .ar-active { right: 1vw }
+  #arena.s7-ar .ar-hand .art2 { width: 9.4vh !important }
+  #arena.s7-ar .ar-ult { width: 10.6vh; margin-left: 20vh }
+  #arena.s7-ar .ar-ki { width: 16vh } #arena.s7-ar .ar-end { width: 13vh }
+  #arena.s7-ar .ar-bench .bslot { width: 6.2vh !important; height: 6.2vh !important }
+}
+
+/* the stadium theme classes hide these two layers, and the saga stage is built from them */
+#arena.s7-ar .env, #arena.s7-ar .stage3, #arena.s7-ar .env > *, #arena.s7-ar .stage3 > *,
+#arena.s7-ar .st-floor, #arena.s7-ar .st-pillars, #arena.s7-ar .st-pillars i { display: block !important }
+#arena.s7-ar .st-plat, #arena.s7-ar .st-sky { display: none !important }
+#arena.s7-ar .ar-bench { grid-auto-flow: row !important; grid-template-columns: none !important;
+  grid-template-rows: none !important }
+#arena.s7-ar .ar-bench .bslot img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 14%;
+  border-radius: 0 !important; filter: none !important }
+#arena.s7-ar .ar-bench .bslot i { position: absolute; left: 0; bottom: 0; height: .3vh; background: #22d47a }
+#arena.s7-ar .ar-bench .bslot .pve-ult { position: absolute; left: 0; right: 1.6vh; bottom: .3vh; padding: .1vh;
+  text-align: center; background: #000000b3; color: #bfe6ff; font: 700 1vh/1.5 var(--cond) !important }
+#arena.s7-ar .ar-bench .bslot.ko { filter: grayscale(.85) brightness(.45) }
+
+/* ---- corrections after the first live pass ---- */
+/* the stadium themes size and transform .stage3 for their own use; the saga stage needs it flat */
+#arena.s7-ar .stage3, #arena.s7-ar .env { position: absolute !important; inset: 0 !important;
+  width: auto !important; height: auto !important; transform: none !important; perspective: none !important }
+/* .ar-side still carried the old active-slot frame */
+#arena.s7-ar .ar-side { border: 0 !important; box-shadow: none !important; outline: 0 !important;
+  background: none !important; min-height: 0 !important }
+/* the bench rail stacks; the old layout laid it out in a row */
+#arena.s7-ar .ar-bench { display: flex !important; flex-direction: column !important }
+/* the vignette was stacking on top of the old arena overlay and burying the sky */
+#arena.s7-ar .e-vig { background:
+  radial-gradient(62% 52% at 50% 54%, transparent 34%, #010a0799 100%),
+  linear-gradient(180deg, #02070d8c 0%, transparent 26%, transparent 66%, #01060bd9 100%) !important }
+#arena.s7-ar::after { opacity: .45 }
+
+/* brighter saga palettes: the first pass read as black on black in the arena */
+#arena.s7-saiyan { --sk1: #2a1408; --sk2: #7a3a14; --sk3: #e08a3c; --gl: #ffb55e; --fl1: #a96f3e; --fl2: #2a1708; --sp: #3b1f0c }
+#arena.s7-frieza { --sk1: #04121c; --sk2: #0b3a46; --sk3: #2fb08c; --gl: #62ffd1; --fl1: #2aa87c; --fl2: #06281c; --sp: #0a3a2c }
+#arena.s7-cell   { --sk1: #0a2036; --sk2: #1f5c86; --sk3: #78b4e2; --gl: #bfe4ff; --fl1: #b89560; --fl2: #2a1f10; --sp: #1d3650 }
+#arena.s7-buu    { --sk1: #220620; --sk2: #5e1055; --sk3: #c04aa0; --gl: #ff8ae0; --fl1: #8a3a70; --fl2: #210a1c; --sp: #371030 }
+
+/* the old active slot drew a glowing frame pill and its own ground disc above the art */
+#arena.s7-ar .ar-active::before { display: none !important; content: none !important }
+#arena.s7-ar .ar-active::after { content: "" !important; display: block !important;
+  position: absolute !important; left: 50% !important; right: auto !important; top: auto !important;
+  bottom: -1.2vh !important; width: 22vh !important; height: 3.4vh !important; margin-left: -11vh !important;
+  background: radial-gradient(ellipse, #000c 0%, transparent 70%) !important;
+  box-shadow: none !important; border-radius: 0 !important; z-index: -1 !important; filter: none !important }
+/* a wider, softer feather: these are tall portrait illustrations, so the first mask left a pill */
+#arena.s7-ar .ar-active img { -webkit-mask-image: radial-gradient(78% 70% at 50% 46%, #000 40%, transparent 88%);
+  mask-image: radial-gradient(78% 70% at 50% 46%, #000 40%, transparent 88%) }
+/* the swap hint sat across the fighter */
+#arena.s7-ar .ar-bench::before, #arena.s7-ar .ar-bench::after { display: none !important; content: none !important }
+#arena.s7-ar .ar-bench .bslot { clip-path: polygon(0 0, 100% 0, calc(100% - 1.6vh) 100%, 0 100%) !important }
+#arena.s7-ar .ar-side.ai .ar-bench .bslot { clip-path: polygon(1.6vh 0, 100% 0, 100% 100%, 0 100%) !important }
+
+/* Gohan-style arts have a pale backdrop baked in, so the feather has to bite further in
+   than the mock's: a loose mask leaves a visible light rectangle behind the fighter. */
+#arena.s7-ar .ar-active img { -webkit-mask-image: radial-gradient(58% 56% at 50% 46%, #000 30%, transparent 78%);
+  mask-image: radial-gradient(58% 56% at 50% 46%, #000 30%, transparent 78%) }
+/* bench slots kept the old card frame */
+#arena.s7-ar .ar-bench .bslot, #arena.s7-ar .ar-bench .bslot::before, #arena.s7-ar .ar-bench .bslot::after {
+  box-shadow: none !important; outline: 0 !important; border-top: 0 !important; border-bottom: 0 !important;
+  border-radius: 0 !important }
+#arena.s7-ar .ar-bench .bslot::before, #arena.s7-ar .ar-bench .bslot::after { content: none !important; display: none !important }

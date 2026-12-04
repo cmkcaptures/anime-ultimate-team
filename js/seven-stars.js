@@ -221,7 +221,7 @@ function startStage(saga, st) {
   const team = (X.P().team || []).filter(Boolean)
   if (team.length < 3) { X.toast('Pick three fighters in your squad first'); return }
   X.startBattle({
-    s7: true, mode: 'quick', id: 's7-' + saga.id + '-' + st.n, label: saga.name,
+    s7: true, s7arena: saga.id, mode: 'quick', id: 's7-' + saga.id + '-' + st.n, label: saga.name,
     name: st.n + '. ' + st.name, level: 3, boost: 1,
     n: st.floor, pveFloor: st.floor, hp: st.hp, atk: st.atk,
     rules: st.ult ? { ultStart: st.ult } : undefined,
