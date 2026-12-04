@@ -567,3 +567,8 @@ so they keep their state, handlers and the radio panel.
 - seven-stars.js: chronicle() hub + chMoment() + chChoice(). Uses the old scene player (X.storyScene, exported from battle.js) and the .chr-choice overlay. Fights: mode chronicle, hp/atk scaling, s7arena saiyan; battle routes back to chronicle after.
 - Cards: nx_bardock (L red ATTACK, ending THE LAST POD) and nx_bardock_whatif (M blue ALL AROUND, TRUE ENDING), src chronicle. Art atg/L_nx_bardock, atg/M_nx_bardock_whatif.
 - Tuning: tools/s7-chron-tune.cjs (top/mid/early squads, guarded Supernova 12% every 3rd turn, turn limits). Finals set about 0.9x the best squad threshold.
+
+## 2026-12-04 · S7 Mythic presence + full cards in battle
+- Mythic card face (.sc.tcg.r-M): spinning conic rainbow ring (::before), foil sweep on the frame edge (::after), glow, MYTHIC LIMITED crest (sCard adds span.myth-crest).
+- Battle (S7): the active fighter is the full TCG card (s7Face + thumbURL in field()), wrapped in .s7-cw; the oval masked cut-out is gone. Mythics get .myth: rainbow aura, card ring, crest, and a flash slam-in on tag-in.
+- Tags: seven-stars.js s7d14, battle s7w7, app s7d17, css s7d14.

@@ -1681,3 +1681,51 @@ body.s7 .ss-squad-page .ss-coll { bottom: 4.2vh }
 .chm .ss-btn { height: 5vh; padding: 0 3vh; min-width: 22vh } .chm .ss-btn b { font-size: 2vh; line-height: 1 }
 .chm .chb-h { right: auto; left: 34%; width: 34%; background-position: 50% 15% }
 .chm-erow .sc { width: 13vh } .chm-end { width: 13vh } .chm-pay { width: 13vh }
+
+/* ================= MYTHIC CARD FACE ================= */
+/* Everything sits on the frame and the edges only; the art is never covered. */
+@property --mang { syntax: '<angle>'; inherits: false; initial-value: 0deg }
+.sc.tcg.r-M::before { display: block !important; content: ''; position: absolute; inset: -.35vh; border-radius: 1.5vh; z-index: 2; pointer-events: none;
+  padding: .35vh; background: conic-gradient(from var(--mang), #ff3df0, #ffd23a, #3affc8, #3aa8ff, #b43aff, #ff3df0);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: mythSpin 4s linear infinite; filter: drop-shadow(0 0 .8vh rgba(255,120,240,.6)) }
+.sc.tcg.r-M::after { display: block !important; content: ''; position: absolute; inset: 0; border-radius: 1.2vh; z-index: 2; pointer-events: none;
+  background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,.75) 48%, rgba(180,240,255,.5) 52%, transparent 60%) no-repeat;
+  background-size: 300% 100%; mix-blend-mode: overlay;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; padding: 1.1vh;
+  animation: mythSweep 3.2s ease-in-out infinite }
+.sc.tcg.r-M { box-shadow: 0 1.2vh 2.4vh rgba(0,6,15,.55), 0 0 2.6vh rgba(200,90,255,.45) }
+.sc.tcg.r-M .myth-crest { position: absolute; left: 50%; bottom: -.9vh; transform: translateX(-50%); z-index: 3; white-space: nowrap;
+  font: italic 900 1.05vh/1 'Sofia Sans Extra Condensed', Anton, sans-serif; letter-spacing: .18em; color: #fff; padding: .45vh 1.1vh;
+  background: linear-gradient(90deg, #ff3df0, #b43aff 35%, #3aa8ff 70%, #3affc8); background-size: 200% 100%; animation: mythCrest 3s linear infinite;
+  clip-path: polygon(.6vh 0, calc(100% - .6vh) 0, 100% 50%, calc(100% - .6vh) 100%, .6vh 100%, 0 50%); text-shadow: 0 .1vh .3vh rgba(0,0,0,.6) }
+@keyframes mythSpin { to { --mang: 360deg } }
+@keyframes mythSweep { 0%, 15% { background-position: 120% 0 } 70%, 100% { background-position: -20% 0 } }
+@keyframes mythCrest { to { background-position: -200% 0 } }
+
+/* ================= BATTLE: full cards instead of cut-outs ================= */
+#arena.s7-ar .ar-active img.s7-face { -webkit-mask-image: none !important; mask-image: none !important; height: 46vh !important; width: auto !important;
+  aspect-ratio: 680 / 952; object-fit: contain !important; border-radius: 1.4vh; filter: drop-shadow(0 1.6vh 2.4vh rgba(0,0,0,.6)) !important; position: relative; z-index: 1 }
+/* ---- Mythic presence ---- */
+#arena.s7-ar .ar-active.myth { isolation: isolate }
+#arena.s7-ar .ar-active.myth .myth-aura { position: absolute; left: 50%; top: 50%; width: 40vh; height: 56vh; transform: translate(-50%, -50%); z-index: 0; pointer-events: none;
+  background: conic-gradient(from var(--mang), #ff3df0, #ffd23a, #3affc8, #3aa8ff, #b43aff, #ff3df0); filter: blur(3.4vh); opacity: .55; border-radius: 2vh;
+  animation: mythSpin 3s linear infinite, mythPulse 2.2s ease-in-out infinite }
+#arena.s7-ar .ar-active.myth img.s7-face { outline: .35vh solid transparent; box-shadow: 0 0 0 .3vh rgba(255,255,255,.7), 0 0 3vh rgba(220,120,255,.8) }
+#arena.s7-ar .ar-active.myth .myth-crest { position: absolute; left: 50%; bottom: -1.4vh; transform: translateX(-50%); z-index: 3; white-space: nowrap;
+  font: italic 900 1.6vh/1 'Sofia Sans Extra Condensed', Anton, sans-serif; letter-spacing: .2em; color: #fff; padding: .6vh 1.6vh;
+  background: linear-gradient(90deg, #ff3df0, #b43aff 35%, #3aa8ff 70%, #3affc8); background-size: 200% 100%; animation: mythCrest 3s linear infinite;
+  clip-path: polygon(.8vh 0, calc(100% - .8vh) 0, 100% 50%, calc(100% - .8vh) 100%, .8vh 100%, 0 50%) }
+/* tag-in: a prismatic flash and the card slams in */
+#arena.s7-ar .ar-active.myth.enter img.s7-face { animation: mythEnter .9s cubic-bezier(.2,1.4,.4,1) both }
+#arena.s7-ar .ar-active.myth.enter::before { content: '' !important; display: block !important; position: absolute; inset: -30vh; z-index: 2; pointer-events: none;
+  background: radial-gradient(circle, rgba(255,255,255,.95) 0, rgba(255,120,240,.6) 12%, rgba(60,170,255,.3) 28%, transparent 50%);
+  animation: mythFlash .9s ease-out both }
+@keyframes mythEnter { 0% { transform: scale(1.6) translateY(-6vh); opacity: 0; filter: brightness(4) } 55% { transform: scale(.96); opacity: 1; filter: brightness(1.6) } 100% { transform: none; filter: none } }
+@keyframes mythFlash { 0% { opacity: 0; transform: scale(.3) } 25% { opacity: 1 } 100% { opacity: 0; transform: scale(1.4) } }
+@keyframes mythPulse { 50% { opacity: .85 } }
+#arena.s7-ar .ar-active:has(.s7-face) { height: auto !important; aspect-ratio: 680 / 952 }
+#arena.s7-ar .ar-active img.s7-face { height: 100% !important; width: 100% !important }
+#arena.s7-ar .ar-active.myth .myth-aura { left: -12%; top: -8%; width: 124%; height: 116%; transform: none; filter: blur(2.6vh) }
+#arena.s7-ar .ar-active:has(.s7-cw) { display: flex !important; align-items: center; justify-content: center }
+#arena.s7-ar .s7-cw { position: relative; width: 100%; aspect-ratio: 680 / 952; flex: none }

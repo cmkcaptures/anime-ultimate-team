@@ -2101,6 +2101,8 @@ const STAGES = [
 ]
 // Seven Stars story difficulty. baselineTurnEnemies tops out around x1.47 HP, which is nowhere near
 // enough of a curve across four sagas, so a stage carries its own multipliers on top.
+// Seven Stars shows the full TCG card in battle, with the same face tweaks as the menus (type on the role line, kit in the text box, no grade letter)
+function s7Face(c) { const [kn, ...kd] = (c.kit || '').split(' · '); return { ...c, noGrade: true, role: c.cls || c.role, pas: c.kit ? { ...(c.pas || {}), n: kn, d: kd.join(' · ') } : c.pas } }
 export function s7StageScale(side, stage) {
   if (!S7 || (!stage.hp && !stage.atk)) return
   const hp = stage.hp || 1, atk = stage.atk || 1
@@ -3386,7 +3388,7 @@ export function startBattle(stage) {
   }
   function field(side, s) {
     const a = $a(`.ar-side.${side} .ar-active`), f = act(s)
-    if (a.dataset.k !== f.card.id) { a.innerHTML = ''; const im = S7 ? Object.assign(new Image(), { src: f.card.url, alt: f.card.name, draggable: false }) : img(f, 360); a.append(im); a.dataset.k = f.card.id; a.classList.remove('enter'); void a.offsetWidth; a.classList.add('enter') }
+    if (a.dataset.k !== f.card.id) { a.innerHTML = ''; const im = S7 ? Object.assign(new Image(), { alt: f.card.name, draggable: false }) : img(f, 360); if (S7) { im.className = 's7-face'; thumbURL(s7Face(f.card), 420).then(u => { im.src = u }, () => { im.src = f.card.url }) } const cw = S7 ? document.createElement('div') : a; if (S7) { cw.className = 's7-cw'; a.append(cw) } cw.append(im); a.dataset.k = f.card.id; a.classList.toggle('myth', S7 && f.card.r === 'M'); if (S7 && f.card.r === 'M') cw.insertAdjacentHTML('beforeend', '<span class="myth-crest">MYTHIC LIMITED</span><i class="myth-aura"></i>'); a.classList.remove('enter'); void a.offsetWidth; a.classList.add('enter') }
     a.style.setProperty('--rc', X.tierCol(f.card.r)); a.classList.toggle('aura', !!f.aura); a.classList.toggle('formed', !!f.transformed && !f.aura)
     let hb = a.querySelector('.hpb'); if (!hb) { hb = document.createElement('div'); hb.className = 'hpb'; a.append(hb) }
     updateMarkup(hb, `<b>${f.hp.toLocaleString()}</b><i><s style="width:${f.hp / f.max * 100}%"></s></i>`)
