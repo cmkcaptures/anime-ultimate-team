@@ -30,9 +30,9 @@ export function initBattle(ctx) { X = ctx }
 
 // ---------------- type matchups: each type beats the next one in the ring ----------------
 const AUT_RING = ['ki', 'curse', 'chak', 'haki', 'mana', 'quirk', 'ego', 'breath', 'nen', 'magic', 'devil', 'stand', 'ghoul', 'reiatsu', 'kaiju', 'psychic', 'flame', 'hero']
-// Seven Stars uses the Legends colour wheel: Red > Green > Blue > Yellow > Purple > Red.
+// Seven Stars colour wheel (Micke, 4 Dec 2026): Red > Yellow > Purple > Green > Blue > Red.
 // beats() is "the next one round the ring", so the order here IS the wheel.
-const S7_RING = ['red', 'green', 'blue', 'yellow', 'purple']
+const S7_RING = ['red', 'yellow', 'purple', 'green', 'blue']
 export const S7_COLOURS = S7_RING
 const RING = S7 ? S7_RING : AUT_RING
 const tOf = c => c.t || (S7 ? 'red' : 'ki')

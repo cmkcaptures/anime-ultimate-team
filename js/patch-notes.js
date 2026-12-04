@@ -27,7 +27,7 @@ const S7_NOTES = [
   ]],
   ['NEW: Colour Advantage', [
     'Every fighter now has a colour: RED, GREEN, BLUE, YELLOW or PURPLE.',
-    'Red beats Green, Green beats Blue, Blue beats Yellow, Yellow beats Purple, Purple beats Red. Same wheel as Legends.',
+    'Red beats Yellow, Yellow beats Purple, Purple beats Green, Green beats Blue, Blue beats Red.',
     'Attacking into your advantage deals 30% more. Attacking into your disadvantage deals 20% less. The tag over your fighter tells you which way it is going.',
     'Tagging in the right colour mid-fight is now the main way to turn a losing fight around.',
   ]],

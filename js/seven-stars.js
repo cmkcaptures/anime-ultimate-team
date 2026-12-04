@@ -28,7 +28,7 @@ const rOf = c => (S7_RARITY[c?.r] ? c.r : 'R')
 const stars = n => '★'.repeat(Math.max(1, Math.min(7, n || 3)))
 // a card, shown as a card
 // The colour wheel, shown on the card so the counter is learnable without a wiki.
-const S7_WHEEL = ['red', 'green', 'blue', 'yellow', 'purple']
+const S7_WHEEL = ['red', 'yellow', 'purple', 'green', 'blue']
 const CNAME = { red: 'RED', green: 'GREEN', blue: 'BLUE', yellow: 'YELLOW', purple: 'PURPLE' }
 const beatsOf = t => S7_WHEEL[(S7_WHEEL.indexOf(t) + 1) % S7_WHEEL.length]
 const losesTo = t => S7_WHEEL[(S7_WHEEL.indexOf(t) + 4) % S7_WHEEL.length]
@@ -84,7 +84,7 @@ function bottomNav(active) {
 }
 // Shared living backdrop for every screen: slow colour rays, rising ki embers, energy streaks,
 // a drifting page word, a light sweep and a ticker of real game tips. All pointer-events: none.
-const TIPS = ['RED beats GREEN · GREEN beats BLUE · BLUE beats YELLOW · YELLOW beats PURPLE · PURPLE beats RED',
+const TIPS = ['RED beats YELLOW · YELLOW beats PURPLE · PURPLE beats GREEN · GREEN beats BLUE · BLUE beats RED',
   'Advantage hits for +30% · Disadvantage hits for -20%', 'Every extra action in a turn adds +5% combo',
   'Energy: start on 4, +3 a turn, cap 8', 'Ultimates cost 5 and need a full gauge - once per turn',
   'Tagged-out fighters sit out for two turns', 'Each saga ends on a boss wall - bring the right colour',
@@ -323,7 +323,7 @@ function showcase(c, inSquad) {
       <div class="ssf-tags"><span class="ssf-tier t-${r}">${S7_TIER[r] || ''}</span><span class="ssf-col"><i></i>${CNAME[c.t] || ''}</span>${inSquad ? '<span class="ssf-insq">IN SQUAD</span>' : ''}</div>
       <h2 class="ssf-name">${esc(c.name)}</h2>
       <div class="ssf-ver">${esc(c.ver || '')} <span>${stars(c.dia)}</span></div>
-      <div class="ssf-ovr"><b data-count="${c.ovr || 0}">0</b><small>OVR</small><span>${esc(c.role || 'FIGHTER')}</span></div>
+      <div class="ssf-ovr"><b data-count="${c.ovr || 0}">0</b><small>OVR</small><span>${esc(c.cls || c.role || 'FIGHTER')}</span></div>
       <div class="ssf-stats">${STAT_N.map((k, i) => { const v = (c.st || [])[i] ?? 0; return `<div><small>${k}</small><u><s style="--v:${Math.max(0, Math.min(100, v))}%;--k:${i}"></s></u><b>${v}</b></div>` }).join('')}</div>
       <div class="ssf-lines">
         ${c.lead ? `<p><em>LEADER</em><b>${esc(c.lead.cats.join(' & ').toUpperCase())}</b> +${c.lead.pct}% HP, ATK &amp; DEF${c.lead.ki ? ' · +' + c.lead.ki + ' Energy a turn' : ''}</p>` : ''}
@@ -478,7 +478,7 @@ function openProfile(key) {
       <div class="ss-prof-main">
         <div class="ss-pn"><h2>${esc(c.name)}</h2><span class="ss-stars">${stars(c.dia)}</span></div>
         <div class="ss-prof-sub"><span class="ss-rr-big">${RNAME[c.r] || 'CARD'}</span>${S7_TIER[rOf(c)] ? `<span class="ss-tier">${S7_TIER[rOf(c)]}</span>` : ''}<span class="ss-ver">${esc(c.ver || '')}</span>
-          <span class="chip ki">${esc(c.role || 'FIGHTER')}</span>
+          <span class="chip ki">${esc(c.cls || c.role || 'FIGHTER')}</span>
           <span class="ss-prof-ovr"><small>OVR</small><b>${c.ovr || 0}</b></span></div>
         <div class="ss-prof-stats">${STATN.map((k, i) => { const v = (c.st || [])[i] ?? 0
           return `<div><small>${k}</small><i><u style="width:${Math.max(4, Math.min(100, v))}%"></u></i><b>${v || '-'}</b></div>` }).join('')}</div>

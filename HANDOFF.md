@@ -467,3 +467,4 @@ Engine helpers on `E`: `orb(x,y,r,C,a)`, `beam(sx,sy,len,base,t,a,layers,dir)`, 
 - 2026-12-04 S7 card frames now use the fighter's colour (--col), not rarity
 - 2026-12-04 S7 squad: collection tray no longer covers the bench (page scroll locked, rows pulled up for the shell)
 - 2026-12-04 S7: Goku SSJ, Vegeta SSJ promoted to Legendary (86); nx_buuhan card is really adult SSJ2 Gohan (Buu saga) - renamed + rekitted, Legendary 87; Buu enemy teams swap it for Fat Buu/Dabura; DZ-5 hp 1.5->1.3
+- 2026-12-04 S7 new colour wheel Red>Yellow>Purple>Green>Blue>Red; new card type field cls (ATTACK/DEFENSE/SUPPORT/ALL AROUND) shown in profiles
