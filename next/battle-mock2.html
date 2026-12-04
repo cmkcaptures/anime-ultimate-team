@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seven Stars · Battle UI v2</title>
+<base href="../">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Inter:wght@500;600;700&family=Sofia+Sans+Extra+Condensed:ital,wght@0,900;1,900&display=swap">
+<style>
+:root{
+  --red:#ff3b3b;--green:#25d366;--blue:#2d9cff;--yellow:#ffcc1f;--purple:#b05cff;
+  --ink:#f2f7ff;--dim:#93a8c6;--gold:#ffc83a;
+  --disp:'Sofia Sans Extra Condensed',sans-serif;
+  --cond:'Barlow Condensed',sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#03050a;color:var(--ink);font:400 14px/1.4 Inter,system-ui,sans-serif;overflow:hidden}
+.stage{position:relative;width:100vw;height:100vh;overflow:hidden}
+
+/* ================= STAGE: depth, not a backdrop ================= */
+.bg{position:absolute;inset:0}
+.sky{position:absolute;inset:0;background:
+  radial-gradient(80% 50% at 50% 78%,#2a6b5a 0%,transparent 60%),
+  linear-gradient(176deg,#04121c 0%,#0b3a46 34%,#1c6f61 62%,#07211c 100%)}
+.sun{position:absolute;left:12%;top:9%;width:22vh;height:22vh;border-radius:50%;
+  background:radial-gradient(circle,#fff 0%,#c8ffe8 26%,#3bdba233 56%,transparent 72%);filter:blur(.4vh);opacity:.9}
+.sun.b{left:72%;top:4%;width:11vh;height:11vh;opacity:.55}
+/* far spires, mid spires, then the floor: three planes so it has depth */
+.ridge{position:absolute;left:0;right:0;bottom:30%;height:22vh;opacity:.5;
+  background:conic-gradient(from 160deg at 12% 100%,#061c17 0 18deg,transparent 18deg),
+  linear-gradient(180deg,transparent,#061c17 70%);filter:blur(.2vh)}
+.spire{position:absolute;bottom:29%;width:0;height:0;border-left:5vh solid transparent;border-right:5vh solid transparent;
+  border-bottom:16vh solid #05201a;filter:drop-shadow(0 0 2vh #000)}
+.spire.a{left:3%;transform:scale(1.3)} .spire.b{left:84%;transform:scale(1.7)}
+.spire.c{left:30%;transform:scale(.55);opacity:.55} .spire.d{left:62%;transform:scale(.45);opacity:.45}
+.floor{position:absolute;left:-40%;right:-40%;bottom:-18%;height:70%;
+  background:linear-gradient(180deg,#1d7a5c 0%,#0a2c22 55%,#04150f 100%);
+  transform:perspective(50vh) rotateX(62deg);transform-origin:50% 0}
+.floor i{position:absolute;inset:0;opacity:.5;background:
+  repeating-linear-gradient(90deg,#9effd40f 0 1px,transparent 1px 9vh),
+  repeating-linear-gradient(0deg,#9effd40f 0 1px,transparent 1px 9vh)}
+.grade{position:absolute;inset:0;pointer-events:none;background:
+  radial-gradient(58% 46% at 50% 56%,transparent 28%,#010a07cc 100%),
+  linear-gradient(180deg,#02070ddd 0%,transparent 22%,transparent 62%,#01060bf2 100%)}
+.clash{position:absolute;left:50%;top:56%;transform:translate(-50%,-50%);width:86vh;height:30vh;
+  background:radial-gradient(ellipse,#62ffd133 0%,transparent 68%);filter:blur(3vh)}
+
+/* ================= FIGHTERS: cut out, standing, breaking the frame ================= */
+.fighters{position:absolute;inset:0;z-index:12}
+/* These arts are full illustrations, not sprites on a flat colour, so there is nothing to cut
+   out. Feathering the edges into the stage is what stops them reading as rectangles. */
+.fig{position:absolute;bottom:20%;height:50vh;filter:drop-shadow(0 2vh 3vh #000b)}
+.fig img{-webkit-mask-image:radial-gradient(68% 62% at 50% 44%,#000 52%,transparent 92%);
+  mask-image:radial-gradient(68% 62% at 50% 44%,#000 52%,transparent 92%)}
+.fig.you{left:6vw}
+.fig.ai{right:6vw}
+.fig img{height:100%;width:auto;display:block}
+/* a rim light in the fighter's own colour, and a shadow pooled under them */
+.fig.you{filter:drop-shadow(0 1.6vh 2.4vh #000c) drop-shadow(0 0 2.4vh #ffcc1f3d)}
+.fig.ai{filter:drop-shadow(0 1.6vh 2.4vh #000c) drop-shadow(0 0 2.4vh #ff3b3b3d)}
+.shadow{position:absolute;bottom:19.4%;height:3vh;border-radius:50%;background:radial-gradient(ellipse,#000c 0%,transparent 70%)}
+.shadow.you{left:6vw;width:20vh} .shadow.ai{right:6vw;width:20vh}
+
+/* ================= HUD: skewed plates, no rounded boxes ================= */
+.plate{position:absolute;top:2.2vh;width:40vw;padding:1vh 1.6vh 1.1vh;z-index:24;
+  background:linear-gradient(100deg,#060d18f2,#060d1899);
+  clip-path:polygon(0 0,100% 0,calc(100% - 3.4vh) 100%,0 100%);
+  border-left:.45vh solid var(--c)}
+.plate.ai{right:0;background:linear-gradient(260deg,#060d18f2,#060d1899);
+  clip-path:polygon(3.4vh 0,100% 0,100% 100%,0 100%);
+  border-left:0;border-right:.45vh solid var(--c);text-align:right}
+.plate .nm{display:flex;align-items:baseline;gap:.8vh;line-height:.84}
+.plate.ai .nm{justify-content:flex-end}
+.plate .nm b{font:900 italic 4.4vh/.84 var(--disp);letter-spacing:-.01em;text-transform:uppercase;
+  background:linear-gradient(180deg,#fff,#b9cfe8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.plate .nm em{font:700 1.5vh/1 var(--cond);font-style:normal;letter-spacing:.22em;color:var(--c);text-transform:uppercase}
+/* HP: segmented, skewed, with the number riding outside the bar */
+.hpwrap{display:flex;align-items:center;gap:.9vh;margin-top:.7vh}
+.plate.ai .hpwrap{flex-direction:row-reverse}
+.hp{position:relative;flex:1;height:1.25vh;background:#000000a6;transform:skewX(-22deg);overflow:hidden;
+  box-shadow:inset 0 0 0 1px #ffffff1a}
+.hp u{position:absolute;inset:0;right:8%;background:linear-gradient(180deg,#b6ffd8,#22d47a 55%,#0f9c57);
+  box-shadow:0 0 1.6vh #22d47a73}
+.plate.ai .hp u{right:36%;background:linear-gradient(180deg,#ffc2c2,#f0434f 55%,#a81824);box-shadow:0 0 1.6vh #f0434f73}
+.hp i{position:absolute;top:0;bottom:0;width:.2vh;background:#000000a6}
+.hpn{font:900 italic 2vh/1 var(--disp);letter-spacing:.01em;color:#dff0ff;min-width:7.4vh;text-align:right}
+.plate.ai .hpn{text-align:left}
+.hpn s{text-decoration:none;font-size:1.2vh;color:var(--dim)}
+/* ult gauge: a thin underline, not a second bar competing with HP */
+.gauge{margin-top:.6vh;height:.42vh;background:#ffffff14;transform:skewX(-22deg)}
+.gauge u{display:block;height:100%;width:62%;background:linear-gradient(90deg,#ffb020,#fff3b0);box-shadow:0 0 1vh #ffd23a99}
+.plate.ai .gauge u{width:30%}
+.glab{margin-top:.35vh;font:700 1.15vh/1 var(--cond);letter-spacing:.2em;color:#ffd98a99}
+
+/* turn pill, centred, tiny */
+.turn{position:absolute;left:50%;top:2.4vh;transform:translateX(-50%);z-index:26;display:grid;justify-items:center;gap:.1vh}
+.turn b{font:900 italic 3vh/1 var(--disp);color:#fff;text-shadow:0 .3vh 1.2vh #000}
+.turn small{font:700 1.15vh/1 var(--cond);letter-spacing:.24em;color:var(--gold)}
+
+/* top-left controls: quiet until you want them */
+.sys{position:absolute;left:1.4vh;top:11vh;display:flex;gap:.5vh;z-index:26}
+.sys button{width:4.6vh;height:3.3vh;background:#060d18a6;border:1px solid #ffffff1f;color:var(--dim);
+  font:700 1.2vh/1 var(--cond);letter-spacing:.12em;cursor:pointer;clip-path:polygon(0 0,100% 0,calc(100% - .7vh) 100%,0 100%)}
+.sys button.on{background:linear-gradient(180deg,#ffe176,#ffab1c);color:#2a1c00;border-color:#ffe9a8}
+
+/* ================= THE READ: what the matchup means, centre stage ================= */
+.read{position:absolute;left:50%;top:12.4vh;transform:translateX(-50%);z-index:24;display:grid;justify-items:center;gap:.5vh;text-align:center}
+.read .v{display:flex;align-items:center;gap:.8vh;padding:.45vh 1.5vh;
+  background:#ffb0201a;border:1px solid #ffb02059;clip-path:polygon(1.2vh 0,100% 0,calc(100% - 1.2vh) 100%,0 100%)}
+.read .v b{font:900 italic 2vh/1 var(--disp);letter-spacing:.03em;color:#ffe3a8}
+.read .v i{width:1.3vh;height:1.3vh;border-radius:50%;box-shadow:0 0 1vh currentColor}
+.read small{font:500 1.35vh/1.3 Inter;color:#cfe6ffa6}
+.read small u{text-decoration:none;color:var(--yellow);font-weight:700}
+
+/* ================= BENCH: a rail, not floating cards ================= */
+.bench{position:absolute;left:0;top:50%;transform:translateY(-50%);z-index:26;display:grid;gap:.6vh}
+.bench .b{position:relative;width:8.6vh;height:8.6vh;cursor:pointer;
+  background:#060d18 50% 12%/cover no-repeat;border-left:.4vh solid var(--c);
+  clip-path:polygon(0 0,100% 0,calc(100% - 1.6vh) 100%,0 100%);transition:transform .14s ease}
+.bench .b:hover{transform:translateX(.6vh)}
+.bench .b span{position:absolute;left:0;right:1.6vh;bottom:0;padding:.1vh .4vh;text-align:center;
+  font:700 1.1vh/1.5 var(--cond);letter-spacing:.14em;background:#000000b3;color:#bfe6ff}
+.bench .b.adv span{background:#17c26cd9;color:#04170e}
+.bench .b.cool{filter:grayscale(.75) brightness(.5)}
+.bench .b .cd{position:absolute;inset:0;display:grid;place-items:center;
+  font:900 italic 3vh/1 var(--disp);color:#fff;text-shadow:0 .2vh .8vh #000}
+
+/* ================= COMMAND: a fanned hand, angled, breaking the baseline ========= */
+.cmd{position:absolute;left:0;right:0;bottom:0;height:22vh;z-index:30;
+  background:linear-gradient(180deg,transparent,#010610f0 46%)}
+.energy{position:absolute;left:2vh;bottom:3vh;display:grid;gap:.6vh;width:22vh}
+.energy .row{display:flex;gap:.45vh;align-items:flex-end;height:3.2vh}
+.energy .row i{flex:1;height:100%;background:#ffffff14;transform:skewX(-20deg);box-shadow:inset 0 0 0 1px #ffffff14}
+.energy .row i.on{background:linear-gradient(180deg,#bfe6ff,#2d9cff);box-shadow:0 0 1.4vh #2d9cff8c}
+.energy .lab{display:flex;justify-content:space-between;align-items:baseline}
+.energy .lab b{font:900 italic 2.4vh/1 var(--disp);color:#cfe9ff}
+.energy .lab b s{text-decoration:none;font-size:1.3vh;color:var(--dim)}
+.energy .lab small{font:700 1.15vh/1 var(--cond);letter-spacing:.18em;color:#9fd8ff}
+
+.hand{position:absolute;left:50%;bottom:1.4vh;transform:translateX(-50%);display:flex;align-items:flex-end;gap:.9vh}
+.art{position:relative;width:12vh;aspect-ratio:3/4.05;cursor:pointer;transition:transform .14s ease;
+  background:linear-gradient(170deg,#101a2e,#070c17);box-shadow:0 1.6vh 3.4vh #000b;
+  clip-path:polygon(0 1.4vh,1.4vh 0,100% 0,100% calc(100% - 1.4vh),calc(100% - 1.4vh) 100%,0 100%);
+  display:grid;align-content:end;gap:.25vh;padding:.9vh;border:0}
+.art::before{content:"";position:absolute;inset:0;clip-path:inherit;
+  background:linear-gradient(170deg,var(--c,#5a6b88) 0%,transparent 42%);opacity:.5}
+.art:hover{transform:translateY(-1.2vh)}
+.art .cost{position:absolute;left:.7vh;top:.7vh;font:900 italic 2.4vh/1 var(--disp);color:var(--c);text-shadow:0 .2vh .6vh #000}
+.art b{position:relative;font:900 italic 1.9vh/1 var(--disp);letter-spacing:.01em;color:#eaf4ff}
+.art small{position:relative;font:500 1.05vh/1.25 Inter;color:#8fa8c8}
+.art.ult{width:13.6vh;--c:var(--purple)}
+.art.ult.off{opacity:.42;filter:grayscale(.55)}
+.art.ult .lock{position:absolute;right:.7vh;top:.8vh;font:700 1.1vh/1 var(--cond);letter-spacing:.1em;color:#ffd98a}
+
+.end{position:absolute;right:2vh;bottom:3vh;display:grid;gap:.5vh;width:18vh;justify-items:stretch}
+.end button{height:7vh;border:0;cursor:pointer;background:linear-gradient(180deg,#ffe176,#ff9f0a);color:#2a1c00;
+  font:900 italic 2.6vh/1 var(--disp);letter-spacing:.03em;box-shadow:0 1.4vh 3vh #ff9f0a40;
+  clip-path:polygon(1.6vh 0,100% 0,calc(100% - 1.6vh) 100%,0 100%)}
+.end .meta{display:flex;justify-content:space-between;font:700 1.15vh/1 var(--cond);letter-spacing:.14em;color:#9fd8ff}
+.end .meta u{text-decoration:none;color:var(--gold)}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="bg">
+    <i class="sky"></i><i class="sun"></i><i class="sun b"></i><i class="ridge"></i>
+    <i class="spire a"></i><i class="spire b"></i><i class="spire c"></i><i class="spire d"></i>
+    <div class="floor"><i></i></div><i class="clash"></i><i class="grade"></i>
+  </div>
+
+  <div class="fighters">
+    <i class="shadow you"></i><i class="shadow ai"></i>
+    <div class="fig you"><img id="figYou" alt=""></div>
+    <div class="fig ai"><img id="figAi" alt=""></div>
+  </div>
+
+  <div class="plate you" style="--c:var(--yellow)">
+    <div class="nm"><b>GOHAN</b><em>Super Saiyan 2</em></div>
+    <div class="hpwrap">
+      <div class="hp"><u></u><i style="left:20%"></i><i style="left:40%"></i><i style="left:60%"></i><i style="left:80%"></i></div>
+      <div class="hpn">8,206<s>/8,922</s></div>
+    </div>
+    <div class="gauge"><u></u></div><div class="glab">ULTIMATE 62%</div>
+  </div>
+
+  <div class="turn"><b>T7</b><small>YOUR TURN</small></div>
+
+  <div class="plate ai" style="--c:var(--red)">
+    <div class="nm"><em>First Form</em><b>FRIEZA</b></div>
+    <div class="hpwrap">
+      <div class="hp"><u></u><i style="left:20%"></i><i style="left:40%"></i><i style="left:60%"></i><i style="left:80%"></i></div>
+      <div class="hpn">7,410<s>/11,540</s></div>
+    </div>
+    <div class="gauge"><u></u></div><div class="glab">ULTIMATE 30%</div>
+  </div>
+
+  <div class="sys"><button>✕</button><button>🔇</button><button class="on">3×</button><button>AU</button></div>
+
+  <div class="read">
+    <div class="v"><i style="background:var(--yellow);color:var(--yellow)"></i><b>NO ADVANTAGE</b><i style="background:var(--red);color:var(--red)"></i></div>
+    <small>Yellow does nothing to Red — <u>tag Vegeta</u> for ×1.3</small>
+  </div>
+
+  <div class="bench">
+    <div class="b adv" style="--c:var(--red);background-image:url('atg/L_nx_vegeta_saiyan.webp')"><span>TAG · ×1.3</span></div>
+    <div class="b cool" style="--c:var(--green);background-image:url('atg/L_nx_piccolo_saiyan.webp')"><span class="cd">2</span></div>
+  </div>
+
+  <div class="cmd">
+    <div class="energy">
+      <div class="row"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>
+      <div class="lab"><b>5<s>/8</s> ENERGY</b><small>+3 NEXT TURN</small></div>
+    </div>
+    <div class="hand">
+      <div class="art" style="--c:#ff6a6a"><span class="cost">1</span><b>STRIKE</b><small>Physical · builds gauge</small></div>
+      <div class="art" style="--c:#2d9cff"><span class="cost">1</span><b>BLAST</b><small>Energy · builds gauge</small></div>
+      <div class="art" style="--c:#ffcc1f"><span class="cost">3</span><b>MASENKO</b><small>Massive single hit</small></div>
+      <div class="art ult off"><span class="cost">5</span><span class="lock">62% · LOCKED</span><b>FATHER-SON<br>KAMEHAMEHA</b><small>Needs a full gauge</small></div>
+    </div>
+    <div class="end">
+      <button>END TURN</button>
+      <div class="meta"><span>COMBO <u>×3</u></span><span>CARRY <u>5</u></span></div>
+    </div>
+  </div>
+</div>
+<script type="module">
+// the cut-out art is what makes them fighters standing on a stage instead of pictures in frames
+document.getElementById('figYou').src = 'atg/M_nx_gohan_ssj2.webp'
+document.getElementById('figAi').src = 'atg/L_nx_frieza_final.webp'
+</script>
+</body>
+</html>
