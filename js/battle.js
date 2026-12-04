@@ -2984,6 +2984,11 @@ export function startBattle(stage) {
   if (stage.rules?.ultStart) B.ai.gauge = Math.max(B.ai.gauge, stage.rules.ultStart)
   if (stage.youRules) { const yr = stage.youRules; for (const f of B.you.team) { f.pe = { ...(f.pe || {}) }; for (const [k, v] of Object.entries(yr)) if (k !== 'ultStart' && k !== 'teamDmg') f.pe[k] = typeof v === 'number' && typeof f.pe[k] === 'number' ? f.pe[k] + v : v } if (yr.ultStart) B.you.gauge = Math.max(B.you.gauge, yr.ultStart); if (yr.teamDmg) B.you.teamDmg = (B.you.teamDmg || 0) + yr.teamDmg }
   applyLeader(B.you); applyLeader(B.ai); applyAuras(B.you, 3); applyAuras(B.ai, (stage.level || 1) >= 5 ? 5 : 4); applyLinks(B.you); applyLinks(B.ai)
+  // Seven Stars: Leader Skills grant no Energy at all - Energy is too swingy a currency to put
+  // on one, and the sim had a +1 leader beating the same three cards 100-0. They give % instead.
+  // The side moving second gets +1 Energy to pay for the initiative (mirrors ran 63-70% to the
+  // first mover before this).
+  if (S7) { B.you.kiBonus = B.ai.kiBonus = 0; B.ai.ki = B.ai.ki + 1 }
   for (const side of [B.you, B.ai]) {
     const add = (f, dmg, dr) => { f.pe = { ...(f.pe || {}), dmg: ((f.pe || {}).dmg || 0) + dmg, dr: Math.min(70, ((f.pe || {}).dr || 0) + dr) } }
     for (const src of side.team) {
@@ -4025,7 +4030,7 @@ export function startBattle(stage) {
     }
     B.busy = true; controls()
     B.you.izaSnap = B.you.team.map(f => [f.hp, f.ko]); B.ai.izaSnap = B.ai.team.map(f => [f.hp, f.ko])
-    const s = B.ai; s.ki = Math.min(KI_MAX, s.ki + (turnPve && !s.pveTurns ? 0 : turnPve ? (S7 ? 3 : 1) : KI_PER_TURN) + (s.kiBonus || 0)); refill(s); s.switched = false; if (!turnPve) s.seq = []; startTurn(s); if (B.over) return; act(B.you).fort = 0
+    const s = B.ai; s.ki = Math.min(KI_MAX, s.ki + (turnPve && !s.pveTurns ? 0 : turnPve ? (S7 ? 3 : 1) : KI_PER_TURN) + (S7 ? 0 : s.kiBonus || 0)); refill(s); s.switched = false; if (!turnPve) s.seq = []; startTurn(s); if (B.over) return; act(B.you).fort = 0
     if (deadZone && s.dzSkippedTurn === B.turn - 1 && (s.skip || act(s).frozen)) {
       s.skip = 0
       act(s).frozen = 0
@@ -4176,7 +4181,7 @@ export function startBattle(stage) {
     B.busy = true; lvMyTurnAt = 0; controls()
     const s = B.ai
     if (lvFirstRemote) lvFirstRemote = false
-    else { s.ki = Math.min(KI_MAX, s.ki + (turnPve && !s.pveTurns ? 0 : turnPve ? (S7 ? 3 : 1) : KI_PER_TURN) + (s.kiBonus || 0)); refill(s); s.switched = false; if (!turnPve) s.seq = []; startTurn(s); if (B.over) return; act(B.you).fort = 0
+    else { s.ki = Math.min(KI_MAX, s.ki + (turnPve && !s.pveTurns ? 0 : turnPve ? (S7 ? 3 : 1) : KI_PER_TURN) + (S7 ? 0 : s.kiBonus || 0)); refill(s); s.switched = false; if (!turnPve) s.seq = []; startTurn(s); if (B.over) return; act(B.you).fort = 0
       if (deadZone && s.dzSkippedTurn === B.turn - 1 && (s.skip || act(s).frozen)) {
       s.skip = 0
       act(s).frozen = 0

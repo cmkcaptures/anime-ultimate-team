@@ -331,3 +331,6 @@ body.s7 #arena .ar-stage { font-family: Anton, sans-serif; font-style: italic; l
 .sc.r-R u { filter: saturate(.94) }
 .sc.r-M { box-shadow: 0 1.6vh 3.4vh #00060f99, 0 0 0 .28vh #ff6ad8, 0 0 3.4vh #c44bff7a }
 .sc.r-M .st { color: #ffd6fb }
+
+/* Seven Stars grants +3 Energy a turn, not the main game's +1 */
+body.s7 #arena#arena.v3.turn-pve .ar-ki::after { content: "+3 NEXT TURN" }

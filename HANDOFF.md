@@ -440,3 +440,4 @@ Engine helpers on `E`: `orb(x,y,r,C,a)`, `beam(sx,sy,len,base,t,a,layers,dir)`, 
 - Seven Stars Fighters screen reworked: rarity tabs, sort, denser grid, OVR badges.
 - Seven Stars Squad screen reworked: scrolling collection strip, real rarity filter, slot hint.
 - Seven Stars roster wave 3: Buu and Cell sagas, 14 cards, 30 fighters total.
+- Seven Stars balance pass: leader Energy removed, second-mover compensation, sim tool added.

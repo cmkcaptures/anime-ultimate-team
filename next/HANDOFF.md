@@ -189,3 +189,24 @@ Adds the **Majin** category to `S7_CATS`.
 - **Rare** - Vegeta SSJ (80), Goku SSJ (80), Buuhan (80), Android 16 (79), Imperfect Cell (76)
 Note the deliberate inversion: the *first* Super Saiyan transformations of Goku and Vegeta are
 Extremes, while their later awakened forms are Mythic. Rarity tracks the moment, not the character.
+
+## Balance pass (2026-12-04)
+`node tools/s7-balance.cjs [runs]` runs whole 3v3 battles headlessly (both sides driven by the PvE
+brain) and prints win rates, average turns and a diagnostics block. Run it after any kit or stat change.
+
+What it found and what changed:
+1. **Leader Skill Energy was an auto-win.** `lead.ki` granted +1 Energy *per turn* on a base of 3,
+   compounding into a 100-0 win over the same three cards under a +0 leader. All nine S7 leaders had
+   their `ki` removed and their `pct` raised by 4 in exchange, and the engine now zeroes `kiBonus` in
+   S7. Don't put Energy back on a Leader Skill.
+2. **The first mover won mirrors 63-70%.** The side moving second (always the AI in PvE) now starts
+   with +1 Energy. Mirrors run 50/50 at 60 runs.
+3. Cards carried 2-3 categories; they now carry 4.4 on average, so squad building has room.
+
+Where it sits now (60 runs each):
+- mirrors 50/50 · Rare vs Rare 47%
+- a team **built around its leader beats an unbuilt team of a higher rarity** (built Legendary beats
+  the mixed Mythic core 100%)
+- with synergy equal, rarity wins (built Mythic beats built Legendary 100% both ways)
+- built Rare vs mixed Legendary 2%, so rarity still floors out
+- fights last 11-24 turns
