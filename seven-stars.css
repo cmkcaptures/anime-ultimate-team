@@ -1580,3 +1580,10 @@ body.s7 .ss-page .ss-grid { opacity: .35 }
    Was rarity-coloured, so a red Mythic and a yellow Mythic got the same gold/pink frame. */
 .sc.r-R, .sc.r-L, .sc.r-M { box-shadow: 0 1.4vh 3vh #00060f99, 0 0 0 .26vh var(--col), 0 0 2.2vh color-mix(in srgb, var(--col) 45%, transparent) !important }
 .sc.lead, .ss-squad-page .sc.lead { box-shadow: 0 1.4vh 3vh #00060f99, 0 0 0 .34vh var(--col), 0 0 3.2vh color-mix(in srgb, var(--col) 65%, transparent) !important }
+
+/* Squad inside the shell: the page lost the top bar + bottom nav space, so pull the rows up
+   and drop the collection tray to just above the ticker - it was covering the lineup bench. */
+body.s7 .ss-squad-page .ss-teams { top: 2vh }
+body.s7 .ss-squad-page .ss-front { top: 8.5vh }
+body.s7 .ss-squad-page .ss-bench { top: 41vh }
+body.s7 .ss-squad-page .ss-coll { bottom: 4.2vh }

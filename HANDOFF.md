@@ -465,3 +465,4 @@ Engine helpers on `E`: `orb(x,y,r,C,a)`, `beam(sx,sy,len,base,t,a,layers,dir)`, 
 - 2026-12-04 S7 switched to the old game's shell (sidebar/top bar/profile/missions) with a Dragon Ball theme; new tile hub replaces the S7 home
 - 2026-12-04 S7 inner pages rethemed to Dragon Ball orange (cyan chrome swapped, flat dark panels w/ page-colour edge, italic condensed headings)
 - 2026-12-04 S7 card frames now use the fighter's colour (--col), not rarity
+- 2026-12-04 S7 squad: collection tray no longer covers the bench (page scroll locked, rows pulled up for the shell)
