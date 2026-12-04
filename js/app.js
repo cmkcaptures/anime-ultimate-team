@@ -16,7 +16,7 @@ import { initBattle, battlePage, startBattle, tutorial, seenTutorial, synergy, b
 const ARCH_ICON = { Protagonist: '🔥', Rival: '⚡', Mentor: '📖', Sovereign: '👑', Monster: '👹', Blademaster: '⚔️', Tactician: '🧠', Berserker: '💥', Guardian: '🛡️', Heroine: '🌸', Speedster: '💨' }
 const auraTag = t => t.startsWith('ARCH:') ? (ARCH_ICON[t.slice(5)] || '') + ' ' + t.slice(5) : t.startsWith('S:') ? ANAME(t.slice(2)) : t
 import * as ACC from './account.js?v=claude-backup-1'
-import { installS7 } from './seven-stars.js?v=s7b1'
+import { installS7 } from './seven-stars.js?v=s7f1'
 import { introDue, playIntro } from './intro.js?v=intro9'
 import { sfx, sfxOn, music, musicOn } from './sfx.js?v=claude-music-2'
 // ANIME ULTIMATE TEAM — app shell + pages
@@ -1407,7 +1407,7 @@ const bootDone = () => { const o = document.getElementById('boot'); if (o) { o.c
   await showPatchNotes(P, async version => !(await act('ackPatchNotes', { version })).error)
   try { await showArrivals({ P, POOL, cardImg, eff, ANAME, act, ascPreview: c => ascendCard({ ...eff(c), ascension: c.ascension }) }) } catch (e) { console.warn('arrivals', e) }
   if (window.AUT_NEXT) document.body.classList.add('next-mode')
-  if (window.AUT_NEXT) installS7({ PAGES, P: () => P, presets: () => ST.presets || [], tutorial, seenTutorial, openPatchNotes: () => showPatchNotes(P, async version => !(await act('ackPatchNotes', { version })).error, true), get BYKEY() { return BYKEY }, eff, owned, leaderInfo, teamPower, act, go, toast, rerender, startBattle, level: () => (ST.level && ST.level.lv) || 1 })
+  if (window.AUT_NEXT) installS7({ PAGES, P: () => P, soundButtons: () => SND, presets: () => ST.presets || [], tutorial, seenTutorial, openPatchNotes: () => showPatchNotes(P, async version => !(await act('ackPatchNotes', { version })).error, true), get BYKEY() { return BYKEY }, eff, owned, leaderInfo, teamPower, act, go, toast, rerender, startBattle, level: () => (ST.level && ST.level.lv) || 1 })
   go(PAGES[name] ? name : (window.AUT_NEXT ? 'team' : 'home'), rest.join('-') || null, { silent: !hsh })
   setInterval(async () => {
     if (document.hidden || document.body.classList.contains('in-battle') || document.body.classList.contains('in-opener')) return
@@ -1717,6 +1717,9 @@ function shopHero(el) {
 }
 
 // ================= UI sounds + mute toggle =================
+// Seven Stars borrows these same three buttons (sound, music, Anime Radio) for its own top bar,
+// so it gets the same toggles and the same radio panel rather than copies.
+const SND = []
 document.addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.closest('#nav') && !b.closest('#opener')) sfx(b.classList.contains('btn') ? 'click' : 'soft') }, true)
 {
   const t = document.createElement('button'); t.className = 'cur sndbtn'; t.setAttribute('aria-label', 'Sound on or off')
@@ -1727,7 +1730,9 @@ document.addEventListener('click', e => { const b = e.target.closest('button'); 
   const mdraw = () => { m.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 17.5A2.5 2.5 0 1 1 6.5 15H9V5l11-2v12.5a2.5 2.5 0 1 1-2.5-2.5H20V7L11 8.6v8.9Z"/></svg>'; m.classList.toggle('off', !musicOn()) }
   m.onclick = () => { musicOn(!musicOn()); mdraw() }; mdraw()
   t.after(m)
-  m.after(radioButton())
+  const rb = radioButton()
+  m.after(rb)
+  SND.push(t, m, rb)
 }
 
 let retryFight = null

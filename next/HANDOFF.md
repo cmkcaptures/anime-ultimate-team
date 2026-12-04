@@ -448,3 +448,28 @@ teamPreset / teamPresetLoad (Seven Stars has its own save, so no clash with AUT)
 P.team is always the squad in play; switching tabs saves it into the tab you leave and
 loads the one you pick. The active tab is remembered in localStorage 's7-squadTab'.
 An empty tab loads an empty squad (story then asks for three fighters).
+
+## Fighters screen rebuild, IN SQUAD tag, music
+**IN SQUAD.** Was a `::before` on the card - but Mythic cards already use `::before` for their
+full-card holo (inset:0), so on Mythics the label inherited that and painted the whole card
+gold. It's now a real element: sCard takes `tag: 'IN SQUAD'` and renders `.tg`, a small
+skewed pill top-right. Both the Fighters grid and the Squad collection use it.
+
+**Fighters screen** (`.ssf`, fighters() + showcase() + liven() in seven-stars.js):
+- Left: a showcase of the picked fighter on a stage in their colour - slow-spinning rays,
+  pulsing aura, their name drifting huge in outline behind them, rising particles, a light
+  sweep across the art, the art floating. Info column over it: tier + colour + in-squad tags,
+  name, version, OVR that counts up, six stat bars that fill in, leader / Z ability / colour
+  matchup / special / ultimate lines, categories, and EDIT SQUAD / ADD TO SQUAD.
+- Right: the roster at 19vh-wide cards (about double the old size), staggered entrance,
+  lift on hover, the selected card pulses in its colour.
+- Picking a card ONLY swaps the showcase (no X.rerender), so the grid doesn't replay its
+  entrance or lose its scroll position on every click.
+- The roster is flex-wrap with a fixed card width, NOT a CSS grid: the cards have no in-flow
+  content, and grid sized its rows from that (~90px) instead of the aspect ratio, so the
+  cards overlapped into strips.
+
+**Sound / music / Anime Radio.** app.js builds these three buttons for the main header,
+which Seven Stars' full-screen pages cover. They're kept in `SND` and handed over as
+`X.soundButtons()`; wire() moves (not clones) them into `.ss-snd` in every page's top bar,
+so they keep their state, handlers and the radio panel.

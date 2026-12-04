@@ -45,7 +45,7 @@ function sigBlock(c, cls = 'ss-prof-mv') {
   return `<div class="${cls} ss-sig"><span class="lab">ULTIMATE</span><b>${esc(c.mv || '')}</b>
     <p>${esc(c.ultD)}</p></div>`
 }
-function sCard(c, { cls = '', w = '', name = true, key = true, ovr = false } = {}) {
+function sCard(c, { cls = '', w = '', name = true, key = true, ovr = false, tag = '' } = {}) {
   if (!c) return `<div class="sc-empty ${cls}" style="${w ? 'width:' + w : ''}">+</div>`
   // The colour is the card's frame (Legends-style), and its gem rides inside the rarity badge
   // rather than on top of it - it used to sit at the same corner and covered the first letters.
@@ -54,6 +54,7 @@ function sCard(c, { cls = '', w = '', name = true, key = true, ovr = false } = {
     <u style="background-image:url('${c.url}')"></u>
     <span class="rr"><i class="cl c-${col}"></i>${RNAME[c.r] || 'CARD'}</span><span class="st">${stars(c.dia)}</span>
     ${ovr ? `<span class="ov">${c.ovr || 0}</span>` : ''}
+    ${tag ? `<span class="tg">${esc(tag)}</span>` : ''}
     ${name ? `<span class="nm"><b>${esc(c.name)}</b><s>${esc(c.ver || '')}</s></span>` : ''}</div>`
 }
 function logo() { return `<div class="ss-logo"><b>SEVEN</b><b>STARS</b></div>` }
@@ -62,6 +63,7 @@ function topBar(title) {
   return `${logo()}${title ? `<h1 class="ss-title">${esc(title)}</h1>` : ''}
     <div class="ss-cur"><span class="ss-pill gem glass ch"><i></i>${(P.premium || 0).toLocaleString()}</span>
     <span class="ss-pill coin glass ch"><i></i>${(P.coins || 0).toLocaleString()}</span>
+    <span class="ss-snd"></span>
     <button class="ss-news glass ch" data-ss="howto">HOW TO PLAY</button>
     <button class="ss-news glass ch" data-ss="patch">NEWS</button>
     <button class="ss-gear glass">${IC.gear}</button></div>`
@@ -74,6 +76,9 @@ function bottomNav(active) {
 }
 const layers = () => `<div class="ss-grid"></div><div class="ss-mote"></div>`
 function wire(el) {
+  // Seven Stars pages are full-screen and cover the main header, so move its sound / music /
+  // radio buttons into this page's top bar. Moving (not cloning) keeps their state and handlers.
+  { const slot = el.querySelector('.ss-snd'); if (slot && X.soundButtons) slot.append(...X.soundButtons()) }
   el.querySelectorAll('[data-ss]').forEach(b => b.onclick = () => { const k = b.dataset.ss; if (k === 'menu') return X.toast('Menu coming soon'); if (k === 'patch') return X.openPatchNotes && X.openPatchNotes(); if (k === 'howto') return X.tutorial && X.tutorial(); X.go(k) })
 }
 const squadCards = () => X.P().team.map(k => k && X.BYKEY[k]).map(c => c ? X.eff(c) : null)
@@ -152,7 +157,7 @@ function squad(el) {
         <small>FILLING <i>${SLOTN[SEL]}</i></small>
         <div class="ss-filt">${['ALL', 'M', 'L', 'R'].map(r => `<button class="glass ch ${r === SRAR ? 'on' : ''}" data-srar="${r}">${r === 'ALL' ? 'ALL' : r === 'M' ? 'MYTHIC' : r === 'L' ? 'LEGEND' : 'RARE'}</button>`).join('')}</div>
       </div>
-      <div class="ss-row">${pool.map(c => sCard(c, { ovr: true, cls: P.team.includes(c.key) ? 'lead used' : '', name: false })).join('') || '<p class="ss-fnone">Nothing at that rarity.</p>'}</div></div>
+      <div class="ss-row">${pool.map(c => sCard(c, { ovr: true, cls: P.team.includes(c.key) ? 'used' : '', tag: P.team.includes(c.key) ? 'IN SQUAD' : '', name: false })).join('') || '<p class="ss-fnone">Nothing at that rarity.</p>'}</div></div>
     <div class="ss-vig"></div>${bottomNav('team')}`
   el.querySelectorAll('[data-slot]').forEach(s => s.onclick = () => { SEL = +s.dataset.slot; X.rerender() })
   el.querySelectorAll('.ss-coll .sc[data-key]').forEach(b => b.onclick = async () => {
@@ -203,37 +208,74 @@ function fighters(el) {
     : FSORT === 'rar' ? (RORDER[rOf(x)] - RORDER[rOf(y)]) || (y.ovr || 0) - (x.ovr || 0)
     : (y.ovr || 0) - (x.ovr || 0) || x.name.localeCompare(y.name))
   const cur = list.find(c => c.key === FSEL) || list[0] || null
-  el.classList.add('ss-page', 'ss-squad-page', 'ss-fighters-page')
+  const inSq = c => P.team.includes(c.key)
+  el.classList.add('ss-page', 'ss-fighters-page', 'ssf')
   el.innerHTML = `${layers()}${topBar('FIGHTERS')}
-    <div class="ss-pool" style="left:16vh;top:20vh;width:46vh;height:46vh"></div>
-    <div class="ss-fbar">
-      <div class="ss-fcount"><b>${list.length}</b><small>FIGHTER${list.length === 1 ? '' : 'S'}</small></div>
-      <div class="ss-frar">${['ALL', 'M', 'L', 'R'].map(r => `<button class="${r === FRAR ? 'on' : ''} ${r !== 'ALL' && !rc[r] ? 'nil' : ''}" data-rar="${r}">${r === 'ALL' ? 'ALL' : S7_RARITY[r]}${r !== 'ALL' ? `<i>${rc[r]}</i>` : ''}</button>`).join('')}</div>
-      <div class="ss-fsort">${Object.keys(SORTS).map(k => `<button class="${k === FSORT ? 'on' : ''}" data-sort="${k}">${SORTS[k]}</button>`).join('')}</div>
-    </div>
-    <div class="ss-ffilt">${cats.map(c => `<button class="glass ch ${c === FFIL ? 'on' : ''}" data-fil="${esc(c)}">${esc(c.toUpperCase())}</button>`).join('')}</div>
-    <div class="ss-fgrid">${list.map(c => sCard(c, { ovr: true, cls: (cur && c.key === cur.key ? 'sel ' : '') + (P.team.includes(c.key) ? 'inteam' : '') })).join('')}
-      ${list.length ? '' : '<p class="ss-fnone">No fighters match that filter.</p>'}</div>
-    ${cur ? `<aside class="ss-panel glass ch2">
-      <div class="ss-pn"><h2>${esc(cur.name)}</h2>${P.team.includes(cur.key) ? '<span class="ss-badge">IN SQUAD</span>' : ''}</div>
-      <div style="display:flex;gap:.6vh;align-items:center"><span class="ss-ver">${esc(cur.ver || '')}</span><span class="ss-stars">${stars(cur.dia)}</span></div>
-      <div class="ss-fovr"><small>OVR</small><b>${cur.ovr || 0}</b><span class="chip ki">${esc(cur.role || 'FIGHTER')}</span></div>
-      <div class="ss-fstats">${['PWR', 'SPD', 'ENG', 'TEC', 'DEF', 'IQ'].map((k, i) => `<div><small>${k}</small><b>${(cur.st || [])[i] ?? '-'}</b></div>`).join('')}</div>
-      <div class="ss-fcats">${(cur.cat || []).map(t => `<span class="chip ki">${esc(t.toUpperCase())}</span>`).join('') || '<span class="chip ki">NO CATEGORIES</span>'}</div>
-      ${cur.lead ? `<div class="ss-skill"><span class="lab">LEADER SKILL</span><b>${esc(cur.lead.cats.join(' & ').toUpperCase())}</b>
-        <ul><li>+${cur.lead.pct}% HP</li><li>+${cur.lead.pct}% ATK &amp; DEF</li>${cur.lead.ki ? `<li>+${cur.lead.ki} Energy per turn</li>` : ''}</ul></div>` : ''}
-      <div class="ss-z"><span class="lab cy">Z ABILITY</span><p>${esc((cur.pas?.d || '').split('Z Ability:')[1] || '—')}</p></div>
-      ${colourBlock(cur)}
-      ${sigBlock(cur)}
-      <button class="ss-btn y ss-save" data-ss="team"><b>EDIT SQUAD</b></button></aside>` : ''}
+    <section class="ssf-stage">${cur ? showcase(cur, inSq(cur)) : ''}</section>
+    <section class="ssf-side">
+      <div class="ssf-bar">
+        <div class="ssf-count"><b>${list.length}</b><small>FIGHTER${list.length === 1 ? '' : 'S'}</small></div>
+        <div class="ssf-seg">${['ALL', 'M', 'L', 'R'].map(r => `<button class="${r === FRAR ? 'on' : ''} ${r !== 'ALL' && !rc[r] ? 'nil' : ''}" data-rar="${r}">${r === 'ALL' ? 'ALL' : S7_RARITY[r]}${r !== 'ALL' ? `<i>${rc[r]}</i>` : ''}</button>`).join('')}</div>
+        <div class="ssf-seg ssf-sort">${Object.keys(SORTS).map(k => `<button class="${k === FSORT ? 'on' : ''}" data-sort="${k}">${SORTS[k]}</button>`).join('')}</div>
+      </div>
+      <div class="ssf-cats">${cats.map(c => `<button class="${c === FFIL ? 'on' : ''}" data-fil="${esc(c)}">${esc(c.toUpperCase())}</button>`).join('')}</div>
+      <div class="ssf-grid">${list.map((c, i) => sCard(c, { ovr: true, tag: inSq(c) ? 'IN SQUAD' : '', cls: (cur && c.key === cur.key ? 'sel ' : '') }).replace('<div class="sc ', `<div style="--i:${Math.min(i, 24)}" class="sc `)).join('')}
+        ${list.length ? '' : '<p class="ss-fnone">No fighters match that filter.</p>'}</div>
+    </section>
     <div class="ss-vig"></div>${bottomNav('cards')}`
   el.querySelectorAll('[data-fil]').forEach(b => b.onclick = () => { FFIL = b.dataset.fil; X.rerender() })
   el.querySelectorAll('[data-rar]').forEach(b => b.onclick = () => { FRAR = b.dataset.rar; X.rerender() })
   el.querySelectorAll('[data-sort]').forEach(b => b.onclick = () => { FSORT = b.dataset.sort; X.rerender() })
-  el.querySelectorAll('.ss-fgrid .sc[data-key]').forEach(b => b.onclick = () => { FSEL = b.dataset.key; X.rerender() })
+  // Picking a card only swaps the showcase. A full re-render would replay the whole grid's
+  // entrance and lose the scroll position every click.
+  const stage = el.querySelector('.ssf-stage')
+  el.querySelectorAll('.ssf-grid .sc[data-key]').forEach(b => b.onclick = () => {
+    const c = list.find(x => x.key === b.dataset.key); if (!c || FSEL === c.key && stage.firstElementChild) return
+    FSEL = c.key
+    el.querySelectorAll('.ssf-grid .sc.sel').forEach(x => x.classList.remove('sel')); b.classList.add('sel')
+    stage.innerHTML = showcase(c, inSq(c)); liven(stage); wire(stage)
+  })
+  liven(stage)
   wire(el)
 }
 
+// The showcase: the picked fighter big on a living stage in their own colour.
+const STAT_N = ['PWR', 'SPD', 'ENG', 'TEC', 'DEF', 'IQ']
+function showcase(c, inSquad) {
+  const col = esc(c.t || 'red'), r = rOf(c)
+  const z = ((c.pas && c.pas.d) || '').split('Z Ability:')[1]
+  const pts = Array.from({ length: 18 }, (_, i) => `<i style="--x:${(i * 37) % 100}%;--d:${(i * 0.53) % 6}s;--s:${0.6 + (i % 5) * 0.22}"></i>`).join('')
+  return `<div class="ssf-scene c-${col}">
+      <i class="ssf-rays"></i><i class="ssf-aura"></i>
+      <div class="ssf-ghost"><span>${esc(c.name)} · ${esc(c.name)} · ${esc(c.name)} · </span><span>${esc(c.name)} · ${esc(c.name)} · ${esc(c.name)} · </span></div>
+      <div class="ssf-pts">${pts}</div>
+      <div class="ssf-art"><img src="${c.url}" alt="" draggable="false"><i class="ssf-sweep"></i></div>
+      <i class="ssf-floor"></i>
+    </div>
+    <div class="ssf-info c-${col}">
+      <div class="ssf-tags"><span class="ssf-tier t-${r}">${S7_TIER[r] || ''}</span><span class="ssf-col"><i></i>${CNAME[c.t] || ''}</span>${inSquad ? '<span class="ssf-insq">IN SQUAD</span>' : ''}</div>
+      <h2 class="ssf-name">${esc(c.name)}</h2>
+      <div class="ssf-ver">${esc(c.ver || '')} <span>${stars(c.dia)}</span></div>
+      <div class="ssf-ovr"><b data-count="${c.ovr || 0}">0</b><small>OVR</small><span>${esc(c.role || 'FIGHTER')}</span></div>
+      <div class="ssf-stats">${STAT_N.map((k, i) => { const v = (c.st || [])[i] ?? 0; return `<div><small>${k}</small><u><s style="--v:${Math.max(0, Math.min(100, v))}%;--k:${i}"></s></u><b>${v}</b></div>` }).join('')}</div>
+      <div class="ssf-lines">
+        ${c.lead ? `<p><em>LEADER</em><b>${esc(c.lead.cats.join(' & ').toUpperCase())}</b> +${c.lead.pct}% HP, ATK &amp; DEF${c.lead.ki ? ' · +' + c.lead.ki + ' Energy a turn' : ''}</p>` : ''}
+        ${z ? `<p><em>Z ABILITY</em>${esc(z.trim())}</p>` : ''}
+        <p><em>COLOUR</em>Beats <b class="c-${beatsOf(c.t)}">${CNAME[beatsOf(c.t)] || ''}</b> · weak to <b class="c-${losesTo(c.t)}">${CNAME[losesTo(c.t)] || ''}</b></p>
+        ${c.mv ? `<p><em>SPECIAL</em><b>${esc(c.mv)}</b></p>` : ''}
+        ${c.ultD ? `<p class="ult"><em>ULTIMATE</em>${esc(c.ultD)}</p>` : r === 'R' ? '<p><em>ULTIMATE</em>Extreme units have no Ultimate.</p>' : ''}
+      </div>
+      <div class="ssf-chips">${(c.cat || []).map(t => `<span>${esc(t.toUpperCase())}</span>`).join('')}</div>
+      <button class="ss-btn y ssf-go" data-ss="team"><b>${inSquad ? 'EDIT SQUAD' : 'ADD TO SQUAD'}</b></button>
+    </div>`
+}
+// count the OVR up so a new pick lands with a bit of life
+function liven(root) {
+  const b = root.querySelector('[data-count]'); if (!b) return
+  const to = +b.dataset.count, t0 = performance.now(), D = 650
+  const step = t => { const k = Math.min(1, (t - t0) / D); b.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step) }
+  requestAnimationFrame(step)
+}
 
 // ---------------- STORY ----------------
 let SAGA = 0
