@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Signature FX · Seven Stars</title>
+<base href="../">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@500;600;700&family=Sofia+Sans+Extra+Condensed:ital,wght@1,900&display=swap">
+<link rel="stylesheet" href="ult-fx.css?v=claude-ta-2">
+<link rel="stylesheet" href="super-fx.css?v=sx24">
+<style>
+  :root { --bg: #080a14; --line: #2fb8ff3d; --cy: #9fd8ff }
+  * { box-sizing: border-box }
+  body { margin: 0; background: radial-gradient(1200px 700px at 50% -10%, #152246, var(--bg)); color: #e8f2ff;
+    font: 400 15px/1.4 Inter, system-ui, sans-serif; min-height: 100vh }
+  header { padding: 22px 26px 10px; display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap }
+  h1 { margin: 0; font: 900 italic 30px/1 'Sofia Sans Extra Condensed', sans-serif; letter-spacing: .02em }
+  .sub { color: var(--cy); opacity: .8; font-size: 13px }
+  .bar { padding: 0 26px 14px; display: flex; gap: 8px; flex-wrap: wrap }
+  .bar button { padding: 6px 14px; background: #ffffff0f; border: 1px solid var(--line); color: var(--cy);
+    font: 400 13px/1.6 Anton, sans-serif; font-style: italic; letter-spacing: .1em; cursor: pointer }
+  .bar button.on { background: linear-gradient(180deg, #ffe176, #ffb020); color: #2a1c00; border-color: #ffe9a8 }
+  .grid { padding: 0 26px 40px; display: grid; gap: 10px;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)) }
+  .row { display: grid; grid-template-columns: 56px 1fr auto; align-items: center; gap: 12px; padding: 9px 12px;
+    background: #ffffff0a; border: 1px solid var(--line); cursor: pointer; transition: background .14s, border-color .14s }
+  .row:hover { background: #2fb8ff24; border-color: #2fb8ffa8 }
+  .row.miss { opacity: .45 }
+  .row u { display: block; width: 56px; height: 74px; background: #0b1020 50% 16% / cover no-repeat; border: 1px solid #ffffff26 }
+  .row .m { min-width: 0 }
+  .row b { display: block; font: 400 17px/1.1 Anton, sans-serif; font-style: italic; color: #ffd98a;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+  .row small { display: block; color: var(--cy); font-size: 11.5px; opacity: .85;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+  .row i { font-style: normal; font-size: 10px; color: #8ea8c8; font-family: ui-monospace, monospace }
+  .row span.go { padding: 4px 10px; background: linear-gradient(180deg, #ffe176, #ffb020); color: #2a1c00;
+    font: 400 12px/1.5 Anton, sans-serif; font-style: italic; letter-spacing: .1em }
+  .note { padding: 0 26px 30px; color: #8ea8c8; font-size: 12.5px; max-width: 70ch }
+</style>
+</head>
+<body>
+<header><h1>SIGNATURE FX</h1><span class="sub">click to play the cutscene · tap or SKIP to cut it short</span></header>
+<div class="bar" id="bar"></div>
+<div class="grid" id="grid"></div>
+<p class="note" id="note"></p>
+<script type="module">
+import { SIG, superCut, hasSuper } from '../js/super-fx.js?v=s7sig7'
+
+const cards = await fetch('cards-list.json').then(r => r.json())
+// a card can claim a cutscene by sigKey or by having the same id, which is how super-fx maps them
+const sigOf = c => c.sigKey && SIG[c.sigKey] ? c.sigKey : SIG[c.id] ? c.id : null
+const owners = {}
+for (const c of cards) { const k = sigOf(c); if (k && !owners[k]) owners[k] = c }
+
+const keys = Object.keys(SIG)
+const SETS = {
+  'SEVEN STARS': k => (owners[k] || {}).next,
+  'EVERYTHING ELSE': k => owners[k] && !owners[k].next,
+  'NO CARD YET': k => !owners[k],
+  ALL: () => true,
+}
+let set = 'ALL'
+
+// a stand-in so a cutscene with no card on it is still watchable
+const dummy = { name: 'NO CARD', ver: '', mv: 'ULTIMATE', url: '', fx: .5, fy: .25 }
+const foe = cards.find(c => c.next && /saibamen/.test(c.id)) || cards[0]
+
+function draw() {
+  bar.innerHTML = Object.keys(SETS).map(s => `<button data-set="${s}" class="${s === set ? 'on' : ''}">${s}</button>`).join('')
+  const list = keys.filter(k => SETS[set](k))
+  grid.innerHTML = list.map(k => {
+    const c = owners[k]
+    return `<div class="row ${c ? '' : 'miss'}" data-k="${k}">
+      <u style="background-image:url('${c ? c.url : ''}')"></u>
+      <div class="m"><b>${c ? (c.mv || 'ULTIMATE') : k}</b>
+        <small>${c ? c.name + (c.ver ? ' · ' + c.ver : '') : 'no card uses this yet'}</small>
+        <i>${k}</i></div>
+      <span class="go">PLAY</span></div>`
+  }).join('')
+  note.textContent = list.length + ' of ' + keys.length + ' cutscenes shown. '
+    + keys.filter(k => !owners[k]).length + ' have no card on them.'
+  bar.querySelectorAll('[data-set]').forEach(b => b.onclick = () => { set = b.dataset.set; draw() })
+  grid.querySelectorAll('[data-k]').forEach(b => b.onclick = () => play(b.dataset.k))
+}
+function play(k) {
+  const c = owners[k] || { ...dummy, sigKey: k }
+  superCut(c, c.mv || 'ULTIMATE', SIG[k].col || '#ffd23a', false, foe, 123456, () => {}, false)
+}
+draw()
+window.SIG = SIG; window.hasSuper = hasSuper
+</script>
+</body>
+</html>

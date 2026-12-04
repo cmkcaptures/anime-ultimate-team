@@ -306,3 +306,24 @@ nothing. `ultOf()` also names a signature card's own move now, so the button rea
 Still wrong, not fixed: the battle tutorial (`STEPS` in battle.js) and the help entry in app.js
 describe the main game's rules — one action per turn, 3 Energy to start, Ultimate 4 Energy. All
 of that is wrong in Seven Stars, which needs its own tutorial rather than a patched number.
+
+## Signature cutscenes + FX lab — 2026-12-04
+
+`next/sigfx.html` — standalone page, every entry in `SIG` (js/super-fx.js) with a PLAY button,
+filtered by Seven Stars / everything else / no card yet. It calls `superCut()` directly, so no
+battle is involved. This replaces the old `?supers` query-param list in app.js, which only showed
+cutscenes whose SIG key matched a card id in the current POOL (so in Seven Stars it showed almost
+nothing).
+
+All six Mythics now have a cutscene:
+- `nx_gohan_ssj2` and `nx_goku_ssj_rage` reuse the existing `gohan_father_son` and `goku_ss`
+  scripts via `sigKey` — they were already written and matched the move exactly.
+- `nx_great_ape_vegeta`, `nx_kid_buu`, `nx_trunks_ssj`, `nx_goku_vegeta_buu` are new SIG entries.
+
+### Gotchas
+- `sigFor()` matches on `card.sigKey` first, then `card.id`. A Mythic with neither falls through
+  to the generic cut-in, which is why these looked like they had "no effects".
+- Super Breath was originally `H * .46` wide with a solid white core, which buried the card art.
+  Wide beams need a thin core — the card is the thing being looked at.
+- super-fx.js is imported in four places (battle.js, app.js, next/next.js, next/sigfx.html). They
+  must all carry the same `?v=` tag or check.js fails: two copies of the module load otherwise.

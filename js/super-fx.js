@@ -281,6 +281,81 @@ export const SIG = {
       const head = ease.inout(seg(p, .3, .95)), path = u => [cx + (tx + 80 - cx) * u, cy + Math.sin(u * 8 + t * .004) * H * .22 * Math.sin(u * Math.PI)]
       E.dragon(path, head, [210, 230, 255], a, t, H)
       for (let i = 0; i < 6; i++) { const [x, y] = path(R() * head); E.add({ x, y, vx: (R() - .5) * 8, vy: -2 - R() * 4, s: 2, d: .03, c: WHITE }) } } },
+  // ---- Seven Stars Mythics ----
+  nx_great_ape_vegeta: { col: '#c98bff', long: 1, clearTitle: true, quote: '"Look at the moon, Kakarot."',
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // the ape rears back, then a mouth cannon takes the whole screen
+      const VIO = [190, 130, 255], MOON = [240, 235, 255], jaw = ease.out(seg(p, 0, .48)), fire = ease.out(seg(p, .48, .8))
+      // the moon behind him, swelling as he winds up
+      E.orb(W * .18, H * .2, H * (.07 + .05 * jaw), MOON, a * .8)
+      if (p < .48) { E.text(p < .24 ? 'TEN TIMES…' : 'THE POWER!!', W * .5, H * .2, p < .24 ? 90 : 120, p < .24 ? WHITE : [230, 200, 255], a, -.05)
+        for (let i = 0; i < 9; i++) { const an = R() * 6.283, d = H * (.16 + R() * .16); E.add({ x: cx + Math.cos(an) * d, y: cy + Math.sin(an) * d, vx: -Math.cos(an) * 10, vy: -Math.sin(an) * 10, s: 2.6, d: .045, f: 1, c: R() < .4 ? MOON : VIO }) }
+        E.aura(cx, cy + H * .06, H * .5, H * .7, VIO, t, a * jaw)
+        for (let q = 0; q < 2; q++) E.bolt(cx + (R() - .5) * 240, cy + (R() - .5) * 240, cx, cy, VIO, a * jaw, 6, 22) }
+      else if (p < .6) E.text('BURST!!', W * .5, H * .2, 170 * ease.back(seg(p, .48, .57)), [235, 195, 255], a, -.06)
+      E.orb(cx, cy, H * (.03 + .1 * jaw) * (fire > 0 ? 1.5 : 1), VIO, a)
+      // no narrow core: this one is a wall, which is the point of it hitting the whole team
+      if (fire > 0) { const len = (W + 80 - cx) * fire
+        // wide, but the white core stays thin: a solid wall buries the card art, and the card is
+        // the thing being looked at
+        E.beam(cx, cy, len, H * .3, t, a, [[2.1, VIO, .18], [1.3, VIO, .42], [.7, [225, 190, 255], .6], [.2, WHITE, .85]])
+        for (let i = 0; i < 9; i++) E.add({ x: cx + R() * len, y: cy + (R() - .5) * H * .34, vx: 24, vy: (R() - .5) * 7, s: 2.4, d: .045, c: R() < .4 ? WHITE : VIO })
+        if (R() < .3) E.ring(cx + R() * len, cy, H * .18, 8, MOON, 5, .5) } } },
+
+  nx_kid_buu: { col: '#ff5ad0', long: 1, quote: '"Hee hee hee…"',
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // a small sphere, held up casually, that ends a planet
+      const PK = [255, 90, 210], HOT = [255, 200, 245], hx = cx + H * .04, hy = cy - H * .2
+      const charge = ease.out(seg(p, 0, .5)), drop = ease.inout(seg(p, .5, .72)), blow = ease.out(seg(p, .72, 1))
+      if (p < .5) { E.text(p < .25 ? 'NO PLAN.' : 'NO MERCY.', W * .5, H * .18, 92, p < .25 ? WHITE : [255, 180, 235], a, -.04)
+        for (let i = 0; i < 7; i++) { const an = R() * 6.283, d = H * (.12 + R() * .1); E.add({ x: hx + Math.cos(an) * d, y: hy + Math.sin(an) * d, vx: -Math.cos(an) * 8, vy: -Math.sin(an) * 8, s: 2, d: .05, f: 1, c: PK }) }
+        if (R() < .12) E.ring(hx, hy, H * .025, 6, PK, 4, .6) }
+      // deliberately small while charging - the joke is the size of it against what it does
+      const sy = hy + (ty - hy) * drop
+      E.orb(hx, sy, H * (.012 + .03 * charge) * (1 + 1.6 * blow), PK, a)
+      E.orb(hx, sy, H * .012 * (1 + 3 * blow), HOT, a)
+      if (blow > 0) { const r = H * 1.5 * blow
+        E.ring(hx, sy, r * .5, 20, HOT, 14, (1 - blow) * a); E.ring(hx, sy, r * .32, 16, PK, 10, (1 - blow) * a)
+        E.rays(hx, sy, PK, a * (1 - blow) * .7, t, 70)
+        for (let i = 0; i < 10; i++) { const an = R() * 6.283, v = 26 * (.3 + R()); E.add({ x: hx, y: sy, vx: Math.cos(an) * v, vy: Math.sin(an) * v, s: 3.4 * (.5 + R()), d: .018, f: .95, c: R() < .45 ? WHITE : PK }) }
+        E.g.globalCompositeOperation = 'lighter'; E.g.fillStyle = rgba(HOT, .5 * blow * (1 - blow) * 2); E.g.fillRect(0, 0, W, H) } } },
+
+  nx_trunks_ssj: { col: '#ffc83a', long: 1, clearTitle: true, quote: '"BURNING… ATTACK!!"',
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // the arm-weave windup, then one clean sphere
+      const GLD = [255, 200, 60], HOT = [255, 245, 200], weave = ease.out(seg(p, 0, .5)), fire = ease.inout(seg(p, .52, .9))
+      if (p < .52) { E.text('BURNING…', W * .5, H * .2, 100, [255, 225, 150], a, -.04)
+        // the hands tracing circles: two rings counter-rotating in front of him
+        for (let k = 0; k < 2; k++) { const dir = k ? 1 : -1, rr = H * (.07 + .03 * weave)
+          const ox = cx + Math.cos(t * .012 * dir) * rr, oy = cy + Math.sin(t * .012 * dir) * rr * .6
+          E.orb(ox, oy, H * .016, GLD, a * (.5 + .5 * weave))
+          E.add({ x: ox, y: oy, vx: (R() - .5) * 3, vy: (R() - .5) * 3, s: 1.8, d: .04, c: GLD }) }
+        if (R() < .2) E.ring(cx, cy, H * .09, 5, GLD, 3, .5 * weave) }
+      else if (p < .66) E.text('ATTACK!!', W * .5, H * .2, 160 * ease.back(seg(p, .52, .62)), [255, 235, 170], a, -.06)
+      const bx = cx + (tx + 60 - cx) * fire, by = cy + (ty - cy) * fire
+      E.orb(cx, cy, H * (.02 + .06 * weave) * (fire > 0 ? 1 - fire : 1), GLD, a)
+      if (fire > 0) { E.orb(bx, by, H * (.05 + .03 * Math.sin(t * .04)), GLD, a); E.orb(bx, by, H * .022, HOT, a)
+        for (let i = 0; i < 7; i++) E.add({ x: bx - 20, y: by + (R() - .5) * H * .08, vx: -14 - R() * 8, vy: (R() - .5) * 4, s: 2.2, d: .04, c: R() < .4 ? HOT : GLD })
+        if (R() < .25) E.ring(bx, by, H * .05, 7, GLD, 4, .6)
+        if (fire > .95) { E.orb(tx, ty, H * .2, HOT, a); E.ring(tx, ty, H * .3, 18, GLD, 10, a) } } } },
+
+  nx_goku_vegeta_buu: { col: '#7ad0ff', long: 1, clearTitle: true, quote: '"Together. Just this once."',
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // two of them, one after the other, the second through the guard
+      const BL = [100, 200, 255], VIO = [185, 120, 255]
+      const one = ease.inout(seg(p, .14, .46)), two = ease.inout(seg(p, .52, .88))
+      if (p < .14) E.text('SAIYAN', W * .5, H * .2, 100, WHITE, a, -.05)
+      else if (p < .5) E.text('SHOWDOWN!!', W * .5, H * .2, 128, [190, 230, 255], a, -.05)
+      else if (p < .62) E.text('AGAIN!!', W * .5, H * .2, 150 * ease.back(seg(p, .52, .6)), [225, 190, 255], a, -.06)
+      // first pass, Goku: blue streak left to right
+      if (one > 0 && one < 1) { const x = cx + (tx - cx) * one
+        E.orb(x, cy, H * .05, BL, a); E.bolt(cx, cy, x, cy, BL, a, 8, 18)
+        for (let i = 0; i < 6; i++) E.add({ x, y: cy + (R() - .5) * H * .1, vx: -16, vy: (R() - .5) * 5, s: 2.2, d: .045, c: R() < .4 ? WHITE : BL }) }
+      if (one >= 1 && p < .52) { E.orb(tx, ty, H * .1 * (1 - seg(p, .46, .52)), WHITE, a); E.ring(tx, ty, H * .16, 12, BL, 7, 1 - seg(p, .46, .52)) }
+      // second pass, Vegeta: violet, steeper, and it goes through
+      if (two > 0) { const x = cx + (tx - cx) * two, y = cy - H * .12 + (ty - cy + H * .12) * two
+        E.orb(x, y, H * .055, VIO, a); E.bolt(cx, cy - H * .12, x, y, VIO, a, 9, 22)
+        for (let i = 0; i < 7; i++) E.add({ x, y: y + (R() - .5) * H * .1, vx: -18, vy: (R() - .5) * 6, s: 2.4, d: .045, c: R() < .4 ? WHITE : VIO })
+        if (two > .9) { E.text('GUARD BROKEN', W * .5, H * .84, 52, [235, 200, 255], a, 0)
+          E.orb(tx, ty, H * .14, [245, 225, 255], a); E.ring(tx, ty, H * .34, 20, VIO, 11, a)
+          E.rays(tx, ty, VIO, a * .4, t, 60) } } } },
+
   natsu_dragon_force: { col: '#ff6a2a', long: 1, quote: '"Fire Dragon\'s… CRIMSON LOTUS!"',
     draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // fire dragon fist, then a lotus of flame blooms on impact
       const head = ease.inout(seg(p, 0, .7)), path = u => [cx + (tx - cx) * u, cy + Math.sin(u * 7 + t * .005) * H * .18 * Math.sin(u * Math.PI)]
