@@ -560,3 +560,4 @@ so they keep their state, handlers and the radio panel.
 - seven-stars.css: .sc.tcg block. Tags: seven-stars.js s7d10, app.js s7d11, css s7d7.
 - cards-list.json: the new DBS cards use anime DBZ (cardkit has no DBS tag).
 - S7 card faces no longer show the grade letter (C/B/A/S/Z): face() sets noGrade, and cardkit skips the letter and adds it to the thumbnail cache key. Tags: cardkit s7b2, battle s7w4, seven-stars.js s7d11, app.js s7d12.
+- S7 Fighters page: OWNED / ALL CARDS toggle. ALL shows unowned cards greyed out with a NOT OWNED tag, and the showcase says where they come from instead of ADD TO SQUAD. Tags: seven-stars.js s7d12, app.js s7d13, css s7d8.

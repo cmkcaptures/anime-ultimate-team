@@ -1605,3 +1605,8 @@ body.s7 .ss-squad-page .ss-coll { bottom: 4.2vh }
 .sc.tcg:has(.sc-img.in) > u { opacity: 0 }
 .sc.tcg.lead, .ss-squad-page .sc.tcg.lead { box-shadow: 0 1.2vh 2.4vh rgba(0,6,15,.55), 0 0 0 .28vh var(--col), 0 0 3vh color-mix(in srgb, var(--col) 60%, transparent) !important }
 .sc.tcg .tg { z-index: 3 }
+
+/* unowned cards in the fighters grid */
+.ssf-grid .sc.unowned .sc-img { filter: grayscale(.85) brightness(.55) }
+.ssf-grid .sc.unowned.sel .sc-img, .ssf-grid .sc.unowned:hover .sc-img { filter: grayscale(.3) brightness(.85) }
+.ssf-lock { opacity: .8; cursor: default; filter: grayscale(.6) }

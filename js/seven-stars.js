@@ -283,11 +283,13 @@ function squad(el) {
 }
 
 // ---------------- FIGHTERS ----------------
-let FSEL = null, FFIL = 'ALL', FRAR = 'ALL', FSORT = 'ovr'
+let FOWN = 'OWNED', FSEL = null, FFIL = 'ALL', FRAR = 'ALL', FSORT = 'ovr'
 const SORTS = { ovr: 'OVR', rar: 'RARITY', name: 'NAME' }
 const RORDER = { M: 0, L: 1, R: 2 }
 function fighters(el) {
-  const P = X.P(), owned = X.owned().map(c => X.eff(c))
+  const P = X.P(), mine = X.owned().map(c => X.eff(c)), mk = new Set(mine.map(c => c.key))
+  const all = FOWN === 'ALL' ? [...mine, ...[...new Map(Object.values(X.BYKEY).filter(c => c && c.key && S7_RARITY[c.r] && !mk.has(c.key)).map(c => [c.key, c])).values()].map(c => ({ ...c, unowned: true }))] : mine
+  const owned = all
   // busiest categories first, so the chip row stays useful as the roster grows
   const tally = {}
   for (const c of owned) for (const t of c.cat || []) tally[t] = (tally[t] || 0) + 1
@@ -311,15 +313,17 @@ function fighters(el) {
       <div class="ssf-bar">
         <div class="ssf-count"><b>${list.length}</b><small>FIGHTER${list.length === 1 ? '' : 'S'}</small></div>
         <div class="ssf-seg">${['ALL', 'M', 'L', 'R'].map(r => `<button class="${r === FRAR ? 'on' : ''} ${r !== 'ALL' && !rc[r] ? 'nil' : ''}" data-rar="${r}">${r === 'ALL' ? 'ALL' : S7_RARITY[r]}${r !== 'ALL' ? `<i>${rc[r]}</i>` : ''}</button>`).join('')}</div>
+        <div class="ssf-seg ssf-own">${['OWNED', 'ALL'].map(k => `<button class="${k === FOWN ? 'on' : ''}" data-own="${k}">${k === 'ALL' ? 'ALL CARDS' : 'OWNED'}</button>`).join('')}</div>
         <div class="ssf-seg ssf-sort">${Object.keys(SORTS).map(k => `<button class="${k === FSORT ? 'on' : ''}" data-sort="${k}">${SORTS[k]}</button>`).join('')}</div>
       </div>
       <div class="ssf-cats">${cats.map(c => `<button class="${c === FFIL ? 'on' : ''}" data-fil="${esc(c)}">${esc(c.toUpperCase())}</button>`).join('')}</div>
-      <div class="ssf-grid">${list.map((c, i) => sCard(c, { ovr: true, tag: inSq(c) ? 'IN SQUAD' : '', cls: (cur && c.key === cur.key ? 'sel ' : '') }).replace('<div class="sc ', `<div style="--i:${Math.min(i, 24)}" class="sc `)).join('')}
+      <div class="ssf-grid">${list.map((c, i) => sCard(c, { ovr: true, tag: c.unowned ? 'NOT OWNED' : inSq(c) ? 'IN SQUAD' : '', cls: (c.unowned ? 'unowned ' : '') + (cur && c.key === cur.key ? 'sel ' : '') }).replace('<div class="sc ', `<div style="--i:${Math.min(i, 24)}" class="sc `)).join('')}
         ${list.length ? '' : '<p class="ss-fnone">No fighters match that filter.</p>'}</div>
     </section>
     <div class="ss-vig"></div>${bottomNav('cards')}`
   el.querySelectorAll('[data-fil]').forEach(b => b.onclick = () => { FFIL = b.dataset.fil; X.rerender() })
   el.querySelectorAll('[data-rar]').forEach(b => b.onclick = () => { FRAR = b.dataset.rar; X.rerender() })
+  el.querySelectorAll('[data-own]').forEach(b => b.onclick = () => { FOWN = b.dataset.own; X.rerender() })
   el.querySelectorAll('[data-sort]').forEach(b => b.onclick = () => { FSORT = b.dataset.sort; X.rerender() })
   // Picking a card only swaps the showcase. A full re-render would replay the whole grid's
   // entrance and lose the scroll position every click.
@@ -362,7 +366,7 @@ function showcase(c, inSquad) {
         ${c.ultD ? `<p class="ult"><em>ULTIMATE</em>${esc(c.ultD)}</p>` : r === 'R' ? '<p><em>ULTIMATE</em>Extreme units have no Ultimate.</p>' : ''}
       </div>
       <div class="ssf-chips">${(c.cat || []).map(t => `<span>${esc(t.toUpperCase())}</span>`).join('')}</div>
-      <button class="ss-btn y ssf-go" data-ss="team"><b>${inSquad ? 'EDIT SQUAD' : 'ADD TO SQUAD'}</b></button>
+      ${c.unowned ? `<div class="ss-btn ssf-go ssf-lock"><b>NOT OWNED · ${c.src === 'story' ? 'STORY REWARD' : c.src ? esc(String(c.src).toUpperCase()) : 'SUMMON / SHOP'}</b></div>` : `<button class="ss-btn y ssf-go" data-ss="team"><b>${inSquad ? 'EDIT SQUAD' : 'ADD TO SQUAD'}</b></button>`}
     </div>`
 }
 // count the OVR up so a new pick lands with a bit of life
