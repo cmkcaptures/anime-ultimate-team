@@ -958,7 +958,7 @@ const S7_DEADZONES = [{ id: 's7dz1', name: 'Nightmare Sagas', sub: 'Dead Zone ·
     rules: [['Absorption', 'Enemies survive their first KO', { endure: 1 }], ['Infinite Energy', 'Enemies take 10% less damage', { dr: 10 }]],
     weak: ['Hybrid Saiyans', 'Future Fighters'], weakB: 60, resist: 30, tip: 'Every android comes back once. Hybrid Saiyans and Future fighters finish them twice.',
     reward: { coins: 30000 } },
-  { n: 5, name: 'Pure Destruction', boss: 'nx_kid_buu', final: true, enemy: ['nx_kid_buu', 'nx_super_buu', 'nx_buuhan'], hp: 1.5, atk: 1.75,
+  { n: 5, name: 'Pure Destruction', boss: 'nx_kid_buu', final: true, enemy: ['nx_kid_buu', 'nx_super_buu', 'nx_fat_buu'], hp: 1.3, atk: 1.75,
     rules: [['Pure Chaos', 'Enemies deal +20% damage', { dmg: 20 }], ['Regeneration', 'Enemies survive their first KO', { endure: 1 }], ['Planet Burst', 'Enemy Specials deal +30%', { spec: 30 }]],
     weak: ['Fused Beings', 'Saiyans'], weakB: 65, resist: 30, tip: 'The hardest fight in Seven Stars. Every Buu regenerates once. Only a fused or full-Saiyan burst wins it.',
     reward: { coins: 60000 } },
