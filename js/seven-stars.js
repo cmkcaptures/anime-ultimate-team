@@ -1,6 +1,6 @@
 // SEVEN STARS UI (Dragon Ball-only game at /next/). Deep Space treatment: dark navy, glow pools,
 // glass chamfered panels, cards shown as cards. Installed by app.js when window.AUT_NEXT is set.
-import { thumbURL } from './cardkit.js?v=s7b1'
+import { thumbURL } from './cardkit.js?v=s7b2'
 import { S7_SAGAS, stageId, storyProgress, clearStage, sagaCleared, sagaOpen, stageOpen } from './s7-story.js?v=s7c4'
 
 let X = null
@@ -62,7 +62,7 @@ function face(c) {
   const k = c.key + '|' + (c.dia || 0) + '|' + (c.ovr || 0) + '|' + (c.lv || 0)
   if (!FACES.has(k)) {
     const [kn, ...kd] = (c.kit || '').split(' · ')
-    FACES.set(k, { ...c, role: c.cls || c.role, pas: c.kit ? { ...(c.pas || {}), n: kn, d: kd.join(' · ') } : c.pas })
+    FACES.set(k, { ...c, noGrade: true, role: c.cls || c.role, pas: c.kit ? { ...(c.pas || {}), n: kn, d: kd.join(' · ') } : c.pas })
   }
   return k
 }
