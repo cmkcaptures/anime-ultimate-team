@@ -400,3 +400,26 @@ to write by matching the version it is handed against the two constants.
 To ship a Seven Stars patch: bump S7_PATCH_VERSION, put the new edition at the TOP of
 S7_NOTES, and update S7_META (title + date). The notes auto-open once per version, and the
 NEWS button on the Seven Stars top bar re-opens them any time.
+
+## Battle rebuild: desktop + clicking fix
+The first pass was only checked in an 800px pane. Three things broke at real desktop sizes:
+  1. battle-v3.css has a full `@media (min-width:900px)` layer written as
+     `body #arena.v3 ... !important` (full-width plates, fixed bench, grid .mat-in/.ar-ctrl).
+     It outranked the rebuild, so the two plates stacked on each other, the bench sat on
+     top of them and the Ultimate was pushed off the right edge. The stock narrow rules
+     override the base layer too, it just happened to look right at exactly 800px.
+     -> the geometry is re-asserted as `html body #arena#arena.v3.s7-ar ... !important`
+        inside `@media all`, with a matching max-width:760px block.
+  2. .mat is stretched over the whole arena so fighters can stand anywhere, and it sits
+     at z-index 12, above the command bar. It swallowed EVERY mouse click on the hand,
+     the Ultimate and END TURN. (JS .click() still worked, which is how it slipped past.)
+     -> .mat/.mat-in are pointer-events:none; .ar-active/.ar-bench/.bslot turn it back on.
+  3. .ar-side acted as the containing block for the fighter and bench, and on desktop it
+     collapsed to 78px tall, so both flew off the top. -> .ar-side is display:contents.
+Also: the Ultimate now sits in the hand's flex row (.ar-btns is display:contents) instead
+of a fixed offset from centre; the ADVANTAGE/WEAKNESS tag had its bottom pinned by a stock
+rule and stretched into a full-height red bar; and the arena class now keys on the S7 build
+(not stage.s7), so the Battle page's fights get the new UI too, not just story.
+
+Test at 1920x900, 1280x800 and the pane width, and test CLICKABILITY with elementFromPoint
+or real clicks - never with element.click(), which skips hit-testing.
