@@ -491,3 +491,9 @@ so they keep their state, handlers and the radio panel.
 - Home + Story use the saga boss art (bossArt), Squad uses leader + 2nd fighter.
 - Home saga header was hardcoded SAIYAN SAGA / 8 segs / stage 1 - now from nextFight().
 - seven-stars.js s7f4, app.js s7f5, css s7f9.
+
+## 2026-12-04 Performance pass
+- atg/t/<file> thumbnails (300x534 webp q80) for all 33 nx cards; sCard + scene use turl(). Showcase/battle still use full art. New S7 cards need a thumb: PIL thumbnail((300,534)) -> atg/t/.
+- Ambient: rays static, embers 14 (gradient glow, no box-shadow), streaks 4 (no filter), fog/art no blur/blend, will-change on moving layers; small-card idle bobbing removed; content-visibility on strips.
+- s7-lite class auto-added on <=4 cores or <=4GB: hides ambient/fog/art and card animations. perf-lite does the same.
+- seven-stars.js s7f5, app.js s7f6, css s7p1.

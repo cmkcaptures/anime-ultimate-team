@@ -1220,3 +1220,23 @@ html body #arena#arena.v3.s7-ar .ar-active .mtag.none { display: none !important
 /* the page's own flat background must not paint over the scene */
 .ss-page:has(> .ss-scene) .ss-grid { opacity: .5 }
 @media (prefers-reduced-motion: reduce) { .ss-scene * { animation: none !important } }
+
+/* ================= performance pass ================= */
+/* Rays: a 180vmax masked layer spinning forever forced a full-screen repaint every frame. Now it's static. */
+.ss-amb .am-rays { animation: none; width: 140vmax; height: 140vmax; margin: -70vmax 0 0 -70vmax }
+/* Embers/streaks: no per-particle box-shadow or filter (each was its own expensive paint); glow is baked into the gradient */
+.ss-amb .am-emb i { box-shadow: none; background: radial-gradient(circle, #fff 0 30%, color-mix(in srgb, var(--ac) 80%, #0000) 45%, #0000 70%); width: 1.1vh; height: 1.1vh; will-change: transform, opacity }
+.ss-amb .am-strk i { filter: none; will-change: transform }
+/* Scene: no live blur, no blend mode, no mask on moving layers - the gradients are already soft */
+.sn-fog { filter: none; will-change: transform }
+.sn-art { mix-blend-mode: normal; filter: none; opacity: .13; will-change: transform; animation-duration: 40s }
+.sn-art.a1 { opacity: .08 }
+.ss-amb .am-word, .ss-tick > div { will-change: transform }
+.ss-amb .am-sweep { will-change: background-position }
+/* Idle bobbing on many small cards at once adds up: keep it on the hero/leader only */
+.ss-story-page .ss-stfoes .sc, .ss-home-page .ss-mysquad .sc, .ss-home-page .am-next .sc { animation: none }
+/* Off-screen strip cards don't need to be laid out or painted until scrolled to */
+.ss-squad-page .ss-coll .sc, .ssf-grid .sc { content-visibility: auto; contain-intrinsic-size: auto 19vh auto 34vh }
+/* Low-power mode the main game already sets: drop the ambient layer entirely */
+.perf-lite .ss-amb, .perf-lite .sn-fog, .perf-lite .sn-art, .s7-lite .ss-amb, .s7-lite .sn-fog, .s7-lite .sn-art { display: none }
+.s7-lite .ss-page .sc { animation: none !important }

@@ -455,3 +455,4 @@ Engine helpers on `E`: `orb(x,y,r,C,a)`, `beam(sx,sy,len,base,t,a,layers,dir)`, 
 - 2026-12-04 S7: finished fights can always leave - MAIN MENU button on result screen; non-story fights no longer route to AUT 'battle' page
 - 2026-12-04 S7: living screens - shared ambient layer (rays, embers, streaks, drifting word, sweep, tips ticker), home NEXT FIGHT panel, story current-stage highlight, squad power count-up + panel scroll fix
 - 2026-12-04 S7: faint painted scenes behind Home/Squad/Story (saga sky, faded boss art, fog, hills); home saga panel now shows real saga/stage
+- 2026-12-04 S7 perf: 300px card thumbnails (atg/t/*nx_*, 5.6MB->0.9MB), static rays, no per-particle shadows/filters/blend, fewer embers, s7-lite auto mode

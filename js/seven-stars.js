@@ -45,13 +45,17 @@ function sigBlock(c, cls = 'ss-prof-mv') {
   return `<div class="${cls} ss-sig"><span class="lab">ULTIMATE</span><b>${esc(c.mv || '')}</b>
     <p>${esc(c.ultD)}</p></div>`
 }
+// Small cards load the 300px thumbnail (atg/t/), not the 720x1280 original - ~6x less to download
+// Weaker devices (<=4 cores or <=4GB) get the lighter backdrop automatically
+try { if ((navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4) document.documentElement.classList.add('s7-lite') } catch { }
+const turl = u => (u && u.startsWith('atg/') && u.indexOf('/', 4) < 0) ? 'atg/t/' + u.slice(4) : u
 function sCard(c, { cls = '', w = '', name = true, key = true, ovr = false, tag = '' } = {}) {
   if (!c) return `<div class="sc-empty ${cls}" style="${w ? 'width:' + w : ''}">+</div>`
   // The colour is the card's frame (Legends-style), and its gem rides inside the rarity badge
   // rather than on top of it - it used to sit at the same corner and covered the first letters.
   const col = esc(c.t || 'red')
   return `<div class="sc cf c-${col} r-${rOf(c)} ${cls}" style="${w ? 'width:' + w : ''}"${key ? ` data-key="${esc(c.key)}"` : ''}>
-    <u style="background-image:url('${c.url}')"></u>
+    <u style="background-image:url('${turl(c.url)}')"></u>
     <span class="rr"><i class="cl c-${col}"></i>${RNAME[c.r] || 'CARD'}</span><span class="st">${stars(c.dia)}</span>
     ${ovr ? `<span class="ov">${c.ovr || 0}</span>` : ''}
     ${tag ? `<span class="tg">${esc(tag)}</span>` : ''}
@@ -86,7 +90,7 @@ const TIPS = ['RED beats GREEN · GREEN beats BLUE · BLUE beats YELLOW · YELLO
 function scene(sagaId = 'saiyan', arts = []) {
   const art = arts.filter(Boolean).slice(0, 2)
   return `<div class="ss-scene sn-${sagaId}" aria-hidden="true"><div class="sn-sky"></div>
-    ${art.map((c, i) => `<div class="sn-art a${i}" style="background-image:url('${c.url}')"></div>`).join('')}
+    ${art.map((c, i) => `<div class="sn-art a${i}" style="background-image:url('${turl(c.url)}')"></div>`).join('')}
     <div class="sn-fog f1"></div><div class="sn-fog f2"></div>
     <div class="sn-hills far"></div><div class="sn-hills near"></div><div class="sn-hz"></div></div>`
 }
@@ -95,8 +99,8 @@ const R = (a, b) => (a + Math.random() * (b - a)).toFixed(2)
 const layers = (word = '', ac = '#2fb8ff') => `<div class="ss-grid"></div><div class="ss-mote"></div>
   <div class="ss-amb" style="--ac:${ac}" aria-hidden="true"><div class="am-rays"></div>
     ${word ? `<div class="am-word"><span>${(word + ' · ').repeat(8)}</span><span>${(word + ' · ').repeat(8)}</span></div>` : ''}
-    <div class="am-strk">${Array.from({ length: 6 }, () => `<i style="--y:${R(8, 92)}%;--d:${R(3, 7)}s;--t:-${R(0, 7)}s;--w:${R(8, 22)}vw"></i>`).join('')}</div>
-    <div class="am-emb">${Array.from({ length: 26 }, () => `<i style="--x:${R(0, 100)}%;--d:${R(5, 11)}s;--t:-${R(0, 11)}s;--s:${R(.4, 1.3)};--dx:${R(-4, 4)}vh"></i>`).join('')}</div>
+    <div class="am-strk">${Array.from({ length: 4 }, () => `<i style="--y:${R(8, 92)}%;--d:${R(3, 7)}s;--t:-${R(0, 7)}s;--w:${R(8, 22)}vw"></i>`).join('')}</div>
+    <div class="am-emb">${Array.from({ length: 14 }, () => `<i style="--x:${R(0, 100)}%;--d:${R(5, 11)}s;--t:-${R(0, 11)}s;--s:${R(.4, 1.3)};--dx:${R(-4, 4)}vh"></i>`).join('')}</div>
     <div class="am-sweep"></div></div>
   <div class="ss-tick" aria-hidden="true"><div>${[...TIPS, ...TIPS].map(t => `<span><b>◆</b>${t}</span>`).join('')}</div></div>`
 function wire(el) {
