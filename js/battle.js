@@ -4041,7 +4041,7 @@ export function startBattle(stage) {
     if (immediate) ov.remove()
     else { ov.classList.add('out'); setTimeout(() => ov.remove(), 300) }
     // Seven Stars story stages came from the Story screen, so that is where CONTINUE belongs
-    if (route) X.go(stage.s7 ? 'story' : stage.pvp ? 'players' : 'battle')
+    if (route) X.go(stage.s7 ? 'story' : S7 ? 'home' : stage.pvp ? 'players' : 'battle')
   }
 
   // safety net: nobody can sit on 0 HP without being knocked out, and a KO'd active fighter is always replaced
@@ -4515,6 +4515,8 @@ export function startBattle(stage) {
     }
     const actions = h('div', 'battle-result-actions')
     actions.append(b)
+    // Seven Stars: a direct way back to the main menu from any finished fight
+    if (S7) { const m = h('button', 'btn dark', 'MAIN MENU'); m.onclick = () => { if (B.closed) return; close({ route: false }); X.go('home') }; actions.append(m) }
     const shortcut = (label, run) => {
       const button = h('button', 'btn dark', label)
       button.onclick = () => { if (!B.closed) run() }

@@ -473,3 +473,8 @@ skewed pill top-right. Both the Fighters grid and the Squad collection use it.
 which Seven Stars' full-screen pages cover. They're kept in `SND` and handed over as
 `X.soundButtons()`; wire() moves (not clones) them into `.ss-snd` in every page's top bar,
 so they keep their state, handlers and the radio panel.
+
+## 2026-12-04 Leaving a finished battle
+- Result screen in S7 now has CONTINUE + MAIN MENU (MAIN MENU -> close({route:false}) then X.go('home')).
+- close() routes S7 non-story fights to 'home' instead of the AUT-only 'battle' page (which didn't exist in S7, so you got stuck).
+- battle.js s7b2, app.js s7f2.
