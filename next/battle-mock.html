@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seven Stars · Battle UI mock</title>
+<base href="../">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@500;600;700&family=Sofia+Sans+Extra+Condensed:ital,wght@1,900&display=swap">
+<style>
+:root{
+  --red:#ff3b3b; --green:#25d366; --blue:#2d9cff; --yellow:#ffcc1f; --purple:#b05cff;
+  --gold:#ffcc44; --ink:#eaf2ff; --dim:#8fa6c4;
+  --panel:#0c1322cc; --edge:#ffffff1f;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#05070e;color:var(--ink);font:400 14px/1.4 Inter,system-ui,sans-serif;overflow:hidden}
+.stage{position:relative;width:100vw;height:100vh;overflow:hidden}
+
+/* ---------- BACKGROUND: Namek. No crowd, no hoardings, no stadium. ---------- */
+.bg{position:absolute;inset:0;overflow:hidden}
+.bg .sky{position:absolute;inset:0;background:
+  radial-gradient(120% 80% at 50% 92%,#1d5f4a 0%,#10402f 36%,transparent 70%),
+  radial-gradient(90% 60% at 20% 10%,#6fd8a8 0%,transparent 55%),
+  linear-gradient(180deg,#0a3c52 0%,#17706a 42%,#2fa37a 74%,#0d2a22 100%)}
+.bg .sun{position:absolute;left:14%;top:12%;width:16vh;height:16vh;border-radius:50%;
+  background:radial-gradient(circle,#ffffff 0%,#b9ffe2 30%,#36d79b55 60%,transparent 72%);filter:blur(.3vh)}
+.bg .sun.b{left:68%;top:6%;width:9vh;height:9vh;opacity:.7}
+.bg .ground{position:absolute;left:-30%;right:-30%;bottom:-10%;height:62%;
+  background:linear-gradient(180deg,#1b6b4f,#0a2b21 70%);transform:perspective(55vh) rotateX(58deg);transform-origin:50% 0}
+.bg .ground i{position:absolute;inset:0;background:
+  repeating-linear-gradient(90deg,#ffffff0a 0 1px,transparent 1px 7vh),
+  repeating-linear-gradient(0deg,#ffffff0a 0 1px,transparent 1px 7vh)}
+.bg .rock{position:absolute;bottom:34%;width:0;height:0;border-left:4vh solid transparent;border-right:4vh solid transparent;border-bottom:11vh solid #09231b;opacity:.9}
+.bg .rock.r1{left:6%} .bg .rock.r2{left:78%;transform:scale(1.5)} .bg .rock.r3{left:40%;transform:scale(.7);opacity:.6}
+.bg .haze{position:absolute;inset:0;background:radial-gradient(60% 44% at 50% 52%,transparent 30%,#02100bdd 100%)}
+.bg .glow{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:70vh;height:34vh;border-radius:50%;background:radial-gradient(ellipse,#49ffc133 0%,transparent 70%);filter:blur(2vh)}
+
+/* ---------- TOP BAR ---------- */
+.top{position:absolute;left:0;right:0;top:0;height:5.6vh;display:flex;align-items:center;gap:.8vh;padding:0 1.2vh;z-index:30}
+.top button{height:3.4vh;padding:0 1.2vh;background:#0b1322b8;border:1px solid var(--edge);color:var(--dim);
+  font:400 1.4vh/1 Anton,sans-serif;font-style:italic;letter-spacing:.09em;cursor:pointer;border-radius:.3vh}
+.top button.on{background:linear-gradient(180deg,#ffe176,#ffb020);color:#2a1c00;border-color:#ffe9a8}
+.top .where{margin-left:auto;font:400 1.5vh/1 Anton,sans-serif;font-style:italic;letter-spacing:.18em;color:#cfe6ff99}
+
+/* ---------- COMBATANT BARS ---------- */
+.bars{position:absolute;left:0;right:0;top:5.4vh;height:9vh;display:grid;grid-template-columns:1fr 11vh 1fr;align-items:start;gap:1vh;padding:0 1.2vh;z-index:28}
+.who{display:grid;grid-template-columns:5.4vh 1fr;gap:.9vh;padding:.7vh;background:var(--panel);border:1px solid var(--edge);border-radius:.4vh;backdrop-filter:blur(6px)}
+.who.ai{grid-template-columns:1fr 5.4vh}
+.who .face{width:5.4vh;height:5.4vh;border-radius:.3vh;background:#060b14 50% 14%/cover no-repeat;border:1px solid #ffffff2b;position:relative}
+.who .face b{position:absolute;left:-.5vh;top:-.5vh;width:1.6vh;height:1.6vh;border-radius:50%;border:1px solid #00000080;box-shadow:0 0 .8vh currentColor}
+.who.ai .face{order:2} .who.ai .meta{order:1;text-align:right}
+.meta{min-width:0;display:grid;gap:.35vh;align-content:center}
+.meta .nm{display:flex;align-items:baseline;gap:.6vh;font:400 2vh/1 Anton,sans-serif;font-style:italic;white-space:nowrap;overflow:hidden}
+.who.ai .meta .nm{justify-content:flex-end}
+.meta .nm s{text-decoration:none;font-size:1.2vh;color:var(--dim);letter-spacing:.08em}
+.hp{position:relative;height:1.5vh;background:#00000073;border:1px solid #ffffff1a;border-radius:.2vh;overflow:hidden}
+.hp u{position:absolute;inset:0;right:8%;background:linear-gradient(180deg,#7bffb0,#18c268);box-shadow:0 0 1.2vh #18c26899}
+.who.ai .hp u{background:linear-gradient(180deg,#ff9b9b,#e0353f);box-shadow:0 0 1.2vh #e0353f99;right:36%}
+.hp i{position:absolute;top:0;bottom:0;width:1px;background:#00000059}
+.hp span{position:absolute;inset:0;display:grid;place-items:center;font:400 1.1vh/1 'Inter';font-weight:700;letter-spacing:.05em;text-shadow:0 1px 2px #000}
+.ult{display:flex;align-items:center;gap:.5vh}
+.who.ai .ult{flex-direction:row-reverse}
+.ult .track{flex:1;height:.6vh;background:#00000073;border-radius:.3vh;overflow:hidden}
+.ult .track u{display:block;height:100%;width:62%;background:linear-gradient(90deg,#ffd23a,#fff3b0)}
+.ult small{font:400 1.1vh/1 Anton,sans-serif;font-style:italic;color:#ffd98a;letter-spacing:.1em}
+.turn{display:grid;place-items:center;gap:.2vh;padding-top:.4vh}
+.turn b{font:900 italic 3.4vh/1 'Sofia Sans Extra Condensed',sans-serif;color:#fff;text-shadow:0 .3vh 1vh #000}
+.turn small{font:400 1.2vh/1 Anton,sans-serif;font-style:italic;letter-spacing:.14em;color:var(--gold)}
+
+/* ---------- THE FIGHT ---------- */
+.field{position:absolute;left:0;right:0;top:14.5vh;bottom:20vh;z-index:20}
+.card{position:absolute;top:50%;width:30vh;aspect-ratio:3/4.1;transform:translateY(-50%);
+  border-radius:.8vh;background:#0a0f1c 50% 16%/cover no-repeat;border:.25vh solid #ffffff38;
+  box-shadow:0 2vh 5vh #000a,0 0 3vh var(--glow,transparent)}
+.card.you{left:7vw;--glow:#ffcc1f88;transform:translateY(-50%) perspective(80vh) rotateY(11deg)}
+.card.ai{right:7vw;--glow:#25d36688;transform:translateY(-50%) perspective(80vh) rotateY(-11deg)}
+.card .pip{position:absolute;left:.6vh;top:.6vh;width:1.9vh;height:1.9vh;border-radius:50%;border:1px solid #00000080;box-shadow:0 0 1.1vh currentColor}
+.card.ai .pip{left:auto;right:.6vh}
+/* the matchup verdict sits between them, not buried in a corner */
+.verdict{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);z-index:3;display:grid;justify-items:center;gap:.5vh;text-align:center}
+.verdict b{font:900 italic 2.6vh/1 'Sofia Sans Extra Condensed',sans-serif;letter-spacing:.04em;
+  padding:.5vh 1.4vh;border-radius:.3vh;background:#ffcc1f1f;border:1px solid #ffcc1f6b;color:#ffe9a8}
+.verdict small{font:400 1.3vh/1.3 Inter;color:#cfe6ffb3}
+.verdict .x{font-weight:700;color:var(--yellow)}
+
+/* ---------- BENCH: one tap, cooldown on the face ---------- */
+.bench{position:absolute;left:1.2vh;top:15.2vh;display:flex;gap:.7vh;z-index:26}
+.bench .b{position:relative;width:7.4vh;aspect-ratio:3/4.1;border-radius:.4vh;background:#0a0f1c 50% 14%/cover no-repeat;
+  border:1px solid #ffffff2b;cursor:pointer;box-shadow:0 .8vh 2vh #0008}
+.bench .b .pip{position:absolute;left:.3vh;top:.3vh;width:1.3vh;height:1.3vh;border-radius:50%;border:1px solid #00000080;box-shadow:0 0 .8vh currentColor}
+.bench .b .tag{position:absolute;left:0;right:0;bottom:0;padding:.15vh 0;text-align:center;
+  font:400 1vh/1.5 Anton,sans-serif;font-style:italic;letter-spacing:.08em;background:#000000a6;color:#9fe4ff}
+.bench .b.adv .tag{background:#18c26899;color:#061a10}
+.bench .b.cool{filter:grayscale(.7) brightness(.55)}
+.bench .b.cool .cd{position:absolute;inset:0;display:grid;place-items:center;font:900 italic 2.4vh/1 'Sofia Sans Extra Condensed',sans-serif;color:#fff;text-shadow:0 .2vh .6vh #000}
+
+/* ---------- COMMAND BAR ---------- */
+.cmd{position:absolute;left:0;right:0;bottom:0;height:19vh;z-index:30;
+  display:grid;grid-template-columns:14vh 1fr 15vh;align-items:center;gap:1.2vh;padding:0 1.4vh 1.2vh;
+  background:linear-gradient(180deg,transparent,#04070ee6 38%)}
+.energy{display:grid;justify-items:center;gap:.4vh}
+.ring{position:relative;width:9vh;height:9vh;border-radius:50%;display:grid;place-items:center;
+  background:conic-gradient(var(--blue) 0 62.5%,#ffffff14 62.5% 100%);box-shadow:0 0 2.4vh #2d9cff4d}
+.ring i{position:absolute;inset:.85vh;border-radius:50%;background:#070d18;border:1px solid #ffffff1f}
+.ring b{position:relative;font:900 italic 3.4vh/1 'Sofia Sans Extra Condensed',sans-serif;color:#cfe9ff}
+.ring b s{text-decoration:none;font-size:1.4vh;color:var(--dim)}
+.energy small{font:400 1.2vh/1 Anton,sans-serif;font-style:italic;letter-spacing:.12em;color:#9fd8ff}
+.arts{display:flex;align-items:flex-end;justify-content:center;gap:1vh}
+.art{position:relative;width:11vh;aspect-ratio:3/4;border-radius:.6vh;cursor:pointer;
+  background:linear-gradient(180deg,#141c30,#0a1020);border:1px solid #ffffff26;
+  display:grid;align-content:end;gap:.3vh;padding:.7vh;box-shadow:0 1.4vh 3vh #0009;transition:transform .12s ease}
+.art:hover{transform:translateY(-.8vh)}
+.art .cost{position:absolute;left:.5vh;top:.5vh;width:2.1vh;height:2.1vh;border-radius:50%;display:grid;place-items:center;
+  background:#0a1830;border:1px solid #2d9cff8c;color:#9fd8ff;font:400 1.3vh/1 Anton,sans-serif}
+.art b{font:400 1.5vh/1 Anton,sans-serif;font-style:italic;letter-spacing:.05em}
+.art small{font:400 1.05vh/1.2 Inter;color:#9fb6d4}
+.art.str{border-color:#ff6a6a6b} .art.str b{color:#ff9b9b}
+.art.bla{border-color:#2d9cff6b} .art.bla b{color:#9fd8ff}
+.art.spe{border-color:#ffcc1f6b} .art.spe b{color:#ffe09b}
+.art.ult{width:12.4vh;border-color:#b05cff8c;background:linear-gradient(180deg,#2a1746,#140a24)}
+.art.ult b{color:#dcb6ff}
+.art.ult .rdy{position:absolute;right:.5vh;top:.5vh;font:400 1vh/1 Anton,sans-serif;font-style:italic;color:#ffd98a}
+.art.off{opacity:.38;filter:grayscale(.6)}
+.end{display:grid;gap:.5vh}
+.end button{height:6.4vh;border:none;border-radius:.5vh;cursor:pointer;
+  background:linear-gradient(180deg,#ffe176,#ffab1c);color:#2a1c00;
+  font:400 2vh/1 Anton,sans-serif;font-style:italic;letter-spacing:.08em;box-shadow:0 1.2vh 2.6vh #ffab1c3d}
+.end small{text-align:center;font:400 1.1vh/1 Anton,sans-serif;font-style:italic;letter-spacing:.1em;color:#9fd8ff}
+.combo{position:absolute;right:16.6vh;bottom:13.4vh;font:900 italic 1.6vh/1 'Sofia Sans Extra Condensed',sans-serif;color:var(--gold)}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="bg"><i class="sky"></i><i class="sun"></i><i class="sun b"></i>
+    <i class="rock r1"></i><i class="rock r2"></i><i class="rock r3"></i>
+    <div class="ground"><i></i></div><i class="glow"></i><i class="haze"></i></div>
+
+  <header class="top">
+    <button>✕ QUIT</button><button>🔇</button><button class="on">3×</button><button>AUTO</button>
+    <span class="where">NAMEK · FRIEZA SAGA · 5. FIRST FORM</span>
+  </header>
+
+  <div class="bars">
+    <div class="who you">
+      <i class="face" style="background-image:url('atg/M_nx_gohan_ssj2.webp');color:#ffcc1f"><b style="background:#ffcc1f"></b></i>
+      <div class="meta">
+        <div class="nm">GOHAN <s>SUPER SAIYAN 2</s></div>
+        <div class="hp"><u></u><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i><span>8,206 / 8,922</span></div>
+        <div class="ult"><small>ULT 62%</small><div class="track"><u></u></div></div>
+      </div>
+    </div>
+    <div class="turn"><b>T7</b><small>YOUR TURN</small></div>
+    <div class="who ai">
+      <div class="meta">
+        <div class="nm"><s>FIRST FORM</s> FRIEZA</div>
+        <div class="hp"><u></u><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i><span>7,410 / 11,540</span></div>
+        <div class="ult"><div class="track"><u style="width:30%"></u></div><small>ULT 30%</small></div>
+      </div>
+      <i class="face" style="background-image:url('atg/L_nx_frieza_final.webp');color:#ff3b3b"><b style="background:#ff3b3b"></b></i>
+    </div>
+  </div>
+
+  <div class="bench">
+    <div class="b adv" style="background-image:url('atg/L_nx_vegeta_saiyan.webp')"><i class="pip" style="background:#ff3b3b;color:#ff3b3b"></i><span class="tag">TAG</span></div>
+    <div class="b cool" style="background-image:url('atg/L_nx_piccolo_saiyan.webp')"><i class="pip" style="background:#25d366;color:#25d366"></i><span class="cd">2</span></div>
+  </div>
+
+  <div class="field">
+    <div class="card you" style="background-image:url('atg/M_nx_gohan_ssj2.webp')"><i class="pip" style="background:#ffcc1f;color:#ffcc1f"></i></div>
+    <div class="verdict"><b>NO ADVANTAGE</b><small>Yellow vs Red · <span class="x">tag Vegeta</span> for ×1.3</small></div>
+    <div class="card ai" style="background-image:url('atg/L_nx_frieza_final.webp')"><i class="pip" style="background:#ff3b3b;color:#ff3b3b"></i></div>
+  </div>
+
+  <div class="cmd">
+    <div class="energy">
+      <div class="ring"><i></i><b>5<s>/8</s></b></div>
+      <small>+3 NEXT TURN</small>
+    </div>
+    <div class="arts">
+      <div class="art str"><span class="cost">1</span><b>STRIKE</b><small>Physical · +10% gauge</small></div>
+      <div class="art bla"><span class="cost">1</span><b>BLAST</b><small>Energy · +10% gauge</small></div>
+      <div class="art spe"><span class="cost">3</span><b>MASENKO</b><small>Massive single hit</small></div>
+      <div class="art ult off"><span class="cost">5</span><span class="rdy">62%</span><b>FATHER-SON</b><small>Needs full gauge</small></div>
+    </div>
+    <div class="end">
+      <button>END TURN</button>
+      <small>COMBO ×3 · 5 CARRY</small>
+    </div>
+  </div>
+</div>
+</body>
+</html>
