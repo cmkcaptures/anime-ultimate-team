@@ -3047,6 +3047,8 @@ export function startBattle(stage) {
   // The side moving second gets +1 Energy to pay for the initiative (mirrors ran 63-70% to the
   // first mover before this).
   if (S7) { B.you.kiBonus = B.ai.kiBonus = 0; B.ai.ki = B.ai.ki + 1 }
+  // sandbox: startTurn tops these up from turn 2, but turn 1 opens on 4 Energy and an Ultimate costs 5
+  if (stage.sandbox) { B.you.ki = KI_MAX; B.you.gauge = GAUGE_MAX }
   for (const side of [B.you, B.ai]) {
     const add = (f, dmg, dr) => { f.pe = { ...(f.pe || {}), dmg: ((f.pe || {}).dmg || 0) + dmg, dr: Math.min(70, ((f.pe || {}).dr || 0) + dr) } }
     for (const src of side.team) {
@@ -3407,6 +3409,9 @@ export function startBattle(stage) {
   function controls() {
     const s = B.you, my = !B.busy && !B.over && !s.needsReplacement && (!s.turnPve || !s.pveActed)
     if (s.turnPve) refill(s)
+    // sandbox: keep ULT lit the whole time, so a signature can be replayed back to back without
+    // ending the turn. Topping up here rather than only on the turn roll is the whole point.
+    if (stage.sandbox && !B.over) { s.gauge = GAUGE_MAX; s.ki = KI_MAX; s.pveUlt = false; for (const f of s.team) f.pveGauge = GAUGE_MAX }
     updateMarkup($a('.ar-ki'), `<div class="kring" style="--k:${s.ki / (s.turnPve ? 6 : KI_MAX)}"><b>${s.ki}</b><small>ENERGY</small></div><div class="kpips">${Array.from({ length: s.turnPve ? 6 : KI_MAX }, (_, i) => `<i class="${i < s.ki ? 'on' : ''}"></i>`).join('')}</div>`)
     const hand = $a('.ar-hand'), f = act(s), hkey = f.card.id + '|' + s.hand.join(',')
     if (hand.dataset.k === hkey && hand.children.length === s.hand.length) { s.hand.forEach((a, i) => { const el = hand.children[i]; el.querySelector('.gem b').textContent = a === 'burst' ? 'ALL' : artCost(f, a, s, B.ai); el.disabled = !my || s.ki < artCost(f, a, s, B.ai) || (a === 'burst' && s.ki < 2) }) }
@@ -4318,6 +4323,10 @@ export function startBattle(stage) {
   }
   function startTurn(s) {
     beginTurnSide(s)
+    // Sandbox (the signature-move test page): your side starts every turn with a full gauge and
+    // full Energy, so an Ultimate can be fired on demand and as often as you like. Enemies are
+    // left alone - they are punching bags, not opponents.
+    if (stage.sandbox && s === B.you) { s.gauge = GAUGE_MAX; s.ki = KI_MAX; s.pveUlt = false; for (const f of s.team) f.pveGauge = GAUGE_MAX }
     if (s.turnPve) { const foe = s === B.you ? B.ai : B.you; for (const f of foe.team) { f.pveIncomingGauge = 0; f.pveDodgeGauge = false } }
     for (const f of s.team) if (f.toonT > 0 && --f.toonT === 0) { f.pe = { ...(f.pe || {}), dodge: f.toonBase.dodge, reflect: f.toonBase.reflect }; s.skip = 1; log(f.card.name + ' is exhausted after Toon Force and loses a turn.') }
     for (const f of s.team) if (f.koFuryT > 0 && --f.koFuryT === 0) { f.rage -= f.koFuryAmt || 0; f.koFuryAmt = 0 }

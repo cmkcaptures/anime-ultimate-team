@@ -276,3 +276,21 @@ case, and nothing is strictly better than anything else.
 - `card.ultD` holds the rules text. It is NOT appended to `pas.d`: the detail panels parse that
   field by splitting on "Z Ability:", so anything appended there is swallowed. `sigBlock()` in
   seven-stars.js renders it as its own violet ULTIMATE panel in all three card views.
+
+## Signature test page — 2026-12-04
+
+`#sigtest` (no nav button: it is a workshop page, not part of the game). Lists every card with a
+`ultD` and plays its Ultimate on click.
+
+- `stage.sandbox` tops your gauge and Energy back up in `controls()`, not just on the turn roll,
+  so ULT stays lit and a move can be replayed back to back. Battle setup also tops up, because
+  turn 1 opens on 4 Energy and an Ultimate costs 5.
+- Enemies are three Saibamen at `hp: 14, atk: .35` — thick enough to survive a dozen Mythic
+  Ultimates, harmless enough to ignore.
+- `playSignature()` polls for the ULT button and clicks it, because the arena mounts async.
+
+### Gotcha
+`stage.playerTeam` is a list of KEYS, not card objects — `startBattle` does `BYKEY[k]` on each,
+and passing objects fails deep inside `eff()` with a confusing "reading 'key'".
+
+Known, not fixed: in Seven Stars the ULT button still reads "4 ENERGY" when the real cost is 5.

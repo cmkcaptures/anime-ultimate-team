@@ -217,6 +217,60 @@ function startStage(saga, st) {
     afterWin: () => { clearStage(stageId(saga, st)); X.toast(st.name + ' cleared', 'ok'); X.go('story') },
   })
 }
+// ---------------- SIGNATURE TEST ----------------
+// A sandbox for looking at the signature Ultimates on their own: pick a card, it leads a fight
+// against three punching bags, and your gauge and Energy refill every turn so you can fire the
+// Ultimate immediately and as many times as you like. Nothing here touches your save.
+function sigTeam() {
+  return Object.values(X.BYKEY).filter(c => c.next && c.ultD).sort((a, b) => (b.ovr || 0) - (a.ovr || 0))
+}
+function startSigTest(card) {
+  const pool = sigTeam()
+  const mates = pool.filter(c => c.key !== card.key).slice(0, 2)
+  // thick, harmless targets: enough HP to survive a Mythic Ultimate so the move can be fired again
+  const bag = X.BYKEY[keyOf('nx_saibamen')] || pool[0]
+  X.startBattle({
+    s7: true, sandbox: true, mode: 'quick', id: 's7-sig-' + card.key,
+    label: 'SIGNATURE TEST', name: card.mv || card.name,
+    level: 3, boost: 1, n: 1, pveFloor: 1, hp: 14, atk: .35,
+    youRules: { ultStart: 100 },
+    team: [bag.key, bag.key, bag.key],
+    // playerTeam is a list of KEYS, not card objects: startBattle does BYKEY[k] on each
+    playerTeam: [card.key, ...mates.map(c => c.key)],
+    afterWin: () => X.go('sigtest'),
+  })
+  // the point of this page is watching the move, not playing a fight: fire it as soon as the
+  // arena is up. Gauge and Energy refill every turn, so ULT stays live to replay it.
+  playSignature()
+}
+// the arena mounts asynchronously, so wait for the button rather than guessing a delay
+function playSignature(tries = 60) {
+  const u = document.querySelector('.ar-ult')
+  if (u && !u.hidden && u.classList.contains('ready')) { u.click(); return }
+  if (tries > 0) setTimeout(() => playSignature(tries - 1), 100)
+}
+function sigtest(el) {
+  const cards = sigTeam()
+  el.classList.add('ss-page', 'ss-sig-page')
+  el.innerHTML = `${layers()}${topBar('SIGNATURE TEST')}
+    <div class="ss-pool" style="left:10vh;top:24vh;width:48vh;height:48vh"></div>
+    <div class="ss-sigwrap">
+      <div class="ss-kick">PICK A SIGNATURE &nbsp; ${cards.length} MOVES &nbsp; · &nbsp; FULL GAUGE AND ENERGY EVERY TURN</div>
+      <div class="ss-siglist">${cards.map(c => {
+        const e = X.eff(c)
+        return `<div class="ss-sigrow" data-sig="${esc(c.key)}">
+          ${sCard(e, { cls: 'mini', name: false, key: false, w: '7.6vh' })}
+          <div class="ss-sigmain"><b>${esc(c.mv || '—')}</b>
+            <small>${esc(c.name)}${c.ver ? ' · ' + esc(c.ver) : ''}</small>
+            <p>${esc(c.ultD || '')}</p></div>
+          <span class="ss-stgo">TEST</span></div>`
+      }).join('') || '<div class="ss-sigrow"><div class="ss-sigmain"><b>No signatures yet</b></div></div>'}</div>
+    </div>
+    <div class="ss-vig"></div>${bottomNav('sigtest')}`
+  el.querySelectorAll('[data-sig]').forEach(b => b.onclick = () => startSigTest(X.BYKEY[b.dataset.sig]))
+  wire(el)
+}
+
 function story(el) {
   const p = storyProgress()
   if (!sagaOpen(SAGA, p)) SAGA = 0
@@ -322,5 +376,6 @@ export function installS7(ctx) {
   ctx.PAGES.team = squad
   ctx.PAGES.cards = fighters
   ctx.PAGES.story = story
+  ctx.PAGES.sigtest = sigtest
   installLongPress()
 }

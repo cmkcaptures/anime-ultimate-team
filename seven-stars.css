@@ -379,3 +379,20 @@ body.s7 #arena#arena.v3.turn-pve .ar-ki::after { content: "+3 NEXT TURN" }
 .ss-stage.locked .ss-stgo { background: #ffffff14; color: #9fd8ff }
 .ss-stage.boss { border-color: #ff8f6a7a; background: linear-gradient(90deg, #2a0f1ee6, #140a1ab3) }
 .ss-stage.boss .ss-stn { color: #ff8f6a }
+
+/* ---------- SIGNATURE TEST (sandbox page, reached at #sigtest) ---------- */
+.ss-sigwrap { position: absolute; left: 50%; transform: translateX(-50%); top: 8vh; bottom: 11vh;
+  width: 104vh; max-width: 94vw; z-index: 20; display: grid; grid-template-rows: auto 1fr; gap: .9vh }
+.ss-siglist { overflow-y: auto; display: grid; align-content: start; gap: .9vh; padding-right: 1vh }
+.ss-siglist::-webkit-scrollbar { width: .7vh } .ss-siglist::-webkit-scrollbar-thumb { background: #b05cff66; border-radius: 1vh }
+.ss-sigrow { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1.4vh;
+  padding: 1vh 1.4vh; background: #b05cff14; border: 1px solid #b05cff3d; cursor: pointer;
+  transition: background .14s ease, border-color .14s ease }
+.ss-sigrow:hover { background: #b05cff2e; border-color: #b05cff8c }
+.ss-sigmain { min-width: 0; display: grid; gap: .25vh }
+.ss-sigmain b { font-size: 2.4vh; font-style: italic; font-weight: 400; color: #dcb6ff; line-height: 1 }
+.ss-sigmain small { font: 400 1.4vh/1.2 Inter, sans-serif; color: #9fd8ff; opacity: .85 }
+.ss-sigmain p { margin: .2vh 0 0; font: 400 1.5vh/1.35 Inter, system-ui, sans-serif; color: #e8f2ff }
+/* .ss-stgo sizes itself with flex: 0 0 9vh, which a grid row ignores, so it needs a width here.
+   Keep the gold: it is the action on the row, same as FIGHT on a story stage. */
+.ss-sigrow .ss-stgo { width: 9vh }
