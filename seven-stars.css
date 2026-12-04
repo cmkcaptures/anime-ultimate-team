@@ -1732,3 +1732,37 @@ body.s7 .ss-squad-page .ss-coll { bottom: 4.2vh }
 .ss-sigrow .ss-stgo.alt { background: rgba(255,255,255,.08); color: #c9d3e6; margin-left: .6vh }
 .ss-sigrow .ss-stgo { cursor: pointer }
 .ss-sigbtns { display: flex; gap: .6vh; align-items: center; flex: none }
+
+/* ================= FIGHTERS · layout A: grid on the left, one slim detail panel on the right ================= */
+.ssf .ssf-side { left: 2.4vh !important; right: calc(27vw + 4vh) !important }
+.ssf .ssf-grid { grid-template-columns: repeat(auto-fill, minmax(15vh, 1fr)) !important }
+.ssf .ssf-stage { left: auto !important; right: 2vh; top: 7.4vh; bottom: 9.6vh; width: 27vw !important; -webkit-mask-image: none; mask-image: none;
+  overflow-y: auto; border: 1px solid rgba(255,255,255,.1); background: linear-gradient(170deg, rgba(20,14,30,.92), rgba(8,10,18,.95)) }
+.ssf .ssf-scene { display: none }
+.ssf .ssf-info { position: static !important; inset: auto !important; width: auto !important; transform: none !important; padding: 2vh 2.2vh 2.4vh !important;
+  display: grid; grid-template-columns: 13vh 1fr; column-gap: 1.6vh; align-items: start }
+.ssf .ssf-face { grid-row: span 4 } .ssf .ssf-face .sc { width: 13vh; animation: none }
+.ssf .ssf-info > :not(.ssf-face):not(.ssf-tags):not(.ssf-name):not(.ssf-ver):not(.ssf-ovr) { grid-column: 1 / -1 }
+.ssf .ssf-name { font-size: 3.6vh !important; line-height: .95 !important; margin: .4vh 0 !important }
+.ssf .ssf-ovr b { font-size: 4.4vh !important }
+.ssf .ssf-tags { flex-wrap: wrap; gap: .5vh }
+.ssf .ssf-stats { margin-top: 1.6vh }
+.ssf .ssf-lines p { font-size: 1.35vh !important }
+.ssf .ssf-go { margin-top: 1.4vh }
+
+/* ---- squad swap picker ---- */
+.ss-pick { position: fixed; inset: 0; z-index: 900; display: grid; place-items: center; background: rgba(3,6,14,.72); backdrop-filter: blur(.6vh); animation: spkIn .2s ease-out both }
+.ss-pick.out { opacity: 0; transition: opacity .18s }
+.spk-box { width: min(150vh, 92vw); height: 82vh; display: flex; flex-direction: column; padding: 2.2vh 2.6vh; background: linear-gradient(160deg, rgba(30,20,8,.96), rgba(8,10,20,.97)); border: 1px solid rgba(255,180,60,.35); animation: spkPop .28s cubic-bezier(.2,1.3,.4,1) both }
+.spk-box header { display: flex; align-items: center; gap: 2vh; padding-bottom: 1.6vh; border-bottom: 1px solid rgba(255,255,255,.1) }
+.spk-box header h2 { margin: .2vh 0 0; font: italic 900 3.6vh/1 'Sofia Sans Extra Condensed', Anton, sans-serif; color: #fff }
+.spk-cur { display: flex; flex-direction: column; margin-left: 1vh; padding-left: 2vh; border-left: 1px solid rgba(255,255,255,.15); color: #fff; margin-right: auto }
+.spk-cur small { font: 800 1.1vh 'Barlow Condensed', sans-serif; letter-spacing: .18em; color: #9aa6bd }
+.spk-cur b { font: italic 900 2.2vh/1 'Sofia Sans Extra Condensed', Anton, sans-serif } .spk-cur em { font: 700 1.2vh Inter, sans-serif; font-style: normal; color: #ffd27a }
+.spk-box .ss-btn { height: 4.2vh; padding: 0 2vh } .spk-box .ss-btn b { font-size: 1.6vh }
+.spk-x { background: none; border: 0; color: #c9d3e6; font-size: 2.6vh; cursor: pointer; padding: 0 .6vh }
+.spk-grid { flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(17vh, 1fr)); gap: 2.2vh 1.6vh; padding: 2vh .8vh 2vh 0; align-content: start }
+.spk-grid .sc { width: 100%; cursor: pointer; transition: transform .15s }
+.spk-grid .sc:hover { transform: translateY(-.6vh) scale(1.03) }
+.spk-grid .sc.sel { outline: .3vh solid #ffd27a; outline-offset: .3vh }
+@keyframes spkIn { from { opacity: 0 } } @keyframes spkPop { from { transform: scale(.94); opacity: 0 } }

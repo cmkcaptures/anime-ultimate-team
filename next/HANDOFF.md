@@ -577,3 +577,8 @@ so they keep their state, handlers and the radio panel.
 - super-fx.js: new SIG cutscenes nx_golden_frieza (gold comet), nx_beerus (Hakai sphere + erase), nx_bardock_whatif (spirit ball). Tag s7sig8.
 - battle.js: s7Ult bardock = FINAL SPIRIT CANNON (1.3x through Guard, +25% per KO ally, heals 15% on hit). nx_bardock_whatif gets s7Ult + ultD.
 - seven-stars.js: sigtest page is now SIGNATURE MOVES (Battle hub tile). WATCH plays only the cutscene (superCut vs Saibamen stand-in); FIGHT keeps the old sandbox fight. Lists every card with s7Ult.
+
+## 2026-12-04 · S7 squad swap picker + Fighters layout A
+- Squad: tapping a slot opens swapPicker(slot), a full-screen box of every owned fighter (rarity filter, OVR/colour/name sort, REMOVE for non-leader slots). It swaps if the fighter is already in the squad.
+- Fighters: layout A. Grid on the left, a slim detail panel on the right (card face + name/OVR, stats, kit, button). The big art scene is hidden.
+- Tags: seven-stars.js s7d17, app s7d20, css s7d18.

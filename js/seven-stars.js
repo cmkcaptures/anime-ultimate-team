@@ -211,6 +211,36 @@ let SEL = 0, SRAR = 'ALL'
 let STAB = (() => { try { const n = +localStorage.getItem('s7-squadTab'); return n >= 0 && n < 6 ? n : 0 } catch { return 0 } })()
 const presetTeam = p => (Array.isArray(p) ? p : p && p.team) || []
 const SLOTN = ['BATTLE 1 · LEADER', 'BATTLE 2', 'BATTLE 3', 'OPTION 1', 'OPTION 2', 'OPTION 3']
+// Tapping a squad slot opens a big picker over everything, like Legends: every fighter you own,
+// filterable by rarity, sorted best first. Picking one fills the slot (or swaps it with wherever it already sits).
+let PRAR = 'ALL', PSORT = 'ovr'
+function swapPicker(slot) {
+  const P = X.P(), cur = P.team[slot] ? X.eff(X.BYKEY[P.team[slot]]) : null
+  document.querySelector('.ss-pick')?.remove()
+  const o = document.createElement('div'); o.className = 'ss-pick'
+  const draw = () => {
+    const all = X.owned().map(c => X.eff(c))
+    const list = (PRAR === 'ALL' ? all : all.filter(c => rOf(c) === PRAR)).slice().sort((x, y) => PSORT === 'name' ? x.name.localeCompare(y.name) : PSORT === 'col' ? String(x.t).localeCompare(String(y.t)) || (y.ovr || 0) - (x.ovr || 0) : (y.ovr || 0) - (x.ovr || 0))
+    o.innerHTML = `<div class="spk-box glass ch2"><header><div><div class="ss-kick">CHOOSE A FIGHTER</div><h2>${esc(SLOTN[slot])}</h2></div>
+      <div class="spk-cur">${cur ? `<small>CURRENT</small><b>${esc(cur.name)}</b><em>${esc(cur.ver || '')}</em>` : '<small>EMPTY SLOT</small>'}</div>
+      <div class="ssf-seg">${['ALL', 'M', 'L', 'R'].map(r => `<button class="${r === PRAR ? 'on' : ''}" data-prar="${r}">${r === 'ALL' ? 'ALL' : S7_RARITY[r]}</button>`).join('')}</div>
+      <div class="ssf-seg">${[['ovr', 'OVR'], ['col', 'COLOUR'], ['name', 'NAME']].map(([k, n]) => `<button class="${k === PSORT ? 'on' : ''}" data-psort="${k}">${n}</button>`).join('')}</div>
+      ${cur && slot > 0 ? '<button class="ss-btn c ch spk-rm"><b>REMOVE</b></button>' : ''}<button class="spk-x" aria-label="Close">✕</button></header>
+      <div class="spk-grid">${list.map(c => { const at = P.team.indexOf(c.key); return sCard(c, { ovr: true, cls: at === slot ? 'sel ' : '', tag: at === slot ? 'CURRENT' : at >= 0 ? (at < 3 ? 'BATTLE ' + (at + 1) : 'OPTION ' + (at - 2)) : '' }) }).join('')}</div></div>`
+    o.querySelectorAll('[data-prar]').forEach(b => b.onclick = () => { PRAR = b.dataset.prar; draw() })
+    o.querySelectorAll('[data-psort]').forEach(b => b.onclick = () => { PSORT = b.dataset.psort; draw() })
+    o.querySelector('.spk-x').onclick = () => o.remove()
+    const rm = o.querySelector('.spk-rm'); if (rm) rm.onclick = async () => { const t = P.team.slice(); t[slot] = null; const r = await X.act('team', { team: t }); o.remove(); if (!r.error) X.rerender() }
+    o.querySelectorAll('.spk-grid .sc[data-key]').forEach(b => b.onclick = async () => {
+      const k = b.dataset.key, t = P.team.slice(), from = t.indexOf(k)
+      if (from === slot) return o.remove()
+      if (from >= 0) [t[from], t[slot]] = [t[slot], t[from]]; else t[slot] = k
+      o.classList.add('out'); const r = await X.act('team', { team: t }); setTimeout(() => o.remove(), 180); if (!r.error) X.rerender()
+    })
+  }
+  o.onclick = e => { if (e.target === o) o.remove() }
+  draw(); document.body.append(o)
+}
 function squad(el) {
   const P = X.P(), team = squadCards(), lead = team[0], presets = (X.presets && X.presets()) || []
   el.classList.add('ss-page', 'ss-squad-page')
@@ -256,7 +286,7 @@ function squad(el) {
       </div>
       <div class="ss-row">${pool.map(c => sCard(c, { ovr: true, cls: P.team.includes(c.key) ? 'used' : '', tag: P.team.includes(c.key) ? 'IN SQUAD' : '', name: false })).join('') || '<p class="ss-fnone">Nothing at that rarity.</p>'}</div></div>
     <div class="ss-vig"></div>${bottomNav('team')}`
-  el.querySelectorAll('[data-slot]').forEach(s => s.onclick = () => { SEL = +s.dataset.slot; X.rerender() })
+  el.querySelectorAll('[data-slot]').forEach(s => s.onclick = () => { SEL = +s.dataset.slot; swapPicker(SEL) })
   el.querySelectorAll('.ss-coll .sc[data-key]').forEach(b => b.onclick = async () => {
     const k = b.dataset.key, t = P.team.slice(), from = t.indexOf(k)
     if (from >= 0) [t[from], t[SEL]] = [t[SEL], t[from]]; else t[SEL] = k
@@ -353,7 +383,7 @@ function showcase(c, inSquad) {
       <div class="ssf-art"><img src="${c.url}" alt="" draggable="false"><i class="ssf-sweep"></i></div>
       <i class="ssf-floor"></i>
     </div>
-    <div class="ssf-info c-${col}">
+    <div class="ssf-info c-${col}"><div class="ssf-face">${sCard(c, { name: false })}</div>
       <div class="ssf-tags"><span class="ssf-tier t-${r}">${S7_TIER[r] || ''}</span><span class="ssf-col"><i></i>${CNAME[c.t] || ''}</span>${inSquad ? '<span class="ssf-insq">IN SQUAD</span>' : ''}</div>
       <h2 class="ssf-name">${esc(c.name)}</h2>
       <div class="ssf-ver">${esc(c.ver || '')} <span>${stars(c.dia)}</span></div>
