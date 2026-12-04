@@ -1,6 +1,49 @@
 // Increase this number and update the notes for each player-facing patch.
 export const PATCH_VERSION = 2026113030
 
+// Seven Stars keeps its own notes and its own version. The two games ship separately,
+// so they also track "seen" separately (seenPatchVersion vs seenS7PatchVersion) - otherwise
+// reading one game's notes would silently mark the other's as read.
+export const S7_PATCH_VERSION = 2026120400
+const S7_META = { kicker: 'Seven Stars', title: 'The Story Ladder', date: '4 Dec 2026', iso: '2026-12-04' }
+const S7_NOTES = [
+  ['NEW: Story Mode', [
+    'Four sagas, 21 stages: the Saiyan Saga, the Frieza Saga, the Android & Cell Saga and the Buu Saga.',
+    'Stages get harder across a saga and the last fight of each one is the wall. Clear a stage to open the next; clear a saga to open the next saga.',
+    'Every stage was tuned against real test runs, not guesswork. Ordinary stages sit well inside what a built squad can do; the four bosses do not.',
+    'PURE EVIL (Buu Saga, final) is the hardest fight in the game. All three Buus are Mythics, so their signature Ultimates carry it - but the whole boss team is purple, so a yellow fighter counters all of it. That counter is deliberate.',
+  ]],
+  ['NEW: Colour Advantage', [
+    'Every fighter now has a colour: RED, GREEN, BLUE, YELLOW or PURPLE.',
+    'Red beats Green, Green beats Blue, Blue beats Yellow, Yellow beats Purple, Purple beats Red. Same wheel as Legends.',
+    'Attacking into your advantage deals 30% more. Attacking into your disadvantage deals 20% less. The tag over your fighter tells you which way it is going.',
+    'Tagging in the right colour mid-fight is now the main way to turn a losing fight around.',
+  ]],
+  ['Signature Ultimates', [
+    'All six Mythics now have a hand-drawn Ultimate cutscene and a kit built around it, instead of sharing a generic one.',
+    'GREAT APE VEGETA · SUPER BREATH: hits the whole team, pierces Guard. The widest damage spread in the game.',
+    'KID BUU · PLANET BURST: hits the whole team, then heals Buu 20%.',
+    'GOHAN · FATHER-SON KAMEHAMEHA: the lower Gohan\u2019s HP, the harder it lands.',
+    'GOKU · SUPER KAMEHAMEHA: huge single hit, pierces Guard, and gives back 3 Energy when it connects.',
+    'TRUNKS · BURNING ATTACK: an execution - the lower the target, the bigger it hits, and a KO refunds 40% of the gauge.',
+    'GOKU & VEGETA · SAIYAN SHOWDOWN: two hits, the second one pierces Guard.',
+  ]],
+  ['Battle Rebuild', [
+    'The whole battle screen was rebuilt. Each saga fights on its own stage: the Saiyan wasteland at dusk, Namek, the Cell Games ring and Buu\u2019s crater world.',
+    'New name plates: segmented HP with the number outside the bar, and the Ultimate gauge as a thin gold underline instead of a second competing bar.',
+    'Fighters now stand on the stage as full illustrations instead of sitting in card frames.',
+    'Your bench is a rail down the side, with each fighter\u2019s colour on the edge so you can see your tag options at a glance.',
+    'New command bar: a skewed Energy pip row, a chamfered hand and an angled END TURN.',
+  ]],
+  ['Battle Rules', [
+    'Energy: you start on 4, cap at 8, and gain 3 at the start of every turn.',
+    'Strike and Blast cost 1, Special costs 3, Ultimate costs 5 and can only be fired once a turn.',
+    'You can keep acting until you press END TURN. Each extra action in a turn adds +5% to the combo.',
+    'Fix: the Energy pip row only ever drew 6 pips, so it was two short of the real cap of 8.',
+    'Fix: the Ultimate button said it cost 4 Energy when it actually costs 5, and at 4 Energy it would light up and then do nothing.',
+  ]],
+]
+
 const NOTES = [
   ['7 Busted Gold Gear', ['Ultra Instinct Sign: 22% dodge, +15% crit, +18% damage.', 'Hakai Orb: +25% damage, ignores Guard, executes below 20% HP.', 'Dragon Monarch’s Crown: +20% damage, 15% less damage taken, +22% Specials.', 'Ice Age Shard: team +10% damage, 14% less damage taken, heals 3% a turn.', 'Gigantamax Core: +22% damage, 22% shield, +8% crit.', 'Dragon Force Scale: +7% damage each turn up to +35%, 12% lifesteal.', 'Future Sight Mochi: 30% double Strike, +14% crit, 10% dodge.']],
   ['Tournament of Power + The Monarchs’ War', ['NEW CHRONICLE BREAK: The Tournament of Power, with 5 paths: the Pride Troopers, Universe 6’s Saiyans, Hit the assassin, Vegeta’s Pride (Blue Evolved), and the Last Three Standing vs Limit Breaker Jiren. POWER IMPACT hits your active fighter every 3rd turn unless you Guard.', 'Rewards: Mythic Goku & Frieza, Mythic Jiren Limit Breaker, Mythic SSBE Vegeta, Legendary Hit, Legendary Caulifla & Kale, Epic Dyspo.', 'NEW DEAD ZONE: The Monarchs’ War (Solo Leveling). Frost Monarch, Beast Monarch, then Antares, the new hardest fight in the game. Full clear: Mythic Antares.', 'NEW: Mythic Sung Jinwoo, The True Shadow Monarch, in packs.']],
@@ -95,8 +138,12 @@ const NOTES = [
   ]],
 ]
 
-export function showPatchNotes(profile, acknowledge) {
-  if ((profile.seenPatchVersion || 0) >= PATCH_VERSION) return Promise.resolve()
+const isS7 = () => typeof window !== 'undefined' && !!window.AUT_NEXT
+
+export function showPatchNotes(profile, acknowledge, force) {
+  const s7 = isS7(), ver = s7 ? S7_PATCH_VERSION : PATCH_VERSION
+  const seen = s7 ? (profile.seenS7PatchVersion || 0) : (profile.seenPatchVersion || 0)
+  if (!force && seen >= ver) return Promise.resolve()
   return new Promise(resolve => {
     const make = (tag, text, className = '') => {
       const el = document.createElement(tag)
@@ -104,18 +151,18 @@ export function showPatchNotes(profile, acknowledge) {
       el.textContent = text
       return el
     }
-    const dialog = make('dialog', '', 'patch-notes')
+    const dialog = make('dialog', '', 'patch-notes' + (s7 ? ' s7-patch' : ''))
     const header = make('header', '')
-    const title = make('h2', 'Balance & Team Building')
+    const title = make('h2', s7 ? S7_META.title : 'Balance & Team Building')
     title.id = 'patch-notes-title'
-    const date = make('time', '26 Nov 2026', 'patch-date')
-    date.dateTime = '2026-11-26'
-    header.append(make('p', 'Patch notes', 'patch-kicker'), title, date)
+    const date = make('time', s7 ? S7_META.date : '26 Nov 2026', 'patch-date')
+    date.dateTime = s7 ? S7_META.iso : '2026-11-26'
+    header.append(make('p', s7 ? S7_META.kicker : 'Patch notes', 'patch-kicker'), title, date)
     dialog.setAttribute('aria-labelledby', title.id)
     const body = make('div', '', 'patch-body')
     body.tabIndex = 0
     body.setAttribute('aria-label', 'Patch changes')
-    for (const [name, points] of NOTES) {
+    for (const [name, points] of (s7 ? S7_NOTES : NOTES)) {
       const section = make('section', '')
       const list = make('ul', '')
       list.append(...points.map(point => make('li', point)))
@@ -132,7 +179,7 @@ export function showPatchNotes(profile, acknowledge) {
       close.disabled = true
       status.textContent = 'Saving…'
       try {
-        if (await acknowledge(PATCH_VERSION)) {
+        if (await acknowledge(ver)) {
           dialog.close()
           dialog.remove()
           resolve()
@@ -144,6 +191,7 @@ export function showPatchNotes(profile, acknowledge) {
     }
     footer.append(status, close)
     dialog.append(header, body, footer)
+    if (force) { close.textContent = 'CLOSE'; close.onclick = () => { dialog.close(); dialog.remove(); resolve() } }
     dialog.addEventListener('cancel', event => event.preventDefault())
     document.body.append(dialog)
     dialog.showModal()

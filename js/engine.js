@@ -1,4 +1,4 @@
-import { PATCH_VERSION } from './patch-notes.js?v=nc1'
+import { PATCH_VERSION, S7_PATCH_VERSION } from './patch-notes.js?v=s7pn1'
 import { LV_MAX, lvNeed, trainingQuote } from './training.js?v=1'
 import { CRUCIBLE_STAGES, CRUCIBLE_ITEM_CAP, crucibleReward } from './crucible.js?v=claude-gshard'
 import { chronById } from './chronicle.js?v=top2'
@@ -1593,10 +1593,14 @@ function act(a) {
     case 'crucibleAbandon': {
       if (P.crucible) P.crucible.run = null; return { msg: 'Run abandoned.' }
     }
-    case 'ackPatchNotes':
-      if (a.version !== PATCH_VERSION) return { error: 'The patch version changed. Reload to see the latest notes.' }
-      P.seenPatchVersion = Math.max(P.seenPatchVersion || 0, a.version)
+    case 'ackPatchNotes': {
+      // Seven Stars and the main game ship their own notes, so they mark their own as read.
+      const s7 = a.version === S7_PATCH_VERSION
+      if (!s7 && a.version !== PATCH_VERSION) return { error: 'The patch version changed. Reload to see the latest notes.' }
+      const k = s7 ? 'seenS7PatchVersion' : 'seenPatchVersion'
+      P[k] = Math.max(P[k] || 0, a.version)
       return {}
+    }
     case 'draftStart': {
       const info = draftWeek(CARDS, now)
       if (P.draftRun?.week === info.week && ['drafting', 'ready'].includes(P.draftRun.status)) return { error: 'Finish or abandon your current run.' }

@@ -60,6 +60,7 @@ function topBar(title) {
   return `${logo()}${title ? `<h1 class="ss-title">${esc(title)}</h1>` : ''}
     <div class="ss-cur"><span class="ss-pill gem glass ch"><i></i>${(P.premium || 0).toLocaleString()}</span>
     <span class="ss-pill coin glass ch"><i></i>${(P.coins || 0).toLocaleString()}</span>
+    <button class="ss-news glass ch" data-ss="patch">NEWS</button>
     <button class="ss-gear glass">${IC.gear}</button></div>`
 }
 function bottomNav(active) {
@@ -70,7 +71,7 @@ function bottomNav(active) {
 }
 const layers = () => `<div class="ss-grid"></div><div class="ss-mote"></div>`
 function wire(el) {
-  el.querySelectorAll('[data-ss]').forEach(b => b.onclick = () => { const k = b.dataset.ss; if (k === 'menu') return X.toast('Menu coming soon'); X.go(k) })
+  el.querySelectorAll('[data-ss]').forEach(b => b.onclick = () => { const k = b.dataset.ss; if (k === 'menu') return X.toast('Menu coming soon'); if (k === 'patch') return X.openPatchNotes && X.openPatchNotes(); X.go(k) })
 }
 const squadCards = () => X.P().team.map(k => k && X.BYKEY[k]).map(c => c ? X.eff(c) : null)
 

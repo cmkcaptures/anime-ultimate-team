@@ -448,3 +448,4 @@ Engine helpers on `E`: `orb(x,y,r,C,a)`, `beam(sx,sy,len,base,t,a,layers,dir)`, 
 - Seven Stars: signature cutscenes for all 6 Mythics + next/sigfx.html FX lab
 - Seven Stars: Legends colour wheel (Red>Green>Blue>Yellow>Purple), all 33 cards typed
 - Seven Stars battle UI rebuilt (s7-ar): per-saga stages, skewed name plates, standing fighters, bench rail, pip energy, chamfered hand. AUT arena untouched.
+- Seven Stars gets its own patch notes (S7_PATCH_VERSION + S7_NOTES in patch-notes.js), tracked separately from AUT's, with a NEWS button on the top bar to re-read them.

@@ -761,3 +761,15 @@ body.s7 #arena#arena.v3.turn-pve .ar-ki::after { content: "+3 NEXT TURN" }
   box-shadow: none !important; outline: 0 !important; border-top: 0 !important; border-bottom: 0 !important;
   border-radius: 0 !important }
 #arena.s7-ar .ar-bench .bslot::before, #arena.s7-ar .ar-bench .bslot::after { content: none !important; display: none !important }
+
+
+/* ---- patch notes, Seven Stars edition ---- */
+.ss-news { font: 700 1.3vh/1 'Barlow Condensed', Inter, sans-serif; letter-spacing: .18em; color: #cfe6ff;
+  padding: 0 1.2vh; height: 3.2vh; border: 0; cursor: pointer;
+  clip-path: polygon(.8vh 0, 100% 0, calc(100% - .8vh) 100%, 0 100%) }
+dialog.patch-notes.s7-patch { border-left: .4vh solid #ffc83a }
+dialog.patch-notes.s7-patch .patch-kicker { color: #ffc83a; letter-spacing: .24em }
+dialog.patch-notes.s7-patch h2 { font-family: 'Sofia Sans Extra Condensed', Anton, sans-serif;
+  font-style: italic; font-weight: 900; letter-spacing: -.01em }
+dialog.patch-notes.s7-patch h3 { font-family: 'Sofia Sans Extra Condensed', Anton, sans-serif;
+  font-style: italic; font-weight: 900; color: #eaf4ff; letter-spacing: .01em }

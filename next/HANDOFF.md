@@ -385,3 +385,18 @@ Two real fixes came out of it:
 Known: the art feather is a tight ellipse because several Seven Stars illustrations have a
 pale backdrop baked in - a looser mask leaves a visible light rectangle behind the fighter.
 The spires sit behind the floor plane and read as faint silhouettes only.
+
+## Patch notes, Seven Stars edition
+patch-notes.js now carries two sets. `NOTES` / `PATCH_VERSION` are the main game's, untouched.
+`S7_NOTES` / `S7_PATCH_VERSION` / `S7_META` are Seven Stars'. showPatchNotes() picks by
+window.AUT_NEXT and takes a third `force` argument that ignores the seen check and swaps
+GOT IT for CLOSE.
+
+The two games track "seen" on separate profile keys - seenPatchVersion and
+seenS7PatchVersion - because they ship separately: on one shared key, reading one game's
+notes would silently mark the other's as read. engine.js's ackPatchNotes decides which key
+to write by matching the version it is handed against the two constants.
+
+To ship a Seven Stars patch: bump S7_PATCH_VERSION, put the new edition at the TOP of
+S7_NOTES, and update S7_META (title + date). The notes auto-open once per version, and the
+NEWS button on the Seven Stars top bar re-opens them any time.
