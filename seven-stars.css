@@ -1593,3 +1593,15 @@ body.s7 .ss-squad-page .ss-coll { bottom: 4.2vh }
   border: 1px solid rgba(255,200,58,.5); color: #ffe08a; font: 700 1.15vh/1.4 'Barlow Condensed', sans-serif; letter-spacing: .14em }
 .ss-strw s { text-decoration: none; opacity: .7 }
 .ss-strw.got { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.16); color: #9fb0c8 }
+
+
+/* ===== Cards drawn by the main game's TCG renderer (sc.tcg) ===== */
+.sc.tcg { aspect-ratio: 680 / 952 !important; background: transparent; overflow: visible; border-radius: 1.2vh;
+  box-shadow: 0 1.2vh 2.4vh rgba(0,6,15,.55) !important; clip-path: none }
+.sc.tcg::before, .sc.tcg::after { display: none !important }
+.sc.tcg > u { border-radius: 1.2vh; filter: blur(.4vh) brightness(.6); transition: opacity .3s }
+.sc.tcg .sc-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity .25s; pointer-events: none }
+.sc.tcg .sc-img.in { opacity: 1 }
+.sc.tcg:has(.sc-img.in) > u { opacity: 0 }
+.sc.tcg.lead, .ss-squad-page .sc.tcg.lead { box-shadow: 0 1.2vh 2.4vh rgba(0,6,15,.55), 0 0 0 .28vh var(--col), 0 0 3vh color-mix(in srgb, var(--col) 60%, transparent) !important }
+.sc.tcg .tg { z-index: 3 }

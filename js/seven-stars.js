@@ -1,5 +1,6 @@
 // SEVEN STARS UI (Dragon Ball-only game at /next/). Deep Space treatment: dark navy, glow pools,
 // glass chamfered panels, cards shown as cards. Installed by app.js when window.AUT_NEXT is set.
+import { thumbURL } from './cardkit.js?v=s7b1'
 import { S7_SAGAS, stageId, storyProgress, clearStage, sagaCleared, sagaOpen, stageOpen } from './s7-story.js?v=s7c4'
 
 let X = null
@@ -52,7 +53,34 @@ const weakDevice = () => (navigator.hardwareConcurrency || 8) <= 4 || (navigator
 const applyFx = () => document.documentElement.classList.toggle('s7-lite', fxPref() === 'off' || (fxPref() !== 'on' && weakDevice()))
 applyFx()
 const turl = u => (u && u.startsWith('atg/') && u.indexOf('/', 4) < 0) ? 'atg/t/' + u.slice(4) : u
+// Cards are drawn by the main game's canvas renderer (cardkit drawCard), so they look like real TCG
+// cards: grade, name over the art, special bar, stat boxes, rarity diamonds. Seven Stars tweaks the
+// face: the role line shows the card TYPE, and the text box shows the PASSIVE where there is one.
+// sCard returns HTML synchronously; a MutationObserver fills each <img data-ck> once its art is drawn.
+const FACES = new Map()
+function face(c) {
+  const k = c.key + '|' + (c.dia || 0) + '|' + (c.ovr || 0) + '|' + (c.lv || 0)
+  if (!FACES.has(k)) {
+    const [kn, ...kd] = (c.kit || '').split(' · ')
+    FACES.set(k, { ...c, role: c.cls || c.role, pas: c.kit ? { ...(c.pas || {}), n: kn, d: kd.join(' · ') } : c.pas })
+  }
+  return k
+}
+function hydrateCards(root) {
+  for (const im of root.querySelectorAll ? root.querySelectorAll('img.sc-img:not([data-on])') : []) {
+    im.dataset.on = 1; const f = FACES.get(im.dataset.ck); if (!f) continue
+    thumbURL(f, 340).then(u => { im.src = u; im.onload = () => im.classList.add('in') }, () => {})
+  }
+}
+new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) hydrateCards(n) }).observe(document.documentElement, { childList: true, subtree: true })
 function sCard(c, { cls = '', w = '', name = true, key = true, ovr = false, tag = '' } = {}) {
+  if (!c) return `<div class="sc-empty ${cls}" style="${w ? 'width:' + w : ''}">+</div>`
+  const ck = face(c)
+  return `<div class="sc cf tcg c-${esc(c.t || 'red')} r-${rOf(c)} ${cls}" style="${w ? 'width:' + w : ''}"${key ? ` data-key="${esc(c.key)}"` : ''}>
+    <u style="background-image:url('${turl(c.url)}')"></u><img class="sc-img" data-ck="${esc(ck)}" alt="${esc(c.name)}" draggable="false">
+    ${tag ? `<span class="tg">${esc(tag)}</span>` : ''}</div>`
+}
+function sCardOld(c, { cls = '', w = '', name = true, key = true, ovr = false, tag = '' } = {}) {
   if (!c) return `<div class="sc-empty ${cls}" style="${w ? 'width:' + w : ''}">+</div>`
   // The colour is the card's frame (Legends-style), and its gem rides inside the rarity badge
   // rather than on top of it - it used to sit at the same corner and covered the first letters.

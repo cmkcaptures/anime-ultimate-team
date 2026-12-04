@@ -471,3 +471,8 @@ Engine helpers on `E`: `orb(x,y,r,C,a)`, `beam(sx,sy,len,base,t,a,layers,dir)`, 
 - 2026-12-04 S7 Powerful Opponent tag trimmed to arc/movie top villains only (Vegeta Saiyan + Great Ape, both Friezas, Cell, 3 Buus); Nappa/Dodoria/Saibamen/Dabura links re-pointed
 - 2026-12-04 S7 +9 cards (DBS/GT). Story-only (src:'story'): SSJB Vegeta, SSJB Goku, Whis, Golden Frieza (M), SSJG Goku, Beerus (M) via new DRAGON BALL SUPER saga first clears. Banner: SSJ4 Vegeta, Baby Vegeta, SSJ4 Goku. Old arrivals reel off in S7.
 - 2026-12-04 S7 kits for the 9 DBS/GT cards (s7* keys in pas.e, card.kit text = PASSIVE row); Beerus/Golden Frieza signature ults + energy gain; Whis = 10% team heal on tag-in x3; DBS story retuned
+
+## 2026-12-04 · S7 cards use the old TCG renderer
+- seven-stars.js sCard now draws every card with cardkit thumbURL (canvas TCG face). The role line shows cls, the text box shows the kit passive, and the lead card glows in its fighter colour. The old version is kept as sCardOld.
+- seven-stars.css: .sc.tcg block. Tags: seven-stars.js s7d10, app.js s7d11, css s7d7.
+- cards-list.json: the new DBS cards use anime DBZ (cardkit has no DBS tag).
