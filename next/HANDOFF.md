@@ -294,3 +294,15 @@ case, and nothing is strictly better than anything else.
 and passing objects fails deep inside `eff()` with a confusing "reading 'key'".
 
 Known, not fixed: in Seven Stars the ULT button still reads "4 ENERGY" when the real cost is 5.
+
+## Ultimate cost label — 2026-12-04
+
+`ULT_KI` (battle.js, next to KI_MAX) is what an Ultimate costs on a turn PvE board: 5 in Seven
+Stars, 4 in the main game. It was hardcoded as 4 in two places — the HUD label, and the
+"why can't I use this" check, which meant at 4 Energy the check passed and the button then did
+nothing. `ultOf()` also names a signature card's own move now, so the button reads
+"5 ENERGY · SUPER BREATH" rather than the generic "FORTRESS".
+
+Still wrong, not fixed: the battle tutorial (`STEPS` in battle.js) and the help entry in app.js
+describe the main game's rules — one action per turn, 3 Energy to start, Ultimate 4 Energy. All
+of that is wrong in Seven Stars, which needs its own tutorial rather than a patched number.

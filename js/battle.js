@@ -141,6 +141,9 @@ const weakTo = t => RING[(RING.indexOf(t) - 1 + RING.length) % RING.length]
 // ---------------- rules ----------------
 const ICON = {"strike":"<svg viewBox=\"0 0 64 64\"><path d=\"M14 30c0-4 3-7 7-7h2v-5a5 5 0 0 1 10 0v2a5 5 0 0 1 10 0v3a5 5 0 0 1 9 3v12c0 9-7 16-16 16h-6c-9 0-16-7-16-16z\" fill=\"currentColor\"/><path d=\"M4 16l10 6M2 28h10M6 40l9-4\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>","blast":"<svg viewBox=\"0 0 64 64\"><circle cx=\"32\" cy=\"32\" r=\"13\" fill=\"currentColor\"/><circle cx=\"32\" cy=\"32\" r=\"21\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" opacity=\".55\"/><circle cx=\"32\" cy=\"32\" r=\"28\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" opacity=\".3\"/></svg>","guard":"<svg viewBox=\"0 0 64 64\"><path d=\"M32 4l22 8v16c0 15-10 26-22 32C20 54 10 43 10 28V12z\" fill=\"currentColor\"/><path d=\"M22 32l7 7 13-14\" stroke=\"#0b0d12\" stroke-width=\"5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>","special":"<svg viewBox=\"0 0 64 64\"><path d=\"M32 2l6 20 20-6-14 16 14 16-20-6-6 20-6-20-20 6 14-16L6 16l20 6z\" fill=\"currentColor\"/></svg>"}
 const KI_PER_TURN = 3, KI_MAX = 10, HAND = 4, GAUGE_MAX = 100
+// What an Ultimate costs on a turn-based PvE board. Seven Stars charges 5, the main game 4;
+// this was hardcoded as 4 in the HUD label and in the "why can't I" check.
+const ULT_KI = S7 ? 5 : 4
 const ARTS = {
   strike: { name: 'STRIKE', cost: 1, col: '#ff4a5a', desc: 'Fast hit · PWR' },
   blast: { name: 'BLAST', cost: 2, col: '#ffc23a', desc: 'Energy blast · ENG' },
@@ -1421,7 +1424,9 @@ const RELEASE_ULTIMATES = {
   ulquiorra: ['LANZA DEL RELÁMPAGO', 'Strips shields and pierces Guard across the enemy team'],
   grimmjow: ['PANTERA EXECUTION', 'Strips shields, pierces Guard and refunds 3 Energy on a knockout'],
 }
-const ultOf = c => RELEASE_ULTIMATES[c.pas?.e?.releaseUltimate] || defaultUltimate(c)
+// Seven Stars signature cards name their own Ultimate (SUPER BREATH, not the generic FORTRESS)
+const ultOf = c => (S7 && c.pas?.e?.s7Ult && c.mv ? [c.mv, c.ultD || ''] : null) ||
+  RELEASE_ULTIMATES[c.pas?.e?.releaseUltimate] || defaultUltimate(c)
 const defaultUltimate = c => c.pas?.e?.batch === 'soiFon' ? ['JAKUHŌ RAIKŌBEN', 'Strips shields, pierces Guard and detonates the Hornet mark'] :
   c.pas?.e?.batch === 'orihimeFinal' ? ['I REJECT THIS FUTURE', 'Heals, shields and buffs your team'] :
   c.pas?.e?.batch === 'yoruichi' ? ['RAIJIN SENKI', 'Detonates Thunder marks for +50% damage and refunds Energy and gauge'] :
@@ -3485,7 +3490,7 @@ export function startBattle(stage) {
     if (exNoUlt) u.style.setProperty('display', 'none', 'important'); else u.style.removeProperty('display')
     u.setAttribute('aria-disabled', String(!my || exNoUlt || s.gauge < GAUGE_MAX || (s.turnPve && s.ki < 4))); u.classList.toggle('ready', !exNoUlt && s.gauge >= GAUGE_MAX)
     const ult = signatureUltimate(f, act(B.ai)) || ultOf(f.card)
-    u.style.setProperty('--g', s.gauge / GAUGE_MAX); u.querySelector('small').textContent = s.gauge >= GAUGE_MAX ? (s.turnPve ? '4 ENERGY · ' : '') + ult[0] : Math.floor(s.gauge) + '%'; u.title = ult.join(': ')
+    u.style.setProperty('--g', s.gauge / GAUGE_MAX); u.querySelector('small').textContent = s.gauge >= GAUGE_MAX ? (s.turnPve ? ULT_KI + ' ENERGY · ' : '') + ult[0] : Math.floor(s.gauge) + '%'; u.title = ult.join(': ')
     if (mission) {
       const counter = $a('.transfer-status'), action = $a('.transfer-action')
       if (operation?.kind === 'work') {
@@ -3981,7 +3986,7 @@ export function startBattle(stage) {
     if (ov.querySelector('.omnipotence-picker')) return
     if (B.busy || B.over) return explainUnavailable('Ultimate', 'Wait for your turn.')
     if (B.you.gauge < GAUGE_MAX) return explainUnavailable('Ultimate', 'Need ' + Math.ceil(GAUGE_MAX - B.you.gauge) + '% more Ultimate gauge.')
-    if (turnPve && B.you.ki < 4) return explainUnavailable('Ultimate', 'Need 4 Energy and a full personal gauge.')
+    if (turnPve && B.you.ki < ULT_KI) return explainUnavailable('Ultimate', 'Need ' + ULT_KI + ' Energy and a full personal gauge.')
     const kit = PE(act(B.you))
     if (kit.shinobi !== 14 && kit.batch !== 'star') return playerUltimate()
     const picker = document.createElement('div')

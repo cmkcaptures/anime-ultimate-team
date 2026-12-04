@@ -444,3 +444,4 @@ Engine helpers on `E`: `orb(x,y,r,C,a)`, `beam(sx,sy,len,base,t,a,layers,dir)`, 
 - Seven Stars: story mode - 4 sagas / 21 stages, tuned difficulty curve, unlock progression
 - Seven Stars: signature Ultimates for all six Mythics, one mechanic each, sim-tuned
 - Seven Stars: #sigtest page to watch each signature Ultimate on demand
+- Seven Stars: Ultimate costs 5, not 4 - fixed the HUD label and the unavailable-check
