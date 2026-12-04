@@ -457,3 +457,4 @@ Engine helpers on `E`: `orb(x,y,r,C,a)`, `beam(sx,sy,len,base,t,a,layers,dir)`, 
 - 2026-12-04 S7: faint painted scenes behind Home/Squad/Story (saga sky, faded boss art, fog, hills); home saga panel now shows real saga/stage
 - 2026-12-04 S7 perf: 300px card thumbnails (atg/t/*nx_*, 5.6MB->0.9MB), static rays, no per-particle shadows/filters/blend, fewer embers, s7-lite auto mode
 - 2026-12-04 S7 perf 2: all looping effects transform/opacity only (no bg-position/box-shadow/filter loops), menu paused behind battles, FX ON/OFF top-bar switch
+- 2026-12-04 S7 Phase 1: Summon (2 banners, free pull, reveal), Shop (daily fighters), Missions (s7Rewards), Menu, profile TRAIN + stars, story pays coins/XP (s7result)

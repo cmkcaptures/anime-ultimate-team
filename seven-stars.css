@@ -1275,3 +1275,124 @@ body:has(#arena) .ss-amb, body:has(#arena) .ss-scene, body:has(#arena) .ss-tick 
   clip-path: polygon(.8vh 0, 100% 0, calc(100% - .8vh) 100%, 0 100%) }
 .s7-lite .ss-fx { color: #ffc83a }
 .ssf-sweep { display: none }
+
+/* ================= PHASE 1: summon / shop / missions / menu ================= */
+.ss-badge { position: absolute; top: -.6vh; right: -.6vh; min-width: 2.2vh; height: 2.2vh; padding: 0 .6vh; border-radius: 1.1vh; background: #ff3a4a; color: #fff;
+  font: 800 1.3vh/2.2vh Inter, sans-serif; font-style: normal; text-align: center; box-shadow: 0 .3vh .8vh #0008; z-index: 3 }
+.ss-nb, .ss-q, .mn-t { position: relative }
+/* home quick tiles */
+.ss-home-page .ss-qrow { position: absolute; right: 1.2vw; top: 29vh; display: flex; gap: .8vw; z-index: 5; animation: ssIn .5s cubic-bezier(.2,1,.3,1) .03s both }
+.ss-q { width: 9.6vw; height: 6.4vh; border: 0; cursor: pointer; color: #eaf4ff; text-align: left; padding: 0 1.2vh; display: flex; flex-direction: column; justify-content: center;
+  clip-path: polygon(1vh 0, 100% 0, calc(100% - 1vh) 100%, 0 100%); overflow: visible }
+.ss-q b { font: italic 900 2.4vh/1 'Sofia Sans Extra Condensed', Anton, sans-serif; letter-spacing: .02em }
+.ss-q small { font: 700 1.1vh/1.3 'Barlow Condensed', Inter, sans-serif; letter-spacing: .16em; color: #9fc4e6 }
+.ss-q.sum { background: linear-gradient(100deg, #3a1f00cc, #7a4a00cc); box-shadow: inset 0 0 0 1px #ffc83a88 }
+.ss-q.sum b { color: #ffd76a }
+.ss-q:hover { filter: brightness(1.15) }
+/* profile: stars + training */
+.ss-up { margin-top: 1.4vh; display: grid; gap: .8vh }
+.ss-up-row { display: flex; align-items: center; gap: 1.2vh; padding: .9vh 1.2vh; background: #ffffff08; border-left: .3vh solid #ffc83a }
+.ss-up-row .lab { font: 800 1.1vh/1 Inter, sans-serif; letter-spacing: .2em; color: #9fc4e6; width: 6vh }
+.ss-up-row b { font: italic 900 2.2vh/1 'Sofia Sans Extra Condensed', Anton, sans-serif; color: #fff }
+.ss-up-st i { font-style: normal; color: #ffffff22; margin-right: .15vh } .ss-up-st i.on { color: #ffc83a; text-shadow: 0 0 .8vh #ffc83a88 }
+.ss-up-row small { flex: 1; font: 600 1.2vh/1.3 Inter, sans-serif; color: #b9cde3 }
+.ss-up .ss-train { position: relative; height: 4vh; width: 11vh; padding: 0 1vh }
+.ss-up .ss-train b { font-size: 1.9vh }
+/* ---- summon page ---- */
+.ss-summon-page .sm-feat { position: absolute; left: 4vw; top: 12vh; width: 52vw; height: 70vh; z-index: 4 }
+.sm-f { position: absolute; top: 50%; left: 50%; animation: ssfFloat 4.4s ease-in-out infinite }
+.sm-f .sc { width: 26vh }
+.sm-f.f0 { margin: -22vh 0 0 -36vh; transform: rotate(-9deg); opacity: .9; animation-delay: -1.4s }
+.sm-f.f1 { margin: -27vh 0 0 -15vh; z-index: 2 } .sm-f.f1 .sc { width: 32vh }
+.sm-f.f2 { margin: -22vh 0 0 9vh; transform: rotate(9deg); opacity: .9; animation-delay: -2.8s }
+.sm-f.f0 .sc, .sm-f.f2 .sc { transform: rotate(var(--r, 0)) }
+.sm-glow { position: absolute; left: 50%; top: 50%; width: 70vh; height: 70vh; margin: -35vh; border-radius: 50%; background: radial-gradient(closest-side, #ffc83a40, #0000); z-index: -1 }
+.sm-side { position: absolute; right: 2vw; top: 10vh; width: 38vw; display: grid; gap: 1.6vh; z-index: 5 }
+.sm-free { position: relative; height: 7vh; width: 100% }
+.sm-freeoff { padding: 1.2vh 1.6vh; font: 700 1.3vh/1 'Barlow Condensed', Inter; letter-spacing: .2em; color: #8aa6c2 }
+.sm-ban { padding: 1.8vh 2vh; border-left: .4vh solid var(--bc); animation: ssIn .5s cubic-bezier(.2,1,.3,1) both }
+.sm-ban + .sm-ban { animation-delay: .08s }
+.sm-bh b { display: block; font: italic 900 4vh/1 'Sofia Sans Extra Condensed', Anton, sans-serif; color: var(--bc); letter-spacing: .01em }
+.sm-bh small { font: 600 1.4vh/1.4 Inter, sans-serif; color: #c4d6ea }
+.sm-rates { display: flex; gap: 1vh; margin: 1.2vh 0 .8vh }
+.sm-rates span { font: 800 1.8vh/1 'Barlow Condensed', Inter; color: #fff; padding: .6vh 1vh; background: #ffffff0d; display: flex; gap: .7vh; align-items: center }
+.sm-rates i { font-style: normal; font-size: 1.1vh; letter-spacing: .16em; color: #9fc4e6 }
+.sm-rates .r-M i { color: #ff8ae0 } .sm-rates .r-L i { color: #ffc83a }
+.sm-guar { font: 800 1.15vh/1 Inter; letter-spacing: .16em; color: #ffc83a; margin-bottom: .8vh }
+.sm-btns { display: flex; gap: 1vh; margin-top: 1vh }
+.sm-btns .ss-btn { position: relative; flex: 1; height: 6.4vh }
+.ss-btn[disabled] { opacity: .45; filter: grayscale(.6); cursor: not-allowed }
+.sm-note { font: 600 1.25vh/1.5 Inter, sans-serif; color: #8fa9c4 }
+/* ---- pull reveal ---- */
+.s7-pull { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; --pc: #2fb8ff; overflow: hidden }
+.s7-pull.r-L { --pc: #ffc83a } .s7-pull.r-M { --pc: #ff6ad8 }
+.s7-pull.out { animation: plOut .2s ease-in both }
+@keyframes plOut { to { opacity: 0 } }
+.pl-bg { position: absolute; inset: 0; background: radial-gradient(circle at 50% 50%, #0b1630, #02040a 70%); cursor: pointer }
+.pl-orbs { position: absolute; left: 50%; top: 45%; width: 0; height: 0 }
+.pl-orbs i { position: absolute; width: 7vh; height: 7vh; margin: -3.5vh; border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle at 35% 30%, #fff6c8, #ffb51c 45%, #c86a00 90%); box-shadow: 0 0 3vh #ffb51c88;
+  transform: rotate(var(--a)) translateY(-30vh) rotate(calc(var(--a) * -1)); animation: plOrb 1.3s cubic-bezier(.6,0,.4,1) both }
+.pl-orbs b { color: #d1261a; font-size: 1.2vh; line-height: .9; text-align: center; width: 4vh; word-break: break-all }
+@keyframes plOrb { 0% { opacity: 0; transform: rotate(var(--a)) translateY(-40vh) rotate(calc(var(--a) * -1)) scale(.6) }
+  25% { opacity: 1 } 80% { opacity: 1; transform: rotate(calc(var(--a) + 240deg)) translateY(-4vh) rotate(calc(var(--a) * -1 - 240deg)) scale(.8) }
+  100% { opacity: 0; transform: rotate(calc(var(--a) + 280deg)) translateY(0) scale(.2) } }
+.pl-flash { position: absolute; inset: 0; background: radial-gradient(circle at 50% 45%, #fff, var(--pc) 25%, #0000 65%); opacity: 0; animation: plFlash .9s ease-out 1.05s both; pointer-events: none }
+@keyframes plFlash { 0% { opacity: 0; transform: scale(.3) } 30% { opacity: 1 } 100% { opacity: 0; transform: scale(1.6) } }
+.pl-rays { position: absolute; left: 50%; top: 45%; width: 150vmax; height: 150vmax; margin: -75vmax; opacity: 0; pointer-events: none;
+  background: repeating-conic-gradient(var(--pc) 0 1.5deg, #0000 3deg 16deg); -webkit-mask: radial-gradient(closest-side, #000, #0000 55%); mask: radial-gradient(closest-side, #000, #0000 55%) }
+.s7-pull.show .pl-rays { animation: plRays .6s ease-out both; opacity: .22 }
+@keyframes plRays { from { opacity: 0; transform: scale(.4) rotate(-20deg) } }
+.s7-pull.show .pl-orbs, .s7-pull.show .pl-skip { display: none }
+.pl-cards { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 1.8vh; max-width: 110vh; z-index: 2; visibility: hidden }
+.s7-pull.show .pl-cards { visibility: visible }
+.pl-c { position: relative; opacity: 0; transform: translateY(3vh) rotateY(80deg) scale(.9) }
+.s7-pull.show .pl-c { animation: plCard .5s cubic-bezier(.2,1.2,.3,1) calc(var(--i) * .11s) both }
+@keyframes plCard { to { opacity: 1; transform: none } }
+.pl-tag { position: absolute; left: 50%; bottom: -1.2vh; transform: translateX(-50%); white-space: nowrap; padding: .4vh 1vh; z-index: 5;
+  font: 800 1.2vh/1 Inter, sans-serif; letter-spacing: .14em; clip-path: polygon(.6vh 0, 100% 0, calc(100% - .6vh) 100%, 0 100%) }
+.pl-tag.new { background: #2fe08a; color: #032016 } .pl-tag.dup { background: #ffc83a; color: #2a1a00 }
+.pl-act { position: absolute; bottom: 6vh; display: flex; gap: 1.6vh; z-index: 3; opacity: 0; pointer-events: none }
+.s7-pull.show .pl-act { animation: ssUpIn .4s ease-out calc(var(--n, 1) * .11s + .4s) both; opacity: 1; pointer-events: auto }
+.pl-act .ss-btn { position: relative; height: 6.4vh; width: 22vh }
+.pl-skip { position: absolute; bottom: 4vh; font: 700 1.3vh/1 'Barlow Condensed', Inter; letter-spacing: .3em; color: #8aa6c2; cursor: pointer; z-index: 3 }
+/* ---- shop ---- */
+.ss-shop-page .sh-head { position: absolute; left: 3vw; top: 10vh; z-index: 5 }
+.sh-head small { font: 700 1.3vh/1 'Barlow Condensed', Inter; letter-spacing: .2em; color: #8fe9c8 }
+.sh-grid { position: absolute; left: 3vw; right: 3vw; top: 16vh; bottom: 14vh; display: flex; justify-content: center; align-items: center; gap: 1.6vw; z-index: 5 }
+.sh-it { width: 14vw; padding: 1.4vh; display: grid; gap: 1vh; justify-items: center; animation: ssUpIn .45s cubic-bezier(.2,1.2,.3,1) calc(var(--i) * .07s) both }
+.sh-it .sc { width: 100% }
+.sh-meta span { font: 800 1.15vh/1 Inter; letter-spacing: .14em } .sh-meta .own { color: #ffc83a } .sh-meta .new { color: #2fe08a }
+.sh-it .ss-btn { position: relative; width: 100%; height: 5.6vh }
+/* ---- missions ---- */
+.ss-mis-page .mi-top { position: absolute; right: 3vw; top: 9vh; z-index: 6 }
+.mi-top .ss-btn { position: relative; height: 5.6vh; width: 22vh }
+.mi-cols { position: absolute; left: 3vw; right: 3vw; top: 16vh; bottom: 13vh; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.6vw; z-index: 5 }
+.mi-col { padding: 1.8vh; overflow-y: auto; scrollbar-width: thin; animation: ssUpIn .45s ease-out both }
+.mi-r { display: grid; grid-template-columns: 1fr auto; gap: .6vh 1.2vh; align-items: center; padding: 1.2vh 0; border-bottom: 1px solid #ffffff10; animation: ssUpIn .4s ease-out calc(var(--i) * .05s + .1s) both }
+.mi-t b { font: 700 1.6vh/1.2 Inter, sans-serif; color: #eaf4ff } .mi-t small { margin-left: .8vh; font: 700 1.3vh/1 'Barlow Condensed'; color: #8fa9c4 }
+.mi-bar { grid-column: 1; height: .6vh; background: #ffffff12; overflow: hidden }
+.mi-bar i { display: block; height: 100%; background: linear-gradient(90deg, #2fb8ff, #9fd8ff); transform-origin: left }
+.mi-c { grid-column: 2; grid-row: 1; font: 800 1.5vh/1 'Barlow Condensed'; color: #ffc83a }
+.mi-cb, .mi-st { grid-column: 2; grid-row: 2 } .mi-cb { position: relative; height: 3.6vh; width: 10vh } .mi-cb b { font-size: 1.7vh }
+.mi-st { font: 800 1.1vh/1 Inter; letter-spacing: .16em; color: #5f7a96 }
+.mi-r.dn .mi-bar i { background: linear-gradient(90deg, #ffc83a, #ffe58a) } .mi-r.cl { opacity: .45 }
+/* ---- menu ---- */
+.s7-menu { position: fixed; inset: 0; z-index: 8000; display: grid; place-items: center }
+.mn-bd { position: absolute; inset: 0; background: #02060fcc; animation: ssProfIn .18s ease-out both }
+.mn-box { position: relative; width: min(92vw, 110vh); animation: ssProfPop .22s cubic-bezier(.2,1.2,.3,1) both }
+.mn-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.4vh; margin-top: 1.2vh }
+.mn-t { height: 13vh; border: 0; cursor: pointer; text-align: left; padding: 1.6vh; color: #eaf4ff; display: flex; flex-direction: column; justify-content: flex-end; border-left: .3vh solid #2fb8ff }
+.mn-t:first-child { border-left-color: #ffc83a }
+.mn-t b { font: italic 900 3vh/1 'Sofia Sans Extra Condensed', Anton, sans-serif } .mn-t small { font: 600 1.25vh/1.4 Inter; color: #9fc4e6 }
+.mn-t:hover { filter: brightness(1.18) }
+.ss-q { clip-path: none; padding-left: 1.6vh; border-radius: 0 }
+/* buttons used inside overlays / small slots: one consistent compact style */
+.s7-pull .ss-btn, .ss-up .ss-btn, .sm-btns .ss-btn, .sh-it .ss-btn, .mi-top .ss-btn, .mi-cb, .sm-free {
+  border: 0; cursor: pointer; padding: 0 2vh; text-align: center; justify-items: center; font-family: 'Sofia Sans Extra Condensed', Anton, sans-serif; color: #0b1020;
+  clip-path: polygon(1vh 0, 100% 0, calc(100% - 1vh) 100%, 0 100%) }
+.s7-pull .ss-btn b, .ss-up .ss-btn b, .sm-btns .ss-btn b, .sh-it .ss-btn b, .mi-top .ss-btn b, .mi-cb b, .sm-free b { font: italic 900 2.6vh/1 'Sofia Sans Extra Condensed', Anton, sans-serif; white-space: nowrap }
+.s7-pull .ss-btn small, .sm-btns .ss-btn small, .sh-it .ss-btn small, .mi-top .ss-btn small, .sm-free small { font: 700 1.1vh/1.2 'Barlow Condensed', Inter, sans-serif; letter-spacing: .14em; white-space: nowrap }
+.s7-pull .ss-btn.y, .ss-up .ss-btn.y, .sm-btns .ss-btn.y, .sh-it .ss-btn.y, .mi-top .ss-btn.y, .mi-cb, .sm-free { background: linear-gradient(100deg, #ffd23a, #f0a000) }
+.s7-pull .ss-btn.c, .sm-btns .ss-btn.c, .sh-it .ss-btn.c { background: linear-gradient(100deg, #7fdcff, #2fa8f0) }
+.ss-prof-box { max-height: 94vh; overflow-y: auto; scrollbar-width: thin }

@@ -505,3 +505,10 @@ so they keep their state, handlers and the radio panel.
 - FX button (data-ss=fx) on top bar: localStorage s7-fx on/off, unset=auto (weak device -> s7-lite).
 - RULE: new looping S7 effects must animate transform/opacity only.
 - seven-stars.js s7f6, app.js s7f7, css s7p2.
+
+## 2026-12-04 Phase 1: economy loop
+- Engine (NEXT only): s7Rewards() replaces rewards() (daily/weekly/collection); bump('s7win') on wins, bump('s7train') on train; s7result {won,first,boss,team} pays coins + fighter XP for story; s7buy {key} buys a fighter (R 3k / L 12k / M 30k); claimAll skips login/ach/pass in NEXT.
+- Pages: summon (BANNERS standard/premium, rollKeys client-side then buyPack+openPack per key; reveal() overlay), shop (shopToday() date-seeded 1M/2L/3R), missions, openMenu(). Home quick tiles SUMMON/MISSIONS/SHOP, MENU badge.
+- Stars = engine dupes (giveCard bumps dia to 7, +4%/star in effSig). Profile .ss-up shows stars + TRAIN (act train).
+- ctx gets ST: () => ST. Patch notes S7 2026120401.
+- tags: engine s7m3, app s7m3, seven-stars.js s7m2, battle s7m1, patch-notes s7m1, css s7m4.

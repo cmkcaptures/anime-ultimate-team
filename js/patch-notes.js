@@ -4,9 +4,21 @@ export const PATCH_VERSION = 2026113030
 // Seven Stars keeps its own notes and its own version. The two games ship separately,
 // so they also track "seen" separately (seenPatchVersion vs seenS7PatchVersion) - otherwise
 // reading one game's notes would silently mark the other's as read.
-export const S7_PATCH_VERSION = 2026120400
-const S7_META = { kicker: 'Seven Stars', title: 'The Story Ladder', date: '4 Dec 2026', iso: '2026-12-04' }
+export const S7_PATCH_VERSION = 2026120401
+const S7_META = { kicker: 'Seven Stars', title: 'Summons & Missions', date: '4 Dec 2026', iso: '2026-12-04' }
 const S7_NOTES = [
+  ['NEW: Summon', [
+    'Two banners. DRAGON SUMMON (1,500 coins) has every fighter. SHENRON SUMMON (7,500) has boosted Legendary and Mythic rates, and a x10 guarantees at least one Legendary or better.',
+    'x10 pulls are 10% off. A free Dragon Summon recharges every 12 hours.',
+    'Pull a fighter you already own and it gains a star, up to 7 stars. Each star is +4% to every stat.',
+  ]],
+  ['NEW: Shop, Missions & Training', [
+    'SHOP: six fighters a day, bought outright for coins. Buying one you own adds a star.',
+    'MISSIONS: daily, weekly and collection rewards. CLAIM ALL collects everything at once.',
+    'TRAIN: open any fighter (long-press) to spend 2,000 coins for +250 XP. Fights also give XP now.',
+    'Story now pays coins: 1,500 for a first clear, 6,000 for a first boss clear, 400 for a replay.',
+    'MENU now works and holds every screen.',
+  ]],
   ['NEW: Story Mode', [
     'Four sagas, 21 stages: the Saiyan Saga, the Frieza Saga, the Android & Cell Saga and the Buu Saga.',
     'Stages get harder across a saga and the last fight of each one is the wall. Clear a stage to open the next; clear a saga to open the next saga.',

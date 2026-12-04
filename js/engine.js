@@ -1,4 +1,4 @@
-import { PATCH_VERSION, S7_PATCH_VERSION } from './patch-notes.js?v=s7pn1'
+import { PATCH_VERSION, S7_PATCH_VERSION } from './patch-notes.js?v=s7m1'
 import { LV_MAX, lvNeed, trainingQuote } from './training.js?v=1'
 import { CRUCIBLE_STAGES, CRUCIBLE_ITEM_CAP, crucibleReward } from './crucible.js?v=claude-gshard'
 import { chronById } from './chronicle.js?v=top2'
@@ -1412,8 +1412,27 @@ function eventNow() { const wk = Math.floor((Date.now() / 864e5 + 3) / 7), a = E
 
 // ---------------- rewards / missions ----------------
 const NAMES = { YYH: 'Yu Yu Hakusho', SDS: 'Seven Deadly Sins', AOT: 'Attack on Titan', PKM: 'Pokémon', DBZ: 'Dragon Ball', NAR: 'Naruto', BOR: 'Boruto', JJK: 'Jujutsu Kaisen', OP: 'One Piece', MHA: 'My Hero Academia', BC: 'Black Clover', DS: 'Demon Slayer', BL: 'Blue Lock', HXH: 'Hunter x Hunter', FT: 'Fairy Tail', CSM: 'Chainsaw Man', JJBA: 'JoJo', TG: 'Tokyo Ghoul', BLE: 'Bleach', K8: 'Kaiju No. 8', MOB: 'Mob Psycho 100', FF: 'Fire Force', OPM: 'One Punch Man', KGB: 'Kagurabachi', YGO: 'Yu-Gi-Oh!', DAN: 'Dandadan', SL: 'Solo Leveling' }
+// Seven Stars has its own mission board: summons, wins and training, not the main game's chores.
+export const S7_SHOP_COST = { R: 3000, L: 12000, M: 30000 }
+function s7Rewards() {
+  rollWeek(); const P = S.profile, D = P.day, W = P.week, d = D.date, wk = W.id
+  const all = cards(), own = all.filter(c => P.club.cards[c.key])
+  const out = [
+    { id: 's7-login-' + d, group: 'DAILY', name: 'Log in', prog: 1, need: 1, coins: 1000 },
+    { id: 's7-sum3-' + d, group: 'DAILY', name: 'Summon 3 times', prog: Math.min(3, D.opened || 0), need: 3, coins: 2000 },
+    { id: 's7-win2-' + d, group: 'DAILY', name: 'Win 2 battles', prog: Math.min(2, D.s7win || 0), need: 2, coins: 2500 },
+    { id: 's7-train-' + d, group: 'DAILY', name: 'Train a fighter', prog: Math.min(1, D.s7train || 0), need: 1, coins: 1500 },
+    { id: 's7-wsum-' + wk, group: 'WEEKLY', name: 'Summon 20 times', prog: Math.min(20, W.opened || 0), need: 20, coins: 12000 },
+    { id: 's7-wleg-' + wk, group: 'WEEKLY', name: 'Pull 3 Legendary or Mythic fighters', prog: Math.min(3, W.legend || 0), need: 3, coins: 10000 },
+    { id: 's7-wwin-' + wk, group: 'WEEKLY', name: 'Win 15 battles', prog: Math.min(15, W.s7win || 0), need: 15, coins: 15000 },
+  ]
+  for (const n of [10, 20, 30]) if (n <= all.length) out.push({ id: 's7-col-' + n, group: 'COLLECTION', name: `Own ${n} different fighters`, prog: Math.min(n, own.length), need: n, coins: n * 500 })
+  out.push({ id: 's7-colall-' + all.length, group: 'COLLECTION', name: `Own every fighter (${all.length})`, prog: own.length, need: all.length, coins: 50000 })
+  return out.map(r => ({ ...r, done: r.prog >= r.need, claimed: !!P.claimed[r.id] }))
+}
 function rewards() {
   rollDay()
+  if (NEXT) return s7Rewards()
   const P = S.profile, all = cards().filter(c => !c.campaignEnemy), own = all.filter(c => P.club.cards[c.key]), d = P.day.date
   const out = [
     { id: 'daily-login-' + d, group: 'DAILY', name: 'Daily login bonus', prog: 1, need: 1, coins: 1000 },
@@ -1628,6 +1647,22 @@ function act(a) {
     }
 
     case 'import': return { error: 'Not available online.' }
+    case 's7result': {
+      // Story pays out: a first clear is the big one, bosses most of all; replays still pay a little.
+      if (!NEXT) return { error: 'Unknown action.' }
+      const coins = a.won ? (a.first ? (a.boss ? 6000 : 1500) : 400) : 100, xp = a.won ? (a.first ? 120 : 60) : 20
+      if (a.won) bump('s7win')
+      P.coins += coins; addXP(a.won ? 20 : 5)
+      for (const k of (a.team || []).slice(0, 6)) { const o = P.club.cards[k]; if (o) addCardXP(o, xp) }
+      return { msg: (a.won ? (a.first ? 'First clear! ' : 'Cleared. ') : 'Defeated. ') + '+' + coins.toLocaleString() + ' coins · +' + xp + ' fighter XP', coins }
+    }
+    case 's7buy': {
+      // Seven Stars shop: buy a fighter outright for coins (a copy you own raises its stars, like a pull)
+      if (!NEXT) return { error: 'Unknown action.' }
+      const c = byKey(a.key), cost = c && S7_SHOP_COST[c.r]; if (!cost) return { error: 'That fighter is not for sale.' }
+      if (P.coins < cost) return { error: `You need ${cost.toLocaleString()} coins.` }
+      P.coins -= cost; giveCard(a.key); P.last = [a.key]; return { msg: c.name + ' joined your roster.' }
+    }
     case 'freePack': {
       if (P.free.charges < 1) return { error: 'No free pack ready yet.' }
       if (P.free.charges >= FREE_MAX) P.free.at = now
@@ -1730,10 +1765,11 @@ function act(a) {
     case 'claimAll': {
       let n = 0; const run = x => { const r = act(x); if (r && !r.error) n++ }
       for (let pass = 0; pass < 3; pass++) { const before = n
-      if (loginP().can) run({ type: 'loginClaim' })
+      if (!NEXT && loginP().can) run({ type: 'loginClaim' })
       for (const r of rewards()) if (r.done && !r.claimed) run({ type: 'claim', id: r.id })
-      for (const x of achList()) if (x.done && !x.claimed) run({ type: 'achClaim', id: x.id })
-      const S2 = passP(), tier = Math.min(PASS_TIERS, Math.floor(S2.xp / PASS_TIER))
+      // Seven Stars has no login streak, achievements or pass yet - only its own missions
+      if (!NEXT) for (const x of achList()) if (x.done && !x.claimed) run({ type: 'achClaim', id: x.id })
+      const S2 = passP(), tier = NEXT ? 0 : Math.min(PASS_TIERS, Math.floor(S2.xp / PASS_TIER))
       for (let t = 1; t <= tier; t++) for (const tr of S2.prem ? ['f', 'p'] : ['f']) if (!S2[tr].includes(t) && !passReward(tr, t).pick) run({ type: 'passClaim', tier: t, track: tr })
       if (n === before) break }
       if (!n) return { error: 'Nothing to claim right now.' }
@@ -1909,6 +1945,7 @@ function act(a) {
       return { msg: `You beat ${a.name || 'that player'}'s team! +${pay.toLocaleString()} coins${pay < 2500 ? ' (full rewards for your first 3 PvP wins each day)' : ''}.` }
     }
     case 'battle': {
+      if (NEXT && a.won === true) bump('s7win')
       if (a.mode === 'transfer-campaign') {
         const progress = P.transferCampaign || (P.transferCampaign = {})
         const mission = campaignMission(a.id, progress)
@@ -2031,12 +2068,12 @@ function act(a) {
       if (P.coins < quote.coins || (P.tickets || 0) < quote.tickets) return { error: 'You need more resources for that level.' }
       P.coins -= quote.coins
       P.tickets = (P.tickets || 0) - quote.tickets
-      addCardXP(card, quote.xp)
+      addCardXP(card, quote.xp); if (NEXT) bump('s7train')
       return { msg: cardName(a.key) + ' trained to Lv ' + card.lv + '.' }
     }
     case 'train': { const o = P.club.cards[a.key]; if (!o) return { error: 'You do not own that card.' }; if ((o.lv || 1) >= LV_MAX) return { error: 'Already Lv 100.' }
       if (a.with === 'ticket') { if ((P.tickets || 0) < 1) return { error: 'No Training Tickets.' }; P.tickets--; const u = addCardXP(o, 400); return { msg: '+400 XP' + (u ? ' · Lv ' + o.lv : '') } }
-      if (P.coins < 2000) return { error: 'You need 2,000 coins.' }; P.coins -= 2000; const u = addCardXP(o, 250); return { msg: '+250 XP' + (u ? ' · Lv ' + o.lv : '') } }
+      if (P.coins < 2000) return { error: 'You need 2,000 coins.' }; P.coins -= 2000; const u = addCardXP(o, 250); if (NEXT) bump('s7train'); return { msg: '+250 XP' + (u ? ' · Lv ' + o.lv : '') } }
     case 'loginClaim': {
       const { L, d, can, next } = loginP(); if (!can) return { error: 'Already claimed today. Come back tomorrow!' }
       const R = LOGIN_RW[next]; L.last = d; L.streak++

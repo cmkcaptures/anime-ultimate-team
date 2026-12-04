@@ -80,7 +80,7 @@ function bottomNav(active) {
   const it = (k, label, ico) => `<button class="ss-nb glass ch ${active === k ? 'on' : ''}" data-ss="${k}"><span class="ico">${ico}</span>${label}</button>`
   return `<nav class="ss-nav">${it('cards', 'FIGHTERS', IC.fighters)}${it('team', 'SQUAD', IC.squad)}
     <button class="ss-home ${active === 'home' ? 'on' : ''}" data-ss="home"><i class="ss-ball"></i>HOME</button>
-    ${it('battle', 'BATTLES', IC.battles)}${it('menu', 'MENU', IC.menu)}</nav>`
+    ${it('battle', 'BATTLES', IC.battles)}${it('menu', 'MENU', IC.menu).replace('</button>', claimable() ? `<em class="ss-badge">${claimable()}</em></button>` : '</button>')}</nav>`
 }
 // Shared living backdrop for every screen: slow colour rays, rising ki embers, energy streaks,
 // a drifting page word, a light sweep and a ticker of real game tips. All pointer-events: none.
@@ -111,7 +111,7 @@ function wire(el) {
   // Seven Stars pages are full-screen and cover the main header, so move its sound / music /
   // radio buttons into this page's top bar. Moving (not cloning) keeps their state and handlers.
   { const slot = el.querySelector('.ss-snd'); if (slot && X.soundButtons) slot.append(...X.soundButtons()) }
-  el.querySelectorAll('[data-ss]').forEach(b => b.onclick = () => { const k = b.dataset.ss; if (k === 'menu') return X.toast('Menu coming soon'); if (k === 'fx') { const lite = document.documentElement.classList.contains('s7-lite'); try { localStorage.setItem('s7-fx', lite ? 'on' : 'off') } catch { } applyFx(); return X.rerender() } if (k === 'patch') return X.openPatchNotes && X.openPatchNotes(); if (k === 'howto') return X.tutorial && X.tutorial(); X.go(k) })
+  el.querySelectorAll('[data-ss]').forEach(b => b.onclick = () => { const k = b.dataset.ss; if (k === 'menu') return openMenu(); if (k === 'fx') { const lite = document.documentElement.classList.contains('s7-lite'); try { localStorage.setItem('s7-fx', lite ? 'on' : 'off') } catch { } applyFx(); return X.rerender() } if (k === 'patch') return X.openPatchNotes && X.openPatchNotes(); if (k === 'howto') return X.tutorial && X.tutorial(); X.go(k) })
 }
 const squadCards = () => X.P().team.map(k => k && X.BYKEY[k]).map(c => c ? X.eff(c) : null)
 
@@ -129,6 +129,7 @@ function home(el) {
     <div class="ss-saga"><div class="ss-kick">CONTINUE YOUR SAGA</div><h2>${esc(hs.name)}</h2>
       <span class="ss-tag glass">CHAPTER ${S7_SAGAS.indexOf(hs) + 1} • STAGE ${nx ? nx.st.n : total}</span>
       <div class="ss-seg" style="margin-top:1.2vh">${Array.from({ length: total }, (_, i) => `<s class="${i < done ? 'f' : ''}"></s>`).join('')}</div></div>
+    <div class="ss-qrow"><button class="ss-q glass ch sum" data-ss="summon"><b>SUMMON</b><small>${freeReady() ? 'FREE READY' : 'NEW FIGHTERS'}</small>${freeReady() ? '<em class="ss-badge">1</em>' : ''}</button><button class="ss-q glass ch" data-ss="missions"><b>MISSIONS</b><small>${claimable() ? claimable() + ' TO CLAIM' : 'DAILY · WEEKLY'}</small>${claimable() ? `<em class="ss-badge">${claimable()}</em>` : ''}</button><button class="ss-q glass ch" data-ss="shop"><b>SHOP</b><small>DAILY FIGHTERS</small></button></div>
     <button class="ss-btn y ch ss-story" data-act="story"><b>STORY</b><small>CONTINUE</small><i>›</i></button>
     <button class="ss-btn c ch ss-battle" data-ss="battle"><b>BATTLE</b><small>CHOOSE A FIGHT</small><i>›</i></button>
     <div class="ss-mysquad glass ch" data-ss="team"><b>MY<br>SQUAD</b>
@@ -320,7 +321,7 @@ function startStage(saga, st) {
   if (team.length < 3) { X.toast('Pick three fighters in your squad first'); return }
   if (X.tutorial && X.seenTutorial && !X.seenTutorial()) return X.tutorial(() => startStage(saga, st))
   X.startBattle({
-    s7: true, s7arena: saga.id, mode: 'quick', id: 's7-' + saga.id + '-' + st.n, label: saga.name,
+    s7: true, s7arena: saga.id, s7first: !storyProgress()[stageId(saga, st)], s7boss: !!st.boss, mode: 'quick', id: 's7-' + saga.id + '-' + st.n, label: saga.name,
     name: st.n + '. ' + st.name, level: 3, boost: 1,
     n: st.floor, pveFloor: st.floor, hp: st.hp, atk: st.atk,
     rules: st.ult ? { ultStart: st.ult } : undefined,
@@ -467,6 +468,17 @@ function openProfile(key) {
               <div class="ss-rigtot"><b>+0</b><small>GEAR POWER</small></div></div></div>
         </div></div></div>`
   document.body.append(o)
+  const own = X.P().club.cards[key]
+  if (own) {
+    const up = document.createElement('div'); up.className = 'ss-up'
+    const dia = Math.min(7, own.dia || 3), lv = own.lv || 1
+    up.innerHTML = `<div class="ss-up-row"><span class="lab">STARS</span><b class="ss-up-st">${'<i class="on">★</i>'.repeat(dia)}${'<i>★</i>'.repeat(7 - dia)}</b>
+        <small>${dia >= 7 ? 'MAX - extra copies stack for later' : 'A duplicate from Summon or the Shop adds a star (+4% stats each)'}</small></div>
+      <div class="ss-up-row"><span class="lab">LEVEL</span><b>Lv ${lv}</b><small>${lv >= 100 ? 'MAX' : 'Fights give XP. Train: 2,000 coins → +250 XP'}</small>
+        ${lv >= 100 ? '' : '<button class="ss-btn y ch ss-train"><b>TRAIN</b></button>'}</div>`
+    { const st = o.querySelector('.ss-prof-stats'); st ? st.after(up) : o.querySelector('.ss-prof-main').append(up) }
+    const tb = up.querySelector('.ss-train'); if (tb) tb.onclick = async () => { tb.disabled = true; const r = await X.act('train', { key }); if (!r.error) { closeProfile(); setTimeout(() => openProfile(key), 200) } else tb.disabled = false }
+  }
   o.querySelector('.ss-prof-x').onclick = closeProfile
   o.querySelector('.ss-prof-bd').onclick = closeProfile
   o.querySelectorAll('.ss-slot').forEach(s => s.onclick = () => X.toast('Gear comes to Seven Stars next'))
@@ -500,6 +512,139 @@ export function installS7(ctx) {
   ctx.PAGES.team = squad
   ctx.PAGES.cards = fighters
   ctx.PAGES.story = story
+  ctx.PAGES.summon = summon
+  ctx.PAGES.shop = shop
+  ctx.PAGES.missions = missions
   ctx.PAGES.sigtest = sigtest
   installLongPress()
+}
+
+
+// ================= PHASE 1: summon, shop, missions, menu =================
+const ST7 = () => (X.ST && X.ST()) || {}
+const claimable = () => (ST7().rewards || []).filter(r => r.done && !r.claimed).length
+const freeReady = () => ((ST7().free || {}).charges || 0) > 0
+const pool = () => [...new Map(Object.values(X.BYKEY).filter(c => c && c.key && S7_RARITY[c.r]).map(c => [c.key, c])).values()]
+// Rates per banner. 10x on Shenron guarantees at least one Legendary or better.
+const BANNERS = [
+  { id: 'standard', name: 'DRAGON SUMMON', sub: 'Every fighter in Seven Stars', cost: 1500, rates: { R: 82, L: 15, M: 3 }, col: '#2fb8ff' },
+  { id: 'premium', name: 'SHENRON SUMMON', sub: 'Boosted Legendary & Mythic rates', cost: 7500, rates: { R: 40, L: 45, M: 15 }, col: '#ffc83a', guarantee: true },
+]
+const cost10 = b => Math.round(b.cost * 10 * .9)
+function rollKeys(b, n) {
+  const P0 = pool(), by = r => P0.filter(c => c.r === r)
+  const one = (floor) => { let t = Math.random() * 100, r = 'R'; for (const k of ['M', 'L', 'R']) { if ((t -= b.rates[k]) < 0) { r = k; break } } if (floor && r === 'R') r = 'L'; const L = by(r).length ? by(r) : P0; return L[Math.floor(Math.random() * L.length)].key }
+  const out = Array.from({ length: n }, () => one(false))
+  if (b.guarantee && n === 10 && !out.some(k => X.BYKEY[k].r !== 'R')) out[9] = one(true)
+  return out
+}
+let PULLING = false
+async function pull(b, n, free) {
+  if (PULLING) return; PULLING = true
+  try {
+    const r0 = free ? await X.act('freePack') : await X.act('buyPack', { pack: b.id, count: n })
+    if (r0.error) return
+    const keys = rollKeys(b, n), res = []
+    for (const k of keys) {
+      const before = X.P().club.cards[k], had = !!before, dia0 = before ? Math.min(7, before.dia || 3) : 0
+      const r = await X.act('openPack', { pack: b.id, keys: [k] }); if (r.error) break
+      const now = X.P().club.cards[k]
+      res.push({ c: X.eff(X.BYKEY[k]), isNew: !had, star: had && Math.min(7, now.dia || 3) > dia0, dia: Math.min(7, now.dia || 3) })
+    }
+    if (res.length) reveal(res, b, n)
+  } finally { PULLING = false }
+}
+// Pull reveal: seven Dragon Balls converge, the flash takes the best rarity's colour, then the cards turn over one by one.
+function reveal(res, b, n) {
+  const best = res.some(x => x.c.r === 'M') ? 'M' : res.some(x => x.c.r === 'L') ? 'L' : 'R'
+  const o = document.createElement('div'); o.className = 's7-pull r-' + best + (res.length > 1 ? ' multi' : ' single')
+  o.innerHTML = `<div class="pl-bg"></div><div class="pl-orbs">${Array.from({ length: 7 }, (_, i) => `<i style="--a:${i * 51.4}deg"><b>${'★'.repeat(i + 1 > 4 ? 4 : i + 1)}</b></i>`).join('')}</div>
+    <div class="pl-flash"></div><div class="pl-rays"></div>
+    <div class="pl-cards">${res.map((x, i) => `<div class="pl-c" style="--i:${i}">${sCard(x.c, { key: false, w: res.length > 1 ? '17vh' : '34vh' })}
+      <span class="pl-tag ${x.isNew ? 'new' : 'dup'}">${x.isNew ? 'NEW' : x.star ? '★ +1 · ' + x.dia + '★' : 'COPY +1'}</span></div>`).join('')}</div>
+    <div class="pl-act"><button class="ss-btn c ch pl-again"><b>SUMMON AGAIN</b><small>${n === 10 ? 'x10 · ' + cost10(b).toLocaleString() : b.cost.toLocaleString()} COINS</small></button>
+      <button class="ss-btn y ch pl-done"><b>DONE</b></button></div><div class="pl-skip">TAP TO SKIP</div>`
+  document.body.append(o)
+  const done = () => { o.classList.add('out'); setTimeout(() => o.remove(), 220); X.rerender() }
+  const skip = () => o.classList.add('show')
+  setTimeout(skip, 1500)
+  o.querySelector('.pl-skip').onclick = skip; o.querySelector('.pl-bg').onclick = skip
+  o.querySelector('.pl-done').onclick = done
+  o.querySelector('.pl-again').onclick = () => { o.remove(); pull(b, n, false) }
+}
+function summon(el) {
+  el.classList.add('ss-page', 'ss-summon-page')
+  const P0 = pool(), feat = P0.filter(c => c.r === 'M').slice(0, 3).map(c => X.eff(c)), coins = X.P().coins
+  el.innerHTML = `${scene('buu', feat)}${layers('SUMMON', '#ffc83a')}${topBar('SUMMON')}
+    <div class="sm-feat">${feat.map((c, i) => `<div class="sm-f f${i}">${sCard(c, { name: i === 1 })}</div>`).join('')}<div class="sm-glow"></div></div>
+    <div class="sm-side">
+      ${freeReady() ? `<button class="sm-free ss-btn y ch" data-free><b>FREE SUMMON</b><small>ONE DRAGON SUMMON ON US · ${ST7().free.charges} READY</small></button>` : `<div class="sm-freeoff glass ch">Free summon every 12 hours</div>`}
+      ${BANNERS.map((b, i) => `<div class="sm-ban glass ch2" style="--bc:${b.col}">
+        <div class="sm-bh"><b>${b.name}</b><small>${b.sub}</small></div>
+        <div class="sm-rates">${['M', 'L', 'R'].map(r => `<span class="r-${r}"><i>${RNAME[r]}</i>${b.rates[r]}%</span>`).join('')}</div>
+        ${b.guarantee ? '<div class="sm-guar">x10 GUARANTEES A LEGENDARY OR BETTER</div>' : ''}
+        <div class="sm-btns"><button class="ss-btn c ch" data-b="${i}" data-n="1" ${coins < b.cost ? 'disabled' : ''}><b>x1</b><small>${b.cost.toLocaleString()}</small></button>
+          <button class="ss-btn y ch" data-b="${i}" data-n="10" ${coins < cost10(b) ? 'disabled' : ''}><b>x10</b><small>${cost10(b).toLocaleString()} · 10% OFF</small></button></div></div>`).join('')}
+      <div class="sm-note">Pull a fighter you already own and it gains a star (up to 7★, +4% stats each). Coins come from Story, Battles and Missions.</div>
+    </div>
+    <div class="ss-vig"></div>${bottomNav('summon')}`
+  el.querySelectorAll('[data-b]').forEach(bt => bt.onclick = () => pull(BANNERS[+bt.dataset.b], +bt.dataset.n, false))
+  const fb = el.querySelector('[data-free]'); if (fb) fb.onclick = () => pull(BANNERS[0], 1, true)
+  wire(el)
+}
+// Shop: six fighters a day, same for everyone on that date, bought outright for coins.
+const SHOP_COST = { R: 3000, L: 12000, M: 30000 }
+function shopToday() {
+  const d = new Date().toISOString().slice(0, 10); let h = 0; for (const ch of d) h = (h * 31 + ch.charCodeAt(0)) >>> 0
+  const rnd = () => (h = (h * 1103515245 + 12345) >>> 0) / 4294967296
+  const P0 = pool().sort((a, b) => a.key.localeCompare(b.key)), pickR = (r, n) => { const L = P0.filter(c => c.r === r), out = []; while (L.length && out.length < n) out.push(L.splice(Math.floor(rnd() * L.length), 1)[0]); return out }
+  return [...pickR('M', 1), ...pickR('L', 2), ...pickR('R', 3)]
+}
+function shop(el) {
+  el.classList.add('ss-page', 'ss-shop-page')
+  const items = shopToday(), C = X.P().club.cards, coins = X.P().coins
+  const msLeft = new Date(new Date().toISOString().slice(0, 10) + 'T00:00:00Z').getTime() + 864e5 - Date.now()
+  el.innerHTML = `${scene('frieza', items.slice(0, 1).map(c => X.eff(c)))}${layers('SHOP', '#62ffd1')}${topBar('SHOP')}
+    <div class="sh-head"><div class="ss-kick">DAILY FIGHTERS</div><small>NEW STOCK IN ${Math.floor(msLeft / 36e5)}H ${Math.floor(msLeft / 6e4) % 60}M</small></div>
+    <div class="sh-grid">${items.map((c, i) => { const e = X.eff(c), o = C[c.key], cost = SHOP_COST[c.r]
+      return `<div class="sh-it glass ch2" style="--i:${i}">${sCard(e, { name: true })}
+        <div class="sh-meta">${o ? `<span class="own">OWNED · ${Math.min(7, o.dia || 3)}★${(o.dia || 3) >= 7 ? ' MAX' : ' → +1★'}</span>` : '<span class="new">NEW FIGHTER</span>'}</div>
+        <button class="ss-btn ${c.r === 'M' ? 'y' : 'c'} ch" data-buy="${esc(c.key)}" ${coins < cost ? 'disabled' : ''}><b>${cost.toLocaleString()}</b><small>COINS</small></button></div>` }).join('')}</div>
+    <div class="ss-vig"></div>${bottomNav('shop')}`
+  el.querySelectorAll('[data-buy]').forEach(b => b.onclick = async () => { b.disabled = true; const r = await X.act('s7buy', { key: b.dataset.buy }); if (!r.error) X.rerender(); else b.disabled = false })
+  wire(el)
+}
+function missions(el) {
+  el.classList.add('ss-page', 'ss-mis-page')
+  const R = ST7().rewards || [], groups = ['DAILY', 'WEEKLY', 'COLLECTION']
+  el.innerHTML = `${scene('cell', [])}${layers('MISSIONS', '#9fd8ff')}${topBar('MISSIONS')}
+    <div class="mi-top">${claimable() ? `<button class="ss-btn y ch mi-all"><b>CLAIM ALL</b><small>${claimable()} READY</small></button>` : ''}</div>
+    <div class="mi-cols">${groups.map(g => `<div class="mi-col glass ch2"><div class="ss-kick">${g}</div>
+      ${R.filter(r => r.group === g).map((r, i) => `<div class="mi-r ${r.claimed ? 'cl' : r.done ? 'dn' : ''}" style="--i:${i}">
+        <div class="mi-t"><b>${esc(r.name)}</b><small>${Math.min(r.prog, r.need)} / ${r.need}</small></div>
+        <div class="mi-bar"><i style="transform:scaleX(${Math.min(1, r.prog / r.need)})"></i></div>
+        <span class="mi-c">+${r.coins.toLocaleString()}</span>
+        ${r.claimed ? '<span class="mi-st">CLAIMED</span>' : r.done ? `<button class="ss-btn y ch mi-cb" data-id="${esc(r.id)}"><b>CLAIM</b></button>` : ''}</div>`).join('')}</div>`).join('')}</div>
+    <div class="ss-vig"></div>${bottomNav('missions')}`
+  el.querySelectorAll('[data-id]').forEach(b => b.onclick = async () => { b.disabled = true; await X.act('claim', { id: b.dataset.id }); X.rerender() })
+  const all = el.querySelector('.mi-all'); if (all) all.onclick = async () => { all.disabled = true; await X.act('claimAll'); X.rerender() }
+  wire(el)
+}
+function openMenu() {
+  if (document.querySelector('.s7-menu')) return
+  const o = document.createElement('div'); o.className = 's7-menu'
+  const t = (k, label, sub, badge) => `<button class="mn-t glass ch2" data-k="${k}"><b>${label}</b><small>${sub}</small>${badge ? `<em class="ss-badge">${badge}</em>` : ''}</button>`
+  o.innerHTML = `<div class="mn-bd"></div><div class="mn-box"><div class="ss-kick">MENU</div><div class="mn-grid">
+    ${t('summon', 'SUMMON', freeReady() ? 'Free summon ready' : 'Pull new fighters', freeReady() ? 1 : 0)}
+    ${t('shop', 'SHOP', 'Daily fighters for coins')}
+    ${t('missions', 'MISSIONS', 'Daily · Weekly · Collection', claimable())}
+    ${t('story', 'STORY', 'Four sagas, 21 stages')}
+    ${t('cards', 'FIGHTERS', 'Your whole roster')}
+    ${t('team', 'SQUAD', 'Formation & saved squads')}
+    ${t('patch', 'NEWS', 'Patch notes')}
+    ${t('howto', 'HOW TO PLAY', 'The battle rules')}</div></div>`
+  document.body.append(o)
+  const close = () => o.remove()
+  o.querySelector('.mn-bd').onclick = close
+  o.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k; close(); if (k === 'patch') return X.openPatchNotes && X.openPatchNotes(); if (k === 'howto') return X.tutorial && X.tutorial(); X.go(k) })
 }
