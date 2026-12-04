@@ -1776,3 +1776,8 @@ body.s7 .ss-squad-page .ss-coll { bottom: 4.2vh }
 .sc.tcg.r-M { isolation: isolate }
 .sc.tcg.r-M::before { z-index: -1 !important; inset: -.4vh !important; padding: 0 !important; border-radius: 1.6vh;
   -webkit-mask: none !important; mask: none !important }
+
+/* battle hub: 5 tiles - two big on top, three below (Chronicle was falling off the 2x2 grid) */
+.bt-grid { grid-template-columns: repeat(6, 1fr) }
+.bt-grid > .bt-t { grid-column: span 2 }
+.bt-grid > .bt-t:nth-child(-n+2) { grid-column: span 3 }
