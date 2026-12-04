@@ -1,6 +1,6 @@
 // SEVEN STARS UI (Dragon Ball-only game at /next/). Deep Space treatment: dark navy, glow pools,
 // glass chamfered panels, cards shown as cards. Installed by app.js when window.AUT_NEXT is set.
-import { thumbURL } from './cardkit.js?v=s7b2'
+import { thumbURL } from './cardkit.js?v=s7b3'
 import { GEAR_BASES, TIERS as GEAR_TIERS, gearIcon } from './gear.js?v=s7g2'
 import { gearFrameURL, GEAR_CLIP } from './gear-frame.js?v=claude-unique-1'
 import { superCut } from './super-fx.js?v=s7sig9'
@@ -24,10 +24,10 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
 //   R = EXTREME        support / filler, clearly weaker, kits stay simple
 //   L = SPARKING       the real roster, full kits, most cards live here
 //   M = LEGENDS LIMITED  rare and deliberately game-defining
-export const S7_RARITY = { R: 'RARE', L: 'LEGENDARY', M: 'MYTHIC' }
+export const S7_RARITY = { R: 'WARRIOR', L: 'SUPER', M: 'LEGENDARY' }
 // power budget per tier: [ovr floor, ovr ceiling, stat floor, stat ceiling]
 export const S7_BAND = { R: [70, 80, 66, 82], L: [84, 92, 80, 94], M: [92, 95, 88, 96] }
-export const S7_TIER = { R: 'EXTREME', L: 'SPARKING', M: 'LEGENDS LIMITED' }
+export const S7_TIER = { R: 'WARRIOR', L: 'SUPER', M: 'LEGENDARY LIMITED' }
 const RNAME = { ...S7_RARITY, X: 'RAINBOW', E: 'EPIC', C: 'COMMON' }
 const rOf = c => (S7_RARITY[c?.r] ? c.r : 'R')
 const stars = n => '★'.repeat(Math.max(1, Math.min(7, n || 3)))
@@ -81,7 +81,7 @@ function sCard(c, { cls = '', w = '', name = true, key = true, ovr = false, tag 
   if (!c) return `<div class="sc-empty ${cls}" style="${w ? 'width:' + w : ''}">+</div>`
   const ck = face(c)
   return `<div class="sc cf tcg c-${esc(c.t || 'red')} r-${rOf(c)} ${cls}" style="${w ? 'width:' + w : ''}"${key ? ` data-key="${esc(c.key)}"` : ''}>
-    <u style="background-image:url('${turl(c.url)}')"></u><img class="sc-img" data-ck="${esc(ck)}" alt="${esc(c.name)}" draggable="false">${rOf(c) === 'M' ? '<span class="myth-crest">MYTHIC LIMITED</span>' : ''}
+    <u style="background-image:url('${turl(c.url)}')"></u><img class="sc-img" data-ck="${esc(ck)}" alt="${esc(c.name)}" draggable="false">${rOf(c) === 'M' ? '<span class="myth-crest">LEGENDARY LIMITED</span>' : ''}
     ${tag ? `<span class="tg">${esc(tag)}</span>` : ''}</div>`
 }
 function sCardOld(c, { cls = '', w = '', name = true, key = true, ovr = false, tag = '' } = {}) {
@@ -225,11 +225,11 @@ function hub(el) {
   const team = squadCards(), lead = team[0], nx = nextFight()
   const ms = pool().filter(c => c.r === 'M'), feat = ms[Math.floor(Date.now() / 864e5) % Math.max(1, ms.length)]
   const art = c => c ? "--a:url('" + c.url + "')" : ''
-  const tick = ['DAILY BOSS LIVE', 'NEW DEAD ZONE: UNIVERSE 6 · WIN SSJB KAIOKEN X20 GOKU', 'CHRONICLE BREAK: PLANET VEGETA', nx ? 'NEXT FIGHT: ' + nx.st.name.toUpperCase() : 'ALL SAGAS CLEARED', 'SHENRON SUMMON: BOOSTED MYTHIC RATES', pool().length + ' FIGHTERS', ...TIPS.slice(0, 3)]
+  const tick = ['DAILY BOSS LIVE', 'NEW DEAD ZONE: UNIVERSE 6 · WIN SSJB KAIOKEN X20 GOKU', 'CHRONICLE BREAK: PLANET VEGETA', nx ? 'NEXT FIGHT: ' + nx.st.name.toUpperCase() : 'ALL SAGAS CLEARED', 'SHENRON SUMMON: BOOSTED LEGENDARY RATES', pool().length + ' FIGHTERS', ...TIPS.slice(0, 3)]
   el.classList.add('s7-hub')
   el.innerHTML = `<div class="hb-tick"><b>LIVE</b><div><p>${[...tick, ...tick].map(t => '<span>' + esc(t) + '</span>').join('')}</p></div></div>
     <div class="hb-grid">
-      <button class="hb-t hb-hero" data-go="summon" style="${art(feat)};--c:#ffcf3a"><span class="hb-tag">FEATURED</span><div class="hb-in"><div class="hb-balls">${'<i></i>'.repeat(7)}</div><small>FEATURED MYTHIC · 召喚</small><b>${esc(feat ? feat.name : 'SUMMON')}</b><em>${esc(feat ? feat.ver || '' : '')} · Shenron Summon</em></div></button>
+      <button class="hb-t hb-hero" data-go="summon" style="${art(feat)};--c:#ffcf3a"><span class="hb-tag">FEATURED</span><div class="hb-in"><div class="hb-balls">${'<i></i>'.repeat(7)}</div><small>FEATURED LEGENDARY · 召喚</small><b>${esc(feat ? feat.name : 'SUMMON')}</b><em>${esc(feat ? feat.ver || '' : '')} · Shenron Summon</em></div></button>
       <button class="hb-t hb-big" data-go="battle" style="${art(nx && nx.foes[0] || lead)};--c:#ff7a1a"><span class="hb-tag">${nx && nx.st.boss ? 'BOSS NEXT' : 'STORY'}</span><div class="hb-in"><small>バトル</small><b>BATTLE</b><em>Story · Daily Boss · Dead Zone · Chronicle Break</em></div>
         ${nx ? `<div class="hb-next"><small>NEXT FIGHT</small><b>${esc(nx.st.name)}</b><em>${esc(nx.saga.name)} · STAGE ${nx.st.n}</em></div>` : ''}</button>
       <button class="hb-t" data-go="team" style="${art(lead)};--c:#2f7bff"><div class="hb-in"><small>チーム</small><b>SQUAD</b><em>${team.slice(0, 3).filter(Boolean).length} / 3 · rating ${Math.round(team.slice(0, 3).filter(Boolean).reduce((n, f) => n + (f.ovr || 0), 0) / Math.max(1, team.slice(0, 3).filter(Boolean).length))}</em></div></button>
@@ -349,7 +349,7 @@ function squad(el) {
       <div class="ss-collhd">
         <b>FIGHTER COLLECTION</b>
         <small>FILLING <i>${SLOTN[SEL]}</i></small>
-        <div class="ss-filt">${['ALL', 'M', 'L', 'R'].map(r => `<button class="glass ch ${r === SRAR ? 'on' : ''}" data-srar="${r}">${r === 'ALL' ? 'ALL' : r === 'M' ? 'MYTHIC' : r === 'L' ? 'LEGEND' : 'RARE'}</button>`).join('')}</div>
+        <div class="ss-filt">${['ALL', 'M', 'L', 'R'].map(r => `<button class="glass ch ${r === SRAR ? 'on' : ''}" data-srar="${r}">${r === 'ALL' ? 'ALL' : S7_RARITY[r]}</button>`).join('')}</div>
       </div>
       <div class="ss-row">${pool.map(c => sCard(c, { ovr: true, cls: P.team.includes(c.key) ? 'used' : '', tag: P.team.includes(c.key) ? 'IN SQUAD' : '', name: false })).join('') || '<p class="ss-fnone">Nothing at that rarity.</p>'}</div></div>
     <div class="ss-vig"></div>${bottomNav('team')}`
@@ -483,7 +483,7 @@ function showcase(c, inSquad) {
         ${c.kit ? `<p><em>PASSIVE</em>${esc(c.kit)}</p>` : ''}
         <p><em>COLOUR</em>Beats <b class="c-${beatsOf(c.t)}">${CNAME[beatsOf(c.t)] || ''}</b> · weak to <b class="c-${losesTo(c.t)}">${CNAME[losesTo(c.t)] || ''}</b></p>
         ${c.mv ? `<p><em>SPECIAL</em><b>${esc(c.mv)}</b></p>` : ''}
-        ${c.ultD ? `<p class="ult"><em>ULTIMATE</em>${esc(c.ultD)}</p>` : r === 'R' ? '<p><em>ULTIMATE</em>Extreme units have no Ultimate.</p>' : ''}
+        ${c.ultD ? `<p class="ult"><em>ULTIMATE</em>${esc(c.ultD)}</p>` : r === 'R' ? '<p><em>ULTIMATE</em>Warriors have no Ultimate.</p>' : ''}
       </div>
       <div class="ssf-chips">${(c.cat || []).map(t => `<span>${esc(t.toUpperCase())}</span>`).join('')}</div>
       ${c.unowned ? `<button class="ss-btn c ssf-go ssf-lock" data-ss="${c.src === 'story' ? 'story' : c.src === 'deadzone' ? 'deadzone' : c.src === 'chronicle' ? 'chronicle' : 'summon'}"><b>NOT OWNED · GET IT: ${c.src === 'story' ? 'STORY' : c.src === 'deadzone' ? 'DEAD ZONE' : c.src === 'chronicle' ? 'CHRONICLE BREAK' : 'SUMMON / SHOP'} ›</b></button>` : `<button class="ss-btn y ssf-go" data-ss="team"><b>${inSquad ? 'EDIT SQUAD' : 'ADD TO SQUAD'}</b></button>`}
@@ -553,7 +553,7 @@ function sigtest(el) {
   el.innerHTML = `${layers()}${topBar('SIGNATURE MOVES')}
     <div class="ss-pool" style="left:10vh;top:24vh;width:48vh;height:48vh"></div>
     <div class="ss-sigwrap">
-      <div class="ss-kick">EVERY MYTHIC SIGNATURE &nbsp; ${cards.length} MOVES &nbsp; · &nbsp; WATCH THE MOVE, OR FIRE IT IN A TEST FIGHT</div>
+      <div class="ss-kick">EVERY LEGENDARY SIGNATURE &nbsp; ${cards.length} MOVES &nbsp; · &nbsp; WATCH THE MOVE, OR FIRE IT IN A TEST FIGHT</div>
       <div class="ss-siglist">${cards.map(c => {
         const e = X.eff(c)
         return `<div class="ss-sigrow" data-watch="${esc(c.key)}">
@@ -722,7 +722,7 @@ const pool = () => [...new Map(Object.values(X.BYKEY).filter(c => c && c.key && 
 // Rates per banner. 10x on Shenron guarantees at least one Legendary or better.
 const BANNERS = [
   { id: 'standard', name: 'DRAGON SUMMON', sub: 'Every fighter in Seven Stars', cost: 1500, rates: { R: 82, L: 15, M: 3 }, col: '#2fb8ff' },
-  { id: 'premium', name: 'SHENRON SUMMON', sub: 'Boosted Legendary & Mythic rates', cost: 7500, rates: { R: 40, L: 45, M: 15 }, col: '#ffc83a', guarantee: true },
+  { id: 'premium', name: 'SHENRON SUMMON', sub: 'Boosted Super & Legendary rates', cost: 7500, rates: { R: 40, L: 45, M: 15 }, col: '#ffc83a', guarantee: true },
 ]
 const cost10 = b => Math.round(b.cost * 10 * .9)
 function rollKeys(b, n) {
@@ -776,7 +776,7 @@ function summon(el) {
       ${BANNERS.map((b, i) => `<div class="sm-ban glass ch2" style="--bc:${b.col}">
         <div class="sm-bh"><b>${b.name}</b><small>${b.sub}</small></div>
         <div class="sm-rates">${['M', 'L', 'R'].map(r => `<span class="r-${r}"><i>${RNAME[r]}</i>${b.rates[r]}%</span>`).join('')}</div>
-        ${b.guarantee ? '<div class="sm-guar">x10 GUARANTEES A LEGENDARY OR BETTER</div>' : ''}
+        ${b.guarantee ? '<div class="sm-guar">x10 GUARANTEES A SUPER OR BETTER</div>' : ''}
         <div class="sm-btns"><button class="ss-btn c ch" data-b="${i}" data-n="1" ${coins < b.cost ? 'disabled' : ''}><b>x1</b><small>${b.cost.toLocaleString()}</small></button>
           <button class="ss-btn y ch" data-b="${i}" data-n="10" ${coins < cost10(b) ? 'disabled' : ''}><b>x10</b><small>${cost10(b).toLocaleString()} · 10% OFF</small></button></div></div>`).join('')}
       <div class="sm-note">Pull a fighter you already own and it gains a star (up to 7★, +4% stats each). Coins come from Story, Battles and Missions.</div>
@@ -871,7 +871,7 @@ function battles(el) {
       ${tile('story', 'story', 'STORY', 'FOUR SAGAS', storyDone + ' / ' + storyAll + ' STAGES CLEARED', byId('nx_goku_ssj_rage') || squadCards()[0])}
       ${tile('boss', 'boss', 'DAILY BOSS', 'NEW BOSS IN ' + (B ? fmtLeft(B.ends - Date.now()) : '-'), bc ? bc.name + ' · ' + bossLeft + ' / ' + B.tries + ' ATTEMPTS LEFT' : 'NO BOSS TODAY', bc, bossLeft > 0 ? bossLeft : 0)}
       ${tile('deadzone', 'dz', 'DEAD ZONE', 'THE HARDEST FIGHTS', dz ? dz.name.toUpperCase() + ' · ' + dzDone + ' / ' + dz.stages.length : 'LOCKED', dzBoss)}
-      ${tile('sigtest', 'sig', 'SIGNATURE MOVES', 'EVERY MYTHIC ULTIMATE', 'WATCH THEM ALL', byId('nx_beerus'))}
+      ${tile('sigtest', 'sig', 'SIGNATURE MOVES', 'EVERY LEGENDARY ULTIMATE', 'WATCH THEM ALL', byId('nx_beerus'))}
       ${tile('chronicle', 'chron', 'CHRONICLE BREAK', 'PLANET VEGETA', 'YOUR OWN TEAM AGAINST HISTORY', byId('nx_bardock'))}
     </div>
     <div class="ss-vig"></div>${bottomNav('battle')}`

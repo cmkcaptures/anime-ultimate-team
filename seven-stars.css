@@ -1852,3 +1852,8 @@ body.s7 .ss-squad-page .ss-bench .ss-rowb > * { width: 9.6vh }
 .dz-parts span { display: grid; gap: .3vh; text-align: center } .dz-parts span b { font-size: 1.3vh }
 .dz-parts span:not(.got) .sc { filter: grayscale(.7) brightness(.6) }
 .dz-part { font: 700 1.1vh 'Barlow Condensed', sans-serif; letter-spacing: .2em; color: #ffc83a }
+
+/* sidebar: on short screens the pinned player card covered MISSIONS - nav items scale with height */
+body.s7 #nav button[data-go] { height: clamp(36px, 6.2vh, 56px) !important; min-height: 0 !important; flex: 0 0 clamp(36px, 6.2vh, 56px) !important; max-height: clamp(36px, 6.2vh, 56px) !important }
+body.s7 .s7-brand { padding: clamp(8px, 2.2vh, 22px) 18px clamp(8px, 2vh, 20px) }
+@media (max-height: 860px) { body.s7 #sideProfile { transform: scale(.88); transform-origin: bottom left } }

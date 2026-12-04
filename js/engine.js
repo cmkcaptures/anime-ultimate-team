@@ -1490,7 +1490,7 @@ function s7Rewards() {
     { id: 's7-win2-' + d, group: 'DAILY', name: 'Win 2 battles', prog: Math.min(2, D.s7win || 0), need: 2, coins: 2500 },
     { id: 's7-train-' + d, group: 'DAILY', name: 'Train a fighter', prog: Math.min(1, D.s7train || 0), need: 1, coins: 1500 },
     { id: 's7-wsum-' + wk, group: 'WEEKLY', name: 'Summon 20 times', prog: Math.min(20, W.opened || 0), need: 20, coins: 12000 },
-    { id: 's7-wleg-' + wk, group: 'WEEKLY', name: 'Pull 3 Legendary or Mythic fighters', prog: Math.min(3, W.legend || 0), need: 3, coins: 10000 },
+    { id: 's7-wleg-' + wk, group: 'WEEKLY', name: 'Pull 3 Super or Legendary fighters', prog: Math.min(3, W.legend || 0), need: 3, coins: 10000 },
     { id: 's7-wwin-' + wk, group: 'WEEKLY', name: 'Win 15 battles', prog: Math.min(15, W.s7win || 0), need: 15, coins: 15000 },
     { id: 's7-wdz-' + wk, group: 'WEEKLY', name: 'Win 3 Dead Zone fights', prog: Math.min(3, W.s7dz || 0), need: 3, coins: 15000 },
     { id: 's7-wch-' + wk, group: 'WEEKLY', name: 'Win 2 Chronicle Break fights', prog: Math.min(2, W.s7chron || 0), need: 2, coins: 10000 },

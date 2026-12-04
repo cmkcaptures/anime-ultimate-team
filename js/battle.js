@@ -20,7 +20,7 @@ import { addBattleRecap, addTurningPoints, createTurningPoints, recordWarMvp, wa
 import { fitWarPreset, warCardAllowed, warLineupError, warScore, WAR_REWARD, WAR_TITLE } from './war.js?v=qol-1'
 // AUT Battle — turn-based hybrid of DB Legends (Arts cards, Energy, Ultimates, switching) and TCG Pocket (turns, energy, bench).
 // PvE: choose three fighters, one active, one action per turn. Legacy live PvP uses its synchronized six-card rules.
-import { TIER, TYPE, thumbURL } from './cardkit.js?v=s7b2'
+import { TIER, TYPE, thumbURL } from './cardkit.js?v=s7b3'
 import { sfx, sfxOn, music } from './sfx.js?v=qol1'
 import { createFX } from './fx2d.js?v=mobile-render'
 import { nextTransformation, enterTransformation, advanceFormTurn } from './transformations.js?v=nc1'
@@ -4650,7 +4650,7 @@ const S7_STEPS = [
   { t: 'THE GOAL', d: 'Bring <b>three fighters</b>: one fights, two wait on the bench. Knock out all three enemies to win. Your first fighter is your <b>leader</b> and gives the team its Leader Skill.', ic: '🏆' },
   { t: 'KI', d: 'You start with <b>4 Ki</b>, hold up to <b>10</b>, and gain <b>3</b> at the start of every turn. Ki you don\'t spend carries over.', ic: '⚡' },
   { t: 'ACTIONS', d: '<b>Strike</b> and <b>Blast</b> cost 1. <b>Special</b> costs 3 and is the fighter\'s own move. Keep acting until you run out or press <b>END TURN</b>. Every extra action in the same turn adds <b>+5% combo</b> damage.', ic: '🃏' },
-  { t: 'ULTIMATE', d: 'Each fighter has an Ultimate gauge. Strikes and Blasts fill <b>20%</b>, Specials <b>30%</b>, getting hit <b>10%</b>. A full gauge plus <b>5 Ki</b> fires it, once per turn. Mythics have their own signature Ultimates. <b>Rares have no Ultimate.</b>', ic: '🌟' },
+  { t: 'ULTIMATE', d: 'Each fighter has an Ultimate gauge. Strikes and Blasts fill <b>20%</b>, Specials <b>30%</b>, getting hit <b>10%</b>. A full gauge plus <b>5 Ki</b> fires it, once per turn. Legendaries have their own signature Ultimates. <b>Warriors have no Ultimate.</b>', ic: '🌟' },
   { t: 'COLOURS', d: 'Every fighter has a colour. <b style="color:#ff5a5a">Red</b> beats <b style="color:#25d366">Green</b> beats <b style="color:#2d9cff">Blue</b> beats <b style="color:#ffcc1f">Yellow</b> beats <b style="color:#b05cff">Purple</b> beats <b style="color:#ff5a5a">Red</b>. Hitting the colour you beat does <b>30% more</b>; hitting the one that beats you does <b>20% less</b>. Watch the <b>ADVANTAGE</b> / <b>WEAKNESS</b> tag over your fighter.', ic: '🎨' },
   { t: 'TAGGING', d: 'Tap a bench fighter to tag them in, <b>once per turn</b>, even after attacking. The fighter who leaves sits out your next <b>two turns</b>. Tagging in the right colour is the main way to turn a fight around.', ic: '🔄' },
   { t: 'TIPS', d: 'Save Ki for your Ultimate when the gauge is nearly full. Tag a fighter out before they get knocked out. The last fight of each saga is much harder than the stages before it.', ic: '💡' },
