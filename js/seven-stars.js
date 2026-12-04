@@ -72,10 +72,11 @@ function face(c) {
 }
 function hydrateCards(root) {
   for (const im of root.querySelectorAll ? root.querySelectorAll('img.sc-img:not([data-on])') : []) {
-    im.dataset.on = 1; const f = FACES.get(im.dataset.ck); if (!f) continue
-    thumbURL(f, 340).then(u => { im.src = u; im.onload = () => im.classList.add('in') }, () => {})
+    im.dataset.on = 1; if (FACES.has(im.dataset.ck)) VIS.observe(im)
   }
 }
+// draw card faces in the order they scroll into view, not DOM order
+const VIS = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { const im = e.target; VIS.unobserve(im); const f = FACES.get(im.dataset.ck); if (f) thumbURL(f, 340).then(u => { im.onload = () => im.classList.add('in'); im.src = u }, () => {}) } }, { rootMargin: '400px' })
 new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) hydrateCards(n) }).observe(document.documentElement, { childList: true, subtree: true })
 function sCard(c, { cls = '', w = '', name = true, key = true, ovr = false, tag = '' } = {}) {
   if (!c) return `<div class="sc-empty ${cls}" style="${w ? 'width:' + w : ''}">+</div>`

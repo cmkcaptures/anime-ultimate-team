@@ -1916,3 +1916,14 @@ body.s7 .s7-brand { padding: clamp(8px, 2.2vh, 22px) 18px clamp(8px, 2vh, 20px) 
 .sm2-free { min-width: 40vh } .sm2-freeoff { font: 700 1.1vh 'Barlow Condensed', sans-serif; letter-spacing: .24em; color: rgba(200,215,255,.5) }
 .sm2-note { font: 500 1.15vh Inter, sans-serif; color: #8fa6c8 }
 html.s7-calm .sm2-rays, html.s7-calm .sm2-balls i, html.s7-calm .sm2-sparks { animation: none !important }
+
+/* ---- perf: cheap card effects ---- */
+/* Legendary rainbow border repainted every frame on every card; now only on the card you hover or select */
+.sc.tcg.r-M::before { animation: none }
+.sc.tcg.r-M:hover::before, .sc.tcg.r-M.sel::before { animation: mythSpin 4s linear infinite, mythGlint 2.6s ease-in-out infinite }
+/* blurred placeholder only until the card face is drawn */
+.sc.tcg > u { filter: brightness(.6) }
+.sc.tcg:has(> img.in) > u { display: none }
+.sc.tcg { contain: layout paint }
+/* nothing animates while the tab is in the background */
+html.s7-hid *, html.s7-hid *::before, html.s7-hid *::after { animation-play-state: paused !important }
