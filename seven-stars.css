@@ -909,3 +909,40 @@ html body #arena#arena.v3.s7-ar .ar-active .mtag { position: absolute !important
   padding: .3vh 1.2vh !important; font: 900 italic 1.6vh/1 var(--disp) !important; white-space: nowrap !important;
   clip-path: polygon(1vh 0, 100% 0, calc(100% - 1vh) 100%, 0 100%) !important; z-index: 4 !important }
 html body #arena#arena.v3.s7-ar .ar-active .mtag.none { display: none !important }
+
+
+/* ---- cards: colour is the frame, the gem sits inside the rarity badge ---- */
+/* Colour owns the frame, the way Legends does it; rarity is read from the badge and the
+   Mythic holo. Tint stays on the frame and a faint inner edge - never over the art. */
+.sc.cf, .sc.cf.r-R, .sc.cf.r-L, .sc.cf.r-M {
+  box-shadow: 0 1.4vh 3vh #00060f99, 0 0 0 .3vh var(--col), 0 0 1.8vh color-mix(in srgb, var(--col) 45%, transparent),
+    inset 0 0 0 .14vh color-mix(in srgb, var(--col) 60%, #fff), inset 0 0 2.2vh color-mix(in srgb, var(--col) 40%, transparent) }
+.sc.cf .nm::before { content: ""; display: block; width: 42%; height: .26vh; margin: 0 auto .5vh;
+  background: linear-gradient(90deg, transparent, var(--col), transparent) }
+/* leader and selected keep the colour frame and add their own ring outside it */
+.sc.cf.lead { box-shadow: 0 1.4vh 3vh #00060f99, 0 0 0 .3vh var(--col), 0 0 0 .62vh var(--yel), 0 0 3vh #ffab1c66,
+  inset 0 0 0 .14vh color-mix(in srgb, var(--col) 60%, #fff), inset 0 0 2.2vh color-mix(in srgb, var(--col) 40%, transparent) }
+.sc.cf.sel { box-shadow: 0 1.4vh 3vh #00060f99, 0 0 0 .3vh var(--col), 0 0 0 .62vh #fff, 0 0 3vh #ffffff55,
+  inset 0 0 0 .14vh color-mix(in srgb, var(--col) 60%, #fff), inset 0 0 2.2vh color-mix(in srgb, var(--col) 40%, transparent) }
+.sc .rr { display: inline-flex; align-items: center; gap: .4vh }
+.sc .rr .cl { position: static; display: inline-block; flex: none; width: 1.15vh; height: 1.15vh; margin: 0;
+  border-radius: 50%; background: var(--col); border: 1px solid #0000008c;
+  box-shadow: 0 0 .7vh var(--col), inset 0 0 0 1px #ffffff6b }
+.sc.mini .rr .cl { width: .9vh; height: .9vh }
+
+/* ---- saved squad tabs ---- */
+.ss-teams button.empty:not(.on) { opacity: .5 }
+.ss-teams button.empty:not(.on)::after { content: ""; position: absolute; inset: auto 30% .5vh; height: 1px; background: #ffffff40 }
+.ss-teams button { position: relative }
+
+/* ---- Seven Stars tutorial: same component, Seven Stars type ---- */
+.tut.s7-tut .tut-card h3 { font-family: 'Sofia Sans Extra Condensed', Anton, sans-serif; font-style: italic; font-weight: 900; letter-spacing: -.01em }
+.tut.s7-tut .tut-card { border-left: .4vh solid #ffc83a }
+
+/* NEWS / HOW TO PLAY: the page-wide button style outranked .ss-news and stripped its padding,
+   so the slanted clip cut the first and last letter off ("IOW TO PLAY", "IEWS"). */
+.ss-cur .ss-news { flex: none; width: auto; height: 3.2vh; padding: 0 1.5vh; white-space: nowrap;
+  display: inline-grid; place-items: center;
+  font: 700 1.35vh/1 'Barlow Condensed', Inter, sans-serif; font-style: normal; letter-spacing: .16em; color: #cfe6ff;
+  clip-path: polygon(.8vh 0, 100% 0, calc(100% - .8vh) 100%, 0 100%) }
+.ss-cur .ss-news:hover { color: #fff; background: linear-gradient(180deg, #ffffff2e, #ffffff0d) }

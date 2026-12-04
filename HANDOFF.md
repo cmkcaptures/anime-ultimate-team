@@ -450,3 +450,4 @@ Engine helpers on `E`: `orb(x,y,r,C,a)`, `beam(sx,sy,len,base,t,a,layers,dir)`, 
 - Seven Stars battle UI rebuilt (s7-ar): per-saga stages, skewed name plates, standing fighters, bench rail, pip energy, chamfered hand. AUT arena untouched.
 - Seven Stars gets its own patch notes (S7_PATCH_VERSION + S7_NOTES in patch-notes.js), tracked separately from AUT's, with a NEWS button on the top bar to re-read them.
 - Seven Stars battle fix: on desktop widths the rebuild was overridden by battle-v3.css (overlapping plates, off-screen Ultimate) and a full-screen .mat-in layer swallowed every click on the hand/ULT/END. Hardened at all widths; every battle in /next/ now gets the new arena.
+- Seven Stars: colour frames on cards (colour gem moved inside the rarity badge), colour emblem on canvas cards, its own HOW TO PLAY with S7 rules + own seen-flag, and 6 saved squads.

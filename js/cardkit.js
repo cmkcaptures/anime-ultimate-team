@@ -83,6 +83,15 @@ export function emblem(x, type, r, dark = '#16060a') {
   if (type === 'ki') { x.beginPath(); x.moveTo(0, -.6 * r); x.bezierCurveTo(.12 * r, -.24 * r, .48 * r, -.16 * r, .44 * r, .2 * r); x.bezierCurveTo(.4 * r, .6 * r, -.4 * r, .6 * r, -.44 * r, .2 * r); x.bezierCurveTo(-.46 * r, -.04 * r, -.28 * r, -.16 * r, -.2 * r, -.24 * r); x.bezierCurveTo(-.18 * r, -.04 * r, -.08 * r, .08 * r, .04 * r, .08 * r); x.bezierCurveTo(-.04 * r, -.2 * r, -.16 * r, -.4 * r, 0, -.6 * r); x.fill() }
   else if (type === 'mana') { for (const [a, b] of [[0, -.28], [.28, 0], [0, .28], [-.28, 0]]) { x.beginPath(); x.arc(a * r, b * r, .26 * r, 0, 7); x.fill() } x.fillRect(-.04 * r, .2 * r, .08 * r, .4 * r) }
   else if (type === 'curse') { x.beginPath(); x.moveTo(-.6 * r, 0); x.quadraticCurveTo(0, -.55 * r, .6 * r, 0); x.quadraticCurveTo(0, .55 * r, -.6 * r, 0); x.fill(); x.fillStyle = '#ff5ad1'; x.beginPath(); x.ellipse(0, 0, .08 * r, .26 * r, 0, 0, 7); x.fill() }
+  // Seven Stars colours: a Dragon Ball - a ring with a five-point star in it. Without this they
+  // fell through to the generic spiral at the bottom, which read as the old ki/aura mark.
+  else if (['red', 'green', 'blue', 'yellow', 'purple'].includes(type)) {
+    x.beginPath(); x.arc(0, 0, .56 * r, 0, 7); x.fill()
+    x.fillStyle = (TYPE[type] && TYPE[type].c[2]) || '#fff'; x.beginPath(); x.arc(0, 0, .44 * r, 0, 7); x.fill()
+    x.fillStyle = dark; x.beginPath()
+    for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = (i % 2 ? .12 : .3) * r; x.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) }
+    x.closePath(); x.fill()
+  }
   else if (type === 'haki') { x.beginPath(); x.ellipse(0, .14 * r, .62 * r, .18 * r, 0, 0, 7); x.fill(); x.beginPath(); x.arc(0, .08 * r, .34 * r, Math.PI, 0); x.fill(); x.fillStyle = '#ff3b30'; x.fillRect(-.34 * r, -.02 * r, .68 * r, .1 * r) }
   else { x.strokeStyle = dark; x.lineWidth = .12 * r; x.lineCap = 'round'; x.beginPath(); for (let a = 0; a < 12; a += .1) { const rr = .04 * r * a; x.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) } x.stroke() }
 }

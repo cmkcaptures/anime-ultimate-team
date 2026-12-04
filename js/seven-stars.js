@@ -47,10 +47,12 @@ function sigBlock(c, cls = 'ss-prof-mv') {
 }
 function sCard(c, { cls = '', w = '', name = true, key = true, ovr = false } = {}) {
   if (!c) return `<div class="sc-empty ${cls}" style="${w ? 'width:' + w : ''}">+</div>`
-  return `<div class="sc r-${rOf(c)} ${cls}" style="${w ? 'width:' + w : ''}"${key ? ` data-key="${esc(c.key)}"` : ''}>
+  // The colour is the card's frame (Legends-style), and its gem rides inside the rarity badge
+  // rather than on top of it - it used to sit at the same corner and covered the first letters.
+  const col = esc(c.t || 'red')
+  return `<div class="sc cf c-${col} r-${rOf(c)} ${cls}" style="${w ? 'width:' + w : ''}"${key ? ` data-key="${esc(c.key)}"` : ''}>
     <u style="background-image:url('${c.url}')"></u>
-    <span class="rr">${RNAME[c.r] || 'CARD'}</span><span class="st">${stars(c.dia)}</span>
-    <span class="cl c-${esc(c.t || 'red')}"></span>
+    <span class="rr"><i class="cl c-${col}"></i>${RNAME[c.r] || 'CARD'}</span><span class="st">${stars(c.dia)}</span>
     ${ovr ? `<span class="ov">${c.ovr || 0}</span>` : ''}
     ${name ? `<span class="nm"><b>${esc(c.name)}</b><s>${esc(c.ver || '')}</s></span>` : ''}</div>`
 }
@@ -60,6 +62,7 @@ function topBar(title) {
   return `${logo()}${title ? `<h1 class="ss-title">${esc(title)}</h1>` : ''}
     <div class="ss-cur"><span class="ss-pill gem glass ch"><i></i>${(P.premium || 0).toLocaleString()}</span>
     <span class="ss-pill coin glass ch"><i></i>${(P.coins || 0).toLocaleString()}</span>
+    <button class="ss-news glass ch" data-ss="howto">HOW TO PLAY</button>
     <button class="ss-news glass ch" data-ss="patch">NEWS</button>
     <button class="ss-gear glass">${IC.gear}</button></div>`
 }
@@ -71,7 +74,7 @@ function bottomNav(active) {
 }
 const layers = () => `<div class="ss-grid"></div><div class="ss-mote"></div>`
 function wire(el) {
-  el.querySelectorAll('[data-ss]').forEach(b => b.onclick = () => { const k = b.dataset.ss; if (k === 'menu') return X.toast('Menu coming soon'); if (k === 'patch') return X.openPatchNotes && X.openPatchNotes(); X.go(k) })
+  el.querySelectorAll('[data-ss]').forEach(b => b.onclick = () => { const k = b.dataset.ss; if (k === 'menu') return X.toast('Menu coming soon'); if (k === 'patch') return X.openPatchNotes && X.openPatchNotes(); if (k === 'howto') return X.tutorial && X.tutorial(); X.go(k) })
 }
 const squadCards = () => X.P().team.map(k => k && X.BYKEY[k]).map(c => c ? X.eff(c) : null)
 
@@ -100,9 +103,14 @@ function home(el) {
 
 // ---------------- SQUAD FORMATION ----------------
 let SEL = 0, SRAR = 'ALL'
+// Saved squads. The engine's team presets (teamPreset / teamPresetLoad) are the main game's, but
+// Seven Stars has its own save, so they don't collide. P.team is always the squad in play;
+// switching tabs saves it into the tab you're leaving and loads the one you picked.
+let STAB = (() => { try { const n = +localStorage.getItem('s7-squadTab'); return n >= 0 && n < 6 ? n : 0 } catch { return 0 } })()
+const presetTeam = p => (Array.isArray(p) ? p : p && p.team) || []
 const SLOTN = ['BATTLE 1 · LEADER', 'BATTLE 2', 'BATTLE 3', 'OPTION 1', 'OPTION 2', 'OPTION 3']
 function squad(el) {
-  const P = X.P(), team = squadCards(), lead = team[0]
+  const P = X.P(), team = squadCards(), lead = team[0], presets = (X.presets && X.presets()) || []
   el.classList.add('ss-page', 'ss-squad-page')
   const LI = X.leaderInfo(team.slice(0, 3).filter(Boolean)), power = X.teamPower(team.filter(Boolean))
   const owned = X.owned().map(c => X.eff(c))
@@ -120,7 +128,7 @@ function squad(el) {
       <div class="ss-slot b"><i>B</i><b>+</b><small>SLOT 3</small></div>
       <div class="ss-rigtot"><b>+0</b><small>GEAR POWER</small></div></div></div>`
   el.innerHTML = `${layers()}${topBar('SQUAD FORMATION')}
-    <div class="ss-teams">${[1, 2, 3, 4, 5, 6].map(n => `<button class="glass ch ${n === 1 ? 'on' : ''}">${n}</button>`).join('')}</div>
+    <div class="ss-teams">${[0, 1, 2, 3, 4, 5].map(i => { const filled = i === STAB ? P.team.some(Boolean) : presetTeam(presets[i]).some(Boolean); return `<button class="glass ch ${i === STAB ? 'on' : ''} ${filled ? '' : 'empty'}" data-stab="${i}" title="Squad ${i + 1}">${i + 1}</button>` }).join('')}</div>
     <div class="ss-pool" style="left:12vw;top:22vh;width:44vh;height:44vh"></div>
     <div class="ss-front"><div class="ss-kick">BATTLE FIGHTERS &nbsp;${team.slice(0, 3).filter(Boolean).length} / 3</div>
       <div class="ss-row3">${slot(1)}${slot(0, true)}${slot(2)}</div></div>
@@ -153,9 +161,21 @@ function squad(el) {
     const r = await X.act('team', { team: t }); if (!r.error) X.rerender()
   })
   el.querySelectorAll('[data-srar]').forEach(b => b.onclick = () => { SRAR = b.dataset.srar; X.rerender() })
-  el.querySelectorAll('.ss-teams button').forEach((b, i) => b.onclick = () => { if (i) X.toast('Saved squads come later - one squad for now') })
+  const saveTab = () => X.act('teamPreset', { i: STAB, name: 'Squad ' + (STAB + 1), team: P.team })
+  el.querySelectorAll('[data-stab]').forEach(b => b.onclick = async () => {
+    const i = +b.dataset.stab
+    if (i === STAB || el.dataset.busy) return
+    el.dataset.busy = '1'
+    try {
+      if ((await saveTab()).error) return
+      if ((await X.act('teamPresetLoad', { i })).error) return
+      STAB = i; SEL = 0
+      try { localStorage.setItem('s7-squadTab', i) } catch { }
+      X.rerender()
+    } finally { delete el.dataset.busy }
+  })
   el.querySelectorAll('.ss-slot').forEach(s => s.onclick = () => X.toast('Gear comes to Seven Stars next'))
-  el.querySelector('.ss-save').onclick = () => X.toast('Squad saved', 'ok')
+  el.querySelector('.ss-save').onclick = async () => { const r = await saveTab(); if (!r.error) X.toast('Squad ' + (STAB + 1) + ' saved', 'ok') }
   // keep the fighter you are about to place in view when the strip is long
   const sel = el.querySelector('.ss-coll .sc.sel') || el.querySelector('.ss-coll .sc.used')
   if (sel) sel.scrollIntoView({ block: 'nearest', inline: 'nearest' })
@@ -221,6 +241,7 @@ const keyOf = id => 'Next/' + id + '.webp'
 function startStage(saga, st) {
   const team = (X.P().team || []).filter(Boolean)
   if (team.length < 3) { X.toast('Pick three fighters in your squad first'); return }
+  if (X.tutorial && X.seenTutorial && !X.seenTutorial()) return X.tutorial(() => startStage(saga, st))
   X.startBattle({
     s7: true, s7arena: saga.id, mode: 'quick', id: 's7-' + saga.id + '-' + st.n, label: saga.name,
     name: st.n + '. ' + st.name, level: 3, boost: 1,

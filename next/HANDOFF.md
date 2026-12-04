@@ -423,3 +423,28 @@ rule and stretched into a full-height red bar; and the arena class now keys on t
 
 Test at 1920x900, 1280x800 and the pane width, and test CLICKABILITY with elementFromPoint
 or real clicks - never with element.click(), which skips hit-testing.
+
+## Cards: colour frame, tutorial, saved squads
+**Colour frame.** sCard now renders `.sc.cf.c-<colour>` and the colour owns the frame
+(Legends-style): outer ring + faint inner edge glow in --col, a short colour bar over the
+name. Rarity is read from the badge and the Mythic holo. Never tint over the art.
+The colour gem moved INSIDE the rarity badge (`.rr > .cl`) - it used to sit at the same
+top-left corner and covered the first letters of MYTHIC/LEGENDARY.
+Leader / selected keep the colour frame and add their own ring outside it.
+
+**Canvas card emblem.** cardkit's emblem() had no branch for the five colours, so they
+fell through to the generic spiral (read as the old ki/aura mark). They now draw a
+Dragon Ball: dark ring, colour-tinted fill, five-point star.
+
+**Tutorial.** battle.js has S7_STEPS (7 pages: goal, energy, actions, ultimate, colours,
+tagging, tips) picked when S7. Keep its numbers in step with S7 in pve-turns.js and ULT_KI.
+The "seen" flag is per game: 'aut-tut' vs 's7-tut'. Both games share one origin, so with
+one flag anyone who'd seen AUT's tutorial never got Seven Stars'. It also never showed at
+all in Seven Stars, because story stages call startBattle directly - startStage now shows
+it on the first fight. HOW TO PLAY sits beside NEWS in the top bar on every page.
+
+**Saved squads.** The six tabs on Squad Formation are live, using the engine's existing
+teamPreset / teamPresetLoad (Seven Stars has its own save, so no clash with AUT).
+P.team is always the squad in play; switching tabs saves it into the tab you leave and
+loads the one you pick. The active tab is remembered in localStorage 's7-squadTab'.
+An empty tab loads an empty squad (story then asks for three fighters).
