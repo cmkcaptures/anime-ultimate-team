@@ -1,7 +1,7 @@
 import { PATCH_VERSION, S7_PATCH_VERSION } from './patch-notes.js?v=s7w1'
 import { LV_MAX, lvNeed, trainingQuote } from './training.js?v=1'
 import { CRUCIBLE_STAGES, CRUCIBLE_ITEM_CAP, crucibleReward } from './crucible.js?v=claude-gshard'
-import { chronById } from './chronicle.js?v=s7ch1'
+import { chronById, CHRONICLES } from './chronicle.js?v=s7ch1'
 import { GEAR_BASES, TIERS as GEAR_TIERS, SLOT_TIER, rollGear, rollSub, gearReqOk, GEAR_REQ } from './gear.js?v=nc1'
 import { NEW_GEN_ZONES } from './new-gen-zones.js?v=top1'
 import { draftWeek, draftOffers, createDraft, pickDraftCard, draftEnemyTeam, finishDraftRound, DRAFT_REWARDS } from './draft-gauntlet.js?v=1'
@@ -1466,8 +1466,15 @@ function s7Rewards() {
     { id: 's7-wsum-' + wk, group: 'WEEKLY', name: 'Summon 20 times', prog: Math.min(20, W.opened || 0), need: 20, coins: 12000 },
     { id: 's7-wleg-' + wk, group: 'WEEKLY', name: 'Pull 3 Legendary or Mythic fighters', prog: Math.min(3, W.legend || 0), need: 3, coins: 10000 },
     { id: 's7-wwin-' + wk, group: 'WEEKLY', name: 'Win 15 battles', prog: Math.min(15, W.s7win || 0), need: 15, coins: 15000 },
+    { id: 's7-wdz-' + wk, group: 'WEEKLY', name: 'Win 3 Dead Zone fights', prog: Math.min(3, W.s7dz || 0), need: 3, coins: 15000 },
+    { id: 's7-wch-' + wk, group: 'WEEKLY', name: 'Win 2 Chronicle Break fights', prog: Math.min(2, W.s7chron || 0), need: 2, coins: 10000 },
   ]
   for (const n of [10, 20, 30]) if (n <= all.length) out.push({ id: 's7-col-' + n, group: 'COLLECTION', name: `Own ${n} different fighters`, prog: Math.min(n, own.length), need: n, coins: n * 500 })
+  // one-off milestones for the hard modes
+  const rz = P.rz || {}, ch = P.chron || {}
+  for (const z of S7_DEADZONES) out.push({ id: 's7-dzc-' + z.id, group: 'COLLECTION', name: 'Clear the ' + z.name + ' Dead Zone', prog: (rz[z.id] || []).length, need: z.stages.length, coins: 40000 })
+  for (const c of CHRONICLES.filter(c => c.s7)) { const n = Object.values(c.nodes || {}).filter(x => x.type === 'ending').length + (c.trueEnding ? 1 : 0)
+    out.push({ id: 's7-chr-' + c.id, group: 'COLLECTION', name: 'Find every ' + c.name + ' ending', prog: ((ch[c.id] || {}).endings || []).length, need: n || 1, coins: 30000 }) }
   out.push({ id: 's7-colall-' + all.length, group: 'COLLECTION', name: `Own every fighter (${all.length})`, prog: own.length, need: all.length, coins: 50000 })
   return out.map(r => ({ ...r, done: r.prog >= r.need, claimed: !!P.claimed[r.id] }))
 }
@@ -1989,7 +1996,7 @@ function act(a) {
       return { msg: `You beat ${a.name || 'that player'}'s team! +${pay.toLocaleString()} coins${pay < 2500 ? ' (full rewards for your first 3 PvP wins each day)' : ''}.` }
     }
     case 'battle': {
-      if (NEXT && a.won === true) bump('s7win')
+      if (NEXT && a.won === true) { bump('s7win'); if (a.mode === 'redzone') bump('s7dz'); if (a.mode === 'chronicle') bump('s7chron') }
       if (a.mode === 'transfer-campaign') {
         const progress = P.transferCampaign || (P.transferCampaign = {})
         const mission = campaignMission(a.id, progress)
