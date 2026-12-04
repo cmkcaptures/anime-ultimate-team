@@ -110,10 +110,39 @@ const layers = (word = '', ac = '#2fb8ff') => `<div class="ss-grid"></div><div c
 function wire(el) {
   // Seven Stars pages are full-screen and cover the main header, so move its sound / music /
   // radio buttons into this page's top bar. Moving (not cloning) keeps their state and handlers.
-  { const slot = el.querySelector('.ss-snd'); if (slot && X.soundButtons) slot.append(...X.soundButtons()) }
+  // the old-game shell (sidebar + top bar) frames every page now and keeps its own sound buttons
   el.querySelectorAll('[data-ss]').forEach(b => b.onclick = () => { const k = b.dataset.ss; if (k === 'menu') return openMenu(); if (k === 'fx') { const lite = document.documentElement.classList.contains('s7-lite'); try { localStorage.setItem('s7-fx', lite ? 'on' : 'off') } catch { } applyFx(); return X.rerender() } if (k === 'patch') return X.openPatchNotes && X.openPatchNotes(); if (k === 'howto') return X.tutorial && X.tutorial(); X.go(k) })
 }
 const squadCards = () => X.P().team.map(k => k && X.BYKEY[k]).map(c => c ? X.eff(c) : null)
+
+// ---------------- HUB (old-game home layout, Dragon Ball theme) ----------------
+// The old game's frame: sidebar nav + top bar + a grid of big art tiles. Seven Stars adds the
+// Summon / Missions entries the old nav doesn't have, and a Dragon Ball brand at the top.
+function shellNav() {
+  const nav = document.getElementById('nav'); if (!nav || nav.dataset.s7) return
+  nav.dataset.s7 = 1
+  const ico = p => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>'
+  const add = (k, label, svg, after) => { const b = document.createElement('button'); b.dataset.go = k; b.setAttribute('aria-label', label); b.innerHTML = ico(svg) + '<span>' + label.toUpperCase() + '</span>'; b.onclick = () => X.go(k); (after ? after.after(b) : nav.append(b)); return b }
+  add('summon', 'Summon', '<circle cx="12" cy="12" r="8"/><path d="m12 8 1.2 2.6 2.8.3-2.1 1.9.6 2.8L12 14.2l-2.5 1.4.6-2.8L8 10.9l2.8-.3z"/>', nav.querySelector('[data-go=battle]'))
+  add('missions', 'Missions', '<path d="M9 5h10M9 12h10M9 19h10"/><path d="m4 5 1 1 2-2M4 12l1 1 2-2M4 19l1 1 2-2"/>')
+  const lg = document.createElement('div'); lg.className = 's7-brand'; lg.innerHTML = '<i class="s7-db"><b>★</b><b>★</b><b>★</b><b>★</b></i><span>SEVEN<br>STARS</span>'; lg.onclick = () => X.go('home'); nav.prepend(lg)
+}
+function hub(el) {
+  const team = squadCards(), lead = team[0], nx = nextFight()
+  const ms = pool().filter(c => c.r === 'M'), feat = ms[Math.floor(Date.now() / 864e5) % Math.max(1, ms.length)]
+  const art = c => c ? "--a:url('" + c.url + "')" : ''
+  const tick = ['DAILY BOSS LIVE', 'DEAD ZONE: NIGHTMARE SAGAS', nx ? 'NEXT FIGHT: ' + nx.st.name.toUpperCase() : 'ALL SAGAS CLEARED', 'SHENRON SUMMON: BOOSTED MYTHIC RATES', pool().length + ' FIGHTERS', ...TIPS.slice(0, 3)]
+  el.classList.add('s7-hub')
+  el.innerHTML = `<div class="hb-tick"><b>LIVE</b><div><p>${[...tick, ...tick].map(t => '<span>' + esc(t) + '</span>').join('')}</p></div></div>
+    <div class="hb-grid">
+      <button class="hb-t hb-hero" data-go="summon" style="${art(feat)};--c:#ffcf3a"><span class="hb-tag">FEATURED</span><div class="hb-in"><div class="hb-balls">${'<i></i>'.repeat(7)}</div><small>FEATURED MYTHIC · 召喚</small><b>${esc(feat ? feat.name : 'SUMMON')}</b><em>${esc(feat ? feat.ver || '' : '')} · Shenron Summon</em></div></button>
+      <button class="hb-t hb-big" data-go="battle" style="${art(nx && nx.foes[0] || lead)};--c:#ff7a1a"><span class="hb-tag">${nx && nx.st.boss ? 'BOSS NEXT' : 'STORY'}</span><div class="hb-in"><small>バトル</small><b>BATTLE</b><em>Story · Daily Boss · Dead Zone · Chronicle Break</em></div>
+        ${nx ? `<div class="hb-next"><small>NEXT FIGHT</small><b>${esc(nx.st.name)}</b><em>${esc(nx.saga.name)} · STAGE ${nx.st.n}</em></div>` : ''}</button>
+      <button class="hb-t" data-go="team" style="${art(lead)};--c:#2f7bff"><div class="hb-in"><small>チーム</small><b>SQUAD</b><em>${team.slice(0, 3).filter(Boolean).length} / 3 · rating ${Math.round(team.slice(0, 3).filter(Boolean).reduce((n, f) => n + (f.ovr || 0), 0) / Math.max(1, team.slice(0, 3).filter(Boolean).length))}</em></div></button>
+      <button class="hb-t" data-go="cards" style="${art(team[1] || lead)};--c:#3ad07a"><div class="hb-in"><small>コレクション</small><b>FIGHTERS</b><em>Collection · training</em></div></button>
+    </div>`
+  el.querySelectorAll('[data-go]').forEach(b => b.onclick = () => X.go(b.dataset.go))
+}
 
 // ---------------- HOME ----------------
 function home(el) {
@@ -508,7 +537,8 @@ function installLongPress() {
 export function installS7(ctx) {
   X = ctx
   document.body.classList.add('s7')
-  ctx.PAGES.home = home
+  ctx.PAGES.home = hub
+  shellNav()
   ctx.PAGES.team = squad
   ctx.PAGES.cards = fighters
   ctx.PAGES.story = story

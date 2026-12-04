@@ -1,9 +1,9 @@
 /* ========== SEVEN STARS — Deep Space UI (body.s7) ==========
    Cards are shown as cards. Dark navy base, glow pools, glass chamfered panels. */
-body.s7 #top, body.s7 #nav, body.s7 #fab, body.s7 #sideProfile { display: none !important }
-body.s7 #app { display: block !important; width: 100vw !important; max-width: none !important }
-body.s7 #pages { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; margin: 0 !important }
+/* The old game's shell (sidebar #nav, top bar #top, side profile, missions fab) frames Seven Stars now.
+   Pages render inside #pages; their own logo / currency / bottom nav are hidden in favour of the shell. */
 body.s7 #pages, body.s7 .page { padding: 0 !important }
+body.s7 .ss-page > .ss-logo, body.s7 .ss-page > .ss-cur, body.s7 .ss-page .ss-nav, body.s7 .ss-page > .ss-title { display: none !important }
 
 .ss-page { --cy: #42e5ff; --cy2: #9fe9ff; --yel: #ffd93d; --yel2: #f0a800; --ink: #02070f;
   position: absolute; inset: 0; overflow: hidden; color: #fff; font-family: Anton, Impact, sans-serif; letter-spacing: .02em;
@@ -1498,3 +1498,67 @@ body:has(#arena) .ss-amb, body:has(#arena) .ss-scene, body:has(#arena) .ss-tick 
 .md-empty h2 { font: italic 900 7vh/1 'Sofia Sans Extra Condensed', Anton; color: #fff; margin: 1vh 0 } .md-empty p { font: 600 1.6vh/1.5 Inter; color: #c4d6ea }
 .md-empty .ss-btn { position: relative; height: 5.6vh; width: 30vh; margin: 2vh auto 0; border: 0; cursor: pointer; justify-items: center; padding: 0; background: linear-gradient(100deg, #7fdcff, #2fa8f0); clip-path: polygon(1vh 0, 100% 0, calc(100% - 1vh) 100%, 0 100%) }
 .md-empty .ss-btn b { font: italic 900 2.4vh/1 'Sofia Sans Extra Condensed', Anton; color: #0b1020 }
+
+
+/* ================= DRAGON BALL SHELL (old-game layout, rethemed) ================= */
+body.s7 { --db-or: #ff8a1f; --db-or2: #ffb347; --db-bl: #1d6bff; --db-gold: #d9b25a; --db-ink: #070b16;
+  --db-pan: rgba(14, 22, 42, .82); --db-line: rgba(255, 190, 110, .2); background: var(--db-ink) }
+body.s7 #backdrop { background: radial-gradient(900px 520px at 78% -12%, rgba(255,138,31,.2), transparent 60%),
+  radial-gradient(760px 620px at 8% 112%, rgba(29,107,255,.22), transparent 60%), var(--db-ink) !important }
+body.s7 #nav { background: linear-gradient(180deg, rgba(255,138,31,.09), rgba(7,11,22,.96) 38%) !important;
+  border-right: 1px solid var(--db-line) !important; box-shadow: none !important; padding-top: 0 !important }
+body.s7 #nav .pill { background: linear-gradient(90deg, rgba(255,138,31,.2), transparent) !important; border-left: 2px solid var(--db-or) !important;
+  border-radius: 3px !important; box-shadow: none !important }
+body.s7 #nav button { color: #aab6d3 !important; font-family: 'Barlow Condensed', Inter, sans-serif !important; letter-spacing: .16em !important }
+body.s7 #nav button.on, body.s7 #nav button:hover { color: #fff !important }
+body.s7 #nav button.on svg { color: var(--db-or2); filter: drop-shadow(0 0 6px rgba(255,138,31,.6)) }
+body.s7 #nav button > span { font: 700 13px/1 'Barlow Condensed', Inter, sans-serif; letter-spacing: .16em }
+.s7-brand { display: flex; align-items: center; gap: 11px; padding: 22px 18px 20px; cursor: pointer }
+.s7-brand span { font: 900 italic 26px/.84 'Sofia Sans Extra Condensed', Anton, sans-serif; color: #fff; letter-spacing: .01em }
+.s7-db { position: relative; flex: none; width: 40px; height: 40px; border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, rgba(255,255,255,.55) 0 11%, transparent 13%), radial-gradient(circle, #ffc24a, #ff7a00 68%, #b84a00);
+  box-shadow: 0 0 18px rgba(255,138,31,.5), inset 0 -3px 6px rgba(120,40,0,.5); display: grid; grid-template-columns: 1fr 1fr; place-content: center; font-style: normal }
+.s7-db b { font-size: 9px; line-height: 9px; color: #d0200c; text-align: center; width: 9px }
+body.s7 #top { background: linear-gradient(180deg, rgba(7,11,22,.9), rgba(7,11,22,.4)) !important; border-bottom: 1px solid var(--db-line) !important; box-shadow: none !important }
+body.s7 #top .ptitle { font: 900 italic 30px/1 'Sofia Sans Extra Condensed', Anton, sans-serif !important; letter-spacing: .02em; color: #fff; text-transform: uppercase }
+body.s7 #top .cur, body.s7 #top button:not(.lvl) { background: var(--db-pan) !important; border: 1px solid var(--db-line) !important; border-radius: 4px !important;
+  box-shadow: none !important; font-family: 'Barlow Condensed', Inter, sans-serif !important; letter-spacing: .06em }
+body.s7 #sideProfile { background: var(--db-pan) !important; border: 1px solid var(--db-line) !important; border-radius: 6px !important; box-shadow: none !important }
+body.s7 #sideProfile .bar i { background: linear-gradient(90deg, var(--db-or), var(--db-or2)) !important; box-shadow: 0 0 8px var(--db-or) }
+body.s7 #sideProfile .spl { background: radial-gradient(circle at 34% 28%, rgba(255,255,255,.4) 0 10%, transparent 12%), radial-gradient(circle, #ffc24a, #ff7a00 70%, #b84a00) !important; color: #3a1300 !important; clip-path: none !important; border-radius: 50% !important }
+body.s7 #fab { background: linear-gradient(180deg, #ffb347, #e2740f) !important; color: #1d0d00 !important; border: 0 !important; border-radius: 4px !important;
+  box-shadow: 0 0 18px rgba(255,138,31,.35) !important; font-family: 'Barlow Condensed', Inter, sans-serif !important; letter-spacing: .18em }
+body.s7 #fab svg { stroke: #1d0d00 }
+
+/* ---- hub (home) ---- */
+.page.s7-hub { position: absolute; inset: 0; padding: 14px 26px 22px !important; display: flex; flex-direction: column; gap: 14px; overflow: hidden;
+  font-family: Inter, sans-serif; color: #e9f0ff }
+.hb-tick { flex: none; display: flex; align-items: center; gap: 14px; padding: 7px 0; border-top: 1px solid var(--db-line); border-bottom: 1px solid var(--db-line);
+  background: linear-gradient(90deg, rgba(255,138,31,.12), transparent); overflow: hidden; white-space: nowrap }
+.hb-tick > b { flex: none; margin-left: 12px; padding: 1px 7px; background: var(--db-or); color: #1a0b00; border-radius: 2px; font: 700 11px 'Barlow Condensed'; letter-spacing: .18em }
+.hb-tick > div { overflow: hidden; flex: 1 }
+.hb-tick > div > p { margin: 0; display: inline-flex; gap: 34px; animation: hbTick 60s linear infinite; font: 700 12px 'Barlow Condensed'; letter-spacing: .16em; color: #ffd9a8 }
+@keyframes hbTick { to { transform: translateX(-50%) } }
+.hb-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.05fr 1fr 1fr; grid-template-rows: 1.2fr 1fr; gap: 12px }
+.hb-t { position: relative; overflow: hidden; border-radius: 6px; border: 1px solid rgba(255,255,255,.1); background: #0d1426 var(--a) center 18% / cover;
+  box-shadow: 0 14px 30px rgba(0,0,0,.45); cursor: pointer; text-align: left; color: #fff; padding: 0; transition: transform .18s, border-color .18s }
+.hb-t:hover { transform: translateY(-3px); border-color: var(--c) }
+.hb-t::before { content: ""; position: absolute; inset: 0; background: linear-gradient(200deg, transparent 35%, rgba(5,8,18,.95) 88%), linear-gradient(90deg, color-mix(in srgb, var(--c) 42%, transparent), transparent 55%) }
+.hb-t::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--c); box-shadow: 0 0 14px var(--c) }
+.hb-in { position: absolute; left: 18px; right: 18px; bottom: 16px }
+.hb-in small { display: block; font: 700 11px 'Barlow Condensed', sans-serif; letter-spacing: .22em; color: var(--db-or2) }
+.hb-in b { display: block; font: 900 italic 46px/.86 'Sofia Sans Extra Condensed', Anton, sans-serif; text-transform: uppercase; text-shadow: 0 2px 0 rgba(0,0,0,.4) }
+.hb-in em { display: block; margin-top: 6px; font: 600 13px 'Barlow Condensed', sans-serif; letter-spacing: .12em; color: #cfd8ee; font-style: normal }
+.hb-hero { grid-row: span 2 } .hb-hero .hb-in b { font-size: 60px }
+.hb-big { grid-column: span 2 } .hb-big .hb-in b { font-size: 76px }
+.hb-tag { position: absolute; z-index: 1; top: 12px; right: 12px; padding: 3px 8px; border-radius: 2px; background: var(--c); color: #100800; font: 700 11px 'Barlow Condensed', sans-serif; letter-spacing: .18em }
+.hb-balls { display: flex; gap: 4px; margin-bottom: 9px }
+.hb-balls i { width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.55) 0 15%, #ffb02e 30%, #d86400); box-shadow: 0 0 6px #ff9a2e }
+.hb-next { position: absolute; right: 18px; bottom: 16px; padding: 10px 14px; text-align: right; background: rgba(7,11,22,.72); border: 1px solid var(--db-line); border-radius: 4px }
+.hb-next small { display: block; font: 700 10px 'Barlow Condensed', sans-serif; letter-spacing: .22em; color: var(--db-or2) }
+.hb-next b { display: block; font: 900 italic 22px/1 'Sofia Sans Extra Condensed', Anton, sans-serif; text-transform: uppercase }
+.hb-next em { font: 600 11px 'Barlow Condensed', sans-serif; letter-spacing: .12em; color: #aab6d3; font-style: normal }
+.hb-in, .hb-next, .hb-tag { z-index: 1 }
+body.s7 #nav::before { display: none !important }
+body.s7 #nav button[data-go=home], body.s7 #nav button[data-go=shop] { display: flex !important }
+body.s7 #nav button.on { background: linear-gradient(90deg, rgba(255,138,31,.2), transparent) !important; box-shadow: inset 2px 0 0 var(--db-or) !important }

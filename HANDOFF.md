@@ -462,3 +462,4 @@ Engine helpers on `E`: `orb(x,y,r,C,a)`, `beam(sx,sy,len,base,t,a,layers,dir)`, 
 - 2026-12-04 S7 modes: Battles hub (Story/Daily Boss/Dead Zone/Chronicle shell), S7 Daily Boss page, S7 Dead Zone 'Nightmare Sagas' (s7dz1, 5 stages, untuned), no gear rewards in S7
 - 2026-12-04 S7 Dead Zone tuned: stages scale via hp/atk (boost was wiped by baselineTurnEnemies); boss uses hp/atk too. Tuner: tools/s7-dz-tune.cjs
 - 2026-12-04 S7 Daily Boss tuned: atk x1.5, own coin-only reward tiers 3k/7k/12k/18k/25k
+- 2026-12-04 S7 switched to the old game's shell (sidebar/top bar/profile/missions) with a Dragon Ball theme; new tile hub replaces the S7 home

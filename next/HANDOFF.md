@@ -537,3 +537,10 @@ so they keep their state, handlers and the radio panel.
 - Sim (8 runs, boss cannot die, fight ends when your squad falls): at atk .9 starters dealt ~24k vs a top tier of 8k, so every reward went on try one.
 - Now atk 1.5: starter squad ~13k (3 of 5 tiers), meta squad ~28k (all 5). S7_BOSS_RW in engine.js is coins only (old-game packs were wrong for S7).
 - Boss specials (stun/aoe/etc.) only fire in non-turn PvE, so they do not apply in S7 fights.
+
+## 2026-12-04 Old-game shell, Dragon Ball theme
+- seven-stars.css no longer hides #top/#nav/#fab/#sideProfile; #pages sits in the shell content area. In-page .ss-logo/.ss-cur/.ss-nav/.ss-title are hidden (shell provides them). wire() no longer moves the sound buttons.
+- PAGES.home = hub(): old-game tile grid (featured Mythic -> summon, Battle w/ next fight, Squad, Fighters) + LIVE ticker. Old home() kept in file, unused.
+- shellNav() adds Summon + Missions to #nav and a Dragon Ball brand (replaces the #nav::before logo). Home/Shop nav buttons un-hidden.
+- Theme vars on body.s7: --db-or/--db-or2/--db-bl/--db-gold. Fights (#arena) still cover the full screen.
+- _mock/home.html is a local mockup, not committed.
