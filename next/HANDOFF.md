@@ -512,3 +512,8 @@ so they keep their state, handlers and the radio panel.
 - Stars = engine dupes (giveCard bumps dia to 7, +4%/star in effSig). Profile .ss-up shows stars + TRAIN (act train).
 - ctx gets ST: () => ST. Patch notes S7 2026120401.
 - tags: engine s7m3, app s7m3, seven-stars.js s7m2, battle s7m1, patch-notes s7m1, css s7m4.
+
+## 2026-12-04 Colour pass
+- Each page sets --pa/--pb (home orange/pink, squad cyan, story orange, fighters purple, summon pink, shop teal, missions blue). .glass panels, .ss-kick, ticker, grid and an .ss-amb::after corner wash use them.
+- Nav tabs coloured by data-ss (--nc). Scene sky/art/fog stronger, vignette lighter. Layout unchanged (user wants to keep this UI).
+- css s7c1.

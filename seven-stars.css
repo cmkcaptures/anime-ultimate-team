@@ -1396,3 +1396,50 @@ body:has(#arena) .ss-amb, body:has(#arena) .ss-scene, body:has(#arena) .ss-tick 
 .s7-pull .ss-btn.y, .ss-up .ss-btn.y, .sm-btns .ss-btn.y, .sh-it .ss-btn.y, .mi-top .ss-btn.y, .mi-cb, .sm-free { background: linear-gradient(100deg, #ffd23a, #f0a000) }
 .s7-pull .ss-btn.c, .sm-btns .ss-btn.c, .sh-it .ss-btn.c { background: linear-gradient(100deg, #7fdcff, #2fa8f0) }
 .ss-prof-box { max-height: 94vh; overflow-y: auto; scrollbar-width: thin }
+
+/* ================= colour pass: every screen gets its own accent =================
+   Layout untouched. Panels, labels, nav and scene pick up the page colour instead of grey-white. */
+.ss-page { --pa: #2fb8ff; --pb: #7a5cff }
+.ss-home-page { --pa: #ff9a2f; --pb: #ff3d6e }
+.ss-squad-page { --pa: #2fd8ff; --pb: #3a6bff }
+.ss-story-page { --pa: #ff7a2f; --pb: #ffcf3a }
+.ss-fighters-page { --pa: #b46bff; --pb: #ff5ad0 }
+.ss-summon-page { --pa: #ff5ad0; --pb: #ffc83a }
+.ss-shop-page { --pa: #2fe0b0; --pb: #2fb8ff }
+.ss-mis-page { --pa: #5fa8ff; --pb: #9a6bff }
+/* panels: tinted with the page colour, a coloured top edge, no flat grey */
+.ss-page .glass { background: linear-gradient(160deg, color-mix(in srgb, var(--pa) 26%, #0a1020cc), color-mix(in srgb, var(--pb) 14%, #060a16cc) 70%);
+  border: 1px solid color-mix(in srgb, var(--pa) 45%, #0000); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--pa) 70%, #fff3), 0 1vh 2.4vh #0006 }
+.ss-page .ss-kick { color: var(--pa); text-shadow: 0 0 1.2vh color-mix(in srgb, var(--pa) 55%, #0000) }
+/* scene: richer sky and art */
+.sn-sky { opacity: .9; filter: saturate(1.35) }
+.sn-art { opacity: .2 } .sn-art.a1 { opacity: .12 }
+.sn-fog { opacity: .32 } .sn-fog.f2 { opacity: .22 }
+.ss-page .ss-grid { background: repeating-linear-gradient(68deg, #0000 0 7vh, color-mix(in srgb, var(--pa) 9%, #0000) 7vh 7.4vh) }
+.ss-vig { background: radial-gradient(120% 95% at 50% 50%, #0000 55%, #02060f88 100%) }
+/* a colour wash from the bottom-left and top-right corners */
+.ss-amb::after { content: ''; position: absolute; inset: 0;
+  background: radial-gradient(60vw 50vh at 0% 100%, color-mix(in srgb, var(--pa) 28%, #0000), #0000 70%),
+    radial-gradient(50vw 45vh at 100% 0%, color-mix(in srgb, var(--pb) 22%, #0000), #0000 70%) }
+.ss-amb { --ac: var(--pa) }
+/* bottom nav: each tab has its own colour */
+.ss-nav .ss-nb[data-ss=cards] { --nc: #b46bff } .ss-nav .ss-nb[data-ss=team] { --nc: #2fd8ff }
+.ss-nav .ss-nb[data-ss=battle] { --nc: #ff4a5a } .ss-nav .ss-nb[data-ss=menu] { --nc: #2fe0b0 }
+.ss-nav .ss-nb:not(.on) { background: linear-gradient(180deg, color-mix(in srgb, var(--nc) 30%, #0a1020e6), #060a16e6);
+  border-color: color-mix(in srgb, var(--nc) 55%, #0000); box-shadow: inset 0 2px 0 var(--nc) }
+.ss-nav .ss-nb:not(.on) .ico { color: var(--nc) }
+.ss-nav .ss-nb:not(.on):hover { background: linear-gradient(180deg, color-mix(in srgb, var(--nc) 48%, #0a1020e6), #060a16e6) }
+/* ticker + headings */
+.ss-tick { background: linear-gradient(90deg, #0000, color-mix(in srgb, var(--pa) 22%, #05101ecc) 12%, color-mix(in srgb, var(--pb) 18%, #05101ecc) 88%, #0000); border-color: color-mix(in srgb, var(--pa) 40%, #0000) }
+.ss-tick b { color: var(--pa) }
+/* home quick tiles each in colour */
+.ss-q[data-ss=missions] { background: linear-gradient(100deg, #10306acc, #2a5ac8cc); box-shadow: inset 0 0 0 1px #5fa8ff88 }
+.ss-q[data-ss=shop] { background: linear-gradient(100deg, #0a4a3acc, #14806acc); box-shadow: inset 0 0 0 1px #2fe0b088 }
+.ss-q.sum { background: linear-gradient(100deg, #6a1a50cc, #c0306ecc); box-shadow: inset 0 0 0 1px #ff5ad0aa } .ss-q.sum b { color: #ffd0f0 }
+/* story rows: saga colour on the edge */
+.ss-story-page .ss-stage:not(.locked) { border-left: .4vh solid var(--pa) }
+.ss-story-page .ss-stage.boss:not(.locked) { border-left-color: #ff3a4a }
+/* missions + shop: coloured bars */
+.mi-bar i { background: linear-gradient(90deg, var(--pa), var(--pb)) }
+/* lite mode keeps colour (it's static) but drops the wash */
+.s7-lite .ss-amb::after { display: none }
