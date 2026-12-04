@@ -4,9 +4,37 @@ export const PATCH_VERSION = 2026113030
 // Seven Stars keeps its own notes and its own version. The two games ship separately,
 // so they also track "seen" separately (seenPatchVersion vs seenS7PatchVersion) - otherwise
 // reading one game's notes would silently mark the other's as read.
-export const S7_PATCH_VERSION = 2026120401
-const S7_META = { kicker: 'Seven Stars', title: 'Summons & Missions', date: '4 Dec 2026', iso: '2026-12-04' }
+export const S7_PATCH_VERSION = 2026120402
+const S7_META = { kicker: 'Seven Stars', title: 'Break the Timeline', date: '4 Dec 2026', iso: '2026-12-04' }
 const S7_NOTES = [
+  ['NEW: Chronicle Break', [
+    'Take your own squad into a turning point of Dragon Ball history and rewrite it. First up: PLANET VEGETA, the night Frieza destroys the Saiyans.',
+    'Story scenes, choices that change the next fight, and four endings - three canon-ish, one True Ending. Free to play and replayable.',
+    'Rewards: Legendary BARDOCK for the canon ending, and the Mythic BARDOCK (What-If) for the True Ending.',
+  ]],
+  ['NEW: Dead Zone - Universe 6', [
+    'A second Dead Zone, harder than Nightmare Sagas, which you must clear first. Three stages: Frost’s Trap, Pride of Sadala and The Legendary Assassin.',
+    'Clear it to win Legendary SSJB KAIOKEN X20 GOKU.',
+    'Once cleared, FROST, SSJ CABBA and HIT go on permanent sale in the Shop.',
+    'The Dead Zone screen now has zone tabs, shows the clear reward, and opens on the zone you are working on.',
+  ]],
+  ['Mythics feel like Mythics', [
+    'Mythic cards now have their own face: a MYTHIC LIMITED crest, a prismatic plate and a moving glint.',
+    'In battle, Mythics stand out with their own aura. Battles now show full cards instead of oval cut-outs.',
+    'Every Mythic now has a signature Ultimate. New: GOLDEN FRIEZA, BEERUS and BARDOCK (What-If).',
+    'NEW: SIGNATURE MOVES on the Battle screen - watch every Mythic Ultimate on its own, or fight with it in a sandbox.',
+  ]],
+  ['Quality of Life', [
+    'RETRY on every Story, Dead Zone and Chronicle result, plus CHANGE SQUAD after a loss.',
+    'COUNTER SQUAD: one tap builds your best squad for a Dead Zone stage or the Daily Boss, from colours and weaknesses.',
+    'Story, Dead Zone and Boss each remember the last squad you used there.',
+    'Fighters: search box, colour / type / source filters, view cards you do not own, and a GET IT button that takes you to where a card comes from.',
+    'Squad: big swap picker when you tap a slot, and you can rename your six saved squads.',
+    'New Settings (gear icon): master and music volume, screen shake, reduced motion, quick cutscenes and background FX.',
+    'Sidebar dots only light up when there is something to do. A toast tells you when missions are ready to claim.',
+    'New missions: weekly Dead Zone and Chronicle wins, and milestones for clearing each Dead Zone and finding every Chronicle ending.',
+    'Fix: a vertical line across Mythic card art. Grade letters removed from card faces.',
+  ]],
   ['NEW: Summon', [
     'Two banners. DRAGON SUMMON (1,500 coins) has every fighter. SHENRON SUMMON (7,500) has boosted Legendary and Mythic rates, and a x10 guarantees at least one Legendary or better.',
     'x10 pulls are 10% off. A free Dragon Summon recharges every 12 hours.',

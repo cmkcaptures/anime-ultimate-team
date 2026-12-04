@@ -1,4 +1,4 @@
-import { PATCH_VERSION, S7_PATCH_VERSION } from './patch-notes.js?v=s7w1'
+import { PATCH_VERSION, S7_PATCH_VERSION } from './patch-notes.js?v=s7pn3'
 import { LV_MAX, lvNeed, trainingQuote } from './training.js?v=1'
 import { CRUCIBLE_STAGES, CRUCIBLE_ITEM_CAP, crucibleReward } from './crucible.js?v=claude-gshard'
 import { chronById, CHRONICLES } from './chronicle.js?v=s7ch1'
@@ -962,7 +962,7 @@ const S7_DEADZONES = [{ id: 's7dz1', name: 'Nightmare Sagas', sub: 'Dead Zone ·
     rules: [['Pure Chaos', 'Enemies deal +20% damage', { dmg: 20 }], ['Regeneration', 'Enemies survive their first KO', { endure: 1 }], ['Planet Burst', 'Enemy Specials deal +30%', { spec: 30 }]],
     weak: ['Fused Beings', 'Saiyans'], weakB: 65, resist: 30, tip: 'The hardest fight in Seven Stars. Every Buu regenerates once. Only a fused or full-Saiyan burst wins it.',
     reward: { coins: 60000 } },
-] }, { id: 's7dz2', name: 'Universe 6', sub: 'Dead Zone · Seven Stars', after: 's7dz1', stages: [
+] }, { id: 's7dz2', name: 'Universe 6', sub: 'Dead Zone · Seven Stars', after: 's7dz1', shop: ['nx_frost', 'nx_cabba_ssj', 'nx_hit'], stages: [
   // Universe 6 opens only once Nightmare Sagas is fully cleared, and every stage sits above DZ-5 in difficulty.
   { n: 1, name: "Frost's Trap", boss: 'nx_frost', enemy: ['nx_frost', 'nx_cabba_ssj'], hp: 5.0, atk: 1.6,
     rules: [['Poison Needle', 'Enemy Strikes pierce Guard', { pierceStrike: 1 }], ['Hidden Weapons', 'Enemies deal +20% damage', { dmg: 20 }]],
@@ -1710,7 +1710,8 @@ function act(a) {
     case 's7buy': {
       // Seven Stars shop: buy a fighter outright for coins (a copy you own raises its stars, like a pull)
       if (!NEXT) return { error: 'Unknown action.' }
-      const c = byKey(a.key), cost = c && !c.src && S7_SHOP_COST[c.r]; if (!cost) return { error: 'That fighter is not for sale.' }
+      const c = byKey(a.key), dzZ = c && c.src === 'deadzone' && dzList().find(z => (z.shop || []).includes(c.id)), dzOk = dzZ && deadZoneCleared(dzZ, (P.rz || {})[dzZ.id])
+      const cost = c && (!c.src || dzOk) && S7_SHOP_COST[c.r]; if (!cost) return { error: dzZ && !dzOk ? 'Clear the ' + dzZ.name + ' Dead Zone to unlock this fighter in the shop.' : 'That fighter is not for sale.' }
       if (P.coins < cost) return { error: `You need ${cost.toLocaleString()} coins.` }
       P.coins -= cost; giveCard(a.key); P.last = [a.key]; return { msg: c.name + ' joined your roster.' }
     }

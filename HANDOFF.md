@@ -500,3 +500,13 @@ Engine helpers on `E`: `orb(x,y,r,C,a)`, `beam(sx,sy,len,base,t,a,layers,dir)`, 
 - Fighters: layout A. Grid on the left, a slim detail panel on the right (card face + name/OVR, stats, kit, button). The big art scene is hidden.
 - Tags: seven-stars.js s7d17, app s7d20, css s7d18.
 - Fix: the vertical line across Mythic card art came from the masked ::before ring and ::after sweep (the masks did not hold). The sweep is off; the ring is now an unmasked rainbow plate behind the card (z-index -1, isolation). css s7d20.
+
+## 2026-12-04 - Seven Stars: Universe 6, missions, QoL pass, shop unlocks
+- **Battle hub**: 5 tiles (2 big + 3), Chronicle Break was falling off the old 2x2 grid.
+- **Dead Zone - Universe 6** (`engine.js` `S7_DEADZONES` id `s7dz2`, `after: 's7dz1'`): Frost's Trap / Pride of Sadala / The Legendary Assassin. Reward `nx_goku_ssjb_kk` (deadzone-rewards `REWARD_IDS`). Redzone handler refuses stage 1 until the `after` zone is cleared. Tuned with `tools/s7-dz-tune.cjs [runs] x [zoneIndex]` (final stage hp 0.9 not re-simmed).
+- **Dead Zone UI**: zone tabs (`DZSEL`), reward card panel (`REWARDS_DZ`), opens on the first uncleared zone; hub tile tracks it.
+- **Shop unlocks**: zone field `shop: [...]` - after clearing the zone those cards are always buyable (`dzShop()` in seven-stars.js; `s7buy` allows `src:'deadzone'` cards only when their zone is cleared). Frost / SSJ Cabba / Hit unlock from Universe 6.
+- **Missions** (`s7Rewards`): weekly Dead Zone wins (`W.s7dz`) and Chronicle wins (`W.s7chron`), bumped in the `battle` action; milestones per Dead Zone and per s7 Chronicle (all endings).
+- **QoL**: S7 results get RETRY (current squad) + CHANGE SQUAD; COUNTER SQUAD (`counterSquad()` - OVR + colour edge + WEAK TO); last squad per mode (`s7-lastsq-*` localStorage); fighters search + colour/type/source filters + GET IT routing; squad RENAME (preset name); S7 nav dots via `window.__s7dots` (app `navDots` defers to it); mission-ready toast in `wire()`; Settings panel (gear) - `s7-vol`, `s7-mvol` (sfx.js `setVolume`), `s7-shake` (html.s7-noshake, battle `shake()`), `s7-motion` (html.s7-calm), `s7-cutshort` + `s7-cutseen` (super-fx auto-finish), `s7-fx`.
+- **Patch notes**: S7 edition "Break the Timeline", `S7_PATCH_VERSION = 2026120402`.
+- Next: S7 Gear (Mickel has a plan).

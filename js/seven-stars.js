@@ -784,6 +784,15 @@ function shopToday() {
   const P0 = pool().sort((a, b) => a.key.localeCompare(b.key)), pickR = (r, n) => { const L = P0.filter(c => c.r === r), out = []; while (L.length && out.length < n) out.push(L.splice(Math.floor(rnd() * L.length), 1)[0]); return out }
   return [...pickR('M', 1), ...pickR('L', 2), ...pickR('R', 3)]
 }
+// Dead Zone fighters go on permanent sale once you clear their zone
+function dzShop(C, coins) {
+  const S = ST7(), rows = (S.deadzones || []).filter(z => (z.shop || []).length)
+  if (!rows.length) return ''
+  return `<div class="sh-dz">${rows.map(z => { const ok = ((S.rzAll || {})[z.id] || []).length >= z.stages.length
+    return `<div class="sh-dzrow glass ch2"><div class="ss-kick">${esc(z.name.toUpperCase())} · DEAD ZONE UNLOCKS</div><small>${ok ? 'Always in stock.' : 'Clear every ' + esc(z.name) + ' stage to unlock.'}</small>
+      <div class="sh-dzl">${z.shop.map(byId).filter(Boolean).map(c => { const e = X.eff(c), cost = SHOP_COST[c.r], o = C[c.key]
+        return `<div class="sh-dzi ${ok ? '' : 'locked'}">${sCard(e, { name: false })}<button class="ss-btn c ch" ${ok ? `data-buy="${esc(c.key)}"` : ''} ${!ok || coins < cost ? 'disabled' : ''}><b>${ok ? cost.toLocaleString() : 'LOCKED'}</b>${ok ? '<small>' + (o ? '+1★' : 'COINS') + '</small>' : ''}</button></div>` }).join('')}</div></div>` }).join('')}</div>`
+}
 function shop(el) {
   el.classList.add('ss-page', 'ss-shop-page')
   const items = shopToday(), C = X.P().club.cards, coins = X.P().coins
@@ -794,6 +803,7 @@ function shop(el) {
       return `<div class="sh-it glass ch2" style="--i:${i}">${sCard(e, { name: true })}
         <div class="sh-meta">${o ? `<span class="own">OWNED · ${Math.min(7, o.dia || 3)}★${(o.dia || 3) >= 7 ? ' MAX' : ' → +1★'}</span>` : '<span class="new">NEW FIGHTER</span>'}</div>
         <button class="ss-btn ${c.r === 'M' ? 'y' : 'c'} ch" data-buy="${esc(c.key)}" ${coins < cost ? 'disabled' : ''}><b>${cost.toLocaleString()}</b><small>COINS</small></button></div>` }).join('')}</div>
+    ${dzShop(C, coins)}
     <div class="ss-vig"></div>${bottomNav('shop')}`
   el.querySelectorAll('[data-buy]').forEach(b => b.onclick = async () => { b.disabled = true; const r = await X.act('s7buy', { key: b.dataset.buy }); if (!r.error) X.rerender(); else b.disabled = false })
   wire(el)
@@ -822,7 +832,7 @@ function openMenu() {
     ${t('summon', 'SUMMON', freeReady() ? 'Free summon ready' : 'Pull new fighters', freeReady() ? 1 : 0)}
     ${t('shop', 'SHOP', 'Daily fighters for coins')}
     ${t('missions', 'MISSIONS', 'Daily · Weekly · Collection', claimable())}
-    ${t('story', 'STORY', 'Four sagas, 21 stages')}
+    ${t('story', 'STORY', 'Four sagas, 27 stages')}
     ${t('cards', 'FIGHTERS', 'Your whole roster')}
     ${t('team', 'SQUAD', 'Formation & saved squads')}
     ${t('patch', 'NEWS', 'Patch notes')}

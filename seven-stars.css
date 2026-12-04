@@ -1811,3 +1811,18 @@ button.ssf-lock { cursor: pointer }
 .st-row .ss-btn { min-width: 8vh }
 html.s7-calm .ss-page *, html.s7-calm .ss-page *::before, html.s7-calm .ss-page *::after { animation-duration: .001s !important; animation-iteration-count: 1 !important; transition-duration: .001s !important }
 .st-close { height: 5vh } .st-close b { font-size: 2.2vh !important }
+
+/* shop: Dead Zone unlocks */
+.sh-dz { position: absolute; left: 3vw; right: 3vw; bottom: 12vh; z-index: 5; display: flex; gap: 1.2vw }
+.sh-dzrow { padding: 1vh 1.2vh; display: grid; gap: .6vh }
+.sh-dzrow > small { color: #8fa6c8; font: 500 1.2vh Inter, sans-serif }
+.sh-dzl { display: flex; gap: 1vh }
+.sh-dzi { width: 9vh; display: grid; gap: .5vh }
+.sh-dzi .sc { width: 100% }
+.sh-dzi.locked .sc { filter: grayscale(.85) brightness(.55) }
+.sh-dzi .ss-btn { height: 3.4vh } .sh-dzi .ss-btn b { font-size: 1.4vh }
+/* make room for the Dead Zone unlock row under the daily stock */
+.ss-shop-page .sh-grid { top: 13vh; bottom: 35vh }
+.ss-shop-page .sh-it { width: 10vw; padding: 1vh }
+.ss-shop-page .sh-it .ss-btn { height: 4.4vh }
+.sh-dz { justify-content: center }
