@@ -1575,3 +1575,8 @@ body.s7 .ss-page .ss-btn.y, body.s7 .ss-page .ss-btn.c { background: linear-grad
 body.s7 .ss-page .ss-tick { border-top: 1px solid var(--db-line); background: linear-gradient(90deg, rgba(255,138,31,.12), transparent) }
 body.s7 .ss-page .ss-tick b { color: var(--db-or) }
 body.s7 .ss-page .ss-grid { opacity: .35 }
+
+/* Card frames follow the fighter's COLOUR (red/green/blue/yellow/purple); rarity stays on the badge.
+   Was rarity-coloured, so a red Mythic and a yellow Mythic got the same gold/pink frame. */
+.sc.r-R, .sc.r-L, .sc.r-M { box-shadow: 0 1.4vh 3vh #00060f99, 0 0 0 .26vh var(--col), 0 0 2.2vh color-mix(in srgb, var(--col) 45%, transparent) !important }
+.sc.lead, .ss-squad-page .sc.lead { box-shadow: 0 1.4vh 3vh #00060f99, 0 0 0 .34vh var(--col), 0 0 3.2vh color-mix(in srgb, var(--col) 65%, transparent) !important }
