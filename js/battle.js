@@ -1535,6 +1535,53 @@ function ultimate(B, who, choice) {
     return ev
   }
   const ea = PE(a)
+  // Seven Stars signature Ultimates. One branch per Mythic, each written to the character rather
+  // than to a stat line: Extremes have no Ultimate at all and Sparkings use the generic ones, so
+  // this is what a Mythic is actually for.
+  if (S7 && ea.s7Ult) {
+    const sig = ea.s7Ult
+    if (sig === 'ape') {
+      // SUPER BREATH - ten times the power, aimed at the whole battlefield. The widest hit in the
+      // game, and it ignores Guard, but it gives Vegeta nothing back.
+      for (const t of alive(foe)) H(t, base * (t === d ? 1.25 : .75), true, { area: true })
+      return finish()
+    }
+    if (sig === 'buu') {
+      // PLANET BURST - he throws the planet away and walks out of the crater. Team-wide, then he
+      // regenerates, because nothing that happens to him sticks.
+      for (const t of alive(foe)) H(t, base * (t === d ? 1.1 : .65), false, { area: true })
+      if (ev.hits.some(x => x.dmg > 0)) { healHP(a, Math.round(a.max * .2)); pasNote(a, 'REGENERATION · +20% HP') }
+      return finish()
+    }
+    if (sig === 'gohan') {
+      // FATHER-SON KAMEHAMEHA - the anger needs somewhere to go. The more beaten up Gohan is, the
+      // harder it lands: 1.3x at full HP, up to 2.0x on his last legs.
+      const rage = 1.3 + .7 * (1 - a.hp / a.max)
+      if (rage > 1.6) pasNote(a, 'RAGE · ×' + rage.toFixed(2))
+      H(d, base * rage, true, { area: false })
+      return finish()
+    }
+    if (sig === 'goku') {
+      // SUPER KAMEHAMEHA - clean, enormous, and he is already winding up the next one.
+      H(d, base * 1.4, true, { area: false })
+      if (ev.hits.some(x => x.dmg > 0)) { me.ki = Math.min(KI_MAX, me.ki + 3); pasNote(a, 'NOT DONE YET · +3 ENERGY') }
+      return finish()
+    }
+    if (sig === 'trunks') {
+      // BURNING ATTACK - he already knows how this ends and came back to cut it short. An execution:
+      // it scales with how hurt the target already is, and a kill refunds most of the gauge.
+      const exec = 1 + 1 * (1 - d.hp / d.max)
+      H(d, base * exec, true, { area: false })
+      if (d.ko) { me.gauge = Math.min(GAUGE_MAX, me.gauge + Math.round(GAUGE_MAX * .4)); pasNote(a, 'CUT IT SHORT · +40% ULT') }
+      return finish()
+    }
+    if (sig === 'showdown') {
+      // SAIYAN SHOWDOWN - they attack as one unit. Two hits, and the second one ignores Guard.
+      H(d, base * .72, false, { area: false })
+      if (!d.ko) H(d, base * .72, true, { area: false })
+      return finish()
+    }
+  }
   if (ea.fusionStage === 1) a.fcAttacks = (a.fcAttacks || 0) | (a.fcTrunks ? 2 : 1)
   if (ea.fusionStage === 2) {
     let detonations = 0

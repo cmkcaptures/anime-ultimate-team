@@ -298,6 +298,11 @@ body.s7 #arena .ar-stage { font-family: Anton, sans-serif; font-style: italic; l
 .ss-prof-mv { display: grid; gap: .4vh; padding: 1.2vh; background: #ffd93d14; border: 1px solid #ffd93d4d }
 .ss-prof-mv b { font-size: 3.2vh; font-style: italic; font-weight: 400; color: var(--yel) }
 .ss-prof-mv p { font: 400 1.7vh/1.4 Inter, system-ui, sans-serif; color: #e8f2ff; margin: 0 }
+/* the Ultimate block sits right under the flavour one, so it gets its own tint rather than a
+   second gold panel; the rules are the thing being read here, so the name stays smaller */
+.ss-sig { background: #b05cff1a; border-color: #b05cff59 }
+.ss-sig b { font-size: 2.4vh; color: #dcb6ff }
+.ss-sig .lab { color: #c89bff }
 @media (max-aspect-ratio: 13/10) { .ss-prof-box { grid-template-columns: 1fr; max-height: 94vh } .ss-prof-art { display: none } }
 .ss-prof-box { background: linear-gradient(180deg, #16386b 0%, #0d2448 42%, #071630 100%);
   border: 1px solid #5fc8ff66; box-shadow: 0 3vh 7vh #000a, inset 0 .5vh 0 #ffffff1f; backdrop-filter: none }

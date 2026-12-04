@@ -242,3 +242,37 @@ Four sagas, 21 stages, in `js/s7-story.js` (data + progress) and `story()` in `j
   `afterWin`), writes its own result line, and routes CONTINUE back to `story` instead of
   `battle`. `close()` routes *before* `afterWin` runs, so `afterWin` re-renders the page itself
   to show the unlock.
+
+## Mythic signature Ultimates — 2026-12-04
+
+Extremes have no Ultimate and Sparkings use the generic ones, so the signature is what a Mythic
+is actually for. Each of the six has its own branch in `ultimate()` in battle.js, keyed on
+`card.pas.e.s7Ult`, written to the character rather than to a stat line.
+
+| Card | Signature | What it does |
+|---|---|---|
+| Great Ape Vegeta | SUPER BREATH | Whole enemy team, ignores Guard. Widest hit in the game, no utility. |
+| Kid Buu | PLANET BURST | Whole enemy team, then regenerates 20% max HP. |
+| Gohan SSJ2 | FATHER-SON KAMEHAMEHA | Single, pierces. 1.3x at full HP rising to 2.0x as Gohan is worn down. |
+| Goku SSJ Awakened | SUPER KAMEHAMEHA | Single, pierces, 1.4x. On a hit, +3 Energy. |
+| Future Trunks | BURNING ATTACK | Single, pierces. Up to 2.0x against a badly hurt target; a KO refunds 40% gauge. |
+| Goku & Vegeta | SAIYAN SHOWDOWN | Two hits at 0.72x. The second ignores Guard. |
+
+Measured on a control target (3x Tien, 4,440 HP each) with `node tools/s7-ults.cjs [runs]`:
+Great Ape 5,952 spread / Kid Buu 4,674 + 1,601 HP / Goku & Vegeta 3,253 / Goku 2,997 +3 energy /
+Gohan 2,991 rising to 4,188 / Trunks 1,742 rising to 3,318. Every one has a clear best and worst
+case, and nothing is strictly better than anything else.
+
+### Gotchas
+- **Crits swing a single firing by 40%+.** s7-ults means over 400 runs by default; that is still
+  noisy enough to show a non-monotonic scaling curve. Use 2000+ before concluding anything is
+  wrong, and sanity-check a suspicious ratio with a direct call before "fixing" it.
+- **Totalling damage by HP delta silently drops overkill**, which makes an execution Ultimate look
+  weaker the better it is doing. s7-ults totals `ev.hits` instead. Identical cards can also share a
+  fighter object, so bucketing hits per team member over-counts.
+- **"Pure Evil" went from 92% to 3% when these landed**, because all three Buus on that boss team
+  are Mythics and buffed themselves. Its HP multiplier is now 0.94 — below 1.0 on purpose. Any
+  future change to a Mythic's Ultimate needs that stage re-checked.
+- `card.ultD` holds the rules text. It is NOT appended to `pas.d`: the detail panels parse that
+  field by splitting on "Z Ability:", so anything appended there is swallowed. `sigBlock()` in
+  seven-stars.js renders it as its own violet ULTIMATE panel in all three card views.

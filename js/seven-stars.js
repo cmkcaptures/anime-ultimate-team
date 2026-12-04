@@ -1,6 +1,6 @@
 // SEVEN STARS UI (Dragon Ball-only game at /next/). Deep Space treatment: dark navy, glow pools,
 // glass chamfered panels, cards shown as cards. Installed by app.js when window.AUT_NEXT is set.
-import { S7_SAGAS, stageId, storyProgress, clearStage, sagaCleared, sagaOpen, stageOpen } from './s7-story.js?v=s7st1'
+import { S7_SAGAS, stageId, storyProgress, clearStage, sagaCleared, sagaOpen, stageOpen } from './s7-story.js?v=s7u1'
 
 let X = null
 const SV = (d) => '<svg class="ss-ic" viewBox="0 0 48 48" aria-hidden="true">' + d + '</svg>'
@@ -27,6 +27,14 @@ const RNAME = { ...S7_RARITY, X: 'RAINBOW', E: 'EPIC', C: 'COMMON' }
 const rOf = c => (S7_RARITY[c?.r] ? c.r : 'R')
 const stars = n => '★'.repeat(Math.max(1, Math.min(7, n || 3)))
 // a card, shown as a card
+// A Mythic's Ultimate is its whole point, so its rules go on the card, not just the flavour.
+// Extremes have no Ultimate at all and Sparkings use the generic ones, so this block only
+// shows for cards that actually carry a signature (card.ultD).
+function sigBlock(c, cls = 'ss-prof-mv') {
+  if (!c || !c.ultD) return ''
+  return `<div class="${cls} ss-sig"><span class="lab">ULTIMATE</span><b>${esc(c.mv || '')}</b>
+    <p>${esc(c.ultD)}</p></div>`
+}
 function sCard(c, { cls = '', w = '', name = true, key = true, ovr = false } = {}) {
   if (!c) return `<div class="sc-empty ${cls}" style="${w ? 'width:' + w : ''}">+</div>`
   return `<div class="sc r-${rOf(c)} ${cls}" style="${w ? 'width:' + w : ''}"${key ? ` data-key="${esc(c.key)}"` : ''}>
@@ -112,6 +120,7 @@ function squad(el) {
       <div class="ss-skill"><span class="lab">LEADER SKILL</span><b>${lead?.lead ? esc(lead.lead.cats.join(' & ').toUpperCase()) : '—'}</b>
         <ul>${lead?.lead ? `<li>+${lead.lead.pct}% HP</li><li>+${lead.lead.pct}% ATK &amp; DEF</li>${lead.lead.ki ? `<li>+${lead.lead.ki} Energy per turn</li>` : ''}` : '<li>No leader set</li>'}</ul></div>
       <div class="ss-z"><span class="lab cy">Z ABILITY</span><p>${esc((lead?.pas?.d || '').split('Z Ability:')[1] || '—')}</p></div>
+      ${sigBlock(lead)}
       ${rig}
       <div class="ss-pow"><span>SQUAD POWER</span><b>${power.toLocaleString()}</b></div>
       <div class="ss-boost">+${LI.lead ? LI.lead.pct : 0}% TEAM BOOST · ${LI.n}/3 BOOSTED</div>
@@ -181,6 +190,7 @@ function fighters(el) {
       ${cur.lead ? `<div class="ss-skill"><span class="lab">LEADER SKILL</span><b>${esc(cur.lead.cats.join(' & ').toUpperCase())}</b>
         <ul><li>+${cur.lead.pct}% HP</li><li>+${cur.lead.pct}% ATK &amp; DEF</li>${cur.lead.ki ? `<li>+${cur.lead.ki} Energy per turn</li>` : ''}</ul></div>` : ''}
       <div class="ss-z"><span class="lab cy">Z ABILITY</span><p>${esc((cur.pas?.d || '').split('Z Ability:')[1] || '—')}</p></div>
+      ${sigBlock(cur)}
       <button class="ss-btn y ss-save" data-ss="team"><b>EDIT SQUAD</b></button></aside>` : ''}
     <div class="ss-vig"></div>${bottomNav('cards')}`
   el.querySelectorAll('[data-fil]').forEach(b => b.onclick = () => { FFIL = b.dataset.fil; X.rerender() })
@@ -267,6 +277,7 @@ function openProfile(key) {
         <div class="ss-prof-kit">
           <div class="ss-prof-mv"><span class="lab">SIGNATURE</span><b>${esc(c.mv || 'None')}</b>
             <p>${esc((c.tx && c.tx[0]) || 'No description yet.')}</p></div>
+          ${sigBlock(c)}
           ${c.lead ? `<div class="ss-skill"><span class="lab">LEADER SKILL</span><b>${esc(c.lead.cats.join(' & ').toUpperCase())}</b>
             <ul><li>+${c.lead.pct}% HP</li><li>+${c.lead.pct}% ATK &amp; DEF</li>${c.lead.ki ? `<li>+${c.lead.ki} Energy per turn</li>` : ''}</ul></div>` : ''}
           <div class="ss-z"><span class="lab cy">${esc(c.pas?.n || 'Z ABILITY')}</span><p>${esc((c.pas?.d || '').split('Z Ability:')[1] || c.pas?.d || '—')}</p></div>
