@@ -1,6 +1,6 @@
 // SEVEN STARS UI (Dragon Ball-only game at /next/). Deep Space treatment: dark navy, glow pools,
 // glass chamfered panels, cards shown as cards. Installed by app.js when window.AUT_NEXT is set.
-import { S7_SAGAS, stageId, storyProgress, clearStage, sagaCleared, sagaOpen, stageOpen } from './s7-story.js?v=s7c3'
+import { S7_SAGAS, stageId, storyProgress, clearStage, sagaCleared, sagaOpen, stageOpen } from './s7-story.js?v=s7c4'
 
 let X = null
 const SV = (d) => '<svg class="ss-ic" viewBox="0 0 48 48" aria-hidden="true">' + d + '</svg>'
@@ -211,7 +211,7 @@ function squad(el) {
       <div style="display:flex;gap:.6vw;align-items:center"><span class="ss-ver">${esc(lead?.ver || '')}</span><span class="ss-stars">${stars(lead?.dia)}</span></div>
       <div class="ss-skill"><span class="lab">LEADER SKILL</span><b>${lead?.lead ? esc(lead.lead.cats.join(' & ').toUpperCase()) : '—'}</b>
         <ul>${lead?.lead ? `<li>+${lead.lead.pct}% HP</li><li>+${lead.lead.pct}% ATK &amp; DEF</li>${lead.lead.ki ? `<li>+${lead.lead.ki} Energy per turn</li>` : ''}` : '<li>No leader set</li>'}</ul></div>
-      <div class="ss-z"><span class="lab cy">Z ABILITY</span><p>${esc((lead?.pas?.d || '').split('Z Ability:')[1] || '—')}</p></div>
+      <div class="ss-z"><span class="lab cy">Z ABILITY</span><p>${esc((lead?.pas?.d || '').split('Z Ability:')[1] || '—')}</p></div>${lead?.kit ? `<div class="ss-z"><span class="lab cy">PASSIVE</span><p>${esc(lead.kit)}</p></div>` : ''}
       ${colourBlock(lead)}
       ${sigBlock(lead)}
       ${rig}
@@ -328,6 +328,7 @@ function showcase(c, inSquad) {
       <div class="ssf-lines">
         ${c.lead ? `<p><em>LEADER</em><b>${esc(c.lead.cats.join(' & ').toUpperCase())}</b> +${c.lead.pct}% HP, ATK &amp; DEF${c.lead.ki ? ' · +' + c.lead.ki + ' Energy a turn' : ''}</p>` : ''}
         ${z ? `<p><em>Z ABILITY</em>${esc(z.trim())}</p>` : ''}
+        ${c.kit ? `<p><em>PASSIVE</em>${esc(c.kit)}</p>` : ''}
         <p><em>COLOUR</em>Beats <b class="c-${beatsOf(c.t)}">${CNAME[beatsOf(c.t)] || ''}</b> · weak to <b class="c-${losesTo(c.t)}">${CNAME[losesTo(c.t)] || ''}</b></p>
         ${c.mv ? `<p><em>SPECIAL</em><b>${esc(c.mv)}</b></p>` : ''}
         ${c.ultD ? `<p class="ult"><em>ULTIMATE</em>${esc(c.ultD)}</p>` : r === 'R' ? '<p><em>ULTIMATE</em>Extreme units have no Ultimate.</p>' : ''}
@@ -490,7 +491,7 @@ function openProfile(key) {
           ${sigBlock(c)}
           ${c.lead ? `<div class="ss-skill"><span class="lab">LEADER SKILL</span><b>${esc(c.lead.cats.join(' & ').toUpperCase())}</b>
             <ul><li>+${c.lead.pct}% HP</li><li>+${c.lead.pct}% ATK &amp; DEF</li>${c.lead.ki ? `<li>+${c.lead.ki} Energy per turn</li>` : ''}</ul></div>` : ''}
-          <div class="ss-z"><span class="lab cy">${esc(c.pas?.n || 'Z ABILITY')}</span><p>${esc((c.pas?.d || '').split('Z Ability:')[1] || c.pas?.d || '—')}</p></div>
+          <div class="ss-z"><span class="lab cy">${esc(c.pas?.n || 'Z ABILITY')}</span><p>${esc((c.pas?.d || '').split('Z Ability:')[1] || c.pas?.d || '—')}</p></div>${c.kit ? `<div class="ss-z"><span class="lab cy">PASSIVE</span><p>${esc(c.kit)}</p></div>` : ''}
           <div class="ss-rig"><span class="lab">GEAR</span>
             <div class="ss-rigrow">
               <div class="ss-slot g"><i>G</i><b>+</b><small>SLOT 1</small></div>

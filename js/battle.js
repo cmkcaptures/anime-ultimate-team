@@ -1,4 +1,4 @@
-import { S7, isTurnPve, installTurnSide, canTurnSwitch, turnSwitchLeaving, beginTurnSide, damageTurnGauge, fixedTurnHand, preserveRunHp, baselineTurnEnemies, choosePveLineup } from './pve-turns.js?v=s7a'
+import { S7, isTurnPve, installTurnSide, canTurnSwitch, turnSwitchLeaving, beginTurnSide, damageTurnGauge, fixedTurnHand, preserveRunHp, baselineTurnEnemies, choosePveLineup } from './pve-turns.js?v=s7k1'
 import { batchTax, batchDefense, batchTag, batchSpecial, batchUltimate, rewriteLethalHit, batchSupportSpecial } from './first-batch.js?v=balance-pass-1'
 import { chroniclePage } from './chronicle-ui.js?v=nc1'
 import { superCut, hasSuper } from './super-fx.js?v=s7sig7'
@@ -361,6 +361,7 @@ function hit(att, def, base, stat, pierce, A, D, kind, ranged = rangedHit(att, k
   if ((A?.turnPve || D?.turnPve) && (att.ko || def.ko)) return { dmg: 0, hpDamage: 0, crit: false, mu: 1, miss: 'KO' }
   const result = legacyHit(att, def, base, stat, pierce, A, D, kind, ranged, mod)
   damageTurnGauge(D, def, result)
+  if (S7 && A && def.ko && PE(att).s7koKi && !def.s7koPaid) { def.s7koPaid = 1; A.ki = Math.min(8, A.ki + PE(att).s7koKi); pasNote(att, 'KO · +' + PE(att).s7koKi + ' ENERGY') }
   return result
 }
 function legacyHit(att, def, base, stat, pierce, A, D, kind, ranged = rangedHit(att, kind), mod = {}) {
@@ -581,6 +582,15 @@ function legacyHit(att, def, base, stat, pierce, A, D, kind, ranged = rangedHit(
     pasNote(att, 'BLOOD SICKLE · MARK CONSUMED')
   }
   if (ea.wheel) m += Math.min(32, 8 * att.hitsTaken) / 100
+  // ---- Seven Stars kits (Dragon Ball Super / GT batch). Keys live in card.pas.e. ----
+  if (S7 && offensive) {
+    if (ea.s7ramp) m += Math.min(ea.s7rampMax || 30, ea.s7ramp * (att.s7on || 0)) / 100
+    if (ea.s7exec && def.hp / def.max < (ea.s7execAt || .4)) m += ea.s7exec / 100
+    if (ea.s7hiKi && A && A.ki >= 6) m += .15
+    if (ea.s7avenge && A && A.team.some(f => f.ko && f !== att)) m += .1
+    if (ea.s7low && kind === 'special') m += ea.s7low / 100 * (1 - att.hp / att.max)
+    if (ea.s7golden && A) m += Math.max(5, 20 - 5 * Math.max(0, (A.pveTurns || 1) - 1)) / 100
+  }
   dmg *= m * (att.embersSpent ? .75 : 1) * (A?.campaignDamage || 1) * (att.ngEnrage && att.hp < att.max * .5 ? (att.hp < att.max * .25 ? (att.ngEnrage === 2 ? 1.9 : 1.6) : (att.ngEnrage === 2 ? 1.45 : 1.3)) : 1) // late New Gen bosses enrage when low
   if (sharinganRead) dmg *= .6
   if (useMark && mark.kind === 'dogs') dmg *= 1.15
@@ -588,6 +598,13 @@ function legacyHit(att, def, base, stat, pierce, A, D, kind, ranged = rangedHit(
   if (pd.dr && !mod.sever) dmg *= 1 - pd.dr / 100
   if (ed.deadCalm && def.deadCalm) { def.deadCalm = false; def.sunCounter = true; dmg *= .5; pasNote(def, 'DEAD CALM · COUNTER READY') }
   if (ed.dr && !ea.trueDmg && !mod.ignoreDR) { dmg *= 1 - ed.dr / 100; if (ed.dr >= 10) pasNote(def, '-' + ed.dr + '% DMG') }
+  if (S7 && offensive && !ea.trueDmg) {
+    if (ed.s7spDR && (kind === 'special' || kind === 'ult')) dmg *= 1 - ed.s7spDR / 100
+    if (ed.s7hiKi && D && D.ki >= 6) dmg *= .9
+    if (ed.s7avenge && D && D.team.some(f => f.ko && f !== def)) dmg *= .9
+  }
+  if (S7 && offensive && ed.s7store) def.s7store = (def.s7store || 0) + dmg * ed.s7store / 100
+  if (S7 && kind === 'special' && ea.s7store && att.s7store) { dmg += att.s7store; pasNote(att, 'REVENGE · +' + Math.round(att.s7store)); att.s7store = 0 }
   if (worldMonarch) { dmg *= .6; pasNote(def, 'ICE WALL · -40% DMG') }
   if (ed.adapt && !ea.trueDmg && !mod.ignoreDR) dmg *= 1 - Math.min(ed.adaptMax || 30, ed.adapt * def.hitsTaken) / 100
   if (ed.wheel && !mod.ignoreDR) { const seen = def.wheelSeen || (def.wheelSeen = {}); dmg *= 1 - Math.min(48, 12 * def.hitsTaken) / 100; if (seen[kind]) dmg *= .8; else seen[kind] = 1; if (def.hitsTaken < 4) pasNote(def, def.hitsTaken === 3 ? 'FULLY ADAPTED' : 'WHEEL TURNS · ' + (def.hitsTaken + 1)) }
@@ -1583,6 +1600,18 @@ function ultimate(B, who, choice) {
       const exec = 1 + 1 * (1 - d.hp / d.max)
       H(d, base * exec, true, { area: false })
       if (d.ko) { me.gauge = Math.min(GAUGE_MAX, me.gauge + Math.round(GAUGE_MAX * .4)); pasNote(a, 'CUT IT SHORT · +40% ULT') }
+      return finish()
+    }
+    if (sig === 'beerus') {
+      // SPHERE OF DESTRUCTION - the whole field, through any Guard. A god doesn't pay for it: +2 Energy.
+      for (const t of alive(foe)) H(t, base * (t === d ? 1.15 : .7), true, { area: true })
+      if (ev.hits.some(x => x.dmg > 0)) { me.ki = Math.min(8, me.ki + 2); pasNote(a, 'DESTROYER · +2 ENERGY') }
+      return finish()
+    }
+    if (sig === 'golden') {
+      // NOVA STRIKE - one golden charge through Guard. A KO hands back 30% of the gauge and 2 Energy.
+      H(d, base * 1.45, true, { area: false })
+      if (d.ko) { me.gauge = Math.min(GAUGE_MAX, me.gauge + Math.round(GAUGE_MAX * .3)); me.ki = Math.min(8, me.ki + 2); pasNote(a, 'GOLDEN · +30% ULT +2 ENERGY') }
       return finish()
     }
     if (sig === 'showdown') {
@@ -3048,7 +3077,7 @@ export function startBattle(stage) {
     }
   }
   if (stage.rules) for (const f of B.ai.team) { const r = { ...stage.rules }; f.pe = { ...(f.pe || {}), ...r, dmg: ((f.pe || {}).dmg || 0) + (r.dmg || 0), dodge: Math.min(60, ((f.pe || {}).dodge || 0) + (r.dodge || 0)), regen: ((f.pe || {}).regen || 0) + (r.regen || 0) }; if (r.endure) f.endure = (f.endure || 0) + r.endure }
-  if (stage.mode === 'redzone') for (const f of B.ai.team) { f.pe = { ...(f.pe || {}) }; for (const k of ['regen', 'teamHeal', 'koHeal', 'drain', 'bigHitHeal', 'ultHeal']) delete f.pe[k] } // Dead Zones: enemies never heal
+  if (stage.mode === 'redzone') for (const f of B.ai.team) { f.pe = { ...(f.pe || {}) }; for (const k of ['regen', 'teamHeal', 's7heal', 'koHeal', 'drain', 'bigHitHeal', 'ultHeal']) delete f.pe[k] } // Dead Zones: enemies never heal
   if (stage.rules?.ultStart) B.ai.gauge = Math.max(B.ai.gauge, stage.rules.ultStart)
   if (stage.youRules) { const yr = stage.youRules; for (const f of B.you.team) { f.pe = { ...(f.pe || {}) }; for (const [k, v] of Object.entries(yr)) if (k !== 'ultStart' && k !== 'teamDmg') f.pe[k] = typeof v === 'number' && typeof f.pe[k] === 'number' ? f.pe[k] + v : v } if (yr.ultStart) B.you.gauge = Math.max(B.you.gauge, yr.ultStart); if (yr.teamDmg) B.you.teamDmg = (B.you.teamDmg || 0) + yr.teamDmg }
   applyLeader(B.you); applyLeader(B.ai); applyAuras(B.you, 3); applyAuras(B.ai, (stage.level || 1) >= 5 ? 5 : 4); applyLinks(B.you); applyLinks(B.ai)

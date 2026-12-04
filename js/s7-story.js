@@ -55,12 +55,12 @@ export const S7_SAGAS = [
     // story-only fighter (reward); hp from tools/s7-story-tune.cjs super. Those cards are never in banners or the shop (src: 'story').
     id: 'super', arena: 'buu', name: 'DRAGON BALL SUPER', sub: "Gods walk among Saiyans",
     stages: [
-      { n: 1, name: "The Angel Watches", floor: 14, hp: 1.06, atk: 1.55, reward: "nx_whis", team: ["nx_whis", "nx_super_buu", "nx_fat_buu"] },
-      { n: 2, name: "Born of Five Saiyans", floor: 15, hp: 0.83, atk: 1.6, reward: "nx_goku_ssjg", team: ["nx_goku_ssjg", "nx_whis", "nx_kid_buu"] },
-      { n: 3, name: "Wrath of the Destroyer", floor: 16, hp: 1.07, atk: 1.65, ult: 40, boss: true, reward: "nx_beerus", team: ["nx_beerus", "nx_whis", "nx_goku_ssjg"] },
+      { n: 1, name: "The Angel Watches", floor: 14, hp: 0.95, atk: 1.55, reward: "nx_whis", team: ["nx_whis", "nx_super_buu", "nx_fat_buu"] },
+      { n: 2, name: "Born of Five Saiyans", floor: 15, hp: 0.72, atk: 1.6, reward: "nx_goku_ssjg", team: ["nx_goku_ssjg", "nx_whis", "nx_kid_buu"] },
+      { n: 3, name: "Wrath of the Destroyer", floor: 16, hp: 0.82, atk: 1.65, ult: 40, boss: true, reward: "nx_beerus", team: ["nx_beerus", "nx_whis", "nx_goku_ssjg"] },
       { n: 4, name: "Frieza Returns", floor: 16, hp: 0.83, atk: 1.65, reward: "nx_vegeta_ssjb", team: ["nx_frieza_final", "nx_ginyu_force", "nx_frieza_1st"] },
-      { n: 5, name: "Golden Terror", floor: 17, hp: 1.21, atk: 1.7, reward: "nx_goku_ssjb", team: ["nx_golden_frieza", "nx_frieza_final", "nx_ginyu_force"] },
-      { n: 6, name: "Resurrection 'F'", floor: 18, hp: 0.85, atk: 1.75, ult: 50, boss: true, reward: "nx_golden_frieza", team: ["nx_golden_frieza", "nx_vegeta_ssjb", "nx_goku_ssjb"] },
+      { n: 5, name: "Golden Terror", floor: 17, hp: 1.12, atk: 1.7, reward: "nx_goku_ssjb", team: ["nx_golden_frieza", "nx_frieza_final", "nx_ginyu_force"] },
+      { n: 6, name: "Resurrection 'F'", floor: 18, hp: 0.75, atk: 1.75, ult: 50, boss: true, reward: "nx_golden_frieza", team: ["nx_golden_frieza", "nx_vegeta_ssjb", "nx_goku_ssjb"] },
     ],
   },
 ]

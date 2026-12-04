@@ -42,12 +42,22 @@ export function beginTurnSide(side) {
     f.pveIncomingGauge = 0;
     f.pveDodgeGauge = false;
   }
+  // Seven Stars kits that tick at the start of your turn
+  const on = side.team[side.active];
+  side.team.forEach((f, i) => { f.s7on = i === side.active && !f.ko ? (f.s7on || 0) + 1 : 0; });
+  for (const f of side.team) {
+    const e = f.pe || {};
+    // heals on the turn he tags in (s7on just became 1), at most 3 times a fight
+    if (e.s7heal && f === on && f.s7on === 1 && !f.ko && (f.s7heals || 0) < 3) { f.s7heals = (f.s7heals || 0) + 1; for (const g of side.team) if (!g.ko) g.hp = Math.min(g.max, g.hp + Math.round(g.max * e.s7heal / 100)); }
+    if (e.s7kiTurn && f === on && !f.ko) side.ki = Math.min(8, side.ki + e.s7kiTurn);
+  }
 }
 export function damageTurnGauge(side, fighter, result) {
   if (!side?.turnPve || !fighter || fighter.ko) return;
   let gain = 0;
   if (result.dmg > 0 && fighter.pveIncomingGauge < 20) {
     gain = Math.min(10, 20 - fighter.pveIncomingGauge);
+    if (fighter.pe?.s7gauge) gain = Math.round(gain * 1.5);
     fighter.pveIncomingGauge += gain;
   }
   if (/DODG|ERASED/.test(result.miss || '') && !fighter.pveDodgeGauge && (fighter.pe?.uiEnergy || fighter.pe?.muiCounter)) {

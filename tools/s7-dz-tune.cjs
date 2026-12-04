@@ -29,7 +29,7 @@ const fs = require('fs'), path = require('path'), os = require('os')
     R.installTurnSide(B.you, true); R.installTurnSide(B.ai)
     const rules = Object.assign({ weakTo: st.weak, weakB: st.weakB, resist: st.resist }, ...st.rules.map(r => r[2]))
     for (const f of B.ai.team) { f.pe = { ...(f.pe || {}), ...rules, dmg: ((f.pe || {}).dmg || 0) + (rules.dmg || 0) }; if (rules.endure) f.endure = (f.endure || 0) + rules.endure; f.deadZoneEnemy = true
-      for (const k of ['regen', 'teamHeal', 'koHeal', 'drain', 'bigHitHeal', 'ultHeal']) delete f.pe[k] }
+      for (const k of ['regen', 'teamHeal', 's7heal', 'koHeal', 'drain', 'bigHitHeal', 'ultHeal']) delete f.pe[k] }
     q.applyLeader(B.you); q.applyLeader(B.ai); q.applyAuras(B.you, 3); q.applyAuras(B.ai, 5)
     q.applyLinks(B.you); q.applyLinks(B.ai); q.applyMultiverse(B.you); q.applyMultiverse(B.ai)
     B.you.kiBonus = B.ai.kiBonus = 0; B.you.pveTurns = 1; B.ai.pveTurns = 1
