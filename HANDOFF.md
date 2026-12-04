@@ -515,3 +515,4 @@ Engine helpers on `E`: `orb(x,y,r,C,a)`, `beam(sx,sy,len,base,t,a,layers,dir)`, 
 - Reuses the main game gear system (gear.js, armory, gear picker, loadout rig). `S7_GEAR` in gear.js = Dragon Ball-only bases; engine `giveGear` + `gearBuy` and the armory catalog are limited to it when NEXT / AUT_NEXT.
 - Drops in S7: Story wins give shards (+ gear on first clears, Gold/Silver from first boss clears, 15% on replays); Daily Boss and Dead Zone now drop gear + shards in S7 too.
 - Squad screen: 3 rarity-framed gear sockets under every fighter (`gstrip` in squad(), opens `X.gearPicker`), and the main game `loadoutRig` in the side panel (AUTO-EQUIP, ARMORY). app.js `afterGear` refreshes the S7 page instead of opening the card sheet.
+- Gear tags (S7 only): `S7_TAGS` in gear.js re-tags 18 Dragon Ball pieces to S7 categories (Saiyans, Son Family, Vegeta Family, Frieza Force, God Ki, Androids, Majin...), applied at load when window.AUT_NEXT.

@@ -303,3 +303,20 @@ export function applyGear(c, items) {
   const gearList = items.map(it => { const B = GEAR_BASES[it.b]; return { n: B.name + (it.lvl ? ' +' + it.lvl : ''), fx: B.fxText || '', subs: (it.subs || []).map(s => subText(s, it.lvl)) } })
   return { ...c, st, gearHp: tot.hp, gearTot: tot, gearList, gearFx, pas: { ...(c.pas || { n: 'GEAR', d: '' }), e } }
 }
+
+// Seven Stars re-tags some of its Dragon Ball gear to the game's own categories, so the best
+// pieces belong to a family (Saiyans, Frieza Force, Androids...). Applied only on the /next/ page.
+export const S7_TAGS = {
+  t_db2: 'Saiyans', space_pod: 'Saiyans', t_tf1: 'Saiyans',
+  weighted_gi: 'Son Family', battle_armor: 'Vegeta Family', hyperbolic_chamber: 'Hybrid Saiyans',
+  scouter: 'Frieza Force', bz_frost: 'Frost Demons',
+  bz_ui: 'God Ki', bz_hakai: 'Gods', potara: 'Otherworld Fighters',
+  t_vil1: 'Powerful Opponent', t_vil2: 'Movie Bosses',
+  time_machine: 'Future Fighters', red_ribbon: 'Androids', rice_cooker: 'Majin',
+  namek_dragon_balls: 'Regeneration', t_tf2: 'Universe 6',
+}
+if (typeof window !== 'undefined' && window.AUT_NEXT) for (const [b, tag] of Object.entries(S7_TAGS)) {
+  const B = GEAR_BASES[b]; if (!B) continue
+  B.tag = tag; B.tagName = tag
+  if (B.fxText) B.fxText = tag.toUpperCase() + ' ONLY · ' + B.fxText.replace(/^[A-Z ]+ ONLY · /, '').replace(/^★ BUSTED · /, '')
+}
