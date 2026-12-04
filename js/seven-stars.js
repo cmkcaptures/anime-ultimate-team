@@ -1,6 +1,7 @@
 // SEVEN STARS UI (Dragon Ball-only game at /next/). Deep Space treatment: dark navy, glow pools,
 // glass chamfered panels, cards shown as cards. Installed by app.js when window.AUT_NEXT is set.
 import { thumbURL } from './cardkit.js?v=s7b2'
+import { superCut } from './super-fx.js?v=s7sig8'
 import { CHRONICLES, chronById, ENDING_COUNT, BOSS_AB } from './chronicle.js?v=s7ch1'
 import { S7_SAGAS, stageId, storyProgress, clearStage, sagaCleared, sagaOpen, stageOpen } from './s7-story.js?v=s7c4'
 
@@ -400,7 +401,7 @@ function startStage(saga, st) {
 // against three punching bags, and your gauge and Energy refill every turn so you can fire the
 // Ultimate immediately and as many times as you like. Nothing here touches your save.
 function sigTeam() {
-  return Object.values(X.BYKEY).filter(c => c.next && c.ultD).sort((a, b) => (b.ovr || 0) - (a.ovr || 0))
+  return [...new Map(Object.values(X.BYKEY).filter(c => c && c.next && c.pas?.e?.s7Ult).map(c => [c.id, c])).values()].sort((a, b) => (b.ovr || 0) - (a.ovr || 0))
 }
 function startSigTest(card) {
   const pool = sigTeam()
@@ -430,22 +431,24 @@ function playSignature(tries = 60) {
 function sigtest(el) {
   const cards = sigTeam()
   el.classList.add('ss-page', 'ss-sig-page')
-  el.innerHTML = `${layers()}${topBar('SIGNATURE TEST')}
+  el.innerHTML = `${layers()}${topBar('SIGNATURE MOVES')}
     <div class="ss-pool" style="left:10vh;top:24vh;width:48vh;height:48vh"></div>
     <div class="ss-sigwrap">
-      <div class="ss-kick">PICK A SIGNATURE &nbsp; ${cards.length} MOVES &nbsp; · &nbsp; FULL GAUGE AND ENERGY EVERY TURN</div>
+      <div class="ss-kick">EVERY MYTHIC SIGNATURE &nbsp; ${cards.length} MOVES &nbsp; · &nbsp; WATCH THE MOVE, OR FIRE IT IN A TEST FIGHT</div>
       <div class="ss-siglist">${cards.map(c => {
         const e = X.eff(c)
-        return `<div class="ss-sigrow" data-sig="${esc(c.key)}">
+        return `<div class="ss-sigrow" data-watch="${esc(c.key)}">
           ${sCard(e, { cls: 'mini', name: false, key: false, w: '7.6vh' })}
           <div class="ss-sigmain"><b>${esc(c.mv || '—')}</b>
             <small>${esc(c.name)}${c.ver ? ' · ' + esc(c.ver) : ''}</small>
             <p>${esc(c.ultD || '')}</p></div>
-          <span class="ss-stgo">TEST</span></div>`
+          <span class="ss-sigbtns"><span class="ss-stgo" data-watch="${esc(c.key)}">▶ WATCH</span><span class="ss-stgo alt" data-sig="${esc(c.key)}">FIGHT</span></span></div>`
       }).join('') || '<div class="ss-sigrow"><div class="ss-sigmain"><b>No signatures yet</b></div></div>'}</div>
     </div>
     <div class="ss-vig"></div>${bottomNav('sigtest')}`
-  el.querySelectorAll('[data-sig]').forEach(b => b.onclick = () => startSigTest(X.BYKEY[b.dataset.sig]))
+  el.querySelectorAll('[data-sig]').forEach(b => b.onclick = e => { e.stopPropagation(); startSigTest(X.BYKEY[b.dataset.sig]) })
+  // WATCH plays just the cutscene, against a stand-in target, with nothing else around it
+  el.querySelectorAll('[data-watch]').forEach(b => b.onclick = e => { e.stopPropagation(); const c = X.BYKEY[b.dataset.watch], foe = byId('nx_saibamen'); superCut(c, c.mv, '#ffd23a', false, foe, 12000 + Math.round(Math.random() * 6000)) })
   wire(el)
 }
 
@@ -738,6 +741,7 @@ function battles(el) {
       ${tile('story', 'story', 'STORY', 'FOUR SAGAS', storyDone + ' / ' + storyAll + ' STAGES CLEARED', byId('nx_goku_ssj_rage') || squadCards()[0])}
       ${tile('boss', 'boss', 'DAILY BOSS', 'NEW BOSS IN ' + (B ? fmtLeft(B.ends - Date.now()) : '-'), bc ? bc.name + ' · ' + bossLeft + ' / ' + B.tries + ' ATTEMPTS LEFT' : 'NO BOSS TODAY', bc, bossLeft > 0 ? bossLeft : 0)}
       ${tile('deadzone', 'dz', 'DEAD ZONE', 'THE HARDEST FIGHTS', dz ? dz.name.toUpperCase() + ' · ' + dzDone + ' / ' + dz.stages.length : 'LOCKED', dzBoss)}
+      ${tile('sigtest', 'sig', 'SIGNATURE MOVES', 'EVERY MYTHIC ULTIMATE', 'WATCH THEM ALL', byId('nx_beerus'))}
       ${tile('chronicle', 'chron', 'CHRONICLE BREAK', 'PLANET VEGETA', 'YOUR OWN TEAM AGAINST HISTORY', byId('nx_bardock'))}
     </div>
     <div class="ss-vig"></div>${bottomNav('battle')}`

@@ -572,3 +572,8 @@ so they keep their state, handlers and the radio panel.
 - Mythic card face (.sc.tcg.r-M): spinning conic rainbow ring (::before), foil sweep on the frame edge (::after), glow, MYTHIC LIMITED crest (sCard adds span.myth-crest).
 - Battle (S7): the active fighter is the full TCG card (s7Face + thumbURL in field()), wrapped in .s7-cw; the oval masked cut-out is gone. Mythics get .myth: rainbow aura, card ring, crest, and a flash slam-in on tag-in.
 - Tags: seven-stars.js s7d14, battle s7w7, app s7d17, css s7d14.
+
+## 2026-12-04 · S7 signatures for every Mythic + Signature Moves page
+- super-fx.js: new SIG cutscenes nx_golden_frieza (gold comet), nx_beerus (Hakai sphere + erase), nx_bardock_whatif (spirit ball). Tag s7sig8.
+- battle.js: s7Ult bardock = FINAL SPIRIT CANNON (1.3x through Guard, +25% per KO ally, heals 15% on hit). nx_bardock_whatif gets s7Ult + ultD.
+- seven-stars.js: sigtest page is now SIGNATURE MOVES (Battle hub tile). WATCH plays only the cutscene (superCut vs Saibamen stand-in); FIGHT keeps the old sandbox fight. Lists every card with s7Ult.

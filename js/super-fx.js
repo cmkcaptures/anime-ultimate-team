@@ -301,6 +301,59 @@ export const SIG = {
         for (let i = 0; i < 9; i++) E.add({ x: cx + R() * len, y: cy + (R() - .5) * H * .34, vx: 24, vy: (R() - .5) * 7, s: 2.4, d: .045, c: R() < .4 ? WHITE : VIO })
         if (R() < .3) E.ring(cx + R() * len, cy, H * .18, 8, MOON, 5, .5) } } },
 
+  nx_golden_frieza: { col: '#ffd23a', long: 1, clearTitle: true, quote: '"Do you like it? My golden form."',
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // a golden glow builds on one finger, then he becomes the comet himself
+      const GLD = [255, 205, 50], HOT = [255, 250, 215], PUR = [170, 90, 255], glow = ease.out(seg(p, 0, .5)), dash = ease.inout(seg(p, .5, .82)), hit = seg(p, .82, 1)
+      if (p < .5) { E.text(p < .25 ? 'GOLDEN…' : 'FRIEZA.', W * .5, H * .18, p < .25 ? 96 : 130, p < .25 ? [255, 235, 160] : GLD, a, -.04)
+        E.aura(cx, cy + H * .06, H * .42, H * .66, GLD, t, a * glow)
+        for (let i = 0; i < 8; i++) { const an = R() * 6.283, d = H * (.14 + R() * .14); E.add({ x: cx + Math.cos(an) * d, y: cy + Math.sin(an) * d, vx: -Math.cos(an) * 9, vy: -Math.sin(an) * 9, s: 2.4, d: .05, f: 1, c: R() < .3 ? PUR : GLD }) }
+        // the fingertip spark
+        E.orb(cx + H * .1, cy - H * .12, H * (.01 + .025 * glow), HOT, a)
+        if (R() < .15) E.ring(cx + H * .1, cy - H * .12, H * .04, 6, GLD, 3, .6) }
+      else if (p < .62) E.text('NOVA STRIKE!!', W * .5, H * .18, 150 * ease.back(seg(p, .5, .6)), GLD, a, -.06)
+      if (dash > 0) { const x = cx + (tx - cx) * dash, y = cy + (ty - cy) * dash
+        // a golden comet with a purple wake
+        for (let i = 0; i < 10; i++) E.add({ x: x - R() * 40, y: y + (R() - .5) * H * .1, vx: -18 - R() * 10, vy: (R() - .5) * 5, s: 3, d: .035, c: R() < .3 ? PUR : R() < .5 ? HOT : GLD })
+        E.orb(x, y, H * .09, GLD, a); E.orb(x, y, H * .035, HOT, a)
+        if (R() < .3) E.ring(x, y, H * .08, 9, GLD, 5, .6) }
+      if (hit > 0) { E.orb(tx, ty, H * (.18 + .3 * hit), HOT, a * (1 - hit)); E.ring(tx, ty, H * .6 * hit, 20, GLD, 12, (1 - hit) * a); E.rays(tx, ty, GLD, a * (1 - hit) * .6, t, 60) } } },
+
+  nx_beerus: { col: '#b46bff', long: 1, clearTitle: true, quote: '"Hakai."',
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // a calm finger raised; a sphere grows overhead until there is nothing left to see
+      const VIO = [180, 100, 255], ORA = [255, 140, 40], DK = [40, 10, 60], grow = ease.out(seg(p, 0, .58)), fall = ease.inout(seg(p, .58, .8)), erase = seg(p, .8, 1)
+      if (p < .58) { E.text(p < .3 ? 'HOW TIRESOME.' : '破壊', W * .5, H * .17, p < .3 ? 84 : 150, p < .3 ? [230, 210, 255] : VIO, a, p < .3 ? -.03 : 0)
+        // the orange/purple destruction orb swelling above his raised hand
+        const sx = cx, sy = cy - H * .3
+        E.orb(sx, sy, H * (.02 + .17 * grow), ORA, a * .9); E.orb(sx, sy, H * (.015 + .12 * grow), VIO, a)
+        for (let i = 0; i < 10; i++) { const an = R() * 6.283, d = H * (.3 + R() * .2); E.add({ x: sx + Math.cos(an) * d, y: sy + Math.sin(an) * d, vx: -Math.cos(an) * 12, vy: -Math.sin(an) * 12, s: 2.4, d: .04, f: 1, c: R() < .4 ? ORA : VIO }) }
+        if (R() < .18) E.ring(sx, sy, H * (.1 + .2 * grow), 4, VIO, 4, .5) }
+      if (fall > 0) { const sx = cx + (tx - cx) * fall, sy = cy - H * .3 + (ty - cy + H * .3) * fall
+        E.orb(sx, sy, H * .19, ORA, a); E.orb(sx, sy, H * .13, VIO, a)
+        for (let i = 0; i < 8; i++) E.add({ x: sx, y: sy, vx: (R() - .5) * 10, vy: -6 - R() * 8, s: 3, d: .03, c: R() < .5 ? ORA : VIO }) }
+      if (erase > 0) { // everything goes purple-black, then dissolves into motes
+        E.g.globalCompositeOperation = 'source-over'; E.g.fillStyle = 'rgba(' + DK + ',' + (.6 * Math.sin(Math.PI * erase)) + ')'; E.g.fillRect(0, 0, W, H)
+        E.ring(tx, ty, H * 1.1 * erase, 26, VIO, 14, (1 - erase) * a)
+        for (let i = 0; i < 12; i++) E.add({ x: tx + (R() - .5) * W * .5, y: ty + (R() - .5) * H * .5, vx: (R() - .5) * 3, vy: -2 - R() * 4, s: 2.2, d: .02, f: 1, c: R() < .5 ? VIO : ORA })
+        if (erase < .5) E.text('DESTROYED', W * .5, H * .82, 110, [235, 220, 255], a * (1 - erase * 2)) } } },
+
+  nx_bardock_whatif: { col: '#3ab4ff', long: 1, clearTitle: true, quote: '"This is for every Saiyan he ever used!"',
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // the father who lived: a spirit ball held high, then thrown into fate itself
+      const BLU = [60, 180, 255], HOT = [215, 245, 255], RED = [255, 70, 60], charge = ease.out(seg(p, 0, .52)), fire = ease.inout(seg(p, .52, .86)), hit = seg(p, .86, 1)
+      const hx = cx + H * .06, hy = cy - H * .22
+      if (p < .52) { E.text(p < .26 ? 'FATE…' : 'DEFIED!!', W * .5, H * .17, p < .26 ? 100 : 140, p < .26 ? [255, 190, 180] : BLU, a, -.05)
+        E.aura(cx, cy + H * .06, H * .44, H * .7, BLU, t, a * charge)
+        // the red planet in the corner, the one that never fell
+        E.orb(W * .84, H * .2, H * .07, RED, a * .5)
+        for (let i = 0; i < 9; i++) { const an = R() * 6.283, d = H * (.14 + R() * .14); E.add({ x: hx + Math.cos(an) * d, y: hy + Math.sin(an) * d, vx: -Math.cos(an) * 9, vy: -Math.sin(an) * 9, s: 2.4, d: .05, f: 1, c: R() < .35 ? HOT : BLU }) }
+        for (let q = 0; q < 2; q++) E.bolt(hx + (R() - .5) * 200, hy + (R() - .5) * 200, hx, hy, BLU, a * charge * .8, 6, 18) }
+      else if (p < .64) E.text('FINAL SPIRIT CANNON!!', W * .5, H * .17, 120 * ease.back(seg(p, .52, .62)), HOT, a, -.05)
+      E.orb(hx, hy, H * (.02 + .07 * charge) * (fire > 0 ? 1 - fire * .6 : 1), BLU, a); E.orb(hx, hy, H * .02 * (1 + charge), HOT, a)
+      if (fire > 0) { const x = hx + (tx - hx) * fire, y = hy + (ty - hy) * fire
+        E.orb(x, y, H * .1, BLU, a); E.orb(x, y, H * .045, HOT, a)
+        for (let i = 0; i < 9; i++) E.add({ x: x - 20, y: y + (R() - .5) * H * .1, vx: -16 - R() * 8, vy: (R() - .5) * 5, s: 2.6, d: .035, c: R() < .4 ? HOT : BLU })
+        if (R() < .3) E.ring(x, y, H * .09, 8, BLU, 5, .6) }
+      if (hit > 0) { E.orb(tx, ty, H * (.2 + .35 * hit), HOT, a * (1 - hit)); E.ring(tx, ty, H * .7 * hit, 22, BLU, 12, (1 - hit) * a); E.rays(tx, ty, BLU, a * (1 - hit) * .6, t, 70) } } },
+
   nx_kid_buu: { col: '#ff5ad0', long: 1, quote: '"Hee hee hee…"',
     draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // a small sphere, held up casually, that ends a planet
       const PK = [255, 90, 210], HOT = [255, 200, 245], hx = cx + H * .04, hy = cy - H * .2

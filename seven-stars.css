@@ -1729,3 +1729,6 @@ body.s7 .ss-squad-page .ss-coll { bottom: 4.2vh }
 #arena.s7-ar .ar-active.myth .myth-aura { left: -12%; top: -8%; width: 124%; height: 116%; transform: none; filter: blur(2.6vh) }
 #arena.s7-ar .ar-active:has(.s7-cw) { display: flex !important; align-items: center; justify-content: center }
 #arena.s7-ar .s7-cw { position: relative; width: 100%; aspect-ratio: 680 / 952; flex: none }
+.ss-sigrow .ss-stgo.alt { background: rgba(255,255,255,.08); color: #c9d3e6; margin-left: .6vh }
+.ss-sigrow .ss-stgo { cursor: pointer }
+.ss-sigbtns { display: flex; gap: .6vh; align-items: center; flex: none }

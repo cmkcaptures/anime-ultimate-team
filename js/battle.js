@@ -1,7 +1,7 @@
 import { S7, isTurnPve, installTurnSide, canTurnSwitch, turnSwitchLeaving, beginTurnSide, damageTurnGauge, fixedTurnHand, preserveRunHp, baselineTurnEnemies, choosePveLineup } from './pve-turns.js?v=s7k1'
 import { batchTax, batchDefense, batchTag, batchSpecial, batchUltimate, rewriteLethalHit, batchSupportSpecial } from './first-batch.js?v=balance-pass-1'
 import { chroniclePage } from './chronicle-ui.js?v=s7ch1'
-import { superCut, hasSuper } from './super-fx.js?v=s7sig7'
+import { superCut, hasSuper } from './super-fx.js?v=s7sig8'
 import { ultraCut, victoryPose, teamCut } from './ult-fx.js?v=claude-ta-2'
 import { CRUCIBLE_STAGES, CRUCIBLE_ITEMS, crucibleReward, crucibleRewardText } from './crucible.js?v=claude-gshard'
 import { newGenBalance, newGenIntent, newGenFailed, newGenWarning } from './new-gen-zones.js?v=top1'
@@ -1613,6 +1613,14 @@ function ultimate(B, who, choice) {
       // NOVA STRIKE - one golden charge through Guard. A KO hands back 30% of the gauge and 2 Energy.
       H(d, base * 1.45, true, { area: false })
       if (d.ko) { me.gauge = Math.min(GAUGE_MAX, me.gauge + Math.round(GAUGE_MAX * .3)); me.ki = Math.min(8, me.ki + 2); pasNote(a, 'GOLDEN · +30% ULT +2 ENERGY') }
+      return finish()
+    }
+    if (sig === 'bardock') {
+      // FINAL SPIRIT CANNON - the father who lived. Through Guard, +25% for every ally already down
+      // (he has been here before), and if it lands he refuses to fall: +15% HP.
+      const down = me.team.filter(x => x.ko).length
+      H(d, base * (1.3 + .25 * down), true, { area: false })
+      if (ev.hits.some(x => x.dmg > 0)) { healHP(a, Math.round(a.max * .15)); pasNote(a, 'FATE DEFIED · +15% HP' + (down ? ' · +' + down * 25 + '% DMG' : '')) }
       return finish()
     }
     if (sig === 'showdown') {
