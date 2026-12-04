@@ -46,6 +46,12 @@ export const ANIME = {
   BERSERK: { name: 'BERSERK', tag: 'BERSERK', type: 'ki' },
 }
 export const TYPE = {
+  // Seven Stars: the Legends colour wheel. Red > Green > Blue > Yellow > Purple > Red.
+  red: { c: ['#ff3b3b', '#7a0010', '#ffb0b0'], en: 'RED' },
+  green: { c: ['#25d366', '#04572b', '#b6ffcf'], en: 'GREEN' },
+  blue: { c: ['#2d9cff', '#0030c8', '#b6e4ff'], en: 'BLUE' },
+  yellow: { c: ['#ffcc1f', '#8a6000', '#fff0b0'], en: 'YELLOW' },
+  purple: { c: ['#b05cff', '#3d14b8', '#e0c0ff'], en: 'PURPLE' },
   ki: { c: ['#ff7a00', '#b80018', '#ffd400'], en: 'AURA' },
   mana: { c: ['#12c95c', '#04572b', '#c8ff3d'], en: 'MANA' },
   curse: { c: ['#b03dff', '#3d14b8', '#ff5ad1'], en: 'CURSED' },

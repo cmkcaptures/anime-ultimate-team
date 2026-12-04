@@ -446,3 +446,4 @@ Engine helpers on `E`: `orb(x,y,r,C,a)`, `beam(sx,sy,len,base,t,a,layers,dir)`, 
 - Seven Stars: #sigtest page to watch each signature Ultimate on demand
 - Seven Stars: Ultimate costs 5, not 4 - fixed the HUD label and the unavailable-check
 - Seven Stars: signature cutscenes for all 6 Mythics + next/sigfx.html FX lab
+- Seven Stars: Legends colour wheel (Red>Green>Blue>Yellow>Purple), all 33 cards typed

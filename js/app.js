@@ -12,15 +12,15 @@ import { cardCounterPage } from './card-counter.js?v=counter-1'
 import { matchesCard, spendableCopies, keepReveal } from './qol.js?v=qol-1'
 import { formCard } from './transformations.js?v=nc1'
 import { createFX } from './fx2d.js?v=mobile-render'
-import { initBattle, battlePage, startBattle, synergy, beats, SYN, combosFor, DRAGONS, isDragon, leadHits, leaderInfo, teamAuras, auraHits, AURA_PCT, tagsOf, teamLinks, squadBond, multiverse } from './battle.js?v=s7sig7'
+import { initBattle, battlePage, startBattle, synergy, beats, SYN, combosFor, DRAGONS, isDragon, leadHits, leaderInfo, teamAuras, auraHits, AURA_PCT, tagsOf, teamLinks, squadBond, multiverse } from './battle.js?v=s7col1'
 const ARCH_ICON = { Protagonist: '🔥', Rival: '⚡', Mentor: '📖', Sovereign: '👑', Monster: '👹', Blademaster: '⚔️', Tactician: '🧠', Berserker: '💥', Guardian: '🛡️', Heroine: '🌸', Speedster: '💨' }
 const auraTag = t => t.startsWith('ARCH:') ? (ARCH_ICON[t.slice(5)] || '') + ' ' + t.slice(5) : t.startsWith('S:') ? ANAME(t.slice(2)) : t
 import * as ACC from './account.js?v=claude-backup-1'
-import { installS7 } from './seven-stars.js?v=s7sig4'
+import { installS7 } from './seven-stars.js?v=s7col1'
 import { introDue, playIntro } from './intro.js?v=intro9'
 import { sfx, sfxOn, music, musicOn } from './sfx.js?v=claude-music-2'
 // ANIME ULTIMATE TEAM — app shell + pages
-import { TIER, ORDER, ANIME, TYPE, RB, getArt, drawCard, thumbURL, fontsReady, fitFont, DISP, RARITY_MARK, loadImg, gradeOf, GRADE_COL } from './cardkit.js?v=nc1'
+import { TIER, ORDER, ANIME, TYPE, RB, getArt, drawCard, thumbURL, fontsReady, fitFont, DISP, RARITY_MARK, loadImg, gradeOf, GRADE_COL } from './cardkit.js?v=s7col1'
 
 const $ = s => document.querySelector(s)
 const h = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e }
@@ -1389,7 +1389,9 @@ const bootDone = () => { const o = document.getElementById('boot'); if (o) { o.c
   bootP(.1, 'Loading cards…')
   const raw = await api('/api/cards')
   const total = raw.filter(c => !c.campaignEnemy).length
-  const entries = raw.map((c, i) => ({ ...c, uid: i, total, t: ANIME[c.anime] ? ANIME[c.anime].type : 'ki' }))
+  // Seven Stars cards carry their own colour (the Legends wheel), so keep it. Everything else
+  // still takes its type from its anime, which is what the main game's ring is built on.
+  const entries = raw.map((c, i) => ({ ...c, uid: i, total, t: c.next && c.t ? c.t : ANIME[c.anime] ? ANIME[c.anime].type : 'ki' }))
   POOL = entries.filter(c => !c.campaignEnemy)
   BYKEY = Object.fromEntries(entries.map(c => [c.key, c]))
   bootP(.3, 'Loading your club…')

@@ -396,3 +396,17 @@ body.s7 #arena#arena.v3.turn-pve .ar-ki::after { content: "+3 NEXT TURN" }
 /* .ss-stgo sizes itself with flex: 0 0 9vh, which a grid row ignores, so it needs a width here.
    Keep the gold: it is the action on the row, same as FIGHT on a story stage. */
 .ss-sigrow .ss-stgo { width: 9vh }
+
+/* ---------- COLOUR WHEEL (Legends-style: Red > Green > Blue > Yellow > Purple > Red) ---------- */
+.c-red { --col: #ff3b3b } .c-green { --col: #25d366 } .c-blue { --col: #2d9cff }
+.c-yellow { --col: #ffcc1f } .c-purple { --col: #b05cff }
+/* the pip sits top-left opposite the star row, over the art but clear of the face */
+.sc .cl { position: absolute; left: .5vh; top: .5vh; width: 1.5vh; height: 1.5vh; border-radius: 50%;
+  background: var(--col); border: 1px solid #00000066; box-shadow: 0 0 .9vh var(--col), 0 0 0 1px #ffffff5c inset; z-index: 3 }
+.sc.mini .cl { width: 1.1vh; height: 1.1vh }
+.ss-col { display: grid; gap: .3vh; padding: 1vh 1.2vh; background: color-mix(in srgb, var(--col) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--col) 42%, transparent) }
+.ss-col .lab { color: color-mix(in srgb, var(--col) 70%, #ffffff) }
+.ss-col b { font-size: 2.2vh; font-style: italic; font-weight: 400; color: var(--col); line-height: 1 }
+.ss-col p { margin: 0; font: 400 1.5vh/1.35 Inter, system-ui, sans-serif; color: #e8f2ff }
+.ss-col i { font-style: normal; font-weight: 700; color: var(--col) }

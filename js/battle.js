@@ -20,7 +20,7 @@ import { addBattleRecap, addTurningPoints, createTurningPoints, recordWarMvp, wa
 import { fitWarPreset, warCardAllowed, warLineupError, warScore, WAR_REWARD, WAR_TITLE } from './war.js?v=qol-1'
 // AUT Battle — turn-based hybrid of DB Legends (Arts cards, Energy, Ultimates, switching) and TCG Pocket (turns, energy, bench).
 // PvE: choose three fighters, one active, one action per turn. Legacy live PvP uses its synchronized six-card rules.
-import { TIER, TYPE, thumbURL } from './cardkit.js?v=nc1'
+import { TIER, TYPE, thumbURL } from './cardkit.js?v=s7col1'
 import { sfx, sfxOn, music } from './sfx.js?v=claude-music-2'
 import { createFX } from './fx2d.js?v=mobile-render'
 import { nextTransformation, enterTransformation, advanceFormTurn } from './transformations.js?v=nc1'
@@ -29,8 +29,13 @@ let X = null // app context: { h, $, cardImg, eff, BYKEY, POOL, P, act, go, toas
 export function initBattle(ctx) { X = ctx }
 
 // ---------------- type matchups: each type beats the next one in the ring ----------------
-const RING = ['ki', 'curse', 'chak', 'haki', 'mana', 'quirk', 'ego', 'breath', 'nen', 'magic', 'devil', 'stand', 'ghoul', 'reiatsu', 'kaiju', 'psychic', 'flame', 'hero']
-const tOf = c => c.t || 'ki'
+const AUT_RING = ['ki', 'curse', 'chak', 'haki', 'mana', 'quirk', 'ego', 'breath', 'nen', 'magic', 'devil', 'stand', 'ghoul', 'reiatsu', 'kaiju', 'psychic', 'flame', 'hero']
+// Seven Stars uses the Legends colour wheel: Red > Green > Blue > Yellow > Purple > Red.
+// beats() is "the next one round the ring", so the order here IS the wheel.
+const S7_RING = ['red', 'green', 'blue', 'yellow', 'purple']
+export const S7_COLOURS = S7_RING
+const RING = S7 ? S7_RING : AUT_RING
+const tOf = c => c.t || (S7 ? 'red' : 'ki')
 export const beats = (a, b) => RING[(RING.indexOf(a) + 1) % RING.length] === b
 // team combos: these pairs on the same team link up
 export const TEAM_COMBOS = [

@@ -327,3 +327,29 @@ All six Mythics now have a cutscene:
   Wide beams need a thin core — the card is the thing being looked at.
 - super-fx.js is imported in four places (battle.js, app.js, next/next.js, next/sigfx.html). They
   must all carry the same `?v=` tag or check.js fails: two copies of the module load otherwise.
+
+## Colour wheel — 2026-12-04
+
+Seven Stars uses the Legends wheel: **Red > Green > Blue > Yellow > Purple > Red**. Advantage is
+x1.3 damage, disadvantage x0.8 (the engine's existing numbers).
+
+Almost none of this was new code. `battle.js` already had a type ring, `beats()`, `matchup()`
+folded into the damage formula, the AI's switch scoring, and an ADVANTAGE/WEAKNESS tag in the
+arena HUD. Seven Stars simply had every card typed `ki`, so the layer was switched off. The ring
+is now `S7 ? S7_RING : AUT_RING`, and `beats()` is "the next one round the ring", so the order of
+`S7_RING` literally is the wheel.
+
+Colours are spread 6-7 per colour across the 33 cards, leaning on the character where it is
+obvious — Piccolo, Cell, Zarbon, Android 16 and the Saibamen are green, every Buu is purple.
+
+### The Buu saga finale is deliberate
+All three Buus are purple, so bringing yellow counters the entire final boss. That is the one
+fight where picking colours on purpose decides it. It also means the stage got much easier once
+colours landed, and it was retuned from 0.94 to 1.02.
+
+### Gotchas
+- `app.js` built the card pool with `t: ANIME[c.anime].type`, overwriting any colour on the card
+  (every DBZ card became `ki`). It now keeps `c.t` for `c.next` cards only, so the main game's
+  ring is untouched.
+- Re-run `tools/s7-story-sim.cjs` after any colour change. The four reference squads have fixed
+  colours, so a stage can swing hard just from what the enemy team happens to be.

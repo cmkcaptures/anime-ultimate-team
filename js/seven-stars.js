@@ -1,6 +1,6 @@
 // SEVEN STARS UI (Dragon Ball-only game at /next/). Deep Space treatment: dark navy, glow pools,
 // glass chamfered panels, cards shown as cards. Installed by app.js when window.AUT_NEXT is set.
-import { S7_SAGAS, stageId, storyProgress, clearStage, sagaCleared, sagaOpen, stageOpen } from './s7-story.js?v=s7u1'
+import { S7_SAGAS, stageId, storyProgress, clearStage, sagaCleared, sagaOpen, stageOpen } from './s7-story.js?v=s7col1'
 
 let X = null
 const SV = (d) => '<svg class="ss-ic" viewBox="0 0 48 48" aria-hidden="true">' + d + '</svg>'
@@ -27,6 +27,16 @@ const RNAME = { ...S7_RARITY, X: 'RAINBOW', E: 'EPIC', C: 'COMMON' }
 const rOf = c => (S7_RARITY[c?.r] ? c.r : 'R')
 const stars = n => '★'.repeat(Math.max(1, Math.min(7, n || 3)))
 // a card, shown as a card
+// The colour wheel, shown on the card so the counter is learnable without a wiki.
+const S7_WHEEL = ['red', 'green', 'blue', 'yellow', 'purple']
+const CNAME = { red: 'RED', green: 'GREEN', blue: 'BLUE', yellow: 'YELLOW', purple: 'PURPLE' }
+const beatsOf = t => S7_WHEEL[(S7_WHEEL.indexOf(t) + 1) % S7_WHEEL.length]
+const losesTo = t => S7_WHEEL[(S7_WHEEL.indexOf(t) + 4) % S7_WHEEL.length]
+function colourBlock(c) {
+  if (!c || !c.t || !CNAME[c.t]) return ''
+  return `<div class="ss-col c-${c.t}"><span class="lab">COLOUR</span><b>${CNAME[c.t]}</b>
+    <p>Strong against <i class="c-${beatsOf(c.t)}">${CNAME[beatsOf(c.t)]}</i> · Weak to <i class="c-${losesTo(c.t)}">${CNAME[losesTo(c.t)]}</i></p></div>`
+}
 // A Mythic's Ultimate is its whole point, so its rules go on the card, not just the flavour.
 // Extremes have no Ultimate at all and Sparkings use the generic ones, so this block only
 // shows for cards that actually carry a signature (card.ultD).
@@ -40,6 +50,7 @@ function sCard(c, { cls = '', w = '', name = true, key = true, ovr = false } = {
   return `<div class="sc r-${rOf(c)} ${cls}" style="${w ? 'width:' + w : ''}"${key ? ` data-key="${esc(c.key)}"` : ''}>
     <u style="background-image:url('${c.url}')"></u>
     <span class="rr">${RNAME[c.r] || 'CARD'}</span><span class="st">${stars(c.dia)}</span>
+    <span class="cl c-${esc(c.t || 'red')}"></span>
     ${ovr ? `<span class="ov">${c.ovr || 0}</span>` : ''}
     ${name ? `<span class="nm"><b>${esc(c.name)}</b><s>${esc(c.ver || '')}</s></span>` : ''}</div>`
 }
@@ -120,6 +131,7 @@ function squad(el) {
       <div class="ss-skill"><span class="lab">LEADER SKILL</span><b>${lead?.lead ? esc(lead.lead.cats.join(' & ').toUpperCase()) : '—'}</b>
         <ul>${lead?.lead ? `<li>+${lead.lead.pct}% HP</li><li>+${lead.lead.pct}% ATK &amp; DEF</li>${lead.lead.ki ? `<li>+${lead.lead.ki} Energy per turn</li>` : ''}` : '<li>No leader set</li>'}</ul></div>
       <div class="ss-z"><span class="lab cy">Z ABILITY</span><p>${esc((lead?.pas?.d || '').split('Z Ability:')[1] || '—')}</p></div>
+      ${colourBlock(lead)}
       ${sigBlock(lead)}
       ${rig}
       <div class="ss-pow"><span>SQUAD POWER</span><b>${power.toLocaleString()}</b></div>
@@ -190,6 +202,7 @@ function fighters(el) {
       ${cur.lead ? `<div class="ss-skill"><span class="lab">LEADER SKILL</span><b>${esc(cur.lead.cats.join(' & ').toUpperCase())}</b>
         <ul><li>+${cur.lead.pct}% HP</li><li>+${cur.lead.pct}% ATK &amp; DEF</li>${cur.lead.ki ? `<li>+${cur.lead.ki} Energy per turn</li>` : ''}</ul></div>` : ''}
       <div class="ss-z"><span class="lab cy">Z ABILITY</span><p>${esc((cur.pas?.d || '').split('Z Ability:')[1] || '—')}</p></div>
+      ${colourBlock(cur)}
       ${sigBlock(cur)}
       <button class="ss-btn y ss-save" data-ss="team"><b>EDIT SQUAD</b></button></aside>` : ''}
     <div class="ss-vig"></div>${bottomNav('cards')}`
@@ -331,6 +344,7 @@ function openProfile(key) {
         <div class="ss-prof-kit">
           <div class="ss-prof-mv"><span class="lab">SIGNATURE</span><b>${esc(c.mv || 'None')}</b>
             <p>${esc((c.tx && c.tx[0]) || 'No description yet.')}</p></div>
+          ${colourBlock(c)}
           ${sigBlock(c)}
           ${c.lead ? `<div class="ss-skill"><span class="lab">LEADER SKILL</span><b>${esc(c.lead.cats.join(' & ').toUpperCase())}</b>
             <ul><li>+${c.lead.pct}% HP</li><li>+${c.lead.pct}% ATK &amp; DEF</li>${c.lead.ki ? `<li>+${c.lead.ki} Energy per turn</li>` : ''}</ul></div>` : ''}

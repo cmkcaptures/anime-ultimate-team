@@ -42,9 +42,12 @@ export const S7_SAGAS = [
       { n: 2, name: "Majin Awakened", floor: 9, hp: 1.37, atk: 1.38, team: ["nx_fat_buu", "nx_dabura", "nx_vegeta_ssj"] },
       { n: 3, name: "Malice Incarnate", floor: 10, hp: 1.14, atk: 1.42, team: ["nx_super_buu", "nx_fat_buu", "nx_dabura"] },
       { n: 4, name: "He Took Gohan", floor: 11, hp: 1.06, atk: 1.46, ult: 30, team: ["nx_buuhan", "nx_super_buu", "nx_fat_buu"] },
-      // below 1.0 on purpose: all three Buus are Mythics, so their signature Ultimates already
-      // make this the hardest team in the game without any extra HP on top
-      { n: 5, name: "Pure Evil", floor: 14, hp: 0.94, atk: 1.55, ult: 50, boss: true, team: ["nx_kid_buu", "nx_super_buu", "nx_buuhan"] },
+      // This stage has been retuned twice and is sensitive: all three Buus are Mythics, so their
+      // signature Ultimates carry it, and the team is all-purple, so a squad that brings yellow
+      // counters the whole boss. That counter is deliberate - it is the one fight where picking
+      // colours on purpose is the difference - but it means the HP dial is steep here.
+      // Measured: 0.94 -> 100%, 1.02 -> 93%, 1.08 -> 73%, 1.15 -> 43%, 1.35 -> 0%.
+      { n: 5, name: "Pure Evil", floor: 14, hp: 1.02, atk: 1.55, ult: 50, boss: true, team: ["nx_kid_buu", "nx_super_buu", "nx_buuhan"] },
     ],
   },
 ]
