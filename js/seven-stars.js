@@ -1,6 +1,7 @@
 // SEVEN STARS UI (Dragon Ball-only game at /next/). Deep Space treatment: dark navy, glow pools,
 // glass chamfered panels, cards shown as cards. Installed by app.js when window.AUT_NEXT is set.
 import { thumbURL } from './cardkit.js?v=s7b2'
+import { CHRONICLES, chronById, ENDING_COUNT, BOSS_AB } from './chronicle.js?v=s7ch1'
 import { S7_SAGAS, stageId, storyProgress, clearStage, sagaCleared, sagaOpen, stageOpen } from './s7-story.js?v=s7c4'
 
 let X = null
@@ -737,7 +738,7 @@ function battles(el) {
       ${tile('story', 'story', 'STORY', 'FOUR SAGAS', storyDone + ' / ' + storyAll + ' STAGES CLEARED', byId('nx_goku_ssj_rage') || squadCards()[0])}
       ${tile('boss', 'boss', 'DAILY BOSS', 'NEW BOSS IN ' + (B ? fmtLeft(B.ends - Date.now()) : '-'), bc ? bc.name + ' · ' + bossLeft + ' / ' + B.tries + ' ATTEMPTS LEFT' : 'NO BOSS TODAY', bc, bossLeft > 0 ? bossLeft : 0)}
       ${tile('deadzone', 'dz', 'DEAD ZONE', 'THE HARDEST FIGHTS', dz ? dz.name.toUpperCase() + ' · ' + dzDone + ' / ' + dz.stages.length : 'LOCKED', dzBoss)}
-      ${tile('chronicle', 'chron', 'CHRONICLE BREAK', 'COMING SOON', 'YOUR OWN TEAM AGAINST HISTORY', null)}
+      ${tile('chronicle', 'chron', 'CHRONICLE BREAK', 'PLANET VEGETA', 'YOUR OWN TEAM AGAINST HISTORY', byId('nx_bardock'))}
     </div>
     <div class="ss-vig"></div>${bottomNav('battle')}`
   wire(el)
@@ -788,13 +789,94 @@ function deadZone(el) {
       pveFloor: st.n, pveFinal: st.final, s7arena: 'buu', rules: Object.assign({ weakTo: st.weak, weakB: st.weakB, resist: st.resist }, ...st.rules.map(r => r[2])) }) })
   wire(el)
 }
-// Chronicle Break: shell only. Micke is designing this mode himself - keep it empty until then.
+// ================= CHRONICLE BREAK =================
+// Your own squad drops into a decisive Dragon Ball moment and rewrites it. The data (scenes, choices,
+// fights, endings) lives in chronicle.js as s7 entries; the engine's chron* actions track progress.
+// Story text uses the main game's scene player (X.storyScene) and choice overlay (.chr-choice).
+let CSEL = null
+const S7CH = () => CHRONICLES.filter(c => c.s7)
+const chState = () => (X.ST().chron || X.P().chron || {})
+const SOON = [['NAMEK', 'THE FINAL FIVE MINUTES'], ['THE CELL GAMES', 'A SON SURPASSES HIS FATHER'], ['MAJIN VEGETA', 'THE PRINCE’S LAST CHOICE'], ['RESURRECTION ‘F’', 'THE GOLDEN EMPEROR']]
 function chronicle(el) {
   el.classList.add('ss-page', 'ss-chron-page')
-  el.innerHTML = `${scene('cell', [])}${layers('CHRONICLE', '#9fd8ff')}${topBar('CHRONICLE BREAK')}
-    <div class="md-empty glass ch2"><div class="ss-kick">CHRONICLE BREAK</div><h2>COMING SOON</h2>
-      <p>Take your own team back through the timeline and break history. This mode is being built.</p>
-      <button class="ss-btn c ch" data-ss="battle"><b>BACK TO BATTLES</b></button></div>
+  const C = CSEL && chronById(CSEL)
+  if (C) return chMoment(el, C)
+  const st = chState()
+  el.innerHTML = `${scene('saiyan', [])}${layers('CHRONICLE', '#ff4a2a')}${topBar('CHRONICLE BREAK')}
+    <div class="ch-hub"><div class="ch-head"><div class="ss-kick">時間干渉 · CHRONICLE BREAK</div><h2>REWRITE HISTORY</h2>
+      <p>Drop your own squad into the moments that decided Dragon Ball, and change how they end. Every path is a different fight. Every ending pays out once.</p></div>
+    <div class="ch-grid">${S7CH().map((C, i) => { const R = st[C.id] || { endings: [] }, tot = ENDING_COUNT(C), got = (R.endings || []).length, h = byId(C.hero), v = byId(C.villain)
+      return `<button class="ch-tile ch2" data-ch="${C.id}" style="--c1:${C.col};--c2:${C.col2};--i:${i}">
+        <i class="cht-v" style="background-image:url('${v ? turl(v.url) : ''}')"></i><i class="cht-h" style="background-image:url('${h ? turl(h.url) : ''}')"></i><i class="cht-g"></i>
+        <span class="cht-era">${esc(C.era)}</span><span class="cht-t"><b>${esc(C.name)}</b><em>${esc(C.title)}</em></span>
+        <span class="cht-p">${Array.from({ length: tot }, (_, k) => `<i class="${k < got ? 'on' : ''}"></i>`).join('')}<small>${got}/${tot} ENDINGS</small></span></button>` }).join('')}
+      ${SOON.map(([n, t]) => `<div class="ch-tile soon ch2"><span class="cht-era">COMING SOON</span><span class="cht-t"><b>${n}</b><em>${t}</em></span></div>`).join('')}</div></div>
     <div class="ss-vig"></div>${bottomNav('battle')}`
+  el.querySelectorAll('[data-ch]').forEach(b => b.onclick = () => { CSEL = b.dataset.ch; X.rerender() })
   wire(el)
+}
+const RULE_TXT = { dmg: v => '+' + v + '% damage', dr: v => v + '% less damage taken', spec: v => '+' + v + '% Special damage', ultStart: v => v + '% Ultimate gauge at start' }
+function chMoment(el, C) {
+  const R = chState()[C.id] || { node: 'start', endings: [] }, N = C.nodes[R.node] || C.nodes.start, ends = R.endings || []
+  const h = byId(C.hero), v = byId(C.villain)
+  const cast = lines => { const m = new Map(); for (const [w] of lines) { const c = byId(w); if (c) m.set(w, c) } return m }
+  const bg = v ? v.url : ''
+  const play = (lines, title, done) => lines && lines.length && X.storyScene ? X.storyScene(lines, title, bg, done, cast(lines), v) : done()
+  let panel = ''
+  if (N.type === 'choice') panel = `<div class="ss-kick">${R.node === 'start' ? 'STEP INTO THE MOMENT' : 'A NEW CHOICE'}</div><h3>${esc(N.title)}</h3><p>${R.node === 'start' ? 'The rift is open. What you do next decides how this ends.' : 'History is already bending. Choose how to finish it.'}</p>
+      <button class="ss-btn y ch" data-go-ch><b>${R.node === 'start' ? 'ENTER THE MOMENT' : 'CONTINUE'}</b></button>`
+  else if (N.type === 'fight') panel = `<div class="ss-kick">FIGHT${N.final ? ' · FINAL BATTLE' : ''}</div><h3>${esc(N.name)}</h3>
+      <div class="chm-foes">${N.enemy.map(byId).filter(Boolean).map(c => sCard(X.eff ? X.eff(c) : c, { name: false })).join('')}</div>
+      <ul class="chm-brief">${(N.brief || []).map(t => `<li>${esc(t)}</li>`).join('')}<li class="sc-x">Enemy HP x${N.hp} · ATK x${N.atk}</li></ul>
+      ${R.rules ? `<div class="chm-buff">YOUR EDGE: ${Object.entries(R.rules).map(([k, x]) => (RULE_TXT[k] || (() => k))(x)).join(' · ')}</div>` : ''}
+      ${N.final ? '<div class="chm-true">★ Win without losing a fighter to unlock the TRUE ENDING</div>' : ''}
+      <div class="chm-btns"><button class="ss-btn y ch" data-fight-ch><b>FIGHT</b></button><button class="ss-btn c ch" data-reset-ch><b>ABANDON PATH</b></button></div>`
+  else panel = `<div class="ss-kick">⏳ TIMELINE REWRITTEN</div><h3>${esc(N.name)}</h3><p>${esc(N.text)}</p><button class="ss-btn y ch" data-reset-ch><b>REWRITE IT AGAIN</b></button>`
+  // timeline: each starting choice and the nodes down its path
+  const paths = C.nodes.start.choices.map(ch => { const list = []; let k = ch.next, g = 0; while (k && C.nodes[k] && g++ < 12) { const n = C.nodes[k]; list.push([k, n]); k = n.type === 'choice' ? n.choices[0].next : n.next } return { ch, list } })
+  const tree = paths.map(p => `<div class="chm-path ${p.list.some(([k]) => k === R.node) ? 'on' : ''}"><span class="chm-lab">${esc(p.ch.label)}</span>${p.list.map(([k, n]) => { const d = n.type === 'ending' && ends.includes(n.id)
+    return `<span class="chm-node ${n.type} ${k === R.node ? 'cur' : ''} ${d ? 'done' : ''}"><i></i><small>${esc(n.type === 'fight' ? n.name : n.type === 'ending' ? (d ? n.name : '???') : n.title)}</small></span>` }).join('')}</div>`).join('')
+  const allE = [...Object.values(C.nodes).filter(n => n.type === 'ending'), C.trueEnding && { ...C.trueEnding, isTrue: 1 }].filter(Boolean)
+  const endRow = allE.map(E => { const got = ends.includes(E.id), rc = E.reward && E.reward.card && byId(E.reward.card), rw = E.reward || {}
+    const pay = [rw.coins && rw.coins.toLocaleString() + ' COINS', rw.premium && rw.premium + ' PREMIUM DROPS'].filter(Boolean).join(' · ')
+    return `<div class="chm-end ${got ? 'got' : ''} ${E.isTrue ? 'true' : ''}">${rc ? sCard(rc, { cls: got ? '' : 'unowned' }) : `<div class="chm-pay"><b>${pay || 'REWARD'}</b></div>`}
+      <small>${E.isTrue ? '★ TRUE ENDING' : 'ENDING'}</small><b>${got ? esc(E.name) : '???'}</b><em>${rc ? esc(rc.name + ' · ' + rc.ver) : esc(pay)}</em></div>` }).join('')
+  el.innerHTML = `${scene(C.arena || 'saiyan', [])}${layers('CHRONICLE', C.col)}${topBar('CHRONICLE BREAK')}
+    <div class="chm" style="--c1:${C.col};--c2:${C.col2}">
+      <button class="chm-back" data-back-ch>‹ ALL MOMENTS</button>
+      <div class="chm-banner ch2"><i class="chb-v" style="background-image:url('${v ? v.url : ''}')"></i><i class="chb-h" style="background-image:url('${h ? h.url : ''}')"></i><i class="chb-g"></i>
+        <div class="chb-t"><small>${esc(C.era)} · CHRONICLE BREAK</small><h2>${esc(C.name)}</h2><em>${esc(C.title)}</em></div></div>
+      <div class="chm-cols"><div class="chm-left">
+        <div class="chm-canon glass ch2"><small>ORIGINAL HISTORY</small><p>${esc(C.canon)}</p></div>
+        <div class="chm-tree glass ch2"><div class="ss-kick">TIMELINE</div><div class="chm-root ${R.node === 'start' ? 'cur' : ''}"><i></i><b>THE MOMENT</b></div>${tree}</div></div>
+        <div class="chm-act glass ch2 ${N.type}">${panel}</div></div>
+      <div class="chm-ends"><div class="ss-kick">ENDINGS · ${ends.length}/${allE.length}</div><div class="chm-erow">${endRow}</div></div>
+    </div><div class="ss-vig"></div>${bottomNav('battle')}`
+  el.querySelector('[data-back-ch]').onclick = () => { CSEL = null; X.rerender() }
+  const go = el.querySelector('[data-go-ch]'); if (go) go.onclick = () => play(N.scene, N.title, () => chChoice(C, N))
+  const rs = el.querySelector('[data-reset-ch]'); if (rs) rs.onclick = async () => { if (N.type === 'fight' && !confirm('Abandon this path and go back to the start of the moment?')) return; await X.act('chronReset', { id: C.id }); X.rerender() }
+  const fb = el.querySelector('[data-fight-ch]'); if (fb) fb.onclick = () => { const t = needSquad(); if (!t) return
+    play(N.scene, N.name, () => X.startBattle({
+      mode: 'chronicle', id: 'chron:' + C.id + ':' + R.node, label: 'CHRONICLE BREAK', name: N.name, level: 5, boost: 1, hp: N.hp, atk: N.atk,
+      team: N.enemy.map(id => 'Next/' + id + '.webp'), playerTeam: t, rules: N.rules || {}, encounter: N.encounter,
+      bossAb: N.bossAb ? { id: N.bossAb, ...BOSS_AB[N.bossAb], ...(N.abName ? { name: N.abName, warn: '⚠ ' + N.abName + ' INCOMING · GUARD!' } : {}) } : null,
+      turnLimit: N.turnLimit, limitText: N.limitText, fury: N.fury, youRules: R.rules ? { ...R.rules } : null,
+      chronicle: { id: C.id, node: R.node }, s7arena: C.arena || 'saiyan' })) }
+  wire(el)
+}
+// the decision screen: the main game's .chr-choice overlay, fed S7 art
+function chChoice(C, N) {
+  const o = document.createElement('div'); o.className = 'chr-choice s7-choice'
+  o.style.setProperty('--c1', C.col); o.style.setProperty('--c2', C.col2)
+  const v = byId(C.villain)
+  o.innerHTML = `<i class="cc-bg" style="background-image:url('${v ? v.url : ''}')"></i><i class="cc-rift"></i><header><small>⏳ DECISIVE MOMENT</small><b>${esc(N.title)}</b><span>Choose how history changes.</span></header><div class="cc-row"></div><button class="cc-x">✕</button>`
+  const row = o.querySelector('.cc-row')
+  N.choices.forEach((ch, i) => {
+    const a = byId(ch.art), b = document.createElement('button'); b.className = 'cc-opt'; b.style.animationDelay = (i * .12) + 's'
+    b.innerHTML = `<i class="cc-art" style="background-image:url('${a ? a.url : ''}');background-position:${Math.round(((a && a.fx) ?? .5) * 100)}% ${Math.round(((a && a.fy) ?? .25) * 100)}%"></i><i class="cc-glow"></i><span class="cc-tag">${ch.tag}</span><span class="cc-txt"><b>${esc(ch.label)}</b><em>${esc(ch.desc)}</em></span><span class="cc-pick">CHOOSE ›</span>`
+    b.onclick = async () => { o.classList.add('picked'); b.classList.add('chosen'); const r = await X.act('chronChoose', { id: C.id, choice: ch.id }); setTimeout(() => { o.remove(); if (r.error) X.toast(r.error); X.rerender() }, 650) }
+    row.append(b)
+  })
+  o.querySelector('.cc-x').onclick = () => o.remove()
+  document.body.append(o)
 }

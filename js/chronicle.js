@@ -487,6 +487,66 @@ CHRONICLES.push({
   },
   trueEnding: { id: 'true', name: 'THE STRONGEST UNIVERSE', text: 'Not one fighter fell. Zeno laughs, and all the universes come back.', reward: { premium: 4, gearShards: 4000, card: 'goku_frieza_vs_jiren' } },
 })
+
+// ---- SEVEN STARS chronicles (s7: true). Only the Seven Stars hub lists these; the main game skips them.
+// Fights scale with hp/atk (s7StageScale) instead of boost. Speakers are S7 card ids; anything else is a plain name.
+CHRONICLES.push({
+  id: 'planet_vegeta', s7: true, anime: 'DBZ', era: 'BARDOCK · THE FATHER OF GOKU', name: 'PLANET VEGETA', title: 'THE DAY THE SAIYANS FELL', hero: 'nx_bardock', villain: 'nx_frieza_1st', col: '#ff4a2a', col2: '#7a1fd6', arena: 'saiyan',
+  canon: 'Frieza calls every Saiyan home and destroys Planet Vegeta with a single Supernova. Bardock, who saw it coming, dies alone fighting him. Only a baby in a space pod escapes.',
+  nodes: {
+    start: { type: 'choice', title: 'ONE HOUR BEFORE THE END',
+      scene: [
+        ['Narrator', 'Planet Vegeta. Every Saiyan in the galaxy has been ordered home. The sky is red, and nobody is looking up.'],
+        ['nx_bardock', 'I’ve seen it. Frieza. A ball of light the size of a moon. All of us, gone.'],
+        ['nx_dodoria', 'Lord Frieza, the monkeys are all gathered. Just like you wanted.'],
+        ['nx_frieza_1st', 'Good. I do so hate leaving a mess half-finished. One shot, Dodoria. Not a single Saiyan survives.'],
+        ['nx_bardock', 'Nobody believes me. Fine. Then I’ll stop him myself.'],
+        ['Narrator', 'A rift tears open above the capital. Your team drops onto a dying world.'],
+        ['nx_bardock', 'Who the hell are you? Doesn’t matter. If you’re not with Frieza, you’re with me.'],
+      ],
+      choices: [
+        { id: 'rally', tag: 'CANON+', label: 'RALLY THE SAIYANS', desc: 'Break the Frieza Force squad holding the capital, prove Bardock right, then face Frieza with his crew behind you.', next: 'a1', art: 'nx_bardock' },
+        { id: 'ship', tag: 'COUNTDOWN', label: 'HIT FRIEZA’S SHIP', desc: 'Storm the flagship before the Supernova is ready. Fast, brutal, and the clock never stops.', next: 'b1', art: 'nx_zarbon' },
+        { id: 'alone', tag: 'HARDEST', label: 'GO WITH BARDOCK', desc: 'No army, no plan. Fly straight up with Bardock and meet Frieza in orbit. No allies, no buffs.', next: 'c1', art: 'nx_frieza_1st' },
+      ] },
+    // ---- PATH A: Rally the Saiyans ----
+    a1: { type: 'fight', name: 'THE OCCUPATION', enemy: ['nx_dodoria', 'nx_zarbon', 'nx_saibamen'], hp: 1.6, atk: 1.15,
+      brief: ['Frieza’s elite are holding the capital. Break them so the Saiyans believe Bardock.'],
+      scene: [['nx_dodoria', 'Bardock! You were supposed to die on Kanassa.'], ['nx_bardock', 'Yeah. I came back to return the favour.']],
+      next: 'a_ally' },
+    a_ally: { type: 'choice', title: 'THE SAIYANS ANSWER',
+      scene: [['nx_bardock', 'Dodoria’s down. Now they’re listening.'], ['nx_bardock', 'Tora, Fasha, the whole crew is here. Tell me how you want this done.'], ['Narrator', 'Choose how Bardock’s crew fights beside you.']],
+      choices: [
+        { id: 'pride', tag: 'OFFENSE', label: 'SAIYAN PRIDE', desc: 'The crew charges first. Your whole team deals +20% damage.', next: 'a2', youRules: { dmg: 20 }, art: 'nx_bardock' },
+        { id: 'shield', tag: 'DEFENSE', label: 'HOLD THE LINE', desc: 'The crew takes the hits meant for you. Your team takes 18% less damage.', next: 'a2', youRules: { dr: 18 }, art: 'nx_bardock' },
+        { id: 'javelin', tag: 'BURST', label: 'RIOT JAVELIN', desc: 'Bardock charges your Ultimates. Start with 60% Ultimate gauge and +15% Special damage.', next: 'a2', youRules: { spec: 15, ultStart: 60 }, art: 'nx_bardock' },
+      ] },
+    a2: { type: 'fight', name: 'SUPERNOVA', enemy: ['nx_frieza_1st', 'nx_zarbon', 'nx_dodoria'], hp: 0.9, atk: 1.45, bossAb: 'deathball', abName: 'SUPERNOVA', turnLimit: 15, limitText: 'PLANET VEGETA FALLS', fury: 1, final: 1,
+      brief: ['Frieza comes down himself. The planet falls after 15 turns.', 'Every 3rd turn: SUPERNOVA. Guard that turn or lose 30% of your team’s HP.', 'When your first fighter falls, your team gets Saiyan Fury: +25% damage and no colour disadvantage.'],
+      scene: [['nx_frieza_1st', 'An uprising? How tiresome. I’ll end it the way I end everything.'], ['nx_bardock', 'This is for every Saiyan you ever used, Frieza!']],
+      next: 'end_pod' },
+    // ---- PATH B: Hit the ship ----
+    b1: { type: 'fight', name: 'BOARDING THE FLAGSHIP', enemy: ['nx_zarbon', 'nx_dodoria', 'nx_cui'], hp: 0.8, atk: 1.25, turnLimit: 10, limitText: 'THE SUPERNOVA IS READY',
+      brief: ['Fight through the bridge crew in 10 turns, before the Supernova finishes charging.'],
+      scene: [['nx_zarbon', 'Intruders on the bridge? How ugly. Kill them quietly, we have a planet to destroy.']],
+      next: 'b2' },
+    b2: { type: 'fight', name: 'THE EMPEROR’S THRONE', enemy: ['nx_frieza_1st', 'nx_zarbon'], hp: 0.9, atk: 1.5, bossAb: 'deathball', abName: 'SUPERNOVA', turnLimit: 12, limitText: 'FRIEZA FIRES ANYWAY', encounter: 'second-phase', final: 1,
+      brief: ['Frieza on his own ship. You have 12 turns.', 'Every 3rd turn: SUPERNOVA. Guard or lose 30% of your team’s HP.', 'When you first beat Frieza he returns at 35% HP with a full Ultimate gauge.'],
+      scene: [['nx_frieza_1st', 'You broke into MY ship? Do you have any idea who I am?'], ['Narrator', 'Below you, an entire planet is still waiting to die.']],
+      next: 'end_ship' },
+    // ---- PATH C: Alone with Bardock ----
+    c1: { type: 'fight', name: 'ONE MAN AGAINST AN EMPIRE', enemy: ['nx_frieza_1st', 'nx_zarbon', 'nx_dodoria'], hp: 0.85, atk: 1.6, bossAb: 'deathball', abName: 'SUPERNOVA', turnLimit: 14, limitText: 'PLANET VEGETA FALLS', final: 1,
+      brief: ['No allies and no buffs. Frieza’s full guard is with him.', 'Every 3rd turn: SUPERNOVA. Guard or lose 30% of your team’s HP.', 'The planet falls after 14 turns.'],
+      scene: [['nx_bardock', 'This is it. Everything I saw ends right here, unless we change it.'], ['nx_frieza_1st', 'Look, Zarbon. A monkey brought friends. How touching.']],
+      next: 'end_alone' },
+    // ---- ENDINGS ----
+    end_pod: { type: 'ending', id: 'pod', name: 'THE LAST POD', text: 'The Supernova still falls, but Bardock’s crew holds Frieza long enough. A pod carrying his son clears orbit untouched. Bardock smiles. Somebody gets to finish this.', reward: { coins: 30000, card: 'nx_bardock' } },
+    end_ship: { type: 'ending', id: 'ship', name: 'THE FLAGSHIP BURNS', text: 'Frieza’s flagship goes down over the red sky. The Supernova is never fired. For now, Planet Vegeta still turns.', reward: { coins: 40000, premium: 2 } },
+    end_alone: { type: 'ending', id: 'alone', name: 'THE VISION WAS WRONG', text: 'Bardock fought the future he saw and won. The Saiyans never learn how close they came.', reward: { coins: 40000, premium: 2 } },
+  },
+  // clear any FINAL fight without losing a fighter
+  trueEnding: { id: 'true', name: 'THE SAIYAN WHO SURVIVED', text: 'Not one fighter fell. Bardock lives, Planet Vegeta lives, and somewhere a different future begins.', reward: { premium: 3, card: 'nx_bardock_whatif' } },
+})
 export const BOSS_AB = {
   deathball: { name: 'DEATH BALL', warn: '⚠ DEATH BALL INCOMING · GUARD!' },
   tbb: { name: 'TAILED BEAST BOMB', warn: '⚠ TAILED BEAST BOMB · BENCH TARGETED!' },

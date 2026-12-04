@@ -561,3 +561,9 @@ so they keep their state, handlers and the radio panel.
 - cards-list.json: the new DBS cards use anime DBZ (cardkit has no DBS tag).
 - S7 card faces no longer show the grade letter (C/B/A/S/Z): face() sets noGrade, and cardkit skips the letter and adds it to the thumbnail cache key. Tags: cardkit s7b2, battle s7w4, seven-stars.js s7d11, app.js s7d12.
 - S7 Fighters page: OWNED / ALL CARDS toggle. ALL shows unowned cards greyed out with a NOT OWNED tag, and the showcase says where they come from instead of ADD TO SQUAD. Tags: seven-stars.js s7d12, app.js s7d13, css s7d8.
+
+## 2026-12-04 · S7 Chronicle Break: Planet Vegeta
+- chronicle.js: new s7 entry planet_vegeta (3 paths, ally choice on path A, SUPERNOVA = deathball renamed via abName, turn limits, fury, 3 endings + true ending). Old hub (chronicle-ui) skips s7 entries.
+- seven-stars.js: chronicle() hub + chMoment() + chChoice(). Uses the old scene player (X.storyScene, exported from battle.js) and the .chr-choice overlay. Fights: mode chronicle, hp/atk scaling, s7arena saiyan; battle routes back to chronicle after.
+- Cards: nx_bardock (L red ATTACK, ending THE LAST POD) and nx_bardock_whatif (M blue ALL AROUND, TRUE ENDING), src chronicle. Art atg/L_nx_bardock, atg/M_nx_bardock_whatif.
+- Tuning: tools/s7-chron-tune.cjs (top/mid/early squads, guarded Supernova 12% every 3rd turn, turn limits). Finals set about 0.9x the best squad threshold.

@@ -1,6 +1,6 @@
 import { S7, isTurnPve, installTurnSide, canTurnSwitch, turnSwitchLeaving, beginTurnSide, damageTurnGauge, fixedTurnHand, preserveRunHp, baselineTurnEnemies, choosePveLineup } from './pve-turns.js?v=s7k1'
 import { batchTax, batchDefense, batchTag, batchSpecial, batchUltimate, rewriteLethalHit, batchSupportSpecial } from './first-batch.js?v=balance-pass-1'
-import { chroniclePage } from './chronicle-ui.js?v=nc1'
+import { chroniclePage } from './chronicle-ui.js?v=s7ch1'
 import { superCut, hasSuper } from './super-fx.js?v=s7sig7'
 import { ultraCut, victoryPose, teamCut } from './ult-fx.js?v=claude-ta-2'
 import { CRUCIBLE_STAGES, CRUCIBLE_ITEMS, crucibleReward, crucibleRewardText } from './crucible.js?v=claude-gshard'
@@ -27,6 +27,7 @@ import { nextTransformation, enterTransformation, advanceFormTurn } from './tran
 
 let X = null // app context: { h, $, cardImg, eff, BYKEY, POOL, P, act, go, toast, tierCol, ANAME }
 export function initBattle(ctx) { X = ctx }
+export const storyScene = (...a) => scene(...a)
 
 // ---------------- type matchups: each type beats the next one in the ring ----------------
 const AUT_RING = ['ki', 'curse', 'chak', 'haki', 'mana', 'quirk', 'ego', 'breath', 'nen', 'magic', 'devil', 'stand', 'ghoul', 'reiatsu', 'kaiju', 'psychic', 'flame', 'hero']
@@ -4070,7 +4071,7 @@ export function startBattle(stage) {
     if (immediate) ov.remove()
     else { ov.classList.add('out'); setTimeout(() => ov.remove(), 300) }
     // Seven Stars story stages came from the Story screen, so that is where CONTINUE belongs
-    if (route) X.go(stage.s7 ? 'story' : S7 ? 'home' : stage.pvp ? 'players' : 'battle')
+    if (route) X.go(stage.s7 ? 'story' : S7 && stage.chronicle ? 'chronicle' : S7 ? 'home' : stage.pvp ? 'players' : 'battle')
   }
 
   // safety net: nobody can sit on 0 HP without being knocked out, and a KO'd active fighter is always replaced

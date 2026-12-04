@@ -1,5 +1,5 @@
 // CHRONICLE BREAK UI: hub -> moment -> scene -> choice -> fight briefing -> ending.
-import { CHRONICLES, COMING, chronById, ENDING_COUNT, BOSS_AB } from './chronicle.js?v=top2'
+import { CHRONICLES, COMING, chronById, ENDING_COUNT, BOSS_AB } from './chronicle.js?v=s7ch1'
 let SEL = null
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
 export function chroniclePage(el, ctx) {
@@ -9,7 +9,7 @@ export function chroniclePage(el, ctx) {
   const hub = X.h('section', 'chr-hub')
   hub.innerHTML = `<div class="chr-rift"><i></i><i></i><i></i></div><header class="chr-head"><small>時間干渉 · CHRONICLE BREAK</small><h2>REWRITE HISTORY</h2><p>Drop your team into the most decisive moments in anime and change how they end. Every choice opens a different fight. Every ending is yours to collect.</p></header><div class="chr-grid"></div>`
   const grid = hub.querySelector('.chr-grid')
-  for (const C of CHRONICLES) {
+  for (const C of CHRONICLES.filter(C => !C.s7)) {
     const R = state[C.id] || { endings: [] }, tot = ENDING_COUNT(C), got = (R.endings || []).length, hero = card(C.hero), vil = card(C.villain)
     const b = X.h('button', 'chr-moment')
     b.style.setProperty('--c1', C.col); b.style.setProperty('--c2', C.col2)
