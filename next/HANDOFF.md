@@ -517,3 +517,12 @@ so they keep their state, handlers and the radio panel.
 - Each page sets --pa/--pb (home orange/pink, squad cyan, story orange, fighters purple, summon pink, shop teal, missions blue). .glass panels, .ss-kick, ticker, grid and an .ss-amb::after corner wash use them.
 - Nav tabs coloured by data-ss (--nc). Scene sky/art/fog stronger, vignette lighter. Layout unchanged (user wants to keep this UI).
 - css s7c1.
+
+## 2026-12-04 Modes: Daily Boss, Dead Zone, Chronicle shell
+- PAGES.battle in S7 = battles() hub (4 tiles). PAGES.boss / deadzone / chronicle.
+- Daily Boss: engine bossToday() already picks from S7 Mythics; page launches mode 'boss' (hpMult 45, bossAb) - battle reports dmg via act('battle').
+- Dead Zone: engine S7_DEADZONES (id s7dz1 'Nightmare Sagas', 5 stages, S7 villains, coins-only rewards); dzList() = NEXT ? S7_DEADZONES : DEADZONES. Boosts 2.6-3.1 are a FIRST PASS - not simmed yet; tune like AUT DZ (x3.2 method).
+- Gear/gear-shard rewards from boss/DZ skipped when NEXT (S7 has no gear yet).
+- Chronicle Break: empty COMING SOON shell on purpose - Micke is designing it.
+- byId() helper: some S7 keys aren't Next/<id>.webp (goku is .jpg), so modes look enemies up by id.
+- tags: engine s7d2, app s7d1, seven-stars.js s7d1, css s7d1.

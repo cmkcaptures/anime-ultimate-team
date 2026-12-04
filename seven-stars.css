@@ -1443,3 +1443,58 @@ body:has(#arena) .ss-amb, body:has(#arena) .ss-scene, body:has(#arena) .ss-tick 
 .mi-bar i { background: linear-gradient(90deg, var(--pa), var(--pb)) }
 /* lite mode keeps colour (it's static) but drops the wash */
 .s7-lite .ss-amb::after { display: none }
+
+/* ================= Battles hub + modes ================= */
+.ss-bat-page { --pa: #ff4a5a; --pb: #ff9a2f } .ss-boss-page { --pa: #ff4a5a; --pb: #b46bff }
+.ss-dz-page { --pa: #ff3a4a; --pb: #7a1030 } .ss-chron-page { --pa: #9fd8ff; --pb: #5f7aff }
+.bt-grid { position: absolute; left: 3vw; right: 3vw; top: 11vh; bottom: 14vh; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 1.8vh 1.4vw; z-index: 5 }
+.bt-t { position: relative; border: 0; cursor: pointer; overflow: hidden; text-align: left; color: #fff; padding: 0; animation: ssUpIn .45s cubic-bezier(.2,1.2,.3,1) both }
+.bt-t:nth-child(2) { animation-delay: .06s } .bt-t:nth-child(3) { animation-delay: .12s } .bt-t:nth-child(4) { animation-delay: .18s }
+.bt-t .bt-art { position: absolute; right: 0; top: 0; bottom: 0; width: 55%; background: center 18% / cover no-repeat;
+  -webkit-mask: linear-gradient(90deg, #0000, #000 45%); mask: linear-gradient(90deg, #0000, #000 45%); opacity: .85; transition: transform .3s }
+.bt-t:hover .bt-art { transform: scale(1.05) }
+.bt-tx { position: absolute; left: 3vh; bottom: 3vh; z-index: 2; display: grid; gap: .6vh }
+.bt-tx small { font: 700 1.3vh/1 'Barlow Condensed', Inter; letter-spacing: .24em; color: var(--tc) }
+.bt-tx b { font: italic 900 7vh/.9 'Sofia Sans Extra Condensed', Anton, sans-serif; letter-spacing: -.01em; text-shadow: 0 .4vh 2vh #000a }
+.bt-tx span { font: 700 1.5vh/1 'Barlow Condensed', Inter; letter-spacing: .14em; color: #dfeaf7 }
+.bt-t.story { --tc: #ffc83a; background: linear-gradient(120deg, #4a2408f0, #1a0c06e6) } .bt-t.boss { --tc: #ff6a7a; background: linear-gradient(120deg, #4a0a18f0, #16060ce6) }
+.bt-t.dz { --tc: #ff3a4a; background: linear-gradient(120deg, #2a0410f0, #0a0206e6); box-shadow: inset 0 0 0 1px #ff3a4a66 }
+.bt-t.chron { --tc: #9fd8ff; background: linear-gradient(120deg, #0e2448f0, #060c1ae6); opacity: .8 }
+.bt-t .ss-badge { top: 1.4vh; right: 1.4vh }
+/* daily boss */
+.ss-boss-page .bs-card { position: absolute; left: 6vw; top: 12vh; z-index: 5; animation: ssfFloat 4s ease-in-out infinite }
+.ss-boss-page .bs-card .sc { width: 40vh }
+.bs-info { position: absolute; left: 36vw; right: 4vw; top: 11vh; padding: 2.6vh 3vh; z-index: 5; animation: ssIn .5s ease-out both }
+.bs-info h2 { margin: .6vh 0 0; font: italic 900 7vh/.9 'Sofia Sans Extra Condensed', Anton, sans-serif; color: #fff }
+.bs-ver { font: 700 1.6vh/1 'Barlow Condensed'; letter-spacing: .2em; color: #ffb0b8 }
+.bs-ab { margin: 1.8vh 0 1.2vh; padding: 1.2vh 1.4vh; background: #ff4a5a1f; border-left: .4vh solid #ff4a5a; display: grid; gap: .4vh }
+.bs-ab b { font: italic 900 2.4vh/1 'Sofia Sans Extra Condensed', Anton; color: #ff8a96 } .bs-ab span, .bs-p { font: 600 1.45vh/1.45 Inter; color: #d4e0ee }
+.bs-stats { display: flex; gap: 1vh; margin: 1.6vh 0 } .bs-stats span { flex: 1; padding: 1.2vh; background: #ffffff0d; font: 700 1.1vh/1.4 Inter; letter-spacing: .16em; color: #9fb4cc }
+.bs-stats b { display: block; font: italic 900 3.4vh/1 'Sofia Sans Extra Condensed', Anton; color: #fff; letter-spacing: 0 }
+.bs-go { position: relative; height: 6.6vh; width: 100% }
+.bs-rw { position: absolute; left: 36vw; right: 4vw; bottom: 13vh; display: flex; gap: 1vh; z-index: 5 }
+.bs-t { flex: 1; padding: 1.2vh; display: grid; gap: .3vh; text-align: center } .bs-t b { font: italic 900 2.6vh/1 'Sofia Sans Extra Condensed', Anton; color: #fff }
+.bs-t small { font: 700 1vh/1 Inter; letter-spacing: .2em; color: #9fb4cc } .bs-t span { font: 600 1.2vh/1.3 Inter; color: #d4e0ee }
+.bs-t.got { box-shadow: inset 0 0 0 1px #2fe08a } .bs-t.got span { color: #2fe08a }
+/* dead zone */
+.dz-head { position: absolute; left: 3vw; top: 9.5vh; z-index: 5 } .dz-head h2 { margin: .4vh 0; font: italic 900 5.2vh/.95 'Sofia Sans Extra Condensed', Anton; color: #fff }
+.dz-head small { font: 700 1.3vh/1 'Barlow Condensed'; letter-spacing: .16em; color: #ff9aa4 }
+.dz-list { position: absolute; left: 3vw; right: 3vw; top: 22vh; bottom: 13vh; overflow-y: auto; display: grid; gap: 1.2vh; align-content: start; z-index: 5; scrollbar-width: thin }
+.dz-st { display: grid; grid-template-columns: 16vh 1fr 18vh; min-height: 15vh; animation: ssUpIn .45s ease-out calc(var(--i) * .06s) both; border-left: .4vh solid #ff3a4a }
+.dz-st.final { border-left-color: #ffc83a; box-shadow: inset 0 0 0 1px #ffc83a55 } .dz-st.locked { opacity: .45 } .dz-st.done { border-left-color: #2fe08a }
+.dz-art { background: center 15% / cover no-repeat; position: relative } .dz-art span { position: absolute; left: .8vh; top: .8vh; padding: .3vh .8vh; background: #000c; font: 800 1.2vh/1 Inter; letter-spacing: .14em; color: #ff6a7a }
+.dz-body { padding: 1.4vh 2vh; display: grid; gap: .6vh; align-content: center }
+.dz-body > b { font: italic 900 3vh/1 'Sofia Sans Extra Condensed', Anton; color: #fff } .dz-body > b em { font-size: 1.6vh; color: #2fe08a; font-style: normal }
+.dz-foes { font: 700 1.4vh/1 'Barlow Condensed'; letter-spacing: .1em; color: #ffb0b8 } .dz-foes i { color: #ff6a7a; font-style: normal }
+.dz-rules { display: flex; flex-wrap: wrap; gap: .6vh } .dz-rules span { padding: .4vh .8vh; background: #ff3a4a22; font: 600 1.2vh/1.2 Inter; color: #f0d4d8 } .dz-rules b { color: #ff8a96 }
+.dz-weak { font: 700 1.25vh/1 Inter; letter-spacing: .08em; color: #8fe9c8 } .dz-weak i { color: #6fb8a0; font-style: normal }
+.dz-tip { font: 500 1.3vh/1.4 Inter; color: #b9c8d8; font-style: italic }
+.dz-side { display: grid; align-content: center; gap: 1vh; padding: 1.4vh } .dz-rw { font: 800 1.4vh/1 'Barlow Condensed'; color: #ffc83a; text-align: center }
+.dz-side .ss-btn { position: relative; height: 5.6vh; border: 0; cursor: pointer; clip-path: polygon(1vh 0, 100% 0, calc(100% - 1vh) 100%, 0 100%); justify-items: center; padding: 0 }
+.dz-side .ss-btn b { font: italic 900 2.6vh/1 'Sofia Sans Extra Condensed', Anton; color: #0b1020 }
+.dz-side .ss-btn.c { background: linear-gradient(100deg, #ff6a7a, #d02a40) } .dz-side .ss-btn.y { background: linear-gradient(100deg, #ffd23a, #f0a000) }
+/* empty / coming soon */
+.md-empty { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); width: min(70vw, 80vh); padding: 4vh; text-align: center; z-index: 5 }
+.md-empty h2 { font: italic 900 7vh/1 'Sofia Sans Extra Condensed', Anton; color: #fff; margin: 1vh 0 } .md-empty p { font: 600 1.6vh/1.5 Inter; color: #c4d6ea }
+.md-empty .ss-btn { position: relative; height: 5.6vh; width: 30vh; margin: 2vh auto 0; border: 0; cursor: pointer; justify-items: center; padding: 0; background: linear-gradient(100deg, #7fdcff, #2fa8f0); clip-path: polygon(1vh 0, 100% 0, calc(100% - 1vh) 100%, 0 100%) }
+.md-empty .ss-btn b { font: italic 900 2.4vh/1 'Sofia Sans Extra Condensed', Anton; color: #0b1020 }

@@ -937,6 +937,31 @@ const PKZONE = { id: 'pk1', name: 'League Gauntlet', sub: 'Dead Zone · Pokémon
     reward: { coins: 50000, premium: 3, shards: 5000, tickets: 10 } },
 ] }
 const DEADZONES = [REDZONE, DARKT, DBZONE, PKZONE, ...LAST_DOOR_ZONES, ...NEW_GEN_ZONES]
+// Seven Stars Dead Zone: its own villains, its own zone id, never mixed with the main game's zones.
+// Coins only for now (no packs/shards S7 can't use). Boosts are a first pass - tune with real runs.
+const S7_DEADZONES = [{ id: 's7dz1', name: 'Nightmare Sagas', sub: 'Dead Zone · Seven Stars', stages: [
+  { n: 1, name: 'Great Ape Rampage', boss: 'nx_great_ape_vegeta', enemy: ['nx_great_ape_vegeta', 'nx_nappa', 'nx_vegeta_saiyan'], boost: 2.6,
+    rules: [['Full Moon', 'Enemies deal +20% damage', { dmg: 20 }], ['Galick Pressure', 'Enemy Strikes pierce Guard', { pierceStrike: 1 }]],
+    weak: ['Earthlings', 'Namekians'], weakB: 50, resist: 40, tip: 'The Great Ape hits everything at once. Earthlings and Namekians hit back hardest - cut the tail, then the prince.',
+    reward: { coins: 15000 } },
+  { n: 2, name: 'The Ginyu Force', boss: 'nx_ginyu_force', enemy: ['nx_ginyu_force', 'nx_frieza_1st', 'nx_zarbon'], boost: 2.7,
+    rules: [['Fighting Poses', 'Enemies take 10% less damage', { dr: 10 }], ['Elite Squad', 'Enemy Specials deal +30%', { spec: 30 }]],
+    weak: ['Saiyans'], weakB: 55, resist: 40, tip: 'Five elites as one card. Saiyans break their poses fastest.',
+    reward: { coins: 20000 } },
+  { n: 3, name: "The Emperor's Fury", boss: 'nx_frieza_final', enemy: ['nx_frieza_final', 'nx_frieza_1st', 'nx_cui'], boost: 2.8,
+    rules: [['Rising Anger', 'Enemies get +7% damage every turn (up to +56%)', { ramp: 7, rampMax: 56 }], ['Death Beam', 'Enemy Strikes pierce Guard', { pierceStrike: 1 }]],
+    weak: ['Saiyans', 'Son Family'], weakB: 60, resist: 40, tip: 'Frieza gets angrier every turn. End it fast - Son Family and Saiyans burst him down.',
+    reward: { coins: 25000 } },
+  { n: 4, name: 'The Perfect Games', boss: 'nx_android17_18', enemy: ['nx_android17_18', 'nx_cell_1st', 'nx_android16'], boost: 2.9,
+    rules: [['Absorption', 'Enemies survive their first KO', { endure: 1 }], ['Infinite Energy', 'Enemies take 10% less damage', { dr: 10 }]],
+    weak: ['Hybrid Saiyans', 'Future Fighters'], weakB: 60, resist: 40, tip: 'Every android comes back once. Hybrid Saiyans and Future fighters finish them twice.',
+    reward: { coins: 30000 } },
+  { n: 5, name: 'Pure Destruction', boss: 'nx_kid_buu', final: true, enemy: ['nx_kid_buu', 'nx_super_buu', 'nx_buuhan'], boost: 3.1,
+    rules: [['Pure Chaos', 'Enemies deal +20% damage', { dmg: 20 }], ['Regeneration', 'Enemies survive their first KO', { endure: 1 }], ['Planet Burst', 'Enemy Specials deal +30%', { spec: 30 }]],
+    weak: ['Fused Beings', 'Saiyans'], weakB: 65, resist: 40, tip: 'The hardest fight in Seven Stars. Every Buu regenerates once. Only a fused or full-Saiyan burst wins it.',
+    reward: { coins: 60000 } },
+] }]
+const dzList = () => NEXT ? S7_DEADZONES : DEADZONES
 // ---------- VILLAIN CAMPAIGN ----------
 const VCAMP = { name: 'The Dark Alliance', sub: 'Villain Campaign · Every world\'s villains unite', boss: 'AIZEN', stages: [
   { n: 1, name: 'The Covenant Moves', coins: 2500, enemy: ['KAKASHI', 'ZORO', 'BAKUGO', 'MEGUMI', 'GOHAN', 'YAMAMOTO'],
@@ -1977,8 +2002,8 @@ function act(a) {
         const Bo = bossP(), BD = bossToday(); if (Bo.tries >= BOSS_TRIES) return { error: 'No boss attempts left today.' }
         Bo.tries++; const dmg = Math.max(0, Math.min(2e6, Math.round(+a.dmg || 0))); Bo.total += dmg; const prev = Bo.best; Bo.best = Math.max(Bo.best, dmg); P.bossBestEver = Math.max(P.bossBestEver || 0, dmg); addXP(30)
         const got = []; for (let i = 0; i < BOSS_RW.length; i++) { const r = BOSS_RW[i]; if (Bo.best >= r.at && !Bo.got.includes(i)) { Bo.got.push(i); if (r.coins) P.coins += r.coins; if (r.shards) P.shards = (P.shards || 0) + r.shards; if (r.pack) P.pending[r.pack] = (P.pending[r.pack] || 0) + 1; got.push(r.label) } }
-        if (Math.random() < .5) { const g = giveGear(Math.random() < .25 ? 'S' : 'B'); got.push(GEAR_BASES[g.b].name + ' (gear)') }
-        { const gs = 60 + Math.min(240, Math.round(dmg / 40)), G = gearP(); G.shards = (G.shards || 0) + gs; got.push('◈' + gs + ' gear shards') }
+        if (!NEXT && Math.random() < .5) { const g = giveGear(Math.random() < .25 ? 'S' : 'B'); got.push(GEAR_BASES[g.b].name + ' (gear)') }
+        if (!NEXT) { const gs = 60 + Math.min(240, Math.round(dmg / 40)), G = gearP(); G.shards = (G.shards || 0) + gs; got.push('◈' + gs + ' gear shards') }
         return { msg: `${dmg.toLocaleString()} damage to the boss${dmg > prev ? ' · NEW BEST' : ''}${got.length ? ' · Unlocked: ' + got.join(', ') : ''}` }
       }
       if (a.mode === 'ranked') {
@@ -1997,11 +2022,11 @@ function act(a) {
         return { msg: `Floor ${n} cleared! +${T.coins.toLocaleString()} coins${T.pack ? ' and a ' + PACKS[T.pack].name : ''}.` }
       }
       if (a.mode === 'redzone') {
-        const [zid, ns] = String(a.id).includes(':') ? String(a.id).split(':') : ['rz1', a.id], Z = DEADZONES.find(z => z.id === zid), n = +ns, st = Z && Z.stages.find(s => s.n === n); if (!st) return { error: 'Unknown stage.' }
+        const [zid, ns] = String(a.id).includes(':') ? String(a.id).split(':') : ['rz1', a.id], Z = dzList().find(z => z.id === zid), n = +ns, st = Z && Z.stages.find(s => s.n === n); if (!st) return { error: 'Unknown stage.' }
         const R = (P.rz = P.rz || {}), done = R[Z.id] || (R[Z.id] = [])
         if (n > 1 && !done.includes(n - 1)) return { error: 'Clear the previous Dead Zone stage first.' }
         if (!a.won) { addXP(20); return {} }
-        if (done.includes(n)) { P.coins += 1500; addXP(30); let extra = ' + ◈60 gear shards'; { const G = gearP(); G.shards = (G.shards || 0) + 60 } if (Math.random() < .25) { const g = giveGear(Math.random() < .3 ? 'S' : 'B'); extra = ' + ' + GEAR_BASES[g.b].name + ' (gear)' } return { msg: 'Dead Zone stage replayed. +1,500 coins' + extra + '.' } }
+        if (done.includes(n)) { P.coins += 1500; addXP(30); let extra = NEXT ? '' : ' + ◈60 gear shards'; if (!NEXT) { const G = gearP(); G.shards = (G.shards || 0) + 60 } if (!NEXT && Math.random() < .25) { const g = giveGear(Math.random() < .3 ? 'S' : 'B'); extra = ' + ' + GEAR_BASES[g.b].name + ' (gear)' } return { msg: 'Dead Zone stage replayed. +1,500 coins' + extra + '.' } }
         done.push(n); addXP(250); const w = st.reward, got = []
         P.coins += w.coins; got.push(w.coins.toLocaleString() + ' coins')
         if (w.premium) { P.pending.premium = (P.pending.premium || 0) + w.premium; got.push(w.premium + ' Premium Drop' + (w.premium > 1 ? 's' : '')) }
@@ -2009,8 +2034,8 @@ function act(a) {
         if (w.tickets) { P.tickets = (P.tickets || 0) + w.tickets; got.push(w.tickets + ' Training Tickets') }
         const clearReward = grantDeadZoneCard(Z)
         if (clearReward) got.push(clearReward.name + ' · ' + clearReward.ver)
-        { const gs = 200 + n * 25 + (st.final ? 300 : 0), G = gearP(); G.shards = (G.shards || 0) + gs; got.push('◈' + gs + ' gear shards') }
-        { const g = giveGear(st.final && Math.random() < .5 ? 'G' : Math.random() < .55 ? 'S' : 'B'); got.push(GEAR_BASES[g.b].name + ' (gear)') }
+        if (!NEXT) { const gs = 200 + n * 25 + (st.final ? 300 : 0), G = gearP(); G.shards = (G.shards || 0) + gs; got.push('◈' + gs + ' gear shards') }
+        if (!NEXT) { const g = giveGear(st.final && Math.random() < .5 ? 'G' : Math.random() < .55 ? 'S' : 'B'); got.push(GEAR_BASES[g.b].name + ' (gear)') }
         return { reward: clearReward?.key, msg: `💀 DEAD ZONE ${st.final ? 'CONQUERED' : 'CLEARED'}: ${st.name}! +${got.join(', ')}.` }
       }
       if (a.mode === 'villain') return { error: 'The previous Campaign has retired.' }
@@ -2238,7 +2263,7 @@ function state() {
     raid: { ...raidNow(), me: raidP() },
     presets: S.profile.presets || [],
     awkT: AWK, awkSh: AWK_SH, tickets: S.profile.tickets || 0, lvNeed: Array.from({ length: 101 }, (_, l) => lvNeed(l)),
-    chron: S.profile.chron || {}, rift: riftNow(), deadzones: DEADZONES.map(zone => ({ ...zone, rewardKey: CARDS.find(card => deadZoneReward(card) === zone.id)?.key })), rzAll: S.profile.rz || {},
+    chron: S.profile.chron || {}, rift: riftNow(), deadzones: dzList().map(zone => ({ ...zone, rewardKey: CARDS.find(card => deadZoneReward(card) === zone.id)?.key })), rzAll: S.profile.rz || {},
     mastT: MAST, tower: Array.from({ length: 50 }, (_, i) => towerFloor(i + 1)), arcs: ARCS, event: (() => { const E = eventNow(), day = Math.floor(Date.now() / 864e5); return { ...E, done: P.ev && P.ev.day === day ? P.ev.done : {} } })()
   }
   for (const c of cards()) { const e = P.club.cards[c.key]; out.values[c.key] = Math.round(value(c, e ? e.lvl || 0 : 0) * (e ? serMult(c.key) : 1)); if (e) out.quick[c.key] = quickSell(c, e.lvl || 0) }

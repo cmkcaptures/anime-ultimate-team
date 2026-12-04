@@ -513,6 +513,10 @@ export function installS7(ctx) {
   ctx.PAGES.cards = fighters
   ctx.PAGES.story = story
   ctx.PAGES.summon = summon
+  ctx.PAGES.battle = battles
+  ctx.PAGES.boss = bossMode
+  ctx.PAGES.deadzone = deadZone
+  ctx.PAGES.chronicle = chronicle
   ctx.PAGES.shop = shop
   ctx.PAGES.missions = missions
   ctx.PAGES.sigtest = sigtest
@@ -647,4 +651,83 @@ function openMenu() {
   const close = () => o.remove()
   o.querySelector('.mn-bd').onclick = close
   o.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k; close(); if (k === 'patch') return X.openPatchNotes && X.openPatchNotes(); if (k === 'howto') return X.tutorial && X.tutorial(); X.go(k) })
+}
+
+
+// ================= BATTLES HUB + MODES (Daily Boss, Dead Zone, Chronicle Break shell) =================
+const byId = id => Object.values(X.BYKEY).find(c => c && c.id === id)
+const needSquad = () => { const t = (X.P().team || []).filter(Boolean); if (t.length < 3) { X.toast('Pick three fighters in your squad first'); return null } return t }
+const fmtLeft = ms => { ms = Math.max(0, ms); return Math.floor(ms / 36e5) + 'H ' + (Math.floor(ms / 6e4) % 60) + 'M' }
+function battles(el) {
+  el.classList.add('ss-page', 'ss-bat-page')
+  const S = ST7(), B = S.boss, ZS = S.deadzones || [], rz = S.rzAll || {}, p = storyProgress()
+  const storyDone = S7_SAGAS.reduce((n, sg) => n + sg.stages.filter(st => p[stageId(sg, st)]).length, 0), storyAll = S7_SAGAS.reduce((n, sg) => n + sg.stages.length, 0)
+  const bossLeft = B ? B.tries - (B.me ? B.me.tries : 0) : 0, bc = B && X.BYKEY[B.key]
+  const dz = ZS[0], dzDone = dz ? (rz[dz.id] || []).length : 0, dzBoss = dz && byId(dz.stages[dz.stages.length - 1].boss)
+  const tile = (k, cls, title, sub, info, art, badge) => `<button class="bt-t glass ch2 ${cls}" data-ss="${k}">${art ? `<i class="bt-art" style="background-image:url('${turl(art.url)}')"></i>` : ''}
+    <div class="bt-tx"><small>${sub}</small><b>${title}</b><span>${info}</span></div>${badge ? `<em class="ss-badge">${badge}</em>` : ''}</button>`
+  el.innerHTML = `${scene('saiyan', bc ? [X.eff(bc)] : [])}${layers('BATTLES', '#ff4a5a')}${topBar('BATTLES')}
+    <div class="bt-grid">
+      ${tile('story', 'story', 'STORY', 'FOUR SAGAS', storyDone + ' / ' + storyAll + ' STAGES CLEARED', byId('nx_goku_ssj_rage') || squadCards()[0])}
+      ${tile('boss', 'boss', 'DAILY BOSS', 'NEW BOSS IN ' + (B ? fmtLeft(B.ends - Date.now()) : '-'), bc ? bc.name + ' · ' + bossLeft + ' / ' + B.tries + ' ATTEMPTS LEFT' : 'NO BOSS TODAY', bc, bossLeft > 0 ? bossLeft : 0)}
+      ${tile('deadzone', 'dz', 'DEAD ZONE', 'THE HARDEST FIGHTS', dz ? dz.name.toUpperCase() + ' · ' + dzDone + ' / ' + dz.stages.length : 'LOCKED', dzBoss)}
+      ${tile('chronicle', 'chron', 'CHRONICLE BREAK', 'COMING SOON', 'YOUR OWN TEAM AGAINST HISTORY', null)}
+    </div>
+    <div class="ss-vig"></div>${bottomNav('battle')}`
+  wire(el)
+}
+function bossMode(el) {
+  el.classList.add('ss-page', 'ss-boss-page')
+  const B = ST7().boss
+  if (!B) { el.innerHTML = `${layers('DAILY BOSS', '#ff4a5a')}${topBar('DAILY BOSS')}<div class="md-empty glass ch2">No boss today.</div>${bottomNav('battle')}`; return wire(el) }
+  const c = X.eff(X.BYKEY[B.key]), me = B.me || { tries: 0, best: 0, total: 0, got: [] }, left = B.tries - me.tries
+  el.innerHTML = `${scene('buu', [c])}${layers('DAILY BOSS', '#ff4a5a')}${topBar('DAILY BOSS')}
+    <div class="bs-card">${sCard(c, {})}</div>
+    <div class="bs-info glass ch2">
+      <div class="ss-kick">TODAY'S BOSS · NEW IN ${fmtLeft(B.ends - Date.now())}</div>
+      <h2>${esc(c.name)}</h2><div class="bs-ver">${esc(c.ver || '')}</div>
+      <div class="bs-ab"><b>${esc(B.ab.name)}</b><span>${esc(B.ab.d)}</span></div>
+      <p class="bs-p">Your squad of three against one boss with ${B.hpMult}x HP. You won't knock it out - deal as much damage as you can. Your best attempt today unlocks the rewards below.</p>
+      <div class="bs-stats"><span><b>${me.best.toLocaleString()}</b>BEST DAMAGE</span><span><b>${left} / ${B.tries}</b>ATTEMPTS LEFT</span><span><b>${me.total.toLocaleString()}</b>TOTAL TODAY</span></div>
+      <button class="ss-btn y ch bs-go" ${left > 0 ? '' : 'disabled'}><b>${left > 0 ? 'FIGHT THE BOSS' : 'COME BACK TOMORROW'}</b></button>
+    </div>
+    <div class="bs-rw">${B.rw.map((r, i) => `<div class="bs-t glass ${me.got.includes(i) ? 'got' : ''}"><b>${r.at.toLocaleString()}</b><small>DAMAGE</small><span>${me.got.includes(i) ? '✓ ' : ''}${esc(r.label)}</span></div>`).join('')}</div>
+    <div class="ss-vig"></div>${bottomNav('battle')}`
+  el.querySelector('.bs-go').onclick = () => { const t = needSquad(); if (!t) return
+    X.startBattle({ mode: 'boss', id: 0, boss: B.hpMult, bossAb: B.ab, label: 'Daily Boss · ' + c.name, name: c.name, level: 5, team: [B.key], playerTeam: t, s7arena: 'buu' }) }
+  wire(el)
+}
+function deadZone(el) {
+  el.classList.add('ss-page', 'ss-dz-page')
+  const S = ST7(), Z = (S.deadzones || [])[0]
+  if (!Z) { el.innerHTML = `${layers('DEAD ZONE', '#ff3a4a')}${topBar('DEAD ZONE')}<div class="md-empty glass ch2">Dead Zone is not open yet.</div>${bottomNav('battle')}`; return wire(el) }
+  const done = (S.rzAll || {})[Z.id] || []
+  el.innerHTML = `${scene('buu', [byId(Z.stages[Z.stages.length - 1].boss)].filter(Boolean).map(c => X.eff(c)))}${layers('DEAD ZONE', '#ff3a4a')}${topBar('DEAD ZONE')}
+    <div class="dz-head"><div class="ss-kick">${esc(Z.sub.toUpperCase())}</div><h2>${esc(Z.name.toUpperCase())}</h2><small>${done.length} / ${Z.stages.length} CLEARED · Built to be lost to. Read the rules, bring the counter.</small></div>
+    <div class="dz-list">${Z.stages.map((st, i) => { const open = st.n === 1 || done.includes(st.n - 1), clr = done.includes(st.n), boss = byId(st.boss)
+      return `<div class="dz-st glass ch2 ${open ? '' : 'locked'} ${clr ? 'done' : ''} ${st.final ? 'final' : ''}" style="--i:${i}">
+        <div class="dz-art" style="background-image:url('${boss ? turl(boss.url) : ''}')"><span>DZ-${st.n}${st.final ? ' · FINAL' : ''}</span></div>
+        <div class="dz-body"><b>${esc(st.name.toUpperCase())}${clr ? ' <em>✓ CLEARED</em>' : ''}</b>
+          <div class="dz-foes">${st.enemy.map(byId).filter(Boolean).map(c => esc(c.name)).join(' · ')} <i>· ENEMY POWER x${st.boost}</i></div>
+          <div class="dz-rules">${st.rules.map(r => `<span><b>${esc(r[0])}</b> ${esc(r[1])}</span>`).join('')}</div>
+          <div class="dz-weak">WEAK TO: ${st.weak.map(esc).join(', ')} <i>(+${st.weakB}% damage)</i></div>
+          <div class="dz-tip">${esc(st.tip)}</div></div>
+        <div class="dz-side"><span class="dz-rw">${clr ? 'REPLAY: 1,500' : st.reward.coins.toLocaleString()} COINS</span>
+          <button class="ss-btn ${st.final ? 'y' : 'c'} ch" data-dz="${i}" ${open ? '' : 'disabled'}><b>${open ? (clr ? 'REPLAY' : 'FIGHT') : 'LOCKED'}</b></button></div></div>` }).join('')}</div>
+    <div class="ss-vig"></div>${bottomNav('battle')}`
+  el.querySelectorAll('[data-dz]').forEach(b => b.onclick = () => { const t = needSquad(); if (!t) return
+    const st = Z.stages[+b.dataset.dz], team = st.enemy.map(byId).filter(Boolean).map(c => c.key)
+    X.startBattle({ mode: 'redzone', id: Z.id + ':' + st.n, label: 'Dead Zone · ' + st.name, name: st.name, level: 5, boost: st.boost, team, playerTeam: t,
+      pveFloor: st.n, pveFinal: st.final, s7arena: 'buu', rules: Object.assign({ weakTo: st.weak, weakB: st.weakB, resist: st.resist }, ...st.rules.map(r => r[2])) }) })
+  wire(el)
+}
+// Chronicle Break: shell only. Micke is designing this mode himself - keep it empty until then.
+function chronicle(el) {
+  el.classList.add('ss-page', 'ss-chron-page')
+  el.innerHTML = `${scene('cell', [])}${layers('CHRONICLE', '#9fd8ff')}${topBar('CHRONICLE BREAK')}
+    <div class="md-empty glass ch2"><div class="ss-kick">CHRONICLE BREAK</div><h2>COMING SOON</h2>
+      <p>Take your own team back through the timeline and break history. This mode is being built.</p>
+      <button class="ss-btn c ch" data-ss="battle"><b>BACK TO BATTLES</b></button></div>
+    <div class="ss-vig"></div>${bottomNav('battle')}`
+  wire(el)
 }

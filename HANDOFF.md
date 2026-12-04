@@ -459,3 +459,4 @@ Engine helpers on `E`: `orb(x,y,r,C,a)`, `beam(sx,sy,len,base,t,a,layers,dir)`, 
 - 2026-12-04 S7 perf 2: all looping effects transform/opacity only (no bg-position/box-shadow/filter loops), menu paused behind battles, FX ON/OFF top-bar switch
 - 2026-12-04 S7 Phase 1: Summon (2 banners, free pull, reveal), Shop (daily fighters), Missions (s7Rewards), Menu, profile TRAIN + stars, story pays coins/XP (s7result)
 - 2026-12-04 S7 colour pass: per-page accent (--pa/--pb) on panels, labels, ticker, scene wash; coloured nav tabs + home tiles; richer scene sky/art
+- 2026-12-04 S7 modes: Battles hub (Story/Daily Boss/Dead Zone/Chronicle shell), S7 Daily Boss page, S7 Dead Zone 'Nightmare Sagas' (s7dz1, 5 stages, untuned), no gear rewards in S7
