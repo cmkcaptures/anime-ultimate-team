@@ -2256,3 +2256,33 @@ body.s7 .spk-n { margin-left: auto; font: 800 1.1vh/1 Inter, sans-serif; letter-
 .s7-acc-c .s7-acc-x { height: 34px; background: none; color: #8fa0bb }
 .s7-acc-c .s7-acc-x { font: 800 12px 'Barlow Condensed', sans-serif; letter-spacing: .3em }
 .ss-page .sm2-tab b { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical }
+/* Story Arcs */
+.bt-t.arcs { --tc: #ffd772; background: linear-gradient(120deg, #3a2a08f0, #0c0a06e6) }
+.arc-empty { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); z-index: 5; padding: 4vh 6vh; text-align: center; color: #fff }
+.arc-empty b { display: block; font: 900 italic 4vh/1 'Sofia Sans Extra Condensed', Anton, sans-serif; color: #ffd772 }
+.arc-empty p { margin: 1.2vh 0 0; font: 600 1.6vh Inter, sans-serif; color: #b9cde6 }
+.arc-list { position: absolute; inset: 11vh 3vw 13vh; z-index: 5; display: grid; grid-template-columns: repeat(auto-fill, minmax(30vh, 1fr)); gap: 2vh; align-content: start; overflow-y: auto }
+.ss-page .arc-card { position: relative; height: 16vh; padding: 2vh; text-align: left; overflow: hidden; color: #fff; display: flex; flex-direction: column; justify-content: flex-end; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bc) 55%, transparent) }
+.arc-card i { position: absolute; inset: 0 0 0 30%; background: center 18%/cover; -webkit-mask-image: linear-gradient(90deg, transparent, #000 50%); mask-image: linear-gradient(90deg, transparent, #000 50%) }
+.arc-card small, .arc-card b, .arc-card span { position: relative }
+.arc-card small { font: 700 1.1vh 'Barlow Condensed', sans-serif; letter-spacing: .18em; color: var(--bc) }
+.arc-card b { font: 900 italic 3vh/1 'Sofia Sans Extra Condensed', Anton, sans-serif }
+.arc-card span { font: 700 1.1vh 'Barlow Condensed', sans-serif; letter-spacing: .14em; color: #b9cde6; margin-top: .6vh }
+.arc-ch { position: absolute; inset: 11vh 20vw 13vh; z-index: 5; display: flex; flex-direction: column; gap: 1.2vh; overflow-y: auto }
+.arc-ch h2 { margin: 1vh 0; font: 900 italic 4vh/1 'Sofia Sans Extra Condensed', Anton, sans-serif; color: #fff }
+.ss-page .arc-row { display: flex; align-items: center; gap: 2vh; padding: 1.8vh 2.4vh; color: #fff; text-align: left }
+.arc-row em { font: 900 italic 3vh 'Sofia Sans Extra Condensed', sans-serif; color: #ffd772; width: 3vh }
+.arc-row b { flex: 1; font: 800 2vh 'Barlow Condensed', sans-serif; letter-spacing: .06em }
+.arc-row span { font: 700 1.2vh 'Barlow Condensed', sans-serif; letter-spacing: .18em; color: #ffd772 }
+.arc-row.done span { color: #7be08f } .arc-row.lock { opacity: .45; cursor: default }
+.arc-scene { position: fixed; inset: 0; z-index: 9999; background: radial-gradient(ellipse at 30% 60%, #1a1030dd, #05060ef2); cursor: pointer }
+.arc-sp { position: absolute; left: 6vw; bottom: 0; width: 38vh; height: 66vh; background: center top/cover; -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent) }
+.arc-box { position: absolute; left: 50%; bottom: 8vh; transform: translateX(-35%); width: min(60vw, 90vh); padding: 2.4vh 3vh; color: #fff }
+.arc-box.nar { transform: translateX(-50%); text-align: center }
+.arc-box small { font: 800 1.3vh 'Barlow Condensed', sans-serif; letter-spacing: .2em; color: #ffd772 }
+.arc-box p { margin: .8vh 0 0; font: 600 2vh/1.45 Inter, sans-serif }
+.arc-box.nar p { font-style: italic; color: #cfd8ea }
+.arc-box em { position: absolute; right: 2vh; bottom: 1.2vh; font: 700 1vh 'Barlow Condensed', sans-serif; letter-spacing: .2em; color: #ffffff66; font-style: normal }
+.arc-box { background: linear-gradient(180deg, #141a33f2, #0a0d1cf2); border-radius: .8vh; box-shadow: inset 0 0 0 1px #ffd77255, 0 2vh 5vh #000a }
+.ss-page .arc-back { align-self: flex-start; padding: .8vh 1.6vh; border-radius: .5vh; background: #ffffff10; box-shadow: inset 0 0 0 1px #ffffff22; color: #cfd8ea; font: 700 1.3vh 'Barlow Condensed', sans-serif; letter-spacing: .18em }
+.ss-page .arc-back:hover { color: #fff; background: #ffffff1c }

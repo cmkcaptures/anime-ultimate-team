@@ -5,6 +5,7 @@ import { GEAR_BASES, TIERS as GEAR_TIERS, gearIcon } from './gear.js?v=s7g3b'
 import { gearFrameURL, GEAR_CLIP } from './gear-frame.js?v=claude-unique-1'
 import { superCut } from './super-fx.js?v=s7sig13xyzbc'
 import { CHRONICLES, chronById, ENDING_COUNT, BOSS_AB } from './chronicle.js?v=s7ch4b'
+import { S7_ARCS, arcProgress, clearChapter } from './s7-arcs.js?v=a1'
 import { S7_SAGAS, stageId, storyProgress, clearStage, sagaCleared, sagaOpen, stageOpen } from './s7-story.js?v=s7c4'
 
 let X = null
@@ -580,6 +581,44 @@ function startStage(saga, st) {
     afterWin: () => { clearStage(stageId(saga, st)); X.toast(st.name + ' cleared', 'ok'); X.go('story') },
   })
 }
+// ---------------- STORY ARCS ----------------
+let ARC = null
+function arcScene(lines, done) {
+  if (!lines || !lines.length) return done()
+  let i = 0
+  const ov = document.createElement('div'); ov.className = 'arc-scene'
+  const show = () => {
+    const [who, text, nm] = lines[i], c = who !== 'Narrator' && byId(who)
+    ov.innerHTML = `${c ? `<i class="arc-sp" style="background-image:url('${turl(c.url)}')"></i>` : ''}<div class="arc-box ${c ? '' : 'nar'}"><small>${esc(nm || (c ? c.name : 'NARRATOR')).toUpperCase()}</small><p>${esc(text)}</p><em>TAP ›</em></div>`
+  }
+  ov.onclick = () => { if (++i >= lines.length) { ov.remove(); done() } else show() }
+  show(); document.body.append(ov)
+}
+function startChapter(arc, i) {
+  const ch = arc.chapters[i], team = (X.P().team || []).filter(Boolean)
+  if (team.length < 3) { X.toast('Pick three fighters in your squad first'); return }
+  arcScene(ch.scene, () => X.startBattle({
+    s7: true, s7arena: arc.arena || 'saiyan', s7first: (arcProgress()[arc.id] || 0) <= i, mode: 'quick', id: 's7arc-' + arc.id + '-' + i, label: arc.name,
+    name: (i + 1) + '. ' + ch.name, level: 3, boost: 1, n: ch.floor || 5, pveFloor: ch.floor || 5, hp: ch.hp || 1, atk: ch.atk || 1,
+    rules: ch.ult ? { ultStart: ch.ult } : undefined, team: ch.team.map(keyOf), playerTeam: team,
+    afterWin: () => { clearChapter(arc.id, i); arcScene(ch.outro, () => { X.toast(ch.name + ' cleared', 'ok'); X.go('arcs') }) },
+  }))
+}
+function arcsPage(el) {
+  el.classList.add('ss-page', 'ss-arcs-page')
+  const p = arcProgress(), A = ARC && S7_ARCS.find(a => a.id === ARC)
+  let body
+  if (!S7_ARCS.length) body = `<div class="arc-empty glass ch2"><b>STORY ARCS</b><p>New arcs are on the way. Check back soon.</p></div>`
+  else if (!A) body = `<div class="arc-list">${S7_ARCS.map(a => { const c = byId(a.cover), n = p[a.id] || 0
+    return `<button class="arc-card glass ch2" data-arc="${a.id}" style="--bc:${a.col || '#ffc83a'}">${c ? `<i style="background-image:url('${turl(c.url)}')"></i>` : ''}<small>${esc(a.sub || '')}</small><b>${esc(a.name)}</b><span>${n} / ${a.chapters.length} CHAPTERS${n >= a.chapters.length ? ' · CLEARED' : ''}</span></button>` }).join('')}</div>`
+  else { const n = p[A.id] || 0
+    body = `<div class="arc-ch"><button class="arc-back" data-arcback>‹ ALL ARCS</button><h2>${esc(A.name)}</h2>${A.chapters.map((ch, i) => `<button class="arc-row glass ch2 ${i < n ? 'done' : ''} ${i > n ? 'lock' : ''}" data-chap="${i}" ${i > n ? 'aria-disabled="true"' : ''}><em>${i + 1}</em><b>${esc(ch.name)}</b><span>${i < n ? 'CLEARED' : i === n ? 'FIGHT ›' : 'LOCKED'}</span></button>`).join('')}</div>` }
+  el.innerHTML = `${scene('saiyan', [])}${layers('STORY ARCS', '#ffc83a')}${topBar('STORY ARCS')}${body}<div class="ss-vig"></div>${bottomNav('battle')}`
+  wire(el)
+  el.querySelectorAll('[data-arc]').forEach(b => b.onclick = () => { ARC = b.dataset.arc; X.rerender() })
+  el.querySelector('[data-arcback]')?.addEventListener('click', () => { ARC = null; X.rerender() })
+  el.querySelectorAll('[data-chap]').forEach(b => b.onclick = () => { const i = +b.dataset.chap; if (i <= (p[A.id] || 0)) startChapter(A, i) })
+}
 // ---------------- SIGNATURE TEST ----------------
 // A sandbox for looking at the signature Ultimates on their own: pick a card, it leads a fight
 // against three punching bags, and your gauge and Ki refill every turn so you can fire the
@@ -771,6 +810,7 @@ export function installS7(ctx) {
   ctx.PAGES.boss = bossMode
   ctx.PAGES.deadzone = deadZone
   ctx.PAGES.chronicle = chronicle
+  ctx.PAGES.arcs = arcsPage
   ctx.PAGES.shop = shop
   ctx.PAGES.missions = missions
   ctx.PAGES.sigtest = sigtest
@@ -1014,6 +1054,7 @@ function battles(el) {
       ${tile('boss', 'boss', 'DAILY BOSS', 'NEW BOSS IN ' + (B ? fmtLeft(B.ends - Date.now()) : '-'), bc ? bc.name + ' · ' + bossLeft + ' / ' + B.tries + ' ATTEMPTS LEFT' : 'NO BOSS TODAY', bc, bossLeft > 0 ? bossLeft : 0)}
       ${tile('deadzone', 'dz', 'DEAD ZONE', 'THE HARDEST FIGHTS', dz ? dz.name.toUpperCase() + ' · ' + dzDone + ' / ' + dz.stages.length : 'LOCKED', dzBoss)}
       ${tile('sigtest', 'sig', 'SIGNATURE MOVES', 'EVERY LEGENDARY ULTIMATE', 'WATCH THEM ALL', byId('nx_beerus'))}
+      ${tile('arcs', 'arcs', 'STORY ARCS', S7_ARCS.length ? S7_ARCS.length + ' ARCS' : 'COMING SOON', S7_ARCS.length ? 'SHORT STORIES WITH CUTSCENES' : 'NEW ARCS ON THE WAY', byId('nx_goku_ssj') || squadCards()[0])}
       ${tile('chronicle', 'chron', 'CHRONICLE BREAK', 'NEW: MAJIN VEGETA', 'YOUR OWN TEAM AGAINST HISTORY', byId('nx_majin_vegeta') || byId('nx_bardock'))}
     </div>
     <div class="ss-vig"></div>${bottomNav('battle')}`
