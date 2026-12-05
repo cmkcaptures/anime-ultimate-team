@@ -50,6 +50,16 @@ export function beginTurnSide(side) {
     // heals on the turn he tags in (s7on just became 1), at most 3 times a fight
     if (e.s7heal && f === on && f.s7on === 1 && !f.ko && (f.s7heals || 0) < 3) { f.s7heals = (f.s7heals || 0) + 1; for (const g of side.team) if (!g.ko) g.hp = Math.min(g.max, g.hp + Math.round(g.max * e.s7heal / 100)); }
     if (e.s7kiTurn && f === on && !f.ko) side.ki = Math.min(10, side.ki + e.s7kiTurn);
+    // Part 2 kits: timed buffs count down on your own turn; tagging in fires the entry burst
+    if (f.s7b) f.s7b = f.s7b.filter(x => --x.t > 0);
+    const k = e.s7k;
+    if (k && f === on && !f.ko && f.s7on === 1) {
+      const t = k.team, teamOk = t && side.team.filter(g => g !== f && (g.card.cat || []).some(c => t.tags.includes(c))).length >= (t.n || 2);
+      const en = k.entry || {};
+      side.ki = Math.min(10, side.ki + (en.ki || 0) + (teamOk ? t.entryKi || 0 : 0));
+      if (en.dmg || en.dr) (f.s7b = f.s7b || []).push({ dmg: en.dmg || 0, dr: en.dr || 0, t: en.t || 1 });
+      if (en.dodgeNext) f.s7dodgeNext = 1;
+    }
   }
 }
 export function damageTurnGauge(side, fighter, result) {

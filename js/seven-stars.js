@@ -719,16 +719,18 @@ const ST7 = () => (X.ST && X.ST()) || {}
 const claimable = () => (ST7().rewards || []).filter(r => r.done && !r.claimed).length
 const freeReady = () => ((ST7().free || {}).charges || 0) > 0
 // Summon + Shop pool. Cards with src ('story', later 'deadzone' / 'chronicle') are earned in their mode, never pulled or bought.
-const pool = () => [...new Map(Object.values(X.BYKEY).filter(c => c && c.key && S7_RARITY[c.r] && !c.src).map(c => [c.key, c])).values()]
+const pool = () => [...new Map(Object.values(X.BYKEY).filter(c => c && c.key && S7_RARITY[c.r] && !c.src && !c.ban).map(c => [c.key, c])).values()]
 // Rates per banner. 10x on Shenron guarantees at least one Legendary or better.
 const BANNERS = [
+  { id: 'p2a', pack: 'premium', name: 'SAIYAN PRIDE', tag: 'PART 2 · NEW', sub: 'New Super fighters: Kaioken Goku, SSJ Goku (Yardrat), Vegeta (DBS Broly)', cost: 7500, rates: { R: 40, L: 45, M: 15 }, col: '#ff5a3c', guarantee: true, feat: ['nx_goku_kaioken', 'nx_goku_yardrat', 'nx_vegeta_dbs'], featRate: 50 },
   { id: 'standard', name: 'DRAGON SUMMON', tag: 'STANDARD', sub: 'Every fighter in Seven Stars', cost: 1500, rates: { R: 82, L: 15, M: 3 }, col: '#2fb8ff' },
   { id: 'premium', name: 'SHENRON SUMMON', tag: 'BOOSTED RATES', sub: 'Boosted Super & Legendary rates', cost: 7500, rates: { R: 40, L: 45, M: 15 }, col: '#ffc83a', guarantee: true },
 ]
 const cost10 = b => Math.round(b.cost * 10 * .9)
 function rollKeys(b, n) {
-  const P0 = pool(), by = r => P0.filter(c => c.r === r)
-  const one = (floor) => { let t = Math.random() * 100, r = 'R'; for (const k of ['M', 'L', 'R']) { if ((t -= b.rates[k]) < 0) { r = k; break } } if (floor && r === 'R') r = 'L'; const L = by(r).length ? by(r) : P0; return L[Math.floor(Math.random() * L.length)].key }
+  const FT = (b.feat || []).map(id => Object.values(X.BYKEY).find(c => c?.id === id)).filter(Boolean)
+  const P0 = [...pool(), ...FT], by = r => P0.filter(c => c.r === r)
+  const one = (floor) => { let t = Math.random() * 100, r = 'R'; for (const k of ['M', 'L', 'R']) { if ((t -= b.rates[k]) < 0) { r = k; break } } if (floor && r === 'R') r = 'L'; const fr = FT.filter(c => c.r === r); if (fr.length && Math.random() * 100 < (b.featRate || 0)) return fr[Math.floor(Math.random() * fr.length)].key; const L = by(r).length ? by(r) : P0; return L[Math.floor(Math.random() * L.length)].key }
   const out = Array.from({ length: n }, () => one(false))
   if (b.guarantee && n === 10 && !out.some(k => X.BYKEY[k].r !== 'R')) out[9] = one(true)
   return out
@@ -737,12 +739,12 @@ let PULLING = false
 async function pull(b, n, free) {
   if (PULLING) return; PULLING = true
   try {
-    const r0 = free ? await X.act('freePack') : await X.act('buyPack', { pack: b.id, count: n })
+    const r0 = free ? await X.act('freePack') : await X.act('buyPack', { pack: b.pack || b.id, count: n })
     if (r0.error) return
     const keys = rollKeys(b, n), res = []
     for (const k of keys) {
       const before = X.P().club.cards[k], had = !!before, dia0 = before ? Math.min(7, before.dia || 3) : 0
-      const r = await X.act('openPack', { pack: b.id, keys: [k] }); if (r.error) break
+      const r = await X.act('openPack', { pack: b.pack || b.id, keys: [k] }); if (r.error) break
       const now = X.P().club.cards[k]
       res.push({ c: X.eff(X.BYKEY[k]), isNew: !had, star: had && Math.min(7, now.dia || 3) > dia0, dia: Math.min(7, now.dia || 3) })
     }

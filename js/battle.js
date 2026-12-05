@@ -1,4 +1,4 @@
-import { S7, isTurnPve, installTurnSide, canTurnSwitch, turnSwitchLeaving, beginTurnSide, damageTurnGauge, fixedTurnHand, preserveRunHp, baselineTurnEnemies, choosePveLineup } from './pve-turns.js?v=ki10'
+import { S7, isTurnPve, installTurnSide, canTurnSwitch, turnSwitchLeaving, beginTurnSide, damageTurnGauge, fixedTurnHand, preserveRunHp, baselineTurnEnemies, choosePveLineup } from './pve-turns.js?v=ki11'
 import { batchTax, batchDefense, batchTag, batchSpecial, batchUltimate, rewriteLethalHit, batchSupportSpecial } from './first-batch.js?v=balance-pass-1'
 import { chroniclePage } from './chronicle-ui.js?v=s7ch1'
 import { superCut, hasSuper } from './super-fx.js?v=s7sig9'
@@ -263,6 +263,43 @@ function absorbBlast(att, def) {
   for (const k of ['pwr', 'ki', 'def']) def[k] += Math.ceil(Math.max(0, att[k] - def[k]) / steps)
 }
 let PASLOG = null // events the UI shows when a passive triggers
+// ---- Seven Stars Part 2 kits: pe.s7k = { team, entry, onSpecial, onHit, lowHp, afterDodge, allyKO, vsPO, sp* } ----
+const s7buf = (f, k) => (f.s7b || []).reduce((s, x) => s + (x[k] || 0), 0)
+function s7team(f, side) {
+  const t = PE(f).s7k?.team; if (!t || !side) return null
+  if (f.s7teamOk === undefined) f.s7teamOk = side.team.filter(g => g !== f && (g.card.cat || []).some(c => t.tags.includes(c))).length >= (t.n || 2)
+  return f.s7teamOk ? t : null
+}
+function s7addBuff(f, x, note) { (f.s7b = f.s7b || []).push(x); if (note) pasNote(f, note) }
+function s7kOff(att, A, kind) {
+  const k = PE(att).s7k; if (!k) return 0
+  let m = s7buf(att, 'dmg') + (s7team(att, A)?.dmg || 0)
+  if (att.s7dodgeBonus) { m += att.s7dodgeBonus; att.s7dodgeBonus = 0 }
+  if (k.onHit?.stack) { const st = Math.min(k.onHit.stackMax || 30, k.onHit.stack * (att.s7hits || 0)); m += kind === 'special' ? st * 2 : st }
+  return m
+}
+function s7kDef(def, D, att) {
+  const k = PE(def).s7k; if (!k) return 1
+  const dr = s7buf(def, 'dr') + (s7team(def, D)?.dr || 0) + (k.vsPO && (att.card.cat || []).includes('Powerful Opponent') ? k.vsPO : 0)
+  return Math.max(.2, 1 - dr / 100) * (1 + s7buf(def, 'taken') / 100)
+}
+const s7dg = (def, D) => PE(def).s7k ? (s7team(def, D)?.dodge || 0) + s7buf(def, 'dodge') : 0
+function s7capKi(f, side, key, cap, n) {
+  const turn = side.pveTurns || 0; if (f[key + 'T'] !== turn) { f[key + 'T'] = turn; f[key] = 0 }
+  if (f[key] >= cap) return; f[key]++; side.ki = Math.min(10, side.ki + n)
+}
+function s7kAfterHit(att, def, A, D, r) {
+  const kd = PE(def).s7k
+  if (kd && r.dmg > 0 && !def.ko) {
+    const o = kd.onHit; if (o) { if (D && o.ki) s7capKi(def, D, 's7hk', o.kiCap || 1, o.ki); if (o.stack) def.s7hits = (def.s7hits || 0) + 1 }
+    const l = kd.lowHp; if (l && !def.s7lowDone && def.hp / def.max <= (l.at || .5)) {
+      def.s7lowDone = 1; if (l.heal) def.hp = Math.min(def.max, def.hp + Math.round(def.max * l.heal / 100)); if (D && l.ki) D.ki = Math.min(10, D.ki + l.ki)
+      s7addBuff(def, { dmg: l.dmg || 0, taken: l.taken || 0, t: l.t || 2 }, l.name)
+    }
+  }
+  if (kd?.afterDodge && /DODG/.test(r.miss || '') && !def.ko) { const o = kd.afterDodge; def.s7dodgeBonus = o.dmg || 0; if (D && o.ki) s7capKi(def, D, 's7dk', o.kiCap || 1, o.ki); pasNote(def, o.name || 'COUNTER READY') }
+  if (def.ko && D && !def.s7koSeen) { def.s7koSeen = 1; for (const g of D.team) { const a = PE(g).s7k?.allyKO; if (a && g !== def && !g.ko && !g.s7akoDone) { g.s7akoDone = 1; D.ki = Math.min(10, D.ki + (a.ki || 0)); s7addBuff(g, { dmg: a.dmg || 0, t: a.t || 2 }, a.name) } } }
+}
 const pasNote = (f, extra) => {
   if (!PASLOG || !f?.card?.pas) return
   f.recapPassives = (f.recapPassives || 0) + 1
@@ -364,12 +401,14 @@ function hit(att, def, base, stat, pierce, A, D, kind, ranged = rangedHit(att, k
   if ((A?.turnPve || D?.turnPve) && (att.ko || def.ko)) return { dmg: 0, hpDamage: 0, crit: false, mu: 1, miss: 'KO' }
   const result = legacyHit(att, def, base, stat, pierce, A, D, kind, ranged, mod)
   damageTurnGauge(D, def, result)
+  if (S7) s7kAfterHit(att, def, A, D, result)
   if (S7 && A && def.ko && PE(att).s7koKi && !def.s7koPaid) { def.s7koPaid = 1; A.ki = Math.min(10, A.ki + PE(att).s7koKi); pasNote(att, 'KO · +' + PE(att).s7koKi + ' KI') }
   return result
 }
 function legacyHit(att, def, base, stat, pierce, A, D, kind, ranged = rangedHit(att, kind), mod = {}) {
   const pa = A ? passives(A) : {}, pd = D ? passives(D) : {}, ea = PE(att), ed = ea.antiKit || mod.sever ? {} : PE(def) // Toji: enemy defensive kit is cancelled
   const offensive = ['strike', 'blast', 'special', 'ult'].includes(kind)
+  if (S7 && kind === 'special' && ea.s7k) mod = { ...mod, noDodge: mod.noDodge || ea.s7k.spNoDodge, halfDR: ea.s7k.spHalfDR }
   const gtAction = A?.reworkAction
   if (offensive && ea.gtForm === 5 && gtAction != null) {
     if (att.gtPierceTurn !== turnClock(A)) {
@@ -497,7 +536,9 @@ function legacyHit(att, def, base, stat, pierce, A, D, kind, ranged = rangedHit(
     }
     if (def.firstNull > 0 && !ea.antiKit) { def.firstNull--; pasNote(def, 'NULLIFIED'); return { dmg: 0, crit: false, mu: 1, miss: 'NULLIFIED' } }
     if (kind === 'ult' && !ea.antiKit && !mod.noDodge && def.ultDodge > 0) { def.ultDodge--; pasNote(def, 'ERASED'); return { dmg: 0, crit: false, mu: 1, miss: 'ERASED' } }
-    if (!mod.noDodge && ed.dodge && rnd(A || D) * 100 < ed.dodge) {
+    if (S7 && offensive && !mod.noDodge && def.s7dodgeNext) { def.s7dodgeNext = 0; pasNote(def, 'DODGED'); return { dmg: 0, crit: false, mu: 1, miss: 'DODGED' } }
+    const s7dv = (ed.dodge || 0) + (S7 ? s7dg(def, D) : 0)
+    if (!mod.noDodge && s7dv && rnd(A || D) * 100 < s7dv) {
       if (D && ed.uiEnergy && def.uiEnergyTurn !== clock) {
         def.uiEnergyTurn = clock
         D.ki = Math.min(KI_MAX, D.ki + 2)
@@ -592,6 +633,7 @@ function legacyHit(att, def, base, stat, pierce, A, D, kind, ranged = rangedHit(
     if (ea.s7hiKi && A && A.ki >= 6) m += .15
     if (ea.s7avenge && A && A.team.some(f => f.ko && f !== att)) m += .1
     if (ea.s7low && kind === 'special') m += ea.s7low / 100 * (1 - att.hp / att.max)
+    if (ea.s7k) m += s7kOff(att, A, kind) / 100
     if (ea.s7golden && A) m += Math.max(5, 20 - 5 * Math.max(0, (A.pveTurns || 1) - 1)) / 100
   }
   dmg *= m * (att.embersSpent ? .75 : 1) * (A?.campaignDamage || 1) * (att.ngEnrage && att.hp < att.max * .5 ? (att.hp < att.max * .25 ? (att.ngEnrage === 2 ? 1.9 : 1.6) : (att.ngEnrage === 2 ? 1.45 : 1.3)) : 1) // late New Gen bosses enrage when low
@@ -600,11 +642,12 @@ function legacyHit(att, def, base, stat, pierce, A, D, kind, ranged = rangedHit(
   if (pa.dmg) dmg *= 1 + pa.dmg / 100
   if (pd.dr && !mod.sever) dmg *= 1 - pd.dr / 100
   if (ed.deadCalm && def.deadCalm) { def.deadCalm = false; def.sunCounter = true; dmg *= .5; pasNote(def, 'DEAD CALM · COUNTER READY') }
-  if (ed.dr && !ea.trueDmg && !mod.ignoreDR) { dmg *= 1 - ed.dr / 100; if (ed.dr >= 10) pasNote(def, '-' + ed.dr + '% DMG') }
+  if (ed.dr && !ea.trueDmg && !mod.ignoreDR) { dmg *= 1 - ed.dr * (mod.halfDR && ed.dr > 0 ? .5 : 1) / 100; if (ed.dr >= 10) pasNote(def, '-' + ed.dr + '% DMG') }
   if (S7 && offensive && !ea.trueDmg) {
     if (ed.s7spDR && (kind === 'special' || kind === 'ult')) dmg *= 1 - ed.s7spDR / 100
     if (ed.s7hiKi && D && D.ki >= 6) dmg *= .9
     if (ed.s7avenge && D && D.team.some(f => f.ko && f !== def)) dmg *= .9
+    if (ed.s7k) dmg *= s7kDef(def, D, att)
   }
   if (S7 && offensive && ed.s7store) def.s7store = (def.s7store || 0) + dmg * ed.s7store / 100
   if (S7 && kind === 'special' && ea.s7store && att.s7store) { dmg += att.s7store; pasNote(att, 'REVENGE · +' + Math.round(att.s7store)); att.s7store = 0 }
@@ -1415,6 +1458,13 @@ function playArt(B, who, idx) {
       a.resolveGaugeArts |= artBit[art]
       if (a.resolveGaugeArts === 3) { me.gauge = Math.min(GAUGE_MAX, me.gauge + 15); pasNote(a, 'HOKAGE’S RESOLVE · +15% ULT') }
     }
+  }
+  if (S7 && art === 'special' && kit.s7k) {
+    const k = kit.s7k, o = k.onSpecial
+    if (o) { const cur = (a.s7b || []).filter(x => x.sp); if (cur.length < (o.max || 1)) s7addBuff(a, { dmg: o.dmg || 0, t: o.t || 2, sp: 1 }, o.name); else cur.forEach(x => { x.t = o.t || 2 }) }
+    if (k.spHpCost) a.hp = Math.max(1, Math.round(a.hp * (1 - k.spHpCost / 100)))
+    if (k.spKi && dealt > 0) me.ki = Math.min(10, me.ki + k.spKi)
+    if (k.onHit?.stack) a.s7hits = 0
   }
   if (dealt > 0 && art === 'special' && kit.kuramaSpecial && a.kuramaEnergyTurn !== (me.formTurn || 0)) {
     a.kuramaEnergyTurn = me.formTurn || 0
@@ -4235,7 +4285,7 @@ export function startBattle(stage) {
     if (!unwritten(act(B.you)) && (B.you.skip || act(B.you).frozen)) { B.you.skip = 0; act(B.you).frozen = 0; log('You lose your turn!'); turnBanner('TIME STOPPED', true); await wait(900); B.turn++; if (turnPve) beginTurnSide(B.you); return aiPhase() }
     B.turn++
     if (B.over || sweepKO()) return
-    const y = B.you; y.ki = Math.min(KI_MAX, y.ki + (turnPve ? 1 : KI_PER_TURN) + (y.kiBonus || 0)); refill(y); y.switched = false; if (!turnPve) y.seq = []; startTurn(y); if (B.over) return; act(B.ai).fort = 0
+    const y = B.you; y.ki = Math.min(KI_MAX, y.ki + (turnPve ? (S7 ? 3 : 1) : KI_PER_TURN) + (S7 ? 0 : y.kiBonus || 0)); refill(y); y.switched = false; if (!turnPve) y.seq = []; startTurn(y); if (B.over) return; act(B.ai).fort = 0
     if (await chronTurn()) return
     if (turnPve && B.you.needsReplacement) await pickReplacement()
     B.busy = false; log('Your turn'); turnBanner('YOUR TURN', true); sfx('bturn'); draw(); flushPas(); if (AUTO) autoTurn()
@@ -4303,7 +4353,7 @@ export function startBattle(stage) {
       act(s).frozen = 0
       log('ENEMY RECOVERS · Cannot be stopped two rounds in a row.')
     }
-    if (!unwritten(act(s)) && (s.skip || act(s).frozen)) { if (deadZone) s.dzSkippedTurn = B.turn; s.skip = 0; act(s).frozen = 0; log(LV.oppName + ' loses their turn!'); turnBanner('TIME STOPPED', false); await wait(900); B.turn++; const y = B.you; y.ki = Math.min(KI_MAX, y.ki + (turnPve ? 1 : KI_PER_TURN) + (y.kiBonus || 0)); refill(y); y.switched = false; if (!turnPve) y.seq = []; startTurn(y); if (B.over) return; act(B.ai).fort = 0; B.busy = false; turnBanner('YOUR TURN', true); draw(); myTurnStart(); return } }
+    if (!unwritten(act(s)) && (s.skip || act(s).frozen)) { if (deadZone) s.dzSkippedTurn = B.turn; s.skip = 0; act(s).frozen = 0; log(LV.oppName + ' loses their turn!'); turnBanner('TIME STOPPED', false); await wait(900); B.turn++; const y = B.you; y.ki = Math.min(KI_MAX, y.ki + (turnPve ? (S7 ? 3 : 1) : KI_PER_TURN) + (S7 ? 0 : y.kiBonus || 0)); refill(y); y.switched = false; if (!turnPve) y.seq = []; startTurn(y); if (B.over) return; act(B.ai).fort = 0; B.busy = false; turnBanner('YOUR TURN', true); draw(); myTurnStart(); return } }
     lvLast = Date.now(); log(LV.oppName + "'s turn"); turnBanner(LV.oppName.toUpperCase() + "'S TURN", false); draw()
     for (;;) { const a = await lvNext(); if (!a || B.over) return
       if (a.t === 'end') { lvApply(a.sn); break }
@@ -4326,7 +4376,7 @@ export function startBattle(stage) {
       if (B.over) return }
     B.turn++
     if (B.over || sweepKO()) return
-    const y = B.you; y.ki = Math.min(KI_MAX, y.ki + (turnPve ? 1 : KI_PER_TURN) + (y.kiBonus || 0)); refill(y); y.switched = false; if (!turnPve) y.seq = []; startTurn(y); if (B.over) return; act(B.ai).fort = 0
+    const y = B.you; y.ki = Math.min(KI_MAX, y.ki + (turnPve ? (S7 ? 3 : 1) : KI_PER_TURN) + (S7 ? 0 : y.kiBonus || 0)); refill(y); y.switched = false; if (!turnPve) y.seq = []; startTurn(y); if (B.over) return; act(B.ai).fort = 0
     if (!unwritten(act(y)) && (y.skip || act(y).frozen)) { y.skip = 0; act(y).frozen = 0; log('You lose your turn!'); turnBanner('TIME STOPPED', true); draw(); await wait(900); lvSend({ t: 'end' }); return remotePhase() }
     if (await chronTurn()) return
     B.busy = false; log('Your turn'); turnBanner('YOUR TURN', true); sfx('bturn'); draw(); myTurnStart()
