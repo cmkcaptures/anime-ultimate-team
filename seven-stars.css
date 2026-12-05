@@ -2003,3 +2003,15 @@ body.s7 .ss-squad-page .sq-q { width: 15vh } body.s7 .ss-squad-page .sq-aura { m
 
 body.s7 .spk-filt { padding: 0 0 1.2vh; flex-wrap: wrap }
 body.s7 .spk-n { margin-left: auto; font: 800 1.1vh/1 Inter, sans-serif; letter-spacing: .12em; color: rgba(255,255,255,.55) }
+
+/* ---- Legendary v2: a king's frame. Onyx + royal gold, no rainbow, no crest; the glow stays off the art ---- */
+.sc.tcg.r-M::before, .sc.tcg.r-M::after, .sc.tcg.r-M:hover::before, .sc.tcg.r-M.sel::before { display: none !important; animation: none !important }
+.sc.r-M, .sc.tcg.r-M { box-shadow: 0 1.2vh 2.4vh rgba(0,6,15,.6), 0 0 0 .18vh #e8b445, 0 0 2.2vh rgba(245,190,80,.35) !important }
+.sc.tcg.r-M:hover, .sc.tcg.r-M.sel { box-shadow: 0 1.4vh 2.8vh rgba(0,6,15,.6), 0 0 0 .22vh #ffe29a, 0 0 3.2vh rgba(255,205,100,.55) !important }
+.sc .myth-crest, #arena.s7-ar .myth-crest { display: none !important }
+#arena.s7-ar .ar-active.myth .myth-aura { background: radial-gradient(closest-side, rgba(255,205,110,.45), rgba(255,170,40,.12) 60%, transparent) !important; animation: kingPulse 3.2s ease-in-out infinite !important }
+@keyframes kingPulse { 50% { opacity: .55; transform: translate(-50%, -50%) scale(1.04) } }
+.ss-prof.r-M .ss-rr-big, .sc.r-M .rr { background: linear-gradient(135deg, #fff1bf, #d9a32a 55%, #6a4500) !important; color: #1a1000 !important; text-shadow: none !important }
+.ss-prof.r-M .ss-prof-box { border-color: #e8b44577 !important; box-shadow: 0 3vh 7vh #000a, 0 0 6vh rgba(245,190,80,.2), inset 0 .5vh 0 #ffffff1f !important }
+.sc.r-M .st, .sc.r-M .ov { color: #ffe29a !important }
+.sm3-rates .r-M b { color: #ffd66b } .ssf-tier.t-M { background: linear-gradient(135deg, #fff1bf, #d9a32a 55%, #6a4500) !important; color: #1a1000 !important }

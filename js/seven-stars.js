@@ -1,6 +1,6 @@
 // SEVEN STARS UI (Dragon Ball-only game at /next/). Deep Space treatment: dark navy, glow pools,
 // glass chamfered panels, cards shown as cards. Installed by app.js when window.AUT_NEXT is set.
-import { thumbURL } from './cardkit.js?v=s7b3'
+import { thumbURL } from './cardkit.js?v=s7b5'
 import { GEAR_BASES, TIERS as GEAR_TIERS, gearIcon } from './gear.js?v=s7g3'
 import { gearFrameURL, GEAR_CLIP } from './gear-frame.js?v=claude-unique-1'
 import { superCut } from './super-fx.js?v=s7sig9'
@@ -82,7 +82,7 @@ function sCard(c, { cls = '', w = '', name = true, key = true, ovr = false, tag 
   if (!c) return `<div class="sc-empty ${cls}" style="${w ? 'width:' + w : ''}">+</div>`
   const ck = face(c)
   return `<div class="sc cf tcg c-${esc(c.t || 'red')} r-${rOf(c)} ${cls}" style="${w ? 'width:' + w : ''}"${key ? ` data-key="${esc(c.key)}"` : ''}>
-    <u style="background-image:url('${turl(c.url)}')"></u><img class="sc-img" data-ck="${esc(ck)}" alt="${esc(c.name)}" draggable="false">${rOf(c) === 'M' ? '<span class="myth-crest">LEGENDARY LIMITED</span>' : ''}
+    <u style="background-image:url('${turl(c.url)}')"></u><img class="sc-img" data-ck="${esc(ck)}" alt="${esc(c.name)}" draggable="false">
     ${tag ? `<span class="tg">${esc(tag)}</span>` : ''}</div>`
 }
 function sCardOld(c, { cls = '', w = '', name = true, key = true, ovr = false, tag = '' } = {}) {
