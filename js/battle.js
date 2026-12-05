@@ -1,4 +1,4 @@
-import { S7, isTurnPve, installTurnSide, canTurnSwitch, turnSwitchLeaving, beginTurnSide, damageTurnGauge, fixedTurnHand, preserveRunHp, baselineTurnEnemies, choosePveLineup } from './pve-turns.js?v=ki13x'
+import { S7, isTurnPve, installTurnSide, canTurnSwitch, turnSwitchLeaving, beginTurnSide, damageTurnGauge, fixedTurnHand, preserveRunHp, baselineTurnEnemies, choosePveLineup } from './pve-turns.js?v=ki13xb'
 import { batchTax, batchDefense, batchTag, batchSpecial, batchUltimate, rewriteLethalHit, batchSupportSpecial } from './first-batch.js?v=balance-pass-1'
 import { chroniclePage } from './chronicle-ui.js?v=s7ch3bb'
 import { superCut, hasSuper } from './super-fx.js?v=s7sig13xyzbc'
@@ -297,6 +297,7 @@ function s7kAfterHit(att, def, A, D, r, kind) {
   if (ka && r.dmg > 0 && !att.ko) { // attacker-side: heal on landing a hit, Special life-steal
     const l = ka.onLand; if (l && (!l.kind || l.kind === kind)) { if (l.stack) att.s7hits = (att.s7hits || 0) + 1; if (l.heal) att.hp = Math.min(att.max, att.hp + Math.round(att.max * l.heal / 100)); if (A && l.ki) s7capKi(att, A, 's7lk', l.kiCap || 1, l.ki) }
     if (ka.spLeech && kind === 'special') att.hp = Math.min(att.max, att.hp + Math.round(r.dmg * ka.spLeech / 100))
+    const dl = ka.drainLand; if (dl && D && D.ki > 0) { const turn = A?.pveTurns || 0; if (att.s7dlT !== turn) { att.s7dlT = turn; att.s7dl = 0 } if (att.s7dl < (dl.cap || 1)) { att.s7dl++; D.ki = Math.max(0, D.ki - (dl.ki || 1)); pasNote(att, (dl.name || 'KI DRAIN') + ' · -' + (dl.ki || 1) + ' KI') } }
     const fu = ka.followUp; if (fu && (!fu.kind || fu.kind === kind) && !def.ko) { const x = Math.round(r.dmg * fu.pct / 100); def.hp = Math.max(1, def.hp - x); att.dealt = (att.dealt || 0) + x; pasNote(att, (fu.name || 'FOLLOW-UP') + ' · ' + x.toLocaleString()) }
   }
   const kd = PE(def).s7k
@@ -3910,6 +3911,7 @@ export function startBattle(stage) {
     if (full) { const e = { ...(f.pe || {}) }; for (const x of ['dmg', 'dodge', 'dr', 'regen', 'teamHeal', 'spec', 'strikeBoost', 'exec', 'aoeBoost', 'crit', 'ultBoost']) if (typeof e[x] === 'number') e[x] = Math.round(e[x] * 1.5); f.pe = e
       f.card = { ...f.card, url: f.card.form.url, ver: f.card.form.name, mv: f.card.form.mv, fy: f.card.form.fy ?? f.card.fy, id: f.card.id + '_form', key: f.card.key + '#form', pas: f.card.pas ? { ...f.card.pas, e } : f.card.pas }; f.key = f.card.key }
     else f.aura = 1
+    const of = full && f.pe?.s7k?.onForm; if (of) { side.ki = Math.min(KI_MAX, side.ki + (of.ki || 0)); for (const g of side.team) if (!g.ko && (g.card.cat || []).some(c => (of.teamTags || []).includes(c))) s7addBuff(g, { dmg: of.teamDmg || 0, t: of.t || 2 }); pasNote(f, of.name) }
     const name = full ? f.card.form.name : 'POWER UP'
     highlight(who, f.card.name + (full ? ' transformed into ' + name : ' powered up') + '.', 80)
     log(`${f.card.name} ${full ? 'transforms: ' + name : 'powers up'}!`)

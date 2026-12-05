@@ -65,6 +65,7 @@ export function beginTurnSide(side) {
       side.ki = Math.min(10, side.ki + (en.ki || 0) + (teamOk ? t.entryKi || 0 : 0));
       if (en.dmg || en.dr) (f.s7b = f.s7b || []).push({ dmg: en.dmg || 0, dr: en.dr || 0, t: en.t || 1 });
       if (en.dodgeNext) f.s7dodgeNext = 1;
+      if (en.teamTags) for (const g of side.team) if (!g.ko && (g.card.cat || []).some(c => en.teamTags.includes(c))) (g.s7b = g.s7b || []).push({ dmg: en.teamDmg || 0, t: en.t || 2 });
       if (en.teamTag) for (const g of side.team) if (!g.ko && (g.card.cat || []).includes(en.teamTag)) (g.s7b = g.s7b || []).push({ dmg: en.teamDmg || 0, t: en.t || 2 });
     }
   }
