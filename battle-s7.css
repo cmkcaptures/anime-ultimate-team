@@ -308,3 +308,4 @@ html body #arena#arena#arena.bx2 .ar-result { grid-template-rows: auto auto auto
 html body #arena#arena#arena.bx2 .ar-result > .battle-recap { align-self: start; width: fit-content; min-width: 30vh }
 html body #arena#arena#arena.bx2 .ar-result > .battle-recap:not([open]) { padding: 1vh 1.6vh !important }
 html body #arena#arena#arena.bx2 .ar-result .rs-mvp > b { background: none !important; -webkit-text-fill-color: #fff !important; opacity: 1 !important }
+html body #arena#arena#arena.bx2.s7-ar.v3.battle-redesign.bc .ar-btns { width: max-content !important; flex: none !important; grid-template-columns: 19vh 17vh !important }
