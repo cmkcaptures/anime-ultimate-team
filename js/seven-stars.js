@@ -468,7 +468,7 @@ function fighters(el) {
   const cats = ['ALL', ...Object.keys(tally).sort((x, y) => tally[y] - tally[x] || x.localeCompare(y))]
   if (FFIL !== 'ALL' && !cats.includes(FFIL)) FFIL = 'ALL'
   // how many of each rarity we own, so the rarity tabs can show counts and grey out empties
-  const rc = { M: 0, L: 0, R: 0 }
+  const rc = { X: 0, M: 0, L: 0, R: 0 }
   for (const c of owned) rc[rOf(c)]++
   let list = owned
   if (FFIL !== 'ALL') list = list.filter(c => (c.cat || []).includes(FFIL))
