@@ -1032,6 +1032,20 @@ const S7_DEADZONES = [{ id: 's7dz1', name: 'Nightmare Sagas', sub: 'Dead Zone ·
   { n: 5, name: 'Hell Fighters', boss: 'nx_super17', final: true, enemy: ['nx_super17', 'nx_android13', 'nx_bojack_unbound'], hp: 0.29, atk: 1.6,
     rules: [['Hell Gate', 'Enemies survive their first KO', { endure: 1 }], ['Hell Storm', 'Enemies deal +20% damage', { dmg: 20 }], ['Android Bodies', 'Enemies take 15% less damage', { dr: 15 }]],
     weak: ['GT', 'Son Family', 'Hybrid Saiyans'], weakB: 60, resist: 35, tip: 'The three of them together. The hardest Dead Zone yet.', reward: { coins: 120000 } },
+] }, { id: 's7dz6', name: 'Tournament of Power', sub: 'Dead Zone · Seven Stars', after: 's7dz5', stages: [
+  // Part 1 of the Tournament of Power: Universe 11's Pride Troopers and Universe 6's best, up to Full Power Jiren.
+  { n: 1, name: 'Pride Troopers', boss: 'nx_toppo', enemy: ['nx_toppo', 'nx_dyspo'], hp: 1.09, atk: 1.6,
+    rules: [['Justice Pose', 'Enemies take 15% less damage', { dr: 15 }], ['Light Speed', 'Enemies dodge 20% of attacks', { dodge: 20 }]],
+    weak: ['Saiyans', 'Androids'], weakB: 55, resist: 35, tip: 'Dyspo dodges, Toppo walls. Undodgeable Specials and Ki-blast teams cut through.', reward: { coins: 60000 } },
+  { n: 2, name: 'Universe 6 Saiyans', boss: 'nx_kale_berserk', enemy: ['nx_kale_berserk', 'nx_caulifla', 'nx_hit_top'], hp: 0.99, atk: 1.6,
+    rules: [['Berserk', 'Enemies get +8% damage every turn (up to +40%)', { ramp: 8, rampMax: 40 }], ['Sister Bond', 'Enemies survive their first KO', { endure: 1 }]],
+    weak: ['Son Family', 'Frieza Force'], weakB: 60, resist: 35, tip: 'Kale gets angrier every turn and they all get back up once. End it fast.', reward: { coins: 70000 } },
+  { n: 3, name: "Hit's Gambit", boss: 'nx_jiren_fp', enemy: ['nx_jiren_fp', 'nx_hit_top'], hp: 0.8, atk: 1.65,
+    rules: [['Time-Skip', 'Enemies dodge 15% of attacks', { dodge: 15 }], ['Absolute Strength', 'Enemies take 20% less damage', { dr: 20 }]],
+    weak: ['Universe Reps', 'Saiyans'], weakB: 60, resist: 35, tip: 'Hit sets the trap, Jiren finishes it. Take Hit down first.', reward: { coins: 80000 } },
+  { n: 4, name: 'Full Power Jiren', boss: 'nx_jiren_fp', final: true, enemy: ['nx_jiren_fp'], hp: 0.56, atk: 1.7,
+    rules: [['The Strongest Mortal', 'Enemies take 25% less damage', { dr: 25 }], ['Power Impact', 'Enemy Strikes pierce Guard', { pierceStrike: 1 }], ['Unbreakable', 'Enemies survive their first KO', { endure: 1 }]],
+    weak: ['Saiyans', 'Frieza Force', 'Universe Reps'], weakB: 65, resist: 35, tip: 'Jiren gets stronger every hit he takes. Burst him down - Universe 7 hits hardest.', reward: { coins: 120000 } },
 ] }]
 const dzList = () => NEXT ? S7_DEADZONES : DEADZONES
 // ---------- VILLAIN CAMPAIGN ----------
