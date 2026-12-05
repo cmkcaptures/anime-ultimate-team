@@ -443,7 +443,7 @@ let FOWN = 'OWNED', FSEL = null, FFIL = 'ALL', FRAR = 'ALL', FSORT = 'ovr', FQ =
 const SRCN = { ALL: 'ALL', banner: 'BANNER', deadzone: 'DEAD ZONE', chronicle: 'CHRONICLE', story: 'STORY' }
 const srcOf = c => c.src || 'banner'
 const SORTS = { ovr: 'OVR', rar: 'RARITY', name: 'NAME' }
-const RORDER = { M: 0, L: 1, R: 2 }
+const RORDER = { X: -1, M: 0, L: 1, R: 2 }
 function fighters(el) {
   const P = X.P(), mine = X.owned().map(c => X.eff(c)), mk = new Set(mine.map(c => c.key))
   const all = FOWN === 'ALL' ? [...mine, ...[...new Map(Object.values(X.BYKEY).filter(c => c && c.key && S7_RARITY[c.r] && !mk.has(c.key)).map(c => [c.key, c])).values()].map(c => ({ ...c, unowned: true }))] : mine
@@ -804,24 +804,79 @@ async function pull(b, n, free) {
     if (res.length) reveal(res, b, n)
   } finally { PULLING = false }
 }
-// Pull reveal: seven Dragon Balls converge, the flash takes the best rarity's colour, then the cards turn over one by one.
+// Pull reveal v2: the Dragon Balls gather into a pillar whose colour climbs to the best rarity (blue >
+// gold > pink > crimson, cracking at each step), the cards deal face-down, Warriors flip themselves,
+// Super and up wait for a tap, and Legendary / Supreme get a full letterbox walkout before landing.
+const RORD = ['R', 'L', 'M', 'X'], RCOL = { R: '#3fb6ff', L: '#ffc83a', M: '#ff5ad1', X: '#ff2a3a' }
+const wait = ms => new Promise(r => setTimeout(r, ms))
 function reveal(res, b, n) {
-  const best = res.some(x => x.c.r === 'X') ? 'X' : res.some(x => x.c.r === 'M') ? 'M' : res.some(x => x.c.r === 'L') ? 'L' : 'R'
-  const o = document.createElement('div'); o.className = 's7-pull r-' + best + (res.length > 1 ? ' multi' : ' single')
-  o.innerHTML = `${best === 'X' ? '<i class="supi-ink a"></i><i class="supi-ink b"></i><i class="supi-ink c"></i>' : ''}<div class="pl-bg"></div><div class="pl-orbs">${Array.from({ length: 7 }, (_, i) => `<i style="--a:${i * 51.4}deg"><b>${'★'.repeat(i + 1 > 4 ? 4 : i + 1)}</b></i>`).join('')}</div>
-    <div class="pl-flash"></div><div class="pl-rays"></div>
-    <div class="pl-cards">${res.map((x, i) => `<div class="pl-c" style="--i:${i}">${sCard(x.c, { key: false, w: res.length > 1 ? '17vh' : '34vh' })}
-      <span class="pl-tag ${x.isNew ? 'new' : 'dup'}">${x.isNew ? 'NEW' : x.star ? '★ +1 · ' + x.dia + '★' : 'COPY +1'}</span></div>`).join('')}</div>
-    <div class="pl-act"><button class="ss-btn c ch pl-again"><b>SUMMON AGAIN</b><small>${n === 10 ? 'x10 · ' + cost10(b).toLocaleString() : b.cost.toLocaleString()} COINS</small></button>
-      <button class="ss-btn y ch pl-done"><b>DONE</b></button></div><div class="pl-skip">TAP TO SKIP</div>`
+  const best = RORD.slice().reverse().find(r => res.some(x => x.c.r === r)) || 'R', bi = RORD.indexOf(best)
+  const o = document.createElement('div'); o.className = 's7-pull2 r-' + best + (res.length > 1 ? ' multi' : ' single'); o.style.setProperty('--pc', RCOL.R)
+  o.innerHTML = `<div class="p2-bg"></div><i class="p2-vig"></i>
+    <div class="p2-orbs">${Array.from({ length: 7 }, (_, i) => `<i style="--a:${i * 51.43}deg"><b>${'★'.repeat(i + 1)}</b></i>`).join('')}</div>
+    <div class="p2-pillar"><i></i><i></i></div><div class="p2-crack"></div><div class="p2-flash"></div>
+    <div class="p2-grid"></div>
+    <div class="p2-hint"></div>
+    <div class="p2-act"><button class="ss-btn c ch p2-all"><b>REVEAL ALL</b></button><button class="ss-btn c ch p2-again"><b>SUMMON AGAIN</b><small>${n === 10 ? 'x10 · ' + cost10(b).toLocaleString() : b.cost.toLocaleString()} COINS</small></button><button class="ss-btn y ch p2-done"><b>DONE</b></button></div>
+    <button class="p2-skip">SKIP ›</button>`
   document.body.append(o)
-  const done = () => { o.classList.add('out'); setTimeout(() => o.remove(), 220); X.rerender() }
-  const skip = () => o.classList.add('show')
-  setTimeout(skip, 1500)
-  o.querySelector('.pl-skip').onclick = skip; o.querySelector('.pl-bg').onclick = skip
-  o.querySelector('.pl-done').onclick = done
-  o.querySelector('.pl-again').onclick = () => { o.remove(); pull(b, n, false) }
+  const q = s => o.querySelector(s), grid = q('.p2-grid'), hint = q('.p2-hint')
+  let skip = false, closed = false
+  const setCol = r => o.style.setProperty('--pc', RCOL[r])
+  const flash = (str = .8) => { const f = q('.p2-flash'); f.style.setProperty('--fs', str); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go') }
+  const shake = () => { o.classList.remove('shk'); void o.offsetWidth; o.classList.add('shk') }
+  // cards: face-down shells, each holding its real face
+  const cells = res.map((x, i) => { const d = document.createElement('div'); d.className = 'p2-c r-' + x.c.r; d.style.setProperty('--i', i); d.style.setProperty('--rc', RCOL[x.c.r] || '#fff')
+    d.innerHTML = `<div class="p2-in"><div class="p2-back"><i class="p2-db"><b>★</b></i><span>${x.c.r === 'R' ? '' : (S7_RARITY[x.c.r] || '')}</span></div><div class="p2-face">${sCard(x.c, { key: false })}<span class="pl-tag ${x.isNew ? 'new' : 'dup'}">${x.isNew ? 'NEW' : x.star ? '★ +1 · ' + x.dia + '★' : 'COPY +1'}</span></div></div>`
+    grid.append(d); return d })
+  const flip = (d, big) => { if (d.classList.contains('open')) return; d.classList.add('open'); if (big) { d.classList.add('burst'); shake() } }
+  const allOpen = () => cells.every(d => d.classList.contains('open'))
+  const finishUI = () => { o.classList.add('done'); hint.textContent = '' }
+  const revealAll = () => { skip = true; o.classList.add('dealt', 'tease-done'); cells.forEach(d => flip(d)); finishUI() }
+  q('.p2-skip').onclick = revealAll; q('.p2-all').onclick = revealAll
+  q('.p2-done').onclick = () => { closed = true; o.classList.add('out'); setTimeout(() => o.remove(), 240); X.rerender() }
+  q('.p2-again').onclick = () => { closed = true; o.remove(); pull(b, n, false) }
+  ;(async () => {
+    // 1) the Dragon Balls orbit, then slam together
+    await wait(900); if (skip) return
+    o.classList.add('gather'); await wait(520); if (skip) return
+    o.classList.add('pillar'); flash(.6); try { X.sfx && X.sfx('crack') } catch { }
+    // 2) the pillar climbs the rarity ladder: every step up cracks the screen
+    for (let k = 1; k <= bi; k++) { await wait(k === 1 ? 750 : 650); if (skip) return
+      setCol(RORD[k]); o.classList.add('up'); flash(.9); shake(); setTimeout(() => o.classList.remove('up'), 400)
+      if (RORD[k] === 'X') o.classList.add('ink') }
+    await wait(800); if (skip) return
+    // 3) deal
+    o.classList.add('tease-done', 'dealt'); await wait(420 + cells.length * 60); if (skip) return
+    // 4) Warriors flip themselves in a cascade
+    for (const [i, d] of cells.entries()) if (res[i].c.r === 'R') { flip(d); await wait(90); if (skip) return }
+    // 5) the rest wait for a tap
+    const pending = () => cells.filter(d => !d.classList.contains('open'))
+    if (pending().length) hint.innerHTML = '<b>TAP</b> A GLOWING CARD TO REVEAL'
+    cells.forEach((d, i) => { const r = res[i].c.r; if (r === 'R') return
+      d.onclick = async () => { if (d.classList.contains('open') || d.dataset.busy) return; d.dataset.busy = 1
+        if (r === 'M' || r === 'X') { d.classList.add('charge'); await wait(450); await walkout(res[i].c) ; if (closed) return }
+        else { d.classList.add('charge'); await wait(300) }
+        d.classList.remove('charge'); flip(d, true); flash(r === 'L' ? .4 : .7)
+        if (!pending().length) finishUI() } })
+    if (!pending().length) finishUI()
+  })()
 }
+window.__s7reveal = ids => reveal(ids.map((id, i) => ({ c: X.eff ? X.eff(byId(id)) : byId(id), isNew: i % 2 === 0, star: false, dia: 3 })), BANNERS[0], ids.length)
+// Legendary / Supreme walkout: letterbox, slanted art panel, rarity stamp, the name wipes in
+function walkout(c) { return new Promise(res => {
+  const r = c.r, col = RCOL[r], I = c.intro || {}
+  const w = document.createElement('div'); w.className = 'p2-wo r-' + r; w.style.setProperty('--c1', col); w.style.setProperty('--c2', r === 'X' ? (I.col2 || '#fff') : '#fff3c8')
+  const nm = String(c.name || '').toUpperCase()
+  w.innerHTML = `${r === 'X' ? '<i class="supi-ink a"></i><i class="supi-ink b"></i><i class="supi-ink c"></i>' : ''}
+    <div class="sc2-bg"><i class="sc2-grad"></i><div class="sc2-type a">${(nm + ' · ').repeat(6)}</div><div class="sc2-type b">${(nm + ' · ').repeat(6)}</div></div>
+    <div class="sc2-panel"><div class="sc2-art" style="background-image:url('${c.url}');background-position:50% ${(c.fy ?? .3) * 100}%"></div><i class="sc2-sweep"></i><i class="sc2-edge"></i></div>
+    <div class="sc2-copy"><div class="sc2-tag"><i></i><span>${r === 'X' ? 'SUPREME PULL' : 'LEGENDARY PULL'}</span></div><div class="sc2-name"><b>${nm}</b></div><div class="sc2-ver">${c.ver || ''}</div><div class="sc2-rule"></div>${r === 'X' && I.line ? `<div class="sc2-line">${I.line}</div>` : ''}</div>
+    <i class="sc2-bar t"></i><i class="sc2-bar b"></i><i class="sc2-flash"></i><div class="p2-wo-tap">TAP</div>`
+  document.body.append(w)
+  let gone = false; const done = () => { if (gone) return; gone = true; w.classList.add('out'); setTimeout(() => { w.remove(); res() }, 300) }
+  setTimeout(() => w.onclick = done, 900); setTimeout(done, r === 'X' ? 4200 : 3000)
+}) }
 // Summon: banner list on the left, one big living showcase in the middle (featured fighters rotate
 // with a slow push-in, god rays, drifting Dragon Balls), pull buttons bottom right.
 // Add banners to BANNERS with { feat: [ids], art?: url } and they appear here automatically.

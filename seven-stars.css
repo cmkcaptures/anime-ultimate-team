@@ -2160,3 +2160,75 @@ body.s7 .spk-n { margin-left: auto; font: 800 1.1vh/1 Inter, sans-serif; letter-
 @keyframes sc2Flash { 0% { opacity: 0 } 20% { opacity: .55 } 100% { opacity: 0 } }
 @keyframes sc2Slash { to { transform: skewX(-20deg) translateX(700%) } }
 @keyframes sc2Out { to { opacity: 0 } }
+
+/* ===== Pull reveal v2 ===== */
+.s7-pull2 { position: fixed; inset: 0; z-index: 9000; overflow: hidden; display: grid; place-items: center; --e: cubic-bezier(.16, 1, .3, 1); transition: --pc .3s }
+.s7-pull2.out { animation: sc2Out .24s forwards }
+.p2-bg { position: absolute; inset: 0; background: radial-gradient(60% 70% at 50% 46%, color-mix(in srgb, var(--pc) 22%, #060912), #010205 75%); transition: background .4s }
+.p2-vig { position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 22vh #000 }
+.s7-pull2.shk { animation: p2Shk .32s linear }
+@keyframes p2Shk { 20% { transform: translate(-7px, 3px) } 40% { transform: translate(6px, -4px) } 60% { transform: translate(-4px, 2px) } 80% { transform: translate(3px, -1px) } }
+/* the seven balls */
+.p2-orbs { position: absolute; left: 50%; top: 44%; width: 0; height: 0; animation: p2Spin 3s linear infinite }
+.p2-orbs i { position: absolute; width: 6.4vh; height: 6.4vh; margin: -3.2vh; border-radius: 50%; display: grid; place-items: center; transform: rotate(var(--a)) translateY(-24vh) rotate(calc(-1 * var(--a)));
+  background: radial-gradient(circle at 35% 30%, #fff8d0, #ffb21a 40%, #d96a00 80%); box-shadow: 0 0 3vh #ff9a1a99, inset -.6vh -.8vh 1.4vh #8a3a0066; transition: transform .5s cubic-bezier(.7, 0, .9, .3), opacity .3s .35s }
+.p2-orbs b { color: #d1261a; font-size: 1vh; line-height: .9; width: 3.6vh; text-align: center; word-break: break-all }
+.s7-pull2.gather .p2-orbs i { transform: rotate(var(--a)) translateY(0) rotate(calc(-1 * var(--a))) scale(.4); opacity: 0 }
+@keyframes p2Spin { to { rotate: 360deg } }
+/* pillar */
+.p2-pillar { position: absolute; left: 50%; top: 0; bottom: 0; width: 0; opacity: 0; transition: opacity .3s }
+.s7-pull2.pillar .p2-pillar { opacity: 1 }
+.p2-pillar i { position: absolute; top: 0; bottom: 0; left: 50%; translate: -50% 0; background: linear-gradient(90deg, transparent, var(--pc), #fff, var(--pc), transparent); filter: blur(.4vh); transition: background .3s, width .4s var(--e) }
+.p2-pillar i:first-child { width: 22vh; opacity: .35; filter: blur(3vh) } .p2-pillar i:last-child { width: 4vh; animation: p2Pulse .5s ease-in-out infinite alternate }
+.s7-pull2.pillar .p2-pillar i:last-child { width: 6vh } .s7-pull2.up .p2-pillar i:last-child { width: 14vh }
+@keyframes p2Pulse { to { opacity: .75 } }
+.s7-pull2.tease-done .p2-pillar { opacity: 0; transition: opacity .5s }
+.p2-crack { position: absolute; inset: 0; pointer-events: none; opacity: 0; background:
+  linear-gradient(62deg, transparent 49.6%, #fff 49.8%, var(--pc) 50%, transparent 50.3%), linear-gradient(-48deg, transparent 49.7%, #fff 49.9%, var(--pc) 50%, transparent 50.2%), linear-gradient(12deg, transparent 49.75%, #fff 49.9%, transparent 50.1%) }
+.s7-pull2.up .p2-crack { animation: crackIn .45s forwards }
+.p2-flash { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 50% 46%, #fff, var(--pc) 30%, transparent 70%); opacity: 0 }
+.p2-flash.go { animation: p2Flash .55s ease-out }
+@keyframes p2Flash { 0% { opacity: 0 } 15% { opacity: var(--fs, .8) } 100% { opacity: 0 } }
+.s7-pull2.ink .supi-ink { z-index: 40 }
+/* cards */
+.p2-grid { position: relative; z-index: 3; display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 2.2vh 1.8vh; max-width: 118vh; perspective: 120vh; pointer-events: none }
+.s7-pull2.dealt .p2-grid { pointer-events: auto }
+.p2-c { position: relative; width: 17vh; aspect-ratio: 680 / 952; opacity: 0; transform: translateY(-30vh) scale(.3) rotate(calc((var(--i) - 4) * 6deg)) }
+.single .p2-c { width: 34vh }
+.s7-pull2.dealt .p2-c { animation: p2Deal .5s var(--e) calc(var(--i) * .06s) forwards }
+@keyframes p2Deal { to { opacity: 1; transform: none } }
+.p2-in { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .55s cubic-bezier(.3, 1.3, .4, 1) }
+.p2-c.open .p2-in { transform: rotateY(180deg) }
+.p2-back, .p2-face { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 1.4vh }
+.p2-face { transform: rotateY(180deg) } .p2-face .sc { width: 100% }
+.p2-back { display: grid; place-items: center; align-content: center; gap: 1.2vh; overflow: hidden; background: radial-gradient(circle at 50% 40%, #1d2a4a, #070b16 75%); border: .25vh solid color-mix(in srgb, var(--rc) 60%, #223); box-shadow: 0 1.4vh 3vh #000a }
+.p2-back::before { content: ""; position: absolute; inset: .8vh; border: 1px solid #ffffff1a; border-radius: 1vh }
+.p2-db { width: 42%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 35% 30%, #fff8d0, #ffb21a 40%, #c55e00 85%); box-shadow: 0 0 2.4vh #ff9a1a66 }
+.p2-db b { color: #d1261a; font-size: 2.4vh }
+.p2-back span { font: 900 1.3vh/1 var(--f-ui, sans-serif); letter-spacing: .4em; color: var(--rc) }
+.p2-c:not(.r-R) .p2-back { box-shadow: 0 1.4vh 3vh #000a, 0 0 3vh color-mix(in srgb, var(--rc) 70%, transparent); animation: p2Glow 1.2s ease-in-out infinite alternate; cursor: pointer }
+.p2-c:not(.r-R) .p2-back::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 35%, color-mix(in srgb, var(--rc) 40%, transparent), transparent 65%); background-size: 250% 100%; animation: p2Shine 1.6s linear infinite }
+@keyframes p2Glow { to { box-shadow: 0 1.4vh 3vh #000a, 0 0 6vh var(--rc) } }
+@keyframes p2Shine { from { background-position: 150% 0 } to { background-position: -100% 0 } }
+.p2-c.charge .p2-in { animation: p2Charge .45s linear infinite }
+@keyframes p2Charge { 25% { transform: translate(-3px, 1px) rotate(-1deg) } 75% { transform: translate(3px, -1px) rotate(1deg) } }
+.p2-c.burst::after { content: ""; position: absolute; inset: -40%; z-index: -1; border-radius: 50%; background: radial-gradient(circle, var(--rc), transparent 65%); animation: p2Burst .8s ease-out forwards }
+@keyframes p2Burst { from { opacity: 1; transform: scale(.4) } to { opacity: 0; transform: scale(1.4) } }
+.p2-face .pl-tag { opacity: 0; transition: opacity .3s .4s } .p2-c.open .pl-tag { opacity: 1 }
+/* hud */
+.p2-hint { position: absolute; bottom: 15vh; z-index: 4; font: 700 1.4vh/1 var(--f-ui, sans-serif); letter-spacing: .35em; color: #cfe0f5; animation: unlBlink 1.4s infinite }
+.p2-hint b { color: var(--pc) }
+.p2-act { position: absolute; bottom: 5vh; z-index: 4; display: flex; gap: 1.6vh; opacity: 0; pointer-events: none; transition: opacity .3s }
+.s7-pull2.dealt .p2-act { opacity: 1; pointer-events: auto }
+.p2-act .ss-btn { position: relative; height: 6.4vh; min-width: 20vh }
+.p2-again, .p2-done { display: none !important } .s7-pull2.done .p2-again, .s7-pull2.done .p2-done { display: flex !important } .s7-pull2.done .p2-all { display: none !important }
+.p2-skip { position: absolute; top: 3vh; right: 3vh; z-index: 5; background: #0008; border: 1px solid #ffffff33; color: #fff; font: 800 1.3vh/1 var(--f-ui, sans-serif); letter-spacing: .2em; padding: 1vh 1.6vh; border-radius: .6vh; cursor: pointer }
+.s7-pull2.done .p2-skip { display: none }
+.s7-pull2 .ss-btn b { font: italic 900 2.4vh/1 'Sofia Sans Extra Condensed', var(--f-disp, sans-serif) }
+.s7-pull2 .ss-btn small { font: 700 1.1vh/1.2 'Barlow Condensed', Inter; display: block }
+.s7-pull2 .ss-btn.y { background: linear-gradient(100deg, #ffd24a, #ff9d1a); color: #1a0e00 } .s7-pull2 .ss-btn.c { background: linear-gradient(100deg, #7fdcff, #2fa8f0); color: #021422 }
+/* walkout */
+.p2-wo { position: fixed; inset: 0; z-index: 9500; overflow: hidden; background: #050207; cursor: pointer; --e: cubic-bezier(.16, 1, .3, 1); font-family: var(--f-ui, sans-serif) }
+.p2-wo.out { animation: sc2Out .3s forwards }
+.p2-wo.r-X .supi-ink { z-index: 20; animation-delay: .1s } .p2-wo.r-X .supi-ink.b { animation-delay: .18s } .p2-wo.r-X .supi-ink.c { animation-delay: .26s }
+.p2-wo-tap { position: absolute; z-index: 8; right: 4vw; bottom: 13vh; font: 800 1.2vh/1 var(--f-ui, sans-serif); letter-spacing: .4em; color: #fff9; opacity: 0; animation: unlUp .4s 1.2s forwards, unlBlink 1.4s 1.6s infinite }
