@@ -20,7 +20,7 @@ import { addBattleRecap, addTurningPoints, createTurningPoints, recordWarMvp, wa
 import { fitWarPreset, warCardAllowed, warLineupError, warScore, WAR_REWARD, WAR_TITLE } from './war.js?v=qol-1'
 // AUT Battle — turn-based hybrid of DB Legends (Arts cards, Energy, Ultimates, switching) and TCG Pocket (turns, energy, bench).
 // PvE: choose three fighters, one active, one action per turn. Legacy live PvP uses its synchronized six-card rules.
-import { TIER, TYPE, thumbURL } from './cardkit.js?v=s7b7'
+import { TIER, TYPE, thumbURL } from './cardkit.js?v=s7b8'
 import { sfx, sfxOn, music } from './sfx.js?v=qol1'
 import { createFX } from './fx2d.js?v=mobile-render'
 import { nextTransformation, enterTransformation, advanceFormTurn } from './transformations.js?v=nc1'
@@ -4589,7 +4589,9 @@ export function startBattle(stage) {
     await wait(500)
     if (LV) { try { lvUnsub && lvUnsub(); clearInterval(lvTimer) } catch { } X.ACC.pvpFinish(LV.code, won ? LV.me : LV.oppUid) }
     const mvp = B.you.team.slice().sort((a, b) => b.dealt - a.dealt)[0]
-    if (won && mvp && !window.__SIM && !stage.war) { try { await victoryPose(mvp) } catch { } }
+    const supW = S7 && won && !window.__SIM && B.you.team.map(f => f.card).find(c => c && c.r === 'X')
+    if (supW) { await new Promise(r => supremeCine(ov, supW, 'win', r)) }
+    else if (won && mvp && !window.__SIM && !stage.war) { try { await victoryPose(mvp) } catch { } }
     const recordWar = async () => {
       const result = await X.act('warResult', { ...stage.war, won })
       if (!result.error) recordWarMvp(stage.war, mvp)
@@ -4701,24 +4703,29 @@ export function startBattle(stage) {
   const lead0 = B.you.team[0] && B.you.team[0].card
   if (S7 && lead0 && lead0.r === 'X') supremeIntro(ov, lead0, vsIntro); else vsIntro()
 }
-// SUPREME leader entrance (~3.4s): aura builds in the dark, the fighter powers up in layers,
-// the name slams in, then the screen shatters into the battle. card.intro = { line, col, col2, fx: aura|lightning|flames }
-function supremeIntro(ov, c, next) {
-  const I = c.intro || {}, col = I.col || '#ff2a4a', col2 = I.col2 || '#ffffff'
-  const o = document.createElement('div'); o.className = 'supc supc-' + (I.fx || 'aura'); o.style.setProperty('--c1', col); o.style.setProperty('--c2', col2)
-  const sparks = Array.from({ length: 14 }, (_, i) => `<i style="left:${(i * 37) % 100}%;animation-delay:${(i % 7) * .18}s;--s:${.6 + (i % 4) * .25}"></i>`).join('')
-  const zig = (x, k) => { let p = `M${x} -2`, cx = x; for (let y = 8; y <= 102; y += 9) { cx += ((k * 7 + y * 13) % 11 - 5) * 1.3; p += ` L${cx.toFixed(1)} ${y}` } return p }
-  const bolts = [18, 30, 70, 83].map((x, k) => `<path d="${zig(x, k)}" style="animation-delay:${1 + k * .09}s"/>`).join('')
-  const M = `<div class="supc-glow"></div><div class="supc-sparks">${sparks}</div>
-    <div class="supc-fig"><img src="${c.url}" alt=""><img class="sil" src="${c.url}" alt=""></div>
-    <svg class="supc-bolt" viewBox="0 0 100 100" preserveAspectRatio="none">${bolts}</svg><div class="supc-flash"></div>
-    <div class="supc-name"><small>SUPREME LEADER</small><b>${c.name}</b><span>${c.ver || ''}</span></div>
-    <div class="supc-line">“${I.line || (c.tx && c.tx[0]) || ''}”</div>`
-  o.innerHTML = `<div class="supc-h l">${M}</div><div class="supc-h r">${M}</div><div class="supc-crack"></div>`
-  ov.append(o); try { sfx('whoosh'); setTimeout(() => sfx('crack'), 1100); setTimeout(() => sfx('crack'), 2900) } catch { }
-  let gone = false; const done = () => { if (gone) return; gone = true; o.classList.add('shatter'); setTimeout(() => { o.remove(); next() }, 600) }
-  setTimeout(() => o.onclick = done, 800); setTimeout(done, window.__supHold || 3000)
+// SUPREME cinematics: one layout for the leader entrance and the victory outro.
+// Letterbox, a slanted art panel that slowly pans, huge outlined type behind, clean wipe-in titles, a light sweep, a slash out.
+// card.intro = { line, win, col, col2 }
+function supremeCine(ov, c, mode, next) {
+  const I = c.intro || {}, col = I.col || '#ff2a4a', col2 = I.col2 || '#ffffff', win = mode === 'win'
+  const o = document.createElement('div'); o.className = 'sc2 ' + (win ? 'win' : 'intro'); o.style.setProperty('--c1', col); o.style.setProperty('--c2', col2)
+  const nm = String(c.name || '').toUpperCase(), big = (nm + ' · ').repeat(6)
+  o.innerHTML = `<div class="sc2-bg"><i class="sc2-grad"></i><div class="sc2-type a">${big}</div><div class="sc2-type b">${big}</div><i class="sc2-lines"></i></div>
+    <div class="sc2-panel"><div class="sc2-art" style="background-image:url('${c.url}');background-position:50% ${(c.fy ?? .3) * 100}%"></div><i class="sc2-sweep"></i><i class="sc2-edge"></i></div>
+    <div class="sc2-copy">
+      <div class="sc2-tag"><i></i><span>${win ? 'SUPREME VICTORY' : 'SUPREME LEADER'}</span></div>
+      <div class="sc2-name"><b>${nm}</b></div>
+      <div class="sc2-ver">${c.ver || ''}</div>
+      <div class="sc2-rule"></div>
+      <div class="sc2-line">${(win ? I.win : I.line) || (c.tx && c.tx[0]) || ''}</div>
+    </div>
+    <i class="sc2-bar t"></i><i class="sc2-bar b"></i><i class="sc2-slash"></i><i class="sc2-flash"></i>`
+  ov.append(o); try { sfx('whoosh'); setTimeout(() => sfx(win ? 'win' : 'crack'), 450) } catch { }
+  let gone = false; const done = () => { if (gone) return; gone = true; o.classList.add('out'); setTimeout(() => { o.remove(); next() }, 520) }
+  setTimeout(() => o.onclick = done, 700); setTimeout(done, window.__supHold || 3400)
 }
+function supremeIntro(ov, c, next) { supremeCine(ov, c, 'intro', next) }
+window.__s7supOutro = (c) => { const ov = document.createElement('div'); ov.style.cssText = 'position:fixed;inset:0;z-index:9998'; document.body.append(ov); supremeCine(ov, c, 'win', () => ov.remove()) }
 window.__s7supIntro = (c) => { const ov = document.createElement('div'); ov.style.cssText = 'position:fixed;inset:0;z-index:9998'; document.body.append(ov); supremeIntro(ov, c, () => ov.remove()) }
 
 // ---------------- tutorial ----------------

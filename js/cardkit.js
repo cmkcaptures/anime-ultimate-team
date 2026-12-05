@@ -157,7 +157,7 @@ export function drawCard(x, d) {
   if (d.r === 'X') x.fillStyle = stops(x.createLinearGradient(0, 0, W, H), ['#ff7ab8', '#ffd95a', '#7dffb6', '#6ac8ff', '#b78cff', '#ff7ab8'])
   else { const bg = x.createRadialGradient(390, 320, 0, 390, 320, 720); bg.addColorStop(0, low ? '#e8e2d8' : '#fff'); bg.addColorStop(.09, c3); bg.addColorStop(.32, c1); bg.addColorStop(.64, c2); bg.addColorStop(1, '#07010f'); x.fillStyle = bg }
   x.fillRect(0, 0, W, H)
-  const AH = H - 300, ar = img.width / img.height; let dw = W, dh = W / ar; if (dh < AH) { dh = AH; dw = AH * ar }; const zf = d.z || 1; dw *= zf; dh *= zf
+  const AH = d.sup ? H : H - 300, ar = img.width / img.height; let dw = W, dh = W / ar; if (dh < AH) { dh = AH; dw = AH * ar }; const zf = d.z || 1; dw *= zf; dh *= zf
   const fxp = d.fx ?? .5, fyp = d.fy ?? .22, ox = Math.min(0, Math.max(W - dw, W / 2 - fxp * dw)), oy = Math.min(0, Math.max(AH - dh, AH * .42 - fyp * dh))
   x.filter = real ? 'none' : d.r === 'X' ? 'grayscale(1) contrast(1.45) brightness(1.15)' : low ? 'saturate(1.2) contrast(1.1)' : 'saturate(1.7) contrast(1.22)'
   if (d.fit) { // whole-art mode: blurred cover behind, full image contained in the art window
@@ -240,10 +240,10 @@ export function drawCard(x, d) {
   x.fillStyle = '#0a0612'; x.fillText(d.ver, 30, 55); x.restore()
   const PY = H - 334
   const lg = x.createLinearGradient(0, 0, W, 0); if (d.r === 'X') RB.forEach((c, i) => lg.addColorStop(i / 4, c)); else if (low) { lg.addColorStop(0, tr.pal[0]); lg.addColorStop(.5, tr.pal[1]); lg.addColorStop(1, tr.pal[0]) } else { lg.addColorStop(0, c3); lg.addColorStop(.3, '#fff'); lg.addColorStop(.7, c1); lg.addColorStop(1, c3) }
-  x.fillStyle = lg; x.beginPath(); x.moveTo(0, PY + 36); x.lineTo(W * .46, PY + 36); x.lineTo(W * .52, PY); x.lineTo(W, PY); x.lineTo(W, H); x.lineTo(0, H); x.fill()
-  const gl = x.createLinearGradient(0, PY, 0, H); gl.addColorStop(0, d.r === 'X' ? 'rgba(30,12,60,.72)' : 'rgba(10,6,20,.82)'); gl.addColorStop(1, 'rgba(6,3,12,.97)')
-  x.fillStyle = gl; x.beginPath(); x.moveTo(0, PY + 40); x.lineTo(W * .464, PY + 40); x.lineTo(W * .524, PY + 4); x.lineTo(W, PY + 4); x.lineTo(W, H); x.lineTo(0, H); x.fill()
-  const acc = d.r === 'X' ? '#ffe08a' : c3
+  if (!d.sup) { x.fillStyle = lg; x.beginPath(); x.moveTo(0, PY + 36); x.lineTo(W * .46, PY + 36); x.lineTo(W * .52, PY); x.lineTo(W, PY); x.lineTo(W, H); x.lineTo(0, H); x.fill() }
+  const gl = x.createLinearGradient(0, PY - (d.sup ? 90 : 0), 0, H); if (d.sup) { gl.addColorStop(0, 'rgba(10,0,6,0)'); gl.addColorStop(.32, 'rgba(10,0,6,.78)'); gl.addColorStop(1, 'rgba(4,0,3,.96)') } else { gl.addColorStop(0, d.r === 'X' ? 'rgba(30,12,60,.72)' : 'rgba(10,6,20,.82)'); gl.addColorStop(1, 'rgba(6,3,12,.97)') }
+  if (d.sup) { x.fillStyle = gl; x.fillRect(0, PY - 90, W, H) } else { x.fillStyle = gl; x.beginPath(); x.moveTo(0, PY + 40); x.lineTo(W * .464, PY + 40); x.lineTo(W * .524, PY + 4); x.lineTo(W, PY + 4); x.lineTo(W, H); x.lineTo(0, H); x.fill() }
+  const acc = d.sup ? '#ff4a5a' : d.r === 'X' ? '#ffe08a' : c3
   x.font = DISP(24); const ew = x.measureText(TYPE[d.t].en).width + 26
   x.fillStyle = acc; x.beginPath(); x.moveTo(36, PY + 62); x.lineTo(36 + ew, PY + 62); x.lineTo(28 + ew, PY + 94); x.lineTo(28, PY + 94); x.fill()
   x.fillStyle = '#0a0612'; x.fillText(TYPE[d.t].en, 44, PY + 87)
@@ -294,7 +294,17 @@ export function drawCard(x, d) {
       x.fillStyle = '#1a0e04'; x.font = DISP(24); x.textAlign = 'center'; if (d.sup) { x.font = DISP(22); x.fillText('SUPREME', 0, 21) } else if (KING) { x.font = '30px "Segoe UI Symbol", serif'; x.fillText('♛', 0, 25) } else x.fillText(d.r === 'X' ? '♛ SECRET ♛' : d.r === 'M' ? '★ ★' : '★', 0, 22); x.restore()
     }
     if (KING) { x.save(); rr(5, 5, W - 10, H - 10, 31); x.strokeStyle = d.sup ? '#08020a' : '#0c0803'; x.lineWidth = 12; x.stroke(); const gg = x.createLinearGradient(0, 0, W, H); (d.sup ? ['#ffffff', '#ff2a4a', '#e8ecff', '#7a0014', '#ffd0d8'] : ['#fff1bf', '#c8901c', '#fff6d6', '#8a5c00', '#ffe29a']).forEach((c, i) => gg.addColorStop(i / 4, c)); x.strokeStyle = gg; for (const ins of [2, 11]) { rr(ins, ins, W - ins * 2, H - ins * 2, 33 - ins); x.lineWidth = ins === 2 ? 3.5 : 2.5; x.stroke() } x.restore() }
-    if (KING) { x.save(); x.globalCompositeOperation = 'screen'; for (const [ins, lw, al] of [[8, 16, .22], [14, 8, .3]]) { rr(ins, ins, W - ins * 2, H - ins * 2, 26); x.strokeStyle = d.sup ? `rgba(255,60,90,${al})` : `rgba(255,200,90,${al})`; x.lineWidth = lw; x.stroke() } x.restore() }
+    if (d.sup) { // SUPREME: platinum corner wings, a crimson foil edge and a vertical SUPREME seal along the left rail
+      x.save(); x.globalCompositeOperation = 'screen'
+      const fl = x.createLinearGradient(0, 0, W, H); ['rgba(255,40,70,.0)', 'rgba(255,40,70,.55)', 'rgba(255,255,255,.5)', 'rgba(80,240,255,.45)', 'rgba(255,40,70,.55)', 'rgba(255,40,70,0)'].forEach((c, i) => fl.addColorStop(i / 5, c))
+      rr(20, 20, W - 40, H - 40, 20); x.strokeStyle = fl; x.lineWidth = 10; x.stroke(); x.restore()
+      x.save(); const pl = x.createLinearGradient(0, 0, 120, 120); pl.addColorStop(0, '#ffffff'); pl.addColorStop(.5, '#c8ccd8'); pl.addColorStop(1, '#ff2a40')
+      for (const [cx2, cy2, sx2, sy2] of [[0, 0, 1, 1], [W, 0, -1, 1], [0, H, 1, -1], [W, H, -1, -1]]) { x.save(); x.translate(cx2, cy2); x.scale(sx2, sy2); x.fillStyle = pl; x.shadowColor = '#ff2a40'; x.shadowBlur = 14
+        x.beginPath(); x.moveTo(0, 0); x.lineTo(130, 0); x.lineTo(112, 14); x.lineTo(34, 18); x.lineTo(18, 34); x.lineTo(14, 112); x.lineTo(0, 130); x.closePath(); x.fill()
+        x.fillStyle = '#ff2a40'; x.beginPath(); x.moveTo(30, 30); x.lineTo(52, 36); x.lineTo(36, 52); x.closePath(); x.fill(); x.restore() }
+      x.translate(40, H * .5); x.rotate(-Math.PI / 2); x.font = DISP(30); x.textAlign = 'center'; x.fillStyle = 'rgba(255,255,255,.85)'; x.shadowColor = '#ff2a40'; x.shadowBlur = 12; x.fillText('S U P R E M E', 0, 10); x.restore()
+    }
+    if (KING && !d.sup) { x.save(); x.globalCompositeOperation = 'screen'; for (const [ins, lw, al] of [[8, 16, .22], [14, 8, .3]]) { rr(ins, ins, W - ins * 2, H - ins * 2, 26); x.strokeStyle = d.sup ? `rgba(255,60,90,${al})` : `rgba(255,200,90,${al})`; x.lineWidth = lw; x.stroke() } x.restore() }
     x.restore()
   }
   if (d.ascended) { // ASCENDED frame: ornate gold edges only, the art stays clear
@@ -330,7 +340,7 @@ const SMALL = innerWidth < 700
 const bucket = w => SMALL ? (w <= 300 ? 220 : w <= 460 ? 380 : 480) : w <= 260 ? 260 : w <= 440 ? 440 : 560
 // Seven Stars has its own rarity names (Warrior / Super / Legendary)
 if (typeof window !== 'undefined' && window.AUT_NEXT) { TIER.R.name = 'WARRIOR'; TIER.L.name = 'SUPER'; TIER.M.name = 'LEGENDARY' }
-const sig = c => [window.AUT_NEXT ? 'g6' : 'g1', c.nocut ? 'n' : '', c.ascended || 0, c.key, c.url, c.dia || 0, c.lv || 0, c.maxed || 0, c.ovr, c.name, c.ver, c.r, c.fx, c.fy, c.fit, c.z, c.mv, c.role, c.pas && c.pas.d, c.total, c.awoke || 0, (c.st || []).join(',')].join('|')
+const sig = c => [window.AUT_NEXT ? 'g7' : 'g1', c.nocut ? 'n' : '', c.ascended || 0, c.key, c.url, c.dia || 0, c.lv || 0, c.maxed || 0, c.ovr, c.name, c.ver, c.r, c.fx, c.fy, c.fit, c.z, c.mv, c.role, c.pas && c.pas.d, c.total, c.awoke || 0, (c.st || []).join(',')].join('|')
 // one render at a time, yielding to the browser between cards so scrolling stays smooth
 let QUEUE = Promise.resolve()
 const idle = () => new Promise(r => (window.requestIdleCallback ? requestIdleCallback(() => r(), { timeout: 120 }) : setTimeout(r, 16)))
