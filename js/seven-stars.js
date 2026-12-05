@@ -284,15 +284,31 @@ function swapPicker(slot) {
   const o = document.createElement('div'); o.className = 'ss-pick'
   const draw = () => {
     const all = X.owned().map(c => X.eff(c))
-    const list = (PRAR === 'ALL' ? all : all.filter(c => rOf(c) === PRAR)).slice().sort((x, y) => PSORT === 'name' ? x.name.localeCompare(y.name) : PSORT === 'col' ? String(x.t).localeCompare(String(y.t)) || (y.ovr || 0) - (x.ovr || 0) : (y.ovr || 0) - (x.ovr || 0))
+    const auras = [...new Set(all.flatMap(c => c.cat || []))].filter(t => t !== 'Dragon Ball').sort()
+    if (SQAURA !== 'ALL' && !auras.includes(SQAURA)) SQAURA = 'ALL'
+    const txt = c => (c.name + ' ' + (c.ver || '') + ' ' + (c.cat || []).join(' ')).toLowerCase()
+    const list = all.filter(c => (PRAR === 'ALL' || rOf(c) === PRAR) && (SQCOL === 'ALL' || c.t === SQCOL) && (SQTYPE === 'ALL' || (c.cls || '').toUpperCase() === SQTYPE) && (SQAURA === 'ALL' || (c.cat || []).includes(SQAURA))).slice().sort((x, y) => PSORT === 'name' ? x.name.localeCompare(y.name) : PSORT === 'col' ? String(x.t).localeCompare(String(y.t)) || (y.ovr || 0) - (x.ovr || 0) : (y.ovr || 0) - (x.ovr || 0))
     o.innerHTML = `<div class="spk-box glass ch2"><header><div><div class="ss-kick">CHOOSE A FIGHTER</div><h2>${esc(SLOTN[slot])}</h2></div>
       <div class="spk-cur">${cur ? `<small>CURRENT</small><b>${esc(cur.name)}</b><em>${esc(cur.ver || '')}</em>` : '<small>EMPTY SLOT</small>'}</div>
       <div class="ssf-seg">${['ALL', 'M', 'L', 'R'].map(r => `<button class="${r === PRAR ? 'on' : ''}" data-prar="${r}">${r === 'ALL' ? 'ALL' : S7_RARITY[r]}</button>`).join('')}</div>
       <div class="ssf-seg">${[['ovr', 'OVR'], ['col', 'COLOUR'], ['name', 'NAME']].map(([k, n]) => `<button class="${k === PSORT ? 'on' : ''}" data-psort="${k}">${n}</button>`).join('')}</div>
       ${cur && slot > 0 ? '<button class="ss-btn c ch spk-rm"><b>REMOVE</b></button>' : ''}<button class="spk-x" aria-label="Close">✕</button></header>
-      <div class="spk-grid">${list.map(c => { const at = P.team.indexOf(c.key); return sCard(c, { ovr: true, cls: at === slot ? 'sel ' : '', tag: at === slot ? 'CURRENT' : at >= 0 ? (at < 3 ? 'BATTLE ' + (at + 1) : 'OPTION ' + (at - 2)) : '' }) }).join('')}</div></div>`
+      <div class="sq-filt spk-filt">
+        <input class="sq-q" type="search" placeholder="Search name or Team Aura…" value="${esc(SQQ)}">
+        <div class="ssf-seg ssf-colf">${['ALL', ...S7_WHEEL].map(k => `<button class="${k === SQCOL ? 'on' : ''} ${k !== 'ALL' ? 'c-' + k : ''}" data-sqcol="${k}">${k === 'ALL' ? 'ALL' : '<i></i>'}</button>`).join('')}</div>
+        <div class="ssf-seg">${['ALL', 'ATTACK', 'DEFENSE', 'SUPPORT', 'ALL AROUND'].map(k => `<button class="${k === SQTYPE ? 'on' : ''}" data-sqtype="${k}">${k === 'ALL' ? 'ANY TYPE' : k}</button>`).join('')}</div>
+        <select class="sq-aura" title="Team Aura"><option value="ALL">ANY TEAM AURA</option>${auras.map(t => `<option value="${esc(t)}" ${t === SQAURA ? 'selected' : ''}>${esc(t.toUpperCase())}</option>`).join('')}</select>
+        ${PRAR !== 'ALL' || SQCOL !== 'ALL' || SQTYPE !== 'ALL' || SQAURA !== 'ALL' || SQQ ? '<button class="sq-clear">CLEAR FILTERS</button>' : ''}
+        <small class="spk-n">${list.length} FIGHTER${list.length === 1 ? '' : 'S'}</small>
+      </div>
+      <div class="spk-grid">${list.map(c => { const at = P.team.indexOf(c.key); return `<span class="sq-w" data-q="${esc(txt(c))}"${SQQ && !txt(c).includes(SQQ.toLowerCase()) ? ' hidden' : ''}>` + sCard(c, { ovr: true, cls: at === slot ? 'sel ' : '', tag: at === slot ? 'CURRENT' : at >= 0 ? (at < 3 ? 'BATTLE ' + (at + 1) : 'OPTION ' + (at - 2)) : '' }) + '</span>' }).join('') || '<p class="ss-fnone">No fighters match those filters.</p>'}</div></div>`
     o.querySelectorAll('[data-prar]').forEach(b => b.onclick = () => { PRAR = b.dataset.prar; draw() })
     o.querySelectorAll('[data-psort]').forEach(b => b.onclick = () => { PSORT = b.dataset.psort; draw() })
+    o.querySelectorAll('[data-sqcol]').forEach(b => b.onclick = () => { SQCOL = b.dataset.sqcol; draw() })
+    o.querySelectorAll('[data-sqtype]').forEach(b => b.onclick = () => { SQTYPE = b.dataset.sqtype; draw() })
+    const sa = o.querySelector('.sq-aura'); sa.onchange = () => { SQAURA = sa.value; draw() }
+    const sc = o.querySelector('.sq-clear'); if (sc) sc.onclick = () => { PRAR = SQCOL = SQTYPE = SQAURA = 'ALL'; SQQ = ''; draw() }
+    const sq = o.querySelector('.sq-q'); sq.oninput = () => { SQQ = sq.value; const q = SQQ.toLowerCase(); o.querySelectorAll('.sq-w').forEach(w => { w.hidden = !!q && !w.dataset.q.includes(q) }) }
     o.querySelector('.spk-x').onclick = () => o.remove()
     const rm = o.querySelector('.spk-rm'); if (rm) rm.onclick = async () => { const t = P.team.slice(); t[slot] = null; const r = await X.act('team', { team: t }); o.remove(); if (!r.error) X.rerender() }
     o.querySelectorAll('.spk-grid .sc[data-key]').forEach(b => b.onclick = async () => {
@@ -350,21 +366,6 @@ function squad(el) {
       <div class="ss-pow"><span>SQUAD POWER</span><b data-count="${power}">0</b></div>
       <div class="ss-boost">+${LI.lead ? LI.lead.pct : 0}% TEAM BOOST · ${LI.n}/3 BOOSTED</div>
       <div class="qol-row"><button class="ss-btn y ss-save"><b>SAVE SQUAD</b></button><button class="ss-btn c ss-rename"><b>RENAME</b></button></div></aside>
-    <div class="ss-coll glass">
-      <div class="ss-collhd">
-        <b>FIGHTER COLLECTION</b>
-        <small>FILLING <i>${SLOTN[SEL]}</i></small>
-        <div class="ss-filt">${['ALL', 'M', 'L', 'R'].map(r => `<button class="glass ch ${r === SRAR ? 'on' : ''}" data-srar="${r}">${r === 'ALL' ? 'ALL' : S7_RARITY[r]}</button>`).join('')}</div>
-      </div>
-      <div class="sq-filt">
-        <input class="sq-q" type="search" placeholder="Search name or Team Aura…" value="${esc(SQQ)}">
-        <div class="ssf-seg ssf-colf">${['ALL', ...S7_WHEEL].map(k => `<button class="${k === SQCOL ? 'on' : ''} ${k !== 'ALL' ? 'c-' + k : ''}" data-sqcol="${k}">${k === 'ALL' ? 'ALL' : '<i></i>'}</button>`).join('')}</div>
-        <div class="ssf-seg">${['ALL', 'ATTACK', 'DEFENSE', 'SUPPORT', 'ALL AROUND'].map(k => `<button class="${k === SQTYPE ? 'on' : ''}" data-sqtype="${k}">${k === 'ALL' ? 'ANY TYPE' : k}</button>`).join('')}</div>
-        <select class="sq-aura" title="Team Aura"><option value="ALL">ANY TEAM AURA</option>${auras.map(t => `<option value="${esc(t)}" ${t === SQAURA ? 'selected' : ''}>${esc(t.toUpperCase())}</option>`).join('')}</select>
-        <div class="ssf-seg">${[['ovr', 'OVR'], ['power', 'POWER'], ['name', 'A-Z']].map(([k, l]) => `<button class="${k === SQSORT ? 'on' : ''}" data-sqsort="${k}">${l}</button>`).join('')}</div>
-        ${SRAR !== 'ALL' || SQCOL !== 'ALL' || SQTYPE !== 'ALL' || SQAURA !== 'ALL' || SQQ ? '<button class="sq-clear">CLEAR</button>' : ''}
-      </div>
-      <div class="ss-row">${pool.map(c => `<span class="sq-w" data-q="${esc(sqText(c))}"${SQQ && !sqText(c).includes(SQQ.toLowerCase()) ? ' hidden' : ''}>` + sCard(c, { ovr: true, cls: P.team.includes(c.key) ? 'used' : '', tag: P.team.includes(c.key) ? 'IN SQUAD' : '', name: false }) + '</span>').join('') || '<p class="ss-fnone">No fighters match those filters.</p>'}</div></div>
     <div class="ss-vig"></div>${bottomNav('team')}`
   el.querySelectorAll('[data-slot]').forEach(s => s.onclick = () => { SEL = +s.dataset.slot; swapPicker(SEL) })
   el.querySelectorAll('[data-gk]').forEach(b => b.onclick = e => { e.stopPropagation(); X.gearPicker && X.gearPicker(b.dataset.gk, +b.dataset.gs) })

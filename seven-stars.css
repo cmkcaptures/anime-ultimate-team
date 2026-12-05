@@ -2000,3 +2000,6 @@ body.s7 .ss-squad-page .ss-coll .ss-row { flex: 1 1 0; min-width: 0 }
 body.s7 .ss-squad-page .sq-filt { gap: .5vh }
 body.s7 .ss-squad-page .sq-filt .ssf-seg button { padding: 0 .7vh; font-size: 1.05vh; min-width: 0 }
 body.s7 .ss-squad-page .sq-q { width: 15vh } body.s7 .ss-squad-page .sq-aura { max-width: 17vh; font-size: 1.15vh }
+
+body.s7 .spk-filt { padding: 0 0 1.2vh; flex-wrap: wrap }
+body.s7 .spk-n { margin-left: auto; font: 800 1.1vh/1 Inter, sans-serif; letter-spacing: .12em; color: rgba(255,255,255,.55) }
