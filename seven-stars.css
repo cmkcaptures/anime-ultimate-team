@@ -2232,3 +2232,17 @@ body.s7 .spk-n { margin-left: auto; font: 800 1.1vh/1 Inter, sans-serif; letter-
 .p2-wo.out { animation: sc2Out .3s forwards }
 .p2-wo.r-X .supi-ink { z-index: 20; animation-delay: .1s } .p2-wo.r-X .supi-ink.b { animation-delay: .18s } .p2-wo.r-X .supi-ink.c { animation-delay: .26s }
 .p2-wo-tap { position: absolute; z-index: 8; right: 4vw; bottom: 13vh; font: 800 1.2vh/1 var(--f-ui, sans-serif); letter-spacing: .4em; color: #fff9; opacity: 0; animation: unlUp .4s 1.2s forwards, unlBlink 1.4s 1.6s infinite }
+/* account sheet */
+.s7-acc { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; background: #05070dcc; backdrop-filter: blur(6px) }
+.s7-acc-c { width: min(380px, 92vw); padding: 26px 24px 20px; background: linear-gradient(160deg, #161d2e, #0a0e18); border-top: 3px solid #f3c86a; box-shadow: 0 30px 70px #000a; clip-path: polygon(0 0, 100% 0, 100% 94%, 94% 100%, 0 100%) }
+.s7-acc-c small { font: 800 11px 'Barlow Condensed', sans-serif; letter-spacing: .3em; color: #f3c86a }
+.s7-acc-c > b { display: block; margin: 4px 0 8px; font: italic 900 40px/.9 'Sofia Sans Extra Condensed', sans-serif; color: #fff }
+.s7-acc-c p { margin: 0 0 16px; font: 600 13px/1.4 Inter, sans-serif; color: #aab6c9 }
+.s7-acc-b { display: grid; gap: 8px; margin-bottom: 10px }
+.s7-acc-c .ss-btn { width: 100% }
+.s7-acc-c .ss-btn { height: 46px; border: 0; cursor: pointer; background: #ffffff12; color: #e6eefb; clip-path: polygon(4% 0, 100% 0, 96% 100%, 0 100%); transition: filter .2s }
+.s7-acc-c .ss-btn b { font: italic 900 20px/1 'Sofia Sans Extra Condensed', sans-serif; letter-spacing: .05em }
+.s7-acc-c .ss-btn.c { background: linear-gradient(100deg, #ffe08a, #f3a81a); color: #1a0e00 }
+.s7-acc-c .ss-btn:hover { filter: brightness(1.2) }
+.s7-acc-c .s7-acc-x { height: 34px; background: none; color: #8fa0bb }
+.s7-acc-c .s7-acc-x { font: 800 12px 'Barlow Condensed', sans-serif; letter-spacing: .3em }

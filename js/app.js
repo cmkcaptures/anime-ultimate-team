@@ -15,8 +15,8 @@ import { createFX } from './fx2d.js?v=mobile-render'
 import { initBattle, battlePage, startBattle, tutorial, seenTutorial, synergy, beats, SYN, combosFor, DRAGONS, isDragon, leadHits, leaderInfo, teamAuras, auraHits, AURA_PCT, tagsOf, teamLinks, squadBond, multiverse, storyScene } from './battle.js?v=bx3'
 const ARCH_ICON = { Protagonist: '🔥', Rival: '⚡', Mentor: '📖', Sovereign: '👑', Monster: '👹', Blademaster: '⚔️', Tactician: '🧠', Berserker: '💥', Guardian: '🛡️', Heroine: '🌸', Speedster: '💨' }
 const auraTag = t => t.startsWith('ARCH:') ? (ARCH_ICON[t.slice(5)] || '') + ' ' + t.slice(5) : t.startsWith('S:') ? ANAME(t.slice(2)) : t
-import * as ACC from './account.js?v=claude-backup-1'
-import { installS7 } from './seven-stars.js?v=s7d44'
+import * as ACC from './account.js?v=s7acc2'
+import { installS7 } from './seven-stars.js?v=s7d44b'
 import { introDue, playIntro } from './intro.js?v=intro12b'
 import { sfx, sfxOn, music, musicOn, setVolume } from './sfx.js?v=qol1'
 // ANIME ULTIMATE TEAM — app shell + pages
@@ -1408,7 +1408,7 @@ const bootDone = () => { const o = document.getElementById('boot'); if (o) { o.c
   // Seven Stars has its own reveals; the old-game arrivals reel draws cards with the main-game renderer (blank for S7 art)
   if (!window.AUT_NEXT) try { await showArrivals({ P, POOL, cardImg, eff, ANAME, act, ascPreview: c => ascendCard({ ...eff(c), ascension: c.ascension }) }) } catch (e) { console.warn('arrivals', e) }
   if (window.AUT_NEXT) document.body.classList.add('next-mode')
-  if (window.AUT_NEXT) installS7({ PAGES, P: () => P, ST: () => ST, soundButtons: () => SND, presets: () => ST.presets || [], tutorial, seenTutorial, setVolume, loadoutRig: (k, c) => ST.gear ? loadoutRig(k, c) : null, gearPicker, openPatchNotes: () => showPatchNotes(P, async version => !(await act('ackPatchNotes', { version })).error, true), get BYKEY() { return BYKEY }, eff, owned, leaderInfo, teamPower, act, go, toast, rerender, startBattle, storyScene, level: () => (ST.level && ST.level.lv) || 1 })
+  if (window.AUT_NEXT) installS7({ ACC, PAGES, P: () => P, ST: () => ST, soundButtons: () => SND, presets: () => ST.presets || [], tutorial, seenTutorial, setVolume, loadoutRig: (k, c) => ST.gear ? loadoutRig(k, c) : null, gearPicker, openPatchNotes: () => showPatchNotes(P, async version => !(await act('ackPatchNotes', { version })).error, true), get BYKEY() { return BYKEY }, eff, owned, leaderInfo, teamPower, act, go, toast, rerender, startBattle, storyScene, level: () => (ST.level && ST.level.lv) || 1 })
   go(PAGES[name] ? name : (window.AUT_NEXT ? 'team' : 'home'), rest.join('-') || null, { silent: !hsh })
   setInterval(async () => {
     if (document.hidden || document.body.classList.contains('in-battle') || document.body.classList.contains('in-opener')) return

@@ -15,7 +15,7 @@ import { WAR_REWARD, WAR_TITLE, warLanes, warLineupError, warScore } from './war
 // Replaces serve.js: same rules, same actions. The save lives in Supabase (one row), with a localStorage copy.
 // It answers the app's existing fetch('/api/...') calls, so app.js did not need rewriting.
 const CFG = window.AUT_CONFIG || {}
-import { initAccount, loadSave, storeSave, claimCoinGrant, claimPlayerGrants, publish, me, backupSave, listBackups, loadBackup, deleteBackup, reportError } from './account.js?v=claude-backup-1'
+import { useSevenStars, loadOldSave, initAccount, loadSave, storeSave, claimCoinGrant, claimPlayerGrants, publish, me, backupSave, listBackups, loadBackup, deleteBackup, reportError } from './account.js?v=s7acc2'
 let LS_SAVE = 'aut-save-v3'
 // the old single-player key (from the ?key= link era), used once to move that save onto your account
 let OLDKEY = null; try { OLDKEY = localStorage.getItem('aut-key') } catch { }
@@ -27,7 +27,6 @@ const SB = true
 async function cloudLoad() { const d = await loadSave(); return d ? { data: d } : null }
 let cloudBusy = false, cloudAgain = false
 async function cloudSave() {
-  if (typeof window !== 'undefined' && window.AUT_NEXT) return
   if (cloudBusy) { cloudAgain = true; return }
   cloudBusy = true
   try { await storeSave(S); setSync('ok'); publish(summary()) } catch (error) {
@@ -2408,10 +2407,14 @@ async function boot() {
     const unlock = campaignRewardUnlocks.get(card.id)
     if (unlock) card.campaignUnlock = unlock
   }
-  const who = NEXT ? { uid: 'next', profile: { nameLower: 'tester', name: 'Tester', friends: [] } } : await initAccount(CFG); LS_SAVE = NEXT ? 'aut-next-save-v1' : 'aut-save-v3-' + who.uid
+  if (NEXT) useSevenStars()
+  const who = await initAccount(CFG); LS_SAVE = NEXT ? 'aut-s7-save-' + who.uid : 'aut-save-v3-' + who.uid
+  const TESTER = NEXT && who.profile.nameLower === 'aspext'
   let local = null; try { local = JSON.parse(localStorage.getItem(LS_SAVE)) } catch { }
+  // Aspext keeps the old local test save the first time
+  if (TESTER && !local) try { local = JSON.parse(localStorage.getItem('aut-next-save-v1')) } catch { }
   let cloud = null
-  if (!NEXT) try { const row = await cloudLoad(); cloud = row && row.data; setSync('ok') } catch { setSync('err') }
+  try { const row = await cloudLoad(); cloud = row && row.data; setSync('ok') } catch { setSync('err') }
   // first login: bring over the old save from before accounts existed (only if this account has nothing yet)
   if (!NEXT && !cloud && !local) { const old = await legacySave(); if (old) { cloud = old; try { localStorage.removeItem('aut-key') } catch { } } }
   // newest save wins (cloud vs this device)
@@ -2419,7 +2422,10 @@ async function boot() {
   const localGrantRevision = local?.playerGrantRevision || 0
   S = cloud && (!local || cloudGrantRevision > localGrantRevision ||
     (cloudGrantRevision === localGrantRevision && (cloud.savedAt || 0) >= (local.savedAt || 0))) ? cloud : (local || fresh())
-  if (['soapy', 'antiminx'].includes(who.profile.nameLower)) {
+  // Seven Stars first login: a brand-new save, with the old game's coins carried over (capped at 500k)
+  let s7new = false
+  if (NEXT && !cloud && !local) { s7new = true; local = fresh(); const old = await loadOldSave(); const carry = Math.min(500000, Math.max(0, Math.floor(old?.profile?.coins || 0))); local.profile.coins = Math.max(25000, carry); local.profile.carried = carry; local.notices.push({ text: carry ? 'Welcome to Seven Stars! ' + carry.toLocaleString() + ' coins came over from your old club.' : 'Welcome to Seven Stars! Here are 25,000 coins to start.', kind: 'ok', t: Date.now() }); S = local }
+  if (!NEXT && ['soapy', 'antiminx'].includes(who.profile.nameLower)) {
     try {
       const granted = await claimCoinGrant(S)
       if (granted) {
@@ -2428,14 +2434,15 @@ async function boot() {
       }
     } catch (error) { console.warn('Coin grant will retry on reload', error) }
   }
-  if (CFG.playerGrantsEnabled && !NEXT) {
+  if (CFG.playerGrantsEnabled) {
     try {
       S = await claimPlayerGrants(S, applyPlayerGrant)
       try { localStorage.setItem(LS_SAVE, JSON.stringify(S)) } catch { }
     } catch (error) { console.warn('Player grants will retry on reload', error) }
   }
   const f = fresh(); S.profile = { ...f.profile, ...S.profile };
-  if (NEXT) { const P = S.profile; for (const c of CARDS) if (!P.club.cards[c.key]) giveCard(c.key); if (!P.team.some(Boolean)) P.team = [...CARDS.map(c => c.key), null, null, null, null, null, null].slice(0, 6) }
+  if (TESTER) { const P = S.profile; for (const c of CARDS) if (!P.club.cards[c.key]) giveCard(c.key); if (!P.team.some(Boolean)) P.team = [...CARDS.map(c => c.key), null, null, null, null, null, null].slice(0, 6) }
+  else if (NEXT && !Object.keys(S.profile.club.cards).length) { const P = S.profile, ids = ['nx_krillin', 'nx_gohan_wild', 'nx_goten_trunks', 'nx_yamcha', 'nx_cabba', 'nx_pan_gt'], keys = ids.map(id => CARDS.find(c => c.id === id)?.key).filter(Boolean); for (const k of keys) giveCard(k); P.team = [...keys, null, null, null, null, null, null].slice(0, 6) }
   { const P = S.profile, MV = { 'Mythic/6a3757dfa1ec3cc09a1a5a0285629427.jpg': 'Epic/ymir fritz.jpg', "Mythic/gon adult fomr.jpg": "Rainbow Secret/gon adult form.jpg", "Mythic/bakugo final fight.jpg": "Legendary/bakugo final war.jpg", "Mythic/877e64711800d36475ab18d47cb52ff0.jpg": "Legendary/mahito and nanami overtime.jpg", "Rainbow Secret/cd2b91a9d5b3c5eda9fc036f9b0a9f7e.jpg": "Mythic/kaneki centipede kakuja.jpg", "Rainbow Secret/ssj4 gogeta.jpg": "Mythic/ssj4 gogeta.jpg", "Rainbow Secret/a61ea8da5cd57be12cee748daf693e12.jpg": "Mythic/bakugo and deku shared ofa.jpg", "Mythic/9d78a90d873ce4e02dd42183df76693b.jpg": "Legendary/vegito super saiyan blue.jpg" }; for (const [o, n] of Object.entries(MV)) { const c = P.club.cards; if (c[o]) { if (c[n]) c[n].n = (c[n].n || 1) + (c[o].n || 1); else c[n] = c[o]; delete c[o] } for (const L of [P.team, ...((P.presets || []).map(p => p && p.team || p))]) if (Array.isArray(L)) L.forEach((k, i) => { if (k === o) L[i] = n }); if (P.avatar === o) P.avatar = n } }
   { const P = S.profile; if (P.allBak) { P.club.cards = P.allBak; delete P.allBak } }
   { const g = new URLSearchParams(location.search).get('gift'), P = S.profile; if (g === 'c7cf6964acf8' && Date.now() < 1795543065026 && !(P.gifts || {})[g]) { (P.gifts = P.gifts || {})[g] = 1; P.coins += 10000000; P.shards = (P.shards || 0) + 30000; S.savedAt = Date.now() } }

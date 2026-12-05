@@ -251,7 +251,20 @@ function shellNav() {
   add('summon', 'Summon', '<circle cx="12" cy="12" r="8"/><path d="m12 8 1.2 2.6 2.8.3-2.1 1.9.6 2.8L12 14.2l-2.5 1.4.6-2.8L8 10.9l2.8-.3z"/>', nav.querySelector('[data-go=battle]'))
   add('missions', 'Missions', '<path d="M9 5h10M9 12h10M9 19h10"/><path d="m4 5 1 1 2-2M4 12l1 1 2-2M4 19l1 1 2-2"/>')
   add('armory', 'Armory', '<path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/>')
+  add('account', 'Account', '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>').onclick = accountSheet
   const lg = document.createElement('div'); lg.className = 's7-brand'; lg.innerHTML = '<i class="s7-db"><b>★</b><b>★</b><b>★</b><b>★</b></i><span>SEVEN<br>STARS</span>'; lg.onclick = () => X.go('home'); nav.prepend(lg)
+}
+// account: who you are signed in as, sign out, and (for Aspext only) the Player Grants page
+async function accountSheet() {
+  const me = X.ACC?.me?.() || {}, name = me.profile?.name || 'Player'
+  const o = document.createElement('div'); o.className = 's7-acc'
+  o.innerHTML = '<div class="s7-acc-c"><small>SIGNED IN AS</small><b>' + esc(name) + '</b><p>Your Seven Stars save is stored on this account and follows you to any device.</p><div class="s7-acc-b"></div><button class="ss-btn s7-acc-x">CLOSE</button></div>'
+  const box = o.querySelector('.s7-acc-b'), btn = (t, f, c) => { const b = document.createElement('button'); b.className = 'ss-btn ' + (c || ''); b.innerHTML = '<b>' + t + '</b>'; b.onclick = f; box.append(b); return b }
+  btn('SAVE BACKUPS', () => { o.remove(); X.go('players') })
+  btn('SIGN OUT', () => { if (confirm('Sign out of this device?')) X.ACC.signOut() })
+  o.onclick = e => { if (e.target === o || e.target.classList.contains('s7-acc-x')) o.remove() }
+  document.body.append(o)
+  try { if (me.profile?.nameLower === 'aspext' && await X.ACC.canSendPlayerGrants()) btn('PLAYER GRANTS', () => { o.remove(); X.go('player-grants') }, 'c') } catch { }
 }
 function hub(el) {
   const team = squadCards(), lead = team[0], nx = nextFight()

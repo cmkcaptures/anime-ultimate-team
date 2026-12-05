@@ -2,6 +2,10 @@ import { validGrant } from './player-grants.js?v=2'
 // AUT accounts: Firebase Auth (email/password + Google) and Firestore (private save + public profile).
 const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/'
 let A, F, auth, db, USER = null, PROFILE = null
+// One users/{uid} doc holds both games: the old club in "data", Seven Stars in "s7". Every write merges so neither wipes the other.
+let SF = 'data', RF = 'playerGrantRevision', TF = 'savedAt'
+export function useSevenStars() { SF = 's7'; RF = 's7GrantRevision'; TF = 's7SavedAt' }
+export async function loadOldSave() { try { const d = await F.getDoc(F.doc(db, 'users', USER.uid)); return d.exists() && d.data().data ? JSON.parse(d.data().data) : null } catch { return null } }
 
 const css = `
 .acc{position:fixed;inset:0;z-index:10001;display:grid;place-items:center;padding:16px;background:radial-gradient(60% 50% at 50% 30%,#2a1430,#07070b 75%);font-family:Nunito,system-ui,sans-serif;color:#fff}
@@ -24,7 +28,7 @@ const nice = e => ({ 'auth/invalid-credential': 'Wrong email or password.', 'aut
 function loginScreen() {
   return new Promise(res => {
     let mode = 'in'
-    const o = overlay(`<h1>ANIME ULTIMATE TEAM</h1><p class="sub">Sign in to play. Your club saves to your account.</p>
+    const o = overlay(`<h1>${window.AUT_NEXT ? "SEVEN STARS" : "ANIME ULTIMATE TEAM"}</h1><p class="sub">${window.AUT_NEXT ? "Sign in with your Anime Ultimate Team account, or make a new one. Your coins come with you." : "Sign in to play. Your club saves to your account."}</p>
       <input class="em" type="email" placeholder="Email" autocomplete="email"><input class="pw" type="password" placeholder="Password" autocomplete="current-password">
       <button class="go">SIGN IN</button><div class="err"></div>
       <div class="or">OR</div><button class="gg"><svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>CONTINUE WITH GOOGLE</button>
@@ -76,28 +80,29 @@ export async function initAccount(cfg) {
   return { uid: USER.uid, profile: PROFILE }
 }
 export const me = () => ({ uid: USER && USER.uid, profile: PROFILE })
-export async function loadSave() { const d = await F.getDoc(F.doc(db, 'users', USER.uid)); return d.exists() ? JSON.parse(d.data().data) : null }
+export async function loadSave() { const d = await F.getDoc(F.doc(db, 'users', USER.uid)); return d.exists() && d.data()[SF] ? JSON.parse(d.data()[SF]) : null }
 export async function storeSave(S) {
   const ref = F.doc(db, 'users', USER.uid)
   const revision = S.playerGrantRevision || 0
-  const data = { data: JSON.stringify(S), savedAt: S.savedAt || Date.now() }
-  if (!window.AUT_CONFIG?.playerGrantsEnabled) { await F.setDoc(ref, data); return }
-  data.playerGrantRevision = revision
+  const data = { [SF]: JSON.stringify(S), [TF]: S.savedAt || Date.now() }
+  if (!window.AUT_CONFIG?.playerGrantsEnabled) { await F.setDoc(ref, data, { merge: true }); return }
+  data[RF] = revision
   await F.runTransaction(db, async tx => {
     const existing = await tx.get(ref)
-    if ((existing.data()?.playerGrantRevision || 0) > revision) {
+    if ((existing.data()?.[RF] || 0) > revision) {
       const error = new Error('This save predates a player grant.')
       error.code = 'stale-player-grant'
       throw error
     }
-    tx.set(ref, data)
+    tx.set(ref, data, { merge: true })
   })
 }
 // ---- save backups: one per day in users/{uid}/backups/{day} ----
-export async function backupSave(S, day) { if (!USER) return false; try { await F.setDoc(F.doc(db, 'users', USER.uid, 'backups', day), { data: JSON.stringify(S), savedAt: Date.now() }); return true } catch { return false } }
-export async function listBackups() { if (!USER) return []; try { return (await F.getDocs(F.collection(db, 'users', USER.uid, 'backups'))).docs.map(d => ({ id: d.id, savedAt: d.data().savedAt, src: 'cloud' })) } catch { return [] } }
-export async function loadBackup(day) { try { const d = await F.getDoc(F.doc(db, 'users', USER.uid, 'backups', day)); return d.exists() ? JSON.parse(d.data().data) : null } catch { return null } }
-export async function deleteBackup(day) { try { await F.deleteDoc(F.doc(db, 'users', USER.uid, 'backups', day)) } catch { } }
+const bk = day => (SF === 's7' ? 's7-' : '') + day
+export async function backupSave(S, day) { day = bk(day); if (!USER) return false; try { await F.setDoc(F.doc(db, 'users', USER.uid, 'backups', day), { data: JSON.stringify(S), savedAt: Date.now() }); return true } catch { return false } }
+export async function listBackups() { if (!USER) return []; try { return (await F.getDocs(F.collection(db, 'users', USER.uid, 'backups'))).docs.filter(d => (SF === 's7') === d.id.startsWith('s7-')).map(d => ({ id: SF === 's7' ? d.id.slice(3) : d.id, savedAt: d.data().savedAt, src: 'cloud' })) } catch { return [] } }
+export async function loadBackup(day) { day = bk(day); try { const d = await F.getDoc(F.doc(db, 'users', USER.uid, 'backups', day)); return d.exists() ? JSON.parse(d.data().data) : null } catch { return null } }
+export async function deleteBackup(day) { day = bk(day); try { await F.deleteDoc(F.doc(db, 'users', USER.uid, 'backups', day)) } catch { } }
 // ---- error reports ----
 export async function reportError(rec) { if (!USER) return false; try { await F.addDoc(F.collection(db, 'errors'), { ...rec, uid: USER.uid, name: (PROFILE && PROFILE.name) || '' }); return true } catch { return false } }
 export async function canSendPlayerGrants() {
@@ -137,14 +142,14 @@ export async function claimPlayerGrants(initial, apply) {
       if (owner.data()?.uid !== grant.from) return null
       const ref = F.doc(db, 'users', USER.uid)
       const record = await tx.get(ref)
-      const cloud = record.exists() ? JSON.parse(record.data().data) : null
+      const cloud = record.exists() && record.data()[SF] ? JSON.parse(record.data()[SF]) : null
       const latest = cloud && ((cloud.playerGrantRevision || 0) > (current.playerGrantRevision || 0) ||
         (cloud.savedAt || 0) >= (current.savedAt || 0)) ? cloud : current
       const updated = structuredClone(latest)
       if (!apply(updated, grant)) return null
       updated.savedAt = Math.max(Date.now(), (latest.savedAt || 0) + 1)
-      updated.playerGrantRevision = (record.data()?.playerGrantRevision || 0) + 1
-      tx.set(ref, { data: JSON.stringify(updated), savedAt: updated.savedAt, playerGrantRevision: updated.playerGrantRevision })
+      updated.playerGrantRevision = (record.data()?.[RF] || 0) + 1
+      tx.set(ref, { [SF]: JSON.stringify(updated), [TF]: updated.savedAt, [RF]: updated.playerGrantRevision, ...(RF !== 'playerGrantRevision' ? { playerGrantRevision: (record.data()?.playerGrantRevision || 0) + 1 } : {}) }, { merge: true })
       tx.update(pending.ref, { pending: false })
       return updated
     })
@@ -185,7 +190,7 @@ export async function claimCoinGrant(localSave) {
       if (next.notices.length > 30) next.notices.shift()
     }
     next.savedAt = Math.max(Date.now(), (current.savedAt || 0) + 1)
-    tx.set(save, { data: JSON.stringify(next), savedAt: next.savedAt })
+    tx.set(save, { data: JSON.stringify(next), savedAt: next.savedAt }, { merge: true })
     return next
   })
 }
