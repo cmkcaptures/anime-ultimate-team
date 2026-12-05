@@ -1862,16 +1862,24 @@ body.s7 .s7-brand { padding: clamp(8px, 2.2vh, 22px) 18px clamp(8px, 2vh, 20px) 
 /* ===== Summon v2 ===== */
 .sm2 .sm-feat, .sm2 .sm-side { display: none }
 .sm2-list { position: absolute; left: 2.4vw; top: 10vh; bottom: 13vh; width: 17vw; z-index: 6; display: flex; flex-direction: column; gap: 1.2vh }
-.sm2-tab { position: relative; height: 11vh; border: 0; padding: 0 1.4vh; text-align: left; cursor: pointer; overflow: hidden; color: #fff;
-  background: rgba(8,10,24,.75); clip-path: polygon(1.2vh 0,100% 0,100% calc(100% - 1.2vh),calc(100% - 1.2vh) 100%,0 100%,0 1.2vh);
-  display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: 1.2vh; transition: transform .2s, filter .2s; filter: saturate(.6) brightness(.75) }
-.sm2-tab i { position: absolute; inset: 0; background-size: cover; background-position: 50% 20%; opacity: .55; mask-image: linear-gradient(90deg, transparent 15%, #000 70%) }
-.sm2-tab b, .sm2-tab small { position: relative }
-.sm2-tab b { font: 900 italic 2.4vh/1 'Sofia Sans Extra Condensed', Anton, sans-serif; letter-spacing: .01em }
-.sm2-tab small { font: 700 1.1vh 'Barlow Condensed', sans-serif; letter-spacing: .2em; color: var(--bc) }
-.sm2-tab::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: .45vh; background: var(--bc) }
-.sm2-tab:hover { filter: none; transform: translateX(.6vh) }
-.sm2-tab.on { filter: none; transform: translateX(1vh); box-shadow: inset 0 0 0 1px var(--bc) }
+.ss-page .sm2-tab { position: relative; flex: none; height: 9.2vh; border: 0; padding: 0 1.6vh 0 2.2vh; text-align: left; cursor: pointer; overflow: hidden; color: #fff;
+  background: #0a0c1c; border-radius: .6vh; box-shadow: inset 0 0 0 1px #ffffff14, 0 .6vh 1.6vh #0008;
+  display: flex; flex-direction: column; justify-content: center; gap: .5vh; transition: box-shadow .2s, background .2s }
+.sm2-tab i { position: absolute; top: 0; bottom: 0; right: 0; width: 72%; background-size: cover; background-position: 50% 18%;
+  opacity: .7; transition: opacity .25s, transform .4s; -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%); mask-image: linear-gradient(90deg, transparent, #000 45%) }
+.sm2-tab::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #0a0c1c 30%, #0a0c1ccc 55%, transparent 90%); pointer-events: none }
+.sm2-tab b, .sm2-tab small { position: relative; z-index: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100% }
+.sm2-tab b { font: 900 italic 2.3vh/1.05 'Sofia Sans Extra Condensed', Anton, sans-serif; letter-spacing: .02em; padding-right: .3vh; color: #dfe6f5 }
+.sm2-tab small { align-self: flex-start; font: 700 1.05vh/1 'Barlow Condensed', sans-serif; letter-spacing: .18em; color: var(--bc); text-transform: uppercase }
+.sm2-tab::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: .5vh; background: var(--bc); opacity: .5; z-index: 1; transition: opacity .2s, width .2s }
+.sm2-tab:hover i { opacity: .9 }
+.sm2-tab:hover b { color: #fff }
+.sm2-tab.on { background: color-mix(in srgb, var(--bc) 18%, #0a0c1c); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bc) 70%, transparent), 0 0 2.4vh color-mix(in srgb, var(--bc) 35%, transparent) }
+.sm2-tab.on::after { background: linear-gradient(90deg, color-mix(in srgb, var(--bc) 22%, #0a0c1c) 30%, #0a0c1c99 55%, transparent 90%) }
+.sm2-tab.on::before { opacity: 1; width: .7vh }
+.sm2-tab.on i { opacity: 1; transform: scale(1.04) }
+.sm2-tab.on b { color: #fff }
+.sm2-list { overflow-y: auto; scrollbar-width: none; padding: .4vh .6vh .4vh 0 }
 .sm2-soon { margin-top: auto; font: 700 1.1vh 'Barlow Condensed', sans-serif; letter-spacing: .3em; color: rgba(200,215,255,.35); text-align: center; border: 1px dashed rgba(200,215,255,.15); padding: 1.6vh 0 }
 .sm2-stage { position: absolute; left: 21vw; right: 2.4vw; top: 10vh; bottom: 13vh; z-index: 5; overflow: hidden;
   clip-path: polygon(2vh 0,100% 0,100% calc(100% - 2vh),calc(100% - 2vh) 100%,0 100%,0 2vh);
@@ -2247,3 +2255,4 @@ body.s7 .spk-n { margin-left: auto; font: 800 1.1vh/1 Inter, sans-serif; letter-
 .s7-acc-c .ss-btn:hover { filter: brightness(1.2) }
 .s7-acc-c .s7-acc-x { height: 34px; background: none; color: #8fa0bb }
 .s7-acc-c .s7-acc-x { font: 800 12px 'Barlow Condensed', sans-serif; letter-spacing: .3em }
+.ss-page .sm2-tab b { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical }
