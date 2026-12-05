@@ -1,7 +1,7 @@
-import { S7, isTurnPve, installTurnSide, canTurnSwitch, turnSwitchLeaving, beginTurnSide, damageTurnGauge, fixedTurnHand, preserveRunHp, baselineTurnEnemies, choosePveLineup } from './pve-turns.js?v=ki13xb'
+import { S7, isTurnPve, installTurnSide, canTurnSwitch, turnSwitchLeaving, beginTurnSide, damageTurnGauge, fixedTurnHand, preserveRunHp, baselineTurnEnemies, choosePveLineup } from './pve-turns.js?v=ki13xbb'
 import { batchTax, batchDefense, batchTag, batchSpecial, batchUltimate, rewriteLethalHit, batchSupportSpecial } from './first-batch.js?v=balance-pass-1'
 import { chroniclePage } from './chronicle-ui.js?v=s7ch3bb'
-import { superCut, hasSuper } from './super-fx.js?v=s7sig13xyzbcb'
+import { superCut, hasSuper } from './super-fx.js?v=s7sig13xyzbcbb'
 import { ultraCut, victoryPose, teamCut } from './ult-fx.js?v=claude-ta-2'
 import { CRUCIBLE_STAGES, CRUCIBLE_ITEMS, crucibleReward, crucibleRewardText } from './crucible.js?v=claude-gshard'
 import { newGenBalance, newGenIntent, newGenFailed, newGenWarning } from './new-gen-zones.js?v=top1'
@@ -81,7 +81,7 @@ export const leadHits = (lead, c) => !!(lead && c && lead.cats.some(k => k === c
 const ROLE_TAG = { FIGHTER: 'Fighters', TANK: 'Tanks', SHOOTER: 'Shooters', ASSASSIN: 'Assassins', SUPPORT: 'Supports' }
 // Seven Stars categories (tags). Cards list theirs in card.cat; Leader Skill = card.lead (Dokkan-style),
 // Z Ability = card.aura (Legends-style: buffs allies with that tag, scaled by the card's diamonds).
-export const S7_CATS = ['Saiyans', 'Hybrid Saiyans', 'Earthlings', 'Majin', 'Gods', 'Namekians', 'Movie Bosses', 'Androids', 'Future Fighters', 'Daima', 'Dragon Ball', 'Fused Fighters', 'Kids', 'Regeneration', 'Son Family', 'Vegeta Family', 'Universe Reps', 'GT', 'Otherworld Fighters', 'Girls', 'Frieza Force', 'Movie Made', 'Powerful Opponent', 'Frost Demons', 'Movie Heroes']
+export const S7_CATS = ['Saiyans', 'Hybrid Saiyans', 'Earthlings', 'Majin', 'Gods', 'Namekians', 'Movie Bosses', 'Androids', 'Future Fighters', 'Daima', 'Dragon Ball', 'Fused Fighters', 'Kids', 'Regeneration', 'Son Family', 'Vegeta Family', 'Universe Reps', 'GT', 'Otherworld Fighters', 'Girls', 'Frieza Force', 'Movie Made', 'Powerful Opponent', 'Frost Demons', 'Movie Heroes', 'Pride Troopers']
 export const AURA_PCT = (typeof window !== 'undefined' && !!window.AUT_NEXT) ? { 3: 6, 4: 8, 5: 10, 6: 12, 7: 15 } : { 3: 3, 4: 4, 5: 5, 6: 7, 7: 10 }, AURA_CAP = (typeof window !== 'undefined' && !!window.AUT_NEXT) ? 60 : 40
 export const tagsOf = c => ['S:' + c.anime, c.faction, ...(c.cat || []), ...(c.arch || []), ROLE_TAG[c.role] || 'Fighters']
 export const auraHits = (src, c) => !!(src && c && src.aura && src.aura.some(t => tagsOf(c).includes(t)))
@@ -277,6 +277,7 @@ function s7kOff(att, A, kind) {
   const k = PE(att).s7k; if (!k) return s7buf(att, 'dmg') + s7sup(att, A, 'dmg')
   let m = s7buf(att, 'dmg') + s7sup(att, A, 'dmg') + (s7team(att, A)?.dmg || 0) + (att.s7ramp || 0)
   if (att.s7dodgeBonus) { m += att.s7dodgeBonus; att.s7dodgeBonus = 0 }
+  m += att.s7dgStack || 0
   const sk = k.onHit?.stack ? k.onHit : k.onLand?.stack ? k.onLand : null
   if (sk) { const st = Math.min(sk.stackMax || 30, sk.stack * (att.s7hits || 0)); m += kind === 'special' && sk === k.onHit ? st * 2 : st }
   return m
@@ -304,12 +305,13 @@ function s7kAfterHit(att, def, A, D, r, kind) {
   if (kd && r.dmg > 0 && !def.ko) {
     if (kd.onBlast && kind === 'blast' && D) s7capKi(def, D, 's7bk', kd.onBlast.kiCap || 1, kd.onBlast.ki || 1)
     const o = kd.onHit; if (o) { if (D && o.ki) s7capKi(def, D, 's7hk', o.kiCap || 1, o.ki); if (o.stack) def.s7hits = (def.s7hits || 0) + 1 }
+    const cn = kd.counter; if (cn && !att.ko && rnd(D || A) * 100 < (cn.pct || 30)) { const x = Math.round(r.dmg * (cn.mult || .6)); att.hp = Math.max(1, att.hp - x); def.dealt = (def.dealt || 0) + x; pasNote(def, (cn.name || 'COUNTER') + ' · ' + x.toLocaleString()) }
     const l = kd.lowHp; if (l && !def.s7lowDone && def.hp / def.max <= (l.at || .5)) {
       def.s7lowDone = 1; if (l.heal) def.hp = Math.min(def.max, def.hp + Math.round(def.max * l.heal / 100)); if (D && l.ki) D.ki = Math.min(10, D.ki + l.ki)
       s7addBuff(def, { dmg: l.dmg || 0, taken: l.taken || 0, t: l.t || 2 }, l.name)
     }
   }
-  if (kd?.afterDodge && /DODG/.test(r.miss || '') && !def.ko) { const o = kd.afterDodge; def.s7dodgeBonus = o.dmg || 0; if (D && o.ki) s7capKi(def, D, 's7dk', o.kiCap || 1, o.ki); pasNote(def, o.name || 'COUNTER READY') }
+  if (kd?.afterDodge && /DODG/.test(r.miss || '') && !def.ko) { const o = kd.afterDodge; def.s7dodgeBonus = o.dmg || 0; if (o.stack) def.s7dgStack = Math.min(o.stackMax || 30, (def.s7dgStack || 0) + o.stack); if (o.steal && A) A.ki = Math.max(0, (A.ki || 0) - o.steal); if (D && o.ki) s7capKi(def, D, 's7dk', o.kiCap || 1, o.ki); pasNote(def, o.name || 'COUNTER READY') }
   if (def.ko && D && !def.s7koSeen) { def.s7koSeen = 1; const tc = PE(def).s7k?.torch; if (tc) { D.ki = Math.min(10, D.ki + (tc.ki || 0)); for (const g of D.team) if (g !== def && !g.ko) s7addBuff(g, { dmg: tc.dmg || 0, t: tc.t || 2 }); pasNote(def, tc.name) } for (const g of D.team) { const a = PE(g).s7k?.allyKO; if (a && g !== def && !g.ko && !g.s7akoDone) { g.s7akoDone = 1; D.ki = Math.min(10, D.ki + (a.ki || 0)); s7addBuff(g, { dmg: a.dmg || 0, t: a.t || 2 }, a.name) } } }
 }
 const pasNote = (f, extra) => {
@@ -548,7 +550,7 @@ function legacyHit(att, def, base, stat, pierce, A, D, kind, ranged = rangedHit(
     }
     if (def.firstNull > 0 && !ea.antiKit) { def.firstNull--; pasNote(def, 'NULLIFIED'); return { dmg: 0, crit: false, mu: 1, miss: 'NULLIFIED' } }
     if (kind === 'ult' && !ea.antiKit && !mod.noDodge && def.ultDodge > 0) { def.ultDodge--; pasNote(def, 'ERASED'); return { dmg: 0, crit: false, mu: 1, miss: 'ERASED' } }
-    if (S7 && offensive && !mod.noDodge && def.s7dodgeNext) { def.s7dodgeNext = 0; pasNote(def, 'DODGED'); return { dmg: 0, crit: false, mu: 1, miss: 'DODGED' } }
+    if (S7 && offensive && !mod.noDodge && def.s7dodgeNext > 0) { def.s7dodgeNext--; pasNote(def, 'DODGED'); return { dmg: 0, crit: false, mu: 1, miss: 'DODGED' } }
     const s7dv = (ed.dodge || 0) + (S7 ? s7dg(def, D) : 0)
     if (!mod.noDodge && s7dv && rnd(A || D) * 100 < s7dv) {
       if (D && ed.uiEnergy && def.uiEnergyTurn !== clock) {
@@ -946,7 +948,7 @@ function legacyHit(att, def, base, stat, pierce, A, D, kind, ranged = rangedHit(
         ally.guard = 1
       }
       if (ed.jackpot) { def.rage = (def.rage || 0) + ed.jackpot; pasNote(def, 'JACKPOT! FULLY HEALED') } else pasNote(def, 'REVIVED') }
-    else if (S7 && !noSurvive && !mod.noRevive && ed.s7k?.survive && !def.s7survUsed) { def.s7survUsed = 1; def.hp = 1; healHP(def, def.max * (ed.s7k.survive.heal || 0) / 100); pasNote(def, ed.s7k.survive.name || 'SURVIVED') }
+    else if (S7 && !noSurvive && !mod.noRevive && ed.s7k?.survive && !def.s7survUsed) { def.s7survUsed = 1; def.hp = 1; healHP(def, def.max * (ed.s7k.survive.heal || 0) / 100); { const sv = ed.s7k.survive; if (D && sv.ki) D.ki = Math.min(KI_MAX, D.ki + sv.ki); if (sv.dodgeT) s7addBuff(def, { dodge: 100, t: sv.dodgeT }) } pasNote(def, ed.s7k.survive.name || 'SURVIVED') }
     else {
       def.ko = true; att.kos++
       if (ea.curseWarding && def.curseOwner === att.key && A && D && act(A) === att) {
@@ -1733,6 +1735,31 @@ function ultimate(B, who, choice) {
       H(d, base * 1.4, true)
       if (ev.hits.some(x => x.t.ko)) { const nx = alive(foe).find(t => t !== d); if (nx) H(nx, base * .45, true, { area: true }); me.ki = Math.min(KI_MAX, me.ki + 2); pasNote(a, 'FOR THE FUTURE · +2 KI') }
       else pasNote(a, 'MASTER & STUDENT')
+      return finish()
+    }
+    if (sig === 'instinctkame') {
+      // INSTINCT KAMEHAMEHA - Ultra Instinct -Sign-: an undodgeable silver wave through Guard. Saiyan allies
+      // feed off it (+2 Ki) and his body stays ahead of the enemy's next turn (3 auto-dodges).
+      H(d, base * 1.8, true, { noDodge: true })
+      if (me.team.some(g => !g.ko && (g.card.cat || []).includes('Saiyans'))) me.ki = Math.min(KI_MAX, me.ki + 2)
+      a.s7dodgeNext = Math.max(a.s7dodgeNext || 0, 2)
+      pasNote(a, ev.hits.some(x => x.t.ko) ? 'INSTINCT · +2 KI' : 'SIGN · 2 DODGES READY')
+      return finish()
+    }
+    if (sig === 'powerimpact') {
+      // POWER IMPACT - Jiren closes the distance and the air itself detonates. +50% against a team that is
+      // out of energy, and it tears 3 Ki out of them.
+      const low = (foe.ki || 0) <= 3
+      H(d, base * 1.7 * (low ? 1.5 : 1), true)
+      foe.ki = Math.max(0, (foe.ki || 0) - 3)
+      pasNote(a, (low ? 'NO ENERGY LEFT · +50% · ' : '') + 'ENEMY -3 KI')
+      return finish()
+    }
+    if (sig === 'finalflash') {
+      // FINAL FLASH - Vegeta's pride in one beam through Guard. +35% against a Powerful Opponent; a KO pays 3 Ki.
+      const po = (d.card.cat || []).includes('Powerful Opponent')
+      H(d, base * 1.4 * (po ? 1.3 : 1), true)
+      if (ev.hits.some(x => x.t.ko)) { me.ki = Math.min(KI_MAX, me.ki + 3); pasNote(a, 'PRINCE OF SAIYANS · +3 KI') } else pasNote(a, po ? 'FINAL FLASH · +30% VS POWERFUL OPPONENT' : 'FINAL FLASH')
       return finish()
     }
     if (sig === 'gogeta4') {
