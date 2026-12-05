@@ -146,7 +146,7 @@ function wire(el) {
   // radio buttons into this page's top bar. Moving (not cloning) keeps their state and handlers.
   // the old-game shell (sidebar + top bar) frames every page now and keeps its own sound buttons
   // pages are fixed layouts: a focused / scrolled-into-view child could scroll the page itself and slide rows under the tray
-  if (!el.dataset.nos) { el.dataset.nos = 1; el.addEventListener('scroll', () => { if (el.scrollTop) el.scrollTop = 0 }) } el.scrollTop = 0
+  if (!el.dataset.nos) { el.dataset.nos = 1; el.addEventListener('scroll', () => { if (el.scrollTop && innerWidth > 600) el.scrollTop = 0 }) } el.scrollTop = 0
   el.querySelectorAll('[data-ss]').forEach(b => b.onclick = () => { const k = b.dataset.ss; if (k === 'menu') return openMenu(); if (k === 'fx') { const lite = document.documentElement.classList.contains('s7-lite'); try { localStorage.setItem('s7-fx', lite ? 'on' : 'off') } catch { } applyFx(); return X.rerender() } if (k === 'patch') return X.openPatchNotes && X.openPatchNotes(); if (k === 'howto') return X.tutorial && X.tutorial(); if (k === 'settings') return openSettings(); X.go(k) })
   // missions that became claimable since the last screen (usually right after a fight)
   const n = claimable(); if (LASTCL != null && n > LASTCL) X.toast((n - LASTCL) + ' mission' + (n - LASTCL > 1 ? 's' : '') + ' ready to claim', 'ok'); LASTCL = n
