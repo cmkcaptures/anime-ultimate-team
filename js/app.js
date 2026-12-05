@@ -1,4 +1,4 @@
-import { showPatchNotes } from './patch-notes.js?v=s7pn4'
+import { showPatchNotes } from './patch-notes.js?v=s7pn6'
 import { GEAR_BASES, TIERS as GEAR_TIERS, SLOT_TIER, MAIN_LABEL, gearIcon, mainStats, subText, applyGear, gearReqOk, GEAR_REQ, S7_GEAR } from './gear.js?v=s7g2'
 import { radioButton } from './radio.js?v=qol1'
 import { cardStorm } from './pull-storm.js?v=nc1'

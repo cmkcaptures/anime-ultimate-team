@@ -4,96 +4,31 @@ export const PATCH_VERSION = 2026113030
 // Seven Stars keeps its own notes and its own version. The two games ship separately,
 // so they also track "seen" separately (seenPatchVersion vs seenS7PatchVersion) - otherwise
 // reading one game's notes would silently mark the other's as read.
-export const S7_PATCH_VERSION = 2026120403
-const S7_META = { kicker: 'Seven Stars', title: 'End of Part 1', date: '4 Dec 2026', iso: '2026-12-04' }
+export const S7_PATCH_VERSION = 2026120501
+const S7_META = { kicker: 'Seven Stars', title: 'Part 2 · Saiyan Pride', date: '5 Dec 2026', iso: '2026-12-05', hero: ['atg/L_nx_goku_kaioken.webp', 'atg/L_nx_goku_yardrat.webp', 'atg/L_nx_vegeta_dbs.webp'] }
 const S7_NOTES = [
-  ['NEW: Chronicle Break', [
-    'Take your own squad into a turning point of Dragon Ball history and rewrite it. First up: PLANET VEGETA, the night Frieza destroys the Saiyans.',
-    'Story scenes, choices that change the next fight, and four endings - three canon-ish, one True Ending. Free to play and replayable.',
-    'Rewards: Legendary BARDOCK for the canon ending, and the Mythic BARDOCK (What-If) for the True Ending.',
+  ['PART 2 BEGINS', [
+    'Part 1 is over. From here on, new fighters get real kits: bigger, smarter and stronger than anything before them.',
+    'Every new fighter now has damage dealt built into their kit, plus their own way of gaining Ki.',
   ]],
-  ['NEW: Dead Zone - Universe 6', [
-    'A second Dead Zone, harder than Nightmare Sagas, which you must clear first. Three stages: Frost’s Trap, Pride of Sadala and The Legendary Assassin.',
-    'Clear it to win Legendary SSJB KAIOKEN X20 GOKU.',
-    'Once cleared, FROST, SSJ CABBA and HIT go on permanent sale in the Shop.',
-    'The Dead Zone screen now has zone tabs, shows the clear reward, and opens on the zone you are working on.',
+  ['NEW BANNER: Saiyan Pride', [
+    'The first real banner of Seven Stars, with three brand-new Super fighters: KAIOKEN GOKU, SSJ GOKU (YARDRAT) and VEGETA (DBS BROLY).',
+    'Featured fighters are RATE UP: they take half of all Super pulls on this banner. x10 still guarantees a Super or better.',
+    'These three are banner-only. They are not in the Dragon or Shenron summons.',
   ]],
-  ['Mythics feel like Mythics', [
-    'Mythic cards now have their own face: a MYTHIC LIMITED crest, a prismatic plate and a moving glint.',
-    'In battle, Mythics stand out with their own aura. Battles now show full cards instead of oval cut-outs.',
-    'Every Mythic now has a signature Ultimate. New: GOLDEN FRIEZA, BEERUS and BARDOCK (What-If).',
-    'NEW: SIGNATURE MOVES on the Battle screen - watch every Mythic Ultimate on its own, or fight with it in a sandbox.',
+  ['The new kits', [
+    'KAIOKEN GOKU (Red · Attack): hits harder every Special, and at 50% HP goes KAIOKEN x20 for a huge burst, at a cost.',
+    'SSJ GOKU (YARDRAT) (Yellow · All Around): Instant Transmission. Dodges, then counters harder with bonus Ki. His Special can’t be dodged.',
+    'VEGETA (DBS BROLY) (Blue · Defense): gains Ki and power every time he is hit, and Saiyan Pride kicks in at 50% HP.',
+    'Part 2 kits have a team bonus: field 2 allies from the same family (Son Family or Saiyans) for extra damage and Ki.',
   ]],
-  ['NEW: Dead Zone - Movie Villains', [
-    'The last wave of Part 1. Four movie villains in release order: TURLES, COOLER, BROLY and JANEMBA. Each is a two-stage part.',
-    'Beat a part to unlock that villain: Rare TURLES, and Legendary COOLER, SSJ BROLY and JANEMBA.',
-    'Opens after Universe 6, and every stage is harder than the last. Hell Itself is the hardest fight in Part 1.',
+  ['New: Summon screen', [
+    'Banners are rebuilt: the featured fighters fill the banner, their cards sit along the bottom, and the pull panel shows rates and costs at a glance.',
   ]],
-  ['Energy is now Ki', [
-    'The battle resource is now called KI, and the cap is raised from 8 to 10. You still start on 4 and gain 3 a turn.',
-  ]],
-  ['Gear', [
-    'Gear comes to Seven Stars: three sockets under every fighter, Bronze / Silver / Gold rarities, upgrades, rerolls and the Armory.',
-    'Dragon Ball gear only. Many pieces are locked to a family: Saiyans, Frieza Force, God Ki, Androids, Majin and more.',
-    'Gear drops from Story, the Daily Boss and Dead Zones.',
-  ]],
-  ['Quality of Life', [
-    'RETRY on every Story, Dead Zone and Chronicle result, plus CHANGE SQUAD after a loss.',
-    'COUNTER SQUAD: one tap builds your best squad for a Dead Zone stage or the Daily Boss, from colours and weaknesses.',
-    'Story, Dead Zone and Boss each remember the last squad you used there.',
-    'Fighters: search box, colour / type / source filters, view cards you do not own, and a GET IT button that takes you to where a card comes from.',
-    'Squad: big swap picker when you tap a slot, and you can rename your six saved squads.',
-    'New Settings (gear icon): master and music volume, screen shake, reduced motion, quick cutscenes and background FX.',
-    'Sidebar dots only light up when there is something to do. A toast tells you when missions are ready to claim.',
-    'New missions: weekly Dead Zone and Chronicle wins, and milestones for clearing each Dead Zone and finding every Chronicle ending.',
-    'Fix: a vertical line across Mythic card art. Grade letters removed from card faces.',
-  ]],
-  ['NEW: Summon', [
-    'Two banners. DRAGON SUMMON (1,500 coins) has every fighter. SHENRON SUMMON (7,500) has boosted Legendary and Mythic rates, and a x10 guarantees at least one Legendary or better.',
-    'x10 pulls are 10% off. A free Dragon Summon recharges every 12 hours.',
-    'Pull a fighter you already own and it gains a star, up to 7 stars. Each star is +4% to every stat.',
-  ]],
-  ['NEW: Shop, Missions & Training', [
-    'SHOP: six fighters a day, bought outright for coins. Buying one you own adds a star.',
-    'MISSIONS: daily, weekly and collection rewards. CLAIM ALL collects everything at once.',
-    'TRAIN: open any fighter (long-press) to spend 2,000 coins for +250 XP. Fights also give XP now.',
-    'Story now pays coins: 1,500 for a first clear, 6,000 for a first boss clear, 400 for a replay.',
-    'MENU now works and holds every screen.',
-  ]],
-  ['NEW: Story Mode', [
-    'Four sagas, 21 stages: the Saiyan Saga, the Frieza Saga, the Android & Cell Saga and the Buu Saga.',
-    'Stages get harder across a saga and the last fight of each one is the wall. Clear a stage to open the next; clear a saga to open the next saga.',
-    'Every stage was tuned against real test runs, not guesswork. Ordinary stages sit well inside what a built squad can do; the four bosses do not.',
-    'PURE EVIL (Buu Saga, final) is the hardest fight in the game. All three Buus are Mythics, so their signature Ultimates carry it - but the whole boss team is purple, so a yellow fighter counters all of it. That counter is deliberate.',
-  ]],
-  ['NEW: Colour Advantage', [
-    'Every fighter now has a colour: RED, GREEN, BLUE, YELLOW or PURPLE.',
-    'Red beats Yellow, Yellow beats Purple, Purple beats Green, Green beats Blue, Blue beats Red.',
-    'Attacking into your advantage deals 30% more. Attacking into your disadvantage deals 20% less. The tag over your fighter tells you which way it is going.',
-    'Tagging in the right colour mid-fight is now the main way to turn a losing fight around.',
-  ]],
-  ['Signature Ultimates', [
-    'All six Mythics now have a hand-drawn Ultimate cutscene and a kit built around it, instead of sharing a generic one.',
-    'GREAT APE VEGETA · SUPER BREATH: hits the whole team, pierces Guard. The widest damage spread in the game.',
-    'KID BUU · PLANET BURST: hits the whole team, then heals Buu 20%.',
-    'GOHAN · FATHER-SON KAMEHAMEHA: the lower Gohan\u2019s HP, the harder it lands.',
-    'GOKU · SUPER KAMEHAMEHA: huge single hit, pierces Guard, and gives back 3 Energy when it connects.',
-    'TRUNKS · BURNING ATTACK: an execution - the lower the target, the bigger it hits, and a KO refunds 40% of the gauge.',
-    'GOKU & VEGETA · SAIYAN SHOWDOWN: two hits, the second one pierces Guard.',
-  ]],
-  ['Battle Rebuild', [
-    'The whole battle screen was rebuilt. Each saga fights on its own stage: the Saiyan wasteland at dusk, Namek, the Cell Games ring and Buu\u2019s crater world.',
-    'New name plates: segmented HP with the number outside the bar, and the Ultimate gauge as a thin gold underline instead of a second competing bar.',
-    'Fighters now stand on the stage as full illustrations instead of sitting in card frames.',
-    'Your bench is a rail down the side, with each fighter\u2019s colour on the edge so you can see your tag options at a glance.',
-    'New command bar: a skewed Energy pip row, a chamfered hand and an angled END TURN.',
-  ]],
-  ['Battle Rules', [
-    'Energy: you start on 4, cap at 8, and gain 3 at the start of every turn.',
-    'Strike and Blast cost 1, Special costs 3, Ultimate costs 5 and can only be fired once a turn.',
-    'You can keep acting until you press END TURN. Each extra action in a turn adds +5% to the combo.',
-    'Fix: the Energy pip row only ever drew 6 pips, so it was two short of the real cap of 8.',
-    'Fix: the Ultimate button said it cost 4 Energy when it actually costs 5, and at 4 Energy it would light up and then do nothing.',
+  ['Fixes', [
+    'You now gain the full +3 Ki at the start of every turn. Before, you only got +1 while the enemy got +3.',
+    'Big speed boost: card effects are lighter, cards load as you scroll, the menu stops drawing behind battles, and repeat visits load from cache.',
+    'Rarities are now WARRIOR, SUPER and LEGENDARY.',
   ]],
 ]
 
@@ -211,6 +146,7 @@ export function showPatchNotes(profile, acknowledge, force) {
     const date = make('time', s7 ? S7_META.date : '26 Nov 2026', 'patch-date')
     date.dateTime = s7 ? S7_META.iso : '2026-11-26'
     header.append(make('p', s7 ? S7_META.kicker : 'Patch notes', 'patch-kicker'), title, date)
+    if (s7 && S7_META.hero) { const hero = make('div', '', 'pn-hero'); for (const u of S7_META.hero) { const p = make('i', ''); p.style.backgroundImage = 'url(' + u + ')'; hero.append(p) } header.prepend(hero); dialog.classList.add('has-hero') }
     dialog.setAttribute('aria-labelledby', title.id)
     const body = make('div', '', 'patch-body')
     body.tabIndex = 0
