@@ -1,7 +1,7 @@
 import { S7, isTurnPve, installTurnSide, canTurnSwitch, turnSwitchLeaving, beginTurnSide, damageTurnGauge, fixedTurnHand, preserveRunHp, baselineTurnEnemies, choosePveLineup } from './pve-turns.js?v=ki12'
 import { batchTax, batchDefense, batchTag, batchSpecial, batchUltimate, rewriteLethalHit, batchSupportSpecial } from './first-batch.js?v=balance-pass-1'
 import { chroniclePage } from './chronicle-ui.js?v=s7ch2'
-import { superCut, hasSuper } from './super-fx.js?v=s7sig10'
+import { superCut, hasSuper } from './super-fx.js?v=s7sig11'
 import { ultraCut, victoryPose, teamCut } from './ult-fx.js?v=claude-ta-2'
 import { CRUCIBLE_STAGES, CRUCIBLE_ITEMS, crucibleReward, crucibleRewardText } from './crucible.js?v=claude-gshard'
 import { newGenBalance, newGenIntent, newGenFailed, newGenWarning } from './new-gen-zones.js?v=top1'
@@ -1667,6 +1667,14 @@ function ultimate(B, who, choice) {
       // NOVA STRIKE - one golden charge through Guard. A KO hands back 30% of the gauge and 2 Energy.
       H(d, base * 1.45, true, { area: false })
       if (d.ko) { me.gauge = Math.min(GAUGE_MAX, me.gauge + Math.round(GAUGE_MAX * .3)); me.ki = Math.min(10, me.ki + 2); pasNote(a, 'GOLDEN · +30% ULT +2 KI') }
+      return finish()
+    }
+    if (sig === 'gogeta4') {
+      // BIG BANG KAMEHAMEHA - one colossal beam through Guard. If the target falls, the leftover
+      // energy rolls on into the next enemy and Gogeta keeps 3 Ki; if not, he lands a second x100 hit.
+      H(d, base * 1.55, true)
+      if (ev.hits.some(x => x.t.ko)) { const nx = alive(foe).find(t => t !== d); if (nx) H(nx, base * .5, true, { area: true }); me.ki = Math.min(KI_MAX, me.ki + 3); pasNote(a, 'NO ESCAPE · +3 KI') }
+      else { H(d, base * .35, true); pasNote(a, '×100 · BIG BANG') }
       return finish()
     }
     if (sig === 'majinvegeta') {

@@ -2098,3 +2098,13 @@ body.s7 .spk-n { margin-left: auto; font: 800 1.1vh/1 Inter, sans-serif; letter-
 
 .s7-pull.r-X { --pc: #ff2a3a } .sm3-rates .r-X b { color: #ff4a5a }
 .s7-pull.r-X .supi-ink { z-index: 50; animation-delay: .35s } .s7-pull.r-X .supi-ink.b { animation-delay: .45s } .s7-pull.r-X .supi-ink.c { animation-delay: .55s }
+
+/* Supreme Ultimate: crimson letterbox with scrolling title */
+.sx.sx-sup .sx-bar { position: fixed; left: 0; right: 0; height: 9vh; z-index: 30; background: linear-gradient(#050006, #12000a); overflow: hidden; pointer-events: none; transition: transform .5s cubic-bezier(.2, .9, .2, 1) }
+.sx.sx-sup .sx-bar.t { top: 0; border-bottom: 2px solid #ff2a3a; box-shadow: 0 0 24px #ff2a3a88; transform: translateY(-100%) }
+.sx.sx-sup .sx-bar.b { bottom: 0; border-top: 2px solid #ff2a3a; box-shadow: 0 0 24px #ff2a3a88; transform: translateY(100%) }
+.sx.sx-sup.on .sx-bar { transform: none } .sx.sx-sup.out .sx-bar.t { transform: translateY(-100%) } .sx.sx-sup.out .sx-bar.b { transform: translateY(100%) }
+.sx.sx-sup .sx-bar b { position: absolute; top: 50%; white-space: nowrap; font: 900 2.4vh/1 var(--f-disp, sans-serif); letter-spacing: .6em; color: #ff4a5a; translate: 0 -50%; animation: supTick 6s linear infinite; text-shadow: 0 0 10px #ff2a3a }
+.sx.sx-sup .sx-bar b::after { content: "  ✦  SUPREME ULTIMATE  ✦  SUPREME ULTIMATE  ✦  SUPREME ULTIMATE  ✦  SUPREME ULTIMATE" }
+.sx.sx-sup .sx-bar.b b { animation-direction: reverse }
+@keyframes supTick { from { transform: translateX(0) } to { transform: translateX(-50%) } }

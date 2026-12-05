@@ -354,6 +354,42 @@ export const SIG = {
         if (R() < .3) E.ring(x, y, H * .09, 8, BLU, 5, .6) }
       if (hit > 0) { E.orb(tx, ty, H * (.2 + .35 * hit), HOT, a * (1 - hit)); E.ring(tx, ty, H * .7 * hit, 22, BLU, 12, (1 - hit) * a); E.rays(tx, ty, BLU, a * (1 - hit) * .6, t, 70) } } },
 
+  nx_gogeta_ssj4: { col: '#4ff0ff', supreme: 1, long: 1, clearTitle: true, quote: '"Big Bang… KAMEHAMEHA!!"', timeline: { cut: 420, atk: 2300, hit: 5600, out: 6900, end: 7500 },
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // SUPREME: crimson power-up, a planet-sized sphere, a dead-silent beat, then the beam that ends the fight
+      const g = E.g, RED = [255, 40, 60], CY = [80, 240, 255], ICE = [200, 250, 255], WH = [255, 255, 255], GOLD = [255, 215, 110]
+      const sx = cx + H * .34, sy = cy - H * .02
+      const pw = ease.out(seg(p, 0, .22)), ch = ease.out(seg(p, .18, .5)), hush = seg(p, .5, .57), fire = ease.out(seg(p, .57, .8)), imp = seg(p, .8, 1)
+      // A. crimson SSJ4 aura erupts
+      if (p < .6) { E.aura(cx, cy, H * (.35 + .1 * pw), H * (.8 + .15 * pw), RED, t, a * pw * (1 - hush))
+        for (let i = 0; i < 6; i++) E.add({ x: cx + (R() - .5) * H * .5, y: cy + H * .35, vx: (R() - .5) * 2, vy: -14 - R() * 10, s: 2.2, d: .03, c: R() < .25 ? GOLD : RED })
+        if (p < .24) E.text('BIG BANG…', W * .5, H * .16, 110 * ease.back(seg(p, .02, .1)), GOLD, a * (1 - seg(p, .2, .24)), -.04) }
+      // B. sphere charge: everything is dragged into his palms
+      if (p > .18 && p < .57) { const r0 = H * (.03 + .19 * ch) * (1 - .55 * hush)
+        for (let k = 0; k < 3; k++) { g.save(); g.globalCompositeOperation = 'lighter'; g.translate(sx, sy); g.rotate(t * .004 * (k + 1) + k); g.strokeStyle = rgba(k === 1 ? RED : CY, .55 * a * ch); g.lineWidth = 3; g.beginPath(); g.ellipse(0, 0, r0 * (1.7 + k * .35), r0 * (.5 + k * .1), 0, 0, 7); g.stroke(); g.restore() }
+        for (let i = 0; i < 10; i++) { const an = R() * 6.283, d = H * (.25 + R() * .35); E.add({ x: sx + Math.cos(an) * d, y: sy + Math.sin(an) * d, vx: -Math.cos(an) * 16, vy: -Math.sin(an) * 16, s: 2.2, d: .05, f: 1, c: R() < .3 ? RED : R() < .5 ? WH : CY }) }
+        for (let q = 0; q < 3; q++) E.bolt(sx + (R() - .5) * H * .8, sy + (R() - .5) * H * .8, sx, sy, R() < .5 ? RED : CY, a * ch * .9, 9, 30)
+        E.orb(sx, sy, r0 * 1.6, CY, a * .5); E.orb(sx, sy, r0, ICE, a); E.orb(sx, sy, r0 * .5, WH, a)
+        if (p > .26 && p < .5) E.text('KAMEHAMEHA', W * .5, H * .15, 104 * ease.back(seg(p, .26, .34)), CY, a, -.04) }
+      // C. the hush: the world goes dark, the sphere compresses to a white point, one beat of silence
+      if (hush > 0 && fire < 1) { g.save(); g.fillStyle = rgba([0, 0, 0], .72 * a * (hush - fire)); g.fillRect(0, 0, W, H); g.restore()
+        if (fire === 0) { E.orb(sx, sy, H * .03, WH, a); E.ring(sx, sy, H * .25 * (1 - hush) + 4, 0, WH, 3, a * hush) } }
+      // D. the beam: screen-filling, wrapped in crimson lightning, shockwaves pouring off the origin
+      if (fire > 0) { const len = (W + 80 - sx) * fire, base = H * .5 * (1 - .15 * imp)
+        if (fire < .2) { g.save(); g.fillStyle = rgba(WH, (1 - fire / .2) * .9 * a); g.fillRect(0, 0, W, H); g.restore() }
+        E.beam(sx, sy, len, base, t, a * (1 - imp * .6), [[2.2, CY, .14], [1.6, CY, .35], [1.05, [130, 235, 255], .7], [.6, ICE, .95], [.26, WH, 1]])
+        g.save(); g.globalCompositeOperation = 'lighter'
+        for (const [ph, col] of [[0, RED], [Math.PI, [255, 120, 140]]]) { g.strokeStyle = rgba(col, .9 * a); g.lineWidth = 5; g.shadowColor = rgba(RED, 1); g.shadowBlur = 18; g.beginPath(); for (let x = 0; x <= len; x += 10) { const y = sy + Math.sin(x * .02 - t * .03 + ph) * base * .42; x ? g.lineTo(sx + x, y) : g.moveTo(sx, y) } g.stroke() }
+        g.restore()
+        if (R() < .35) E.ring(sx, sy, base * .3, 14, R() < .5 ? CY : WH, 6, .8 * a)
+        for (let q = 0; q < 2; q++) { const x0 = sx + R() * len; E.bolt(x0, sy - base * .6, x0 + 120, sy + base * .6, R() < .5 ? RED : WH, a * .7, 8, 40) }
+        for (let i = 0; i < 10; i++) E.add({ x: sx + R() * len, y: sy + (R() - .5) * base * 1.4, vx: 26 + R() * 10, vy: (R() - .5) * 6, s: 2.4, d: .05, c: R() < .2 ? RED : WH })
+        if (fire > .5 && imp < .4) E.text('×100', W * .6, H * .26, 150 * ease.back(seg(p, .66, .72)), GOLD, a * (1 - seg(p, .86, .9)), -.1) }
+      // E. impact: the target disappears inside a second sun, then white-out
+      if (imp > 0) { const ie = ease.out(imp)
+        E.orb(tx, ty, H * (.15 + .9 * ie), CY, a * .55); E.orb(tx, ty, H * (.1 + .7 * ie), ICE, a * .85); E.orb(tx, ty, H * (.05 + .45 * ie), WH, a)
+        E.ring(tx, ty, H * 1.4 * ie, 30, CY, 16, (1 - ie) * a); E.ring(tx, ty, H * 1.1 * ie, 24, RED, 8, (1 - ie) * a)
+        E.rays(tx, ty, CY, a * .8 * (1 - imp * .5), t, 110)
+        if (imp > .6) { g.save(); g.fillStyle = rgba(WH, (imp - .6) / .4 * a); g.fillRect(0, 0, W, H); g.restore() } } } },
   nx_majin_vegeta: { col: '#ffcf4a', long: 1, clearTitle: true, quote: '"This is the end. For all of you."',
     draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // the prince spends everything: gold light gathers, then the whole screen goes white
       const GLD = [255, 205, 80], HOT = [255, 250, 225], RED = [255, 80, 60], charge = ease.out(seg(p, 0, .55)), blast = ease.out(seg(p, .55, .9)), fade = seg(p, .9, 1)
@@ -603,11 +639,11 @@ export function superCut(card, move, col, foe, foeCard, dmg, sfx = () => { }, ko
   return new Promise(res => {
     const C = hex(sig.col || col), TL = sig.timeline || (sig.quiet ? { cut: 420, atk: 1400, hit: 2500, out: 3500, end: 4000 } : sig.long ? TLL : TL0)
     const SP = card.sprite, FS = foeCard && foeCard.sprite, poseAt = (sp, i) => (sp.cols > 1 ? ((i % sp.cols) / (sp.cols - 1)) * 100 : 0) + '% ' + (sp.rows > 1 ? (Math.floor(i / sp.cols) / (sp.rows - 1)) * 100 : 0) + '%'
-    const o = document.createElement('div'); o.className = 'sx' + (SP ? ' sx-sprite' : ''); o.style.setProperty('--c', rgba(C, 1))
+    const o = document.createElement('div'); o.className = 'sx' + (SP ? ' sx-sprite' : '') + (sig.supreme ? ' sx-sup' : ''); o.style.setProperty('--c', rgba(C, 1))
     o.innerHTML = `<div class="sx-cam"><i class="sx-dim"></i><i class="sx-bg"></i><div class="sx-kan">必殺</div><div class="sx-spirit"></div>
       <div class="sx-char"><i class="sx-art"></i><i class="sx-ghost"></i><i class="sx-edge"></i></div><canvas class="sx-fx"></canvas>
       <div class="sx-foe"><svg class="sx-crk" viewBox="0 0 100 140" preserveAspectRatio="none"><path d="M52 58 L30 20 L22 4 M52 58 L78 26 L90 10 M52 58 L20 70 L4 66 M52 58 L84 82 L98 96 M52 58 L46 100 L40 138 M52 58 L64 112 L70 138 M30 20 L14 26 M78 26 L94 34 M20 70 L12 88 M84 82 L76 104"/></svg><i class="sx-hurt"></i></div><b class="sx-ex">!?</b><b class="sx-ko">K.O.</b><i class="sx-tone"></i><i class="sx-flash"></i></div><i class="sx-bars"></i>
-      <div class="sx-names"><small></small><b></b></div><div class="sx-quote"></div><div class="sx-dmg"><small>${foe ? 'ENEMY ' : ''}ULTIMATE</small><b>0</b></div><button class="sx-skip">SKIP ›</button>`
+      <div class="sx-names"><small></small><b></b></div><div class="sx-quote"></div><div class="sx-dmg"><small>${foe ? 'ENEMY ' : ''}ULTIMATE</small><b>0</b></div><button class="sx-skip">SKIP ›</button>${sig.supreme ? '<i class="sx-bar t"><b>SUPREME ULTIMATE</b></i><i class="sx-bar b"><b>SUPREME ULTIMATE</b></i>' : ''}`
     const q = s => o.querySelector(s)
     const pos = c => Math.round((c.fx ?? .5) * 100) + '% ' + Math.round((c.fy ?? .25) * 100) + '%'
     q('.sx-art').style.backgroundImage = q('.sx-ghost').style.backgroundImage = `url('${card.url}')`; q('.sx-art').style.backgroundPosition = q('.sx-ghost').style.backgroundPosition = pos(card)
