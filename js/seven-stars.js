@@ -518,15 +518,22 @@ function fighters(el) {
     const c = list.find(x => x.key === b.dataset.key); if (!c || FSEL === c.key && stage.firstElementChild) return
     FSEL = c.key
     el.querySelectorAll('.ssf-grid .sc.sel').forEach(x => x.classList.remove('sel')); b.classList.add('sel')
-    stage.innerHTML = showcase(c, inSq(c)); liven(stage); wire(stage)
+    stage.innerHTML = showcase(c, inSq(c)); liven(stage); wire(stage); wireForm(stage, c, inSq(c))
   })
-  liven(stage)
+  liven(stage); if (cur) wireForm(stage, cur, inSq(cur))
   wire(el)
 }
 
 // The showcase: the picked fighter big on a living stage in their own colour.
 const STAT_N = ['PWR', 'SPD', 'ENG', 'TEC', 'DEF', 'IQ']
-function showcase(c, inSquad) {
+// Cards with a battle transformation (c.form) can be flipped between base and transformed in the showcase
+const formOf = c => c.form ? { ...c, url: c.form.url, fy: c.form.fy ?? c.fy, ver: c.form.name, mv: c.form.mv || c.mv, tx: c.form.tx || c.tx, kit: c.form.kit || c.kit, pas: c.form.pas || c.pas, ultD: c.form.ultD || c.ultD, key: c.key + '#form' } : c
+function wireForm(stage, c, inS) {
+  stage.querySelectorAll('[data-fform]').forEach(b => b.onclick = () => { stage.innerHTML = showcase(c, inS, b.dataset.fform === "1"); liven(stage); wire(stage); wireForm(stage, c, inS) })
+}
+function showcase(c0, inSquad, formOn = false) {
+  const c = formOn ? formOf(c0) : c0
+  const formTabs = c0.form ? `<div class="ssf-form"><button class="${formOn ? '' : 'on'}" data-fform="0">BASE</button><button class="${formOn ? 'on' : ''}" data-fform="1">${esc(c0.form.name)}</button></div>` : ''
   const col = esc(c.t || 'red'), r = rOf(c)
   const z = ((c.pas && c.pas.d) || '').split('Z Ability:')[1]
   const pts = Array.from({ length: 18 }, (_, i) => `<i style="--x:${(i * 37) % 100}%;--d:${(i * 0.53) % 6}s;--s:${0.6 + (i % 5) * 0.22}"></i>`).join('')
@@ -538,7 +545,7 @@ function showcase(c, inSquad) {
       <i class="ssf-floor"></i>
     </div>
     <div class="ssf-info c-${col}"><div class="ssf-face">${sCard(c, { name: false })}</div>
-      <div class="ssf-tags"><span class="ssf-tier t-${r}">${S7_TIER[r] || ''}</span><span class="ssf-col"><i></i>${CNAME[c.t] || ''}</span>${inSquad ? '<span class="ssf-insq">IN SQUAD</span>' : ''}</div>
+      ${formTabs}<div class="ssf-tags"><span class="ssf-tier t-${r}">${S7_TIER[r] || ''}</span><span class="ssf-col"><i></i>${CNAME[c.t] || ''}</span>${inSquad ? '<span class="ssf-insq">IN SQUAD</span>' : ''}</div>
       <h2 class="ssf-name">${esc(c.name)}</h2>
       <div class="ssf-ver">${esc(c.ver || '')} <span>${stars(c.dia)}</span></div>
       <div class="ssf-ovr"><b data-count="${c.ovr || 0}">0</b><small>OVR</small><span>${esc(c.cls || c.role || 'FIGHTER')}</span></div>

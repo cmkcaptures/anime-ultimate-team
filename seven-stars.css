@@ -2286,3 +2286,6 @@ body.s7 .spk-n { margin-left: auto; font: 800 1.1vh/1 Inter, sans-serif; letter-
 .arc-box { background: linear-gradient(180deg, #141a33f2, #0a0d1cf2); border-radius: .8vh; box-shadow: inset 0 0 0 1px #ffd77255, 0 2vh 5vh #000a }
 .ss-page .arc-back { align-self: flex-start; padding: .8vh 1.6vh; border-radius: .5vh; background: #ffffff10; box-shadow: inset 0 0 0 1px #ffffff22; color: #cfd8ea; font: 700 1.3vh 'Barlow Condensed', sans-serif; letter-spacing: .18em }
 .ss-page .arc-back:hover { color: #fff; background: #ffffff1c }
+.ssf-form { display: inline-flex; gap: .4vh; margin-bottom: 1vh; padding: .4vh; border-radius: .6vh; background: #0008; box-shadow: inset 0 0 0 1px #ffffff1a }
+.ss-page .ssf-form button { padding: .7vh 1.6vh; border-radius: .4vh; color: #b9cde6; font: 800 1.2vh 'Barlow Condensed', sans-serif; letter-spacing: .16em; background: none }
+.ss-page .ssf-form button.on { background: linear-gradient(180deg, #ffe176, #f0b020); color: #2a1c00 }

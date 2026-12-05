@@ -3908,7 +3908,9 @@ export function startBattle(stage) {
     f.transformed = 1; healHP(f, Math.round(f.max * (full ? .3 : .15)))
     f.pwr = Math.round(f.pwr * k); f.ki = Math.round(f.ki * k); f.def = Math.round(f.def * k); f.burnT = 0; f.frozen = 0
     side.gauge = Math.min(GAUGE_MAX, side.gauge + (full ? 30 : 15)); if (who === 'you') side.skip = 0; side.ki = Math.min(KI_MAX, side.ki + 2)
-    if (full) { const e = { ...(f.pe || {}) }; for (const x of ['dmg', 'dodge', 'dr', 'regen', 'teamHeal', 'spec', 'strikeBoost', 'exec', 'aoeBoost', 'crit', 'ultBoost']) if (typeof e[x] === 'number') e[x] = Math.round(e[x] * 1.5); f.pe = e
+    if (full && f.card.form.pas) { f.pe = { ...f.card.form.pas.e }; f.s7teamOk = undefined
+      f.card = { ...f.card, url: f.card.form.url, ver: f.card.form.name, mv: f.card.form.mv, fy: f.card.form.fy ?? f.card.fy, kit: f.card.form.kit || f.card.kit, id: f.card.id + '_form', key: f.card.key + '#form', pas: f.card.form.pas }; f.key = f.card.key }
+    else if (full) { const e = { ...(f.pe || {}) }; for (const x of ['dmg', 'dodge', 'dr', 'regen', 'teamHeal', 'spec', 'strikeBoost', 'exec', 'aoeBoost', 'crit', 'ultBoost']) if (typeof e[x] === 'number') e[x] = Math.round(e[x] * 1.5); f.pe = e
       f.card = { ...f.card, url: f.card.form.url, ver: f.card.form.name, mv: f.card.form.mv, fy: f.card.form.fy ?? f.card.fy, id: f.card.id + '_form', key: f.card.key + '#form', pas: f.card.pas ? { ...f.card.pas, e } : f.card.pas }; f.key = f.card.key }
     else f.aura = 1
     const of = full && f.pe?.s7k?.onForm; if (of) { side.ki = Math.min(KI_MAX, side.ki + (of.ki || 0)); for (const g of side.team) if (!g.ko && (g.card.cat || []).some(c => (of.teamTags || []).includes(c))) s7addBuff(g, { dmg: of.teamDmg || 0, t: of.t || 2 }); pasNote(f, of.name) }
