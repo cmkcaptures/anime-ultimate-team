@@ -137,13 +137,15 @@ export function getArt(c) {
 }
 
 export function drawCard(x, d) {
+  // Seven Stars SUPREME (stored as 'X'): drawn on the Legendary king frame, recoloured obsidian, crimson and platinum
+  if (typeof window !== 'undefined' && window.AUT_NEXT && d.r === 'X') d = { ...d, r: 'M', sup: 1 }
   const W = 680, H = 952, [c1, c2, c3] = TYPE[d.t].c, img = ART[d.id], tr = TIER[d.r], low = tr.rank <= 1, real = CUTOUT.has(d.id)
   const rr = (X, Y, w, h, r) => { x.beginPath(); x.roundRect(X, Y, w, h, r) }
   const stops = (g, cols) => { cols.forEach((c, i) => g.addColorStop(i / (cols.length - 1), c)); return g }
   let fg
   const KING = typeof window !== 'undefined' && window.AUT_NEXT && d.r === 'M' // Seven Stars Legendary: onyx and royal gold
   if (d.r === 'X') fg = stops(x.createLinearGradient(0, 0, W, H), [...RB, RB[0]])
-  else if (KING) fg = stops(x.createLinearGradient(0, 0, W, H), ['#fff1bf', '#d9a32a', '#2a1a00', '#f6d57a', '#120c02', '#e8b445', '#4a3000', '#fff1bf'])
+  else if (KING) fg = stops(x.createLinearGradient(0, 0, W, H), d.sup ? ['#ffffff', '#ff2a4a', '#1a0006', '#e8ecff', '#060208', '#ff3a5c', '#3a0010', '#ffffff'] : ['#fff1bf', '#d9a32a', '#2a1a00', '#f6d57a', '#120c02', '#e8b445', '#4a3000', '#fff1bf'])
   else if (d.r === 'M') fg = stops(x.createConicGradient(.6, W / 2, H / 2), ['#ff2d6f', '#ff9d00', '#ffe600', '#3dffb0', '#2db4ff', '#7a3dff', '#ff2dd0', '#ff2d6f'])
   else if (d.r === 'L') fg = stops(x.createLinearGradient(0, 0, W, H), ['#fff6c9', '#f2b632', '#8a5a00', '#ffe9a0', '#fff', '#f2b632', '#7a4c00', '#ffe9a0'])
   else if (d.r === 'C') fg = stops(x.createLinearGradient(0, 0, W, H), ['#f3d1a8', '#b07a48', '#5a3418', '#e0b080', '#7a4a24'])
@@ -262,13 +264,13 @@ export function drawCard(x, d) {
     x.font = DISP(42); x.fillStyle = '#fff'; x.fillText(Math.min(99, v), X + sw / 2 - 6, Y + 58); x.textAlign = 'left'
   })
   const n = tr.rank + 1
-  for (let i = 0; i < n; i++) { x.save(); x.translate(40 + i * 20, H - 40); x.rotate(Math.PI / 4); x.fillStyle = d.r === 'X' ? '#fff' : KING ? '#f5c65a' : tr.pal[1]; x.fillRect(-6, -6, 12, 12); x.restore() }
+  for (let i = 0; i < n; i++) { x.save(); x.translate(40 + i * 20, H - 40); x.rotate(Math.PI / 4); x.fillStyle = d.r === 'X' ? '#fff' : d.sup ? '#ff4a66' : KING ? '#f5c65a' : tr.pal[1]; x.fillRect(-6, -6, 12, 12); x.restore() }
   x.font = DISP(25); x.fillStyle = '#fff'; x.fillText(tr.name, 50 + n * 20, H - 31)
   x.font = '500 15px "JetBrains Mono"'; x.fillStyle = '#cfc8e6'; x.textAlign = 'right'; x.fillText(`${ANIME[d.anime].tag} · S01-${String(d.uid + 1).padStart(3, '0')}/${String(d.total || 0).padStart(3, '0')}`, W - 30, H - 33); x.textAlign = 'left'
   x.restore()
   { // tiered frame: bevels, foil borders, filigree corners, crest
     const rk = tr.rank, gold = ['#fff6c9', '#f2c040', '#a06a00']
-    const tierCol = d.r === 'X' ? '#ffffff' : KING ? '#f5c65a' : d.r === 'M' ? '#ff7ad8' : d.r === 'L' ? '#ffd45a' : d.r === 'E' ? '#c08bff' : '#9ad8ff'
+    const tierCol = d.r === 'X' ? '#ffffff' : d.sup ? '#ff4a66' : KING ? '#f5c65a' : d.r === 'M' ? '#ff7ad8' : d.r === 'L' ? '#ffd45a' : d.r === 'E' ? '#c08bff' : '#9ad8ff'
     x.save()
     if (rk >= 2) { rr(15, 15, W - 30, H - 30, 21); x.strokeStyle = 'rgba(255,255,255,.65)'; x.lineWidth = 2; x.stroke() }
     if (rk >= 3) { rr(24, 24, W - 48, H - 48, 15); x.strokeStyle = tierCol; x.globalAlpha = .75; x.lineWidth = 2; x.stroke(); x.globalAlpha = 1 }
@@ -286,13 +288,13 @@ export function drawCard(x, d) {
       // crest plaque at the top centre
       x.save(); x.translate(W / 2, 14); x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 10
       const pg = x.createLinearGradient(-70, 0, 70, 0)
-      if (d.r === 'X') ['#ff7ab8', '#ffd95a', '#7dffb6', '#6ac8ff', '#b78cff'].forEach((c, k) => pg.addColorStop(k / 4, c)); else if (KING) { pg.addColorStop(0, '#7a5200'); pg.addColorStop(.5, '#fff1bf'); pg.addColorStop(1, '#7a5200') } else if (d.r === 'M') { pg.addColorStop(0, '#ff5ab0'); pg.addColorStop(.5, '#ffe0f4'); pg.addColorStop(1, '#8a5cff') } else { pg.addColorStop(0, gold[2]); pg.addColorStop(.5, gold[0]); pg.addColorStop(1, gold[2]) }
+      if (d.r === 'X') ['#ff7ab8', '#ffd95a', '#7dffb6', '#6ac8ff', '#b78cff'].forEach((c, k) => pg.addColorStop(k / 4, c)); else if (d.sup) { pg.addColorStop(0, '#8a0018'); pg.addColorStop(.5, '#ffffff'); pg.addColorStop(1, '#8a0018') } else if (KING) { pg.addColorStop(0, '#7a5200'); pg.addColorStop(.5, '#fff1bf'); pg.addColorStop(1, '#7a5200') } else if (d.r === 'M') { pg.addColorStop(0, '#ff5ab0'); pg.addColorStop(.5, '#ffe0f4'); pg.addColorStop(1, '#8a5cff') } else { pg.addColorStop(0, gold[2]); pg.addColorStop(.5, gold[0]); pg.addColorStop(1, gold[2]) }
       x.fillStyle = pg; x.beginPath(); x.moveTo(-74, -6); x.lineTo(74, -6); x.lineTo(60, 26); x.lineTo(0, 38); x.lineTo(-60, 26); x.closePath(); x.fill()
       x.shadowBlur = 0; x.strokeStyle = 'rgba(255,255,255,.8)'; x.lineWidth = 2; x.stroke()
-      x.fillStyle = '#1a0e04'; x.font = DISP(24); x.textAlign = 'center'; if (KING) { x.font = '30px "Segoe UI Symbol", serif'; x.fillText('♛', 0, 25) } else x.fillText(d.r === 'X' ? '♛ SECRET ♛' : d.r === 'M' ? '★ ★' : '★', 0, 22); x.restore()
+      x.fillStyle = '#1a0e04'; x.font = DISP(24); x.textAlign = 'center'; if (d.sup) { x.font = DISP(22); x.fillText('SUPREME', 0, 21) } else if (KING) { x.font = '30px "Segoe UI Symbol", serif'; x.fillText('♛', 0, 25) } else x.fillText(d.r === 'X' ? '♛ SECRET ♛' : d.r === 'M' ? '★ ★' : '★', 0, 22); x.restore()
     }
-    if (KING) { x.save(); rr(5, 5, W - 10, H - 10, 31); x.strokeStyle = '#0c0803'; x.lineWidth = 12; x.stroke(); const gg = x.createLinearGradient(0, 0, W, H); ['#fff1bf', '#c8901c', '#fff6d6', '#8a5c00', '#ffe29a'].forEach((c, i) => gg.addColorStop(i / 4, c)); x.strokeStyle = gg; for (const ins of [2, 11]) { rr(ins, ins, W - ins * 2, H - ins * 2, 33 - ins); x.lineWidth = ins === 2 ? 3.5 : 2.5; x.stroke() } x.restore() }
-    if (KING) { x.save(); x.globalCompositeOperation = 'screen'; for (const [ins, lw, al] of [[8, 16, .22], [14, 8, .3]]) { rr(ins, ins, W - ins * 2, H - ins * 2, 26); x.strokeStyle = `rgba(255,200,90,${al})`; x.lineWidth = lw; x.stroke() } x.restore() }
+    if (KING) { x.save(); rr(5, 5, W - 10, H - 10, 31); x.strokeStyle = d.sup ? '#08020a' : '#0c0803'; x.lineWidth = 12; x.stroke(); const gg = x.createLinearGradient(0, 0, W, H); (d.sup ? ['#ffffff', '#ff2a4a', '#e8ecff', '#7a0014', '#ffd0d8'] : ['#fff1bf', '#c8901c', '#fff6d6', '#8a5c00', '#ffe29a']).forEach((c, i) => gg.addColorStop(i / 4, c)); x.strokeStyle = gg; for (const ins of [2, 11]) { rr(ins, ins, W - ins * 2, H - ins * 2, 33 - ins); x.lineWidth = ins === 2 ? 3.5 : 2.5; x.stroke() } x.restore() }
+    if (KING) { x.save(); x.globalCompositeOperation = 'screen'; for (const [ins, lw, al] of [[8, 16, .22], [14, 8, .3]]) { rr(ins, ins, W - ins * 2, H - ins * 2, 26); x.strokeStyle = d.sup ? `rgba(255,60,90,${al})` : `rgba(255,200,90,${al})`; x.lineWidth = lw; x.stroke() } x.restore() }
     x.restore()
   }
   if (d.ascended) { // ASCENDED frame: ornate gold edges only, the art stays clear
@@ -328,7 +330,7 @@ const SMALL = innerWidth < 700
 const bucket = w => SMALL ? (w <= 300 ? 220 : w <= 460 ? 380 : 480) : w <= 260 ? 260 : w <= 440 ? 440 : 560
 // Seven Stars has its own rarity names (Warrior / Super / Legendary)
 if (typeof window !== 'undefined' && window.AUT_NEXT) { TIER.R.name = 'WARRIOR'; TIER.L.name = 'SUPER'; TIER.M.name = 'LEGENDARY' }
-const sig = c => [window.AUT_NEXT ? 'g4' : 'g1', c.nocut ? 'n' : '', c.ascended || 0, c.key, c.url, c.dia || 0, c.lv || 0, c.maxed || 0, c.ovr, c.name, c.ver, c.r, c.fx, c.fy, c.fit, c.z, c.mv, c.role, c.pas && c.pas.d, c.total, c.awoke || 0, (c.st || []).join(',')].join('|')
+const sig = c => [window.AUT_NEXT ? 'g5' : 'g1', c.nocut ? 'n' : '', c.ascended || 0, c.key, c.url, c.dia || 0, c.lv || 0, c.maxed || 0, c.ovr, c.name, c.ver, c.r, c.fx, c.fy, c.fit, c.z, c.mv, c.role, c.pas && c.pas.d, c.total, c.awoke || 0, (c.st || []).join(',')].join('|')
 // one render at a time, yielding to the browser between cards so scrolling stays smooth
 let QUEUE = Promise.resolve()
 const idle = () => new Promise(r => (window.requestIdleCallback ? requestIdleCallback(() => r(), { timeout: 120 }) : setTimeout(r, 16)))

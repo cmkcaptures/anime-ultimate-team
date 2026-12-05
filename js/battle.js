@@ -20,7 +20,7 @@ import { addBattleRecap, addTurningPoints, createTurningPoints, recordWarMvp, wa
 import { fitWarPreset, warCardAllowed, warLineupError, warScore, WAR_REWARD, WAR_TITLE } from './war.js?v=qol-1'
 // AUT Battle — turn-based hybrid of DB Legends (Arts cards, Energy, Ultimates, switching) and TCG Pocket (turns, energy, bench).
 // PvE: choose three fighters, one active, one action per turn. Legacy live PvP uses its synchronized six-card rules.
-import { TIER, TYPE, thumbURL } from './cardkit.js?v=s7b5'
+import { TIER, TYPE, thumbURL } from './cardkit.js?v=s7b6'
 import { sfx, sfxOn, music } from './sfx.js?v=qol1'
 import { createFX } from './fx2d.js?v=mobile-render'
 import { nextTransformation, enterTransformation, advanceFormTurn } from './transformations.js?v=nc1'
@@ -4681,7 +4681,7 @@ export function startBattle(stage) {
     first.flameTarget = act(second).key
     first.lastActive = act(first).key
     if (youFirst) { announceChapterRule(); log(`You move first${turnPve ? ' · opening PvE turn' : ' (' + act(B.you).card.name + ' is faster)'}`); myTurnStart() } else { log(`${act(B.ai).card.name} is faster · ${LV ? LV.oppName : 'enemy'} moves first`); if (LV) { B.busy = true; controls() } setTimeout(LV ? remotePhase : aiPhase, 600) } }
-  { // VS intro: both leaders slam in with their leader skills (tap to skip)
+  const vsIntro = () => { // VS intro: both leaders slam in with their leader skills (tap to skip)
     const L = s => { const f = s.team[0], ld = f.card.lead; return `<div class="vsi-card"><div class="vsi-img"></div><b>${f.card.name}</b><small>${ld ? 'LEADER · ' + ld.cats.map(k => X.ANAME(k) || k).join(' / ') + ' +' + ld.pct + '%' : 'NO LEADER SKILL'}</small><em>${s.leadN || 0}/${s.team.length} BOOSTED</em></div>` }
     const o = document.createElement('div'); o.className = 'vsi'; o.innerHTML = `<div class="vsi-l you">${L(B.you)}</div><div class="vsi-vs">VS</div><div class="vsi-l ai">${L(B.ai)}</div><div class="vsi-tap">${stage.label || ''}</div>`
     o.querySelector('.you .vsi-img').append(img(B.you.team[0], 300)); o.querySelector('.ai .vsi-img').append(img(B.ai.team[0], 300))
@@ -4689,7 +4689,29 @@ export function startBattle(stage) {
     let gone = false; const done = () => { if (gone) return; gone = true; o.classList.add('out'); setTimeout(() => { o.remove(); kick() }, 320) }
     o.onclick = done; setTimeout(done, 2100)
   }
+  // a SUPREME leader gets its own entrance before the VS screen
+  const lead0 = B.you.team[0] && B.you.team[0].card
+  if (S7 && lead0 && lead0.r === 'X') supremeIntro(ov, lead0, vsIntro); else vsIntro()
 }
+// SUPREME leader entrance (~3.4s): aura builds in the dark, the fighter powers up in layers,
+// the name slams in, then the screen shatters into the battle. card.intro = { line, col, col2, fx: aura|lightning|flames }
+function supremeIntro(ov, c, next) {
+  const I = c.intro || {}, col = I.col || '#ff2a4a', col2 = I.col2 || '#ffffff'
+  const o = document.createElement('div'); o.className = 'supc supc-' + (I.fx || 'aura'); o.style.setProperty('--c1', col); o.style.setProperty('--c2', col2)
+  const sparks = Array.from({ length: 14 }, (_, i) => `<i style="left:${(i * 37) % 100}%;animation-delay:${(i % 7) * .18}s;--s:${.6 + (i % 4) * .25}"></i>`).join('')
+  const zig = (x, k) => { let p = `M${x} -2`, cx = x; for (let y = 8; y <= 102; y += 9) { cx += ((k * 7 + y * 13) % 11 - 5) * 1.3; p += ` L${cx.toFixed(1)} ${y}` } return p }
+  const bolts = [18, 30, 70, 83].map((x, k) => `<path d="${zig(x, k)}" style="animation-delay:${1 + k * .09}s"/>`).join('')
+  const M = `<div class="supc-glow"></div><div class="supc-sparks">${sparks}</div>
+    <div class="supc-fig"><img src="${c.url}" alt=""><img class="sil" src="${c.url}" alt=""></div>
+    <svg class="supc-bolt" viewBox="0 0 100 100" preserveAspectRatio="none">${bolts}</svg><div class="supc-flash"></div>
+    <div class="supc-name"><small>SUPREME LEADER</small><b>${c.name}</b><span>${c.ver || ''}</span></div>
+    <div class="supc-line">“${I.line || (c.tx && c.tx[0]) || ''}”</div>`
+  o.innerHTML = `<div class="supc-h l">${M}</div><div class="supc-h r">${M}</div><div class="supc-crack"></div>`
+  ov.append(o); try { sfx('whoosh'); setTimeout(() => sfx('crack'), 1100); setTimeout(() => sfx('crack'), 2900) } catch { }
+  let gone = false; const done = () => { if (gone) return; gone = true; o.classList.add('shatter'); setTimeout(() => { o.remove(); next() }, 600) }
+  setTimeout(() => o.onclick = done, 800); setTimeout(done, window.__supHold || 3000)
+}
+window.__s7supIntro = (c) => { const ov = document.createElement('div'); ov.style.cssText = 'position:fixed;inset:0;z-index:9998'; document.body.append(ov); supremeIntro(ov, c, () => ov.remove()) }
 
 // ---------------- tutorial ----------------
 const STEPS = [

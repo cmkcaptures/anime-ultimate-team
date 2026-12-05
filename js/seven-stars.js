@@ -1,6 +1,6 @@
 // SEVEN STARS UI (Dragon Ball-only game at /next/). Deep Space treatment: dark navy, glow pools,
 // glass chamfered panels, cards shown as cards. Installed by app.js when window.AUT_NEXT is set.
-import { thumbURL } from './cardkit.js?v=s7b5'
+import { thumbURL } from './cardkit.js?v=s7b6'
 import { GEAR_BASES, TIERS as GEAR_TIERS, gearIcon } from './gear.js?v=s7g3'
 import { gearFrameURL, GEAR_CLIP } from './gear-frame.js?v=claude-unique-1'
 import { superCut } from './super-fx.js?v=s7sig10'
@@ -24,7 +24,7 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
 //   R = EXTREME        support / filler, clearly weaker, kits stay simple
 //   L = SPARKING       the real roster, full kits, most cards live here
 //   M = LEGENDS LIMITED  rare and deliberately game-defining
-export const S7_RARITY = { R: 'WARRIOR', L: 'SUPER', M: 'LEGENDARY' }
+export const S7_RARITY = { R: 'WARRIOR', L: 'SUPER', M: 'LEGENDARY', X: 'SUPREME' }
 // power budget per tier: [ovr floor, ovr ceiling, stat floor, stat ceiling]
 export const S7_BAND = { R: [70, 80, 66, 82], L: [84, 92, 80, 94], M: [92, 95, 88, 96] }
 export const S7_TIER = { R: 'WARRIOR', L: 'SUPER', M: 'LEGENDARY LIMITED' }
@@ -82,7 +82,7 @@ function sCard(c, { cls = '', w = '', name = true, key = true, ovr = false, tag 
   if (!c) return `<div class="sc-empty ${cls}" style="${w ? 'width:' + w : ''}">+</div>`
   const ck = face(c)
   return `<div class="sc cf tcg c-${esc(c.t || 'red')} r-${rOf(c)} ${cls}" style="${w ? 'width:' + w : ''}"${key ? ` data-key="${esc(c.key)}"` : ''}>
-    <u style="background-image:url('${turl(c.url)}')"></u><img class="sc-img" data-ck="${esc(ck)}" alt="${esc(c.name)}" draggable="false">
+    <u style="background-image:url('${turl(c.url)}')"></u><img class="sc-img" data-ck="${esc(ck)}" alt="${esc(c.name)}" draggable="false">${c.r === 'X' ? '<i class="sup-fx"><i></i><i></i><i></i></i>' : ''}
     ${tag ? `<span class="tg">${esc(tag)}</span>` : ''}</div>`
 }
 function sCardOld(c, { cls = '', w = '', name = true, key = true, ovr = false, tag = '' } = {}) {
@@ -168,10 +168,10 @@ function unlockCheck() {
 }
 function unlockNext() {
   const c = UNQ.shift(); if (!c) { UNON = false; return } UNON = true
-  const r = c.r || 'R', col = { R: '#4fc3ff', L: '#ffcf4a', M: '#ff5ad1' }[r] || '#fff'
+  const r = c.r || 'R', col = { R: '#4fc3ff', L: '#ffcf4a', M: '#ff5ad1', X: '#ff2a4a' }[r] || '#fff'
   const from = { story: 'STORY', deadzone: 'DEAD ZONE', chronicle: 'CHRONICLE BREAK' }[c.src] || ''
   const d = document.createElement('div'); d.className = 'unl unl-' + r; d.style.setProperty('--uc', col)
-  d.innerHTML = `<i class="unl-rays"></i><i class="unl-flash"></i>
+  d.innerHTML = `${r === 'X' ? '<i class="supi-ink a"></i><i class="supi-ink b"></i><i class="supi-ink c"></i>' : ''}<i class="unl-rays"></i><i class="unl-flash"></i>
     <div class="unl-top">${from} REWARD</div>
     <div class="unl-card">${sCard(X.eff ? X.eff(c) : c, {})}</div>
     <div class="unl-txt"><small>NEW FIGHTER UNLOCKED</small><b>${c.name || ''}</b><em>${S7_RARITY[r] || ''}</em></div>
@@ -180,7 +180,8 @@ function unlockNext() {
   let ok = false; setTimeout(() => ok = true, 1400)
   d.onclick = () => { if (!ok) return; d.classList.add('out'); setTimeout(() => { d.remove(); unlockNext() }, 350) }
 }
-window.__s7unlock = k => { const c = X.BYKEY[k] || byId(k); if (c) { UNQ.push(c); if (!UNON) unlockNext() } }
+window.__s7byId = id => byId(id)
+window.__s7unlock = k => { const c = typeof k === 'object' ? k : X.BYKEY[k] || byId(k); if (c) { UNQ.push(c); if (!UNON) unlockNext() } }
 // sidebar dots only for things you can act on in Seven Stars
 function s7Dots() {
   const dot = (p, on) => document.querySelectorAll(`#nav [data-go="${p}"]`).forEach(b => b.classList.toggle('has-dot', !!on))
@@ -319,7 +320,7 @@ function swapPicker(slot) {
     const list = all.filter(c => (PRAR === 'ALL' || rOf(c) === PRAR) && (SQCOL === 'ALL' || c.t === SQCOL) && (SQTYPE === 'ALL' || (c.cls || '').toUpperCase() === SQTYPE) && (SQAURA === 'ALL' || (c.cat || []).includes(SQAURA))).slice().sort((x, y) => PSORT === 'name' ? x.name.localeCompare(y.name) : PSORT === 'col' ? String(x.t).localeCompare(String(y.t)) || (y.ovr || 0) - (x.ovr || 0) : (y.ovr || 0) - (x.ovr || 0))
     o.innerHTML = `<div class="spk-box glass ch2"><header><div><div class="ss-kick">CHOOSE A FIGHTER</div><h2>${esc(SLOTN[slot])}</h2></div>
       <div class="spk-cur">${cur ? `<small>CURRENT</small><b>${esc(cur.name)}</b><em>${esc(cur.ver || '')}</em>` : '<small>EMPTY SLOT</small>'}</div>
-      <div class="ssf-seg">${['ALL', 'M', 'L', 'R'].map(r => `<button class="${r === PRAR ? 'on' : ''}" data-prar="${r}">${r === 'ALL' ? 'ALL' : S7_RARITY[r]}</button>`).join('')}</div>
+      <div class="ssf-seg">${['ALL', 'X', 'M', 'L', 'R'].map(r => `<button class="${r === PRAR ? 'on' : ''}" data-prar="${r}">${r === 'ALL' ? 'ALL' : S7_RARITY[r]}</button>`).join('')}</div>
       <div class="ssf-seg">${[['ovr', 'OVR'], ['col', 'COLOUR'], ['name', 'NAME']].map(([k, n]) => `<button class="${k === PSORT ? 'on' : ''}" data-psort="${k}">${n}</button>`).join('')}</div>
       ${cur && slot > 0 ? '<button class="ss-btn c ch spk-rm"><b>REMOVE</b></button>' : ''}<button class="spk-x" aria-label="Close">✕</button></header>
       <div class="sq-filt spk-filt">
@@ -473,7 +474,7 @@ function fighters(el) {
     <section class="ssf-side">
       <div class="ssf-bar">
         <div class="ssf-count"><b>${list.length}</b><small>FIGHTER${list.length === 1 ? '' : 'S'}</small></div>
-        <div class="ssf-seg">${['ALL', 'M', 'L', 'R'].map(r => `<button class="${r === FRAR ? 'on' : ''} ${r !== 'ALL' && !rc[r] ? 'nil' : ''}" data-rar="${r}">${r === 'ALL' ? 'ALL' : S7_RARITY[r]}${r !== 'ALL' ? `<i>${rc[r]}</i>` : ''}</button>`).join('')}</div>
+        <div class="ssf-seg">${['ALL', 'X', 'M', 'L', 'R'].map(r => `<button class="${r === FRAR ? 'on' : ''} ${r !== 'ALL' && !rc[r] ? 'nil' : ''}" data-rar="${r}">${r === 'ALL' ? 'ALL' : S7_RARITY[r]}${r !== 'ALL' ? `<i>${rc[r]}</i>` : ''}</button>`).join('')}</div>
         <div class="ssf-seg ssf-own">${['OWNED', 'ALL'].map(k => `<button class="${k === FOWN ? 'on' : ''}" data-own="${k}">${k === 'ALL' ? 'ALL CARDS' : 'OWNED'}</button>`).join('')}</div>
         <div class="ssf-seg ssf-sort">${Object.keys(SORTS).map(k => `<button class="${k === FSORT ? 'on' : ''}" data-sort="${k}">${SORTS[k]}</button>`).join('')}</div>
       </div>
