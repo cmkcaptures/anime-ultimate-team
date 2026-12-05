@@ -3276,6 +3276,7 @@ function battleDeck(deck, stage, random = Math.random) {
 }
 
 export function startBattle(stage) {
+  const backTo = S7 && typeof location !== 'undefined' ? (location.hash || '').replace('#', '').split('?')[0] : '' // Seven Stars: return to the screen the fight was launched from
   const { h, cardImg, eff, BYKEY, P } = X
   const LV = stage.live || null
   let yours = LV ? LV.myTeam : stage.draft ? stage.draft.picks.map(key => BYKEY[key]) : stage.storyTeam ? stage.storyTeam.map(k => BYKEY[k]) : (stage.playerTeam || P.team).filter(Boolean).map((k, i) => (((stage.rivalry || stage.rival) && i === 0) || ((stage.transfer || i === 0) && !P.club.cards[k])) ? BYKEY[k] : eff(BYKEY[k])).filter(Boolean)
@@ -4337,7 +4338,7 @@ export function startBattle(stage) {
     if (immediate) ov.remove()
     else { ov.classList.add('out'); setTimeout(() => ov.remove(), 300) }
     // Seven Stars story stages came from the Story screen, so that is where CONTINUE belongs
-    if (route) X.go(stage.s7 ? 'story' : S7 && stage.chronicle ? 'chronicle' : S7 ? 'home' : stage.pvp ? 'players' : 'battle')
+    if (route) X.go(stage.s7 && /^s7-/.test(stage.id || '') ? 'story' : S7 && stage.chronicle ? 'chronicle' : S7 ? (backTo ? backTo.split('-')[0] : 'home') : stage.pvp ? 'players' : 'battle')
   }
 
   // safety net: nobody can sit on 0 HP without being knocked out, and a KO'd active fighter is always replaced
