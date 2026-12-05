@@ -774,7 +774,7 @@ function reveal(res, b, n) {
 // Add banners to BANNERS with { feat: [ids], art?: url } and they appear here automatically.
 let SBAN = 0, SROT = null
 function summon(el) {
-  el.classList.add('ss-page', 'ss-summon-page', 'sm2')
+  el.classList.add('ss-page', 'ss-summon-page', 'sm2', 'sm3p')
   const P0 = pool(), coins = X.P().coins
   const featOf = b => { const f = (b.feat || []).map(byId).filter(Boolean); return (f.length ? f : P0.filter(c => c.r === (b.id === 'premium' ? 'M' : 'L')).slice(0, 4)).map(c => X.eff(c)) }
   if (SBAN >= BANNERS.length) SBAN = 0
@@ -783,29 +783,25 @@ function summon(el) {
     <aside class="sm2-list">${BANNERS.map((b, i) => { const f = featOf(b)[0]
       return `<button class="sm2-tab ${i === SBAN ? 'on' : ''}" data-ban="${i}" style="--bc:${b.col}"><i style="background-image:url('${f ? turl(f.url) : ''}')"></i><b>${b.name}</b><small>${b.tag || b.sub}</small></button>` }).join('')}
       <div class="sm2-soon">MORE BANNERS SOON</div></aside>
-    <section class="sm2-stage" style="--bc:${B.col}">
-      <i class="sm2-rays"></i><i class="sm2-ring"></i>
-      <div class="sm2-balls">${Array.from({ length: 7 }, (_, i) => `<i style="--i:${i}"><b>${'★'.repeat(i + 1)}</b></i>`).join('')}</div>
-      <div class="sm2-arts">${F.map((c, i) => `<div class="sm2-art ${i === 0 ? 'on' : ''}" style="background-image:url('${c.url}');background-position:${Math.round((c.fx ?? .5) * 100)}% ${Math.round((c.fy ?? .2) * 100)}%"></div>`).join('')}</div>
-      <div class="sm2-sparks">${Array.from({ length: 22 }, (_, i) => `<i style="--x:${(i * 41) % 100}%;--d:${(i * .37) % 5}s;--s:${.5 + (i % 4) * .3}"></i>`).join('')}</div>
-      <div class="sm2-title"><small>${B.tag || 'SUMMON'}</small><h2>${B.name}</h2><p>${B.sub}</p></div>
-      <div class="sm2-who">${F.map((c, i) => `<button class="sm2-dot ${i === 0 ? 'on' : ''}" data-f="${i}"><b>${esc(c.name)}</b><small>${esc(RNAME[c.r] || '')} · ${esc(c.ver || '')}</small></button>`).join('')}</div>
-      <div class="sm2-rates">${['M', 'L', 'R'].map(r => `<span class="r-${r}"><i>${RNAME[r]}</i>${B.rates[r]}%</span>`).join('')}${B.guarantee ? '<em>x10 GUARANTEES A SUPER OR BETTER</em>' : ''}</div>
-      <div class="sm2-pull">
-        ${freeReady() ? `<button class="ss-btn y ch sm2-free" data-free><b>FREE SUMMON</b><small>${ST7().free.charges} READY</small></button>` : '<div class="sm2-freeoff">FREE SUMMON EVERY 12 HOURS</div>'}
-        <div class="sm2-btns"><button class="ss-btn c ch" data-n="1" ${coins < B.cost ? 'disabled' : ''}><b>SUMMON x1</b><small>${B.cost.toLocaleString()} COINS</small></button>
-          <button class="ss-btn y ch sm2-x10" data-n="10" ${coins < cost10(B) ? 'disabled' : ''}><b>SUMMON x10</b><small>${cost10(B).toLocaleString()} · 10% OFF</small></button></div>
-        <div class="sm2-note">Pull a fighter you own and they gain a star (up to 7★).</div></div>
+    <section class="sm3" style="--bc:${B.col}">
+      <div class="sm3-arts">${F.slice(0, 3).map((c, i) => `<div class="sm3-art c-${esc(c.t || 'red')}" style="--i:${i};background-image:url('${c.url}');background-position:${Math.round((c.fx ?? .5) * 100)}% ${Math.round((c.fy ?? .2) * 100)}%"><i></i></div>`).join('')}</div>
+      <div class="sm3-shade"></div>
+      <div class="sm3-sparks">${Array.from({ length: 14 }, (_, i) => `<i style="--x:${(i * 41) % 100}%;--d:${(i * .53) % 6}s"></i>`).join('')}</div>
+      <header class="sm3-head"><span class="sm3-tag">${B.tag || 'SUMMON'}</span><h2>${B.name}</h2><p>${B.sub}</p></header>
+      <div class="sm3-feat">${F.slice(0, 4).map(c => `<div class="sm3-fc">${sCard(c, { w: '12.5vh' })}${B.feat ? '<span class="sm3-up">RATE UP</span>' : ''}<b>${esc(c.name)}</b><small>${esc(c.ver || '')}</small></div>`).join('')}</div>
+      <aside class="sm3-pull">
+        <div class="sm3-rates">${['M', 'L', 'R'].map(r => `<div class="r-${r}"><small>${RNAME[r]}</small><b>${B.rates[r]}%</b></div>`).join('')}</div>
+        ${B.feat ? `<div class="sm3-line">Featured fighters take ${B.featRate || 0}% of Super pulls</div>` : ''}
+        ${B.guarantee ? '<div class="sm3-line">x10 guarantees a Super or better</div>' : ''}
+        <button class="sm3-btn x1" data-n="1" ${coins < B.cost ? 'disabled' : ''}><b>SUMMON x1</b><small>${B.cost.toLocaleString()} COINS</small></button>
+        <button class="sm3-btn x10" data-n="10" ${coins < cost10(B) ? 'disabled' : ''}><b>SUMMON x10</b><small>${cost10(B).toLocaleString()} COINS · 10% OFF</small></button>
+        ${freeReady() ? `<button class="sm3-free" data-free>FREE SUMMON · ${ST7().free.charges} READY</button>` : '<div class="sm3-line dim">Free summon every 12 hours</div>'}
+      </aside>
     </section>
     <div class="ss-vig"></div>${bottomNav('summon')}`
   el.querySelectorAll('[data-ban]').forEach(t => t.onclick = () => { SBAN = +t.dataset.ban; X.rerender() })
   el.querySelectorAll('[data-n]').forEach(bt => bt.onclick = () => pull(B, +bt.dataset.n, false))
   const fb = el.querySelector('[data-free]'); if (fb) fb.onclick = () => pull(BANNERS[0], 1, true)
-  // rotate the featured fighters; picking a name jumps to them
-  const arts = el.querySelectorAll('.sm2-art'), dots = el.querySelectorAll('.sm2-dot'); let cur = 0
-  const show = i => { cur = (i + arts.length) % arts.length; arts.forEach((x, k) => x.classList.toggle('on', k === cur)); dots.forEach((x, k) => x.classList.toggle('on', k === cur)) }
-  dots.forEach(d => d.onclick = () => { show(+d.dataset.f); clearInterval(SROT); SROT = setInterval(() => document.contains(el) ? show(cur + 1) : clearInterval(SROT), 4500) })
-  clearInterval(SROT); if (arts.length > 1) SROT = setInterval(() => document.contains(el) && el.querySelector('.sm2-art') ? show(cur + 1) : clearInterval(SROT), 4500)
   wire(el)
 }
 // Shop: six fighters a day, same for everyone on that date, bought outright for coins.
