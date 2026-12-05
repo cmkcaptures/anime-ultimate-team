@@ -310,7 +310,7 @@ export const S7_TAGS = {
   t_db2: 'Saiyans', space_pod: 'Saiyans', t_tf1: 'Saiyans',
   weighted_gi: 'Son Family', battle_armor: 'Vegeta Family', hyperbolic_chamber: 'Hybrid Saiyans',
   scouter: 'Frieza Force', bz_frost: 'Frost Demons',
-  bz_ui: 'God Ki', bz_hakai: 'Gods', potara: 'Otherworld Fighters',
+  bz_ui: 'Gods', bz_hakai: 'Gods', potara: 'Otherworld Fighters',
   t_vil1: 'Powerful Opponent', t_vil2: 'Movie Bosses',
   time_machine: 'Future Fighters', red_ribbon: 'Androids', rice_cooker: 'Majin',
   namek_dragon_balls: 'Regeneration', t_tf2: 'Universe 6',

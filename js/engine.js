@@ -2,7 +2,7 @@ import { PATCH_VERSION, S7_PATCH_VERSION } from './patch-notes.js?v=s7pn7'
 import { LV_MAX, lvNeed, trainingQuote } from './training.js?v=1'
 import { CRUCIBLE_STAGES, CRUCIBLE_ITEM_CAP, crucibleReward } from './crucible.js?v=claude-gshard'
 import { chronById, CHRONICLES } from './chronicle.js?v=s7ch4b'
-import { GEAR_BASES, TIERS as GEAR_TIERS, SLOT_TIER, rollGear, rollSub, gearReqOk, GEAR_REQ, S7_GEAR } from './gear.js?v=s7g3'
+import { GEAR_BASES, TIERS as GEAR_TIERS, SLOT_TIER, rollGear, rollSub, gearReqOk, GEAR_REQ, S7_GEAR } from './gear.js?v=s7g3b'
 import { NEW_GEN_ZONES } from './new-gen-zones.js?v=top1'
 import { draftWeek, draftOffers, createDraft, pickDraftCard, draftEnemyTeam, finishDraftRound, DRAFT_REWARDS } from './draft-gauntlet.js?v=1'
 import { deadZoneReward, deadZoneCleared } from './deadzone-rewards.js?v=u6dz1'
@@ -973,7 +973,7 @@ const S7_DEADZONES = [{ id: 's7dz1', name: 'Nightmare Sagas', sub: 'Dead Zone ·
     reward: { coins: 40000 } },
   { n: 3, name: 'The Legendary Assassin', boss: 'nx_hit', final: true, enemy: ['nx_hit', 'nx_cabba_ssj', 'nx_frost'], hp: 0.9, atk: 1.4,
     rules: [['Time Skip', 'Enemies survive their first KO', { endure: 1 }], ['Pure Progress', 'Enemies deal +20% damage', { dmg: 20 }], ['Perfect Contract', 'Enemies take 15% less damage', { dr: 15 }]],
-    weak: ['Gods', 'Super Saiyan God'], weakB: 65, resist: 35, tip: 'Harder than Pure Destruction. Hit skips time once and never misses. Only Gods and God Ki break his contract.',
+    weak: ['Gods', 'Super Saiyan God'], weakB: 65, resist: 35, tip: 'Harder than Pure Destruction. Hit skips time once and never misses. Only Gods break his contract.',
     reward: { coins: 80000 } },
 ] }, { id: 's7dz3', name: 'Movie Villains', sub: 'Dead Zone · Seven Stars', after: 's7dz2', parts: true, stages: [
   // Four movie villains in release order. Each villain is a two-stage part; beating the part unlocks that villain.
@@ -988,7 +988,7 @@ const S7_DEADZONES = [{ id: 's7dz1', name: 'Nightmare Sagas', sub: 'Dead Zone ·
     weak: ['Saiyans', 'Super Saiyan'], weakB: 55, resist: 35, tip: 'Cooler is not Frieza. He does not play with his food.', reward: { coins: 40000 } },
   { n: 4, part: 'COOLER', name: 'The Final Form', boss: 'nx_cooler', enemy: ['nx_cooler', 'nx_turles'], hp: 1.38, atk: 1.6,
     rules: [['Supernova', 'Enemies deal +25% damage', { dmg: 25 }], ['Cold Blood', 'Enemies take 15% less damage', { dr: 15 }]],
-    weak: ['Super Saiyan', 'God Ki'], weakB: 60, resist: 35, tip: 'Two tyrants from two movies. Kill Cooler before the Supernova lands.', reward: { coins: 50000, card: 'nx_cooler' } },
+    weak: ['Super Saiyan', 'Gods'], weakB: 60, resist: 35, tip: 'Two tyrants from two movies. Kill Cooler before the Supernova lands.', reward: { coins: 50000, card: 'nx_cooler' } },
   { n: 5, part: 'BROLY', name: 'The Legendary Super Saiyan', boss: 'nx_broly_ssj', enemy: ['nx_broly_ssj'], hp: 2.27, atk: 1.6,
     rules: [['Endless Rage', 'Enemies get +10% damage every turn (up to +50%)', { ramp: 10, rampMax: 50 }], ['Saiyan Body', 'Enemies take 15% less damage', { dr: 15 }]],
     weak: ['Vegeta Family', 'Son Family'], weakB: 60, resist: 35, tip: 'Broly only gets angrier. Burst him down early.', reward: { coins: 50000 } },
@@ -1000,7 +1000,7 @@ const S7_DEADZONES = [{ id: 's7dz1', name: 'Nightmare Sagas', sub: 'Dead Zone ·
     weak: ['Fused Fighters', 'Otherworld Fighters'], weakB: 60, resist: 35, tip: 'Janemba gets back up once. Save something for the second life.', reward: { coins: 60000 } },
   { n: 8, part: 'JANEMBA', name: 'Hell Itself', boss: 'nx_janemba', final: true, enemy: ['nx_janemba', 'nx_broly_ssj', 'nx_cooler'], hp: 0.92, atk: 1.5,
     rules: [['Hell Gate', 'Enemies survive their first KO', { endure: 1 }], ['Dimensional Rift', 'Enemies deal +20% damage', { dmg: 20 }], ['Demon Realm', 'Enemies take 15% less damage', { dr: 15 }]],
-    weak: ['Otherworld Fighters', 'God Ki'], weakB: 65, resist: 35, tip: 'The hardest fight in Part 1. Every movie villain at once, in Hell.', reward: { coins: 100000, card: 'nx_janemba' } },
+    weak: ['Otherworld Fighters', 'Gods'], weakB: 65, resist: 35, tip: 'The hardest fight in Part 1. Every movie villain at once, in Hell.', reward: { coins: 100000, card: 'nx_janemba' } },
 ] }]
 const dzList = () => NEXT ? S7_DEADZONES : DEADZONES
 // ---------- VILLAIN CAMPAIGN ----------
