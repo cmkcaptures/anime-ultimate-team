@@ -2292,3 +2292,162 @@ body.s7 .spk-n { margin-left: auto; font: 800 1.1vh/1 Inter, sans-serif; letter-
 .ss-prof .ssf-form button { padding: .7vh 1.6vh; border: 0; cursor: pointer; border-radius: .4vh; color: #b9cde6; font: 800 1.2vh "Barlow Condensed", sans-serif; letter-spacing: .16em; background: none }
 .ss-prof .ssf-form button.on { background: linear-gradient(180deg, #ffe176, #f0b020); color: #2a1c00 }
 .ss-prof-form { margin: .6vh 0 1vh }
+/* ===== SUPREME cinematic v3 (sc3): multi-shot intro + victory outro ===== */
+.sc3 { position: fixed; inset: 0; z-index: 9998; background: #000; overflow: hidden; cursor: pointer; font-family: 'Sofia Sans Extra Condensed', Anton, sans-serif; color: #fff }
+.sc3 * { box-sizing: border-box }
+.sc3-stage { position: absolute; inset: 0; overflow: hidden }
+.sc3-shot { position: absolute; inset: 0; opacity: 0 }
+.sc3-bar { position: absolute; left: 0; right: 0; height: 0; background: #000; z-index: 20; animation: sc3Bar .5s cubic-bezier(.7,0,.2,1) forwards }
+.sc3-bar.t { top: 0 } .sc3-bar.b { bottom: 0 }
+@keyframes sc3Bar { to { height: 11vh } }
+.sc3-grain { position: absolute; inset: -50%; z-index: 25; pointer-events: none; opacity: .07; background-image: radial-gradient(#fff 1px, transparent 1px); background-size: 3px 3px; animation: sc3Grain .4s steps(4) infinite }
+@keyframes sc3Grain { 0% { transform: translate(0,0) } 25% { transform: translate(-1%,1%) } 50% { transform: translate(1%,-1%) } 75% { transform: translate(-1%,-1%) } }
+/* shot 1: the eye opens */
+.sc3 .s1 { opacity: 1; animation: sc3Off .25s ease .95s forwards; z-index: 3; display: grid; place-items: center }
+.sc3-slit { position: absolute; left: 50%; top: 50%; width: 0; height: 2px; transform: translate(-50%,-50%); background: linear-gradient(90deg, transparent, var(--c2), #fff, var(--c2), transparent); box-shadow: 0 0 24px 4px var(--c1), 0 0 80px 10px var(--c1); animation: sc3Slit .95s cubic-bezier(.6,0,.2,1) .1s forwards }
+@keyframes sc3Slit { 55% { width: 110vw; height: 2px } 100% { width: 110vw; height: 120vh; opacity: 0 } }
+.sc3-kick { position: relative; top: 7vh; font: 800 1.6vh 'Barlow Condensed', sans-serif; letter-spacing: 1.6em; padding-left: 1.6em; color: var(--c2); opacity: 0; animation: sc3Kick .9s ease .15s forwards }
+@keyframes sc3Kick { 0% { opacity: 0; letter-spacing: 2.4em } 40% { opacity: 1 } 80% { opacity: 1 } 100% { opacity: 0; letter-spacing: 1.2em } }
+@keyframes sc3Off { to { opacity: 0 } }
+/* shot 2: three whip-panned extreme close-ups */
+.sc3 .s2 { opacity: 1; z-index: 2; animation: sc3Off .01s linear 2.3s forwards }
+.sc3-ecu { position: absolute; inset: 0; background: var(--art) no-repeat; opacity: 0; filter: contrast(1.15) saturate(1.2) }
+.sc3-ecu.e1 { background-size: 300%; background-position: 50% var(--fy); animation: sc3Ecu .55s linear .85s forwards }
+.sc3-ecu.e2 { background-size: 240%; background-position: 30% calc(var(--fy) + 22%); animation: sc3EcuL .5s linear 1.4s forwards }
+.sc3-ecu.e3 { background-size: 200%; background-position: 70% calc(var(--fy) + 8%); animation: sc3Ecu .5s linear 1.9s forwards }
+@keyframes sc3Ecu { 0% { opacity: 1; transform: translateX(14vw) scale(1.1); filter: blur(14px) contrast(1.15) } 18% { transform: translateX(0) scale(1.08); filter: blur(0) contrast(1.15) saturate(1.2) } 84% { opacity: 1; transform: translateX(-1.5vw) scale(1.16); filter: blur(0) contrast(1.15) saturate(1.2) } 100% { opacity: 1; transform: translateX(-16vw) scale(1.18); filter: blur(16px) } }
+@keyframes sc3EcuL { 0% { opacity: 1; transform: translateX(-14vw) scale(1.1); filter: blur(14px) } 18% { transform: translateX(0) scale(1.08); filter: blur(0) contrast(1.15) saturate(1.2) } 84% { opacity: 1; transform: translateX(1.5vw) scale(1.14); filter: blur(0) contrast(1.15) saturate(1.2) } 100% { opacity: 1; transform: translateX(16vw) scale(1.16); filter: blur(16px) } }
+/* shot 3: the full reveal */
+.sc3 .s3 { z-index: 1; animation: sc3On .01s linear 2.3s forwards }
+.sc3.win .s3 { animation-delay: .45s }
+@keyframes sc3On { to { opacity: 1 } }
+.sc3-full { position: absolute; inset: -4%; animation: sc3Pull 4.6s cubic-bezier(.15,.6,.25,1) 2.3s both }
+.sc3.win .sc3-full { animation: sc3Slow 5.4s linear .45s both }
+@keyframes sc3Pull { from { transform: scale(1.32) } to { transform: scale(1.04) } }
+@keyframes sc3Slow { from { transform: scale(1.12) translateY(1%) } to { transform: scale(1.02) translateY(-1%) } }
+.sc3-art, .sc3-chroma { position: absolute; inset: 0; background: var(--art) center var(--fy) / cover no-repeat }
+.sc3.win .sc3-art { animation: sc3Flood 1.2s ease 1.45s both }
+@keyframes sc3Flood { from { filter: grayscale(1) brightness(.55) contrast(1.2) } to { filter: none } }
+.sc3-chroma { mix-blend-mode: screen; opacity: 0 }
+.sc3-chroma.r { background-color: #f00; background-blend-mode: multiply; animation: sc3ChR .9s ease-out 2.3s forwards }
+.sc3-chroma.b { background-color: #0ff; background-blend-mode: multiply; animation: sc3ChB .9s ease-out 2.3s forwards }
+.sc3.win .sc3-chroma.r, .sc3.win .sc3-chroma.b { animation-delay: 1.45s }
+@keyframes sc3ChR { 0% { opacity: .8; transform: translateX(-1.6vw) } 100% { opacity: 0; transform: none } }
+@keyframes sc3ChB { 0% { opacity: .8; transform: translateX(1.6vw) } 100% { opacity: 0; transform: none } }
+.sc3-vig { position: absolute; inset: 0; background: radial-gradient(ellipse 70% 80% at 62% 45%, transparent 35%, #000c 100%), linear-gradient(90deg, #000e 0%, #000a 30%, transparent 60%), linear-gradient(0deg, #000d 0%, transparent 40%) }
+.sc3-rays { position: absolute; left: 62%; top: 45%; width: 220vmax; height: 220vmax; margin: -110vmax; background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--c1) 22%, transparent) 0 2deg, transparent 2deg 9deg); mix-blend-mode: screen; opacity: .0; animation: sc3Rays 6s linear 2.3s both, sc3RayIn 1s ease 2.3s forwards; z-index: 2 }
+@keyframes sc3Rays { to { transform: rotate(40deg) } }
+@keyframes sc3RayIn { to { opacity: .28 } }
+.sc3-fx { position: absolute; inset: 0; z-index: 6; pointer-events: none }
+/* impact: flash, shockwave, anamorphic flare */
+.sc3-flash { position: absolute; inset: 0; z-index: 15; background: #fff; opacity: 0; pointer-events: none; animation: sc3Flash .5s ease-out 2.25s }
+.sc3.win .sc3-flash { animation-delay: 1.4s }
+@keyframes sc3Flash { 0% { opacity: 0 } 12% { opacity: 1 } 100% { opacity: 0 } }
+.sc3-shock { position: absolute; left: 62%; top: 45%; width: 10vmax; height: 10vmax; margin: -5vmax; border-radius: 50%; z-index: 14; opacity: 0; box-shadow: 0 0 0 .6vmax #fff, 0 0 4vmax 1vmax var(--c1), inset 0 0 3vmax var(--c2); animation: sc3Shock .8s cubic-bezier(.2,.7,.3,1) 2.28s }
+.sc3.win .sc3-shock { animation-delay: 1.43s }
+@keyframes sc3Shock { 0% { opacity: 1; transform: scale(.2) } 100% { opacity: 0; transform: scale(9) } }
+.sc3-flare { position: absolute; top: 45%; left: -60%; width: 60%; height: .5vh; z-index: 13; opacity: 0; background: linear-gradient(90deg, transparent, var(--c2), #fff, var(--c2), transparent); box-shadow: 0 0 3vh 1vh color-mix(in srgb, var(--c1) 60%, transparent); filter: blur(1px); animation: sc3Flare 1.1s cubic-bezier(.4,0,.2,1) 2.35s }
+.sc3.win .sc3-flare { animation-delay: 1.5s }
+@keyframes sc3Flare { 0% { opacity: 1; left: -60% } 100% { opacity: 0; left: 110% } }
+/* title block */
+.sc3-title { position: absolute; left: 6vw; bottom: 17vh; z-index: 12; max-width: 60vw }
+.sc3-rank { display: flex; align-items: center; gap: 1.4vh; font: 800 1.5vh 'Barlow Condensed', sans-serif; letter-spacing: .5em; color: var(--c2); opacity: 0; animation: sc3Up .6s cubic-bezier(.2,.8,.2,1) 2.7s forwards }
+.sc3-rank i { width: 6vh; height: 1px; background: linear-gradient(90deg, transparent, var(--c2)) } .sc3-rank i:last-child { transform: scaleX(-1) }
+.sc3-name { position: relative; display: flex; overflow: hidden; padding: .6vh 0; margin: .6vh 0 .2vh; font-weight: 900; font-style: italic; font-size: 15vh; line-height: .9; letter-spacing: .01em }
+.sc3-name i { font-style: inherit; display: inline-block; opacity: 0; background: linear-gradient(180deg, #fff 0%, #fff6d8 40%, #ffd36a 62%, #c98a1c 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 .6vh 1.4vh #000c); animation: sc3Slam .5s cubic-bezier(.15,.9,.25,1) calc(2.8s + var(--i) * .055s) forwards }
+@keyframes sc3Slam { 0% { opacity: 0; transform: translateY(40%) scale(1.6); filter: blur(10px) } 100% { opacity: 1; transform: none; filter: drop-shadow(0 .6vh 1.4vh #000c) } }
+.sc3-sheen { position: absolute; top: 0; bottom: 0; left: -40%; width: 30%; background: linear-gradient(100deg, transparent, #ffffffcc, transparent); mix-blend-mode: overlay; transform: skewX(-20deg); animation: sc3Sheen 1s ease 3.7s }
+@keyframes sc3Sheen { to { left: 120% } }
+.sc3-ver { font: 700 2vh 'Barlow Condensed', sans-serif; letter-spacing: .32em; color: #dfe6f5; clip-path: inset(0 100% 0 0); animation: sc3Wipe .8s cubic-bezier(.6,0,.2,1) 3.3s forwards; text-transform: uppercase }
+.sc3-ver::before { content: ''; display: inline-block; width: 3vh; height: 2px; margin-right: 1.4vh; vertical-align: middle; background: var(--c1); box-shadow: 0 0 10px var(--c1) }
+@keyframes sc3Wipe { to { clip-path: inset(0 0 0 0) } }
+@keyframes sc3Up { from { opacity: 0; transform: translateY(1.5vh) } to { opacity: 1; transform: none } }
+/* film subtitle in the lower bar */
+.sc3-sub { position: absolute; left: 0; right: 0; bottom: 0; height: 11vh; z-index: 22; display: grid; place-items: center; padding: 0 10vw }
+.sc3-sub span { font: italic 500 2.2vh/1.4 Inter, sans-serif; color: #e8ecf6; text-align: center; opacity: 0; animation: sc3Up .8s ease 3.6s forwards }
+.sc3-sub span::before, .sc3-sub span::after { content: '"' } 
+/* victory: the word behind the title */
+.sc3-vic { position: absolute; left: 4vw; bottom: 26vh; z-index: 3; font: 900 italic 30vh/1 'Sofia Sans Extra Condensed', Anton, sans-serif; color: transparent; -webkit-text-stroke: 2px color-mix(in srgb, var(--c2) 70%, transparent); letter-spacing: .02em; opacity: 0; animation: sc3Vic 2.4s cubic-bezier(.2,.8,.2,1) 1.5s forwards }
+@keyframes sc3Vic { from { opacity: 0; transform: translateX(-6vw); letter-spacing: .3em } to { opacity: .55; transform: none; letter-spacing: .02em } }
+.sc3.win .sc3-rank { animation-delay: 1.85s } .sc3.win .sc3-name i { animation-delay: calc(1.95s + var(--i) * .055s) }
+.sc3.win .sc3-ver { animation-delay: 2.45s } .sc3.win .sc3-sheen { animation-delay: 2.9s } .sc3.win .sc3-sub span { animation-delay: 2.7s }
+.sc3.win .s1 { animation-delay: .5s }
+/* exit: push into the art and burn out */
+.sc3.out .sc3-stage { animation: sc3Exit .65s cubic-bezier(.6,0,.4,1) forwards }
+.sc3.out .sc3-bar, .sc3.out .sc3-sub { transition: opacity .4s; opacity: 0 }
+@keyframes sc3Exit { 0% { transform: none; filter: none } 60% { filter: brightness(2.2) } 100% { transform: scale(1.35); filter: brightness(4) blur(6px); opacity: 0 } }
+/* ===== SUPREME cinematic v4 (sc4): Dragon Ball Legends "Ultra"-style reveal ===== */
+.sc4 { position: fixed; inset: 0; z-index: 9998; overflow: hidden; cursor: pointer; background: #000; color: #fff; perspective: 1400px }
+.sc4-cam { position: absolute; inset: 0; transform-style: preserve-3d; animation: sc4Sway 6s ease-in-out 1s both }
+@keyframes sc4Sway { 0% { transform: rotateY(-7deg) scale(1.08) } 100% { transform: rotateY(5deg) scale(1) } }
+/* the stage: a blurred, colour-graded copy of the art fills the world behind */
+.sc4-bg { position: absolute; inset: -10%; background: var(--art) center var(--fy) / cover; filter: blur(28px) saturate(1.5) brightness(.45); opacity: 0; transform: scale(1.2); animation: sc4BgIn 1.4s ease 1s forwards }
+.sc4-bg::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 50% 46%, color-mix(in srgb, var(--c1) 45%, transparent), transparent 60%), radial-gradient(circle at 50% 46%, transparent 40%, #000 95%) }
+@keyframes sc4BgIn { to { opacity: 1; transform: scale(1.05) } }
+.sc4-beams { position: absolute; left: 50%; top: 46%; width: 260vmax; height: 260vmax; margin: -130vmax; opacity: 0;
+  background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--c2) 55%, transparent) 0 1.2deg, transparent 1.2deg 7deg, color-mix(in srgb, var(--c1) 50%, transparent) 7deg 8.5deg, transparent 8.5deg 15deg);
+  -webkit-mask-image: radial-gradient(circle, #000 4%, transparent 45%); mask-image: radial-gradient(circle, #000 4%, transparent 45%); mix-blend-mode: screen;
+  animation: sc4Spin 14s linear .9s infinite, sc4Fade .5s ease .9s forwards }
+@keyframes sc4Spin { to { transform: rotate(360deg) } }
+@keyframes sc4Fade { to { opacity: .9 } }
+/* sigil rings: thin gold circles with tick marks, counter-rotating */
+.sc4-sig { position: absolute; left: 50%; top: 46%; border-radius: 50%; opacity: 0; transform: translate(-50%,-50%) scale(.2) }
+.sc4-sig.s1 { width: 92vh; height: 92vh; border: 2px solid color-mix(in srgb, var(--c2) 80%, #ffd76a); box-shadow: 0 0 2vh color-mix(in srgb, var(--c1) 60%, transparent), inset 0 0 2vh color-mix(in srgb, var(--c1) 40%, transparent); animation: sc4SigIn .9s cubic-bezier(.2,.9,.2,1) .95s forwards, sc4Rot 20s linear .95s infinite }
+.sc4-sig.s2 { width: 70vh; height: 70vh; border: 1px dashed color-mix(in srgb, var(--c2) 70%, transparent); animation: sc4SigIn .9s cubic-bezier(.2,.9,.2,1) 1.05s forwards, sc4RotR 14s linear 1.05s infinite }
+.sc4-sig.s3 { width: 112vh; height: 112vh; border: 6px double color-mix(in srgb, var(--c1) 60%, transparent); animation: sc4SigIn 1s cubic-bezier(.2,.9,.2,1) 1.1s forwards, sc4RotR 30s linear 1.1s infinite }
+.sc4-sig b { position: absolute; left: 50%; top: 0; width: 2px; height: 2.2vh; margin-left: -1px; background: #ffe7a0; transform-origin: 50% 46vh; transform: rotate(var(--a)); box-shadow: 0 0 6px var(--c1) }
+.sc4-sig.s2 b { height: 1.2vh; transform-origin: 50% 35vh; background: var(--c2) }
+@keyframes sc4SigIn { to { opacity: .85; transform: translate(-50%,-50%) scale(1) } }
+@keyframes sc4Rot { from { rotate: 0deg } to { rotate: 360deg } }
+@keyframes sc4RotR { from { rotate: 0deg } to { rotate: -360deg } }
+/* the orb that gathers then bursts */
+.sc4-orb { position: absolute; left: 50%; top: 46%; width: 2vh; height: 2vh; margin: -1vh; border-radius: 50%; background: radial-gradient(circle, #fff 30%, var(--c2) 55%, var(--c1) 75%, transparent 76%); box-shadow: 0 0 4vh 2vh var(--c1), 0 0 10vh 4vh color-mix(in srgb, var(--c2) 50%, transparent); animation: sc4Orb .95s cubic-bezier(.5,0,.8,.4) forwards }
+@keyframes sc4Orb { 0% { transform: scale(.2); opacity: .4 } 85% { transform: scale(7); opacity: 1 } 100% { transform: scale(14); opacity: 0 } }
+.sc4-burst { position: absolute; left: 50%; top: 46%; width: 20vh; height: 20vh; margin: -10vh; border-radius: 50%; opacity: 0; border: 1.2vh solid #fff; box-shadow: 0 0 6vh 2vh var(--c1), inset 0 0 6vh 2vh var(--c2); animation: sc4Burst .9s cubic-bezier(.1,.7,.3,1) .9s }
+@keyframes sc4Burst { 0% { opacity: 1; transform: scale(.3) } 100% { opacity: 0; transform: scale(8); border-width: 1px } }
+/* the hero: the art rises onto the stage, soft-edged, with a coloured rim light, gently floating */
+.sc4-hero { position: absolute; left: 50%; top: 46%; width: 52vh; height: 82vh; margin: -41vh 0 0 -26vh; opacity: 0; transform: translateY(18vh) scale(.92); animation: sc4Rise 1.1s cubic-bezier(.15,.85,.25,1) 1.05s forwards; transform-style: preserve-3d }
+@keyframes sc4Rise { to { opacity: 1; transform: translateY(0) scale(1) } }
+.sc4-art { position: absolute; inset: 0; background: var(--art) center var(--fy) / cover; border-radius: .6vh; -webkit-mask-image: radial-gradient(ellipse 75% 80% at 50% 45%, #000 60%, transparent 100%); mask-image: radial-gradient(ellipse 75% 80% at 50% 45%, #000 60%, transparent 100%); animation: sc4Float 4s ease-in-out 2.2s infinite alternate }
+.sc4-rim { position: absolute; inset: -3%; border-radius: 50%; background: radial-gradient(ellipse 60% 70% at 50% 45%, transparent 55%, color-mix(in srgb, var(--c1) 55%, transparent) 70%, transparent 82%); mix-blend-mode: screen; animation: sc4Pulse 1.6s ease-in-out 1.6s infinite alternate }
+@keyframes sc4Float { to { transform: translateY(-1.2vh) } }
+@keyframes sc4Pulse { from { opacity: .5 } to { opacity: 1 } }
+.sc4-fx { position: absolute; inset: 0; pointer-events: none }
+/* the stamp: chrome letters with a coloured edge slam down over the top of the art */
+.sc4-stamp { position: absolute; left: 50%; top: 9vh; transform: translateX(-50%); opacity: 0; animation: sc4Stamp .55s cubic-bezier(.2,1.4,.4,1) 2s forwards }
+.sc4-stamp b { position: relative; display: block; font: 900 italic 13vh/1 'Sofia Sans Extra Condensed', Anton, sans-serif; letter-spacing: .06em; padding: 0 .2em;
+  background: linear-gradient(180deg, #ffffff 0%, #e9eef7 38%, #8c96a8 50%, #ffffff 56%, #cfd6e2 75%, #ffffff 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 .25vh var(--c1)) drop-shadow(0 0 1.4vh var(--c1)) drop-shadow(0 1vh 2vh #000) }
+.sc4-stamp b::after { content: attr(data-t); position: absolute; inset: 0; padding: 0 .2em; background: linear-gradient(100deg, transparent 40%, #fff 50%, transparent 60%); background-size: 300% 100%; background-position: 120% 0; -webkit-background-clip: text; background-clip: text; color: transparent; animation: sc4Shine 1.2s ease 2.6s forwards }
+.sc4-stamp i { display: block; height: .4vh; margin: .4vh auto 0; width: 0; background: linear-gradient(90deg, transparent, var(--c2), #fff, var(--c2), transparent); box-shadow: 0 0 1.4vh var(--c1); animation: sc4Line .6s ease 2.3s forwards }
+@keyframes sc4Stamp { 0% { opacity: 0; transform: translateX(-50%) scale(2.6); filter: blur(8px) } 100% { opacity: 1; transform: translateX(-50%) scale(1); filter: none } }
+@keyframes sc4Shine { to { background-position: -20% 0 } }
+@keyframes sc4Line { to { width: 100% } }
+/* name plate: an angled bar sliding in at the bottom */
+.sc4-plate { position: absolute; left: 0; bottom: 13vh; padding: 1.6vh 8vh 1.8vh 7vw; display: flex; flex-direction: column; gap: .3vh; transform: translateX(-105%);
+  background: linear-gradient(90deg, #05070ef2 60%, #05070e00); clip-path: polygon(0 0, 100% 0, calc(100% - 4vh) 100%, 0 100%); border-top: 2px solid var(--c1); animation: sc4Plate .6s cubic-bezier(.2,.9,.2,1) 2.5s forwards }
+.sc4-plate small { font: 800 1.4vh 'Barlow Condensed', sans-serif; letter-spacing: .45em; color: var(--c2) }
+.sc4-plate b { font: 900 italic 7.5vh/1 'Sofia Sans Extra Condensed', Anton, sans-serif; background: linear-gradient(180deg, #fff, #ffe7a0 60%, #d39a2a); -webkit-background-clip: text; background-clip: text; color: transparent }
+.sc4-plate span { font: 700 1.7vh 'Barlow Condensed', sans-serif; letter-spacing: .3em; color: #cdd6e6; text-transform: uppercase }
+@keyframes sc4Plate { to { transform: none } }
+.sc4-line { position: absolute; left: 0; right: 0; bottom: 5vh; text-align: center; font: italic 500 2.1vh Inter, sans-serif; color: #eef2fa; text-shadow: 0 .3vh 1vh #000; opacity: 0; animation: sc4Up .7s ease 3s forwards }
+.sc4-line::before, .sc4-line::after { content: '"' }
+@keyframes sc4Up { from { opacity: 0; transform: translateY(1vh) } to { opacity: 1; transform: none } }
+/* flash + exit */
+.sc4-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; animation: sc4Flash .6s ease-out .9s }
+@keyframes sc4Flash { 0% { opacity: 0 } 15% { opacity: .95 } 100% { opacity: 0 } }
+.sc4.out .sc4-cam { animation: sc4Out .6s cubic-bezier(.6,0,.4,1) forwards }
+@keyframes sc4Out { to { transform: scale(1.4); filter: brightness(3) blur(4px); opacity: 0 } }
+/* victory: slower, warmer, the stamp reads VICTORY */
+.sc4.win .sc4-hero { animation-duration: 1.4s }
+.sc4-art { -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 22%, #000 78%, transparent 100%), linear-gradient(180deg, transparent 0%, #000 12%, #000 72%, transparent 100%); mask-image: linear-gradient(90deg, transparent 0%, #000 22%, #000 78%, transparent 100%), linear-gradient(180deg, transparent 0%, #000 12%, #000 72%, transparent 100%); -webkit-mask-composite: source-in; mask-composite: intersect; border-radius: 0 }
+.sc4-hero { width: 70vh; margin-left: -35vh }
+.sc4-beams { filter: blur(1.5px) } @keyframes sc4Fade { to { opacity: .45 } }
+.sc4-cam { animation: sc4Sway 6s ease-in-out 1s both } @keyframes sc4Sway { 0% { transform: scale(1.06) } 100% { transform: scale(1) } }
+.sc4-sig.s1 { width: 78vh; height: 78vh } .sc4-sig.s1 b { transform-origin: 50% 39vh } .sc4-sig.s3 { width: 96vh; height: 96vh }
+.sc4-rim { display: none }
+.sc4-sig.s1, .sc4-sig.s2, .sc4-sig.s3 { transform: scale(.2) }
+.sc4-sig.s1 { margin: -39vh 0 0 -39vh; animation: sc4SigIn2 .9s cubic-bezier(.2,.9,.2,1) .95s forwards, sc4Rot 20s linear .95s infinite }
+.sc4-sig.s2 { margin: -35vh 0 0 -35vh; animation: sc4SigIn2 .9s cubic-bezier(.2,.9,.2,1) 1.05s forwards, sc4RotR 14s linear 1.05s infinite }
+.sc4-sig.s3 { margin: -48vh 0 0 -48vh; animation: sc4SigIn2 1s cubic-bezier(.2,.9,.2,1) 1.1s forwards, sc4RotR 30s linear 1.1s infinite }
+@keyframes sc4SigIn2 { from { opacity: 0; transform: scale(.2) } to { opacity: .85; transform: scale(1) } }

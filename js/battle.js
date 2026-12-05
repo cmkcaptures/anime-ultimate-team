@@ -4777,23 +4777,44 @@ export function startBattle(stage) {
 // SUPREME cinematics: one layout for the leader entrance and the victory outro.
 // Letterbox, a slanted art panel that slowly pans, huge outlined type behind, clean wipe-in titles, a light sweep, a slash out.
 // card.intro = { line, win, col, col2 }
+// SUPREME cinematic (leader intro + victory outro), Dragon Ball Legends "Ultra" style:
+// light gathers into an orb -> the orb bursts into spinning sigil rings and light beams -> the art rises
+// on a parallax stage with a slow camera sway -> the chrome SUPREME stamp slams in -> name plate + line -> white burst out.
 function supremeCine(ov, c, mode, next) {
   const I = c.intro || {}, col = I.col || '#ff2a4a', col2 = I.col2 || '#ffffff', win = mode === 'win'
-  const o = document.createElement('div'); o.className = 'sc2 ' + (win ? 'win' : 'intro'); o.style.setProperty('--c1', col); o.style.setProperty('--c2', col2)
-  const nm = String(c.name || '').toUpperCase(), big = (nm + ' · ').repeat(6)
-  o.innerHTML = `<div class="sc2-bg"><i class="sc2-grad"></i><div class="sc2-type a">${big}</div><div class="sc2-type b">${big}</div><i class="sc2-lines"></i></div>
-    <div class="sc2-panel"><div class="sc2-art" style="background-image:url('${c.url}');background-position:50% ${(c.fy ?? .3) * 100}%"></div><i class="sc2-sweep"></i><i class="sc2-edge"></i></div>
-    <div class="sc2-copy">
-      <div class="sc2-tag"><i></i><span>${win ? 'SUPREME VICTORY' : 'SUPREME LEADER'}</span></div>
-      <div class="sc2-name"><b>${nm}</b></div>
-      <div class="sc2-ver">${c.ver || ''}</div>
-      <div class="sc2-rule"></div>
-      <div class="sc2-line">${(win ? I.win : I.line) || (c.tx && c.tx[0]) || ''}</div>
-    </div>
-    <i class="sc2-bar t"></i><i class="sc2-bar b"></i><i class="sc2-slash"></i><i class="sc2-flash"></i>`
-  ov.append(o); try { sfx('whoosh'); setTimeout(() => sfx(win ? 'win' : 'crack'), 450) } catch { }
-  let gone = false; const done = () => { if (gone) return; gone = true; o.classList.add('out'); setTimeout(() => { o.remove(); next() }, 520) }
-  setTimeout(() => o.onclick = done, 700); setTimeout(done, window.__supHold || 3400)
+  const fy = Math.round((c.fy ?? .3) * 100), nm = String(c.name || '').toUpperCase()
+  const o = document.createElement('div'); o.className = 'sc4 ' + (win ? 'win' : 'intro')
+  o.style.cssText = `--c1:${col};--c2:${col2};--fy:${fy}%;--art:url('${c.url}')`
+  const line = (win ? I.win : I.line) || (c.tx && c.tx[0]) || ''
+  const ticks = n => Array.from({ length: n }, (_, i) => `<b style="--a:${i * 360 / n}deg"></b>`).join('')
+  o.innerHTML = `<div class="sc4-cam">
+      <i class="sc4-bg"></i><i class="sc4-beams"></i>
+      <div class="sc4-sig s1">${ticks(48)}</div><div class="sc4-sig s2">${ticks(24)}</div><div class="sc4-sig s3"></div>
+      <div class="sc4-hero"><i class="sc4-art"></i><i class="sc4-rim"></i></div>
+      <i class="sc4-orb"></i><i class="sc4-burst"></i>
+      <canvas class="sc4-fx"></canvas>
+      <div class="sc4-stamp"><b data-t="${win ? 'VICTORY' : 'SUPREME'}">${win ? 'VICTORY' : 'SUPREME'}</b><i></i></div>
+      <div class="sc4-plate"><small>${win ? 'SUPREME VICTORY' : 'SUPREME LEADER'}</small><b>${nm}</b><span>${c.ver || ''}</span></div>
+      <div class="sc4-line">${line}</div>
+    </div><i class="sc4-flash"></i>`
+  ov.append(o)
+  // light motes: drawn into the orb first, then flung outward and drifting up
+  const cv = o.querySelector('.sc4-fx'), g = cv.getContext('2d'), W = cv.width = innerWidth, H = cv.height = innerHeight, cx = W / 2, cy = H * .46
+  const hex = h => { const n = parseInt(h.replace('#', ''), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255] }, CS = [hex(col), hex(col2), [255, 255, 255]]
+  const P = Array.from({ length: 140 }, () => { const an = Math.random() * 6.283, d = Math.max(W, H) * (.4 + Math.random() * .5); return { an, d, sp: 2 + Math.random() * 6, r: .6 + Math.random() * 2.2, k: CS[(Math.random() * 3) | 0], w: Math.random() * 6.28 } })
+  const t0 = performance.now(); let raf = 0
+  const tick = now => { const t = now - t0; g.clearRect(0, 0, W, H); g.globalCompositeOperation = 'lighter'
+    for (const q of P) { let x, y, a
+      if (t < 900) { const k = Math.min(1, t / 900), d = q.d * (1 - k * k); x = cx + Math.cos(q.an + k * 1.5) * d; y = cy + Math.sin(q.an + k * 1.5) * d; a = .3 + .7 * k }
+      else { const k = (t - 900) / 1000, d = Math.min(1, k) * q.d * .9 * q.sp / 5; x = cx + Math.cos(q.an) * d + Math.sin(t * .001 + q.w) * 10; y = cy + Math.sin(q.an) * d - (t - 900) * .03 * q.sp / 4; a = Math.max(.15, 1 - k * .5) * (.5 + .5 * Math.sin(t * .004 + q.w)) }
+      g.fillStyle = `rgba(${q.k[0]},${q.k[1]},${q.k[2]},${a * .22})`; g.beginPath(); g.arc(x, y, q.r * 4, 0, 7); g.fill()
+      g.fillStyle = `rgba(255,255,255,${a})`; g.beginPath(); g.arc(x, y, q.r * .8, 0, 7); g.fill() }
+    raf = requestAnimationFrame(tick) }
+  raf = requestAnimationFrame(tick)
+  try { sfx('bcharge'); setTimeout(() => sfx('crack'), 900); setTimeout(() => { try { sfx('reveal', 5) } catch { } }, 2050) } catch { }
+  const LEN = window.__supHold || (win ? 5600 : 6400)
+  let gone = false; const done = () => { if (gone) return; gone = true; o.classList.add('out'); setTimeout(() => { cancelAnimationFrame(raf); o.remove(); next() }, 600) }
+  setTimeout(() => o.onclick = done, 900); setTimeout(done, LEN)
 }
 function supremeIntro(ov, c, next) { supremeCine(ov, c, 'intro', next) }
 window.__s7supOutro = (c) => { const ov = document.createElement('div'); ov.style.cssText = 'position:fixed;inset:0;z-index:9998'; document.body.append(ov); supremeCine(ov, c, 'win', () => ov.remove()) }
