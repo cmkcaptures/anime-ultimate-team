@@ -1,0 +1,13 @@
+/* ===== Seven Stars mobile: phones render the desktop layout scaled (see s7-mobile script in next/index.html) ===== */
+html.s7-touch, html.s7-touch body { touch-action: manipulation; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-text-size-adjust: 100%; text-size-adjust: 100% }
+html.s7-touch input, html.s7-touch textarea { -webkit-user-select: text; user-select: text }
+#s7-rotate { display: none }
+html.s7-portrait #s7-rotate { display: flex; position: fixed; inset: 0; z-index: 2147483000; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+  background: radial-gradient(120% 80% at 50% 30%, #1a2340, #070b16 70%); color: #fff; text-align: center; padding: 30px; font: 800 20px/1.2 'Barlow Condensed', Inter, sans-serif; letter-spacing: .12em; text-transform: uppercase }
+#s7-rotate i { width: 64px; height: 108px; border: 4px solid #ff8a1f; border-radius: 12px; animation: s7rot 1.8s ease-in-out infinite }
+#s7-rotate small { font: 600 13px/1.4 Inter, sans-serif; letter-spacing: .02em; text-transform: none; color: #aab6d3 }
+@keyframes s7rot { 0%, 25% { transform: rotate(0) } 60%, 100% { transform: rotate(-90deg) } }
+/* phones: cheaper painting */
+html.s7-phone #backdrop::before, html.s7-phone #backdrop::after { animation: none !important; display: none }
+html.s7-phone *, html.s7-phone *::before, html.s7-phone *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important }
+html.s7-phone body.s7 .glass { background-color: rgba(10,15,30,.86) }

@@ -54,7 +54,7 @@ function sigBlock(c, cls = 'ss-prof-mv') {
 // Small cards load the 300px thumbnail (atg/t/), not the 720x1280 original - ~6x less to download
 // FX: 'off' = still screens (s7-lite), 'on' = full, unset = auto (lite on <=4 cores / <=4GB)
 const fxPref = () => { try { return localStorage.getItem('s7-fx') } catch { return null } }
-const weakDevice = () => (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4
+const weakDevice = () => window.__s7phone || (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4
 const applyFx = () => document.documentElement.classList.toggle('s7-lite', fxPref() === 'off' || (fxPref() !== 'on' && weakDevice()))
 applyFx()
 const turl = u => (u && u.startsWith('atg/') && u.indexOf('/', 4) < 0) ? 'atg/t/' + u.slice(4) : u

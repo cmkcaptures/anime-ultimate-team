@@ -2,7 +2,7 @@
 <html lang="en">
 <head><base href="../"><script>window.AUT_NEXT = { pool: "dbz-test" }</script><script>(function(){try{var o=localStorage.getItem("aut-perf");var low=(navigator.deviceMemory&&navigator.deviceMemory<=4)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4);if(o==="lite"||(o!=="full"&&low))document.documentElement.classList.add("perf-lite")}catch(e){}})()</script>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><script>(function(){var d=document.documentElement,m=document.querySelector('meta[name=viewport]');var touch=matchMedia('(pointer:coarse)').matches||'ontouchstart' in window;var sw=screen.width,sh=screen.height,small=touch&&Math.min(sw,sh)<600,tab=touch&&!small&&Math.min(sw,sh)<900;if(!touch)return;d.classList.add('s7-touch');if(small){d.classList.add('s7-phone');window.__s7phone=1}function fit(){var land=(window.orientation!==undefined?Math.abs(window.orientation)===90:matchMedia('(orientation:landscape)').matches);d.classList.toggle('s7-portrait',!land&&(small||tab));if(!small||!land){m.content='width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover';return}var w=Math.max(sw,sh),h=Math.min(sw,sh),lw=Math.max(1024,Math.round(640*w/h));m.content='width='+lw+',user-scalable=no,viewport-fit=cover'}fit();addEventListener('orientationchange',function(){setTimeout(fit,60)});addEventListener('resize',fit)})()</script>
 <meta name="theme-color" content="#2a1258">
 <title>Seven Stars</title>
 <script>(function(){var f=function(){document.documentElement.style.setProperty("--apph",window.innerHeight+"px")};f();addEventListener("resize",f);addEventListener("orientationchange",function(){setTimeout(f,300)})})()</script>
@@ -44,7 +44,7 @@
 <link rel="stylesheet" href="pull-cinematic.css?v=1">
 <link rel="stylesheet" href="pve-turns.css?v=pve-turns1">
 <style>body.next-mode [data-go="shop"], body.next-mode [data-go="home"] { display: none !important } .nx-battle { max-width: 760px; margin: 24px auto; padding: 22px; text-align: center; border: 1px solid rgba(230,196,106,.35); border-radius: 8px; background: linear-gradient(160deg, #1a1230, #0d0a1a) } .nx-battle small { color: #e6c46a; letter-spacing: .3em; font-weight: 800 } .nx-battle h2 { margin: 6px 0; font: 600 44px Teko, Inter, sans-serif } .nx-team { display: flex; gap: 10px; justify-content: center; margin: 16px 0 } .nx-team img { width: 140px; border-radius: 8px } body.next-mode #nav::before, #nav::before { content: "SEVEN\A STARS" !important }  body.next-mode .tbn-grid > .tbn-t:nth-child(2), body.next-mode .tbn-grid > .tbn-t:nth-child(5), body.next-mode .tbn-grid > .tbn-t:nth-child(6) { display: none !important } </style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&display=swap">
-<link rel="stylesheet" href="seven-stars.css?v=s7d56cdefghijklmnopqr">
+<link rel="stylesheet" href="seven-stars.css?v=s7d56cdefghijklmnopqr"><link rel="stylesheet" href="mobile.css?v=m1">
 <link rel="stylesheet" href="battle-s7.css?v=bs3x">
 </head>
 <body>
@@ -77,11 +77,12 @@
   <div id="modal" hidden></div>
 </div>
 <script src="config.js?v=player-grants-live-1"></script>
-<link rel="preload" href="cards-list.json" as="fetch" crossorigin><link rel="modulepreload" href="js/battle.js?v=bx3bbbbbbbbbbbbb"><link rel="modulepreload" href="js/seven-stars.js?v=s7d45bbbbbbbbb"><link rel="modulepreload" href="js/cardkit.js?v=s7b8"><link rel="modulepreload" href="js/super-fx.js?v=s7sig13xyzbcbbb"><link rel="modulepreload" href="js/chronicle.js?v=s7ch4b"><link rel="modulepreload" href="js/gear.js?v=s7g3bb"><link rel="modulepreload" href="js/patch-notes.js?v=s7pn7"><link rel="modulepreload" href="js/sfx.js?v=qol1">
+<link rel="preload" href="cards-list.json" as="fetch" crossorigin><link rel="modulepreload" href="js/battle.js?v=bx3bbbbbbbbbbbbb"><link rel="modulepreload" href="js/seven-stars.js?v=s7d45bbbbbbbbbb"><link rel="modulepreload" href="js/cardkit.js?v=s7b8"><link rel="modulepreload" href="js/super-fx.js?v=s7sig13xyzbcbbb"><link rel="modulepreload" href="js/chronicle.js?v=s7ch4b"><link rel="modulepreload" href="js/gear.js?v=s7g3bb"><link rel="modulepreload" href="js/patch-notes.js?v=s7pn7"><link rel="modulepreload" href="js/sfx.js?v=qol1">
 <script type="module" src="js/engine.js?v=s7d21bbbbbbbbbbb"></script>
-<script type="module" src="js/app.js?v=s7d57bbbbbbbbbbbbbbbb"></script>
+<script type="module" src="js/app.js?v=s7d57bbbbbbbbbbbbbbbbb"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));document.addEventListener('visibilitychange',()=>document.documentElement.classList.toggle('s7-hid',document.hidden))</script>
 <script type="module" src="js/battle-tabs.js?v=tab-scroll-1"></script>
 
+<div id="s7-rotate"><i></i>Rotate your phone<small>Seven Stars plays in landscape.</small></div>
 </body>
 </html>
