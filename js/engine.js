@@ -1046,6 +1046,20 @@ const S7_DEADZONES = [{ id: 's7dz1', name: 'Nightmare Sagas', sub: 'Dead Zone ·
   { n: 4, name: 'Full Power Jiren', boss: 'nx_jiren_fp', final: true, enemy: ['nx_jiren_fp'], hp: 0.5, atk: 1.7,
     rules: [['The Strongest Mortal', 'Enemies take 25% less damage', { dr: 25 }], ['Power Impact', 'Enemy Strikes pierce Guard', { pierceStrike: 1 }], ['Unbreakable', 'Enemies survive their first KO', { endure: 1 }]],
     weak: ['Saiyans', 'Frieza Force', 'Universe Reps'], weakB: 65, resist: 35, tip: 'Jiren gets stronger every hit he takes. Burst him down - Universe 7 hits hardest.', reward: { coins: 120000 } },
+] }, { id: 's7dz7', name: 'The Final Three', sub: 'Dead Zone · Seven Stars', after: 's7dz6', stages: [
+  // Part 2 of the Tournament of Power: the fused warrior, a God of Destruction and Jiren past his limit.
+  { n: 1, name: 'Kefla', boss: 'nx_kefla', enemy: ['nx_kefla'], hp: 5.2, atk: 1.65,
+    rules: [['Potara Speed', 'Enemies dodge 15% of attacks', { dodge: 15 }], ['Fusion Surge', 'Enemies get +8% damage every turn (up to +40%)', { ramp: 8, rampMax: 40 }]],
+    weak: ['Universe Reps', 'Androids'], weakB: 60, resist: 35, tip: 'Kefla gets faster and angrier every turn. Undodgeable Specials and fast KOs win this.', reward: { coins: 90000 } },
+  { n: 2, name: 'God of Destruction', boss: 'nx_toppo_god', enemy: ['nx_toppo_god', 'nx_dyspo'], hp: 2.7, atk: 1.7,
+    rules: [['Hakai Aura', 'Enemies take 20% less damage', { dr: 20 }], ['Destruction', 'Enemy Specials pierce Guard', { pierceSpec: 1 }]],
+    weak: ['Saiyans', 'Universe Reps'], weakB: 60, resist: 35, tip: 'Toppo walls and his Hakai cuts through Guard. Bring damage that ignores defence.', reward: { coins: 100000 } },
+  { n: 3, name: 'Limit Broken', boss: 'nx_jiren_lb', enemy: ['nx_jiren_lb', 'nx_toppo_god'], hp: 2.15, atk: 1.75,
+    rules: [['Beyond the Limit', 'Enemies get +10% damage every turn (up to +50%)', { ramp: 10, rampMax: 50 }], ['Pride Troopers', 'Enemies take 20% less damage', { dr: 20 }]],
+    weak: ['Universe Reps', 'Final Three'], weakB: 65, resist: 35, tip: 'Jiren only gets stronger. Take Toppo out first, then burst Jiren before the ramp gets out of hand.', reward: { coins: 120000 } },
+  { n: 4, name: 'Jiren’s Last Stand', boss: 'nx_jiren_lb', final: true, enemy: ['nx_jiren_lb'], hp: 1.75, atk: 1.8,
+    rules: [['Strongest Mortal', 'Enemies take 25% less damage', { dr: 25 }], ['Power Impact', 'Enemy Strikes pierce Guard', { pierceStrike: 1 }], ['I Will Not Lose', 'Enemies survive their first KO', { endure: 1 }]],
+    weak: ['Final Three', 'Saiyans', 'Frieza Force', 'Androids'], weakB: 70, resist: 35, tip: 'One against three. The Final Three hit him hardest - Goku, Frieza and 17 together.', reward: { coins: 150000 } },
 ] }]
 const dzList = () => NEXT ? S7_DEADZONES : DEADZONES
 // ---------- VILLAIN CAMPAIGN ----------

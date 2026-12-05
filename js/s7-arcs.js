@@ -277,6 +277,298 @@ export const S7_ARCS = [
    ]
   }
  ]
+},
+{
+ "id": "top2",
+ "name": "TOURNAMENT OF POWER · PART 2",
+ "sub": "The last ones standing.",
+ "arena": "cw",
+ "col": "#c9b8ff",
+ "cover": "nx_goku_mui",
+ "chapters": [
+  {
+   "name": "The Fused Warrior",
+   "hp": 0.9,
+   "atk": 1.2,
+   "floor": 9,
+   "team": [
+    "nx_kefla"
+   ],
+   "scene": [
+    [
+     "Narrator",
+     "Ultra Instinct fades. Goku is exhausted - and Universe 6 smells blood."
+    ],
+    [
+     "nx_caulifla",
+     "Kale, the earrings Champa gave us. If we can’t beat him apart...",
+     "CAULIFLA"
+    ],
+    [
+     "nx_kale_berserk",
+     "...then we beat him together, sis.",
+     "KALE"
+    ],
+    [
+     "nx_kefla",
+     "Kefla. Remember the name, because it’s the last thing you’ll hear in this universe.",
+     "KEFLA"
+    ],
+    [
+     "nx_goku_top",
+     "Heh... you two fused? Now THIS is getting fun!",
+     "GOKU"
+    ]
+   ],
+   "outro": [
+    [
+     "Narrator",
+     "Goku’s body moves on its own one more time. Kefla is knocked out of the ring and splits apart."
+    ],
+    [
+     "nx_caulifla",
+     "Next time we’ll be stronger. Promise.",
+     "CAULIFLA"
+    ],
+    [
+     "nx_goku_top",
+     "I’m counting on it!",
+     "GOKU"
+    ]
+   ]
+  },
+  {
+   "name": "Universe 7’s Last Stand",
+   "hp": 0.95,
+   "atk": 1.25,
+   "floor": 10,
+   "team": [
+    "nx_dyspo",
+    "nx_toppo"
+   ],
+   "scene": [
+    [
+     "nx_roshi_top",
+     "The young ones are running on fumes. Time for an old man to earn his place.",
+     "MASTER ROSHI"
+    ],
+    [
+     "nx_krillin_top",
+     "Strongest Earthling, coming through! ...Probably.",
+     "KRILLIN"
+    ],
+    [
+     "nx_android18_top",
+     "Just stay behind me, Krillin. 17 and I have this.",
+     "ANDROID 18"
+    ],
+    [
+     "nx_dyspo",
+     "You can’t hit what you can’t see!",
+     "DYSPO"
+    ],
+    [
+     "Narrator",
+     "One by one, Universe 7’s fighters spend everything they have to keep the others in the ring."
+    ]
+   ],
+   "outro": [
+    [
+     "nx_android18_top",
+     "I’m out. Don’t you dare lose, little brother.",
+     "ANDROID 18"
+    ],
+    [
+     "nx_roshi_top",
+     "Hoho... not bad for my last fight. The rest is up to you.",
+     "MASTER ROSHI"
+    ],
+    [
+     "Narrator",
+     "Only the strongest remain."
+    ]
+   ]
+  },
+  {
+   "name": "God of Destruction Toppo",
+   "hp": 1,
+   "atk": 1.3,
+   "floor": 10,
+   "team": [
+    "nx_toppo_god"
+   ],
+   "scene": [
+    [
+     "nx_toppo_god",
+     "I cast aside justice. I cast aside everything. What remains is destruction.",
+     "TOPPO"
+    ],
+    [
+     "nx_vegeta_ssbe",
+     "You think throwing away your pride makes you strong? Let me show you what pride really does.",
+     "VEGETA"
+    ],
+    [
+     "Narrator",
+     "Vegeta’s blue aura darkens and deepens. Beerus leans forward. “He’s pushing past it...”"
+    ]
+   ],
+   "outro": [
+    [
+     "nx_toppo_god",
+     "To fall... to a mortal...",
+     "TOPPO"
+    ],
+    [
+     "nx_vegeta_ssbe",
+     "Remember this. The prince of all Saiyans doesn’t need to become a god to beat one.",
+     "VEGETA"
+    ]
+   ]
+  },
+  {
+   "name": "Pride of the Strongest",
+   "hp": 1.05,
+   "atk": 1.35,
+   "floor": 11,
+   "team": [
+    "nx_jiren_fp"
+   ],
+   "scene": [
+    [
+     "nx_jiren_fp",
+     "You fought well, Saiyan. Now step aside.",
+     "JIREN"
+    ],
+    [
+     "nx_vegeta_ssbe",
+     "I promised Cabba I’d bring his universe back. I don’t break promises.",
+     "VEGETA"
+    ],
+    [
+     "Narrator",
+     "Vegeta pours every last drop of energy into one blast."
+    ]
+   ],
+   "outro": [
+    [
+     "nx_vegeta_ssbe",
+     "Kakarot... I’m giving you my power. If you lose after this, I’ll never forgive you.",
+     "VEGETA"
+    ],
+    [
+     "Narrator",
+     "Vegeta is knocked off the stage. His energy flows into Goku."
+    ]
+   ]
+  },
+  {
+   "name": "Mastered Ultra Instinct",
+   "hp": 1.12,
+   "atk": 1.4,
+   "floor": 12,
+   "team": [
+    "nx_jiren_lb"
+   ],
+   "scene": [
+    [
+     "Narrator",
+     "Goku’s heart is pounding. His body is breaking. Then - silence. His hair turns silver."
+    ],
+    [
+     "nx_goku_mui",
+     "...",
+     "GOKU"
+    ],
+    [
+     "nx_jiren_lb",
+     "Your eyes... they are different now.",
+     "JIREN"
+    ],
+    [
+     "Narrator",
+     "Whis whispers it. “Mastered.”"
+    ]
+   ],
+   "outro": [
+    [
+     "nx_jiren_lb",
+     "I... will not lose! Strength is all I have!",
+     "JIREN"
+    ],
+    [
+     "nx_goku_mui",
+     "Then why are you so alone?",
+     "GOKU"
+    ],
+    [
+     "Narrator",
+     "Goku’s body gives out. Ultra Instinct shatters - and Jiren is still standing."
+    ]
+   ]
+  },
+  {
+   "name": "The Final Three",
+   "hp": 1.2,
+   "atk": 1.5,
+   "floor": 12,
+   "ult": 40,
+   "team": [
+    "nx_jiren_lb"
+   ],
+   "scene": [
+    [
+     "nx_frieza_golden_top",
+     "Look at you, Goku. Lying there like a monkey. Get up. I didn’t come back from Hell to lose.",
+     "FRIEZA"
+    ],
+    [
+     "nx_android17_top",
+     "Three of us against one. Not fair odds... for him.",
+     "ANDROID 17"
+    ],
+    [
+     "nx_final_three",
+     "Universe 7 - together!",
+     "THE FINAL THREE"
+    ],
+    [
+     "nx_jiren_lb",
+     "Why do you still stand? Why do you keep trusting each other?",
+     "JIREN"
+    ],
+    [
+     "Narrator",
+     "For the first time, Jiren looks afraid."
+    ]
+   ],
+   "outro": [
+    [
+     "Narrator",
+     "Goku and Frieza drag Jiren off the stage with them. 17 alone is left standing."
+    ],
+    [
+     "nx_android17_top",
+     "My wish is simple. Bring back every universe that was erased.",
+     "ANDROID 17"
+    ],
+    [
+     "nx_jiren_lb",
+     "Trust... so that is what I was missing.",
+     "JIREN"
+    ],
+    [
+     "nx_goku_top",
+     "Hey Jiren! Let’s fight again sometime - for fun!",
+     "GOKU"
+    ],
+    [
+     "Narrator",
+     "The Tournament of Power is over. Universe 7 survives."
+    ]
+   ]
+  }
+ ]
 }
 ]
 
