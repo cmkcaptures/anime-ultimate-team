@@ -1,7 +1,7 @@
 import { S7, isTurnPve, installTurnSide, canTurnSwitch, turnSwitchLeaving, beginTurnSide, damageTurnGauge, fixedTurnHand, preserveRunHp, baselineTurnEnemies, choosePveLineup } from './pve-turns.js?v=ki13'
 import { batchTax, batchDefense, batchTag, batchSpecial, batchUltimate, rewriteLethalHit, batchSupportSpecial } from './first-batch.js?v=balance-pass-1'
 import { chroniclePage } from './chronicle-ui.js?v=s7ch3'
-import { superCut, hasSuper } from './super-fx.js?v=s7sig11'
+import { superCut, hasSuper } from './super-fx.js?v=s7sig12'
 import { ultraCut, victoryPose, teamCut } from './ult-fx.js?v=claude-ta-2'
 import { CRUCIBLE_STAGES, CRUCIBLE_ITEMS, crucibleReward, crucibleRewardText } from './crucible.js?v=claude-gshard'
 import { newGenBalance, newGenIntent, newGenFailed, newGenWarning } from './new-gen-zones.js?v=top1'
@@ -81,7 +81,7 @@ export const leadHits = (lead, c) => !!(lead && c && lead.cats.some(k => k === c
 const ROLE_TAG = { FIGHTER: 'Fighters', TANK: 'Tanks', SHOOTER: 'Shooters', ASSASSIN: 'Assassins', SUPPORT: 'Supports' }
 // Seven Stars categories (tags). Cards list theirs in card.cat; Leader Skill = card.lead (Dokkan-style),
 // Z Ability = card.aura (Legends-style: buffs allies with that tag, scaled by the card's diamonds).
-export const S7_CATS = ['Saiyans', 'Hybrid Saiyans', 'Earthlings', 'Majin', 'God Ki', 'Namekians', 'Movie Bosses', 'Androids', 'Future Fighters', 'Daima', 'Dragon Ball', 'Fused Beings', 'Kids', 'Regeneration', 'Son Family', 'Vegeta Family', 'Universe Reps', 'GT', 'Otherworld Fighters', 'Girls', 'Frieza Force', 'Movie Made', 'Powerful Opponent', 'Frost Demons']
+export const S7_CATS = ['Saiyans', 'Hybrid Saiyans', 'Earthlings', 'Majin', 'God Ki', 'Namekians', 'Movie Bosses', 'Androids', 'Future Fighters', 'Daima', 'Dragon Ball', 'Fused Beings', 'Kids', 'Regeneration', 'Son Family', 'Vegeta Family', 'Universe Reps', 'GT', 'Otherworld Fighters', 'Girls', 'Frieza Force', 'Movie Made', 'Powerful Opponent', 'Frost Demons', 'Movie Heroes']
 export const AURA_PCT = (typeof window !== 'undefined' && !!window.AUT_NEXT) ? { 3: 6, 4: 8, 5: 10, 6: 12, 7: 15 } : { 3: 3, 4: 4, 5: 5, 6: 7, 7: 10 }, AURA_CAP = (typeof window !== 'undefined' && !!window.AUT_NEXT) ? 60 : 40
 export const tagsOf = c => ['S:' + c.anime, c.faction, ...(c.cat || []), ...(c.arch || []), ROLE_TAG[c.role] || 'Fighters']
 export const auraHits = (src, c) => !!(src && c && src.aura && src.aura.some(t => tagsOf(c).includes(t)))
@@ -275,12 +275,13 @@ function s7kOff(att, A, kind) {
   const k = PE(att).s7k; if (!k) return s7buf(att, 'dmg')
   let m = s7buf(att, 'dmg') + (s7team(att, A)?.dmg || 0) + (att.s7ramp || 0)
   if (att.s7dodgeBonus) { m += att.s7dodgeBonus; att.s7dodgeBonus = 0 }
-  if (k.onHit?.stack) { const st = Math.min(k.onHit.stackMax || 30, k.onHit.stack * (att.s7hits || 0)); m += kind === 'special' ? st * 2 : st }
+  const sk = k.onHit?.stack ? k.onHit : k.onLand?.stack ? k.onLand : null
+  if (sk) { const st = Math.min(sk.stackMax || 30, sk.stack * (att.s7hits || 0)); m += kind === 'special' && sk === k.onHit ? st * 2 : st }
   return m
 }
 function s7kDef(def, D, att, kind) {
   const k = PE(def).s7k; if (!k) return 1
-  const bl = k.blastDR && kind === 'blast' ? k.blastDR : 0
+  const bl = (k.blastDR && kind === 'blast' ? k.blastDR : 0) + (k.strikeDR && kind === 'strike' ? k.strikeDR : 0)
   const dr = s7buf(def, 'dr') + (s7team(def, D)?.dr || 0) + (k.vsPO && (att.card.cat || []).includes('Powerful Opponent') ? k.vsPO : 0)
   return Math.max(.2, 1 - (dr + bl) / 100) * (1 + s7buf(def, 'taken') / 100)
 }
@@ -292,7 +293,7 @@ function s7capKi(f, side, key, cap, n) {
 function s7kAfterHit(att, def, A, D, r, kind) {
   const ka = PE(att).s7k
   if (ka && r.dmg > 0 && !att.ko) { // attacker-side: heal on landing a hit, Special life-steal
-    const l = ka.onLand; if (l && (!l.kind || l.kind === kind)) { if (l.heal) att.hp = Math.min(att.max, att.hp + Math.round(att.max * l.heal / 100)); if (A && l.ki) s7capKi(att, A, 's7lk', l.kiCap || 1, l.ki) }
+    const l = ka.onLand; if (l && (!l.kind || l.kind === kind)) { if (l.stack) att.s7hits = (att.s7hits || 0) + 1; if (l.heal) att.hp = Math.min(att.max, att.hp + Math.round(att.max * l.heal / 100)); if (A && l.ki) s7capKi(att, A, 's7lk', l.kiCap || 1, l.ki) }
     if (ka.spLeech && kind === 'special') att.hp = Math.min(att.max, att.hp + Math.round(r.dmg * ka.spLeech / 100))
   }
   const kd = PE(def).s7k
@@ -1673,6 +1674,13 @@ function ultimate(B, who, choice) {
       // NOVA STRIKE - one golden charge through Guard. A KO hands back 30% of the gauge and 2 Energy.
       H(d, base * 1.45, true, { area: false })
       if (d.ko) { me.gauge = Math.min(GAUGE_MAX, me.gauge + Math.round(GAUGE_MAX * .3)); me.ki = Math.min(10, me.ki + 2); pasNote(a, 'GOLDEN · +30% ULT +2 KI') }
+      return finish()
+    }
+    if (sig === 'dragonfist') {
+      // DRAGON FIST - one colossal punch through Guard; if the target falls the dragon carries into the next enemy
+      H(d, base * 1.6, true)
+      if (ev.hits.some(x => x.t.ko)) { const nx = alive(foe).find(t => t !== d); if (nx) H(nx, base * .6, true, { area: true }); me.ki = Math.min(KI_MAX, me.ki + 3); pasNote(a, 'THE DRAGON ROARS · +3 KI') }
+      else pasNote(a, 'DRAGON FIST')
       return finish()
     }
     if (sig === 'gogeta4') {

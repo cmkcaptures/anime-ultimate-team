@@ -354,6 +354,51 @@ export const SIG = {
         if (R() < .3) E.ring(x, y, H * .09, 8, BLU, 5, .6) }
       if (hit > 0) { E.orb(tx, ty, H * (.2 + .35 * hit), HOT, a * (1 - hit)); E.ring(tx, ty, H * .7 * hit, 22, BLU, 12, (1 - hit) * a); E.rays(tx, ty, BLU, a * (1 - hit) * .6, t, 70) } } },
 
+  nx_goku_ssj3_dragon: { col: '#ffc21a', supreme: 1, long: 1, clearTitle: true, quote: '"DRAGON… FIST!!"', timeline: { cut: 420, atk: 2300, hit: 5600, out: 6900, end: 7500 },
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // SUPREME: gold SSJ3 charge, the fist launches, a golden dragon coils out of it and bores through the target
+      const g = E.g, GOLD = [255, 200, 40], HOT = [255, 245, 190], WH = [255, 255, 255], VIO = [170, 120, 255], OR = [255, 140, 30]
+      const pw = ease.out(seg(p, 0, .4)), hush = seg(p, .4, .46), fly = ease.inout(seg(p, .46, .82)), imp = seg(p, .82, 1)
+      // A. charge: gold aura, violet lightning, the floor of energy rising
+      if (p < .5) { E.aura(cx, cy, H * (.38 + .12 * pw), H * (.85 + .2 * pw), GOLD, t, a * pw * (1 - hush))
+        for (let i = 0; i < 7; i++) E.add({ x: cx + (R() - .5) * H * .6, y: cy + H * .38, vx: (R() - .5) * 3, vy: -16 - R() * 12, s: 2.4, d: .03, c: R() < .3 ? HOT : GOLD })
+        for (let q = 0; q < 2; q++) E.bolt(cx + (R() - .5) * H * .7, cy - H * .5, cx + (R() - .5) * H * .3, cy + (R() - .5) * H * .3, R() < .5 ? VIO : WH, a * pw * .8, 9, 30)
+        if (p > .06 && p < .42) E.text('DRAGON…', W * .5, H * .16, 120 * ease.back(seg(p, .06, .15)), GOLD, a * (1 - seg(p, .38, .42)), -.04) }
+      // B. hush: darkness, a single gold point at the fist
+      const fx0 = cx + H * .22, fy0 = cy + H * .04
+      if (hush > 0 && fly < .15) { g.save(); g.fillStyle = rgba([0, 0, 0], .75 * a * Math.min(1, hush * 2) * (1 - fly / .15)); g.fillRect(0, 0, W, H); g.restore(); E.orb(fx0, fy0, H * .03 * (1 + hush), HOT, a) }
+      // C. the dragon: a coiling golden body from the fist to the target, head leading, scales catching light
+      if (fly > 0 && imp < 1) {
+        const N = 90, head = fly, pts = []
+        for (let i = 0; i <= N; i++) { const u = i / N * head, x = fx0 + (tx - fx0) * u, amp = H * .2 * Math.sin(Math.PI * Math.min(1, u * 1.1)) * (1 - imp), y = fy0 + (ty - fy0) * u + Math.sin(u * 7.5 - t * .006) * amp; pts.push([x, y]) }
+        // body: tapered, layered glow from tail (thin) to neck (thick)
+        g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'
+        for (const [mul, col, al] of [[2.4, OR, .14], [1.5, GOLD, .5], [.9, HOT, .85], [.3, WH, 1]]) for (let i = 1; i < pts.length; i++) { const w = H * .06 * (.25 + .75 * i / pts.length) * mul; g.strokeStyle = rgba(col, al * a); g.lineWidth = w; g.beginPath(); g.moveTo(pts[i - 1][0], pts[i - 1][1]); g.lineTo(pts[i][0], pts[i][1]); g.stroke() }
+        g.restore()
+        // dorsal spines and belly scales
+        for (let i = 6; i < pts.length - 4; i += 4) { const [x, y] = pts[i], [x2, y2] = pts[i + 1], an = Math.atan2(y2 - y, x2 - x), w = H * .06 * (.25 + .75 * i / pts.length)
+          g.save(); g.translate(x, y); g.rotate(an); g.fillStyle = rgba([255, 170, 20], .9 * a); g.beginPath(); g.moveTo(-w * .4, -w * .9); g.lineTo(w * .3, -w * 2); g.lineTo(w * .6, -w * .9); g.fill()
+          g.fillStyle = rgba(HOT, .6 * a); g.beginPath(); g.ellipse(0, w * .2, w * .45, w * .7, 0, 0, 7); g.fill(); g.restore() }
+        const [hx, hy] = pts[pts.length - 1], [px, py] = pts[pts.length - 5], ang = Math.atan2(hy - py, hx - px)
+        // head: snout, open jaw, horns, mane, whiskers, glowing eye
+        g.save(); g.translate(hx, hy); g.rotate(ang); const S = H * .11
+        g.shadowColor = rgba(GOLD, 1); g.shadowBlur = 50
+        g.fillStyle = rgba([255, 150, 20], .9 * a); for (let k = 0; k < 7; k++) { const an2 = Math.PI * (.55 + k * .15); g.beginPath(); g.moveTo(-S * .3, 0); g.lineTo(-S * .3 + Math.cos(an2) * S * 1.6, Math.sin(an2) * S * 1.6 * 1.1); g.lineTo(-S * .1 + Math.cos(an2 + .2) * S * .7, Math.sin(an2 + .2) * S * .7); g.fill() }
+        const hg = g.createLinearGradient(-S, 0, S * 1.6, 0); hg.addColorStop(0, '#ffb81a'); hg.addColorStop(.6, '#ffe27a'); hg.addColorStop(1, '#fff6c8'); g.fillStyle = hg
+        g.beginPath(); g.moveTo(-S * .6, -S * .55); g.quadraticCurveTo(S * .3, -S * .75, S * 1.6, -S * .25); g.lineTo(S * 1.65, -S * .05); g.lineTo(S * .5, -S * .02); g.lineTo(-S * .6, S * .1); g.closePath(); g.fill()
+        g.beginPath(); g.moveTo(-S * .5, S * .18); g.lineTo(S * .45, S * .12); g.lineTo(S * 1.4, S * .48); g.lineTo(S * 1.3, S * .62); g.quadraticCurveTo(S * .2, S * .7, -S * .55, S * .5); g.closePath(); g.fill()
+        g.shadowBlur = 0; g.fillStyle = rgba(WH, a); for (let k = 0; k < 4; k++) { g.beginPath(); g.moveTo(S * (.6 + k * .25), -S * .06); g.lineTo(S * (.7 + k * .25), S * .1); g.lineTo(S * (.8 + k * .25), -S * .06); g.fill(); g.beginPath(); g.moveTo(S * (.55 + k * .22), S * .2 + k * S * .06); g.lineTo(S * (.65 + k * .22), S * .06 + k * S * .06); g.lineTo(S * (.75 + k * .22), S * .22 + k * S * .07); g.fill() }
+        g.fillStyle = rgba([255, 70, 30], a); g.shadowColor = rgba([255, 60, 20], 1); g.shadowBlur = 20; g.beginPath(); g.ellipse(S * .35, -S * .4, S * .16, S * .07, -.25, 0, 7); g.fill(); g.shadowBlur = 0
+        g.strokeStyle = rgba([255, 210, 80], a); g.lineWidth = S * .1; g.lineCap = 'round'; g.beginPath(); g.moveTo(-S * .2, -S * .6); g.quadraticCurveTo(-S * .6, -S * 1.5, -S * 1.5, -S * 1.6); g.moveTo(S * .05, -S * .62); g.quadraticCurveTo(-S * .2, -S * 1.3, -S * .9, -S * 1.7); g.stroke()
+        g.strokeStyle = rgba(HOT, .9 * a); g.lineWidth = 3; g.beginPath(); g.moveTo(S * 1.3, -S * .2); g.bezierCurveTo(S * 1.8, -S * .9, S * 1.2, -S * 1.4, S * 2.2, -S * 1.6); g.moveTo(S * 1.2, S * .5); g.bezierCurveTo(S * 1.7, S * 1.1, S * 1.1, S * 1.5, S * 2.1, S * 1.7); g.stroke()
+        g.restore()
+        for (let i = 0; i < 8; i++) E.add({ x: hx, y: hy, vx: -Math.cos(ang) * 10 + (R() - .5) * 10, vy: -Math.sin(ang) * 10 + (R() - .5) * 10, s: 2.4, d: .04, c: R() < .5 ? GOLD : HOT })
+        if (R() < .3) E.ring(fx0, fy0, H * .12, 12, GOLD, 5, .6 * a)
+        if (fly > .55) E.text('FIST!!', W * .62, H * .2, 170 * ease.back(seg(p, .72, .78)), HOT, a * (1 - seg(p, .9, .94)), -.08) }
+      // D. impact: the dragon bursts through, a golden sun, white-out
+      if (imp > 0) { const ie = ease.out(imp)
+        E.orb(tx, ty, H * (.12 + .9 * ie), GOLD, a * .6); E.orb(tx, ty, H * (.06 + .5 * ie), WH, a)
+        E.ring(tx, ty, H * 1.3 * ie, 28, GOLD, 16, (1 - ie) * a); E.rays(tx, ty, GOLD, a * .8, t, 110)
+        if (imp > .6) { g.save(); g.fillStyle = rgba(WH, (imp - .6) / .4 * a); g.fillRect(0, 0, W, H); g.restore() } } } },
   nx_gogeta_ssj4: { col: '#4ff0ff', supreme: 1, long: 1, clearTitle: true, quote: '"Big Bang… KAMEHAMEHA!!"', timeline: { cut: 420, atk: 2300, hit: 5600, out: 6900, end: 7500 },
     draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // SUPREME: crimson power-up, a planet-sized sphere, a dead-silent beat, then the beam that ends the fight
       const g = E.g, RED = [255, 40, 60], CY = [80, 240, 255], ICE = [200, 250, 255], WH = [255, 255, 255], GOLD = [255, 215, 110]
