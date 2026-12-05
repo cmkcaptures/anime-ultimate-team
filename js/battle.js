@@ -1,7 +1,7 @@
 import { S7, isTurnPve, installTurnSide, canTurnSwitch, turnSwitchLeaving, beginTurnSide, damageTurnGauge, fixedTurnHand, preserveRunHp, baselineTurnEnemies, choosePveLineup } from './pve-turns.js?v=ki13'
 import { batchTax, batchDefense, batchTag, batchSpecial, batchUltimate, rewriteLethalHit, batchSupportSpecial } from './first-batch.js?v=balance-pass-1'
-import { chroniclePage } from './chronicle-ui.js?v=s7ch3'
-import { superCut, hasSuper } from './super-fx.js?v=s7sig12'
+import { chroniclePage } from './chronicle-ui.js?v=s7ch3b'
+import { superCut, hasSuper } from './super-fx.js?v=s7sig13'
 import { ultraCut, victoryPose, teamCut } from './ult-fx.js?v=claude-ta-2'
 import { CRUCIBLE_STAGES, CRUCIBLE_ITEMS, crucibleReward, crucibleRewardText } from './crucible.js?v=claude-gshard'
 import { newGenBalance, newGenIntent, newGenFailed, newGenWarning } from './new-gen-zones.js?v=top1'
@@ -295,6 +295,7 @@ function s7kAfterHit(att, def, A, D, r, kind) {
   if (ka && r.dmg > 0 && !att.ko) { // attacker-side: heal on landing a hit, Special life-steal
     const l = ka.onLand; if (l && (!l.kind || l.kind === kind)) { if (l.stack) att.s7hits = (att.s7hits || 0) + 1; if (l.heal) att.hp = Math.min(att.max, att.hp + Math.round(att.max * l.heal / 100)); if (A && l.ki) s7capKi(att, A, 's7lk', l.kiCap || 1, l.ki) }
     if (ka.spLeech && kind === 'special') att.hp = Math.min(att.max, att.hp + Math.round(r.dmg * ka.spLeech / 100))
+    const fu = ka.followUp; if (fu && (!fu.kind || fu.kind === kind) && !def.ko) { const x = Math.round(r.dmg * fu.pct / 100); def.hp = Math.max(1, def.hp - x); att.dealt = (att.dealt || 0) + x; pasNote(att, (fu.name || 'FOLLOW-UP') + ' · ' + x.toLocaleString()) }
   }
   const kd = PE(def).s7k
   if (kd && r.dmg > 0 && !def.ko) {
@@ -306,7 +307,7 @@ function s7kAfterHit(att, def, A, D, r, kind) {
     }
   }
   if (kd?.afterDodge && /DODG/.test(r.miss || '') && !def.ko) { const o = kd.afterDodge; def.s7dodgeBonus = o.dmg || 0; if (D && o.ki) s7capKi(def, D, 's7dk', o.kiCap || 1, o.ki); pasNote(def, o.name || 'COUNTER READY') }
-  if (def.ko && D && !def.s7koSeen) { def.s7koSeen = 1; for (const g of D.team) { const a = PE(g).s7k?.allyKO; if (a && g !== def && !g.ko && !g.s7akoDone) { g.s7akoDone = 1; D.ki = Math.min(10, D.ki + (a.ki || 0)); s7addBuff(g, { dmg: a.dmg || 0, t: a.t || 2 }, a.name) } } }
+  if (def.ko && D && !def.s7koSeen) { def.s7koSeen = 1; const tc = PE(def).s7k?.torch; if (tc) { D.ki = Math.min(10, D.ki + (tc.ki || 0)); for (const g of D.team) if (g !== def && !g.ko) s7addBuff(g, { dmg: tc.dmg || 0, t: tc.t || 2 }); pasNote(def, tc.name) } for (const g of D.team) { const a = PE(g).s7k?.allyKO; if (a && g !== def && !g.ko && !g.s7akoDone) { g.s7akoDone = 1; D.ki = Math.min(10, D.ki + (a.ki || 0)); s7addBuff(g, { dmg: a.dmg || 0, t: a.t || 2 }, a.name) } } }
 }
 const pasNote = (f, extra) => {
   if (!PASLOG || !f?.card?.pas) return
@@ -642,6 +643,7 @@ function legacyHit(att, def, base, stat, pierce, A, D, kind, ranged = rangedHit(
     if (ea.s7avenge && A && A.team.some(f => f.ko && f !== att)) m += .1
     if (ea.s7low && kind === 'special') m += ea.s7low / 100 * (1 - att.hp / att.max)
     if (ea.s7k || att.s7b) m += s7kOff(att, A, kind) / 100
+    if (ea.s7k?.vs && (def.card.cat || []).some(c => ea.s7k.vs.cats.includes(c))) m += ea.s7k.vs.dmg / 100
     if (ea.s7golden && A) m += Math.max(5, 20 - 5 * Math.max(0, (A.pveTurns || 1) - 1)) / 100
   }
   dmg *= m * (att.embersSpent ? .75 : 1) * (A?.campaignDamage || 1) * (att.ngEnrage && att.hp < att.max * .5 ? (att.hp < att.max * .25 ? (att.ngEnrage === 2 ? 1.9 : 1.6) : (att.ngEnrage === 2 ? 1.45 : 1.3)) : 1) // late New Gen bosses enrage when low
@@ -1681,6 +1683,14 @@ function ultimate(B, who, choice) {
       H(d, base * 1.6, true)
       if (ev.hits.some(x => x.t.ko)) { const nx = alive(foe).find(t => t !== d); if (nx) H(nx, base * .6, true, { area: true }); me.ki = Math.min(KI_MAX, me.ki + 3); pasNote(a, 'THE DRAGON ROARS · +3 KI') }
       else pasNote(a, 'DRAGON FIST')
+      return finish()
+    }
+    if (sig === 'mastermasenko') {
+      // MASTER & STUDENT MASENKO - Gohan's Masenko and Trunks's Burning Attack land as one blast through Guard.
+      // If the target falls, what's left of the blast carries into the next enemy.
+      H(d, base * 1.4, true)
+      if (ev.hits.some(x => x.t.ko)) { const nx = alive(foe).find(t => t !== d); if (nx) H(nx, base * .45, true, { area: true }); me.ki = Math.min(KI_MAX, me.ki + 2); pasNote(a, 'FOR THE FUTURE · +2 KI') }
+      else pasNote(a, 'MASTER & STUDENT')
       return finish()
     }
     if (sig === 'gogeta4') {

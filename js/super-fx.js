@@ -336,6 +336,25 @@ export const SIG = {
         for (let i = 0; i < 12; i++) E.add({ x: tx + (R() - .5) * W * .5, y: ty + (R() - .5) * H * .5, vx: (R() - .5) * 3, vy: -2 - R() * 4, s: 2.2, d: .02, f: 1, c: R() < .5 ? VIO : ORA })
         if (erase < .5) E.text('DESTROYED', W * .5, H * .82, 110, [235, 220, 255], a * (1 - erase * 2)) } } },
 
+  nx_gohan_trunks_whatif: { col: '#ffd23a', long: 1, clearTitle: true, quote: '"Trunks, together! For the future!"',
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // master and student: a Masenko from above, a Burning Attack from the side, one blast
+      const GOLD = [255, 210, 60], HOT = [255, 250, 220], ORG = [255, 140, 40], charge = ease.out(seg(p, 0, .5)), fire = ease.inout(seg(p, .5, .84)), hit = seg(p, .84, 1)
+      const gx = cx - H * .1, gy = cy - H * .3, bx = cx + H * .12, by = cy + H * .02
+      if (p < .5) { E.text(p < .25 ? 'MASENKO…' : 'BURNING ATTACK…', W * .5, H * .17, p < .25 ? 110 : 96, p < .25 ? GOLD : ORG, a, -.05)
+        E.aura(cx, cy + H * .06, H * .46, H * .72, GOLD, t, a * charge)
+        for (let i = 0; i < 7; i++) { const an = R() * 6.283, d = H * (.1 + R() * .12); E.add({ x: gx + Math.cos(an) * d, y: gy + Math.sin(an) * d, vx: -Math.cos(an) * 8, vy: -Math.sin(an) * 8, s: 2.2, d: .05, f: 1, c: R() < .4 ? HOT : GOLD }) }
+        for (let i = 0; i < 5; i++) { const an = R() * 6.283, d = H * (.08 + R() * .1); E.add({ x: bx + Math.cos(an) * d, y: by + Math.sin(an) * d, vx: -Math.cos(an) * 7, vy: -Math.sin(an) * 7, s: 2, d: .05, f: 1, c: R() < .4 ? HOT : ORG }) }
+        if (p > .25) for (let q = 0; q < 4; q++) { const an = q * 1.5708 + t * 3; E.bolt(bx + Math.cos(an) * H * .09, by + Math.sin(an) * H * .09, bx, by, ORG, a * .6, 5, 14) } }
+      else if (p < .64) E.text('TOGETHER!!', W * .5, H * .17, 140 * ease.back(seg(p, .5, .6)), HOT, a, -.05)
+      E.orb(gx, gy, H * (.015 + .055 * charge) * (fire > 0 ? 1 - fire * .7 : 1), GOLD, a); E.orb(gx, gy, H * .018 * (1 + charge), HOT, a)
+      if (p > .2) { E.orb(bx, by, H * (.01 + .045 * seg(p, .2, .5)) * (fire > 0 ? 1 - fire * .7 : 1), ORG, a); E.orb(bx, by, H * .015, HOT, a) }
+      if (fire > 0) { const mx = (gx + bx) / 2 + (tx - (gx + bx) / 2) * fire * .25, my = (gy + by) / 2 + (ty - (gy + by) / 2) * fire * .25
+        const x = fire < .3 ? mx : mx + (tx - mx) * ((fire - .3) / .7), y = fire < .3 ? my : my + (ty - my) * ((fire - .3) / .7)
+        if (fire < .3) { for (let i = 0; i < 6; i++) { E.add({ x: gx + (x - gx) * R(), y: gy + (y - gy) * R(), vx: 0, vy: 0, s: 3, d: .08, c: GOLD }); E.add({ x: bx + (x - bx) * R(), y: by + (y - by) * R(), vx: 0, vy: 0, s: 3, d: .08, c: ORG }) } }
+        E.orb(x, y, H * (.06 + .06 * fire), GOLD, a); E.orb(x, y, H * .05, HOT, a)
+        for (let i = 0; i < 10; i++) E.add({ x: x - 20, y: y + (R() - .5) * H * .12, vx: -16 - R() * 8, vy: (R() - .5) * 5, s: 2.6, d: .035, c: R() < .3 ? HOT : R() < .5 ? ORG : GOLD })
+        if (R() < .3) E.ring(x, y, H * .1, 8, GOLD, 5, .6) }
+      if (hit > 0) { E.orb(tx, ty, H * (.2 + .38 * hit), HOT, a * (1 - hit)); E.ring(tx, ty, H * .75 * hit, 22, GOLD, 12, (1 - hit) * a); E.ring(tx, ty, H * .5 * hit, 18, ORG, 8, (1 - hit) * a); E.rays(tx, ty, GOLD, a * (1 - hit) * .6, t, 70) } } },
   nx_bardock_whatif: { col: '#3ab4ff', long: 1, clearTitle: true, quote: '"This is for every Saiyan he ever used!"',
     draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // the father who lived: a spirit ball held high, then thrown into fate itself
       const BLU = [60, 180, 255], HOT = [215, 245, 255], RED = [255, 70, 60], charge = ease.out(seg(p, 0, .52)), fire = ease.inout(seg(p, .52, .86)), hit = seg(p, .86, 1)

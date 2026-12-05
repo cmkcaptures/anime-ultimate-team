@@ -603,6 +603,62 @@ CHRONICLES.push({
   // clear any FINAL fight without losing a fighter
   trueEnding: { id: 'true', name: 'PRINCE OF DESTRUCTION', text: 'Not one fighter fell. Vegeta tears off Babidi’s M and keeps the power. No master. Not now, not ever.', reward: { premium: 3, card: 'nx_majin_vegeta' } },
 })
+CHRONICLES.push({
+  id: 'future_trunks', s7: true, anime: 'DBZ', era: 'FUTURE TIMELINE · A FUTURE THAT ALREADY LOST', name: 'FUTURE TRUNKS', title: 'THE HOPE OF THE FUTURE', hero: 'nx_trunks_ssj', villain: 'nx_android17_18', col: '#4ab8ff', col2: '#ffcf4a', arena: 'cell',
+  canon: 'In Trunks’s future, the Androids killed every Z Fighter. Gohan lost an arm, then his life, and Trunks was left alone to stop them with a time machine.',
+  nodes: {
+    start: { type: 'choice', title: 'THE RUINS OF WEST CITY',
+      scene: [
+        ['Narrator', 'Thirteen years after the Androids came. The rain never stops in what is left of West City.'],
+        ['nx_android18_future', 'Another city, another game. I’m starting to get bored, 17.'],
+        ['nx_android17_future', 'Then let’s make it fun. Count how many we get before they run.'],
+        ['nx_gohan_trunks_whatif', 'Trunks, stay back. You’re not ready for them yet.', 'GOHAN'],
+        ['nx_trunks_ssj', 'I’m not watching you go alone again, Gohan!'],
+        ['Narrator', 'A rift tears open in the rain. Your team drops in, right between the hunters and their prey.'],
+      ],
+      choices: [
+        { id: 'arm', tag: 'CANON+', label: 'SAVE GOHAN’S ARM', desc: 'Get to Gohan before the fight in the amusement park goes wrong. Hold the Androids off together.', next: 'a1', art: 'nx_gohan_trunks_whatif' },
+        { id: 'egg', tag: 'COUNTDOWN', label: 'FIND THE EGG', desc: 'Something is growing underground in this timeline. Smash through the Androids and destroy it before it hatches.', next: 'b1', art: 'nx_cell_1st' },
+        { id: 'hunt', tag: 'HARDEST', label: 'HUNT THE HUNTERS', desc: 'No Gohan, no help, no second chance. Take 17 and 18 on at full strength.', next: 'c1', art: 'nx_android17_18' },
+      ] },
+    // ---- PATH A: save Gohan's arm ----
+    a1: { type: 'fight', name: 'THE AMUSEMENT PARK', enemy: ['nx_android18_future', 'nx_android17_future'], hp: 0.6, atk: 1.15,
+      brief: ['The Androids swap in and out and feed each other Ki. 17 shrugs off Strikes, so hit him with Blasts and Specials.'],
+      scene: [['nx_android17_future', 'Oh look, the one-armed guy’s friends. Wait, he still has both. Let’s fix that.'], ['nx_android18_future', 'I call the tall one.']],
+      next: 'a_ally' },
+    a_ally: { type: 'choice', title: 'GOHAN STANDS UP',
+      scene: [['Narrator', 'Gohan is bloodied, but both his arms are still there. He looks at Trunks, then at you.'], ['nx_gohan_trunks_whatif', 'Thanks to you, I can still fight. Let me give you something back.', 'GOHAN']],
+      choices: [
+        { id: 'teach', tag: 'OFFENSE', label: 'GOHAN’S TRAINING', desc: 'Everything he learned from Piccolo. Your whole team deals +20% damage.', next: 'a2', youRules: { dmg: 20 }, art: 'nx_gohan_trunks_whatif' },
+        { id: 'cover', tag: 'DEFENSE', label: 'COVER ME, TRUNKS', desc: 'Trunks watches your back. Your team takes 18% less damage.', next: 'a2', youRules: { dr: 18 }, art: 'nx_trunks_ssj' },
+        { id: 'masenko', tag: 'BURST', label: 'MASENKO READY', desc: 'Start with 60% Ultimate gauge and +15% Special damage.', next: 'a2', youRules: { spec: 15, ultStart: 60 }, art: 'nx_gohan_trunks_whatif' },
+      ] },
+    a2: { type: 'fight', name: 'TWO AGAINST TWO', enemy: ['nx_android17_18', 'nx_android18_future', 'nx_android17_future'], hp: 0.33, atk: 1.4, turnLimit: 15, limitText: 'THE CITY FALLS', final: 1,
+      brief: ['Both Androids at once, plus their duo form. Beat them before 15 turns pass.'],
+      scene: [['nx_android18_future', 'Okay. Now I’m annoyed.'], ['nx_gohan_trunks_whatif', 'Trunks, together! For the future!', 'GOHAN']],
+      next: 'end_arm' },
+    // ---- PATH B: find the egg ----
+    b1: { type: 'fight', name: 'THE BROKEN HIGHWAY', enemy: ['nx_android17_future', 'nx_android18_future'], hp: 0.55, atk: 1.25, turnLimit: 10, limitText: 'THE HUNTERS CATCH YOU',
+      brief: ['Break through the Androids in 10 turns. The egg is under the ruined lab.'],
+      scene: [['nx_android17_future', 'Running somewhere? That’s my favourite game.']],
+      next: 'b2' },
+    b2: { type: 'fight', name: 'THE EGG HATCHES', enemy: ['nx_cell_1st', 'nx_cell_absorb'], hp: 0.85, atk: 1.4, turnLimit: 12, limitText: 'CELL ESCAPES TO THE PAST', encounter: 'second-phase', final: 1,
+      brief: ['The egg was already open. Stop Cell before he steals the time machine.', 'When you first beat Cell he comes back at 35% HP with a full Ultimate gauge.'],
+      scene: [['nx_cell_1st', 'So this is where I was born. And you came to kill me before I could grow? How rude.'], ['nx_trunks_ssj', 'That thing… it has Frieza’s energy. And Goku’s.']],
+      next: 'end_egg' },
+    // ---- PATH C: hunt the hunters ----
+    c1: { type: 'fight', name: 'THE LAST HUNT', enemy: ['nx_android17_18', 'nx_android17_future', 'nx_android18_future'], hp: 0.36, atk: 1.45, turnLimit: 14, limitText: 'NOTHING LEFT TO SAVE', final: 1,
+      brief: ['Both Androids at full power, no allies and no buffs.', 'Lose in 14 turns and there is no city left to save.'],
+      scene: [['nx_android17_future', 'You came looking for us? That’s new.'], ['nx_android18_future', 'Let’s see how long this one lasts.']],
+      next: 'end_hunt' },
+    // ---- ENDINGS ----
+    end_arm: { type: 'ending', id: 'arm', name: 'TWO ARMS, ONE TEACHER', text: 'Gohan keeps his arm and keeps teaching. Trunks reaches Super Saiyan with his master still beside him. The Androids flee, for now.', reward: { coins: 40000, premium: 2, card: 'nx_android18_future' } },
+    end_egg: { type: 'ending', id: 'egg', name: 'NO TIME MACHINE FOR CELL', text: 'Cell never reaches the past. The time machine stays in the ruins, and a whole other timeline never learns his name.', reward: { coins: 40000, premium: 2, card: 'nx_android17_future' } },
+    end_hunt: { type: 'ending', id: 'hunt', name: 'THE HUNTERS FALL', text: 'For the first time in thirteen years, the rain stops in West City. Nobody knows who to thank.', reward: { coins: 40000, premium: 3, card: 'nx_android17_18' } },
+  },
+  // clear any FINAL fight without losing a fighter
+  trueEnding: { id: 'true', name: 'MASTER AND STUDENT', text: 'Not one fighter fell. Gohan lives, Trunks never has to go back in time alone, and the future finally has a chance.', reward: { premium: 3, card: 'nx_gohan_trunks_whatif' } },
+})
 export const BOSS_AB = {
   deathball: { name: 'DEATH BALL', warn: '⚠ DEATH BALL INCOMING · GUARD!' },
   tbb: { name: 'TAILED BEAST BOMB', warn: '⚠ TAILED BEAST BOMB · BENCH TARGETED!' },

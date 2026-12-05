@@ -49,7 +49,7 @@ const fs = require('fs'), path = require('path'), os = require('os')
   const rate = (sq, st, hp, runs = 12) => { let w = 0; for (let i = 1; i <= runs; i++) if (battle(sq, st, hp, i * 101)) w++; return w / runs }
   // highest HP multiplier the expected squad still clears more than half the time
   function threshold(sq, st) {
-    let lo = .5, hi = 14
+    let lo = .2, hi = 14
     if (rate(sq, st, lo) < .5) return lo
     for (let i = 0; i < 9; i++) { const mid = (lo + hi) / 2; if (rate(sq, st, mid) >= .5) lo = mid; else hi = mid }
     return lo
