@@ -515,7 +515,8 @@ function fighters(el) {
   // entrance and lose the scroll position every click.
   const stage = el.querySelector('.ssf-stage')
   el.querySelectorAll('.ssf-grid .sc[data-key]').forEach(b => b.onclick = () => {
-    const c = list.find(x => x.key === b.dataset.key); if (!c || FSEL === c.key && stage.firstElementChild) return
+    const c = list.find(x => x.key === b.dataset.key); if (c && innerWidth <= 600) return openProfile(c.key)
+    if (!c || FSEL === c.key && stage.firstElementChild) return
     FSEL = c.key
     el.querySelectorAll('.ssf-grid .sc.sel').forEach(x => x.classList.remove('sel')); b.classList.add('sel')
     stage.innerHTML = showcase(c, inSq(c)); liven(stage); wire(stage); wireForm(stage, c, inSq(c))

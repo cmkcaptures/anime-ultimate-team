@@ -48,7 +48,7 @@ html.s7-phone body.s7 .glass { background-color: rgba(10,15,30,.86) }
   .ssf-bar .ssf-seg, .ssf-q .ssf-seg, .ssf-cats { flex-wrap: wrap !important; width: auto !important; max-width: 100% !important; height: auto !important }
   .ssf-q { flex-wrap: wrap; height: auto !important }
   .ssf-search { width: 100% !important }
-  .ssf-grid { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; gap: 8px !important; height: auto !important; max-height: 62vh; overflow-y: auto !important; padding: 2px !important }
+  .ssf-grid { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; gap: 8px !important; height: auto !important; max-height: none !important; overflow: visible !important; padding: 2px !important }
   .ssf-grid > .sc { width: auto !important; height: auto !important; aspect-ratio: 305 / 534; margin: 0 !important }
   .ssf-info { grid-template-columns: 110px 1fr !important; width: auto !important; height: auto !important; gap: 8px 12px !important }
   .ssf-info > .ssf-stats, .ssf-info > .ssf-lines, .ssf-info > .ssf-chips { grid-column: 1 / -1 !important; width: auto !important }
@@ -130,4 +130,13 @@ html.s7-phone body.s7 .glass { background-color: rgba(10,15,30,.86) }
   html body.s7 #arena#arena#arena#arena.v3 .ar-result .battle-result-actions > .btn { width: auto !important; min-width: 0 !important; margin: 0 !important }
   html body.s7 #arena#arena#arena#arena.v3 .ar-result > details.battle-recap { order: 6; width: 100% !important; left: auto !important; top: auto !important; margin: 0 !important; position: relative !important }
   html body.s7 #arena#arena#arena#arena.v3 .ar-result > details .battle-recap-scroll { width: auto !important; overflow-x: auto !important }
+  /* one scroll per page: no nested scroll boxes that trap the finger */
+  .mi-col, .ssf-stage, .ssf-info, .ssf-lines, .ss-stages, .ss-sagas, .ss-squad-page .ss-panel { overflow: visible !important; max-height: none !important; height: auto !important }
+  body.s7 section.ss-page, .page.s7-hub, body.s7 .page.in { overscroll-behavior-y: contain; touch-action: pan-y; scroll-behavior: auto !important }
+  .sm2-list { touch-action: pan-x; overscroll-behavior-x: contain }
+  body.s7 #nav { touch-action: pan-x }
+  /* phones: drop the moving decoration under scrolling pages (it repaints every scroll frame) */
+  html.s7-phone body.s7 section.ss-page > .ss-amb, html.s7-phone body.s7 section.ss-page > .ss-mote, html.s7-phone body.s7 section.ss-page > .ss-grid { display: none !important }
+  html.s7-phone body.s7 section.ss-page > .ss-scene * { animation: none !important }
+  html.s7-phone body.s7 section.ss-page .sc, html.s7-phone body.s7 .hb-t { transition: none !important }
 }
