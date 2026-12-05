@@ -53,6 +53,10 @@ export function beginTurnSide(side) {
     // Part 2 kits: timed buffs count down on your own turn; tagging in fires the entry burst
     if (f.s7b) f.s7b = f.s7b.filter(x => --x.t > 0);
     const k = e.s7k;
+    if (k && f === on && !f.ko) { // every turn on the field: regeneration, and power that ramps while burning HP
+      if (k.turnHeal) f.hp = Math.min(f.max, f.hp + Math.round(f.max * k.turnHeal / 100));
+      if (k.ramp) { f.s7ramp = Math.min(k.ramp.max || 20, (f.s7ramp || 0) + (k.ramp.dmg || 0)); if (k.ramp.hp) f.hp = Math.max(1, f.hp - Math.round(f.max * k.ramp.hp / 100)) }
+    }
     if (k && f === on && !f.ko && f.s7on === 1) {
       const t = k.team, teamOk = t && side.team.filter(g => g !== f && (g.card.cat || []).some(c => t.tags.includes(c))).length >= (t.n || 2);
       const en = k.entry || {};

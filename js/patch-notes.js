@@ -4,31 +4,27 @@ export const PATCH_VERSION = 2026113030
 // Seven Stars keeps its own notes and its own version. The two games ship separately,
 // so they also track "seen" separately (seenPatchVersion vs seenS7PatchVersion) - otherwise
 // reading one game's notes would silently mark the other's as read.
-export const S7_PATCH_VERSION = 2026120501
-const S7_META = { kicker: 'Seven Stars', title: 'Part 2 · Saiyan Pride', date: '5 Dec 2026', iso: '2026-12-05', hero: ['atg/L_nx_goku_kaioken.webp', 'atg/L_nx_goku_yardrat.webp', 'atg/L_nx_vegeta_dbs.webp'] }
+export const S7_PATCH_VERSION = 2026120502
+const S7_META = { kicker: 'Seven Stars', title: 'Emperor & Perfection', date: '5 Dec 2026', iso: '2026-12-05', hero: ['atg/L_nx_frieza_100.webp', 'atg/L_nx_cell_perfect.webp', 'atg/X_nx_gogeta_ssj4.webp'] }
 const S7_NOTES = [
-  ['PART 2 BEGINS', [
-    'Part 1 is over. From here on, new fighters get real kits: bigger, smarter and stronger than anything before them.',
-    'Every new fighter now has damage dealt built into their kit, plus their own way of gaining Ki.',
-  ]],
-  ['NEW BANNER: Saiyan Pride', [
-    'The first real banner of Seven Stars, with three brand-new Super fighters: KAIOKEN GOKU, SSJ GOKU (YARDRAT) and VEGETA (DBS BROLY).',
-    'Featured fighters are RATE UP: they take half of all Super pulls on this banner. x10 still guarantees a Super or better.',
-    'These three are banner-only. They are not in the Dragon or Shenron summons.',
+  ['NEW BANNER: Emperor & Perfection', [
+    'A dual villain banner: 100% FULL POWER FRIEZA and PERFECT CELL, two new Supers, plus a new Warrior, FIRST FORM CELL.',
+    'All three are rate up and banner-only. x10 still guarantees a Super or better.',
   ]],
   ['The new kits', [
-    'KAIOKEN GOKU (Red · Attack): hits harder every Special, and at 50% HP goes KAIOKEN x20 for a huge burst, at a cost.',
-    'SSJ GOKU (YARDRAT) (Yellow · All Around): Instant Transmission. Dodges, then counters harder with bonus Ki. His Special can’t be dodged.',
-    'VEGETA (DBS BROLY) (Blue · Defense): gains Ki and power every time he is hit, and Saiyan Pride kicks in at 50% HP.',
-    'Part 2 kits have a team bonus: field 2 allies from the same family (Son Family or Saiyans) for extra damage and Ki.',
+    'FRIEZA 100% (Purple · Attack): gets stronger every turn he stays on the field, but full power burns his HP. Gains Ki from dodges and Blasts.',
+    'PERFECT CELL (Green · Defense): heals every turn, steals HP with his Specials, and the first time he falls he comes back. PERFECT!',
+    'FIRST FORM CELL (Green · Support): every hit he lands heals him and builds Ki.',
   ]],
-  ['New: Summon screen', [
-    'Banners are rebuilt: the featured fighters fill the banner, their cards sit along the bottom, and the pull panel shows rates and costs at a glance.',
+  ['NEW RARITY: SUPREME', [
+    'The new top rarity. Supreme fighters have full-art cards, a cinematic leader intro, a victory outro and their own Supreme Ultimate.',
+    'The first Supreme is SUPER SAIYAN 4 GOGETA on the Fusion of the Dragon banner (3%), with Red Shenron.',
   ]],
-  ['Fixes', [
-    'You now gain the full +3 Ki at the start of every turn. Before, you only got +1 while the enemy got +3.',
-    'Big speed boost: card effects are lighter, cards load as you scroll, the menu stops drawing behind battles, and repeat visits load from cache.',
-    'Rarities are now WARRIOR, SUPER and LEGENDARY.',
+  ['Also new', [
+    'Majin Vegeta Chronicle Break: win SSJ2 Goku, Babidi, Yakon and the What-If Majin Vegeta.',
+    'New fighter unlock cinematic when you win a fighter from Story, Dead Zone or a Chronicle Break.',
+    '7 new Warriors, including Goten & Trunks, GT Pan, Cabba and Kaio-ken King Kai.',
+    'Hybrid Saiyans no longer count as Saiyans for Team Auras.',
   ]],
 ]
 

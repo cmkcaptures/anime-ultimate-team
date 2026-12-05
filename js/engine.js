@@ -1,4 +1,4 @@
-import { PATCH_VERSION, S7_PATCH_VERSION } from './patch-notes.js?v=s7pn6'
+import { PATCH_VERSION, S7_PATCH_VERSION } from './patch-notes.js?v=s7pn7'
 import { LV_MAX, lvNeed, trainingQuote } from './training.js?v=1'
 import { CRUCIBLE_STAGES, CRUCIBLE_ITEM_CAP, crucibleReward } from './crucible.js?v=claude-gshard'
 import { chronById, CHRONICLES } from './chronicle.js?v=s7ch3'

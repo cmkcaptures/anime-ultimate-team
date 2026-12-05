@@ -1,4 +1,4 @@
-import { S7, isTurnPve, installTurnSide, canTurnSwitch, turnSwitchLeaving, beginTurnSide, damageTurnGauge, fixedTurnHand, preserveRunHp, baselineTurnEnemies, choosePveLineup } from './pve-turns.js?v=ki12'
+import { S7, isTurnPve, installTurnSide, canTurnSwitch, turnSwitchLeaving, beginTurnSide, damageTurnGauge, fixedTurnHand, preserveRunHp, baselineTurnEnemies, choosePveLineup } from './pve-turns.js?v=ki13'
 import { batchTax, batchDefense, batchTag, batchSpecial, batchUltimate, rewriteLethalHit, batchSupportSpecial } from './first-batch.js?v=balance-pass-1'
 import { chroniclePage } from './chronicle-ui.js?v=s7ch3'
 import { superCut, hasSuper } from './super-fx.js?v=s7sig11'
@@ -273,7 +273,7 @@ function s7team(f, side) {
 function s7addBuff(f, x, note) { (f.s7b = f.s7b || []).push(x); if (note) pasNote(f, note) }
 function s7kOff(att, A, kind) {
   const k = PE(att).s7k; if (!k) return s7buf(att, 'dmg')
-  let m = s7buf(att, 'dmg') + (s7team(att, A)?.dmg || 0)
+  let m = s7buf(att, 'dmg') + (s7team(att, A)?.dmg || 0) + (att.s7ramp || 0)
   if (att.s7dodgeBonus) { m += att.s7dodgeBonus; att.s7dodgeBonus = 0 }
   if (k.onHit?.stack) { const st = Math.min(k.onHit.stackMax || 30, k.onHit.stack * (att.s7hits || 0)); m += kind === 'special' ? st * 2 : st }
   return m
@@ -290,6 +290,11 @@ function s7capKi(f, side, key, cap, n) {
   if (f[key] >= cap) return; f[key]++; side.ki = Math.min(10, side.ki + n)
 }
 function s7kAfterHit(att, def, A, D, r, kind) {
+  const ka = PE(att).s7k
+  if (ka && r.dmg > 0 && !att.ko) { // attacker-side: heal on landing a hit, Special life-steal
+    const l = ka.onLand; if (l && (!l.kind || l.kind === kind)) { if (l.heal) att.hp = Math.min(att.max, att.hp + Math.round(att.max * l.heal / 100)); if (A && l.ki) s7capKi(att, A, 's7lk', l.kiCap || 1, l.ki) }
+    if (ka.spLeech && kind === 'special') att.hp = Math.min(att.max, att.hp + Math.round(r.dmg * ka.spLeech / 100))
+  }
   const kd = PE(def).s7k
   if (kd && r.dmg > 0 && !def.ko) {
     if (kd.onBlast && kind === 'blast' && D) s7capKi(def, D, 's7bk', kd.onBlast.kiCap || 1, kd.onBlast.ki || 1)
@@ -935,6 +940,7 @@ function legacyHit(att, def, base, stat, pierce, A, D, kind, ranged = rangedHit(
         ally.guard = 1
       }
       if (ed.jackpot) { def.rage = (def.rage || 0) + ed.jackpot; pasNote(def, 'JACKPOT! FULLY HEALED') } else pasNote(def, 'REVIVED') }
+    else if (S7 && !noSurvive && !mod.noRevive && ed.s7k?.survive && !def.s7survUsed) { def.s7survUsed = 1; def.hp = 1; healHP(def, def.max * (ed.s7k.survive.heal || 0) / 100); pasNote(def, ed.s7k.survive.name || 'SURVIVED') }
     else {
       def.ko = true; att.kos++
       if (ea.curseWarding && def.curseOwner === att.key && A && D && act(A) === att) {
