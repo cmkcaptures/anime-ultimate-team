@@ -591,7 +591,7 @@ CHRONICLES.push({
       scene: [['nx_babidi', 'No, no, NO! Get away from my Buu!'], ['Narrator', 'The ball is cracking. Whatever is inside wants out.']],
       next: 'end_pot' },
     // ---- PATH C: Face the prince ----
-    c1: { type: 'fight', name: 'THE PRINCE’S PRIDE', enemy: ['nx_majin_vegeta', 'nx_babidi'], hp: 0.43, atk: 1.6, turnLimit: 14, limitText: 'THE MARK TAKES HIM', final: 1,
+    c1: { type: 'fight', name: 'THE PRINCE’S PRIDE', enemy: ['nx_majin_vegeta', 'nx_babidi'], hp: 0.6, atk: 1.6, turnLimit: 14, limitText: 'THE MARK TAKES HIM', final: 1,
       brief: ['Majin Vegeta, with Babidi pulling the strings. No allies and no buffs.', 'The mark takes him for good after 14 turns.'],
       scene: [['nx_majin_vegeta', 'You think you can stop me? I let him in on purpose. I wanted to be the old me again.'], ['nx_babidi', 'Kill them, Vegeta! Kill them all!']],
       next: 'end_prince' },

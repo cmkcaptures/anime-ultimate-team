@@ -1,6 +1,6 @@
 import { S7, isTurnPve, installTurnSide, canTurnSwitch, turnSwitchLeaving, beginTurnSide, damageTurnGauge, fixedTurnHand, preserveRunHp, baselineTurnEnemies, choosePveLineup } from './pve-turns.js?v=ki13x'
 import { batchTax, batchDefense, batchTag, batchSpecial, batchUltimate, rewriteLethalHit, batchSupportSpecial } from './first-batch.js?v=balance-pass-1'
-import { chroniclePage } from './chronicle-ui.js?v=s7ch3b'
+import { chroniclePage } from './chronicle-ui.js?v=s7ch3bb'
 import { superCut, hasSuper } from './super-fx.js?v=s7sig13x'
 import { ultraCut, victoryPose, teamCut } from './ult-fx.js?v=claude-ta-2'
 import { CRUCIBLE_STAGES, CRUCIBLE_ITEMS, crucibleReward, crucibleRewardText } from './crucible.js?v=claude-gshard'
@@ -1729,9 +1729,9 @@ function ultimate(B, who, choice) {
     if (sig === 'majinvegeta') {
       // FINAL EXPLOSION - he spends himself to erase everything in front of him. Every enemy, through
       // Guard. He pays 20% of his current HP, and if anyone falls he is already charging the next one.
-      for (const t of alive(foe)) H(t, base * (t === d ? 1.2 : .9), true, { area: true })
-      a.hp = Math.max(1, Math.round(a.hp * .8))
-      if (ev.hits.some(x => x.t.ko)) { me.ki = Math.min(KI_MAX, me.ki + 2); pasNote(a, 'NO MASTER · +2 KI') } else pasNote(a, 'FINAL EXPLOSION · -20% HP')
+      for (const t of alive(foe)) H(t, base * (t === d ? .95 : .6), true, { area: true })
+      a.hp = Math.max(1, Math.round(a.hp * .75))
+      if (ev.hits.some(x => x.t.ko)) { me.ki = Math.min(KI_MAX, me.ki + 2); pasNote(a, 'NO MASTER · +2 KI') } else pasNote(a, 'FINAL EXPLOSION · -25% HP')
       return finish()
     }
     if (sig === 'bardock') {

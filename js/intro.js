@@ -1,7 +1,7 @@
 // GAME INTRO: "THE MULTIVERSE COLLIDES"
 // cold open -> shattered worlds -> anime-OP cuts -> rival clash -> YOUR team assembles -> title drop.
 // Plays once per day (skip any time). Everything is drawn from real game art, so it changes with your team.
-import { CHRONICLES } from './chronicle.js?v=s7ch4'
+import { CHRONICLES } from './chronicle.js?v=s7ch4b'
 
 const KEY = 'aut-intro-day'
 export function introDue() {
