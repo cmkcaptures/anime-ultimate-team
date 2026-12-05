@@ -3,7 +3,7 @@
 import { thumbURL } from './cardkit.js?v=s7b8'
 import { GEAR_BASES, TIERS as GEAR_TIERS, gearIcon } from './gear.js?v=s7g3'
 import { gearFrameURL, GEAR_CLIP } from './gear-frame.js?v=claude-unique-1'
-import { superCut } from './super-fx.js?v=s7sig13x'
+import { superCut } from './super-fx.js?v=s7sig13xyzbc'
 import { CHRONICLES, chronById, ENDING_COUNT, BOSS_AB } from './chronicle.js?v=s7ch4b'
 import { S7_SAGAS, stageId, storyProgress, clearStage, sagaCleared, sagaOpen, stageOpen } from './s7-story.js?v=s7c4'
 

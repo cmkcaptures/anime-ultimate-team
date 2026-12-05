@@ -440,14 +440,13 @@ export const SIG = {
       // C. the hush: the world dims, the sun shrinks to one white star
       if (hush > 0 && fall < 1) { g.save(); g.fillStyle = rgba([0, 0, 0], .7 * a * (hush - fall)); g.fillRect(0, 0, W, H); g.restore()
         if (fall === 0) { E.orb(ox, oy, H * .025, WH, a); E.ring(ox, oy, H * .3 * (1 - hush) + 4, 0, WH, 3, a * hush) } }
-      // D. it falls: a prismatic column drops onto the target
-      if (fall > 0) { const y = oy + (ty - oy) * fall, x = ox + (tx - ox) * fall
-        if (fall < .15) { g.save(); g.fillStyle = rgba(WH, (1 - fall / .15) * .85 * a); g.fillRect(0, 0, W, H); g.restore() }
-        g.save(); g.globalCompositeOperation = 'lighter'
-        for (let k = 0; k < 6; k++) { const w = H * (.18 - k * .022); g.strokeStyle = rgba(PRISM[k], .5 * a); g.lineWidth = w; g.beginPath(); g.moveTo(ox, oy); g.lineTo(x, y); g.stroke() }
-        g.strokeStyle = rgba(WH, a); g.lineWidth = H * .04; g.beginPath(); g.moveTo(ox, oy); g.lineTo(x, y); g.stroke(); g.restore()
-        E.orb(x, y, H * .14, [255, 220, 255], a); E.orb(x, y, H * .07, WH, a)
-        for (let i = 0; i < 10; i++) E.add({ x: x + (R() - .5) * H * .2, y: y + (R() - .5) * H * .2, vx: (R() - .5) * 14, vy: (R() - .5) * 14, s: 2.6, d: .05, c: PRISM[(R() * 6) | 0] })
+      // D. the throw: the sun is a ball. It is pulled back, then hurled in an arc, spinning prismatic rings, a comet tail of colour
+      if (fall > 0) { const k = fall, x = ox + (tx - ox) * k, y = oy + (ty - oy) * k - Math.sin(k * Math.PI) * H * .22, rr = H * (.075 + .03 * Math.sin(t * .02))
+        if (k < .12) { g.save(); g.fillStyle = rgba(WH, (1 - k / .12) * .8 * a); g.fillRect(0, 0, W, H); g.restore() }
+        for (let q = 1; q <= 14; q++) { const kk = Math.max(0, k - q * .018), px = ox + (tx - ox) * kk, py = oy + (ty - oy) * kk - Math.sin(kk * Math.PI) * H * .22; E.orb(px, py, rr * (1 - q / 16), PRISM[q % 6], a * (1 - q / 15) * .7) }
+        for (let r2 = 0; r2 < 3; r2++) { g.save(); g.globalCompositeOperation = 'lighter'; g.translate(x, y); g.rotate(t * .01 * (r2 + 1) + r2 * 2); g.strokeStyle = rgba(PRISM[(r2 * 2 + ((t / 90) | 0)) % 6], .9 * a); g.lineWidth = 4; g.shadowColor = rgba(WH, 1); g.shadowBlur = 14; g.beginPath(); g.ellipse(0, 0, rr * 1.9, rr * .55, 0, 0, 7); g.stroke(); g.restore() }
+        E.orb(x, y, rr * 1.6, [255, 200, 255], a * .7); E.orb(x, y, rr, WH, a)
+        for (let i = 0; i < 8; i++) E.add({ x: x + (R() - .5) * rr, y: y + (R() - .5) * rr, vx: -(tx - ox) * .004 + (R() - .5) * 6, vy: (R() - .5) * 6, s: 2.6, d: .045, c: PRISM[(R() * 6) | 0] })
         E.text('PUNISHER!!', W * .5, H * .16, 150 * ease.back(seg(p, .6, .68)), WH, a * (1 - seg(p, .86, .9)), -.06) }
       // E. purification: the target sinks into a rainbow sun, then white-out
       if (imp > 0) { const ie = ease.out(imp)
@@ -455,21 +454,42 @@ export const SIG = {
         E.orb(tx, ty, H * (.12 + .8 * ie), [255, 220, 255], a * .6); E.orb(tx, ty, H * (.06 + .45 * ie), WH, a)
         E.rays(tx, ty, GOLD, a * .8 * (1 - imp * .5), t, 110)
         if (imp > .6) { g.save(); g.fillStyle = rgba(WH, (imp - .6) / .4 * a); g.fillRect(0, 0, W, H); g.restore() } } } },
-  nx_goku_black: { col: '#ff4ad8', long: 1, clearTitle: true, quote: '"Behold, the light of a god."',
-    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // a black sphere eats the light around it, then a black-and-rosé wave
-      const PINK = [255, 70, 200], VIO = [150, 60, 255], DK = [20, 0, 30], WH = [255, 230, 250], charge = ease.out(seg(p, 0, .5)), fire = ease.inout(seg(p, .5, .84)), hit = seg(p, .84, 1)
-      const hx = cx + H * .1, hy = cy
-      if (p < .5) { E.text(p < .25 ? 'ZERO MORTALS…' : 'BLACK KAMEHAMEHA', W * .5, H * .17, p < .25 ? 90 : 104, p < .25 ? [220, 190, 255] : PINK, a, -.05)
-        E.aura(cx, cy + H * .06, H * .44, H * .7, VIO, t, a * charge)
-        for (let i = 0; i < 9; i++) { const an = R() * 6.283, d = H * (.12 + R() * .16); E.add({ x: hx + Math.cos(an) * d, y: hy + Math.sin(an) * d, vx: -Math.cos(an) * 9, vy: -Math.sin(an) * 9, s: 2.4, d: .05, f: 1, c: R() < .5 ? PINK : VIO }) } }
-      const r = H * (.02 + .08 * charge) * (fire > 0 ? 1 - fire * .6 : 1)
-      E.orb(hx, hy, r * 1.8, PINK, a * .7); E.orb(hx, hy, r * 1.25, VIO, a); { const g = E.g; g.save(); g.fillStyle = rgba(DK, .95 * a); g.beginPath(); g.arc(hx, hy, r, 0, 7); g.fill(); g.restore() }
-      if (fire > 0) { const x = hx + (tx - hx) * fire, y = hy + (ty - hy) * fire, g = E.g
-        g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = rgba(PINK, .55 * a); g.lineWidth = H * .16; g.beginPath(); g.moveTo(hx, hy); g.lineTo(x, y); g.stroke(); g.strokeStyle = rgba(VIO, .8 * a); g.lineWidth = H * .09; g.stroke(); g.restore()
-        g.save(); g.strokeStyle = rgba(DK, .9 * a); g.lineWidth = H * .05; g.beginPath(); g.moveTo(hx, hy); g.lineTo(x, y); g.stroke(); g.restore()
-        E.orb(x, y, H * .09, PINK, a)
-        for (let i = 0; i < 8; i++) E.add({ x: x - 20, y: y + (R() - .5) * H * .12, vx: -14 - R() * 8, vy: (R() - .5) * 5, s: 2.4, d: .04, c: R() < .5 ? PINK : VIO }) }
-      if (hit > 0) { E.orb(tx, ty, H * (.2 + .35 * hit), PINK, a * (1 - hit)); E.ring(tx, ty, H * .7 * hit, 22, VIO, 12, (1 - hit) * a); E.rays(tx, ty, PINK, a * (1 - hit) * .6, t, 70) } } },
+  nx_goku_black: { col: '#ff4ad8', long: 1, clearTitle: true, quote: '"Behold. The light of a god."',
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // a sphere of black ki swallowing the light around his palm, then a rosé-and-black wave wrapped in pink lightning
+      const g = E.g, PINK = [255, 60, 190], ROSE = [255, 150, 225], VIO = [140, 50, 255], WH = [255, 235, 250]
+      const ch = ease.out(seg(p, 0, .5)), hush = seg(p, .5, .56), fire = ease.out(seg(p, .56, .82)), imp = seg(p, .82, 1)
+      const hx = cx + H * .14, hy = cy + H * .02
+      // A. black aura, the light bends toward his hand
+      if (p < .58) { E.aura(cx, cy + H * .05, H * .42, H * .74, VIO, t, a * ch * (1 - hush))
+        for (let i = 0; i < 12; i++) { const an = R() * 6.283, d = H * (.18 + R() * .3); E.add({ x: hx + Math.cos(an) * d, y: hy + Math.sin(an) * d, vx: -Math.cos(an) * 12, vy: -Math.sin(an) * 12, s: 2.6, d: .05, f: 1, c: R() < .6 ? PINK : ROSE }) }
+        for (let q = 0; q < 2; q++) E.bolt(hx + (R() - .5) * H * .7, hy + (R() - .5) * H * .7, hx, hy, PINK, a * ch * .8, 7, 24)
+        if (p < .27) E.text('BLACK…', W * .5, H * .17, 120 * ease.back(seg(p, .02, .1)), ROSE, a * (1 - seg(p, .23, .27)), -.04)
+        else if (p < .5) E.text('KAMEHAMEHA', W * .5, H * .16, 108 * ease.back(seg(p, .27, .35)), PINK, a, -.04) }
+      // B. the sphere: a hole of black with a burning pink rim and an accretion ring
+      const r0 = H * (.025 + .09 * ch) * (1 - .5 * hush) * (fire > 0 ? 1 - fire * .5 : 1)
+      if (p < .84) { g.save(); g.globalCompositeOperation = 'lighter'; g.translate(hx, hy); g.rotate(t * .006); g.strokeStyle = rgba(PINK, .8 * a); g.lineWidth = 3; g.beginPath(); g.ellipse(0, 0, r0 * 2.2, r0 * .5, 0, 0, 7); g.stroke(); g.rotate(1.2); g.strokeStyle = rgba(VIO, .7 * a); g.beginPath(); g.ellipse(0, 0, r0 * 1.9, r0 * .45, 0, 0, 7); g.stroke(); g.restore()
+        E.orb(hx, hy, r0 * 1.9, PINK, a * .8); E.orb(hx, hy, r0 * 1.35, ROSE, a)
+        g.save(); const gr = g.createRadialGradient(hx, hy, 0, hx, hy, r0 * 1.1); gr.addColorStop(0, rgba([0, 0, 0], a)); gr.addColorStop(.75, rgba([12, 0, 20], a)); gr.addColorStop(1, rgba([12, 0, 20], 0)); g.fillStyle = gr; g.beginPath(); g.arc(hx, hy, r0 * 1.1, 0, 7); g.fill(); g.restore() }
+      // C. hush
+      if (hush > 0 && fire < 1) { g.save(); g.fillStyle = rgba([0, 0, 0], .6 * a * (hush - fire)); g.fillRect(0, 0, W, H); g.restore() }
+      // D. the wave: pink beam with a black core and two lightning strands wound around it
+      if (fire > 0) { const len = (W + 80 - hx) * fire, base = H * .36 * (1 - .15 * imp)
+        if (fire < .15) { g.save(); g.fillStyle = rgba(ROSE, (1 - fire / .15) * .7 * a); g.fillRect(0, 0, W, H); g.restore() }
+        { const al = a * (1 - imp * .6), wob = Math.sin(t * .03) * base * .03, top = hy - base * .5 - wob, bot = hy + base * .5 + wob
+          g.save(); g.globalCompositeOperation = 'lighter'
+          g.fillStyle = rgba(PINK, .14 * al); g.fillRect(hx, top - base * .35, len, base * 1.7)
+          g.fillStyle = rgba([60, 10, 90], .35 * al); g.fillRect(hx, top, len, bot - top)
+          for (const y0 of [top, bot]) { g.shadowColor = rgba(PINK, 1); g.shadowBlur = 30; g.fillStyle = rgba(PINK, .85 * al); g.fillRect(hx, y0 - base * .07, len, base * .14); g.shadowBlur = 0; g.fillStyle = rgba(WH, .9 * al); g.fillRect(hx, y0 - base * .02, len, base * .04) }
+          g.restore(); E.orb(hx + len, hy, base * .5, PINK, al * .8); E.orb(hx + len, hy, base * .25, ROSE, al) }
+        g.save(); g.globalCompositeOperation = 'lighter'
+        for (const [ph, col] of [[0, PINK], [Math.PI, VIO]]) { g.strokeStyle = rgba(col, .95 * a); g.lineWidth = 4; g.shadowColor = rgba(PINK, 1); g.shadowBlur = 16; g.beginPath(); for (let x = 0; x <= len; x += 10) { const y = hy + Math.sin(x * .025 - t * .035 + ph) * base * .45; x ? g.lineTo(hx + x, y) : g.moveTo(hx, y) } g.stroke() }
+        g.restore()
+        for (let i = 0; i < 8; i++) E.add({ x: hx + R() * len, y: hy + (R() - .5) * base * 1.3, vx: 24 + R() * 10, vy: (R() - .5) * 6, s: 2.4, d: .05, c: R() < .5 ? PINK : ROSE }) }
+      // E. impact: a black sun with a rosé corona
+      if (imp > 0) { const ie = ease.out(imp)
+        E.orb(tx, ty, H * (.15 + .7 * ie), PINK, a * .6); E.ring(tx, ty, H * 1.2 * ie, 26, PINK, 14, (1 - ie) * a); E.ring(tx, ty, H * .9 * ie, 20, VIO, 8, (1 - ie) * a)
+        g.save(); g.fillStyle = rgba([10, 0, 16], a * (1 - ie) * .95); g.beginPath(); g.arc(tx, ty, H * (.05 + .25 * ie), 0, 7); g.fill(); g.restore()
+        E.rays(tx, ty, PINK, a * .7 * (1 - imp * .5), t, 90) } } },
   nx_gohan_ssj2_bojack: { col: '#4fd2ff', long: 1, clearTitle: true, quote: '"You picked the wrong planet."',
     draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // SSJ2 lightning, one hand forward, a wave that does not stop
       const BLU = [70, 200, 255], ICE = [210, 245, 255], GOLD = [255, 220, 80], WH = [255, 255, 255], charge = ease.out(seg(p, 0, .5)), fire = ease.out(seg(p, .5, .82)), hit = seg(p, .82, 1)
