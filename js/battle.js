@@ -283,10 +283,10 @@ function s7kOff(att, A, kind) {
   return m
 }
 function s7kDef(def, D, att, kind) {
-  const k = PE(def).s7k; if (!k) { const sd = s7sup(def, D, 'dr'); return sd ? Math.max(.2, 1 - sd / 100) : 1 }
+  const k = PE(def).s7k; if (!k) { const sd = s7sup(def, D, 'dr'); return sd ? Math.max(.55, 1 - sd / 100) : 1 }
   const bl = (k.blastDR && kind === 'blast' ? k.blastDR : 0) + (k.strikeDR && kind === 'strike' ? k.strikeDR : 0)
   const dr = s7buf(def, 'dr') + s7sup(def, D, 'dr') + (s7team(def, D)?.dr || 0) + (k.vsPO && (att.card.cat || []).includes('Powerful Opponent') ? k.vsPO : 0)
-  return Math.max(.2, 1 - (dr + bl) / 100) * (1 + s7buf(def, 'taken') / 100)
+  return Math.max(.5, 1 - (dr + bl) / 100) * (1 + s7buf(def, 'taken') / 100)
 }
 const s7dg = (def, D) => PE(def).s7k ? (s7team(def, D)?.dodge || 0) + s7buf(def, 'dodge') : 0
 function s7capKi(f, side, key, cap, n) {
