@@ -452,7 +452,7 @@ function squad(el) {
 }
 
 // ---------------- FIGHTERS ----------------
-let FOWN = 'OWNED', FSEL = null, FFIL = 'ALL', FRAR = 'ALL', FSORT = 'ovr', FQ = '', FCOL = 'ALL', FTYPE = 'ALL', FSRC = 'ALL'
+let FOWN = 'OWNED', FSEL = null, FFIL = 'ALL', FRAR = 'ALL', FSORT = 'ovr', FQ = '', FCOL = 'ALL', FTYPE = 'ALL', FSRC = 'ALL', FCATX = false
 const SRCN = { ALL: 'ALL', banner: 'BANNER', deadzone: 'DEAD ZONE', chronicle: 'CHRONICLE', story: 'STORY' }
 const srcOf = c => c.src || 'banner'
 const SORTS = { ovr: 'OVR', rar: 'RARITY', name: 'NAME' }
@@ -495,11 +495,12 @@ function fighters(el) {
         <div class="ssf-seg ssf-colf">${['ALL', ...S7_WHEEL].map(k => `<button class="${k === FCOL ? 'on' : ''} ${k !== 'ALL' ? 'c-' + k : ''}" data-fcol="${k}">${k === 'ALL' ? 'ALL' : '<i></i>'}</button>`).join('')}</div>
         <div class="ssf-seg">${['ALL', 'ATTACK', 'DEFENSE', 'SUPPORT', 'ALL AROUND'].map(k => `<button class="${k === FTYPE ? 'on' : ''}" data-ftype="${k}">${k === 'ALL' ? 'ANY TYPE' : k}</button>`).join('')}</div>
         <div class="ssf-seg">${Object.keys(SRCN).map(k => `<button class="${k === FSRC ? 'on' : ''}" data-fsrc="${k}">${k === 'ALL' ? 'ANY SOURCE' : SRCN[k]}</button>`).join('')}</div></div>
-      <div class="ssf-cats"><span class="ssf-lbl">TEAM AURA</span>${cats.map(c => `<button class="${c === FFIL ? 'on' : ''}" data-fil="${esc(c)}">${esc(c.toUpperCase())}</button>`).join('')}</div>
+      <div class="ssf-cats ${FCATX ? 'open' : ''}"><span class="ssf-lbl">TEAM AURA</span><button class="ssf-more" data-catx>${FCATX ? 'LESS ▴' : `SHOW ALL ${cats.length - 1} ▾`}</button>${cats.map(c => `<button class="${c === FFIL ? 'on' : ''}" data-fil="${esc(c)}">${esc(c.toUpperCase())}</button>`).join('')}</div>
       <div class="ssf-grid">${list.map((c, i) => sCard(c, { ovr: true, tag: c.unowned ? 'NOT OWNED' : inSq(c) ? 'IN SQUAD' : '', cls: (c.unowned ? 'unowned ' : '') + (cur && c.key === cur.key ? 'sel ' : '') }).replace('<div class="sc ', `<div style="--i:${Math.min(i, 24)}" class="sc `)).join('')}
         ${list.length ? '' : '<p class="ss-fnone">No fighters match that filter.</p>'}</div>
     </section>
     <div class="ss-vig"></div>${bottomNav('cards')}`
+  el.querySelector('[data-catx]')?.addEventListener('click', () => { FCATX = !FCATX; X.rerender() })
   el.querySelectorAll('[data-fil]').forEach(b => b.onclick = () => { FFIL = b.dataset.fil; X.rerender() })
   el.querySelectorAll('[data-rar]').forEach(b => b.onclick = () => { FRAR = b.dataset.rar; X.rerender() })
   el.querySelectorAll('[data-own]').forEach(b => b.onclick = () => { FOWN = b.dataset.own; X.rerender() })

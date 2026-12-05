@@ -1053,8 +1053,9 @@ html body #arena#arena.v3.s7-ar .ar-active .mtag.none { display: none !important
 .ssf-seg button:hover { background: #ffffff14; color: #fff }
 .ssf-seg button.on { background: linear-gradient(180deg, #ffe176, var(--yel2)); color: #2a1c00 }
 .ssf-seg button.nil { opacity: .3; pointer-events: none }
-.ssf-cats { display: flex; gap: .4vh; overflow-x: auto; scrollbar-width: none; flex: none;
-  -webkit-mask-image: linear-gradient(90deg, #000 92%, transparent); mask-image: linear-gradient(90deg, #000 92%, transparent) }
+.ssf-cats { display: flex; flex-wrap: wrap; align-items: center; gap: .4vh; flex: none; max-height: 2.6vh; overflow: hidden }
+.ssf-cats.open { max-height: 40vh; overflow-y: auto }
+.ssf-cats .ssf-more { background: #ffc83a1a; color: #ffd772; box-shadow: inset 0 0 0 1px #ffc83a66 }
 .ssf-cats::-webkit-scrollbar { display: none }
 .ssf-cats button { flex: none; padding: .45vh 1.2vh; border: 0; cursor: pointer; white-space: nowrap; color: #b9cde6;
   font: 700 1.3vh/1.3 'Barlow Condensed', Inter, sans-serif; letter-spacing: .14em; background: #ffffff0d; box-shadow: inset 0 0 0 1px #ffffff1f }
