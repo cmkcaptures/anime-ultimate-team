@@ -265,7 +265,7 @@ export function drawCard(x, d) {
   })
   const n = tr.rank + 1
   for (let i = 0; i < n; i++) { x.save(); x.translate(40 + i * 20, H - 40); x.rotate(Math.PI / 4); x.fillStyle = d.r === 'X' ? '#fff' : d.sup ? '#ff4a66' : KING ? '#f5c65a' : tr.pal[1]; x.fillRect(-6, -6, 12, 12); x.restore() }
-  x.font = DISP(25); x.fillStyle = '#fff'; x.fillText(tr.name, 50 + n * 20, H - 31)
+  x.font = DISP(25); x.fillStyle = '#fff'; x.fillText(d.sup ? 'SUPREME' : tr.name, 50 + n * 20, H - 31)
   x.font = '500 15px "JetBrains Mono"'; x.fillStyle = '#cfc8e6'; x.textAlign = 'right'; x.fillText(`${ANIME[d.anime].tag} · S01-${String(d.uid + 1).padStart(3, '0')}/${String(d.total || 0).padStart(3, '0')}`, W - 30, H - 33); x.textAlign = 'left'
   x.restore()
   { // tiered frame: bevels, foil borders, filigree corners, crest
@@ -330,7 +330,7 @@ const SMALL = innerWidth < 700
 const bucket = w => SMALL ? (w <= 300 ? 220 : w <= 460 ? 380 : 480) : w <= 260 ? 260 : w <= 440 ? 440 : 560
 // Seven Stars has its own rarity names (Warrior / Super / Legendary)
 if (typeof window !== 'undefined' && window.AUT_NEXT) { TIER.R.name = 'WARRIOR'; TIER.L.name = 'SUPER'; TIER.M.name = 'LEGENDARY' }
-const sig = c => [window.AUT_NEXT ? 'g5' : 'g1', c.nocut ? 'n' : '', c.ascended || 0, c.key, c.url, c.dia || 0, c.lv || 0, c.maxed || 0, c.ovr, c.name, c.ver, c.r, c.fx, c.fy, c.fit, c.z, c.mv, c.role, c.pas && c.pas.d, c.total, c.awoke || 0, (c.st || []).join(',')].join('|')
+const sig = c => [window.AUT_NEXT ? 'g6' : 'g1', c.nocut ? 'n' : '', c.ascended || 0, c.key, c.url, c.dia || 0, c.lv || 0, c.maxed || 0, c.ovr, c.name, c.ver, c.r, c.fx, c.fy, c.fit, c.z, c.mv, c.role, c.pas && c.pas.d, c.total, c.awoke || 0, (c.st || []).join(',')].join('|')
 // one render at a time, yielding to the browser between cards so scrolling stays smooth
 let QUEUE = Promise.resolve()
 const idle = () => new Promise(r => (window.requestIdleCallback ? requestIdleCallback(() => r(), { timeout: 120 }) : setTimeout(r, 16)))

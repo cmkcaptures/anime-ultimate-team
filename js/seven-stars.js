@@ -1,6 +1,6 @@
 // SEVEN STARS UI (Dragon Ball-only game at /next/). Deep Space treatment: dark navy, glow pools,
 // glass chamfered panels, cards shown as cards. Installed by app.js when window.AUT_NEXT is set.
-import { thumbURL } from './cardkit.js?v=s7b6'
+import { thumbURL } from './cardkit.js?v=s7b7'
 import { GEAR_BASES, TIERS as GEAR_TIERS, gearIcon } from './gear.js?v=s7g3'
 import { gearFrameURL, GEAR_CLIP } from './gear-frame.js?v=claude-unique-1'
 import { superCut } from './super-fx.js?v=s7sig10'
@@ -28,7 +28,7 @@ export const S7_RARITY = { R: 'WARRIOR', L: 'SUPER', M: 'LEGENDARY', X: 'SUPREME
 // power budget per tier: [ovr floor, ovr ceiling, stat floor, stat ceiling]
 export const S7_BAND = { R: [70, 80, 66, 82], L: [84, 92, 80, 94], M: [92, 95, 88, 96] }
 export const S7_TIER = { R: 'WARRIOR', L: 'SUPER', M: 'LEGENDARY LIMITED' }
-const RNAME = { ...S7_RARITY, X: 'RAINBOW', E: 'EPIC', C: 'COMMON' }
+const RNAME = { ...S7_RARITY, E: 'EPIC', C: 'COMMON' }
 const rOf = c => (S7_RARITY[c?.r] ? c.r : 'R')
 const stars = n => '★'.repeat(Math.max(1, Math.min(7, n || 3)))
 // a card, shown as a card
@@ -772,6 +772,7 @@ const freeReady = () => ((ST7().free || {}).charges || 0) > 0
 const pool = () => [...new Map(Object.values(X.BYKEY).filter(c => c && c.key && S7_RARITY[c.r] && !c.src && !c.ban).map(c => [c.key, c])).values()]
 // Rates per banner. 10x on Shenron guarantees at least one Legendary or better.
 const BANNERS = [
+  { id: 'p2b', pack: 'premium', name: 'FUSION OF THE DRAGON', tag: 'FIRST SUPREME', sub: 'SUPREME Super Saiyan 4 Gogeta (3%) + Warrior Red Shenron', cost: 7500, rates: { X: 3, R: 40, L: 45, M: 12 }, col: '#ff2a3a', guarantee: true, feat: ['nx_gogeta_ssj4', 'nx_shenron_red'], featRate: 50 },
   { id: 'p2a', pack: 'premium', name: 'SAIYAN PRIDE', tag: 'PART 2 · NEW', sub: 'New Super fighters: Kaioken Goku, SSJ Goku (Yardrat), Vegeta (DBS Broly)', cost: 7500, rates: { R: 40, L: 45, M: 15 }, col: '#ff5a3c', guarantee: true, feat: ['nx_goku_kaioken', 'nx_goku_yardrat', 'nx_vegeta_dbs'], featRate: 50 },
   { id: 'standard', name: 'DRAGON SUMMON', tag: 'STANDARD', sub: 'Every fighter in Seven Stars', cost: 1500, rates: { R: 82, L: 15, M: 3 }, col: '#2fb8ff' },
   { id: 'premium', name: 'SHENRON SUMMON', tag: 'BOOSTED RATES', sub: 'Boosted Super & Legendary rates', cost: 7500, rates: { R: 40, L: 45, M: 15 }, col: '#ffc83a', guarantee: true },
@@ -780,7 +781,7 @@ const cost10 = b => Math.round(b.cost * 10 * .9)
 function rollKeys(b, n) {
   const FT = (b.feat || []).map(id => Object.values(X.BYKEY).find(c => c?.id === id)).filter(Boolean)
   const P0 = [...pool(), ...FT], by = r => P0.filter(c => c.r === r)
-  const one = (floor) => { let t = Math.random() * 100, r = 'R'; for (const k of ['M', 'L', 'R']) { if ((t -= b.rates[k]) < 0) { r = k; break } } if (floor && r === 'R') r = 'L'; const fr = FT.filter(c => c.r === r); if (fr.length && Math.random() * 100 < (b.featRate || 0)) return fr[Math.floor(Math.random() * fr.length)].key; const L = by(r).length ? by(r) : P0; return L[Math.floor(Math.random() * L.length)].key }
+  const one = (floor) => { let t = Math.random() * 100, r = 'R'; for (const k of ['X', 'M', 'L', 'R']) { if ((t -= b.rates[k] || 0) < 0) { r = k; break } } if (floor && r === 'R') r = 'L'; const fr = FT.filter(c => c.r === r); if (fr.length && Math.random() * 100 < (b.featRate || 0)) return fr[Math.floor(Math.random() * fr.length)].key; const L = by(r).length ? by(r) : P0; return L[Math.floor(Math.random() * L.length)].key }
   const out = Array.from({ length: n }, () => one(false))
   if (b.guarantee && n === 10 && !out.some(k => X.BYKEY[k].r !== 'R')) out[9] = one(true)
   return out
@@ -803,9 +804,9 @@ async function pull(b, n, free) {
 }
 // Pull reveal: seven Dragon Balls converge, the flash takes the best rarity's colour, then the cards turn over one by one.
 function reveal(res, b, n) {
-  const best = res.some(x => x.c.r === 'M') ? 'M' : res.some(x => x.c.r === 'L') ? 'L' : 'R'
+  const best = res.some(x => x.c.r === 'X') ? 'X' : res.some(x => x.c.r === 'M') ? 'M' : res.some(x => x.c.r === 'L') ? 'L' : 'R'
   const o = document.createElement('div'); o.className = 's7-pull r-' + best + (res.length > 1 ? ' multi' : ' single')
-  o.innerHTML = `<div class="pl-bg"></div><div class="pl-orbs">${Array.from({ length: 7 }, (_, i) => `<i style="--a:${i * 51.4}deg"><b>${'★'.repeat(i + 1 > 4 ? 4 : i + 1)}</b></i>`).join('')}</div>
+  o.innerHTML = `${best === 'X' ? '<i class="supi-ink a"></i><i class="supi-ink b"></i><i class="supi-ink c"></i>' : ''}<div class="pl-bg"></div><div class="pl-orbs">${Array.from({ length: 7 }, (_, i) => `<i style="--a:${i * 51.4}deg"><b>${'★'.repeat(i + 1 > 4 ? 4 : i + 1)}</b></i>`).join('')}</div>
     <div class="pl-flash"></div><div class="pl-rays"></div>
     <div class="pl-cards">${res.map((x, i) => `<div class="pl-c" style="--i:${i}">${sCard(x.c, { key: false, w: res.length > 1 ? '17vh' : '34vh' })}
       <span class="pl-tag ${x.isNew ? 'new' : 'dup'}">${x.isNew ? 'NEW' : x.star ? '★ +1 · ' + x.dia + '★' : 'COPY +1'}</span></div>`).join('')}</div>
@@ -840,7 +841,7 @@ function summon(el) {
       <header class="sm3-head"><span class="sm3-tag">${B.tag || 'SUMMON'}</span><h2>${B.name}</h2><p>${B.sub}</p></header>
       <div class="sm3-feat">${F.slice(0, 4).map(c => `<div class="sm3-fc">${sCard(c, { w: '12.5vh' })}${B.feat ? '<span class="sm3-up">RATE UP</span>' : ''}<b>${esc(c.name)}</b><small>${esc(c.ver || '')}</small></div>`).join('')}</div>
       <aside class="sm3-pull">
-        <div class="sm3-rates">${['M', 'L', 'R'].map(r => `<div class="r-${r}"><small>${RNAME[r]}</small><b>${B.rates[r]}%</b></div>`).join('')}</div>
+        <div class="sm3-rates">${['X', 'M', 'L', 'R'].filter(r => B.rates[r]).map(r => `<div class="r-${r}"><small>${RNAME[r]}</small><b>${B.rates[r]}%</b></div>`).join('')}</div>
         ${B.feat ? `<div class="sm3-line">Featured fighters take ${B.featRate || 0}% of Super pulls</div>` : ''}
         ${B.guarantee ? '<div class="sm3-line">x10 guarantees a Super or better</div>' : ''}
         <button class="sm3-btn x1" data-n="1" ${coins < B.cost ? 'disabled' : ''}><b>SUMMON x1</b><small>${B.cost.toLocaleString()} COINS</small></button>

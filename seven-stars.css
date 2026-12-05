@@ -2095,3 +2095,6 @@ body.s7 .spk-n { margin-left: auto; font: 800 1.1vh/1 Inter, sans-serif; letter-
 .supc-name span { font: 800 13px/1 var(--f-ui, sans-serif); letter-spacing: .35em; color: var(--c1); background: #000c; padding: 5px 10px }
 @keyframes nameSlam { 0% { opacity: 0; transform: scale(2.6) } 60% { opacity: 1; transform: scale(.94) } 100% { opacity: 1; transform: none } }
 .supc-line { position: absolute; left: 10%; right: 10%; bottom: 7%; text-align: center; font: italic 800 clamp(14px, 2vw, 22px)/1.25 var(--f-ui, sans-serif); color: #fff; text-shadow: 0 2px 10px #000, 0 0 2px #000; opacity: 0; animation: unlUp .4s 2.15s forwards }
+
+.s7-pull.r-X { --pc: #ff2a3a } .sm3-rates .r-X b { color: #ff4a5a }
+.s7-pull.r-X .supi-ink { z-index: 50; animation-delay: .35s } .s7-pull.r-X .supi-ink.b { animation-delay: .45s } .s7-pull.r-X .supi-ink.c { animation-delay: .55s }
