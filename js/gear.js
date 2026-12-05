@@ -318,5 +318,5 @@ export const S7_TAGS = {
 if (typeof window !== 'undefined' && window.AUT_NEXT) for (const [b, tag] of Object.entries(S7_TAGS)) {
   const B = GEAR_BASES[b]; if (!B) continue
   B.tag = tag; B.tagName = tag
-  if (B.fxText) B.fxText = tag.toUpperCase() + ' ONLY · ' + B.fxText.replace(/^[A-Z ]+ ONLY · /, '').replace(/^★ BUSTED · /, '')
+  if (B.fxText) B.fxText = 'TEAM AURA: ' + tag.toUpperCase() + ' ONLY · ' + B.fxText.replace(/^(TEAM AURA: )?[A-Z0-9 ]+ ONLY · /, '').replace(/^★ BUSTED · /, '')
 }

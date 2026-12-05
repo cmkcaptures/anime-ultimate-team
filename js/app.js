@@ -1,5 +1,5 @@
 import { showPatchNotes } from './patch-notes.js?v=s7pn6'
-import { GEAR_BASES, TIERS as GEAR_TIERS, SLOT_TIER, MAIN_LABEL, gearIcon, mainStats, subText, applyGear, gearReqOk, GEAR_REQ, S7_GEAR } from './gear.js?v=s7g2'
+import { GEAR_BASES, TIERS as GEAR_TIERS, SLOT_TIER, MAIN_LABEL, gearIcon, mainStats, subText, applyGear, gearReqOk, GEAR_REQ, S7_GEAR } from './gear.js?v=s7g3'
 import { radioButton } from './radio.js?v=qol1'
 import { cardStorm } from './pull-storm.js?v=nc1'
 import { homeLife } from './home-life.js?v=claude-home-1'
@@ -16,7 +16,7 @@ import { initBattle, battlePage, startBattle, tutorial, seenTutorial, synergy, b
 const ARCH_ICON = { Protagonist: '🔥', Rival: '⚡', Mentor: '📖', Sovereign: '👑', Monster: '👹', Blademaster: '⚔️', Tactician: '🧠', Berserker: '💥', Guardian: '🛡️', Heroine: '🌸', Speedster: '💨' }
 const auraTag = t => t.startsWith('ARCH:') ? (ARCH_ICON[t.slice(5)] || '') + ' ' + t.slice(5) : t.startsWith('S:') ? ANAME(t.slice(2)) : t
 import * as ACC from './account.js?v=claude-backup-1'
-import { installS7 } from './seven-stars.js?v=s7d32'
+import { installS7 } from './seven-stars.js?v=s7d34'
 import { introDue, playIntro } from './intro.js?v=intro10'
 import { sfx, sfxOn, music, musicOn, setVolume } from './sfx.js?v=qol1'
 // ANIME ULTIMATE TEAM — app shell + pages
@@ -2816,7 +2816,7 @@ function loadoutRig(key, c) {
   return box
 }
 // ---- gear filters (search + kind chips), shared by picker, armory and catalog ----
-const GF_KINDS = [['ALL', 'All'], ['TAG', 'Tag-locked'], ['UNI', 'Unique'], ['DMG', 'Damage'], ['CRIT', 'Crit'], ['DEF', 'Defense'], ['HEAL', 'Healing'], ['SPD', 'Speed']]
+const GF_KINDS = [['ALL', 'All'], ['TAG', window.AUT_NEXT ? 'Team Aura' : 'Tag-locked'], ['UNI', 'Unique'], ['DMG', 'Damage'], ['CRIT', 'Crit'], ['DEF', 'Defense'], ['HEAL', 'Healing'], ['SPD', 'Speed']]
 function gearMatch(b, q, kind) {
   const B = GEAR_BASES[b], fx = B.fx || {}, has = (...k) => k.some(x => fx[x])
   if (q) { const s = (B.name + ' ' + (B.fxText || '') + ' ' + (B.tag || '') + ' ' + (B.onlyName || '')).toLowerCase(); if (!q.toLowerCase().split(/s+/).every(w => s.includes(w))) return false }
@@ -2842,7 +2842,7 @@ function gearPicker(key, slot) {
       det.innerHTML = ''; const it = G.items[sel]; if (!it) return
       const B = GEAR_BASES[it.b], ok = gearReqOk(card, it), info = h('div', 'gp2-info'), nm = h('b'); nm.textContent = B.name + ' +' + (it.lvl || 0); info.append(nm)
       for (const [k, txt] of gearLines(it)) { const l = h('span', 'gl-' + k); l.textContent = txt; info.append(l) }
-      const q = B.only ? { text: 'EXCLUSIVE · ' + B.onlyName } : B.tag ? { text: (B.tagName || B.tag).toUpperCase() + ' ONLY' + (GEAR_REQ[B.t] ? ' · ' + GEAR_REQ[B.t].text : '') } : GEAR_REQ[B.t]; if (q) { const rq = h('small', 'gp-req' + (ok ? '' : ' no')); rq.textContent = (ok ? '✓ ' : '✗ ') + (B.only ? '' : 'Requires ') + q.text; info.append(rq) }
+      const q = B.only ? { text: 'EXCLUSIVE · ' + B.onlyName } : B.tag ? { text: (window.AUT_NEXT ? 'TEAM AURA: ' : '') + (B.tagName || B.tag).toUpperCase() + ' ONLY' + (GEAR_REQ[B.t] ? ' · ' + GEAR_REQ[B.t].text : '') } : GEAR_REQ[B.t]; if (q) { const rq = h('small', 'gp-req' + (ok ? '' : ' no')); rq.textContent = (ok ? '✓ ' : '✗ ') + (B.only ? '' : 'Requires ') + q.text; info.append(rq) }
       const ow = owner(sel); if (ow && ow !== key) { const n = h('small', 'gp-own'); n.textContent = 'Also on ' + (BYKEY[ow]?.name || 'another card') + ' · fine if they’re in different teams'; info.append(n) }
       const btn = h('button', 'btn ' + (sel === cur ? 'dark' : 'gold') + ' big', sel === cur ? 'UNEQUIP' : 'EQUIP'); btn.disabled = !ok && sel !== cur
       btn.onclick = async () => { const r = await act('gearEquip', { key, slot, uid: sel === cur ? null : sel }); if (r.error) return; closeModal(); if (CUR === 'team') rerender(); else { afterGear(key); setTimeout(() => document.querySelector('.rig')?.classList.add('zap'), 60) } }

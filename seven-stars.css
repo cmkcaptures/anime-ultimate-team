@@ -1981,3 +1981,22 @@ body.s7 img:not([src]), body.s7 img[src=""] { visibility: hidden }
 .pn-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 35%, #121521 96%) }
 .s7-patch.has-hero header > :not(.pn-hero) { position: relative; z-index: 1 }
 .s7-patch.has-hero h2 { font-size: 6vh !important; text-shadow: 0 .4vh 2vh rgba(0,0,0,.8) }
+
+/* ---- squad filters + Team Aura labels ---- */
+body.s7 .sq-filt { display: flex; flex-wrap: wrap; align-items: center; gap: .8vh; margin: .4vh 0 1vh }
+body.s7 .sq-q, body.s7 .sq-aura { height: 3.4vh; padding: 0 1.2vh; border-radius: .4vh; border: 0; background: rgba(255,255,255,.07); color: #fff; font: 600 1.4vh Inter, sans-serif; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12) }
+body.s7 .sq-q { width: 22vh } body.s7 .sq-aura { cursor: pointer } body.s7 .sq-aura option { background: #12141f }
+body.s7 .sq-clear { height: 3.4vh; padding: 0 1.4vh; border: 0; border-radius: .4vh; cursor: pointer; font: 800 1.2vh Inter, sans-serif; letter-spacing: .1em; color: #ffcf3a; background: rgba(255,207,58,.1) }
+body.s7 .sq-w { display: contents } body.s7 .sq-w[hidden] { display: none }
+body.s7 .ssf-lbl { display: inline-flex; align-items: center; margin-right: .6vh; font: 800 1.1vh/1 Inter, sans-serif; letter-spacing: .14em; color: #ffcf3a; opacity: .85 }
+body.s7 .ssf-chips .ssf-lbl, body.s7 .ss-fcats .ssf-lbl { flex-basis: 100% }
+body.s7 .ss-squad-page .ss-coll { height: 20vh; flex-wrap: wrap; align-content: flex-start; row-gap: .4vh }
+body.s7 .ss-squad-page .sq-filt { order: -1; flex: 0 0 100%; flex-wrap: nowrap; margin: 0; overflow-x: auto; scrollbar-width: none }
+body.s7 .ss-squad-page .sq-filt > * { flex: 0 0 auto }
+body.s7 .ss-squad-page .ss-coll .ss-row, body.s7 .ss-squad-page .ss-collhd { height: 14.4vh }
+body.s7 .sq-wipe { margin-left: 1.2vh; padding: .4vh 1vh; border: 0; border-radius: .3vh; cursor: pointer; font: 800 1.05vh/1 Inter, sans-serif; letter-spacing: .1em; color: #ff8a8a; background: rgba(255,80,80,.12); box-shadow: inset 0 0 0 1px rgba(255,90,90,.35); vertical-align: middle }
+body.s7 .sq-wipe:hover { background: rgba(255,80,80,.22) }
+body.s7 .ss-squad-page .ss-coll .ss-row { flex: 1 1 0; min-width: 0 }
+body.s7 .ss-squad-page .sq-filt { gap: .5vh }
+body.s7 .ss-squad-page .sq-filt .ssf-seg button { padding: 0 .7vh; font-size: 1.05vh; min-width: 0 }
+body.s7 .ss-squad-page .sq-q { width: 15vh } body.s7 .ss-squad-page .sq-aura { max-width: 17vh; font-size: 1.15vh }
