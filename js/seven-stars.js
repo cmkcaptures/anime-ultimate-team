@@ -732,10 +732,10 @@ function nextFight() {
   return null
 }
 function closeProfile() { const o = document.querySelector('.ss-prof'); if (o) { o.classList.add('out'); setTimeout(() => o.remove(), 180) } }
-function openProfile(key) {
+function openProfile(key, formOn = false) {
   const raw = X.BYKEY[key]; if (!raw) return
-  const c = X.eff(raw), P = X.P(), inSquad = P.team.includes(c.key)
-  closeProfile()
+  const c0 = X.eff(raw), c = formOn ? formOf(c0) : c0, P = X.P(), inSquad = P.team.includes(c0.key)
+  const keep = document.querySelector('.ss-prof'); if (keep && keep.dataset.k === key) keep.remove(); else closeProfile()
   const o = document.createElement('div'); o.className = 'ss-prof r-' + rOf(c)
   o.innerHTML = `<div class="ss-prof-bd"></div>
     <div class="ss-prof-box glass ch2">
@@ -743,7 +743,7 @@ function openProfile(key) {
       <div class="ss-prof-art">${sCard(c, { key: false })}
         ${inSquad ? '<span class="ss-prof-tag">IN SQUAD</span>' : ''}</div>
       <div class="ss-prof-main">
-        <div class="ss-pn"><h2>${esc(c.name)}</h2><span class="ss-stars">${stars(c.dia)}</span></div>
+        <div class="ss-pn"><h2>${esc(c.name)}</h2><span class="ss-stars">${stars(c.dia)}</span></div>${c0.form ? `<div class="ssf-form ss-prof-form"><button class="${formOn ? '' : 'on'}" data-pform="0">BASE</button><button class="${formOn ? 'on' : ''}" data-pform="1">${esc(c0.form.name)}</button></div>` : ''}
         <div class="ss-prof-sub"><span class="ss-rr-big">${RNAME[c.r] || 'CARD'}</span>${S7_TIER[rOf(c)] ? `<span class="ss-tier">${S7_TIER[rOf(c)]}</span>` : ''}<span class="ss-ver">${esc(c.ver || '')}</span>
           <span class="chip ki">${esc(c.cls || c.role || 'FIGHTER')}</span>
           <span class="ss-prof-ovr"><small>OVR</small><b>${c.ovr || 0}</b></span></div>
@@ -777,6 +777,8 @@ function openProfile(key) {
     { const st = o.querySelector('.ss-prof-stats'); st ? st.after(up) : o.querySelector('.ss-prof-main').append(up) }
     const tb = up.querySelector('.ss-train'); if (tb) tb.onclick = async () => { tb.disabled = true; const r = await X.act('train', { key }); if (!r.error) { closeProfile(); setTimeout(() => openProfile(key), 200) } else tb.disabled = false }
   }
+  o.dataset.k = key
+  o.querySelectorAll('[data-pform]').forEach(b => b.onclick = () => openProfile(key, b.dataset.pform === '1'))
   o.querySelector('.ss-prof-x').onclick = closeProfile
   o.querySelector('.ss-prof-bd').onclick = closeProfile
   o.querySelectorAll('.ss-slot').forEach(s => s.onclick = () => X.toast('Gear comes to Seven Stars next'))
