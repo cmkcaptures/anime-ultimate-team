@@ -209,7 +209,7 @@ async function playEvent(ev) {
   if (ev.kind === "ultimate" && A?.sheet === 12) {
     try {
       if (!document.querySelector("link[data-sx]")) { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "../super-fx.css?v=sx24"; l.dataset.sx = "1"; document.head.append(l); }
-      const SX = await import("../js/super-fx.js?v=s7sig7bbb");
+      const SX = await import("../js/super-fx.js?v=s7sig7bbbb");
       await SX.superCut({ id: A.id, sigKey: A.id === "goku_ss" && ev.x4 ? "goku_ss_x4" : A.id, name: A.name.toUpperCase(), ver: A.form.toUpperCase(), url: "", sprite: spriteOf(A) }, ev.x4 ? "KAIOKEN ×4 KAMEHAMEHA" : A.ultimateName, "#ffd23a", !me, D ? { name: D.name, url: "", sprite: spriteOf(D) } : null, ev.damage, () => {}, !!ev.ko);
       return;
     } catch (e) { console.warn("super cutscene", e); }

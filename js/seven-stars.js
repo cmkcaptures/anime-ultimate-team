@@ -3,7 +3,7 @@
 import { thumbURL } from './cardkit.js?v=s7b8'
 import { GEAR_BASES, TIERS as GEAR_TIERS, gearIcon } from './gear.js?v=s7g3bb'
 import { gearFrameURL, GEAR_CLIP } from './gear-frame.js?v=claude-unique-1'
-import { superCut } from './super-fx.js?v=s7sig13xyzbcbbb'
+import { superCut } from './super-fx.js?v=s7sig13xyzbcbbbb'
 import { CHRONICLES, chronById, ENDING_COUNT, BOSS_AB } from './chronicle.js?v=s7ch4b'
 import { S7_ARCS, arcProgress, clearChapter } from './s7-arcs.js?v=a1bbb'
 import { S7_SAGAS, stageId, storyProgress, clearStage, sagaCleared, sagaOpen, stageOpen } from './s7-story.js?v=s7c4bb'
@@ -836,6 +836,7 @@ const freeReady = () => ((ST7().free || {}).charges || 0) > 0
 const pool = () => [...new Map(Object.values(X.BYKEY).filter(c => c && c.key && S7_RARITY[c.r] && !c.src && !c.ban).map(c => [c.key, c])).values()]
 // Rates per banner. 10x on Shenron guarantees at least one Legendary or better.
 const BANNERS = [
+  { id: 'p2j', pack: 'premium', name: 'THE FINAL THREE', tag: 'DOUBLE SUPREME · PART 2', sub: 'SUPREME Mastered UI Goku + SUPREME The Final Three (3%) · Legendary Jiren, Toppo, Kefla & Blue Evolved Vegeta', cost: 7500, rates: { X: 3, R: 40, L: 43, M: 14 }, col: '#c9b8ff', guarantee: true, feat: ['nx_goku_mui', 'nx_final_three', 'nx_jiren_lb', 'nx_toppo_god', 'nx_kefla', 'nx_vegeta_ssbe', 'nx_android18_top', 'nx_roshi_top', 'nx_krillin_top'], featRate: 50 },
   { id: 'p2i', pack: 'premium', name: 'PRIDE OF GT', tag: 'GT BANNER', sub: 'Legendary SSJ4 Vegeta + Super Support Pan', cost: 7500, rates: { R: 40, L: 45, M: 15 }, col: '#3a8cff', guarantee: true, feat: ['nx_vegeta_ssj4', 'nx_pan_gt_super'], featRate: 50 },
   { id: 'p2h', pack: 'premium', name: 'TOURNAMENT OF POWER', tag: 'SUPREME · PART 1', sub: 'SUPREME Ultra Instinct -Sign- Goku (3%) + Legendary Jiren & SSB Vegeta', cost: 7500, rates: { X: 3, R: 40, L: 45, M: 12 }, col: '#9fc8ff', guarantee: true, feat: ['nx_goku_ui_sign', 'nx_jiren_fp', 'nx_vegeta_ssb_top', 'nx_frieza_golden_top', 'nx_android17_top', 'nx_toppo', 'nx_gohan_top', 'nx_hit_top', 'nx_kale_berserk', 'nx_dyspo', 'nx_caulifla', 'nx_goku_top'], featRate: 50 },
   { id: 'p2g', pack: 'premium', name: 'HELL FIGHTERS', tag: 'POWERFUL OPPONENT BANNER', sub: 'Legendary Super 17 & Android 13 + Super Bojack', cost: 7500, rates: { R: 40, L: 45, M: 15 }, col: '#ff3a4a', guarantee: true, feat: ['nx_super17', 'nx_android13', 'nx_bojack_unbound'], featRate: 50 },

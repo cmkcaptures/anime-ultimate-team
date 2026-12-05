@@ -1,7 +1,7 @@
-import { S7, isTurnPve, installTurnSide, canTurnSwitch, turnSwitchLeaving, beginTurnSide, damageTurnGauge, fixedTurnHand, preserveRunHp, baselineTurnEnemies, choosePveLineup } from './pve-turns.js?v=ki13xbb'
+import { S7, isTurnPve, installTurnSide, canTurnSwitch, turnSwitchLeaving, beginTurnSide, damageTurnGauge, fixedTurnHand, preserveRunHp, baselineTurnEnemies, choosePveLineup } from './pve-turns.js?v=ki13xbbb'
 import { batchTax, batchDefense, batchTag, batchSpecial, batchUltimate, rewriteLethalHit, batchSupportSpecial } from './first-batch.js?v=balance-pass-1'
 import { chroniclePage } from './chronicle-ui.js?v=s7ch3bb'
-import { superCut, hasSuper } from './super-fx.js?v=s7sig13xyzbcbbb'
+import { superCut, hasSuper } from './super-fx.js?v=s7sig13xyzbcbbbb'
 import { ultraCut, victoryPose, teamCut } from './ult-fx.js?v=claude-ta-2'
 import { CRUCIBLE_STAGES, CRUCIBLE_ITEMS, crucibleReward, crucibleRewardText } from './crucible.js?v=claude-gshard'
 import { newGenBalance, newGenIntent, newGenFailed, newGenWarning } from './new-gen-zones.js?v=top1'
@@ -81,7 +81,7 @@ export const leadHits = (lead, c) => !!(lead && c && lead.cats.some(k => k === c
 const ROLE_TAG = { FIGHTER: 'Fighters', TANK: 'Tanks', SHOOTER: 'Shooters', ASSASSIN: 'Assassins', SUPPORT: 'Supports' }
 // Seven Stars categories (tags). Cards list theirs in card.cat; Leader Skill = card.lead (Dokkan-style),
 // Z Ability = card.aura (Legends-style: buffs allies with that tag, scaled by the card's diamonds).
-export const S7_CATS = ['Saiyans', 'Hybrid Saiyans', 'Earthlings', 'Majin', 'Gods', 'Namekians', 'Movie Bosses', 'Androids', 'Future Fighters', 'Daima', 'Dragon Ball', 'Fused Fighters', 'Kids', 'Regeneration', 'Son Family', 'Vegeta Family', 'Universe Reps', 'GT', 'Otherworld Fighters', 'Girls', 'Frieza Force', 'Movie Made', 'Powerful Opponent', 'Frost Demons', 'Movie Heroes', 'Pride Troopers']
+export const S7_CATS = ['Saiyans', 'Hybrid Saiyans', 'Earthlings', 'Majin', 'Gods', 'Namekians', 'Movie Bosses', 'Androids', 'Future Fighters', 'Daima', 'Dragon Ball', 'Fused Fighters', 'Kids', 'Regeneration', 'Son Family', 'Vegeta Family', 'Universe Reps', 'GT', 'Otherworld Fighters', 'Girls', 'Frieza Force', 'Movie Made', 'Powerful Opponent', 'Frost Demons', 'Movie Heroes', 'Pride Troopers', 'Final Three']
 export const AURA_PCT = (typeof window !== 'undefined' && !!window.AUT_NEXT) ? { 3: 6, 4: 8, 5: 10, 6: 12, 7: 15 } : { 3: 3, 4: 4, 5: 5, 6: 7, 7: 10 }, AURA_CAP = (typeof window !== 'undefined' && !!window.AUT_NEXT) ? 60 : 40
 export const tagsOf = c => ['S:' + c.anime, c.faction, ...(c.cat || []), ...(c.arch || []), ROLE_TAG[c.role] || 'Fighters']
 export const auraHits = (src, c) => !!(src && c && src.aura && src.aura.some(t => tagsOf(c).includes(t)))
@@ -278,6 +278,7 @@ function s7kOff(att, A, kind) {
   let m = s7buf(att, 'dmg') + s7sup(att, A, 'dmg') + (s7team(att, A)?.dmg || 0) + (att.s7ramp || 0)
   if (att.s7dodgeBonus) { m += att.s7dodgeBonus; att.s7dodgeBonus = 0 }
   m += att.s7dgStack || 0
+  if (k.rot && A) { const ph = (A.pveTurns || 0) % 3; if (ph === 0 && kind === 'strike') m += k.rot; if (ph === 1 && kind === 'blast') m += k.rot }
   const sk = k.onHit?.stack ? k.onHit : k.onLand?.stack ? k.onLand : null
   if (sk) { const st = Math.min(sk.stackMax || 30, sk.stack * (att.s7hits || 0)); m += kind === 'special' && sk === k.onHit ? st * 2 : st }
   return m
@@ -286,7 +287,8 @@ function s7kDef(def, D, att, kind) {
   const k = PE(def).s7k; if (!k) { const sd = s7sup(def, D, 'dr'); return sd ? Math.max(.55, 1 - sd / 100) : 1 }
   const bl = (k.blastDR && kind === 'blast' ? k.blastDR : 0) + (k.strikeDR && kind === 'strike' ? k.strikeDR : 0)
   const dr = s7buf(def, 'dr') + s7sup(def, D, 'dr') + (s7team(def, D)?.dr || 0) + (k.vsPO && (att.card.cat || []).includes('Powerful Opponent') ? k.vsPO : 0)
-  return Math.max(.5, 1 - (dr + bl) / 100) * (1 + s7buf(def, 'taken') / 100)
+  const rd = k.rot && D && (D.pveTurns || 0) % 3 === 2 ? k.rot : 0
+  return Math.max(.5, 1 - (dr + bl + rd) / 100) * (1 + s7buf(def, 'taken') / 100)
 }
 const s7dg = (def, D) => PE(def).s7k ? (s7team(def, D)?.dodge || 0) + s7buf(def, 'dodge') : 0
 function s7capKi(f, side, key, cap, n) {
@@ -299,19 +301,23 @@ function s7kAfterHit(att, def, A, D, r, kind) {
     const l = ka.onLand; if (l && (!l.kind || l.kind === kind)) { if (l.stack) att.s7hits = (att.s7hits || 0) + 1; if (l.heal) att.hp = Math.min(att.max, att.hp + Math.round(att.max * l.heal / 100)); if (A && l.ki) s7capKi(att, A, 's7lk', l.kiCap || 1, l.ki) }
     if (ka.spLeech && kind === 'special') att.hp = Math.min(att.max, att.hp + Math.round(r.dmg * ka.spLeech / 100))
     const dl = ka.drainLand; if (dl && D && D.ki > 0) { const turn = A?.pveTurns || 0; if (att.s7dlT !== turn) { att.s7dlT = turn; att.s7dl = 0 } if (att.s7dl < (dl.cap || 1)) { att.s7dl++; D.ki = Math.max(0, D.ki - (dl.ki || 1)); pasNote(att, (dl.name || 'KI DRAIN') + ' · -' + (dl.ki || 1) + ' KI') } }
+    const sh = ka.shred; if (sh && !def.ko) { def.s7shN = def.s7shN || 0; if (def.s7shN < (sh.max || 4)) { def.s7shN++; s7addBuff(def, { taken: sh.pct || 5, t: 99 }); pasNote(att, (sh.name || 'SHRED') + ' · -' + def.s7shN * (sh.pct || 5) + '% DR') } }
+    const kk = ka.onKill; if (kk && def.ko) { att.s7ramp = Math.min(kk.max || 30, (att.s7ramp || 0) + (kk.dmg || 15)); pasNote(att, (kk.name || 'ON A ROLL') + ' · +' + att.s7ramp + '%') }
+    const dh = ka.firstDouble; if (dh && !att.s7dhDone && !def.ko) { att.s7dhDone = 1; const x = Math.round(r.dmg * (dh.pct || 100) / 100); def.hp = Math.max(1, def.hp - x); att.dealt = (att.dealt || 0) + x; pasNote(att, (dh.name || 'DOUBLE HIT') + ' · ' + x.toLocaleString()) }
     const fu = ka.followUp; if (fu && (!fu.kind || fu.kind === kind) && !def.ko) { const x = Math.round(r.dmg * fu.pct / 100); def.hp = Math.max(1, def.hp - x); att.dealt = (att.dealt || 0) + x; pasNote(att, (fu.name || 'FOLLOW-UP') + ' · ' + x.toLocaleString()) }
   }
   const kd = PE(def).s7k
   if (kd && r.dmg > 0 && !def.ko) {
     if (kd.onBlast && kind === 'blast' && D) s7capKi(def, D, 's7bk', kd.onBlast.kiCap || 1, kd.onBlast.ki || 1)
     const o = kd.onHit; if (o) { if (D && o.ki) s7capKi(def, D, 's7hk', o.kiCap || 1, o.ki); if (o.stack) def.s7hits = (def.s7hits || 0) + 1 }
+    const bh = kd.bigHit; if (bh && r.dmg >= def.max * (bh.at || .25)) { if (D) D.ki = Math.min(10, D.ki + (bh.ki || 2)); def.s7ramp = Math.min(bh.max || 30, (def.s7ramp || 0) + (bh.dmg || 10)); pasNote(def, (bh.name || 'PRIDE') + ' · +' + def.s7ramp + '% DMG') }
     const cn = kd.counter; if (cn && !att.ko && rnd(D || A) * 100 < (cn.pct || 30)) { const x = Math.round(r.dmg * (cn.mult || .6)); att.hp = Math.max(1, att.hp - x); def.dealt = (def.dealt || 0) + x; pasNote(def, (cn.name || 'COUNTER') + ' · ' + x.toLocaleString()) }
     const l = kd.lowHp; if (l && !def.s7lowDone && def.hp / def.max <= (l.at || .5)) {
       def.s7lowDone = 1; if (l.heal) def.hp = Math.min(def.max, def.hp + Math.round(def.max * l.heal / 100)); if (D && l.ki) D.ki = Math.min(10, D.ki + l.ki)
       s7addBuff(def, { dmg: l.dmg || 0, taken: l.taken || 0, t: l.t || 2 }, l.name)
     }
   }
-  if (kd?.afterDodge && /DODG/.test(r.miss || '') && !def.ko) { const o = kd.afterDodge; def.s7dodgeBonus = o.dmg || 0; if (o.stack) def.s7dgStack = Math.min(o.stackMax || 30, (def.s7dgStack || 0) + o.stack); if (o.steal && A) A.ki = Math.max(0, (A.ki || 0) - o.steal); if (D && o.ki) s7capKi(def, D, 's7dk', o.kiCap || 1, o.ki); pasNote(def, o.name || 'COUNTER READY') }
+  if (kd?.afterDodge && /DODG/.test(r.miss || '') && !def.ko) { const o = kd.afterDodge; def.s7dodgeBonus = o.dmg || 0; if (o.stack) def.s7dgStack = Math.min(o.stackMax || 30, (def.s7dgStack || 0) + o.stack); if (o.steal && A) A.ki = Math.max(0, (A.ki || 0) - o.steal); if (D && o.ki) s7capKi(def, D, 's7dk', o.kiCap || 1, o.ki); if (o.hit && !att.ko) { const x = Math.round(att.max * o.hit / 100); att.hp = Math.max(1, att.hp - x); def.dealt = (def.dealt || 0) + x; pasNote(def, (o.name || 'COUNTER') + ' · ' + x.toLocaleString()) } else pasNote(def, o.name || 'COUNTER READY') }
   if (def.ko && D && !def.s7koSeen) { def.s7koSeen = 1; const tc = PE(def).s7k?.torch; if (tc) { D.ki = Math.min(10, D.ki + (tc.ki || 0)); for (const g of D.team) if (g !== def && !g.ko) s7addBuff(g, { dmg: tc.dmg || 0, t: tc.t || 2 }); pasNote(def, tc.name) } for (const g of D.team) { const a = PE(g).s7k?.allyKO; if (a && g !== def && !g.ko && !g.s7akoDone) { g.s7akoDone = 1; D.ki = Math.min(10, D.ki + (a.ki || 0)); s7addBuff(g, { dmg: a.dmg || 0, t: a.t || 2 }, a.name) } } }
 }
 const pasNote = (f, extra) => {
@@ -1735,6 +1741,48 @@ function ultimate(B, who, choice) {
       H(d, base * 1.4, true)
       if (ev.hits.some(x => x.t.ko)) { const nx = alive(foe).find(t => t !== d); if (nx) H(nx, base * .45, true, { area: true }); me.ki = Math.min(KI_MAX, me.ki + 2); pasNote(a, 'FOR THE FUTURE · +2 KI') }
       else pasNote(a, 'MASTER & STUDENT')
+      return finish()
+    }
+    if (sig === 'silverdragon') {
+      // SILVER DRAGON FLASH - Mastered Ultra Instinct: an undodgeable silver rush, then his body dodges the whole next turn.
+      H(d, base * 2.0, true, { noDodge: true })
+      a.s7dodgeNext = Math.max(a.s7dodgeNext || 0, 3)
+      pasNote(a, ev.hits.some(x => x.t.ko) ? 'MASTERED · SILVER DRAGON' : 'MASTERED · DODGING EVERYTHING')
+      return finish()
+    }
+    if (sig === 'finalthree') {
+      // FINAL THREE COMBINATION - Goku, Frieza and 17 hit as one. Undodgeable, +30% against a Powerful Opponent.
+      const po = (d.card.cat || []).includes('Powerful Opponent')
+      H(d, base * 2.2 * (po ? 1.3 : 1), true, { noDodge: true })
+      pasNote(a, po ? 'UNIVERSE 7 TOGETHER · +30% VS POWERFUL OPPONENT' : 'UNIVERSE 7 TOGETHER')
+      return finish()
+    }
+    if (sig === 'powerimpactod') {
+      // POWER IMPACT OVERDRIVE - Jiren past his limit. Through Guard once he is below half HP.
+      const lim = a.hp / a.max < .5
+      H(d, base * 1.6, lim)
+      pasNote(a, lim ? 'LIMIT BROKEN · THROUGH GUARD' : 'POWER IMPACT OVERDRIVE')
+      return finish()
+    }
+    if (sig === 'hakai') {
+      // HAKAI - Toppo's destruction energy: x1.7 and every buff on the target is erased.
+      H(d, base * 1.7, true)
+      if (!d.ko) d.s7b = (d.s7b || []).filter(x => (x.taken || 0) > 0)
+      pasNote(a, 'HAKAI · BUFFS ERASED')
+      return finish()
+    }
+    if (sig === 'finalexplosion') {
+      // FINAL EXPLOSION - Blue Evolved Vegeta throws everything. Through Guard, x2.0 when he is below 30% HP.
+      const last = a.hp / a.max < .3
+      H(d, base * (last ? 2.0 : 1.6), true)
+      pasNote(a, last ? 'PRIDE OF THE PRINCE · x2.0' : 'FINAL EXPLOSION')
+      return finish()
+    }
+    if (sig === 'gigaray') {
+      // GIGANTIC RAY - Kefla's wide blast, +30% against an enemy under half HP.
+      const hurt = d.hp / d.max < .5
+      H(d, base * 1.5 * (hurt ? 1.3 : 1), true)
+      pasNote(a, hurt ? 'GIGANTIC RAY · +30%' : 'GIGANTIC RAY')
       return finish()
     }
     if (sig === 'instinctkame') {
