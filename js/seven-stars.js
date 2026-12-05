@@ -365,6 +365,31 @@ function swapPicker(slot) {
   o.onclick = e => { if (e.target === o) o.remove() }
   draw(); document.body.append(o)
 }
+// TEAM SYNERGY: one readable verdict on the squad - who the leader boosts, what each Z Ability (team aura)
+// reaches, the squad bond, and plain hints for what's missing. Sits at the top of the squad panel.
+function synergyBlock(team) {
+  const T = team.map(c => c || null), F = T.filter(Boolean)
+  if (!F.length) return ''
+  const L = T[0], lead = L && L.lead, nm = c => esc(c.name.split(' ')[0])
+  const boosted = F.filter(c => lead && X.leadHits(lead, c)), unboosted = F.filter(c => !boosted.includes(c))
+  const AB = X.teamAuras ? X.teamAuras(T) : T.map(() => 0)
+  const auraRows = F.filter(c => (c.aura || []).length).map(s => { const hit = F.filter(c => c !== s && X.auraHits(s, c)); return { s, hit, of: F.length - 1 } })
+  const bond = X.squadBond ? X.squadBond(T) : { n: 0, tier: 0 }
+  const leadPct = F.length ? boosted.length / F.length : 0, auraAvg = F.length ? AB.filter((x, i) => T[i]).reduce((a, b) => a + b, 0) / F.length : 0
+  const score = Math.round(leadPct * 55 + Math.min(1, auraAvg / 30) * 30 + bond.tier / 3 * 15)
+  const [gr, gc] = score >= 85 ? ['S', '#ffd23f'] : score >= 70 ? ['A', '#5dff9c'] : score >= 50 ? ['B', '#5ad1ff'] : score >= 30 ? ['C', '#ff9a3c'] : ['D', '#ff5a6a']
+  const tips = []
+  if (!lead) tips.push('Your leader has no Leader Skill - put a Legendary or Supreme in the leader slot.')
+  else if (unboosted.length) tips.push(unboosted.map(nm).join(', ') + (unboosted.length > 1 ? ' aren’t' : ' isn’t') + ' boosted by the leader (' + esc(lead.cats.join(' / ')) + ').')
+  for (const r of auraRows) if (!r.hit.length && r.of) tips.push(nm(r.s) + '’s Z Ability (' + esc(r.s.aura.join(' & ')) + ') boosts nobody on this team.')
+  if (F.length < 6) tips.push('Fill all 6 slots - empty options are free power left on the table.')
+  if (bond.tier < 3 && bond.tag) tips.push((bond.tier ? 'Bond ' + bond.tier + '/3' : 'No squad bond yet') + ' - ' + (6 - bond.n > 0 ? (({ 0: 4, 1: 5, 2: 6 })[bond.tier] - bond.n) + ' more ' + esc(bond.tag) + ' fighter' + ((({ 0: 4, 1: 5, 2: 6 })[bond.tier] - bond.n) > 1 ? 's' : '') + ' for the next tier.' : ''))
+  return `<div class="ss-syn"><div class="syn-top"><i class="syn-gr" style="--gc:${gc}">${gr}</i><div><span class="lab">TEAM SYNERGY</span><b>${score >= 85 ? 'Perfect fit' : score >= 70 ? 'Strong' : score >= 50 ? 'Decent' : score >= 30 ? 'Loose' : 'No synergy'}</b></div><em>${score}/100</em></div>
+    <div class="syn-row"><span>LEADER ${lead ? '+' + lead.pct + '%' : 'SKILL'}</span><div class="syn-chips">${T.map((c, i) => c ? `<i class="${lead && X.leadHits(lead, c) ? 'on' : 'off'}" title="${esc(c.name)}">${nm(c)}</i>` : '').join('')}</div><b>${boosted.length}/${F.length}</b></div>
+    ${auraRows.map(r => `<div class="syn-row"><span>Z · ${nm(r.s)}</span><small>${esc(r.s.aura.join(' & '))}</small><b class="${r.hit.length ? '' : 'bad'}">${r.hit.length}/${r.of}</b></div>`).join('')}
+    <div class="syn-row"><span>SQUAD BOND</span><small>${bond.tag ? esc(bond.tag) + ' ×' + bond.n : '—'}</small><b class="${bond.tier ? '' : 'bad'}">${bond.tier ? 'TIER ' + bond.tier + (bond.dr ? ' · −' + bond.dr + '% DMG' : '') : 'NONE'}</b></div>
+    ${tips.length ? `<ul class="syn-tips">${tips.slice(0, 4).map(t => `<li>${t}</li>`).join('')}</ul>` : '<p class="syn-ok">Everything is linked up - nothing missing.</p>'}</div>`
+}
 function squad(el) {
   const P = X.P(), team = squadCards(), lead = team[0], presets = (X.presets && X.presets()) || []
   el.classList.add('ss-page', 'ss-squad-page')
@@ -399,6 +424,8 @@ function squad(el) {
     <div class="ss-bench"><div class="ss-kick">LINEUP OPTIONS &nbsp;${team.slice(3, 6).filter(Boolean).length} / 3</div>
       <div class="ss-rowb">${[3, 4, 5].map(i => slot(i)).join('')}</div></div>
     <aside class="ss-panel glass ch2">
+      <div class="ss-pow"><span>SQUAD POWER</span><b data-count="${power}">0</b></div>
+      ${synergyBlock(team)}
       <div class="ss-pn"><h2>${esc(lead?.name || '—')}</h2>${lead ? '<span class="ss-badge">LEADER</span>' : ''}</div>
       <div style="display:flex;gap:.6vw;align-items:center"><span class="ss-ver">${esc(lead?.ver || '')}</span><span class="ss-stars">${stars(lead?.dia)}</span></div>
       <div class="ss-rig7"></div>
@@ -407,8 +434,6 @@ function squad(el) {
       <div class="ss-z"><span class="lab cy">Z ABILITY</span><p>${esc((lead?.pas?.d || '').split('Z Ability:')[1] || '—')}</p></div>${lead?.kit ? `<div class="ss-z"><span class="lab cy">PASSIVE</span><p>${esc(lead.kit)}</p></div>` : ''}
       ${colourBlock(lead)}
       ${sigBlock(lead)}
-      <div class="ss-pow"><span>SQUAD POWER</span><b data-count="${power}">0</b></div>
-      <div class="ss-boost">+${LI.lead ? LI.lead.pct : 0}% TEAM BOOST · ${LI.n}/3 BOOSTED</div>
       <div class="qol-row"><button class="ss-btn y ss-save"><b>SAVE SQUAD</b></button><button class="ss-btn c ss-rename"><b>RENAME</b></button></div></aside>
     <div class="ss-vig"></div>${bottomNav('team')}`
   el.querySelectorAll('[data-slot]').forEach(s => s.onclick = () => { SEL = +s.dataset.slot; swapPicker(SEL) })

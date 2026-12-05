@@ -2491,3 +2491,18 @@ html body.s7 .dz-tabs { max-width: calc(100% - 6vw); overflow-x: auto; scrollbar
 html body.s7 .dz-tabs::-webkit-scrollbar { display: none }
 html body.s7 .dz-tabs .ss-btn { flex: none }
 html body.s7 .dz-side .ss-btn b { font-size: 1.8vh; letter-spacing: .1em }
+
+/* team synergy panel (squad screen) */
+.ss-syn { margin: .4vh 0 1vh; padding: 1vh .8vw; background: linear-gradient(160deg,#0d1a33cc,#081022cc); border: 1px solid #5ad1ff33; border-radius: 4px; display: grid; gap: .55vh }
+.syn-top { display: flex; align-items: center; gap: .7vw }
+.syn-top .syn-gr { font-style: normal; width: 4.6vh; height: 4.6vh; display: grid; place-items: center; font: 900 3vh var(--disp, inherit); color: #0a0f1c; background: var(--gc); clip-path: polygon(12% 0,100% 0,88% 100%,0 100%) }
+.syn-top b { display: block; font-size: 2vh; color: #fff; letter-spacing: .04em }
+.syn-top em { margin-left: auto; font-style: normal; font-weight: 800; color: #9fb4d8; font-size: 1.6vh }
+.syn-row { display: flex; align-items: center; gap: .5vw; font-size: 1.35vh; color: #cfe1ff; border-top: 1px solid #ffffff10; padding-top: .45vh }
+.syn-row > span { font-weight: 800; letter-spacing: .06em; color: #9fe4ff; white-space: nowrap }
+.syn-row small { color: #9fb4d8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0 }
+.syn-row b { margin-left: auto; color: #5dff9c; font-weight: 900; white-space: nowrap } .syn-row b.bad { color: #ff6a7a }
+.syn-chips { display: flex; flex-wrap: wrap; gap: .25vw; flex: 1 } .syn-chips i { font-style: normal; font-size: 1.15vh; font-weight: 800; padding: .1vh .4vw; border-radius: 2px }
+.syn-chips i.on { background: #5dff9c26; color: #8dffb8; border: 1px solid #5dff9c55 } .syn-chips i.off { background: #ff5a6a1f; color: #ff9aa5; border: 1px solid #ff5a6a55; text-decoration: line-through }
+.syn-tips { margin: .3vh 0 0; padding-left: 1.1vw; font-size: 1.3vh; color: #ffd9a0; display: grid; gap: .3vh } .syn-ok { margin: .2vh 0 0; font-size: 1.3vh; color: #8dffb8 }
+@media (max-width:600px) { .ss-syn { padding: 10px 12px; gap: 6px } .syn-top .syn-gr { width: 40px; height: 40px; font-size: 24px } .syn-top b { font-size: 16px } .syn-top em { font-size: 13px } .syn-row { font-size: 12px; gap: 6px; padding-top: 5px } .syn-chips i { font-size: 11px; padding: 1px 5px } .syn-tips, .syn-ok { font-size: 12px; padding-left: 16px } }
