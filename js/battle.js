@@ -1,7 +1,7 @@
 import { S7, isTurnPve, installTurnSide, canTurnSwitch, turnSwitchLeaving, beginTurnSide, damageTurnGauge, fixedTurnHand, preserveRunHp, baselineTurnEnemies, choosePveLineup } from './pve-turns.js?v=ki13xbb'
 import { batchTax, batchDefense, batchTag, batchSpecial, batchUltimate, rewriteLethalHit, batchSupportSpecial } from './first-batch.js?v=balance-pass-1'
 import { chroniclePage } from './chronicle-ui.js?v=s7ch3bb'
-import { superCut, hasSuper } from './super-fx.js?v=s7sig13xyzbcbb'
+import { superCut, hasSuper } from './super-fx.js?v=s7sig13xyzbcbbb'
 import { ultraCut, victoryPose, teamCut } from './ult-fx.js?v=claude-ta-2'
 import { CRUCIBLE_STAGES, CRUCIBLE_ITEMS, crucibleReward, crucibleRewardText } from './crucible.js?v=claude-gshard'
 import { newGenBalance, newGenIntent, newGenFailed, newGenWarning } from './new-gen-zones.js?v=top1'
@@ -1760,6 +1760,13 @@ function ultimate(B, who, choice) {
       const po = (d.card.cat || []).includes('Powerful Opponent')
       H(d, base * 1.4 * (po ? 1.3 : 1), true)
       if (ev.hits.some(x => x.t.ko)) { me.ki = Math.min(KI_MAX, me.ki + 3); pasNote(a, 'PRINCE OF SAIYANS · +3 KI') } else pasNote(a, po ? 'FINAL FLASH · +30% VS POWERFUL OPPONENT' : 'FINAL FLASH')
+      return finish()
+    }
+    if (sig === 'finalshine') {
+      // FINAL SHINE ATTACK - SSJ4 Vegeta's green-white wave through Guard. Harder with another GT / SSJ4 fighter beside him.
+      const pal = me.team.some(g => g !== a && !g.ko && (g.card.cat || []).some(c => c === 'GT' || c === 'Super Saiyan 4'))
+      H(d, base * 1.65 * (pal ? 1.3 : 1), true)
+      if (ev.hits.some(x => x.t.ko)) { me.ki = Math.min(KI_MAX, me.ki + 3); pasNote(a, 'FINAL SHINE · +3 KI') } else pasNote(a, pal ? 'SAIYAN BOND · +30%' : 'FINAL SHINE ATTACK')
       return finish()
     }
     if (sig === 'gogeta4') {

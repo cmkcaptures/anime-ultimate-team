@@ -635,6 +635,28 @@ export const SIG = {
         E.orb(tx, ty, H * (.15 + .8 * ie), GOLD, a * .55); E.orb(tx, ty, H * (.07 + .45 * ie), YEL, a * .85); E.orb(tx, ty, H * (.04 + .25 * ie), WH, a)
         E.ring(tx, ty, H * 1.3 * ie, 26, CY, 14, (1 - ie) * a); E.rays(tx, ty, GOLD, a * .75 * (1 - imp * .5), t, 100)
         if (imp > .7) { g.save(); g.fillStyle = rgba(WH, (imp - .7) / .3 * a * .8); g.fillRect(0, 0, W, H); g.restore() } } } },
+  nx_vegeta_ssj4: { col: '#5aff7a', long: 1, clearTitle: true, quote: '"Final Shine… ATTACK!!"',
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // crimson SSJ4 aura, a green-white sphere in one open palm, then a wide green wave
+      const g = E.g, RED = [255, 60, 70], GRN = [90, 255, 120], LIM = [200, 255, 190], WH = [255, 255, 255]
+      const ch = ease.out(seg(p, 0, .5)), hush = seg(p, .5, .58), fire = ease.out(seg(p, .58, .82)), imp = seg(p, .82, 1)
+      const hx = cx + H * .26, hy = cy
+      if (p < .6) { E.aura(cx, cy, H * .38, H * .8, RED, t, a * ch * (1 - hush))
+        for (let i = 0; i < 5; i++) E.add({ x: cx + (R() - .5) * H * .6, y: cy + H * .3, vx: (R() - .5) * 2, vy: -10 - R() * 8, s: 2.2, d: .04, c: R() < .3 ? GRN : RED })
+        const r0 = H * (.02 + .09 * ch) * (1 - .5 * hush)
+        for (let i = 0; i < 7; i++) { const an = R() * 6.283, d = H * (.2 + R() * .25); E.add({ x: hx + Math.cos(an) * d, y: hy + Math.sin(an) * d, vx: -Math.cos(an) * 11, vy: -Math.sin(an) * 11, s: 2, d: .05, f: 1, c: R() < .5 ? WH : GRN }) }
+        for (let q = 0; q < 2; q++) { const an = R() * 6.283; E.bolt(hx, hy, hx + Math.cos(an) * r0 * 2.6, hy + Math.sin(an) * r0 * 2.6, LIM, a * .8, 5, 14) }
+        E.orb(hx, hy, r0 * 2, GRN, a * .6); E.orb(hx, hy, r0, LIM, a); E.orb(hx, hy, r0 * .5, WH, a)
+        if (p < .5) E.text('FINAL SHINE…', W * .5, H * .16, 112 * ease.back(seg(p, .04, .12)), GRN, a, -.04) }
+      if (hush > 0 && fire < 1) { g.save(); g.fillStyle = rgba([0, 0, 0], .65 * a * (hush - fire)); g.fillRect(0, 0, W, H); g.restore() }
+      if (fire > 0) { const len = (W + 80 - hx) * fire, base = H * .4
+        if (fire < .15) { g.save(); g.fillStyle = rgba(LIM, (1 - fire / .15) * .8 * a); g.fillRect(0, 0, W, H); g.restore() }
+        E.beam(hx, hy, len, base, t, a * (1 - imp * .6), [[2, GRN, .16], [1.4, GRN, .45], [.9, LIM, .85], [.4, WH, 1]])
+        for (let i = 0; i < 8; i++) E.add({ x: hx + R() * len, y: hy + (R() - .5) * base * 1.3, vx: 26 + R() * 10, vy: (R() - .5) * 5, s: 2.2, d: .05, c: R() < .3 ? RED : WH })
+        if (p < .74) E.text('ATTACK!!', W * .5, H * .16, 150 * ease.back(seg(p, .58, .66)), WH, a, -.05) }
+      if (imp > 0) { const ie = ease.out(imp)
+        E.orb(tx, ty, H * (.15 + .8 * ie), GRN, a * .55); E.orb(tx, ty, H * (.07 + .45 * ie), LIM, a * .85); E.orb(tx, ty, H * (.04 + .25 * ie), WH, a)
+        E.ring(tx, ty, H * 1.3 * ie, 26, GRN, 14, (1 - ie) * a); E.ring(tx, ty, H * 1 * ie, 18, RED, 8, (1 - ie) * a); E.rays(tx, ty, GRN, a * .75 * (1 - imp * .5), t, 100)
+        if (imp > .7) { g.save(); g.fillStyle = rgba(WH, (imp - .7) / .3 * a * .8); g.fillRect(0, 0, W, H); g.restore() } } } },
   nx_gogeta_ssj4: { col: '#4ff0ff', supreme: 1, long: 1, clearTitle: true, quote: '"Big Bang… KAMEHAMEHA!!"', timeline: { cut: 420, atk: 2300, hit: 5600, out: 6900, end: 7500 },
     draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // SUPREME: crimson power-up, a planet-sized sphere, a dead-silent beat, then the beam that ends the fight
       const g = E.g, RED = [255, 40, 60], CY = [80, 240, 255], ICE = [200, 250, 255], WH = [255, 255, 255], GOLD = [255, 215, 110]
