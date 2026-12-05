@@ -3,7 +3,7 @@
 import { thumbURL } from './cardkit.js?v=s7b8'
 import { GEAR_BASES, TIERS as GEAR_TIERS, gearIcon } from './gear.js?v=s7g3'
 import { gearFrameURL, GEAR_CLIP } from './gear-frame.js?v=claude-unique-1'
-import { superCut } from './super-fx.js?v=s7sig13'
+import { superCut } from './super-fx.js?v=s7sig13x'
 import { CHRONICLES, chronById, ENDING_COUNT, BOSS_AB } from './chronicle.js?v=s7ch4'
 import { S7_SAGAS, stageId, storyProgress, clearStage, sagaCleared, sagaOpen, stageOpen } from './s7-story.js?v=s7c4'
 
@@ -785,6 +785,8 @@ const freeReady = () => ((ST7().free || {}).charges || 0) > 0
 const pool = () => [...new Map(Object.values(X.BYKEY).filter(c => c && c.key && S7_RARITY[c.r] && !c.src && !c.ban).map(c => [c.key, c])).values()]
 // Rates per banner. 10x on Shenron guarantees at least one Legendary or better.
 const BANNERS = [
+  { id: 'p2f', pack: 'premium', name: 'ZERO MORTALS', tag: 'DUAL BANNER · FUTURE', sub: 'Legendary Goku Black + Super Supports: Future Trunks & Zamasu', cost: 7500, rates: { R: 40, L: 45, M: 15 }, col: '#ff4ad8', guarantee: true, feat: ['nx_goku_black', 'nx_trunks_future_sword', 'nx_zamasu'], featRate: 50 },
+  { id: 'p2e', pack: 'premium', name: 'FUSION REBORN', tag: 'DUAL BANNER · SUPREME · MOVIE', sub: 'SUPREME Super Gogeta (3%) + Legendary SSJ2 Gohan (Bojack Unbound)', cost: 7500, rates: { X: 3, R: 40, L: 45, M: 12 }, col: '#4fb8ff', guarantee: true, feat: ['nx_gogeta_super', 'nx_gohan_ssj2_bojack'], featRate: 50 },
   { id: 'p2d', pack: 'premium', name: 'WRATH OF THE DRAGON', tag: 'SUPREME · MOVIE', sub: 'SUPREME SSJ3 Goku (3%) + Super Hirudegarn', cost: 7500, rates: { X: 3, R: 40, L: 45, M: 12 }, col: '#ffc21a', guarantee: true, feat: ['nx_goku_ssj3_dragon', 'nx_hirudegarn_super'], featRate: 50 },
   { id: 'p2c', pack: 'premium', name: 'EMPEROR & PERFECTION', tag: 'DUAL BANNER · NEW', sub: 'New Supers: 100% Full Power Frieza + Perfect Cell · Warrior First Form Cell', cost: 7500, rates: { R: 40, L: 45, M: 15 }, col: '#a64dff', guarantee: true, feat: ['nx_frieza_100', 'nx_cell_perfect', 'nx_cell_absorb'], featRate: 50 },
   { id: 'p2b', pack: 'premium', name: 'FUSION OF THE DRAGON', tag: 'FIRST SUPREME', sub: 'SUPREME Super Saiyan 4 Gogeta (3%) + Warrior Red Shenron', cost: 7500, rates: { X: 3, R: 40, L: 45, M: 12 }, col: '#ff2a3a', guarantee: true, feat: ['nx_gogeta_ssj4', 'nx_shenron_red'], featRate: 50 },

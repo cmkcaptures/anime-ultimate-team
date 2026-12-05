@@ -418,6 +418,72 @@ export const SIG = {
         E.orb(tx, ty, H * (.12 + .9 * ie), GOLD, a * .6); E.orb(tx, ty, H * (.06 + .5 * ie), WH, a)
         E.ring(tx, ty, H * 1.3 * ie, 28, GOLD, 16, (1 - ie) * a); E.rays(tx, ty, GOLD, a * .8, t, 110)
         if (imp > .6) { g.save(); g.fillStyle = rgba(WH, (imp - .6) / .4 * a); g.fillRect(0, 0, W, H); g.restore() } } } },
+  nx_gogeta_super: { col: '#4fb8ff', supreme: 1, long: 1, clearTitle: true, quote: '"Soul… PUNISHER!!"', timeline: { cut: 420, atk: 2300, hit: 5800, out: 7000, end: 7600 },
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // SUPREME: gold aura, one hand raised, a prismatic sun of pure light, a hush, then the light rains down and purifies
+      const g = E.g, GOLD = [255, 210, 70], WH = [255, 255, 255], BLU = [80, 190, 255], PRISM = [[255, 80, 120], [255, 170, 60], [255, 240, 90], [90, 255, 160], [80, 200, 255], [170, 110, 255]]
+      const ox = cx - H * .02, oy = H * .16
+      const pw = ease.out(seg(p, 0, .2)), ch = ease.out(seg(p, .16, .52)), hush = seg(p, .52, .6), fall = ease.inout(seg(p, .6, .8)), imp = seg(p, .8, 1)
+      // A. golden aura and a halo over his head
+      if (p < .62) { E.aura(cx, cy, H * (.34 + .1 * pw), H * (.82 + .1 * pw), GOLD, t, a * pw * (1 - hush))
+        g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = rgba(GOLD, .9 * a * pw); g.lineWidth = 4; g.shadowColor = rgba(GOLD, 1); g.shadowBlur = 16; g.beginPath(); g.ellipse(cx, cy - H * .36, H * .06, H * .016, 0, 0, 7); g.stroke(); g.restore()
+        for (let i = 0; i < 6; i++) E.add({ x: cx + (R() - .5) * H * .5, y: cy + H * .35, vx: (R() - .5) * 2, vy: -13 - R() * 9, s: 2.2, d: .03, c: R() < .3 ? WH : GOLD })
+        if (p < .22) E.text('SOUL…', W * .5, H * .3, 120 * ease.back(seg(p, .02, .1)), GOLD, a * (1 - seg(p, .18, .22)), -.04) }
+      // B. the prismatic sun gathers above his raised hand: rays in every colour, floating orbs drawn in
+      if (p > .16 && p < .62) { const r0 = H * (.02 + .1 * ch) * (1 - .6 * hush)
+        g.save(); g.globalCompositeOperation = 'lighter'
+        for (let i = 0; i < 18; i++) { const an = i / 18 * 6.283 + t * .0006, col = PRISM[i % 6], L = H * (.5 + .4 * ch) * (1 - hush)
+          g.strokeStyle = rgba(col, .35 * a * ch); g.lineWidth = 10 + 14 * ch; g.beginPath(); g.moveTo(ox, oy); g.lineTo(ox + Math.cos(an) * L * 2, oy + Math.sin(an) * L * 2); g.stroke() }
+        g.restore()
+        for (let i = 0; i < 8; i++) { const an = R() * 6.283, d = H * (.25 + R() * .3); E.add({ x: ox + Math.cos(an) * d, y: oy + Math.sin(an) * d, vx: -Math.cos(an) * 13, vy: -Math.sin(an) * 13, s: 3, d: .05, f: 1, c: PRISM[(R() * 6) | 0] }) }
+        E.orb(ox, oy, r0 * 2.2, BLU, a * .5); E.orb(ox, oy, r0 * 1.3, [255, 220, 255], a); E.orb(ox, oy, r0 * .6, WH, a)
+        E.ring(ox, oy, r0 * 3, 0, PRISM[((t / 120) | 0) % 6], 3, a * ch * .8) }
+      // C. the hush: the world dims, the sun shrinks to one white star
+      if (hush > 0 && fall < 1) { g.save(); g.fillStyle = rgba([0, 0, 0], .7 * a * (hush - fall)); g.fillRect(0, 0, W, H); g.restore()
+        if (fall === 0) { E.orb(ox, oy, H * .025, WH, a); E.ring(ox, oy, H * .3 * (1 - hush) + 4, 0, WH, 3, a * hush) } }
+      // D. it falls: a prismatic column drops onto the target
+      if (fall > 0) { const y = oy + (ty - oy) * fall, x = ox + (tx - ox) * fall
+        if (fall < .15) { g.save(); g.fillStyle = rgba(WH, (1 - fall / .15) * .85 * a); g.fillRect(0, 0, W, H); g.restore() }
+        g.save(); g.globalCompositeOperation = 'lighter'
+        for (let k = 0; k < 6; k++) { const w = H * (.18 - k * .022); g.strokeStyle = rgba(PRISM[k], .5 * a); g.lineWidth = w; g.beginPath(); g.moveTo(ox, oy); g.lineTo(x, y); g.stroke() }
+        g.strokeStyle = rgba(WH, a); g.lineWidth = H * .04; g.beginPath(); g.moveTo(ox, oy); g.lineTo(x, y); g.stroke(); g.restore()
+        E.orb(x, y, H * .14, [255, 220, 255], a); E.orb(x, y, H * .07, WH, a)
+        for (let i = 0; i < 10; i++) E.add({ x: x + (R() - .5) * H * .2, y: y + (R() - .5) * H * .2, vx: (R() - .5) * 14, vy: (R() - .5) * 14, s: 2.6, d: .05, c: PRISM[(R() * 6) | 0] })
+        E.text('PUNISHER!!', W * .5, H * .16, 150 * ease.back(seg(p, .6, .68)), WH, a * (1 - seg(p, .86, .9)), -.06) }
+      // E. purification: the target sinks into a rainbow sun, then white-out
+      if (imp > 0) { const ie = ease.out(imp)
+        for (let k = 0; k < 6; k++) E.ring(tx, ty, H * (1.5 - k * .12) * ie, 26 - k * 2, PRISM[k], 10, (1 - ie) * a)
+        E.orb(tx, ty, H * (.12 + .8 * ie), [255, 220, 255], a * .6); E.orb(tx, ty, H * (.06 + .45 * ie), WH, a)
+        E.rays(tx, ty, GOLD, a * .8 * (1 - imp * .5), t, 110)
+        if (imp > .6) { g.save(); g.fillStyle = rgba(WH, (imp - .6) / .4 * a); g.fillRect(0, 0, W, H); g.restore() } } } },
+  nx_goku_black: { col: '#ff4ad8', long: 1, clearTitle: true, quote: '"Behold, the light of a god."',
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // a black sphere eats the light around it, then a black-and-rosé wave
+      const PINK = [255, 70, 200], VIO = [150, 60, 255], DK = [20, 0, 30], WH = [255, 230, 250], charge = ease.out(seg(p, 0, .5)), fire = ease.inout(seg(p, .5, .84)), hit = seg(p, .84, 1)
+      const hx = cx + H * .1, hy = cy
+      if (p < .5) { E.text(p < .25 ? 'ZERO MORTALS…' : 'BLACK KAMEHAMEHA', W * .5, H * .17, p < .25 ? 90 : 104, p < .25 ? [220, 190, 255] : PINK, a, -.05)
+        E.aura(cx, cy + H * .06, H * .44, H * .7, VIO, t, a * charge)
+        for (let i = 0; i < 9; i++) { const an = R() * 6.283, d = H * (.12 + R() * .16); E.add({ x: hx + Math.cos(an) * d, y: hy + Math.sin(an) * d, vx: -Math.cos(an) * 9, vy: -Math.sin(an) * 9, s: 2.4, d: .05, f: 1, c: R() < .5 ? PINK : VIO }) } }
+      const r = H * (.02 + .08 * charge) * (fire > 0 ? 1 - fire * .6 : 1)
+      E.orb(hx, hy, r * 1.8, PINK, a * .7); E.orb(hx, hy, r * 1.25, VIO, a); { const g = E.g; g.save(); g.fillStyle = rgba(DK, .95 * a); g.beginPath(); g.arc(hx, hy, r, 0, 7); g.fill(); g.restore() }
+      if (fire > 0) { const x = hx + (tx - hx) * fire, y = hy + (ty - hy) * fire, g = E.g
+        g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = rgba(PINK, .55 * a); g.lineWidth = H * .16; g.beginPath(); g.moveTo(hx, hy); g.lineTo(x, y); g.stroke(); g.strokeStyle = rgba(VIO, .8 * a); g.lineWidth = H * .09; g.stroke(); g.restore()
+        g.save(); g.strokeStyle = rgba(DK, .9 * a); g.lineWidth = H * .05; g.beginPath(); g.moveTo(hx, hy); g.lineTo(x, y); g.stroke(); g.restore()
+        E.orb(x, y, H * .09, PINK, a)
+        for (let i = 0; i < 8; i++) E.add({ x: x - 20, y: y + (R() - .5) * H * .12, vx: -14 - R() * 8, vy: (R() - .5) * 5, s: 2.4, d: .04, c: R() < .5 ? PINK : VIO }) }
+      if (hit > 0) { E.orb(tx, ty, H * (.2 + .35 * hit), PINK, a * (1 - hit)); E.ring(tx, ty, H * .7 * hit, 22, VIO, 12, (1 - hit) * a); E.rays(tx, ty, PINK, a * (1 - hit) * .6, t, 70) } } },
+  nx_gohan_ssj2_bojack: { col: '#4fd2ff', long: 1, clearTitle: true, quote: '"You picked the wrong planet."',
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // SSJ2 lightning, one hand forward, a wave that does not stop
+      const BLU = [70, 200, 255], ICE = [210, 245, 255], GOLD = [255, 220, 80], WH = [255, 255, 255], charge = ease.out(seg(p, 0, .5)), fire = ease.out(seg(p, .5, .82)), hit = seg(p, .82, 1)
+      const hx = cx + H * .12, hy = cy + H * .02
+      if (p < .5) { E.text(p < .25 ? 'KA… ME…' : 'HA… ME…', W * .5, H * .17, 110, p < .25 ? GOLD : BLU, a, -.05)
+        E.aura(cx, cy + H * .06, H * .42, H * .72, GOLD, t, a * charge)
+        for (let q = 0; q < 3; q++) E.bolt(cx + (R() - .5) * H * .6, cy + (R() - .5) * H * .8, cx + (R() - .5) * H * .3, cy + (R() - .5) * H * .3, ICE, a * charge, 7, 22)
+        for (let i = 0; i < 8; i++) { const an = R() * 6.283, d = H * (.1 + R() * .12); E.add({ x: hx + Math.cos(an) * d, y: hy + Math.sin(an) * d, vx: -Math.cos(an) * 9, vy: -Math.sin(an) * 9, s: 2.2, d: .05, f: 1, c: R() < .4 ? WH : BLU }) } }
+      E.orb(hx, hy, H * (.02 + .06 * charge) * (fire > 0 ? 1 - fire * .5 : 1), BLU, a); E.orb(hx, hy, H * .02 * (1 + charge), WH, a)
+      if (fire > 0) { const len = (tx - hx) * fire + H * .05, base = H * .3
+        E.beam(hx, hy, len, base, t, a * (1 - hit * .6), [[1.8, BLU, .2], [1.1, BLU, .55], [.6, ICE, .9], [.25, WH, 1]])
+        for (let q = 0; q < 2; q++) { const x0 = hx + R() * len; E.bolt(x0, hy - base * .5, x0 + 90, hy + base * .5, GOLD, a * .7, 7, 30) }
+        if (p < .66) E.text('HAAA!!', W * .5, H * .17, 150 * ease.back(seg(p, .5, .6)), WH, a, -.05) }
+      if (hit > 0) { E.orb(tx, ty, H * (.2 + .4 * hit), WH, a * (1 - hit)); E.ring(tx, ty, H * .8 * hit, 24, BLU, 12, (1 - hit) * a); E.rays(tx, ty, BLU, a * (1 - hit) * .6, t, 80) } } },
   nx_gogeta_ssj4: { col: '#4ff0ff', supreme: 1, long: 1, clearTitle: true, quote: '"Big Bang… KAMEHAMEHA!!"', timeline: { cut: 420, atk: 2300, hit: 5600, out: 6900, end: 7500 },
     draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // SUPREME: crimson power-up, a planet-sized sphere, a dead-silent beat, then the beam that ends the fight
       const g = E.g, RED = [255, 40, 60], CY = [80, 240, 255], ICE = [200, 250, 255], WH = [255, 255, 255], GOLD = [255, 215, 110]

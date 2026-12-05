@@ -53,6 +53,8 @@ export function beginTurnSide(side) {
     // Part 2 kits: timed buffs count down on your own turn; tagging in fires the entry burst
     if (f.s7b) f.s7b = f.s7b.filter(x => --x.t > 0);
     const k = e.s7k;
+    // Support kits tick from the bench too: heal whoever is fighting, feed the team Ki
+    if (k?.support && !f.ko) { const u = k.support; if (u.heal && on && !on.ko && on !== f) on.hp = Math.min(on.max, on.hp + Math.round(on.max * u.heal / 100)); if (u.ki) side.ki = Math.min(10, side.ki + u.ki) }
     if (k && f === on && !f.ko) { // every turn on the field: regeneration, and power that ramps while burning HP
       if (k.turnHeal) f.hp = Math.min(f.max, f.hp + Math.round(f.max * k.turnHeal / 100));
       if (k.ramp) { f.s7ramp = Math.min(k.ramp.max || 20, (f.s7ramp || 0) + (k.ramp.dmg || 0)); if (k.ramp.hp) f.hp = Math.max(1, f.hp - Math.round(f.max * k.ramp.hp / 100)) }

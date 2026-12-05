@@ -1,7 +1,7 @@
-import { S7, isTurnPve, installTurnSide, canTurnSwitch, turnSwitchLeaving, beginTurnSide, damageTurnGauge, fixedTurnHand, preserveRunHp, baselineTurnEnemies, choosePveLineup } from './pve-turns.js?v=ki13'
+import { S7, isTurnPve, installTurnSide, canTurnSwitch, turnSwitchLeaving, beginTurnSide, damageTurnGauge, fixedTurnHand, preserveRunHp, baselineTurnEnemies, choosePveLineup } from './pve-turns.js?v=ki13x'
 import { batchTax, batchDefense, batchTag, batchSpecial, batchUltimate, rewriteLethalHit, batchSupportSpecial } from './first-batch.js?v=balance-pass-1'
 import { chroniclePage } from './chronicle-ui.js?v=s7ch3b'
-import { superCut, hasSuper } from './super-fx.js?v=s7sig13'
+import { superCut, hasSuper } from './super-fx.js?v=s7sig13x'
 import { ultraCut, victoryPose, teamCut } from './ult-fx.js?v=claude-ta-2'
 import { CRUCIBLE_STAGES, CRUCIBLE_ITEMS, crucibleReward, crucibleRewardText } from './crucible.js?v=claude-gshard'
 import { newGenBalance, newGenIntent, newGenFailed, newGenWarning } from './new-gen-zones.js?v=top1'
@@ -271,18 +271,20 @@ function s7team(f, side) {
   return f.s7teamOk ? t : null
 }
 function s7addBuff(f, x, note) { (f.s7b = f.s7b || []).push(x); if (note) pasNote(f, note) }
+// Support kits: a living Support on your team (active or on the bench) lifts the other fighters that share its tags
+function s7sup(f, side, key) { if (!side) return 0; let n = 0; for (const g of side.team) { if (g === f || g.ko) continue; const u = PE(g).s7k?.support; if (u && u[key] && (!u.tags || (f.card.cat || []).some(c => u.tags.includes(c)))) n += u[key] } return n }
 function s7kOff(att, A, kind) {
-  const k = PE(att).s7k; if (!k) return s7buf(att, 'dmg')
-  let m = s7buf(att, 'dmg') + (s7team(att, A)?.dmg || 0) + (att.s7ramp || 0)
+  const k = PE(att).s7k; if (!k) return s7buf(att, 'dmg') + s7sup(att, A, 'dmg')
+  let m = s7buf(att, 'dmg') + s7sup(att, A, 'dmg') + (s7team(att, A)?.dmg || 0) + (att.s7ramp || 0)
   if (att.s7dodgeBonus) { m += att.s7dodgeBonus; att.s7dodgeBonus = 0 }
   const sk = k.onHit?.stack ? k.onHit : k.onLand?.stack ? k.onLand : null
   if (sk) { const st = Math.min(sk.stackMax || 30, sk.stack * (att.s7hits || 0)); m += kind === 'special' && sk === k.onHit ? st * 2 : st }
   return m
 }
 function s7kDef(def, D, att, kind) {
-  const k = PE(def).s7k; if (!k) return 1
+  const k = PE(def).s7k; if (!k) { const sd = s7sup(def, D, 'dr'); return sd ? Math.max(.2, 1 - sd / 100) : 1 }
   const bl = (k.blastDR && kind === 'blast' ? k.blastDR : 0) + (k.strikeDR && kind === 'strike' ? k.strikeDR : 0)
-  const dr = s7buf(def, 'dr') + (s7team(def, D)?.dr || 0) + (k.vsPO && (att.card.cat || []).includes('Powerful Opponent') ? k.vsPO : 0)
+  const dr = s7buf(def, 'dr') + s7sup(def, D, 'dr') + (s7team(def, D)?.dr || 0) + (k.vsPO && (att.card.cat || []).includes('Powerful Opponent') ? k.vsPO : 0)
   return Math.max(.2, 1 - (dr + bl) / 100) * (1 + s7buf(def, 'taken') / 100)
 }
 const s7dg = (def, D) => PE(def).s7k ? (s7team(def, D)?.dodge || 0) + s7buf(def, 'dodge') : 0
@@ -642,7 +644,7 @@ function legacyHit(att, def, base, stat, pierce, A, D, kind, ranged = rangedHit(
     if (ea.s7hiKi && A && A.ki >= 6) m += .15
     if (ea.s7avenge && A && A.team.some(f => f.ko && f !== att)) m += .1
     if (ea.s7low && kind === 'special') m += ea.s7low / 100 * (1 - att.hp / att.max)
-    if (ea.s7k || att.s7b) m += s7kOff(att, A, kind) / 100
+    if (ea.s7k || att.s7b || A?.team?.some(g => PE(g).s7k?.support)) m += s7kOff(att, A, kind) / 100
     if (ea.s7k?.vs && (def.card.cat || []).some(c => ea.s7k.vs.cats.includes(c))) m += ea.s7k.vs.dmg / 100
     if (ea.s7golden && A) m += Math.max(5, 20 - 5 * Math.max(0, (A.pveTurns || 1) - 1)) / 100
   }
@@ -657,7 +659,7 @@ function legacyHit(att, def, base, stat, pierce, A, D, kind, ranged = rangedHit(
     if (ed.s7spDR && (kind === 'special' || kind === 'ult')) dmg *= 1 - ed.s7spDR / 100
     if (ed.s7hiKi && D && D.ki >= 6) dmg *= .9
     if (ed.s7avenge && D && D.team.some(f => f.ko && f !== def)) dmg *= .9
-    if (ed.s7k) dmg *= s7kDef(def, D, att, kind)
+    if (ed.s7k || D?.team?.some(g => PE(g).s7k?.support)) dmg *= s7kDef(def, D, att, kind)
   }
   if (S7 && offensive && ed.s7store) def.s7store = (def.s7store || 0) + dmg * ed.s7store / 100
   if (S7 && kind === 'special' && ea.s7store && att.s7store) { dmg += att.s7store; pasNote(att, 'REVENGE · +' + Math.round(att.s7store)); att.s7store = 0 }
@@ -1683,6 +1685,29 @@ function ultimate(B, who, choice) {
       H(d, base * 1.6, true)
       if (ev.hits.some(x => x.t.ko)) { const nx = alive(foe).find(t => t !== d); if (nx) H(nx, base * .6, true, { area: true }); me.ki = Math.min(KI_MAX, me.ki + 3); pasNote(a, 'THE DRAGON ROARS · +3 KI') }
       else pasNote(a, 'DRAGON FIST')
+      return finish()
+    }
+    if (sig === 'soulpunisher') {
+      // SOUL PUNISHER - a purifying light through Guard: the target loses every buff, Gogeta heals 15%,
+      // and if the target falls the light carries into the next enemy and Gogeta keeps 3 Ki.
+      d.s7b = []; d.s7ramp = 0; d.s7hits = 0; d.s7dodgeBonus = 0
+      H(d, base * 1.5, true)
+      a.hp = Math.min(a.max, a.hp + Math.round(a.max * .15))
+      if (ev.hits.some(x => x.t.ko)) { const nx = alive(foe).find(t => t !== d); if (nx) H(nx, base * .5, true, { area: true }); me.ki = Math.min(KI_MAX, me.ki + 3); pasNote(a, 'PURIFIED · +3 KI') }
+      else pasNote(a, 'SOUL PUNISHER · BUFFS ERASED')
+      return finish()
+    }
+    if (sig === 'blackkame') {
+      // BLACK KAMEHAMEHA - through Guard, and the dark energy drains 2 Ki from the enemy team
+      H(d, base * 1.4, true)
+      foe.ki = Math.max(0, (foe.ki || 0) - 2)
+      if (ev.hits.some(x => x.t.ko)) { me.ki = Math.min(KI_MAX, me.ki + 2); pasNote(a, 'ZERO MORTALS · +2 KI') } else pasNote(a, 'ENEMY -2 KI')
+      return finish()
+    }
+    if (sig === 'gohanbojack') {
+      // SUPER KAMEHAMEHA - the one-handed wave that ended Bojack: stronger the more hurt Gohan is
+      H(d, base * (a.hp / a.max < .5 ? 1.75 : 1.45), true)
+      if (ev.hits.some(x => x.t.ko)) { me.ki = Math.min(KI_MAX, me.ki + 2); pasNote(a, 'NOT ON MY PLANET · +2 KI') } else pasNote(a, a.hp / a.max < .5 ? 'ONE-HANDED KAMEHAMEHA · +30%' : 'SUPER KAMEHAMEHA')
       return finish()
     }
     if (sig === 'mastermasenko') {
