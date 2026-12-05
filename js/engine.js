@@ -203,9 +203,10 @@ window.AUT_BACKUPS = {
   window.addEventListener('unhandledrejection', e => send(e.reason && e.reason.message || e.reason, e.reason && e.reason.stack))
   window.AUT_REPORT = send
 }
+let savePending = false
 function save(immediate = false) {
-  clearTimeout(saveTimer)
-  const persist = () => { S.savedAt = Date.now(); try { localStorage.setItem(LS_SAVE, JSON.stringify(S)) } catch { } cloudSave(); snapshot() }
+  clearTimeout(saveTimer); savePending = true
+  const persist = () => { savePending = false; S.savedAt = Date.now(); try { localStorage.setItem(LS_SAVE, JSON.stringify(S)) } catch { } cloudSave(); snapshot() }
   if (immediate) persist()
   else saveTimer = setTimeout(persist, 600)
 }
@@ -2548,8 +2549,12 @@ async function boot() {
   if (seenPatchVersion) S.profile.seenPatchVersion = seenPatchVersion
   save(); if (!NEXT) publish(summary(), true)
   setInterval(() => refreshWonder(), 10000)
+  // closing / backgrounding the app (phones kill hidden tabs): flush any debounced save right now
+  const flush = () => { if (savePending) save(true) }
+  addEventListener('pagehide', flush)
   // pull fresh cloud data when coming back to the tab (e.g. played on the other device)
   document.addEventListener('visibilitychange', async () => {
+    if (document.visibilityState === 'hidden') return flush()
     if (document.visibilityState !== 'visible' || !SB) return
     try { const row = await cloudLoad(); if (row && row.data && (row.data.savedAt || 0) > (S.savedAt || 0)) { S = row.data; location.reload() } } catch { }
   })
@@ -2569,4 +2574,4 @@ window.fetch = async (input, init = {}) => {
   let a = {}; try { a = JSON.parse(init.body || '{}') } catch { }
   const r = act(a); save(a.type === 'ackPatchNotes' && !r.error); return reply({ ...r, state: state() })
 }
-window.AUT_ENGINE = { ready, get save() { return S }, cloud: !!SB }
+window.AUT_ENGINE = { ready, get save() { return S }, cloud: !!SB, persist: i => save(i) }

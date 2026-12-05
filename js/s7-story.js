@@ -68,12 +68,18 @@ export const S7_SAGAS = [
 export const S7_STORY_KEY = 'aut-next-story-v1'
 export const stageId = (saga, st) => saga.id + '-' + st.n
 // one flat ladder: a saga opens once the saga before it is cleared
+// progress lives in the account save (profile.s7story) so it follows you across devices; localStorage is a fallback/mirror
+const prof = () => window.AUT_ENGINE && window.AUT_ENGINE.save && window.AUT_ENGINE.save.profile
 export function storyProgress() {
-  try { return JSON.parse(localStorage.getItem(S7_STORY_KEY)) || {} } catch { return {} }
+  let l = {}; try { l = JSON.parse(localStorage.getItem(S7_STORY_KEY)) || {} } catch { }
+  const P = prof(), c = (P && P.s7story) || {}, p = { ...l, ...c }
+  if (P && Object.keys(p).length > Object.keys(c).length) { P.s7story = p; window.AUT_ENGINE.persist && window.AUT_ENGINE.persist() }
+  return p
 }
 export function clearStage(id) {
   const p = storyProgress(); p[id] = true
   try { localStorage.setItem(S7_STORY_KEY, JSON.stringify(p)) } catch { }
+  const P = prof(); if (P) { P.s7story = p; window.AUT_ENGINE.persist && window.AUT_ENGINE.persist(true) }
   return p
 }
 export function sagaCleared(saga, p = storyProgress()) { return saga.stages.every(st => p[stageId(saga, st)]) }

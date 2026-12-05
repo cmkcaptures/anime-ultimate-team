@@ -573,9 +573,18 @@ export const S7_ARCS = [
 ]
 
 export const S7_ARCS_KEY = 'aut-next-arcs-v1'
-export function arcProgress() { try { return JSON.parse(localStorage.getItem(S7_ARCS_KEY)) || {} } catch { return {} } }
+// progress lives in the account save (profile.s7arcs) so it follows you across devices; localStorage is a fallback/mirror
+const prof = () => window.AUT_ENGINE && window.AUT_ENGINE.save && window.AUT_ENGINE.save.profile
+export function arcProgress() {
+  let l = {}; try { l = JSON.parse(localStorage.getItem(S7_ARCS_KEY)) || {} } catch { }
+  const P = prof(), c = (P && P.s7arcs) || {}, p = { ...c }; let grew = false
+  for (const [k, v] of Object.entries(l)) if (v > (p[k] || 0)) { p[k] = v; grew = true }
+  if (P && grew) { P.s7arcs = p; window.AUT_ENGINE.persist && window.AUT_ENGINE.persist() }
+  return p
+}
 export function clearChapter(arcId, i) {
   const p = arcProgress(); p[arcId] = Math.max(p[arcId] || 0, i + 1)
   try { localStorage.setItem(S7_ARCS_KEY, JSON.stringify(p)) } catch { }
+  const P = prof(); if (P) { P.s7arcs = p; window.AUT_ENGINE.persist && window.AUT_ENGINE.persist(true) }
   return p
 }
