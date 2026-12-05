@@ -354,6 +354,18 @@ export const SIG = {
         if (R() < .3) E.ring(x, y, H * .09, 8, BLU, 5, .6) }
       if (hit > 0) { E.orb(tx, ty, H * (.2 + .35 * hit), HOT, a * (1 - hit)); E.ring(tx, ty, H * .7 * hit, 22, BLU, 12, (1 - hit) * a); E.rays(tx, ty, BLU, a * (1 - hit) * .6, t, 70) } } },
 
+  nx_majin_vegeta: { col: '#ffcf4a', long: 1, clearTitle: true, quote: '"This is the end. For all of you."',
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // the prince spends everything: gold light gathers, then the whole screen goes white
+      const GLD = [255, 205, 80], HOT = [255, 250, 225], RED = [255, 80, 60], charge = ease.out(seg(p, 0, .55)), blast = ease.out(seg(p, .55, .9)), fade = seg(p, .9, 1)
+      if (p < .55) { E.text(p < .28 ? 'NO MASTER…' : 'BUT ME!!', W * .5, H * .17, p < .28 ? 96 : 140, p < .28 ? [255, 200, 190] : GLD, a, -.05)
+        E.aura(cx, cy, H * .4, H * .7, GLD, t, a * charge)
+        for (let i = 0; i < 10; i++) { const an = R() * 6.283, d = H * (.2 + R() * .25); E.add({ x: cx + Math.cos(an) * d, y: cy + Math.sin(an) * d, vx: -Math.cos(an) * 10, vy: -Math.sin(an) * 10, s: 2.4, d: .05, f: 1, c: R() < .3 ? RED : GLD }) }
+        for (let q = 0; q < 2; q++) E.bolt(cx + (R() - .5) * 260, cy + (R() - .5) * 260, cx, cy, GLD, a * charge * .8, 6, 18)
+        E.orb(cx, cy, H * .05 * (1 + charge), HOT, a) }
+      else {
+        if (p < .7) E.text('FINAL EXPLOSION!!', W * .5, H * .17, 124 * ease.back(seg(p, .55, .66)), HOT, a, -.05)
+        E.orb(cx, cy, H * (.1 + 1.1 * blast), GLD, a * (1 - fade) * .9); E.orb(cx, cy, H * (.06 + .8 * blast), HOT, a * (1 - fade))
+        E.ring(cx, cy, H * 1.2 * blast, 26, GLD, 14, (1 - blast) * a); E.rays(cx, cy, GLD, a * (1 - fade) * .7, t, 80) } } },
   nx_kid_buu: { col: '#ff5ad0', long: 1, quote: '"Hee hee hee…"',
     draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // a small sphere, held up casually, that ends a planet
       const PK = [255, 90, 210], HOT = [255, 200, 245], hx = cx + H * .04, hy = cy - H * .2

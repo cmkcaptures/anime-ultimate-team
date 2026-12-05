@@ -1,7 +1,7 @@
-import { S7, isTurnPve, installTurnSide, canTurnSwitch, turnSwitchLeaving, beginTurnSide, damageTurnGauge, fixedTurnHand, preserveRunHp, baselineTurnEnemies, choosePveLineup } from './pve-turns.js?v=ki11'
+import { S7, isTurnPve, installTurnSide, canTurnSwitch, turnSwitchLeaving, beginTurnSide, damageTurnGauge, fixedTurnHand, preserveRunHp, baselineTurnEnemies, choosePveLineup } from './pve-turns.js?v=ki12'
 import { batchTax, batchDefense, batchTag, batchSpecial, batchUltimate, rewriteLethalHit, batchSupportSpecial } from './first-batch.js?v=balance-pass-1'
-import { chroniclePage } from './chronicle-ui.js?v=s7ch1'
-import { superCut, hasSuper } from './super-fx.js?v=s7sig9'
+import { chroniclePage } from './chronicle-ui.js?v=s7ch2'
+import { superCut, hasSuper } from './super-fx.js?v=s7sig10'
 import { ultraCut, victoryPose, teamCut } from './ult-fx.js?v=claude-ta-2'
 import { CRUCIBLE_STAGES, CRUCIBLE_ITEMS, crucibleReward, crucibleRewardText } from './crucible.js?v=claude-gshard'
 import { newGenBalance, newGenIntent, newGenFailed, newGenWarning } from './new-gen-zones.js?v=top1'
@@ -272,25 +272,27 @@ function s7team(f, side) {
 }
 function s7addBuff(f, x, note) { (f.s7b = f.s7b || []).push(x); if (note) pasNote(f, note) }
 function s7kOff(att, A, kind) {
-  const k = PE(att).s7k; if (!k) return 0
+  const k = PE(att).s7k; if (!k) return s7buf(att, 'dmg')
   let m = s7buf(att, 'dmg') + (s7team(att, A)?.dmg || 0)
   if (att.s7dodgeBonus) { m += att.s7dodgeBonus; att.s7dodgeBonus = 0 }
   if (k.onHit?.stack) { const st = Math.min(k.onHit.stackMax || 30, k.onHit.stack * (att.s7hits || 0)); m += kind === 'special' ? st * 2 : st }
   return m
 }
-function s7kDef(def, D, att) {
+function s7kDef(def, D, att, kind) {
   const k = PE(def).s7k; if (!k) return 1
+  const bl = k.blastDR && kind === 'blast' ? k.blastDR : 0
   const dr = s7buf(def, 'dr') + (s7team(def, D)?.dr || 0) + (k.vsPO && (att.card.cat || []).includes('Powerful Opponent') ? k.vsPO : 0)
-  return Math.max(.2, 1 - dr / 100) * (1 + s7buf(def, 'taken') / 100)
+  return Math.max(.2, 1 - (dr + bl) / 100) * (1 + s7buf(def, 'taken') / 100)
 }
 const s7dg = (def, D) => PE(def).s7k ? (s7team(def, D)?.dodge || 0) + s7buf(def, 'dodge') : 0
 function s7capKi(f, side, key, cap, n) {
   const turn = side.pveTurns || 0; if (f[key + 'T'] !== turn) { f[key + 'T'] = turn; f[key] = 0 }
   if (f[key] >= cap) return; f[key]++; side.ki = Math.min(10, side.ki + n)
 }
-function s7kAfterHit(att, def, A, D, r) {
+function s7kAfterHit(att, def, A, D, r, kind) {
   const kd = PE(def).s7k
   if (kd && r.dmg > 0 && !def.ko) {
+    if (kd.onBlast && kind === 'blast' && D) s7capKi(def, D, 's7bk', kd.onBlast.kiCap || 1, kd.onBlast.ki || 1)
     const o = kd.onHit; if (o) { if (D && o.ki) s7capKi(def, D, 's7hk', o.kiCap || 1, o.ki); if (o.stack) def.s7hits = (def.s7hits || 0) + 1 }
     const l = kd.lowHp; if (l && !def.s7lowDone && def.hp / def.max <= (l.at || .5)) {
       def.s7lowDone = 1; if (l.heal) def.hp = Math.min(def.max, def.hp + Math.round(def.max * l.heal / 100)); if (D && l.ki) D.ki = Math.min(10, D.ki + l.ki)
@@ -401,7 +403,7 @@ function hit(att, def, base, stat, pierce, A, D, kind, ranged = rangedHit(att, k
   if ((A?.turnPve || D?.turnPve) && (att.ko || def.ko)) return { dmg: 0, hpDamage: 0, crit: false, mu: 1, miss: 'KO' }
   const result = legacyHit(att, def, base, stat, pierce, A, D, kind, ranged, mod)
   damageTurnGauge(D, def, result)
-  if (S7) s7kAfterHit(att, def, A, D, result)
+  if (S7) s7kAfterHit(att, def, A, D, result, kind)
   if (S7 && A && def.ko && PE(att).s7koKi && !def.s7koPaid) { def.s7koPaid = 1; A.ki = Math.min(10, A.ki + PE(att).s7koKi); pasNote(att, 'KO · +' + PE(att).s7koKi + ' KI') }
   return result
 }
@@ -633,7 +635,7 @@ function legacyHit(att, def, base, stat, pierce, A, D, kind, ranged = rangedHit(
     if (ea.s7hiKi && A && A.ki >= 6) m += .15
     if (ea.s7avenge && A && A.team.some(f => f.ko && f !== att)) m += .1
     if (ea.s7low && kind === 'special') m += ea.s7low / 100 * (1 - att.hp / att.max)
-    if (ea.s7k) m += s7kOff(att, A, kind) / 100
+    if (ea.s7k || att.s7b) m += s7kOff(att, A, kind) / 100
     if (ea.s7golden && A) m += Math.max(5, 20 - 5 * Math.max(0, (A.pveTurns || 1) - 1)) / 100
   }
   dmg *= m * (att.embersSpent ? .75 : 1) * (A?.campaignDamage || 1) * (att.ngEnrage && att.hp < att.max * .5 ? (att.hp < att.max * .25 ? (att.ngEnrage === 2 ? 1.9 : 1.6) : (att.ngEnrage === 2 ? 1.45 : 1.3)) : 1) // late New Gen bosses enrage when low
@@ -647,7 +649,7 @@ function legacyHit(att, def, base, stat, pierce, A, D, kind, ranged = rangedHit(
     if (ed.s7spDR && (kind === 'special' || kind === 'ult')) dmg *= 1 - ed.s7spDR / 100
     if (ed.s7hiKi && D && D.ki >= 6) dmg *= .9
     if (ed.s7avenge && D && D.team.some(f => f.ko && f !== def)) dmg *= .9
-    if (ed.s7k) dmg *= s7kDef(def, D, att)
+    if (ed.s7k) dmg *= s7kDef(def, D, att, kind)
   }
   if (S7 && offensive && ed.s7store) def.s7store = (def.s7store || 0) + dmg * ed.s7store / 100
   if (S7 && kind === 'special' && ea.s7store && att.s7store) { dmg += att.s7store; pasNote(att, 'REVENGE · +' + Math.round(att.s7store)); att.s7store = 0 }
@@ -1665,6 +1667,14 @@ function ultimate(B, who, choice) {
       // NOVA STRIKE - one golden charge through Guard. A KO hands back 30% of the gauge and 2 Energy.
       H(d, base * 1.45, true, { area: false })
       if (d.ko) { me.gauge = Math.min(GAUGE_MAX, me.gauge + Math.round(GAUGE_MAX * .3)); me.ki = Math.min(10, me.ki + 2); pasNote(a, 'GOLDEN · +30% ULT +2 KI') }
+      return finish()
+    }
+    if (sig === 'majinvegeta') {
+      // FINAL EXPLOSION - he spends himself to erase everything in front of him. Every enemy, through
+      // Guard. He pays 20% of his current HP, and if anyone falls he is already charging the next one.
+      for (const t of alive(foe)) H(t, base * (t === d ? 1.2 : .9), true, { area: true })
+      a.hp = Math.max(1, Math.round(a.hp * .8))
+      if (ev.hits.some(x => x.t.ko)) { me.ki = Math.min(KI_MAX, me.ki + 2); pasNote(a, 'NO MASTER · +2 KI') } else pasNote(a, 'FINAL EXPLOSION · -20% HP')
       return finish()
     }
     if (sig === 'bardock') {

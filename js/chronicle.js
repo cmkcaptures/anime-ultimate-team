@@ -547,6 +547,62 @@ CHRONICLES.push({
   // clear any FINAL fight without losing a fighter
   trueEnding: { id: 'true', name: 'THE SAIYAN WHO SURVIVED', text: 'Not one fighter fell. Bardock lives, Planet Vegeta lives, and somewhere a different future begins.', reward: { premium: 3, card: 'nx_bardock_whatif' } },
 })
+CHRONICLES.push({
+  id: 'majin_vegeta', s7: true, anime: 'DBZ', era: 'MAJIN BUU SAGA · THE PRINCE’S LAST CHOICE', name: 'MAJIN VEGETA', title: 'THE MARK OF MAJIN', hero: 'nx_majin_vegeta', villain: 'nx_babidi', col: '#ffcf4a', col2: '#c22a8a', arena: 'buu',
+  canon: 'Vegeta lets Babidi into his mind to get his rematch with Goku. The fight releases Majin Buu, and Vegeta gives his life in a Final Explosion that does not even kill him.',
+  nodes: {
+    start: { type: 'choice', title: 'THE WORLD TOURNAMENT',
+      scene: [
+        ['Narrator', 'The 25th World Martial Arts Tournament. Somewhere under the desert, a wizard’s ship is waking up.'],
+        ['nx_babidi', 'Paparapa… The Saiyan prince has so much hate in his heart. He will make a wonderful servant.'],
+        ['nx_dabura', 'Master Babidi, the energy is almost enough. One more strong fighter and Buu will hatch.'],
+        ['nx_goku_ssj2', 'I’ve only got one day back on Earth. I wanted a good fight, not this.'],
+        ['Narrator', 'A rift tears open over the ship. Your team drops in, between the wizard and the prince.'],
+        ['nx_babidi', 'More fighters? Even better. More energy for my Buu!'],
+      ],
+      choices: [
+        { id: 'rival', tag: 'CANON+', label: 'LET VEGETA HAVE HIS FIGHT', desc: 'Clear Babidi’s ship floor by floor while Goku and Vegeta settle it. Then stand against what hatches.', next: 'a1', art: 'nx_goku_ssj2' },
+        { id: 'pot', tag: 'COUNTDOWN', label: 'SMASH THE POT', desc: 'Go straight for Buu’s ball before it fills. The energy keeps rising, and the clock never stops.', next: 'b1', art: 'nx_babidi' },
+        { id: 'prince', tag: 'HARDEST', label: 'FACE THE PRINCE', desc: 'Get between Vegeta and Babidi’s mark. Fight the Prince himself, with the wizard pulling the strings.', next: 'c1', art: 'nx_majin_vegeta' },
+      ] },
+    // ---- PATH A: Let Vegeta have his fight ----
+    a1: { type: 'fight', name: 'BABIDI’S SHIP', enemy: ['nx_yakon', 'nx_dabura', 'nx_saibamen'], hp: 1.6, atk: 1.15,
+      brief: ['Babidi’s ship guards. Yakon eats Blasts, so lead with Strikes.'],
+      scene: [['nx_yakon', 'Light! Give me your light!'], ['nx_dabura', 'You won’t reach the next floor. Nobody does.']],
+      next: 'a_ally' },
+    a_ally: { type: 'choice', title: 'THE STANDS EXPLODE',
+      scene: [['Narrator', 'Above you, Vegeta blasts the tournament crowd to force Goku to fight. The mark of Majin glows on his forehead.'], ['nx_goku_ssj2', 'Vegeta… fine. But after this, you and me have a lot to talk about.'], ['Narrator', 'Choose how Goku helps you before he flies off to face Vegeta.']],
+      choices: [
+        { id: 'ssj2', tag: 'OFFENSE', label: 'ASCENDED POWER', desc: 'Goku shares a sliver of his SSJ2 power. Your whole team deals +20% damage.', next: 'a2', youRules: { dmg: 20 }, art: 'nx_goku_ssj2' },
+        { id: 'kai', tag: 'DEFENSE', label: 'SUPREME KAI’S SHIELD', desc: 'The Supreme Kai guards you. Your team takes 18% less damage.', next: 'a2', youRules: { dr: 18 }, art: 'nx_goku_ssj2' },
+        { id: 'kame', tag: 'BURST', label: 'KAMEHAMEHA READY', desc: 'Start with 60% Ultimate gauge and +15% Special damage.', next: 'a2', youRules: { spec: 15, ultStart: 60 }, art: 'nx_goku_ssj2' },
+      ] },
+    a2: { type: 'fight', name: 'MAJIN BUU HATCHES', enemy: ['nx_fat_buu', 'nx_babidi', 'nx_dabura'], hp: 0.8, atk: 1.45, turnLimit: 15, limitText: 'BUU EATS THE WORLD', fury: 1, final: 1,
+      brief: ['Buu is out. Beat him before 15 turns pass.', 'When your first fighter falls, your team gets Saiyan Fury: +25% damage and no colour disadvantage.'],
+      scene: [['nx_fat_buu', 'Buu is hungry! You look like candy!'], ['nx_babidi', 'Hahaha! Destroy them, Buu! Destroy everything!']],
+      next: 'end_atone' },
+    // ---- PATH B: Smash the pot ----
+    b1: { type: 'fight', name: 'THE ENERGY CHAMBER', enemy: ['nx_yakon', 'nx_dabura'], hp: 0.75, atk: 1.25, turnLimit: 10, limitText: 'THE BALL IS FULL',
+      brief: ['Break through to Buu’s ball in 10 turns, before it fills with energy.'],
+      scene: [['nx_dabura', 'You want the ball? You’ll have to go through the King of the Demon Realm.']],
+      next: 'b2' },
+    b2: { type: 'fight', name: 'THE WIZARD’S LAST TRICK', enemy: ['nx_babidi', 'nx_dabura', 'nx_yakon'], hp: 0.7, atk: 1.5, turnLimit: 12, limitText: 'BUU HATCHES ANYWAY', encounter: 'second-phase', final: 1,
+      brief: ['Babidi with everything he has left. You have 12 turns.', 'When you first beat Babidi he comes back at 35% HP with a full Ultimate gauge.'],
+      scene: [['nx_babidi', 'No, no, NO! Get away from my Buu!'], ['Narrator', 'The ball is cracking. Whatever is inside wants out.']],
+      next: 'end_pot' },
+    // ---- PATH C: Face the prince ----
+    c1: { type: 'fight', name: 'THE PRINCE’S PRIDE', enemy: ['nx_majin_vegeta', 'nx_babidi'], hp: 0.45, atk: 1.6, turnLimit: 14, limitText: 'THE MARK TAKES HIM', final: 1,
+      brief: ['Majin Vegeta, with Babidi pulling the strings. No allies and no buffs.', 'The mark takes him for good after 14 turns.'],
+      scene: [['nx_majin_vegeta', 'You think you can stop me? I let him in on purpose. I wanted to be the old me again.'], ['nx_babidi', 'Kill them, Vegeta! Kill them all!']],
+      next: 'end_prince' },
+    // ---- ENDINGS ----
+    end_atone: { type: 'ending', id: 'atone', name: 'FINAL ATONEMENT', text: 'Buu is stopped, for now. Vegeta still says goodbye to his son and burns himself out on Buu. Goku watches the sky, a day older than he wanted to be.', reward: { coins: 30000, card: 'nx_goku_ssj2' } },
+    end_pot: { type: 'ending', id: 'pot', name: 'THE POT STAYS SHUT', text: 'The ball never fills. Babidi runs out of tricks before Buu runs out of patience. Earth never learns his name.', reward: { coins: 40000, premium: 2, card: 'nx_babidi' } },
+    end_prince: { type: 'ending', id: 'prince', name: 'RIVAL SETTLED', text: 'You break the hold before the stands explode. Vegeta wipes the mark off with his own thumb and walks away. He never says thank you.', reward: { coins: 40000, premium: 2, card: 'nx_yakon' } },
+  },
+  // clear any FINAL fight without losing a fighter
+  trueEnding: { id: 'true', name: 'PRINCE OF DESTRUCTION', text: 'Not one fighter fell. Vegeta tears off Babidi’s M and keeps the power. No master. Not now, not ever.', reward: { premium: 3, card: 'nx_majin_vegeta' } },
+})
 export const BOSS_AB = {
   deathball: { name: 'DEATH BALL', warn: '⚠ DEATH BALL INCOMING · GUARD!' },
   tbb: { name: 'TAILED BEAST BOMB', warn: '⚠ TAILED BEAST BOMB · BENCH TARGETED!' },

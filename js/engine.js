@@ -1,7 +1,7 @@
 import { PATCH_VERSION, S7_PATCH_VERSION } from './patch-notes.js?v=s7pn6'
 import { LV_MAX, lvNeed, trainingQuote } from './training.js?v=1'
 import { CRUCIBLE_STAGES, CRUCIBLE_ITEM_CAP, crucibleReward } from './crucible.js?v=claude-gshard'
-import { chronById, CHRONICLES } from './chronicle.js?v=s7ch1'
+import { chronById, CHRONICLES } from './chronicle.js?v=s7ch2'
 import { GEAR_BASES, TIERS as GEAR_TIERS, SLOT_TIER, rollGear, rollSub, gearReqOk, GEAR_REQ, S7_GEAR } from './gear.js?v=s7g3'
 import { NEW_GEN_ZONES } from './new-gen-zones.js?v=top1'
 import { draftWeek, draftOffers, createDraft, pickDraftCard, draftEnemyTeam, finishDraftRound, DRAFT_REWARDS } from './draft-gauntlet.js?v=1'

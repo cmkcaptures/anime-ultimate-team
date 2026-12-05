@@ -3,8 +3,8 @@
 import { thumbURL } from './cardkit.js?v=s7b5'
 import { GEAR_BASES, TIERS as GEAR_TIERS, gearIcon } from './gear.js?v=s7g3'
 import { gearFrameURL, GEAR_CLIP } from './gear-frame.js?v=claude-unique-1'
-import { superCut } from './super-fx.js?v=s7sig9'
-import { CHRONICLES, chronById, ENDING_COUNT, BOSS_AB } from './chronicle.js?v=s7ch1'
+import { superCut } from './super-fx.js?v=s7sig10'
+import { CHRONICLES, chronById, ENDING_COUNT, BOSS_AB } from './chronicle.js?v=s7ch2'
 import { S7_SAGAS, stageId, storyProgress, clearStage, sagaCleared, sagaOpen, stageOpen } from './s7-story.js?v=s7c4'
 
 let X = null
@@ -149,9 +149,38 @@ function wire(el) {
   el.querySelectorAll('[data-ss]').forEach(b => b.onclick = () => { const k = b.dataset.ss; if (k === 'menu') return openMenu(); if (k === 'fx') { const lite = document.documentElement.classList.contains('s7-lite'); try { localStorage.setItem('s7-fx', lite ? 'on' : 'off') } catch { } applyFx(); return X.rerender() } if (k === 'patch') return X.openPatchNotes && X.openPatchNotes(); if (k === 'howto') return X.tutorial && X.tutorial(); if (k === 'settings') return openSettings(); X.go(k) })
   // missions that became claimable since the last screen (usually right after a fight)
   const n = claimable(); if (LASTCL != null && n > LASTCL) X.toast((n - LASTCL) + ' mission' + (n - LASTCL > 1 ? 's' : '') + ' ready to claim', 'ok'); LASTCL = n
-  s7Dots()
+  s7Dots(); unlockCheck()
 }
 let LASTCL = null
+// New fighters won from a battle mode (Story, Dead Zone, Chronicle) get a full-screen unlock cinematic.
+// Summons and shop buys have their own reveal, so they are only marked as seen.
+let UNQ = [], UNON = false
+function unlockCheck() {
+  let P; try { P = X.P() } catch { return } if (!P || !P.club) return
+  const keys = Object.keys(P.club.cards || {}); let seen = null
+  try { seen = JSON.parse(localStorage.getItem('s7-seen') || 'null') } catch { }
+  const set = new Set(seen || []), fresh = keys.filter(k => !set.has(k))
+  if (!fresh.length) return
+  try { localStorage.setItem('s7-seen', JSON.stringify(keys)) } catch { }
+  if (!seen) return
+  for (const k of fresh) { const c = X.BYKEY[k]; if (c && ['story', 'deadzone', 'chronicle'].includes(c.src)) UNQ.push(c) }
+  if (!UNON) unlockNext()
+}
+function unlockNext() {
+  const c = UNQ.shift(); if (!c) { UNON = false; return } UNON = true
+  const r = c.r || 'R', col = { R: '#4fc3ff', L: '#ffcf4a', M: '#ff5ad1' }[r] || '#fff'
+  const from = { story: 'STORY', deadzone: 'DEAD ZONE', chronicle: 'CHRONICLE BREAK' }[c.src] || ''
+  const d = document.createElement('div'); d.className = 'unl unl-' + r; d.style.setProperty('--uc', col)
+  d.innerHTML = `<i class="unl-rays"></i><i class="unl-flash"></i>
+    <div class="unl-top">${from} REWARD</div>
+    <div class="unl-card">${sCard(X.eff ? X.eff(c) : c, {})}</div>
+    <div class="unl-txt"><small>NEW FIGHTER UNLOCKED</small><b>${c.name || ''}</b><em>${S7_RARITY[r] || ''}</em></div>
+    <div class="unl-tap">TAP TO CONTINUE</div>`
+  document.body.appendChild(d)
+  let ok = false; setTimeout(() => ok = true, 1400)
+  d.onclick = () => { if (!ok) return; d.classList.add('out'); setTimeout(() => { d.remove(); unlockNext() }, 350) }
+}
+window.__s7unlock = k => { const c = X.BYKEY[k] || byId(k); if (c) { UNQ.push(c); if (!UNON) unlockNext() } }
 // sidebar dots only for things you can act on in Seven Stars
 function s7Dots() {
   const dot = (p, on) => document.querySelectorAll(`#nav [data-go="${p}"]`).forEach(b => b.classList.toggle('has-dot', !!on))
@@ -910,7 +939,7 @@ function battles(el) {
       ${tile('boss', 'boss', 'DAILY BOSS', 'NEW BOSS IN ' + (B ? fmtLeft(B.ends - Date.now()) : '-'), bc ? bc.name + ' · ' + bossLeft + ' / ' + B.tries + ' ATTEMPTS LEFT' : 'NO BOSS TODAY', bc, bossLeft > 0 ? bossLeft : 0)}
       ${tile('deadzone', 'dz', 'DEAD ZONE', 'THE HARDEST FIGHTS', dz ? dz.name.toUpperCase() + ' · ' + dzDone + ' / ' + dz.stages.length : 'LOCKED', dzBoss)}
       ${tile('sigtest', 'sig', 'SIGNATURE MOVES', 'EVERY LEGENDARY ULTIMATE', 'WATCH THEM ALL', byId('nx_beerus'))}
-      ${tile('chronicle', 'chron', 'CHRONICLE BREAK', 'PLANET VEGETA', 'YOUR OWN TEAM AGAINST HISTORY', byId('nx_bardock'))}
+      ${tile('chronicle', 'chron', 'CHRONICLE BREAK', 'NEW: MAJIN VEGETA', 'YOUR OWN TEAM AGAINST HISTORY', byId('nx_majin_vegeta') || byId('nx_bardock'))}
     </div>
     <div class="ss-vig"></div>${bottomNav('battle')}`
   wire(el)
@@ -982,7 +1011,7 @@ function deadZone(el) {
 let CSEL = null
 const S7CH = () => CHRONICLES.filter(c => c.s7)
 const chState = () => (X.ST().chron || X.P().chron || {})
-const SOON = [['NAMEK', 'THE FINAL FIVE MINUTES'], ['THE CELL GAMES', 'A SON SURPASSES HIS FATHER'], ['MAJIN VEGETA', 'THE PRINCE’S LAST CHOICE'], ['RESURRECTION ‘F’', 'THE GOLDEN EMPEROR']]
+const SOON = [['NAMEK', 'THE FINAL FIVE MINUTES'], ['THE CELL GAMES', 'A SON SURPASSES HIS FATHER'], ['RESURRECTION ‘F’', 'THE GOLDEN EMPEROR']]
 function chronicle(el) {
   el.classList.add('ss-page', 'ss-chron-page')
   const C = CSEL && chronById(CSEL)

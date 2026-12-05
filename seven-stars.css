@@ -2015,3 +2015,24 @@ body.s7 .spk-n { margin-left: auto; font: 800 1.1vh/1 Inter, sans-serif; letter-
 .ss-prof.r-M .ss-prof-box { border-color: #e8b44577 !important; box-shadow: 0 3vh 7vh #000a, 0 0 6vh rgba(245,190,80,.2), inset 0 .5vh 0 #ffffff1f !important }
 .sc.r-M .st, .sc.r-M .ov { color: #ffe29a !important }
 .sm3-rates .r-M b { color: #ffd66b } .ssf-tier.t-M { background: linear-gradient(135deg, #fff1bf, #d9a32a 55%, #6a4500) !important; color: #1a1000 !important }
+
+/* new fighter unlock cinematic */
+.unl{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(ellipse at center,color-mix(in srgb,var(--uc) 22%,#05060c) 0%,#020308 70%);overflow:hidden;animation:unlIn .3s ease-out;cursor:pointer}
+.unl.out{animation:unlOut .35s ease-in forwards}
+.unl-rays{position:absolute;left:50%;top:46%;width:180vmax;height:180vmax;margin:-90vmax 0 0 -90vmax;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--uc) 30%,transparent) 0 5deg,transparent 5deg 15deg);mask:radial-gradient(circle,#000 0,transparent 55%);opacity:0;animation:unlRays 1s .55s ease-out forwards,unlSpin 30s linear infinite}
+.unl-flash{position:absolute;inset:0;background:#fff;opacity:0;animation:unlFlash .7s .5s ease-out}
+.unl-top{position:relative;font:800 12px/1 var(--f-ui,sans-serif);letter-spacing:.4em;color:var(--uc);opacity:0;animation:unlUp .4s .2s ease-out forwards}
+.unl-card{position:relative;width:min(240px,46vw);filter:brightness(0);transform:scale(.6) translateY(30px);animation:unlCard 1.1s .1s cubic-bezier(.2,.9,.3,1.2) forwards}
+.unl-card .sc{width:100%;pointer-events:none}
+.unl-card::after{content:'';position:absolute;inset:-8%;border-radius:12px;box-shadow:0 0 60px 10px color-mix(in srgb,var(--uc) 60%,transparent);opacity:0;animation:unlUp .6s 1s forwards;pointer-events:none}
+.unl-txt{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;opacity:0;animation:unlUp .45s 1.05s ease-out forwards}
+.unl-txt small{font:800 11px/1 var(--f-ui,sans-serif);letter-spacing:.35em;color:#fff;opacity:.8}
+.unl-txt b{font:900 clamp(24px,5vw,40px)/1 var(--f-disp,sans-serif);text-transform:uppercase;color:#fff;text-shadow:0 0 18px var(--uc)}
+.unl-txt em{font:800 12px/1 var(--f-ui,sans-serif);font-style:normal;letter-spacing:.3em;color:var(--uc)}
+.unl-tap{position:absolute;bottom:6%;font:700 10px/1 var(--f-ui,sans-serif);letter-spacing:.3em;color:#fff;opacity:0;animation:unlUp .4s 1.5s forwards,unlBlink 1.4s 2s infinite}
+@keyframes unlIn{from{opacity:0}}@keyframes unlOut{to{opacity:0;transform:scale(1.05)}}
+@keyframes unlFlash{0%{opacity:0}15%{opacity:.85}100%{opacity:0}}
+@keyframes unlRays{to{opacity:1}}@keyframes unlSpin{to{rotate:360deg}}
+@keyframes unlUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes unlCard{0%{filter:brightness(0);transform:scale(.6) translateY(30px)}45%{filter:brightness(0) drop-shadow(0 0 20px var(--uc));transform:scale(.95)}60%{filter:brightness(3)}100%{filter:none;transform:none}}
+@keyframes unlBlink{50%{opacity:.35}}
