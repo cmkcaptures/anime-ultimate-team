@@ -2227,13 +2227,94 @@ function planTurn(B, level, who = 'ai') {
   }
   return evs
 }
+// ---- Seven Stars battle brain (enemy AI + Auto battle) ----
+// Reads every fighter's kit: who to tag in (supports, entry bursts, type edge, rescue), when to hold Ki
+// for an Ultimate, Special vs basic hits per Ki, lethal checks, and the target's resistances and dodge.
+const s7Old = who => typeof window !== 'undefined' && window.__s7oldBrain === who // sim A/B testing only
+function s7KitOf(f) { return PE(f).s7k || {} }
+function s7Tags(f) { return f.card.cat || [] }
+function s7Lethal(me, foe) { // can the fighter on the field finish the opponent with the Ki on hand?
+  const opp = act(foe), at = act(me); let ki = me.ki, dmg = 0, n = 0
+  if (me.gauge >= GAUGE_MAX && ki >= 5 && at.card.r !== 'R' && !me.pveUlt) { dmg += estHit(at, opp, pctOf(at.card) * 6, Math.max(at.pwr, at.ki), true); ki -= 5 }
+  const sp = estArt(me, foe, 'special', 0) * s7Edge(at, opp, 'special'), st = Math.max(estArt(me, foe, 'strike', 0) * s7Edge(at, opp, 'strike'), estArt(me, foe, 'blast', 0) * s7Edge(at, opp, 'blast'))
+  while (ki >= 3 && sp > st * 3) { dmg += sp; ki -= 3; n++ } while (ki >= 1) { dmg += st * (1 + Math.min(.32, n * .08)); ki--; n++ }
+  return dmg >= opp.hp + (opp.shieldHp || 0)
+}
+function s7Edge(at, def, art) { // expected-value multiplier from the target's kit: resistances and dodge
+  const kd = s7KitOf(def), ka = s7KitOf(at), ed = PE(def); let m = 1
+  if (art === 'strike' && kd.strikeDR) m *= 1 - kd.strikeDR / 100
+  if (art !== 'strike' && kd.blastDR) m *= 1 - kd.blastDR / 100
+  const dodge = ((ed.dodge || 0) + s7dg(def, null)) / 100, noDodge = art === 'special' && ka.spNoDodge
+  if (!noDodge) m *= 1 - Math.min(.6, dodge) - (def.s7dodgeNext > 0 ? .5 : 0)
+  if (art === 'special') { m *= 1 + (ka.spKi || 0) * .12; if (ka.onSpecial) m *= 1.1; if (ka.followUp && ka.followUp.kind === 'special') m *= 1 + ka.followUp.pct / 100 }
+  if (ka.vs && s7Tags(def).some(c => ka.vs.cats.includes(c))) m *= 1 + ka.vs.dmg / 100
+  if (kd.counter && art === 'strike') m *= 1 - (kd.counter.pct || 30) / 200
+  return Math.max(.05, m)
+}
+function s7FieldValue(me, foe, f, i, entering) {
+  const opp = act(foe), k = s7KitOf(f), e = PE(f), team = me.team.filter(g => !g.ko)
+  let v = (matchup(f, opp) - matchup(opp, f)) * 45 + (f.hp / f.max) * 35
+  if (f.hp / f.max < .25) v -= 40
+  if (k.vs && s7Tags(opp).some(c => k.vs.cats.includes(c))) v += k.vs.dmg * .7
+  if (k.vsPO && s7Tags(opp).includes('Powerful Opponent')) v += k.vsPO * .5
+  v += ((e.dmg || 0) + (e.dr || 0)) * .25
+  if (entering) { // the burst he brings in on his first turn
+    const en = k.entry || {}
+    v += (en.ki || 0) * 6 + (en.dmg || 0) * .4 + (en.dr || 0) * .3 + (en.dodgeNext ? 8 : 0)
+    if (en.teamTags) { const n = team.filter(g => s7Tags(g).some(c => en.teamTags.includes(c))).length; v += n * ((en.teamDmg || 0) * .5 + (en.teamDr || 0) * .4) }
+    if (e.s7heal && (f.s7heals || 0) < 3) { const miss = team.reduce((s, g) => s + (1 - g.hp / g.max), 0); v += e.s7heal * miss * 2.2 }
+    if (k.support) v -= 6 // supports already work from the bench
+  } else { // what he loses by leaving: stacks, ramps and timed buffs on him
+    v += Math.min(30, (f.s7hits || 0) * 3) + (f.s7ramp || 0) * .6 + (f.s7dgStack || 0) * .6 + (f.s7b || []).reduce((s, x) => s + (x.dmg || 0) * .4 + (x.dr || 0) * .3, 0)
+    if (k.support && !k.entry) v -= 10
+  }
+  return v
+}
+function s7Switch(B, who) {
+  const me = B[who], foe = B[who === 'you' ? 'ai' : 'you']
+  if (me.switched || act(me).ko || act(foe).ko || s7Lethal(me, foe)) return null
+  const cur = act(me), stay = s7FieldValue(me, foe, cur, me.active, false)
+  let best = null
+  me.team.forEach((f, i) => { if (!canTurnSwitch(me, i)) return; const v = s7FieldValue(me, foe, f, i, true); if (!best || v > best.v) best = { i, v } })
+  if (!best || best.v < stay + 18) return null
+  const assist = switchFighter(B, who, best.i); me.switched = true
+  return [{ who, swap: true }, ...(assist ? [assist] : [])]
+}
+function s7Pick(B, who) {
+  const me = B[who], foe = B[who === 'you' ? 'ai' : 'you'], at = act(me), opp = act(foe)
+  const ok = art => me.hand.includes(art) && artCost(at, art, me, foe) <= me.ki && !(art === 'special' && me.confiscated && !unwritten(at)) && !(PE(opp).absorbRanged && rangedHit(at, art) && !PE(at).antiKit)
+  const val = art => estArt(me, foe, art, me.seq.length) * s7Edge(at, opp, art)
+  const left = opp.hp + (opp.shieldHp || 0)
+  // finish him with the cheapest hit that kills
+  const kill = ['strike', 'blast', 'special'].filter(ok).filter(a => val(a) >= left).sort((x, y) => artCost(at, x, me, foe) - artCost(at, y, me, foe))[0]
+  if (kill) return kill
+  // Ultimate when it is ready and it isn't overkill on a nearly dead target
+  const ultReady = me.gauge >= GAUGE_MAX && !me.pveUlt && at.card.r !== 'R'
+  if (ultReady && me.ki >= 5) { const u = estHit(at, opp, pctOf(at.card) * 6, Math.max(at.pwr, at.ki), true); if (u < left * 2.5 || left > opp.max * .3) return 'ultimate' }
+  // guard an incoming Ultimate when hurt
+  if (ok('guard') && !at.guard && foe.gauge >= GAUGE_MAX && foe.ki + 3 >= 5 && at.hp / at.max < .55) return 'guard'
+  // hold Ki for the Ultimate if the gauge is full but Ki is short
+  const floor = ultReady && me.ki < 5 ? 2 : 0
+  const opts = ['special', 'strike', 'blast'].filter(ok).filter(a => me.ki - artCost(at, a, me, foe) >= floor)
+  if (!opts.length) return null
+  // value per Ki: a Special is worth it only if it beats the basics it replaces
+  const per = a => val(a) / Math.max(1, artCost(at, a, me, foe) - (a === 'special' ? (s7KitOf(at).spKi || 0) : 0))
+  return opts.sort((x, y) => per(y) - per(x))[0]
+}
 function planPveTurn(B, who) {
   const me = B[who], foe = B[who === 'you' ? 'ai' : 'you'], events = []
-  if (S7 && !me.pveChain) { me.pveChain = true; const all = []; try { for (let i = 0; i < 6; i++) { const ev = planPveTurn(B, who); if (!ev.length) break; all.push(...ev); if (act(foe).ko || act(me).ko || me.ki < 1) break } } finally { me.pveChain = false } return all }
+  if (S7 && !me.pveChain) { me.pveChain = true; const all = []; try { const sw = s7Old(who) ? null : s7Switch(B, who); if (sw) all.push(...sw); for (let i = 0; i < 6; i++) { const ev = planPveTurn(B, who); if (!ev.length) break; all.push(...ev); if (act(foe).ko || act(me).ko || me.ki < 1) break } } finally { me.pveChain = false } return all }
   if (me.pveActed || act(me).ko || act(foe).ko) return events
-  if (act(me).hp / act(me).max < .25) {
+  if ((!S7 || s7Old(who)) && act(me).hp / act(me).max < .25) {
     const index = me.team.findIndex((f, i) => canTurnSwitch(me, i) && f.hp / f.max > .6)
     if (index >= 0) { const assist = switchFighter(B, who, index); me.switched = true; events.push({ who, swap: true }); if (assist) events.push(assist) }
+  }
+  if (S7 && me.pveChain && !s7Old(who)) {
+    const cur = act(me)
+    if (cur.hp < cur.max * .35 && me.hand.includes('senzu') && artCost(cur, 'senzu', me, foe) <= me.ki) { const ev = playArt(B, who, me.hand.indexOf('senzu')); if (ev) return [ev] }
+    const art = s7Pick(B, who); if (!art) return events
+    if (art === 'ultimate') { const ev = ultimate(B, who); return ev ? [ev] : events }
+    const ev = playArt(B, who, me.hand.indexOf(art)); if (ev) events.push(ev); return events
   }
   const current = act(me)
   const emergency = gtForm(current) === 4 && !current.gtRemembered ? 'guard' : current.hp < current.max * .35 ? 'senzu' : null
