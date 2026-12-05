@@ -22,7 +22,7 @@ export const S7_ARCS = [
  "chapters": [
   {
    "name": "The Pride Troopers",
-   "hp": 1.1,
+   "hp": 0.61,
    "atk": 1.15,
    "floor": 8,
    "team": [
@@ -65,7 +65,7 @@ export const S7_ARCS = [
   },
   {
    "name": "Frieza’s Return",
-   "hp": 1.15,
+   "hp": 0.63,
    "atk": 1.2,
    "floor": 9,
    "team": [
@@ -103,7 +103,7 @@ export const S7_ARCS = [
   },
   {
    "name": "The Saiyan Sisters",
-   "hp": 1.2,
+   "hp": 0.66,
    "atk": 1.25,
    "floor": 10,
    "team": [
@@ -147,7 +147,7 @@ export const S7_ARCS = [
   },
   {
    "name": "Hit’s Gambit",
-   "hp": 1.25,
+   "hp": 0.69,
    "atk": 1.3,
    "floor": 11,
    "team": [
@@ -190,7 +190,7 @@ export const S7_ARCS = [
   },
   {
    "name": "Spirit Bomb",
-   "hp": 1.35,
+   "hp": 0.74,
    "atk": 1.35,
    "floor": 12,
    "team": [
@@ -232,7 +232,7 @@ export const S7_ARCS = [
   },
   {
    "name": "Ultra Instinct -Sign-",
-   "hp": 1.5,
+   "hp": 0.83,
    "atk": 1.4,
    "floor": 12,
    "ult": 40,

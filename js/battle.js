@@ -2230,7 +2230,7 @@ function planTurn(B, level, who = 'ai') {
 // ---- Seven Stars battle brain (enemy AI + Auto battle) ----
 // Reads every fighter's kit: who to tag in (supports, entry bursts, type edge, rescue), when to hold Ki
 // for an Ultimate, Special vs basic hits per Ki, lethal checks, and the target's resistances and dodge.
-const s7Old = who => typeof window !== 'undefined' && window.__s7oldBrain === who // sim A/B testing only
+const s7Old = who => typeof window !== 'undefined' && (window.__s7oldBrain === who || window.__s7oldBrain === 'both') // sim A/B testing only
 function s7KitOf(f) { return PE(f).s7k || {} }
 function s7Tags(f) { return f.card.cat || [] }
 function s7Lethal(me, foe) { // can the fighter on the field finish the opponent with the Ki on hand?
