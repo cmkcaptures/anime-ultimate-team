@@ -168,7 +168,9 @@ function unlockCheck() {
   if (!UNON) unlockNext()
 }
 function unlockNext() {
-  const c = UNQ.shift(); if (!c) { UNON = false; return } UNON = true
+  if (!UNQ.length) { UNON = false; return } UNON = true
+  if (document.querySelector('#arena, .arc-scene, .unl')) { setTimeout(unlockNext, 800); return } // never stack on a battle, cutscene or another reveal
+  const c = UNQ.shift()
   const r = c.r || 'R', col = { R: '#4fc3ff', L: '#ffcf4a', M: '#ff5ad1', X: '#ff2a4a' }[r] || '#fff'
   const from = { story: 'STORY', deadzone: 'DEAD ZONE', chronicle: 'CHRONICLE BREAK' }[c.src] || ''
   const d = document.createElement('div'); d.className = 'unl unl-' + r; d.style.setProperty('--uc', col)
