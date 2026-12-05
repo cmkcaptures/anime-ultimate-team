@@ -256,3 +256,55 @@ html body #arena#arena#arena.bx2 .bct-s .bh .fg { transition: width .3s ease-out
 html body #arena#arena#arena.bx2 .bct-s.hurt .bh { animation: bxBarHit .4s linear }
 @keyframes bxBarHit { 20% { translate: -.6vh 0; filter: brightness(1.8) } 50% { translate: .4vh 0 } }
 html body #arena#arena#arena.bx2 .pas-pop b, html body #arena#arena#arena.bx2 .pas-pop small, html body #arena#arena#arena.bx2 .pas-pop em { background: none !important; padding: 0 !important; clip-path: none !important; border: 0 !important; box-shadow: none !important; transform: none !important }
+
+/* ===================== v2 result screen ===================== */
+html body #arena#arena#arena.bx2 .ar-result { --k: #f3c86a; --k2: #ff9d1a; position: absolute !important; z-index: 60; inset: 0 !important; width: auto !important; height: auto !important; max-width: none !important; max-height: none !important; margin: 0 !important; transform: none !important; translate: none !important;
+  display: grid !important; grid-template-columns: 44% 1fr; grid-template-rows: auto auto auto 1fr auto; column-gap: 4vw; align-content: center; padding: 6vh 6vw 5vh !important; overflow-y: auto; overflow-x: hidden; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; text-align: left !important;
+  background: radial-gradient(60% 80% at 24% 55%, color-mix(in srgb, var(--k) 22%, transparent), transparent 70%), linear-gradient(90deg, #05070df2, #05070dcc 50%, #05070df5) !important; backdrop-filter: blur(6px) saturate(.8); animation: bxResIn .6s ease-out both !important }
+html body #arena#arena#arena.bx2 .ar-result.lose { --k: #ff3a4a; --k2: #8a1020; background: radial-gradient(60% 80% at 24% 55%, #ff3a4a22, transparent 70%), linear-gradient(90deg, #070304f5, #070304d9 50%, #070304f8) !important }
+@keyframes bxResIn { from { opacity: 0 } }
+html body #arena#arena#arena.bx2 .ar-result > * { grid-column: 2; position: relative; z-index: 1 }
+html body #arena#arena#arena.bx2 .ar-result .rs-burst { position: absolute !important; grid-column: auto; z-index: 0; left: 24% !important; top: 52% !important; width: 140vh !important; height: 140vh !important; margin: -70vh !important; translate: none !important; border-radius: 50%; opacity: .55 !important;
+  background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--k) 28%, transparent) 0 4deg, transparent 4deg 16deg) !important; mask: radial-gradient(circle, #000 10%, transparent 60%); -webkit-mask: radial-gradient(circle, #000 10%, transparent 60%); animation: spin 40s linear infinite !important; filter: none !important }
+html body #arena#arena#arena.bx2 .ar-result.lose .rs-burst { opacity: .25 !important }
+html body #arena#arena#arena.bx2 .ar-result h2 { grid-row: 1; margin: 0 !important; font: italic 900 17vh/.82 var(--disp) !important; letter-spacing: -.01em !important; text-transform: uppercase;
+  background: linear-gradient(180deg, #fff 25%, var(--k) 70%, var(--k2)) !important; -webkit-background-clip: text !important; background-clip: text !important; -webkit-text-fill-color: transparent !important; color: transparent !important; text-shadow: none !important;
+  filter: drop-shadow(0 .6vh 0 #000) drop-shadow(0 0 4vh color-mix(in srgb, var(--k) 60%, transparent)); animation: bxResT .9s .15s cubic-bezier(.16, 1, .3, 1) both !important }
+html body #arena#arena#arena.bx2 .ar-result.lose h2 { background: linear-gradient(180deg, #ffd6da 20%, #ff3a4a 65%, #6a0a14) !important; -webkit-background-clip: text !important; background-clip: text !important }
+@keyframes bxResT { 0% { opacity: 0; transform: translateX(10vw) skewX(-14deg); letter-spacing: .3em } 100% { opacity: 1; transform: none } }
+html body #arena#arena#arena.bx2 .ar-result h2::after { content: ""; display: block; height: .5vh; width: 0; margin-top: 1.6vh; background: linear-gradient(90deg, var(--k), transparent); animation: bxLine .8s .6s ease-out forwards }
+@keyframes bxLine { to { width: 70% } }
+html body #arena#arena#arena.bx2 .ar-result > p { grid-row: 2; margin: 1.6vh 0 0 !important; font: 600 1.9vh/1.4 Inter, sans-serif !important; color: #c9d3e6 !important; max-width: 60ch; animation: bxUp .6s .55s both }
+@keyframes bxUp { from { opacity: 0; transform: translateY(2vh) } }
+html body #arena#arena#arena.bx2 .ar-result .rs-body { display: contents !important }
+html body #arena#arena#arena.bx2 .ar-result .rs-mvp { grid-column: 1 !important; grid-row: 1 / 6 !important; align-self: center; justify-self: center; display: flex !important; flex-direction: column; align-items: center; gap: 1vh; background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; animation: bxMvp 1s cubic-bezier(.16, 1, .3, 1) both }
+@keyframes bxMvp { 0% { opacity: 0; transform: translateX(-8vw) rotate(-8deg) scale(.9) } 100% { opacity: 1; transform: none } }
+html body #arena#arena#arena.bx2 .ar-result .rs-mvp > span { order: -1; padding: .6vh 2vh; font: italic 900 2.4vh/1 var(--disp) !important; letter-spacing: .3em; color: #1a0e00 !important; background: linear-gradient(90deg, var(--k), var(--k2)) !important; clip-path: polygon(8% 0, 100% 0, 92% 100%, 0 100%); border: 0 !important }
+html body #arena#arena#arena.bx2 .ar-result .rs-card { width: 40vh !important; height: auto !important; animation: bxIdle 4.5s ease-in-out infinite; background: none !important; border: 0 !important }
+html body #arena#arena#arena.bx2 .ar-result .rs-card img, html body #arena#arena#arena.bx2 .ar-result .rs-card canvas { width: 100% !important; height: auto !important; filter: drop-shadow(0 3vh 4vh #000) drop-shadow(0 0 3vh color-mix(in srgb, var(--k) 55%, transparent)) }
+html body #arena#arena#arena.bx2 .ar-result .rs-mvp > b { font: italic 900 4vh/1 var(--disp) !important; color: #fff !important; text-transform: uppercase }
+html body #arena#arena#arena.bx2 .ar-result .rs-mvp > small { font: 800 1.4vh/1 var(--ui) !important; letter-spacing: .3em !important; color: var(--k) !important }
+html body #arena#arena#arena.bx2 .ar-result .rs-stats { grid-row: 3; display: grid !important; grid-template-columns: repeat(4, 1fr); gap: 1vh; margin: 3.4vh 0 2vh !important; background: none !important; border: 0 !important; padding: 0 !important }
+html body #arena#arena#arena.bx2 .ar-result .rs-stats > div { padding: 1.6vh 1.6vh 1.4vh !important; background: linear-gradient(180deg, #ffffff0d, #ffffff04) !important; border: 0 !important; border-top: .35vh solid var(--k) !important; border-radius: 0 !important; text-align: left !important; animation: bxUp .5s both }
+html body #arena#arena#arena.bx2 .ar-result .rs-stats > div:nth-child(1) { animation-delay: .7s } html body #arena#arena#arena.bx2 .ar-result .rs-stats > div:nth-child(2) { animation-delay: .8s } html body #arena#arena#arena.bx2 .ar-result .rs-stats > div:nth-child(3) { animation-delay: .9s } html body #arena#arena#arena.bx2 .ar-result .rs-stats > div:nth-child(4) { animation-delay: 1s }
+html body #arena#arena#arena.bx2 .ar-result .rs-stats b { display: block; font: 900 4.6vh/1 var(--disp) !important; color: #fff !important; font-variant-numeric: tabular-nums }
+html body #arena#arena#arena.bx2 .ar-result .rs-stats span { display: block; margin-top: .6vh; font: 800 1.1vh/1 var(--ui) !important; letter-spacing: .3em !important; color: #8fa0bb !important }
+html body #arena#arena#arena.bx2 .ar-result .transfer-reward { display: flex !important; align-items: center; gap: 2vh; padding: 1.2vh 2vh !important; margin-bottom: 1.6vh; background: linear-gradient(90deg, color-mix(in srgb, var(--k) 20%, transparent), transparent) !important; border: 0 !important; border-left: .4vh solid var(--k) !important; border-radius: 0 !important; animation: bxUp .5s 1.1s both }
+html body #arena#arena#arena.bx2 .ar-result .transfer-reward b { font: italic 900 2.6vh/1 var(--disp) !important; color: #fff !important }
+html body #arena#arena#arena.bx2 .ar-result .transfer-reward img { width: 9vh !important; height: auto !important }
+html body #arena#arena#arena.bx2 .ar-result .battle-result-actions { grid-row: 5; display: flex !important; flex-wrap: wrap; gap: 1vh; margin-top: 2vh !important; animation: bxUp .5s 1.2s both; justify-content: flex-start !important }
+html body #arena#arena#arena.bx2 .ar-result .battle-result-actions .btn { min-width: 16vh; height: 6vh !important; padding: 0 3vh !important; border: 0 !important; border-radius: 0 !important; font: italic 900 2.4vh/1 var(--disp) !important; letter-spacing: .06em !important; clip-path: polygon(6% 0, 100% 0, 94% 100%, 0 100%); box-shadow: none !important; transition: filter .2s, transform .2s !important;
+  background: #ffffff14 !important; color: #e6eefb !important }
+html body #arena#arena#arena.bx2 .ar-result .battle-result-actions .btn.gold { background: linear-gradient(100deg, #ffe08a, #f3a81a) !important; color: #1a0e00 !important; min-width: 24vh }
+html body #arena#arena#arena.bx2 .ar-result .battle-result-actions .btn:hover { filter: brightness(1.15); transform: translateY(-.3vh) }
+html body #arena#arena#arena.bx2 .ar-result > :is(.battle-recap, .turning-points, [class*="recap"], [class*="turning"]) { grid-row: 4; max-height: 22vh; overflow: auto; opacity: .85; font-size: 1.3vh !important; background: #ffffff08 !important; border: 0 !important; border-radius: 0 !important; animation: bxUp .5s 1.1s both }
+html body #arena#arena#arena.bx2 .confetti { z-index: 61 !important }
+html body #arena#arena#arena.bx2 .ar-result { background: radial-gradient(60% 80% at 24% 55%, color-mix(in srgb, var(--k) 22%, transparent), transparent 70%), linear-gradient(90deg, #05070dfa, #05070df0 50%, #05070dfc) !important; backdrop-filter: blur(14px) !important }
+html body #arena#arena#arena.bx2 .ar-result.lose { background: radial-gradient(60% 80% at 24% 55%, #ff3a4a22, transparent 70%), linear-gradient(90deg, #070304fc, #070304f2 50%, #070304fd) !important }
+html body #arena#arena#arena.bx2 .ar-result > .battle-recap { max-height: 20vh; padding: 1.2vh 1.6vh !important; margin: 0 0 .8vh !important; font: 600 1.4vh/1.4 Inter, sans-serif !important; color: #c9d3e6 !important; background: #ffffff08 !important; border-left: .3vh solid #ffffff22 !important; min-height: 0 !important; height: auto !important }
+html body #arena#arena#arena.bx2 .ar-result > .battle-recap.turning-points { grid-row: 4 }
+html body #arena#arena#arena.bx2 .ar-result > .battle-recap summary { font: 800 1.2vh/1 var(--ui) !important; letter-spacing: .3em; color: var(--k) !important; cursor: pointer }
+html body #arena#arena#arena.bx2 .ar-result { grid-template-rows: auto auto auto auto auto !important }
+html body #arena#arena#arena.bx2 .ar-result > .battle-recap { align-self: start; width: fit-content; min-width: 30vh }
+html body #arena#arena#arena.bx2 .ar-result > .battle-recap:not([open]) { padding: 1vh 1.6vh !important }
+html body #arena#arena#arena.bx2 .ar-result .rs-mvp > b { background: none !important; -webkit-text-fill-color: #fff !important; opacity: 1 !important }
