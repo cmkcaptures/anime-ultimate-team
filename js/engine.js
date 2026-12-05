@@ -1001,6 +1001,37 @@ const S7_DEADZONES = [{ id: 's7dz1', name: 'Nightmare Sagas', sub: 'Dead Zone ·
   { n: 8, part: 'JANEMBA', name: 'Hell Itself', boss: 'nx_janemba', final: true, enemy: ['nx_janemba', 'nx_broly_ssj', 'nx_cooler'], hp: 0.92, atk: 1.5,
     rules: [['Hell Gate', 'Enemies survive their first KO', { endure: 1 }], ['Dimensional Rift', 'Enemies deal +20% damage', { dmg: 20 }], ['Demon Realm', 'Enemies take 15% less damage', { dr: 15 }]],
     weak: ['Otherworld Fighters', 'Gods'], weakB: 65, resist: 35, tip: 'The hardest fight in Part 1. Every movie villain at once, in Hell.', reward: { coins: 100000, card: 'nx_janemba' } },
+] }, { id: 's7dz4', name: 'Zero Mortals', sub: 'Dead Zone · Seven Stars', after: 's7dz3', stages: [
+  // The Future banner's villains. Black grows every time he is hit, Zamasu will not stay down.
+  { n: 1, name: 'A Familiar Face', boss: 'nx_goku_black', enemy: ['nx_goku_black'], hp: 0.9, atk: 1.65,
+    rules: [['Divine Ki', 'Enemies deal +20% damage', { dmg: 20 }], ['Saiyan Body', 'Enemy Strikes pierce Guard', { pierceStrike: 1 }]],
+    weak: ['Future Fighters', 'Hybrid Saiyans'], weakB: 60, resist: 35, tip: 'Black learns from every hit. Do not trade blows, burst him.', reward: { coins: 60000 } },
+  { n: 2, name: 'Rosé', boss: 'nx_goku_black', enemy: ['nx_goku_black', 'nx_zamasu'], hp: 0.62, atk: 1.65,
+    rules: [['Super Saiyan Rosé', 'Enemies get +8% damage every turn (up to +40%)', { ramp: 8, rampMax: 40 }], ['Godly Pride', 'Enemies take 15% less damage', { dr: 15 }]],
+    weak: ['Future Fighters', 'Vegeta Family'], weakB: 60, resist: 35, tip: 'The longer it goes, the worse Rosé hits. Kill Black first.', reward: { coins: 60000 } },
+  { n: 3, name: 'Immortal', boss: 'nx_zamasu', enemy: ['nx_zamasu', 'nx_goku_black'], hp: 0.4, atk: 1.65,
+    rules: [['Immortal Body', 'Enemies survive their first KO', { endure: 1 }], ['Holy Wrath', 'Enemies deal +20% damage', { dmg: 20 }]],
+    weak: ['Gods', 'Hybrid Saiyans'], weakB: 60, resist: 35, tip: 'Zamasu cannot die the first time. Save a big hit for his second life.', reward: { coins: 70000 } },
+  { n: 4, name: 'The Zero Mortals Plan', boss: 'nx_goku_black', final: true, enemy: ['nx_goku_black', 'nx_zamasu', 'nx_android17_future'], hp: 0.23, atk: 1.6,
+    rules: [['Immortal Body', 'Enemies survive their first KO', { endure: 1 }], ['Super Saiyan Rosé', 'Enemies get +8% damage every turn (up to +40%)', { ramp: 8, rampMax: 40 }], ['Divine Judgement', 'Enemies take 15% less damage', { dr: 15 }]],
+    weak: ['Future Fighters', 'Gods'], weakB: 65, resist: 35, tip: 'Every timeline ends here. Future Fighters and Gods hit them hardest.', reward: { coins: 100000 } },
+] }, { id: 's7dz5', name: 'Hell Fighters', sub: 'Dead Zone · Seven Stars', after: 's7dz4', stages: [
+  // The Powerful Opponent banner: Red Ribbon's last androids and the Galactic Pirate, all at once in the end.
+  { n: 1, name: "Red Ribbon's Last Weapon", boss: 'nx_android13', enemy: ['nx_android13'], hp: 1.18, atk: 1.65,
+    rules: [['Android Body', 'Enemies take 20% less damage', { dr: 20 }], ['Deadly Bomber', 'Enemy Specials pierce Guard', { pierceSpec: 1 }]],
+    weak: ['Son Family', 'Vegeta Family'], weakB: 60, resist: 35, tip: '13 is a wall, and Guard will not stop his Specials. Bring raw damage.', reward: { coins: 60000 } },
+  { n: 2, name: 'The Galactic Pirate', boss: 'nx_bojack_unbound', enemy: ['nx_bojack_unbound'], hp: 0.82, atk: 1.65,
+    rules: [['Unbound', 'Enemies survive their first KO', { endure: 1 }], ['Galactic Buster', 'Enemies deal +20% damage', { dmg: 20 }]],
+    weak: ['Hybrid Saiyans', 'Son Family'], weakB: 65, resist: 35, tip: 'Bojack gets back up once. Gohan ended him last time.', reward: { coins: 60000 } },
+  { n: 3, name: 'Absorbed Cores', boss: 'nx_android13', enemy: ['nx_android13', 'nx_bojack_unbound'], hp: 0.79, atk: 1.65,
+    rules: [['Absorbed Cores', 'Enemies get +8% damage every turn (up to +40%)', { ramp: 8, rampMax: 40 }], ['Movie Monsters', 'Enemies take 15% less damage', { dr: 15 }]],
+    weak: ['Saiyans', 'Hybrid Saiyans'], weakB: 60, resist: 35, tip: 'They get stronger every turn. End it fast.', reward: { coins: 70000 } },
+  { n: 4, name: "Hell's Gate", boss: 'nx_super17', enemy: ['nx_super17'], hp: 0.78, atk: 1.7,
+    rules: [['Energy Absorption', 'Super 17 absorbs the first 2 hits he takes', { firstNull: 2 }], ['Hell Storm', 'Enemies deal +20% damage', { dmg: 20 }]],
+    weak: ['GT', 'Son Family'], weakB: 65, resist: 35, tip: 'Super 17 drinks your first two hits. Open with cheap Strikes, save the big ones.', reward: { coins: 80000 } },
+  { n: 5, name: 'Hell Fighters', boss: 'nx_super17', final: true, enemy: ['nx_super17', 'nx_android13', 'nx_bojack_unbound'], hp: 0.29, atk: 1.6,
+    rules: [['Hell Gate', 'Enemies survive their first KO', { endure: 1 }], ['Hell Storm', 'Enemies deal +20% damage', { dmg: 20 }], ['Android Bodies', 'Enemies take 15% less damage', { dr: 15 }]],
+    weak: ['GT', 'Son Family', 'Hybrid Saiyans'], weakB: 60, resist: 35, tip: 'The three of them together. The hardest Dead Zone yet.', reward: { coins: 120000 } },
 ] }]
 const dzList = () => NEXT ? S7_DEADZONES : DEADZONES
 // ---------- VILLAIN CAMPAIGN ----------
