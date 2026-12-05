@@ -959,7 +959,7 @@ const S7_DEADZONES = [{ id: 's7dz1', name: 'Nightmare Sagas', sub: 'Dead Zone ·
     reward: { coins: 30000 } },
   { n: 5, name: 'Pure Destruction', boss: 'nx_kid_buu', final: true, enemy: ['nx_kid_buu', 'nx_super_buu', 'nx_fat_buu'], hp: 1.3, atk: 1.75,
     rules: [['Pure Chaos', 'Enemies deal +20% damage', { dmg: 20 }], ['Regeneration', 'Enemies survive their first KO', { endure: 1 }], ['Planet Burst', 'Enemy Specials deal +30%', { spec: 30 }]],
-    weak: ['Fused Beings', 'Saiyans'], weakB: 65, resist: 30, tip: 'The hardest fight in Seven Stars. Every Buu regenerates once. Only a fused or full-Saiyan burst wins it.',
+    weak: ['Fused Fighters', 'Saiyans'], weakB: 65, resist: 30, tip: 'The hardest fight in Seven Stars. Every Buu regenerates once. Only a fused or full-Saiyan burst wins it.',
     reward: { coins: 60000 } },
 ] }, { id: 's7dz2', name: 'Universe 6', sub: 'Dead Zone · Seven Stars', after: 's7dz1', shop: ['nx_frost', 'nx_cabba_ssj', 'nx_hit'], stages: [
   // Universe 6 opens only once Nightmare Sagas is fully cleared, and every stage sits above DZ-5 in difficulty.
@@ -997,7 +997,7 @@ const S7_DEADZONES = [{ id: 's7dz1', name: 'Nightmare Sagas', sub: 'Dead Zone ·
     weak: ['Son Family', 'Vegeta Family'], weakB: 65, resist: 35, tip: 'Broly and Cooler together. The Son and Vegeta families are the only answer.', reward: { coins: 60000, card: 'nx_broly_ssj' } },
   { n: 7, part: 'JANEMBA', name: 'Fusion Reborn', boss: 'nx_janemba', enemy: ['nx_janemba'], hp: 2.5, atk: 1.65,
     rules: [['Hell Gate', 'Enemies survive their first KO', { endure: 1 }], ['Demon Slash', 'Enemies deal +20% damage', { dmg: 20 }]],
-    weak: ['Fused Beings', 'Otherworld Fighters'], weakB: 60, resist: 35, tip: 'Janemba gets back up once. Save something for the second life.', reward: { coins: 60000 } },
+    weak: ['Fused Fighters', 'Otherworld Fighters'], weakB: 60, resist: 35, tip: 'Janemba gets back up once. Save something for the second life.', reward: { coins: 60000 } },
   { n: 8, part: 'JANEMBA', name: 'Hell Itself', boss: 'nx_janemba', final: true, enemy: ['nx_janemba', 'nx_broly_ssj', 'nx_cooler'], hp: 0.92, atk: 1.5,
     rules: [['Hell Gate', 'Enemies survive their first KO', { endure: 1 }], ['Dimensional Rift', 'Enemies deal +20% damage', { dmg: 20 }], ['Demon Realm', 'Enemies take 15% less damage', { dr: 15 }]],
     weak: ['Otherworld Fighters', 'God Ki'], weakB: 65, resist: 35, tip: 'The hardest fight in Part 1. Every movie villain at once, in Hell.', reward: { coins: 100000, card: 'nx_janemba' } },
