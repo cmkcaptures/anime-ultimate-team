@@ -1,13 +1,133 @@
 /* ===== Seven Stars mobile: phones render the desktop layout scaled (see s7-mobile script in next/index.html) ===== */
 html.s7-touch, html.s7-touch body { touch-action: manipulation; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-text-size-adjust: 100%; text-size-adjust: 100% }
 html.s7-touch input, html.s7-touch textarea { -webkit-user-select: text; user-select: text }
-#s7-rotate { display: none }
-html.s7-portrait #s7-rotate { display: flex; position: fixed; inset: 0; z-index: 2147483000; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
-  background: radial-gradient(120% 80% at 50% 30%, #1a2340, #070b16 70%); color: #fff; text-align: center; padding: 30px; font: 800 20px/1.2 'Barlow Condensed', Inter, sans-serif; letter-spacing: .12em; text-transform: uppercase }
-#s7-rotate i { width: 64px; height: 108px; border: 4px solid #ff8a1f; border-radius: 12px; animation: s7rot 1.8s ease-in-out infinite }
-#s7-rotate small { font: 600 13px/1.4 Inter, sans-serif; letter-spacing: .02em; text-transform: none; color: #aab6d3 }
-@keyframes s7rot { 0%, 25% { transform: rotate(0) } 60%, 100% { transform: rotate(-90deg) } }
 /* phones: cheaper painting */
 html.s7-phone #backdrop::before, html.s7-phone #backdrop::after { animation: none !important; display: none }
 html.s7-phone *, html.s7-phone *::before, html.s7-phone *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important }
 html.s7-phone body.s7 .glass { background-color: rgba(10,15,30,.86) }
+
+/* ===== PORTRAIT PHONE LAYOUT (narrow screens) ===== */
+@media (max-width: 600px) {
+  body.s7 #app { zoom: 1 !important; width: 100vw !important; margin: 0 !important; border-radius: 0 !important; border: 0 !important; height: var(--apph, 100dvh) !important; padding-bottom: calc(64px + env(safe-area-inset-bottom)) !important }
+  /* bottom tab bar: one scrollable row */
+  body.s7 #nav { position: fixed !important; left: 0 !important; right: 0 !important; bottom: 0 !important; top: auto !important; width: 100vw !important; height: calc(64px + env(safe-area-inset-bottom)) !important;
+    display: flex !important; flex-direction: row !important; gap: 0 !important; padding: 0 4px env(safe-area-inset-bottom) !important; margin: 0 !important; border-radius: 0 !important;
+    overflow-x: auto !important; overflow-y: hidden !important; scrollbar-width: none; z-index: 50; border-top: 1px solid rgba(255,138,31,.25) !important }
+  body.s7 #nav::-webkit-scrollbar { display: none }
+  body.s7 #nav .s7-brand, body.s7 #nav .pill, body.s7 #nav > :not(button) { display: none !important }
+  body.s7 #nav button[data-go] { flex: 0 0 74px !important; width: 74px !important; height: 64px !important; max-height: 64px !important; min-height: 0 !important; display: flex !important;
+    flex-direction: column !important; align-items: center !important; justify-content: center !important; gap: 4px !important; padding: 0 !important; margin: 0 !important; box-shadow: none !important }
+  body.s7 #nav button[data-go] > span { font-size: 10px !important; letter-spacing: .12em !important }
+  body.s7 #nav button[data-go] svg { width: 22px !important; height: 22px !important }
+  body.s7 #nav button.on { background: linear-gradient(0deg, rgba(255,138,31,.22), transparent) !important; box-shadow: inset 0 -2px 0 var(--db-or) !important }
+  /* home hub: stacked, scrollable */
+  .page.s7-hub { padding: 10px 12px 16px !important; gap: 10px; overflow-y: auto !important; -webkit-overflow-scrolling: touch }
+  .hb-grid { flex: none; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: none; grid-auto-rows: auto; gap: 10px }
+  .hb-grid > .hb-t { height: 150px }
+  .hb-grid > .hb-t { grid-row: auto !important; grid-column: auto !important }
+  .hb-grid > .hb-hero, .hb-grid > .hb-big { grid-column: span 2 !important; height: 210px }
+  .hb-hero { background-position: center 22% !important }
+  .hb-in { left: 12px; right: 12px; bottom: 11px }
+  .hb-in b, .hb-hero .hb-in b { font-size: 34px !important }
+  .hb-big .hb-in b { font-size: 48px !important }
+  .hb-in em { font-size: 11px }
+  .hb-next { right: 10px; bottom: 10px; padding: 6px 9px } .hb-next b { font-size: 16px }
+  .hb-big .hb-in { bottom: 64px }
+
+  /* every S7 page: absolute desktop panels become a scrolling column */
+  body.s7 section.ss-page { overflow-y: auto !important; overflow-x: hidden !important; display: flex !important; flex-direction: column; padding: 8px 0 24px !important; -webkit-overflow-scrolling: touch }
+  body.s7 section.ss-page > :not(.ss-scene):not(.ss-grid):not(.ss-mote):not(.ss-amb):not(.ss-tick):not(.ss-logo):not(.ss-title):not(.ss-cur):not(.ss-vig):not(.ss-nav) {
+    position: relative !important; inset: auto !important; left: auto !important; right: auto !important; top: auto !important; bottom: auto !important;
+    width: auto !important; max-width: none !important; height: auto; margin: 8px 12px !important; transform: none !important; flex: none !important; z-index: 2 }
+  body.s7 section.ss-page > .ss-scene, body.s7 section.ss-page > .ss-grid, body.s7 section.ss-page > .ss-mote, body.s7 section.ss-page > .ss-amb, body.s7 section.ss-page > .ss-vig { position: fixed !important; top: 55px !important; bottom: 64px !important; left: 0 !important; right: 0 !important; height: auto !important }
+  body.s7 section.ss-page > .ss-tick { display: none !important }
+  /* cards */
+  .ssf-side { order: 1; display: flex !important; flex-direction: column; gap: 8px }
+  .ssf-stage { order: 2 }
+  .ssf-bar { flex-wrap: wrap; height: auto !important; gap: 6px !important }
+  .ssf-bar .ssf-seg, .ssf-q .ssf-seg, .ssf-cats { flex-wrap: wrap !important; width: auto !important; max-width: 100% !important; height: auto !important }
+  .ssf-q { flex-wrap: wrap; height: auto !important }
+  .ssf-search { width: 100% !important }
+  .ssf-grid { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; gap: 8px !important; height: auto !important; max-height: 62vh; overflow-y: auto !important; padding: 2px !important }
+  .ssf-grid > .sc { width: auto !important; height: auto !important; aspect-ratio: 305 / 534; margin: 0 !important }
+  .ssf-info { grid-template-columns: 110px 1fr !important; width: auto !important; height: auto !important; gap: 8px 12px !important }
+  .ssf-info > .ssf-stats, .ssf-info > .ssf-lines, .ssf-info > .ssf-chips { grid-column: 1 / -1 !important; width: auto !important }
+  /* team */
+  .ss-squad-page .ss-pool { display: none !important }
+  .ss-teams { order: 1; justify-content: center }
+  .ss-front { order: 2 } .ss-bench { order: 3 } .ss-squad-page .ss-panel { order: 4; display: block !important; padding: 12px !important; height: auto !important; max-height: none !important; overflow: visible !important }
+  .ss-row3 { width: 100% !important; gap: 6px !important; justify-content: center; height: auto !important; align-items: flex-end }
+  .ss-row3 > .s7slot { width: 31% !important; height: auto !important; flex: 0 0 31% !important }
+  .ss-rowb { width: 100% !important; gap: 6px !important; justify-content: center; height: auto !important }
+  .ss-rowb > .s7slot { width: 28% !important; height: auto !important; flex: 0 0 28% !important }
+  /* battle menu */
+  .bt-grid { display: grid !important; grid-template-columns: 1fr 1fr !important; grid-template-rows: none !important; grid-auto-rows: 180px !important; gap: 10px !important; height: auto !important }
+  .bt-grid > .bt-t { grid-column: auto !important; grid-row: auto !important; height: auto !important; width: auto !important; display: block !important }
+  .bt-grid > .bt-t .bt-art { left: 35% !important; width: auto !important }
+  .bt-grid > .bt-t .bt-tx { left: 12px !important; right: 10px !important; bottom: 12px !important; top: auto !important; width: auto !important; transform: none !important }
+  .bt-grid > .bt-t .bt-tx b, .bt-grid > .bt-t .bt-tx h3, .bt-grid > .bt-t .bt-tx strong { font-size: 30px !important; line-height: .9 !important }
+  /* summon */
+  .sm2-list { flex-direction: row !important; overflow-x: auto !important; overflow-y: hidden !important; height: auto !important; gap: 8px !important; order: 1; scrollbar-width: none }
+  .sm2-list > .sm2-tab { flex: 0 0 120px !important; width: 120px !important; height: 64px !important }
+  .sm3 { order: 2; height: auto !important; display: flex !important; flex-direction: column; gap: 10px; padding: 14px !important; min-height: 560px; overflow: hidden; border-radius: 8px }
+  .sm3 > .sm3-arts, .sm3 > .sm3-shade { position: absolute !important; inset: 0 !important }
+  .sm3 > .sm3-head, .sm3 > .sm3-feat, .sm3 > .sm3-pull { position: relative !important; inset: auto !important; width: auto !important; z-index: 2 }
+  .sm3 > .sm3-head { margin-bottom: auto !important }
+  .sm3 > .sm3-feat { justify-content: center }
+  /* missions */
+  .mi-cols { grid-template-columns: 1fr !important; height: auto !important; gap: 10px !important }
+  .mi-col { height: auto !important; padding: 12px 14px !important }
+  /* shop */
+  .sh-grid { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; gap: 8px !important; height: auto !important }
+  .sh-grid > .sh-it { width: auto !important; height: auto !important; grid-template-columns: 1fr !important }
+  .sh-grid > .sh-it > .sc { width: 100% !important; height: auto !important; aspect-ratio: 305 / 534 }
+  .sh-dz, .sh-dzrow { width: auto !important; flex-wrap: wrap }
+  /* cards grid: 3 across */
+  .ssf .ssf-side .ssf-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important }
+  /* story */
+  body.s7 section.ss-page > .ss-pool { display: none !important }
+  .ss-stages > *, .ss-stage { width: auto !important; max-width: 100% !important }
+  .ss-stage { grid-template-columns: auto 1fr !important; height: auto !important }
+  .ss-stage .ss-stfoes { grid-column: 1 / -1 }
+  /* ===== BATTLE (portrait) ===== */
+  html body.s7 #arena#arena#arena#arena.v3 .ar-top { top: calc(6px + env(safe-area-inset-top)) !important; bottom: auto !important; left: 8px !important; right: 8px !important; width: auto !important; height: 30px !important; justify-content: flex-start; gap: 6px; z-index: 30 }
+  html body.s7 #arena#arena#arena#arena.v3 .bct { top: calc(42px + env(safe-area-inset-top)) !important; left: 6px !important; right: 6px !important; width: auto !important; transform: none !important }
+  html body.s7 #arena#arena#arena#arena.v3 .mat, html body.s7 #arena#arena#arena#arena.v3 .mat-in { top: 150px !important; bottom: 300px !important; left: 0 !important; right: 0 !important; height: auto !important; width: auto !important; transform: none !important }
+  html body.s7 #arena#arena#arena#arena.v3 .mat-in { top: 0 !important; bottom: 0 !important }
+  html body.s7 #arena#arena#arena#arena.v3 .ar-side { position: absolute !important; top: 0 !important; bottom: 0 !important; width: 50% !important; height: auto !important; transform: none !important;
+    display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: flex-start !important; gap: 6px !important; padding: 4px 6px !important }
+  html body.s7 #arena#arena#arena#arena.v3 .ar-side.you { left: 0 !important; right: auto !important }
+  html body.s7 #arena#arena#arena#arena.v3 .ar-side.ai { left: 50% !important; right: auto !important }
+  html body.s7 #arena#arena#arena#arena.v3 .ar-side .ar-active { position: relative !important; inset: auto !important; height: min(80vw, calc(100vh - 480px)) !important; width: calc(min(80vw, 100vh - 480px) * .571) !important; max-width: 100% !important; transform: none !important; margin: 0 !important; flex: none !important; order: 1 }
+  html body.s7 #arena#arena#arena#arena.v3 .ar-side .ar-bench { position: relative !important; inset: auto !important; flex-direction: row !important; gap: 6px !important; width: auto !important; height: auto !important; transform: none !important; order: 2; justify-content: center }
+  html body.s7 #arena#arena#arena#arena.v3 .ar-side .ar-bench .bslot { width: 50px !important; height: 50px !important; flex: none !important }
+  html body.s7 #arena#arena#arena#arena.v3 .ar-side .ar-bench .bslot img { width: 50px !important; height: 50px !important }
+  html body.s7 #arena#arena#arena#arena.v3 .ar-mid { left: 8px !important; right: 8px !important; width: auto !important; top: auto !important; bottom: 304px !important; height: auto !important; transform: none !important; pointer-events: none }
+  html body.s7 #arena#arena#arena#arena.v3 .ar-ctrl { position: absolute !important; left: 0 !important; right: 0 !important; bottom: 0 !important; top: auto !important; width: auto !important; height: 296px !important; transform: none !important;
+    display: flex !important; flex-direction: column !important; gap: 8px !important; padding: 8px 8px calc(10px + env(safe-area-inset-bottom)) !important; background: linear-gradient(0deg, rgba(4,7,16,.96) 70%, transparent) }
+  html body.s7 #arena#arena#arena#arena.v3 .ar-ctrl .ar-ki { position: relative !important; inset: auto !important; width: auto !important; transform: none !important; justify-content: center; gap: 10px }
+  html body.s7 #arena#arena#arena#arena.v3 .ar-ctrl .ar-hand { position: relative !important; inset: auto !important; width: auto !important; height: 128px !important; transform: none !important; display: grid !important; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px !important; margin: 0 !important }
+  html body.s7 #arena#arena#arena#arena.v3 .ar-ctrl .ar-hand > .art2 { position: relative !important; inset: auto !important; left: auto !important; width: auto !important; height: 128px !important; transform: none !important; margin: 0 !important; rotate: none !important }
+  html body.s7 #arena#arena#arena#arena.v3 .ar-ctrl .ar-btns { position: relative !important; inset: auto !important; width: auto !important; height: auto !important; transform: none !important; display: grid !important; grid-template-columns: 1fr 1.3fr 1fr !important; grid-template-rows: 64px !important; gap: 6px !important }
+  html body.s7 #arena#arena#arena#arena.v3 .ar-ctrl .ar-btns > button { position: relative !important; inset: auto !important; width: auto !important; height: 64px !important; transform: none !important; margin: 0 !important; grid-row: 1 !important }
+  html body.s7 #arena#arena#arena#arena.v3 .ar-ctrl .ar-btns > .ar-trans { grid-column: 1 !important } html body.s7 #arena#arena#arena#arena.v3 .ar-ctrl .ar-btns > .ar-ult { grid-column: 2 !important } html body.s7 #arena#arena#arena#arena.v3 .ar-ctrl .ar-btns > .ar-end { grid-column: 3 !important }
+  html body.s7 #arena#arena#arena#arena.v3 .ar-ctrl, html body.s7 #arena#arena#arena#arena.v3 .ar-ctrl *, html body.s7 #arena#arena#arena#arena.v3 .ar-side, html body.s7 #arena#arena#arena#arena.v3 .mat, html body.s7 #arena#arena#arena#arena.v3 .ar-top, html body.s7 #arena#arena#arena#arena.v3 .bct { translate: none !important; scale: none !important }
+  html body.s7 #arena#arena#arena#arena.v3 .ar-ctrl { margin: 0 !important }
+  html body.s7 #arena#arena#arena#arena.v3 .ar-ctrl .ar-btns > button { justify-self: stretch !important; min-width: 0 !important; max-width: none !important }
+  html body.s7 #arena#arena#arena#arena.v3 .ar-side .ar-active .s7-cw, html body.s7 #arena#arena#arena#arena.v3 .ar-side .ar-active .s7-face { inset: 0 !important; width: 100% !important; height: 100% !important }
+  /* victory / defeat (portrait) */
+  html body.s7 #arena#arena#arena#arena.v3 .ar-result { display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: flex-start !important; gap: 10px !important;
+    overflow-y: auto !important; overflow-x: hidden !important; padding: calc(18px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom)) !important; grid-template-columns: none !important }
+  html body.s7 #arena#arena#arena#arena.v3 .ar-result > .rs-burst { position: fixed !important }
+  html body.s7 #arena#arena#arena#arena.v3 .ar-result > h2 { font-size: 64px !important; line-height: .9 !important; width: auto !important; margin: 0 !important; text-align: center !important; order: 1; transform: none !important; translate: none !important }
+  html body.s7 #arena#arena#arena#arena.v3 .ar-result > p { width: auto !important; margin: 0 !important; text-align: center !important; font-size: 13px !important; order: 2 }
+  html body.s7 #arena#arena#arena#arena.v3 .ar-result .rs-body { display: contents !important }
+  html body.s7 #arena#arena#arena#arena.v3 .ar-result .rs-mvp { order: 3; width: auto !important; height: auto !important; flex-direction: row !important; align-items: center !important; gap: 12px !important; left: auto !important; transform: none !important; translate: none !important; margin: 0 !important }
+  html body.s7 #arena#arena#arena#arena.v3 .ar-result .rs-mvp .rs-card { width: 110px !important; height: 192px !important; flex: none !important }
+  html body.s7 #arena#arena#arena#arena.v3 .ar-result .rs-stats { order: 4; width: 100% !important; grid-template-columns: repeat(2, 1fr) !important; gap: 6px !important; margin: 0 !important }
+  html body.s7 #arena#arena#arena#arena.v3 .ar-result .battle-result-actions { order: 5; width: 100% !important; display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 8px !important; margin: 0 !important }
+  html body.s7 #arena#arena#arena#arena.v3 .ar-result .battle-result-actions > .btn.gold { grid-column: 1 / -1 !important }
+  html body.s7 #arena#arena#arena#arena.v3 .ar-result .battle-result-actions > .btn { width: auto !important; min-width: 0 !important; margin: 0 !important }
+  html body.s7 #arena#arena#arena#arena.v3 .ar-result > details.battle-recap { order: 6; width: 100% !important; left: auto !important; top: auto !important; margin: 0 !important; position: relative !important }
+  html body.s7 #arena#arena#arena#arena.v3 .ar-result > details .battle-recap-scroll { width: auto !important; overflow-x: auto !important }
+}
