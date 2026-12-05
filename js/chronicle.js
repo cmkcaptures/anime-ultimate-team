@@ -566,7 +566,7 @@ CHRONICLES.push({
         { id: 'prince', tag: 'HARDEST', label: 'FACE THE PRINCE', desc: 'Get between Vegeta and Babidi’s mark. Fight the Prince himself, with the wizard pulling the strings.', next: 'c1', art: 'nx_majin_vegeta' },
       ] },
     // ---- PATH A: Let Vegeta have his fight ----
-    a1: { type: 'fight', name: 'BABIDI’S SHIP', enemy: ['nx_yakon', 'nx_dabura', 'nx_saibamen'], hp: 1.6, atk: 1.15,
+    a1: { type: 'fight', name: 'BABIDI’S SHIP', enemy: ['nx_yakon', 'nx_dabura', 'nx_saibamen'], hp: 1.7, atk: 1.15,
       brief: ['Babidi’s ship guards. Yakon eats Blasts, so lead with Strikes.'],
       scene: [['nx_yakon', 'Light! Give me your light!'], ['nx_dabura', 'You won’t reach the next floor. Nobody does.']],
       next: 'a_ally' },
@@ -582,7 +582,7 @@ CHRONICLES.push({
       scene: [['nx_fat_buu', 'Buu is hungry! You look like candy!'], ['nx_babidi', 'Hahaha! Destroy them, Buu! Destroy everything!']],
       next: 'end_atone' },
     // ---- PATH B: Smash the pot ----
-    b1: { type: 'fight', name: 'THE ENERGY CHAMBER', enemy: ['nx_yakon', 'nx_dabura'], hp: 0.75, atk: 1.25, turnLimit: 10, limitText: 'THE BALL IS FULL',
+    b1: { type: 'fight', name: 'THE ENERGY CHAMBER', enemy: ['nx_yakon', 'nx_dabura'], hp: 0.85, atk: 1.25, turnLimit: 10, limitText: 'THE BALL IS FULL',
       brief: ['Break through to Buu’s ball in 10 turns, before it fills with energy.'],
       scene: [['nx_dabura', 'You want the ball? You’ll have to go through the King of the Demon Realm.']],
       next: 'b2' },
@@ -591,7 +591,7 @@ CHRONICLES.push({
       scene: [['nx_babidi', 'No, no, NO! Get away from my Buu!'], ['Narrator', 'The ball is cracking. Whatever is inside wants out.']],
       next: 'end_pot' },
     // ---- PATH C: Face the prince ----
-    c1: { type: 'fight', name: 'THE PRINCE’S PRIDE', enemy: ['nx_majin_vegeta', 'nx_babidi'], hp: 0.45, atk: 1.6, turnLimit: 14, limitText: 'THE MARK TAKES HIM', final: 1,
+    c1: { type: 'fight', name: 'THE PRINCE’S PRIDE', enemy: ['nx_majin_vegeta', 'nx_babidi'], hp: 0.43, atk: 1.6, turnLimit: 14, limitText: 'THE MARK TAKES HIM', final: 1,
       brief: ['Majin Vegeta, with Babidi pulling the strings. No allies and no buffs.', 'The mark takes him for good after 14 turns.'],
       scene: [['nx_majin_vegeta', 'You think you can stop me? I let him in on purpose. I wanted to be the old me again.'], ['nx_babidi', 'Kill them, Vegeta! Kill them all!']],
       next: 'end_prince' },
