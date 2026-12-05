@@ -504,6 +504,66 @@ export const SIG = {
         for (let q = 0; q < 2; q++) { const x0 = hx + R() * len; E.bolt(x0, hy - base * .5, x0 + 90, hy + base * .5, GOLD, a * .7, 7, 30) }
         if (p < .66) E.text('HAAA!!', W * .5, H * .17, 150 * ease.back(seg(p, .5, .6)), WH, a, -.05) }
       if (hit > 0) { E.orb(tx, ty, H * (.2 + .4 * hit), WH, a * (1 - hit)); E.ring(tx, ty, H * .8 * hit, 24, BLU, 12, (1 - hit) * a); E.rays(tx, ty, BLU, a * (1 - hit) * .6, t, 80) } } },
+  nx_super17: { col: '#b04aff', long: 1, clearTitle: true, quote: '"Your power belongs to me now."',
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // a dark sphere between his hands drinks the enemy's energy, then the storm comes back at them
+      const g = E.g, PUR = [180, 70, 255], VIO = [120, 40, 220], PINK = [255, 90, 200], WH = [255, 240, 255]
+      const ab = ease.out(seg(p, 0, .46)), hush = seg(p, .46, .54), fire = seg(p, .54, .84), imp = seg(p, .84, 1)
+      const hx = cx + H * .08, hy = cy - H * .02
+      // A. absorb: streams of the enemy's energy pulled across the screen into his hands
+      if (p < .56) { E.aura(cx, cy + H * .05, H * .4, H * .72, VIO, t, a * ab * (1 - hush))
+        for (let i = 0; i < 7; i++) { const sy0 = ty + (R() - .5) * H * .5; E.add({ x: tx + (R() - .5) * H * .2, y: sy0, vx: (hx - tx) * .045, vy: (hy - sy0) * .045, s: 2.6, d: .025, f: 1, c: R() < .5 ? PUR : PINK }) }
+        for (let q = 0; q < 2; q++) E.bolt(tx + (R() - .5) * H * .3, ty + (R() - .5) * H * .4, hx, hy, PUR, a * ab * .8, 9, 40)
+        if (p < .24) E.text('ENERGY…', W * .5, H * .17, 116 * ease.back(seg(p, .02, .1)), PINK, a * (1 - seg(p, .2, .24)), -.04)
+        else if (p < .46) E.text('ABSORBED', W * .5, H * .16, 108 * ease.back(seg(p, .24, .32)), PUR, a, -.04) }
+      // B. the sphere: a dark core with a burning violet rim and crackling arcs
+      const r0 = H * (.03 + .1 * ab) * (1 - .4 * hush) * (fire > 0 ? 1 - Math.min(1, fire * 2) * .6 : 1)
+      if (p < .7) { E.orb(hx, hy, r0 * 2, PUR, a * .7); E.orb(hx, hy, r0 * 1.4, PINK, a * .9)
+        g.save(); const gr = g.createRadialGradient(hx, hy, 0, hx, hy, r0 * 1.15); gr.addColorStop(0, rgba([20, 0, 30], a)); gr.addColorStop(.7, rgba([40, 0, 60], a * .9)); gr.addColorStop(1, rgba([40, 0, 60], 0)); g.fillStyle = gr; g.beginPath(); g.arc(hx, hy, r0 * 1.15, 0, 7); g.fill(); g.restore()
+        E.ring(hx, hy, r0 * 1.25, 0, PINK, 3, a); for (let q = 0; q < 2; q++) { const an = R() * 6.283; E.bolt(hx, hy, hx + Math.cos(an) * r0 * 2.6, hy + Math.sin(an) * r0 * 2.6, WH, a * .8, 5, 14) } }
+      // C. hush
+      if (hush > 0 && fire < 1) { g.save(); g.fillStyle = rgba([0, 0, 0], .6 * a * (hush - fire)); g.fillRect(0, 0, W, H); g.restore() }
+      // D. HELL STORM: a barrage of violet blasts, each with a pink trail, hammering the target
+      if (fire > 0) { if (fire < .08) { g.save(); g.fillStyle = rgba(PINK, (1 - fire / .08) * .6 * a); g.fillRect(0, 0, W, H); g.restore() }
+        for (let k = 0; k < 9; k++) { const st = k * .08, q = (fire - st) / .28; if (q <= 0 || q >= 1) continue
+          const ey = ty + Math.sin(k * 2.1) * H * .18, x = hx + (tx - hx) * q, y = hy + (ey - hy) * q + Math.sin(q * Math.PI) * H * (k % 2 ? .12 : -.12)
+          for (let j = 1; j <= 6; j++) { const qq = Math.max(0, q - j * .03); E.orb(hx + (tx - hx) * qq, hy + (ey - hy) * qq + Math.sin(qq * Math.PI) * H * (k % 2 ? .12 : -.12), H * .03 * (1 - j / 7), PINK, a * (1 - j / 7) * .7) }
+          E.orb(x, y, H * .05, PUR, a); E.orb(x, y, H * .025, WH, a) }
+        for (let k = 0; k < 9; k++) { const q = (fire - k * .08 - .28); if (q > 0 && q < .12) E.ring(tx, ty + Math.sin(k * 2.1) * H * .18, H * .3 * q / .12, 10, PUR, 6, a * (1 - q / .12)) }
+        if (p < .7) E.text('HELL STORM!!', W * .5, H * .16, 140 * ease.back(seg(p, .54, .62)), WH, a, -.05) }
+      // E. impact: violet detonation with a dark centre
+      if (imp > 0) { const ie = ease.out(imp)
+        E.orb(tx, ty, H * (.15 + .6 * ie), PUR, a * .6 * (1 - imp * .5)); E.ring(tx, ty, H * 1.1 * ie, 24, PINK, 12, (1 - ie) * a); E.ring(tx, ty, H * .8 * ie, 18, VIO, 8, (1 - ie) * a)
+        g.save(); g.fillStyle = rgba([16, 0, 24], a * (1 - ie) * .9); g.beginPath(); g.arc(tx, ty, H * (.04 + .2 * ie), 0, 7); g.fill(); g.restore()
+        E.rays(tx, ty, PUR, a * .7 * (1 - imp * .5), t, 90) } } },
+  nx_android13: { col: '#ff3a3a', long: 1, clearTitle: true, quote: '"S.S. Deadly Bomber!"',
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // a red energy bomb swells over his raised hand, he hurls it, it lands like a red sun
+      const g = E.g, RED = [255, 40, 50], ORA = [255, 140, 60], HOT = [255, 220, 180], WH = [255, 255, 255]
+      const ch = ease.out(seg(p, 0, .5)), hush = seg(p, .5, .56), fly = ease.inout(seg(p, .56, .8)), imp = seg(p, .8, 1)
+      const ox = cx + H * .16, oy = cy - H * .12
+      // A. red aura, sparks pulled up into the bomb
+      if (p < .58) { E.aura(cx, cy + H * .05, H * .42, H * .74, RED, t, a * ch * (1 - hush))
+        for (let i = 0; i < 9; i++) { const an = R() * 6.283, d = H * (.2 + R() * .3); E.add({ x: ox + Math.cos(an) * d, y: oy + Math.sin(an) * d, vx: -Math.cos(an) * 12, vy: -Math.sin(an) * 12, s: 2.6, d: .05, f: 1, c: R() < .5 ? RED : ORA }) }
+        for (let q = 0; q < 2; q++) E.bolt(ox + (R() - .5) * H * .6, oy + (R() - .5) * H * .6, ox, oy, ORA, a * ch * .7, 7, 22)
+        if (p < .26) E.text('S.S.…', W * .5, H * .17, 116 * ease.back(seg(p, .02, .1)), ORA, a * (1 - seg(p, .22, .26)), -.04)
+        else if (p < .5) E.text('DEADLY', W * .5, H * .16, 112 * ease.back(seg(p, .26, .34)), RED, a, -.04) }
+      // B. the bomb: a swelling red sphere with a white-hot core and a crackling surface
+      const r0 = H * (.03 + .1 * ch) * (1 - .25 * hush)
+      if (fly === 0) { E.orb(ox, oy, r0 * 1.8, RED, a * .7); E.orb(ox, oy, r0 * 1.2, ORA, a); E.orb(ox, oy, r0 * .55, HOT, a); E.ring(ox, oy, r0 * 1.3, 0, RED, 3, a)
+        for (let q = 0; q < 2; q++) { const an = R() * 6.283; E.bolt(ox + Math.cos(an) * r0, oy + Math.sin(an) * r0, ox + Math.cos(an) * r0 * 1.9, oy + Math.sin(an) * r0 * 1.9, WH, a * .7, 4, 10) } }
+      // C. hush
+      if (hush > 0 && fly < 1) { g.save(); g.fillStyle = rgba([0, 0, 0], .6 * a * (hush - fly)); g.fillRect(0, 0, W, H); g.restore() }
+      // D. the throw: the bomb arcs across the screen trailing fire
+      if (fly > 0 && imp === 0) { const k = fly, x = ox + (tx - ox) * k, y = oy + (ty - oy) * k - Math.sin(k * Math.PI) * H * .18, rr = r0
+        for (let q = 1; q <= 12; q++) { const kk = Math.max(0, k - q * .02); E.orb(ox + (tx - ox) * kk, oy + (ty - oy) * kk - Math.sin(kk * Math.PI) * H * .18, rr * (1 - q / 14), q % 2 ? ORA : RED, a * (1 - q / 13) * .7) }
+        E.orb(x, y, rr * 1.6, RED, a * .8); E.orb(x, y, rr, ORA, a); E.orb(x, y, rr * .45, HOT, a)
+        for (let i = 0; i < 6; i++) E.add({ x: x + (R() - .5) * rr, y: y + (R() - .5) * rr, vx: -(tx - ox) * .004 + (R() - .5) * 6, vy: (R() - .5) * 6, s: 2.6, d: .045, c: R() < .5 ? RED : ORA })
+        E.text('BOMBER!!', W * .5, H * .16, 146 * ease.back(seg(p, .56, .64)), WH, a, -.05) }
+      // E. impact: a red sun, shock rings, white-out
+      if (imp > 0) { const ie = ease.out(imp)
+        E.orb(tx, ty, H * (.2 + .8 * ie), RED, a * .6); E.orb(tx, ty, H * (.1 + .45 * ie), ORA, a * .8); E.orb(tx, ty, H * (.05 + .2 * ie), HOT, a)
+        for (let k = 0; k < 3; k++) E.ring(tx, ty, H * (1.4 - k * .25) * ie, 22 - k * 4, k ? ORA : RED, 10, (1 - ie) * a)
+        E.rays(tx, ty, ORA, a * .8 * (1 - imp * .5), t, 100)
+        if (imp > .65) { g.save(); g.fillStyle = rgba(HOT, (imp - .65) / .35 * a * .8); g.fillRect(0, 0, W, H); g.restore() } } } },
   nx_gogeta_ssj4: { col: '#4ff0ff', supreme: 1, long: 1, clearTitle: true, quote: '"Big Bang… KAMEHAMEHA!!"', timeline: { cut: 420, atk: 2300, hit: 5600, out: 6900, end: 7500 },
     draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // SUPREME: crimson power-up, a planet-sized sphere, a dead-silent beat, then the beam that ends the fight
       const g = E.g, RED = [255, 40, 60], CY = [80, 240, 255], ICE = [200, 250, 255], WH = [255, 255, 255], GOLD = [255, 215, 110]

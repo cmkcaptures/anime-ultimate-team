@@ -1,7 +1,7 @@
 import { S7, isTurnPve, installTurnSide, canTurnSwitch, turnSwitchLeaving, beginTurnSide, damageTurnGauge, fixedTurnHand, preserveRunHp, baselineTurnEnemies, choosePveLineup } from './pve-turns.js?v=ki13xb'
 import { batchTax, batchDefense, batchTag, batchSpecial, batchUltimate, rewriteLethalHit, batchSupportSpecial } from './first-batch.js?v=balance-pass-1'
 import { chroniclePage } from './chronicle-ui.js?v=s7ch3bb'
-import { superCut, hasSuper } from './super-fx.js?v=s7sig13xyzbc'
+import { superCut, hasSuper } from './super-fx.js?v=s7sig13xyzbcb'
 import { ultraCut, victoryPose, teamCut } from './ult-fx.js?v=claude-ta-2'
 import { CRUCIBLE_STAGES, CRUCIBLE_ITEMS, crucibleReward, crucibleRewardText } from './crucible.js?v=claude-gshard'
 import { newGenBalance, newGenIntent, newGenFailed, newGenWarning } from './new-gen-zones.js?v=top1'
@@ -1703,6 +1703,22 @@ function ultimate(B, who, choice) {
       H(d, base * 1.4, true)
       foe.ki = Math.max(0, (foe.ki || 0) - 2)
       if (ev.hits.some(x => x.t.ko)) { me.ki = Math.min(KI_MAX, me.ki + 2); pasNote(a, 'ZERO MORTALS · +2 KI') } else pasNote(a, 'ENEMY -2 KI')
+      return finish()
+    }
+    if (sig === 'hellstorm') {
+      // HELL'S STORM - Super 17 absorbs the enemy's energy and fires it back through Guard
+      H(d, base * .85, true)
+      const took = Math.min(2, foe.ki || 0); foe.ki = Math.max(0, (foe.ki || 0) - 2); me.ki = Math.min(KI_MAX, me.ki + 2)
+      if (ev.hits.some(x => x.t.ko)) { me.ki = Math.min(KI_MAX, me.ki + 2); pasNote(a, 'ENERGY ABSORBED · +4 KI') } else pasNote(a, 'ENEMY -' + took + ' KI · +2 KI')
+      return finish()
+    }
+    if (sig === 'deadlybomber') {
+      // S.S. DEADLY BOMBER - Android 13's red bomb; heals the team, and hits far harder once he has absorbed the cores
+      const full = /_form$/.test(a.card.id || '')
+      H(d, base * (full ? 1.55 : 1.25), true)
+      for (const g of me.team) if (!g.ko) healHP(g, Math.round(g.max * .15))
+      if (full) for (const g of me.team) if (!g.ko && (g.card.cat || []).some(c => c === 'Androids' || c === 'Movie Bosses')) s7addBuff(g, { dmg: 20, t: 2 })
+      pasNote(a, full ? 'ABSORBED CORES · TEAM +20% DMG' : 'TEAM HEALED 15%')
       return finish()
     }
     if (sig === 'gohanbojack') {
