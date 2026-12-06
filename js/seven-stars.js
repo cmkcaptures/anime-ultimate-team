@@ -83,7 +83,7 @@ function sCard(c, { cls = '', w = '', name = true, key = true, ovr = false, tag 
   if (!c) return `<div class="sc-empty ${cls}" style="${w ? 'width:' + w : ''}">+</div>`
   const ck = face(c)
   return `<div class="sc cf tcg c-${esc(c.t || 'red')} r-${rOf(c)} ${cls}" style="${w ? 'width:' + w : ''}"${key ? ` data-key="${esc(c.key)}"` : ''}>
-    <u style="background-image:url('${turl(c.url)}')"></u><img class="sc-img" data-ck="${esc(ck)}" alt="${esc(c.name)}" draggable="false">${c.r === 'X' ? '<i class="sup-fx"><i></i><i></i><i></i></i>' : ''}
+    <u style="background-image:url('${turl(c.url)}')"></u><img class="sc-img" data-ck="${esc(ck)}" alt="${esc(c.name)}" draggable="false">${c.tier ? `<i class="tb tb-${c.tier}" title="Tier ${c.tier} · #${c.tierRank} overall">${c.tier}<small>#${c.tierRank}</small></i>` : ''}${c.r === 'X' ? '<i class="sup-fx"><i></i><i></i><i></i></i>' : ''}
     ${tag ? `<span class="tg">${esc(tag)}</span>` : ''}</div>`
 }
 function sCardOld(c, { cls = '', w = '', name = true, key = true, ovr = false, tag = '' } = {}) {
@@ -496,8 +496,32 @@ function squad(el) {
 let FOWN = 'OWNED', FSEL = null, FFIL = 'ALL', FRAR = 'ALL', FSORT = 'ovr', FQ = '', FCOL = 'ALL', FTYPE = 'ALL', FSRC = 'ALL', FCATX = false
 const SRCN = { ALL: 'ALL', banner: 'BANNER', deadzone: 'DEAD ZONE', chronicle: 'CHRONICLE', story: 'STORY' }
 const srcOf = c => c.src || 'banner'
-const SORTS = { ovr: 'OVR', rar: 'RARITY', name: 'NAME' }
+const SORTS = { ovr: 'OVR', tier: 'TIER', rar: 'RARITY', name: 'NAME' }
 const RORDER = { X: -1, M: 0, L: 1, R: 2 }
+// COLLECTION BOOK: every banner's featured cards plus Story / Dead Zone / Chronicle rewards as sets.
+// Owned cards show, missing ones are dark silhouettes; a finished set pays coins once (s7set action).
+function bookSets() {
+  const all = Object.values(X.BYKEY).filter(c => c && c.next && S7_RARITY[c.r]), byId = id => all.find(c => c.id === id)
+  const sets = BANNERS.filter(b => (b.feat || []).length >= 2).map(b => ({ id: 'ban-' + b.id, name: b.name, tag: b.tag || 'BANNER', col: b.col, cards: b.feat.map(byId).filter(Boolean) }))
+  for (const [src, name, col] of [['story', 'STORY REWARDS', '#5ad1ff'], ['deadzone', 'DEAD ZONE REWARDS', '#ff4a5a'], ['chronicle', 'CHRONICLE BREAK REWARDS', '#b48cff']]) { const cs = all.filter(c => c.src === src); if (cs.length >= 2) sets.push({ id: 'src-' + src, name, tag: 'EARNED', col, cards: cs }) }
+  return sets.filter(s => s.cards.length >= 2)
+}
+function bookHTML(P) {
+  const own = P.club.cards || {}, done = P.s7sets || {}, sets = bookSets()
+  const full = sets.filter(s => s.cards.every(c => own[c.key])).length
+  return `<div class="bk"><div class="bk-head"><b>COLLECTION BOOK</b><span>${full}/${sets.length} SETS COMPLETE</span></div>${sets.map(s => { const n = s.cards.filter(c => own[c.key]).length, ok = n === s.cards.length, coins = Math.min(300000, s.cards.length * 20000)
+    return `<div class="bk-set ${ok ? 'full' : ''}" style="--bc:${s.col || '#5ad1ff'}"><div class="bk-top"><div><small>${esc(s.tag)}</small><b>${esc(s.name)}</b></div><em>${n}/${s.cards.length}</em>
+      ${done[s.id] ? '<span class="bk-done">✔ CLAIMED</span>' : `<button class="ss-btn ${ok ? 'y' : 'c'} ch bk-claim" data-set="${s.id}" ${ok ? '' : 'disabled'}><b>${coins.toLocaleString()} 🪙</b></button>`}</div>
+      <i class="bk-bar"><u style="width:${Math.round(n / s.cards.length * 100)}%"></u></i>
+      <div class="bk-cards">${s.cards.map(c => own[c.key] ? sCard(X.eff(c), {}) : `<div class="bk-sil" title="${esc(c.name)}"><u style="background-image:url('${turl(c.url)}')"></u><b>?</b><small>${esc(c.name)}</small></div>`).join('')}</div></div>` }).join('')}</div>`
+}
+document.addEventListener('click', async e => { const b = e.target.closest && e.target.closest('.bk-claim'); if (!b || b.disabled) return; const s = bookSets().find(x => x.id === b.dataset.set); if (!s) return; b.disabled = true; const r = await X.act('s7set', { id: s.id, keys: s.cards.map(c => c.key) }); X.toast && X.toast(r.error || r.msg); X.rerender() })
+// TIER LIST: every card ranked by the battle bench (tools/s7-tierlist.cjs writes tier/tierRank/tierScore)
+function tiersHTML(P) {
+  const own = P.club.cards || {}, all = [...new Map(Object.values(X.BYKEY).filter(c => c && c.next && c.tier).map(c => [c.key, c])).values()].sort((a, b) => a.tierRank - b.tierRank)
+  const TD = { SS: 'Game-breaking', S: 'Top meta', A: 'Strong', B: 'Solid', C: 'Niche', D: 'Fodder' }
+  return `<div class="tl"><div class="bk-head"><b>TIER LIST</b><span>Ranked by battle sims · ${all.length} fighters</span></div>${['SS', 'S', 'A', 'B', 'C', 'D'].map(t => { const L = all.filter(c => c.tier === t); return L.length ? `<div class="tl-row tb-${t}"><div class="tl-t"><b>${t}</b><small>${TD[t]}</small></div><div class="tl-cards">${L.map(c => own[c.key] ? sCard(X.eff(c), {}) : sCard({ ...c, unowned: true }, { cls: 'unowned ', tag: 'NOT OWNED' })).join('')}</div></div>` : '' }).join('')}</div>`
+}
 function fighters(el) {
   const P = X.P(), mine = X.owned().map(c => X.eff(c)), mk = new Set(mine.map(c => c.key))
   const all = FOWN === 'ALL' ? [...mine, ...[...new Map(Object.values(X.BYKEY).filter(c => c && c.key && S7_RARITY[c.r] && !mk.has(c.key)).map(c => [c.key, c])).values()].map(c => ({ ...c, unowned: true }))] : mine
@@ -518,6 +542,7 @@ function fighters(el) {
   if (FSRC !== 'ALL') list = list.filter(c => srcOf(c) === FSRC)
   if (FQ) { const q = FQ.toLowerCase(); list = list.filter(c => (c.name + ' ' + (c.ver || '') + ' ' + (c.cat || []).join(' ')).toLowerCase().includes(q)) }
   list = list.slice().sort((x, y) => FSORT === 'name' ? x.name.localeCompare(y.name)
+    : FSORT === 'tier' ? (x.tierRank || 999) - (y.tierRank || 999)
     : FSORT === 'rar' ? (RORDER[rOf(x)] - RORDER[rOf(y)]) || (y.ovr || 0) - (x.ovr || 0)
     : (y.ovr || 0) - (x.ovr || 0) || x.name.localeCompare(y.name))
   const cur = list.find(c => c.key === FSEL) || list[0] || null
@@ -529,7 +554,7 @@ function fighters(el) {
       <div class="ssf-bar">
         <div class="ssf-count"><b>${list.length}</b><small>FIGHTER${list.length === 1 ? '' : 'S'}</small></div>
         <div class="ssf-seg">${['ALL', 'X', 'M', 'L', 'R'].map(r => `<button class="${r === FRAR ? 'on' : ''} ${r !== 'ALL' && !rc[r] ? 'nil' : ''}" data-rar="${r}">${r === 'ALL' ? 'ALL' : S7_RARITY[r]}${r !== 'ALL' ? `<i>${rc[r]}</i>` : ''}</button>`).join('')}</div>
-        <div class="ssf-seg ssf-own">${['OWNED', 'ALL'].map(k => `<button class="${k === FOWN ? 'on' : ''}" data-own="${k}">${k === 'ALL' ? 'ALL CARDS' : 'OWNED'}</button>`).join('')}</div>
+        <div class="ssf-seg ssf-own">${['OWNED', 'ALL', 'TIERS', 'BOOK'].map(k => `<button class="${k === FOWN ? 'on' : ''}" data-own="${k}">${k === 'ALL' ? 'ALL CARDS' : k === 'BOOK' ? '📖 BOOK' : k === 'TIERS' ? '🏆 TIER LIST' : 'OWNED'}</button>`).join('')}</div>
         <div class="ssf-seg ssf-sort">${Object.keys(SORTS).map(k => `<button class="${k === FSORT ? 'on' : ''}" data-sort="${k}">${SORTS[k]}</button>`).join('')}</div>
       </div>
       <div class="ssf-q"><input class="ssf-search" type="search" placeholder="Search fighters or Team Auras…" value="${esc(FQ)}">
@@ -537,7 +562,7 @@ function fighters(el) {
         <div class="ssf-seg">${['ALL', 'ATTACK', 'DEFENSE', 'SUPPORT', 'ALL AROUND'].map(k => `<button class="${k === FTYPE ? 'on' : ''}" data-ftype="${k}">${k === 'ALL' ? 'ANY TYPE' : k}</button>`).join('')}</div>
         <div class="ssf-seg">${Object.keys(SRCN).map(k => `<button class="${k === FSRC ? 'on' : ''}" data-fsrc="${k}">${k === 'ALL' ? 'ANY SOURCE' : SRCN[k]}</button>`).join('')}</div></div>
       <div class="ssf-cats ${FCATX ? 'open' : ''}"><span class="ssf-lbl">TEAM AURA</span><button class="ssf-more" data-catx>${FCATX ? 'LESS ▴' : `SHOW ALL ${cats.length - 1} ▾`}</button>${cats.map(c => `<button class="${c === FFIL ? 'on' : ''}" data-fil="${esc(c)}">${esc(c.toUpperCase())}</button>`).join('')}</div>
-      <div class="ssf-grid">${list.map((c, i) => sCard(c, { ovr: true, tag: c.unowned ? 'NOT OWNED' : inSq(c) ? 'IN SQUAD' : '', cls: (c.unowned ? 'unowned ' : '') + (cur && c.key === cur.key ? 'sel ' : '') }).replace('<div class="sc ', `<div style="--i:${Math.min(i, 24)}" class="sc `)).join('')}
+      ${FOWN === 'BOOK' ? bookHTML(P) : FOWN === 'TIERS' ? tiersHTML(P) : ''}<div class="ssf-grid" ${FOWN === 'BOOK' || FOWN === 'TIERS' ? 'hidden' : ''}>${list.map((c, i) => sCard(c, { ovr: true, tag: c.unowned ? 'NOT OWNED' : inSq(c) ? 'IN SQUAD' : '', cls: (c.unowned ? 'unowned ' : '') + (cur && c.key === cur.key ? 'sel ' : '') }).replace('<div class="sc ', `<div style="--i:${Math.min(i, 24)}" class="sc `)).join('')}
         ${list.length ? '' : '<p class="ss-fnone">No fighters match that filter.</p>'}</div>
     </section>
     <div class="ss-vig"></div>${bottomNav('cards')}`
@@ -907,11 +932,19 @@ const BANNERS = [
   { id: 'premium', name: 'SHENRON SUMMON', tag: 'BOOSTED RATES', sub: 'Boosted Super & Legendary rates', cost: 7500, rates: { R: 40, L: 45, M: 15 }, col: '#ffc83a', guarantee: true },
 ]
 const cost10 = b => Math.round(b.cost * 10 * .9)
+// PITY: every banner counts pulls toward its top rarity. Hit the limit without one and the next pull is a
+// guaranteed FEATURED card of that rarity. Saved on the account (profile.s7pity) so it follows you across devices.
+const PITY_AT = { X: 150, M: 60, L: 30 }
+const pityTop = b => ['X', 'M', 'L'].find(r => b.rates[r]) || 'L'
+const pityState = () => { const P = window.AUT_ENGINE?.save?.profile; return P ? (P.s7pity || (P.s7pity = {})) : {} }
+const pityLeft = b => PITY_AT[pityTop(b)] - (pityState()[b.id] || 0)
 function rollKeys(b, n) {
   const FT = (b.feat || []).map(id => Object.values(X.BYKEY).find(c => c?.id === id)).filter(Boolean)
   const P0 = [...pool(), ...FT], by = r => P0.filter(c => c.r === r)
   const one = (floor) => { let t = Math.random() * 100, r = 'R'; for (const k of ['X', 'M', 'L', 'R']) { if ((t -= b.rates[k] || 0) < 0) { r = k; break } } if (floor && r === 'R') r = 'L'; const fr = FT.filter(c => c.r === r); if (fr.length && Math.random() * 100 < (b.featRate || 0)) return fr[Math.floor(Math.random() * fr.length)].key; const L = by(r).length ? by(r) : P0; return L[Math.floor(Math.random() * L.length)].key }
-  const out = Array.from({ length: n }, () => one(false))
+  const top = pityTop(b), PS = pityState(), topFeat = FT.filter(c => c.r === top)
+  const out = Array.from({ length: n }, () => { let k = (PS[b.id] || 0) + 1 >= PITY_AT[top] && topFeat.length ? topFeat[Math.floor(Math.random() * topFeat.length)].key : one(false)
+    PS[b.id] = X.BYKEY[k].r === top || (top !== 'X' && X.BYKEY[k].r === 'X') ? 0 : (PS[b.id] || 0) + 1; return k })
   if (b.guarantee && n === 10 && !out.some(k => X.BYKEY[k].r !== 'R')) out[9] = one(true)
   return out
 }
@@ -928,6 +961,7 @@ async function pull(b, n, free) {
       const now = X.P().club.cards[k]
       res.push({ c: X.eff(X.BYKEY[k]), isNew: !had, star: had && Math.min(7, now.dia || 3) > dia0, dia: Math.min(7, now.dia || 3) })
     }
+    window.AUT_ENGINE?.persist?.(true)
     if (res.length) reveal(res, b, n)
   } finally { PULLING = false }
 }
@@ -1028,6 +1062,7 @@ function summon(el) {
         <div class="sm3-rates">${['X', 'M', 'L', 'R'].filter(r => B.rates[r]).map(r => `<div class="r-${r}"><small>${RNAME[r]}</small><b>${B.rates[r]}%</b></div>`).join('')}</div>
         ${B.feat ? `<div class="sm3-line">Featured fighters take ${B.featRate || 0}% of Super pulls</div>` : ''}
         ${B.guarantee ? '<div class="sm3-line">x10 guarantees a Super or better</div>' : ''}
+        <div class="sm3-pity"><span>PITY</span><b>${pityLeft(B)}</b><small>pulls until a guaranteed featured ${RNAME[pityTop(B)] || ''}</small><i style="--p:${Math.round((1 - pityLeft(B) / PITY_AT[pityTop(B)]) * 100)}%"></i></div>
         <button class="sm3-btn x1" data-n="1" ${coins < B.cost ? 'disabled' : ''}><b>SUMMON x1</b><small>${B.cost.toLocaleString()} COINS</small></button>
         <button class="sm3-btn x10" data-n="10" ${coins < cost10(B) ? 'disabled' : ''}><b>SUMMON x10</b><small>${cost10(B).toLocaleString()} COINS · 10% OFF</small></button>
         ${freeReady() ? `<button class="sm3-free" data-free>FREE SUMMON · ${ST7().free.charges} READY</button>` : '<div class="sm3-line dim">Free summon every 12 hours</div>'}

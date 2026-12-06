@@ -1035,16 +1035,16 @@ const S7_DEADZONES = [{ id: 's7dz1', name: 'Nightmare Sagas', sub: 'Dead Zone ·
     weak: ['GT', 'Son Family', 'Hybrid Saiyans'], weakB: 60, resist: 35, tip: 'The three of them together. The hardest Dead Zone yet.', reward: { coins: 120000 } },
 ] }, { id: 's7dz6', name: 'Tournament of Power', sub: 'Dead Zone · Seven Stars', after: 's7dz5', stages: [
   // Part 1 of the Tournament of Power: Universe 11's Pride Troopers and Universe 6's best, up to Full Power Jiren.
-  { n: 1, name: 'Pride Troopers', boss: 'nx_toppo', enemy: ['nx_toppo', 'nx_dyspo'], hp: 0.89, atk: 1.6,
+  { n: 1, name: 'Pride Troopers', boss: 'nx_toppo', enemy: ['nx_toppo', 'nx_dyspo'], hp: 3.8, atk: 1.6,
     rules: [['Justice Pose', 'Enemies take 15% less damage', { dr: 15 }], ['Light Speed', 'Enemies dodge 20% of attacks', { dodge: 20 }]],
     weak: ['Saiyans', 'Androids'], weakB: 55, resist: 35, tip: 'Dyspo dodges, Toppo walls. Undodgeable Specials and Ki-blast teams cut through.', reward: { coins: 60000 } },
-  { n: 2, name: 'Universe 6 Saiyans', boss: 'nx_kale_berserk', enemy: ['nx_kale_berserk', 'nx_caulifla', 'nx_hit_top'], hp: 0.87, atk: 1.6,
+  { n: 2, name: 'Universe 6 Saiyans', boss: 'nx_kale_berserk', enemy: ['nx_kale_berserk', 'nx_caulifla', 'nx_hit_top'], hp: 2.6, atk: 1.6,
     rules: [['Berserk', 'Enemies get +8% damage every turn (up to +40%)', { ramp: 8, rampMax: 40 }], ['Sister Bond', 'Enemies survive their first KO', { endure: 1 }]],
     weak: ['Son Family', 'Frieza Force'], weakB: 60, resist: 35, tip: 'Kale gets angrier every turn and they all get back up once. End it fast.', reward: { coins: 70000 } },
-  { n: 3, name: "Hit's Gambit", boss: 'nx_jiren_fp', enemy: ['nx_jiren_fp', 'nx_hit_top'], hp: 0.7, atk: 1.65,
+  { n: 3, name: "Hit's Gambit", boss: 'nx_jiren_fp', enemy: ['nx_jiren_fp', 'nx_hit_top'], hp: 2.6, atk: 1.65,
     rules: [['Time-Skip', 'Enemies dodge 15% of attacks', { dodge: 15 }], ['Absolute Strength', 'Enemies take 20% less damage', { dr: 20 }]],
     weak: ['Universe Reps', 'Saiyans'], weakB: 60, resist: 35, tip: 'Hit sets the trap, Jiren finishes it. Take Hit down first.', reward: { coins: 80000 } },
-  { n: 4, name: 'Full Power Jiren', boss: 'nx_jiren_fp', final: true, enemy: ['nx_jiren_fp'], hp: 0.5, atk: 1.7,
+  { n: 4, name: 'Full Power Jiren', boss: 'nx_jiren_fp', final: true, enemy: ['nx_jiren_fp'], hp: 1.9, atk: 1.7,
     rules: [['The Strongest Mortal', 'Enemies take 25% less damage', { dr: 25 }], ['Power Impact', 'Enemy Strikes pierce Guard', { pierceStrike: 1 }], ['Unbreakable', 'Enemies survive their first KO', { endure: 1 }]],
     weak: ['Saiyans', 'Frieza Force', 'Universe Reps'], weakB: 65, resist: 35, tip: 'Jiren gets stronger every hit he takes. Burst him down - Universe 7 hits hardest.', reward: { coins: 120000 } },
 ] }, { id: 's7dz7', name: 'The Final Three', sub: 'Dead Zone · Seven Stars', after: 's7dz6', stages: [
@@ -1982,6 +1982,14 @@ function act(a) {
       const G = gearP(), t = a.tier; if (!GEAR_TIERS[t]) return { error: 'Bad box.' }
       const cost = GEAR_TIERS[t].box; if ((G.shards || 0) < cost) return { error: 'You need ' + cost + ' gear shards.' }
       G.shards -= cost; const it = giveGear(t); return { msg: 'Got ' + GEAR_BASES[it.b].name + '!', gear: it.uid }
+    }
+    case 's7set': { // Collection Book: complete a set once for coins (20k per card, max 300k)
+      const keys = [...new Set(a.keys || [])].filter(k => byKey(k)?.next), done = P.s7sets || (P.s7sets = {})
+      if (!a.id || keys.length < 2) return { error: 'Unknown set.' }
+      if (done[a.id]) return { error: 'Already claimed.' }
+      if (!keys.every(k => own(k))) return { error: 'Collect every card in this set first.' }
+      const coins = Math.min(300000, keys.length * 20000); done[a.id] = Date.now(); P.coins += coins
+      return { msg: 'Set complete! +' + coins.toLocaleString() + ' coins' }
     }
     case 'seenCards': { P.seenCardsAt = P.arrivalsV === 1 ? Math.max(P.seenCardsAt || 0, +a.at || 0) : +a.at || 0; P.arrivalsV = 1; return {} }
     case 'ascend': {

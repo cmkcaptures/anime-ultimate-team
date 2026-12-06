@@ -2528,3 +2528,34 @@ html body.s7 .dz-side .ss-btn b { font-size: 1.8vh; letter-spacing: .1em }
 .zk.on { display: block; border-color: #ffcf4a; box-shadow: 0 0 2vh #ffb83a33 inset }
 .k-zk { --kc: #ffcf4a }
 @media (max-width:600px) { .zk { flex-direction: column; align-items: stretch; padding: 10px 12px } .zk b { font-size: 15px } .zk span, .zk ul { font-size: 12px } }
+
+/* banner pity */
+.sm3-pity { position: relative; display: flex; align-items: baseline; gap: .5vw; margin-top: .6vh; padding: .6vh .7vw .9vh; background: #0008; border: 1px solid #ffd23f44; border-radius: 3px; overflow: hidden }
+.sm3-pity span { font-weight: 900; letter-spacing: .1em; color: #ffd23f; font-size: 1.3vh } .sm3-pity b { font-size: 2.2vh; color: #fff } .sm3-pity small { color: #d9c9a0; font: 500 1.25vh Inter, sans-serif }
+.sm3-pity i { position: absolute; left: 0; bottom: 0; height: .35vh; width: var(--p); background: linear-gradient(90deg,#ffb83a,#ffe27a); box-shadow: 0 0 1vh #ffd23f }
+@media (max-width:600px) { .sm3-pity span { font-size: 11px } .sm3-pity b { font-size: 18px } .sm3-pity small { font-size: 11px } .sm3-pity i { height: 3px } }
+
+/* collection book */
+.bk { display: grid; gap: 1.4vh; padding-bottom: 2vh }
+.bk-head { display: flex; align-items: baseline; gap: 1vw } .bk-head b { font-size: 2.4vh; color: #fff; letter-spacing: .06em } .bk-head span { color: #ffd23f; font-weight: 800; font-size: 1.5vh }
+.bk-set { padding: 1.1vh .9vw; border: 1px solid color-mix(in srgb, var(--bc) 45%, transparent); background: linear-gradient(120deg, color-mix(in srgb, var(--bc) 14%, #070b16), #070b16cc); border-radius: 4px }
+.bk-set.full { box-shadow: 0 0 2vh color-mix(in srgb, var(--bc) 35%, transparent) inset }
+.bk-top { display: flex; align-items: center; gap: 1vw } .bk-top small { display: block; color: var(--bc); font-weight: 800; letter-spacing: .1em; font-size: 1.15vh } .bk-top b { font-size: 1.9vh; color: #fff }
+.bk-top em { margin-left: auto; font-style: normal; font-weight: 900; color: #fff; font-size: 1.8vh } .bk-done { color: #8dffb8; font-weight: 900; font-size: 1.4vh } .bk-claim[disabled] { opacity: .45; pointer-events: none }
+.bk-bar { display: block; height: .5vh; background: #ffffff14; margin: .9vh 0; border-radius: 2px; overflow: hidden } .bk-bar u { display: block; height: 100%; background: var(--bc) }
+.bk-cards { display: flex; flex-wrap: wrap; gap: .8vh .6vw } .bk-cards > .sc { width: 10vh !important }
+.bk-sil { position: relative; width: 10vh; aspect-ratio: 5/7; border-radius: .6vh; background: #05070d; outline: 1px solid #ffffff22; overflow: hidden }
+.bk-sil u { position: absolute; inset: 0; background: center/cover; filter: brightness(0) drop-shadow(0 0 1px #fff4); opacity: .9 } .bk-sil b { position: absolute; inset: 0; display: grid; place-items: center; color: #ffffffaa; font-size: 3vh }
+.bk-sil small { display: none }
+@media (max-width:600px) { .bk-head b { font-size: 18px } .bk-head span { font-size: 12px } .bk-set { padding: 10px } .bk-top b { font-size: 15px } .bk-top small { font-size: 10px } .bk-top em { font-size: 15px } .bk-cards > .sc, .bk-sil { width: 22vw !important } .bk-bar { height: 4px; margin: 8px 0 } }
+
+/* tier badges + tier list */
+.sc .tb { position: absolute; z-index: 6; left: 4%; bottom: 23%; font: 900 1.25vh/1 var(--disp, sans-serif); font-style: normal; padding: .25vh .35vw; border-radius: 2px; color: #0a0f1c; background: var(--tc); box-shadow: 0 .2vh .6vh #0008; pointer-events: none; display: flex; gap: .2vw; align-items: baseline }
+.sc .tb small { font-size: .8em; opacity: .75 }
+.tb-SS { --tc: linear-gradient(90deg,#ff4a6a,#ffd23f) } .tb-S { --tc: #ffd23f } .tb-A { --tc: #5dff9c } .tb-B { --tc: #5ad1ff } .tb-C { --tc: #b48cff } .tb-D { --tc: #9aa4b8 }
+.tl { display: grid; gap: 1vh; padding-bottom: 2vh }
+.tl-row { display: flex; gap: .8vw; padding: .8vh .6vw; background: #070b16cc; border: 1px solid #ffffff14; border-radius: 4px }
+.tl-t { flex: none; width: 7vh; display: grid; place-content: center; text-align: center; background: var(--tc); color: #0a0f1c; border-radius: 3px }
+.tl-t b { font-size: 3.4vh; line-height: 1 } .tl-t small { font: 700 1vh Inter, sans-serif }
+.tl-cards { display: flex; flex-wrap: wrap; gap: .8vh .5vw } .tl-cards > .sc { width: 9vh !important }
+@media (max-width:600px) { .sc .tb { font-size: 10px; padding: 2px 4px } .tl-row { flex-direction: column } .tl-t { width: auto; grid-auto-flow: column; gap: 8px; padding: 4px } .tl-t b { font-size: 20px } .tl-t small { font-size: 11px } .tl-cards > .sc { width: 22vw !important } }
