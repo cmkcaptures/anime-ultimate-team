@@ -2792,3 +2792,35 @@ body.s7 .sm3-free { border-radius: 0 !important; border: 2px solid var(--ink) !i
 body.s7 .ss-nb.glass { border-radius: 0 !important; border: 2px solid var(--ink) !important }
 body.s7 .ss-news, body.s7 .ss-fx, body.s7 .ss-gear { border-radius: 0 !important; border: 2px solid var(--ink) !important; transform: skewX(-9deg); box-shadow: 3px 3px 0 var(--ink) }
 @media (max-width: 600px) { .s7g-s.tiled, .s7slot:has(.sc.big) .s7g-s.tiled { width: 30px !important; height: 30px !important } .ss-bench .s7g-s.tiled { width: 26px !important; height: 26px !important } .s7g { gap: 3px !important } }
+/* ===== MHA comic style: remaining screens ===== */
+/* every glass panel on S7 pages becomes an ink-framed comic panel */
+body.s7 .ss-page .glass.ch2, body.s7 .ss-page .glass.ch:not(.ss-nb):not(.ss-pill), body.s7 .s7-menu .glass, body.s7 .ss-prof-box, body.s7 .lg-box, body.s7 .st-box, body.s7 .spk-box {
+  border-radius: 0 !important; border: 3px solid var(--ink) !important; box-shadow: 6px 6px 0 var(--ink) !important; clip-path: none !important }
+body.s7 .ss-page .glass.ch2::before { border-radius: 0 !important }
+/* clickable tiles get the lift */
+body.s7 .bt-t, body.s7 .arc-card, body.s7 .dz-st:not(.locked), body.s7 .mn-t, body.s7 .sh-it, body.s7 .bs-t, body.s7 .ss-event { transition: transform .12s, box-shadow .12s !important }
+body.s7 .bt-t:hover, body.s7 .arc-card:hover, body.s7 .dz-st:not(.locked):hover, body.s7 .mn-t:hover, body.s7 .sh-it:hover, body.s7 .ss-event:hover { transform: translate(-3px, -3px) !important; box-shadow: 9px 9px 0 var(--ink) !important }
+/* battle mode tiles + arc cards: halftone + slanted title slab */
+body.s7 .bt-t, body.s7 .arc-card, body.s7 .dz-st, body.s7 .sh-it, body.s7 .mi-col { position: relative; overflow: hidden }
+body.s7 .bt-t::after, body.s7 .arc-card::after, body.s7 .dz-st::after { content: ''; position: absolute; inset: 0; background: var(--ht); opacity: .35; pointer-events: none; mix-blend-mode: overlay }
+body.s7 .bt-t b, body.s7 .arc-card b, body.s7 .dz-st b, body.s7 .mn-t b { text-shadow: 3px 3px 0 var(--ink) !important; font-style: italic }
+body.s7 .dz-st.done { box-shadow: 6px 6px 0 #1f7a3a !important } body.s7 .dz-st.final { box-shadow: 6px 6px 0 #a8001a !important } body.s7 .dz-st.locked { filter: grayscale(.7) brightness(.7) }
+/* saga tabs + story/missions small tabs: skewed slabs */
+body.s7 .ss-sgb, body.s7 .mtab, body.s7 .ssf-tabs button, body.s7 [data-srar], body.s7 [data-sqcol], body.s7 [data-sqtype], body.s7 [data-sqsort], body.s7 [data-fown] { border-radius: 0 !important; border: 2px solid var(--ink) !important; transform: skewX(-9deg); box-shadow: 3px 3px 0 var(--ink) !important }
+body.s7 .ss-sgb.on, body.s7 .mtab.on, body.s7 [data-srar].on, body.s7 [data-sqcol].on, body.s7 [data-sqtype].on, body.s7 [data-sqsort].on, body.s7 [data-fown].on { background: linear-gradient(100deg, #ffe23a, #ffa800) !important; color: #1a1000 !important }
+/* missions: rows as stacked comic strips */
+body.s7 .mi-r { border-radius: 0 !important; border: 2px solid var(--ink) !important; box-shadow: 3px 3px 0 var(--ink); background: #101a30 !important; margin-bottom: .6vh }
+body.s7 .mi-r.dn { background: linear-gradient(100deg, #3a3000, #101a30 60%) !important; border-color: #ffd23f !important }
+body.s7 .mi-r.cl { opacity: .55 }
+body.s7 .mi-bar { border-radius: 0 !important; border: 1px solid var(--ink); height: .9vh !important } body.s7 .mi-bar i { border-radius: 0 !important; background: linear-gradient(90deg, #ffe23a, #ffa800) !important }
+body.s7 .mi-col > .ss-kick { display: inline-block; padding: .3vh 1.2vh; background: #ff3a4a; color: #fff !important; transform: skewX(-10deg); border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); margin-bottom: 1vh }
+/* section labels everywhere: slanted ink slabs */
+body.s7 .sh-head .ss-kick, body.s7 .ss-sigwrap > .ss-kick { display: inline-block; padding: .3vh 1.2vh; background: #ffe23a; color: #1a1000 !important; transform: skewX(-10deg); border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); text-shadow: none !important }
+/* fighters grid cards: ink frame on hover */
+body.s7 .ssf-grid .sc:hover { box-shadow: 6px 6px 0 var(--ink), 0 0 0 3px var(--ink) !important; transform: translate(-2px, -2px) }
+/* search + select inputs */
+body.s7 .ss-page input[type=search], body.s7 .ss-page input[type=text], body.s7 .ss-page select { border-radius: 0 !important; border: 2px solid var(--ink) !important; box-shadow: 3px 3px 0 var(--ink) !important; background: #101a30 !important; color: #fff }
+/* top-bar currency pills */
+body.s7 .ss-pill, body.s7 .cur { border-radius: 0 !important; border: 2px solid var(--ink) !important; box-shadow: 3px 3px 0 var(--ink) !important; transform: skewX(-9deg) }
+/* popups (login calendar, profile, settings) */
+body.s7 .lg-box, body.s7 .st-box { box-shadow: 10px 10px 0 var(--ink) !important }
