@@ -47,6 +47,8 @@ const fs = require('fs'), path = require('path'), os = require('os')
     return { win: false, turns: 60, timeout: true }
   }
   const SQUADS = {
+    'REAL starter': ['nx_gohan_wild', 'nx_krillin', 'nx_goten_trunks'],
+    'starter alt': ['nx_cabba', 'nx_yamcha', 'nx_pan_gt'],
     'starter (3L)': ['nx_goku_saiyan', 'nx_vegeta_saiyan', 'nx_piccolo_saiyan'],
     'rares (3R)': ['nx_yamcha', 'nx_krillin', 'nx_tien'],
     'built L': ['nx_vegeta_namek', 'nx_goku_saiyan', 'nx_gohan_cape'],
