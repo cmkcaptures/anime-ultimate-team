@@ -2595,7 +2595,7 @@ html body.s7 .dz-side .ss-btn b { font-size: 1.8vh; letter-spacing: .1em }
 .hb-n small { font-weight: 900; font-size: 10px; letter-spacing: .14em; color: var(--c) } .hb-n b { font-size: 15px; line-height: 1.05 } .hb-n em { font: 500 11px/1.3 Inter, sans-serif; font-style: normal; color: #c3d0ea }
 .arc-card .ev-badge { position: absolute; top: 1.2vh; right: 1.2vh; z-index: 2; padding: .35vh .9vh; font: 800 1.15vh/1 inherit; letter-spacing: .08em; color: #fff; background: linear-gradient(90deg, #c0163c, #e8a33a); border-radius: 3px; box-shadow: 0 2px 8px rgba(0,0,0,.45) }
 /* squad tools: synergy chip (opens breakdown) + equip best gear for the whole squad */
-.ss-page .sq-tools { position: absolute; left: 25px; top: 1.6vh; transform: scale(.92); transform-origin: top left; z-index: 6; display: flex; gap: .8vw; align-items: stretch }
+.ss-page .sq-tools { position: absolute; right: 2vw; top: 9vh; flex-direction: column; width: 17vw; min-width: 230px; z-index: 6; display: flex; gap: .8vw; align-items: stretch }
 .sq-syn { display: flex; align-items: center; gap: .8vw; padding: .7vh 1vw .7vh .7vh; color: #fff; text-align: left; cursor: pointer; background: linear-gradient(100deg, color-mix(in srgb, var(--gc) 22%, #0a1428ee), #0a1428e6 60%); border: 1px solid color-mix(in srgb, var(--gc) 55%, transparent); border-radius: 4px; box-shadow: 0 .6vh 1.6vh #0008, inset 0 0 2vh color-mix(in srgb, var(--gc) 12%, transparent); transition: transform .15s, box-shadow .15s }
 .sq-syn:hover { transform: translateY(-2px); box-shadow: 0 .8vh 2vh #000a, 0 0 1.6vh color-mix(in srgb, var(--gc) 40%, transparent) }
 .sq-syn i { font-style: normal; width: 4.4vh; height: 4.4vh; display: grid; place-items: center; font: 900 2.8vh Anton, sans-serif; color: #0a0f1c; background: var(--gc); clip-path: polygon(14% 0, 100% 0, 86% 100%, 0 100%) }
@@ -2614,3 +2614,8 @@ html body.s7 .dz-side .ss-btn b { font-size: 1.8vh; letter-spacing: .1em }
 .syn-x { position: absolute; right: 1vw; top: 1.4vh; width: 3.6vh; height: 3.6vh; border-radius: 50%; border: 1px solid #ffffff33; background: #ffffff10; color: #fff; cursor: pointer }
 @keyframes synIn { from { opacity: 0 } } @keyframes synUp { from { opacity: 0; transform: translateY(2vh) scale(.97) } }
 @media (max-width: 600px) { .ss-page .sq-tools { position: relative; left: auto; top: auto; flex-wrap: wrap; margin: 1vh 3vw } }
+.sq-pow { padding: .8vh 1vw; background: linear-gradient(100deg, #0a1428ee, #0a142899); border: 1px solid #ffd23f44; border-radius: 4px; text-align: right }
+.sq-pow small { display: block; font-size: 1.1vh; letter-spacing: .25em; color: #9fd8ff } .sq-pow b { font: italic 400 3.6vh Anton, sans-serif; color: #ffd23f; text-shadow: 0 0 1.4vh #ffb00055 }
+.sq-tools .sq-syn, .sq-tools .sq-gearall { width: 100% } .sq-tools .sq-syn em { margin-left: auto }
+.sq-mini { padding: .9vh 1vw; font: italic 400 1.7vh Anton, sans-serif; letter-spacing: .1em; color: #cfe8ff; background: #0a1428cc; border: 1px solid #5ad1ff44; border-radius: 4px; cursor: pointer } .sq-mini:hover { border-color: #5ad1ff; color: #fff }
+.sq-tools .sq-syn span b { white-space: nowrap; font-size: 1.7vh }
