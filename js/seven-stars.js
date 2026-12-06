@@ -370,7 +370,7 @@ function swapPicker(slot) {
 // TEAM SYNERGY: one readable verdict on the squad - who the leader boosts, what each Z Ability (team aura)
 // reaches, the squad bond, and plain hints for what's missing. Sits at the top of the squad panel.
 // KIT READER: turns a kit paragraph into a name + quick stat chips + one short icon line per effect
-const KIT_IC = [[/survive|KO once|revive/i, '♥', 'sv'], [/below \d+% HP|low HP/i, '⚠', 'lo'], [/allies|bench|team|on entry|while (she|he|they) (is|are) alive/i, '👥', 'tm'], [/heal|regen/i, '✚', 'hl'], [/dodge|evade/i, '💨', 'dg'], [/twice|first hit|follow|extra hit/i, '✦', 'mh'], [/\bKi\b/i, '⚡', 'ki'], [/damage taken|less damage|take \d+% less|reduc/i, '🛡', 'df'], [/damage|DMG|ATK/i, '⚔', 'at']]
+const KIT_IC = [[/^ZENKAI/, '⬆', 'zk'], [/survive|KO once|revive/i, '♥', 'sv'], [/below \d+% HP|low HP/i, '⚠', 'lo'], [/allies|bench|team|on entry|while (she|he|they) (is|are) alive/i, '👥', 'tm'], [/heal|regen/i, '✚', 'hl'], [/dodge|evade/i, '💨', 'dg'], [/twice|first hit|follow|extra hit/i, '✦', 'mh'], [/\bKi\b/i, '⚡', 'ki'], [/damage taken|less damage|take \d+% less|reduc/i, '🛡', 'df'], [/damage|DMG|ATK/i, '⚔', 'at']]
 function kitHTML(kit) {
   if (!kit) return ''
   const [nm, ...rest] = kit.split(' · '), body = rest.length ? rest.join(' · ') : nm, name = rest.length ? nm : ''
@@ -594,7 +594,7 @@ function showcase(c0, inSquad, formOn = false) {
       <div class="ssf-lines">
         ${c.lead ? `<p><em>LEADER</em><b>${esc(c.lead.cats.join(' & ').toUpperCase())}</b> +${c.lead.pct}% HP, ATK &amp; DEF${c.lead.ki ? ' · +' + c.lead.ki + ' Ki a turn' : ''}</p>` : ''}
         ${z ? `<p><em>Z ABILITY</em>${esc(z.trim())}</p>` : ''}
-        ${c.kit ? `<div class="ssf-kit"><em>PASSIVE</em>${kitHTML(c.kit)}</div>` : ''}
+        ${c.kit ? `<div class="ssf-kit"><em>PASSIVE</em>${kitHTML(c.kit)}</div>` : ''}${zenkaiBlock(c, X.P())}
         <p><em>COLOUR</em>Beats <b class="c-${beatsOf(c.t)}">${CNAME[beatsOf(c.t)] || ''}</b> · weak to <b class="c-${losesTo(c.t)}">${CNAME[losesTo(c.t)] || ''}</b></p>
         ${c.mv ? `<p><em>SPECIAL</em><b>${esc(c.mv)}</b></p>` : ''}
         ${c.ultD ? `<p class="ult"><em>ULTIMATE</em>${esc(c.ultD)}</p>` : r === 'R' ? '<p><em>ULTIMATE</em>Warriors have no Ultimate.</p>' : ''}
@@ -773,6 +773,19 @@ function nextFight() {
   return null
 }
 function closeProfile() { const o = document.querySelector('.ss-prof'); if (o) { o.classList.add('out'); setTimeout(() => o.remove(), 180) } }
+// ZENKAI panel on the card profile: needs 7 diamonds, 2 spare copies and coins
+const ZK_COST = { X: 400000, M: 300000, L: 150000, R: 75000 }
+function zenkaiBlock(c, P) {
+  const raw = X.BYKEY[c.key], z = raw && raw.zenkai, o = (P.club.cards || {})[c.key]; if (!o || !z) return ''
+  const zd = esc(z.d || '+12% damage, 8% less damage taken')
+  if (o.asc) return `<div class="zk on"><b>⬆ ZENKAI AWAKENED</b><span>+6% stats · +3 OVR · ${zd}</span></div>`
+  const dia = o.dia || 3, n = o.n || 1, cost = ZK_COST[c.r] || 75000, ok = dia >= 7 && n >= 3 && (P.coins || 0) >= cost
+  const req = (done, t) => `<li class="${done ? 'ok' : ''}">${done ? '✔' : '○'} ${t}</li>`
+  return `<div class="zk"><div><b>⬆ ZENKAI AWAKENING</b><span>+6% stats · +3 OVR · ${zd}</span>
+    <ul>${req(dia >= 7, 'Limit Break to 7◆ (' + dia + '/7)')}${req(n >= 3, '2 spare copies (' + Math.max(0, n - 1) + '/2)')}${req((P.coins || 0) >= cost, cost.toLocaleString() + ' coins')}</ul></div>
+    <button class="ss-btn ${ok ? 'y' : 'c'} ch zk-go" data-zk="${esc(c.key)}" ${ok ? '' : 'disabled'}><b>ZENKAI</b></button></div>`
+}
+document.addEventListener('click', async e => { const b = e.target.closest && e.target.closest('.zk-go'); if (!b || b.disabled) return; const key = b.dataset.zk, inProf = !!b.closest('.ss-prof'); b.disabled = true; const r = await X.act('ascend', { key }); if (r.error) { b.disabled = false; return X.toast && X.toast(r.error) } X.toast && X.toast(r.msg); X.rerender(); if (inProf) setTimeout(() => openProfile(key), 120) })
 function openProfile(key, formOn = false) {
   const raw = X.BYKEY[key]; if (!raw) return
   const c0 = X.eff(raw), c = formOn ? formOf(c0) : c0, P = X.P(), inSquad = P.team.includes(c0.key)
@@ -791,6 +804,7 @@ function openProfile(key, formOn = false) {
         <div class="ss-prof-stats">${STATN.map((k, i) => { const v = (c.st || [])[i] ?? 0
           return `<div><small>${k}</small><i><u style="width:${Math.max(4, Math.min(100, v))}%"></u></i><b>${v || '-'}</b></div>` }).join('')}</div>
         <div class="ss-fcats"><small class="ssf-lbl">TEAM AURAS</small>${(c.cat || []).map(t => `<span class="chip ki">${esc(t.toUpperCase())}</span>`).join('')}</div>
+        ${zenkaiBlock(c0, P)}
         <div class="ss-prof-kit">
           <div class="ss-prof-mv"><span class="lab">SIGNATURE</span><b>${esc(c.mv || 'None')}</b>
             <p>${esc((c.tx && c.tx[0]) || 'No description yet.')}</p></div>

@@ -1987,10 +1987,17 @@ function act(a) {
     case 'ascend': {
       const e = own(a.key), c = byKey(a.key)
       if (!e || !c) return { error: 'You do not own that card.' }
-      if (!c.ascension) return { error: 'This card has no Ascension yet.' }
+      if (!c.ascension && !c.zenkai) return { error: 'This card has no Ascension yet.' }
       if (e.asc) return { error: 'Already ascended.' }
       if ((e.dia || 3) < 7) return { error: 'Limit Break this card (7◆) first.' }
       if ((e.n || 1) < 3) return { error: 'You need 2 extra copies of this card.' }
+      if (c.zenkai) { // Seven Stars Zenkai: paid in coins
+        const zc = { X: 400000, M: 300000, L: 150000, R: 75000 }[c.r] || 75000
+        if ((P.coins || 0) < zc) return { error: 'You need ' + zc.toLocaleString() + ' coins.' }
+        if (spare(a.key) < 2) return { error: 'You need 2 spare copies of this card.' }
+        P.coins -= zc; e.n -= 2; e.asc = 1
+        return { msg: c.name + ' has been ZENKAI AWAKENED!' }
+      }
       const cost = c.r === 'M' || c.r === 'X' ? 15000 : 8000
       if ((P.shards || 0) < cost) return { error: 'You need ◆' + cost.toLocaleString() + ' shards.' }
       if (spare(a.key) < 2) return { error: 'Take this card out of your team first, or get more copies.' }

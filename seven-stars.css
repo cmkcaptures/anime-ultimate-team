@@ -2519,3 +2519,12 @@ html body.s7 .dz-side .ss-btn b { font-size: 1.8vh; letter-spacing: .1em }
 .kitr-c .kc[class*=k-] { border-color: color-mix(in srgb, var(--kc) 55%, transparent); background: color-mix(in srgb, var(--kc) 14%, transparent) }
 .ssf-kit { margin: 0 } .ssf-kit > em { display: block }
 @media (max-width:600px) { .kitr-n { font-size: 14px } .kitr-c .kc { font-size: 12px; padding: 2px 6px } .kitr li { font-size: 13px; gap: 6px } .kitr li span { width: 18px } }
+
+/* zenkai panel */
+.zk { display: flex; align-items: center; gap: 1vw; margin: 1vh 0; padding: 1vh .9vw; border: 1px solid #ffb83a66; background: linear-gradient(120deg,#3a1d0099,#1a0f0599); border-radius: 4px }
+.zk b { display: block; color: #ffcf4a; letter-spacing: .08em; font-size: 1.7vh } .zk span { display: block; color: #ffe3b0; font: 500 1.35vh/1.4 Inter, sans-serif; margin-top: .2vh }
+.zk ul { list-style: none; margin: .5vh 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .3vh .8vw; font: 600 1.3vh Inter, sans-serif; color: #b89a7a } .zk li.ok { color: #8dffb8 }
+.zk > div { flex: 1 } .zk .zk-go[disabled] { opacity: .45; pointer-events: none }
+.zk.on { display: block; border-color: #ffcf4a; box-shadow: 0 0 2vh #ffb83a33 inset }
+.k-zk { --kc: #ffcf4a }
+@media (max-width:600px) { .zk { flex-direction: column; align-items: stretch; padding: 10px 12px } .zk b { font-size: 15px } .zk span, .zk ul { font-size: 12px } }

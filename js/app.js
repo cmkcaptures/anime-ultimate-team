@@ -16,7 +16,7 @@ import { initBattle, battlePage, startBattle, tutorial, seenTutorial, synergy, b
 const ARCH_ICON = { Protagonist: '🔥', Rival: '⚡', Mentor: '📖', Sovereign: '👑', Monster: '👹', Blademaster: '⚔️', Tactician: '🧠', Berserker: '💥', Guardian: '🛡️', Heroine: '🌸', Speedster: '💨' }
 const auraTag = t => t.startsWith('ARCH:') ? (ARCH_ICON[t.slice(5)] || '') + ' ' + t.slice(5) : t.startsWith('S:') ? ANAME(t.slice(2)) : t
 import * as ACC from './account.js?v=s7acc2'
-import { installS7 } from './seven-stars.js?v=s7d45bbbbbbbbbbbbbbbbbbb'
+import { installS7 } from './seven-stars.js?v=s7d45bbbbbbbbbbbbbbbbbbbb'
 import { introDue, playIntro } from './intro.js?v=intro12bb'
 import { sfx, sfxOn, music, musicOn, setVolume } from './sfx.js?v=qol1'
 // ANIME ULTIMATE TEAM — app shell + pages
@@ -39,8 +39,21 @@ const effSig = c => { const o = club()[c.key]; if (!o) return c
   let pas = c.pas; if (dia >= 7 && pas && pas.e) { const e = { ...pas.e }; for (const k of LB_KEYS) if (typeof e[k] === 'number') e[k] = Math.round(e[k] * 1.25); pas = { ...pas, e } }
   let out = { ...c, st, pas, ovr: Math.min(99, c.ovr + (dia - 3) + Math.floor((lv - 1) / 25)), dia, lv, asc: o.asc || 0, maxed: dia >= 7 ? 1 : 0, sig: o.sig ? 1 : 0 }
   if (o.asc && c.ascension) out = ascendCard(out)
+  else if (o.asc && c.zenkai) out = zenkaiCard(out)
   { const G = ST && ST.gear; const eq = G && G.eq[c.key]; if (eq && eq.some(Boolean)) out = applyGear(out, eq.map(u => G.items[u])) }
   return out }
+// ZENKAI (Seven Stars ascension): every S7 card can be Zenkai-awakened once - stats +6%, OVR +3,
+// passive +12% damage dealt and -8% damage taken. Shown as a ZENKAI line on the kit.
+export const ZENKAI = { dmg: 12, dr: 8, st: 1.06, ovr: 3 }
+// Only cards Mickel picks get one: card.zenkai = { d: 'what it adds (shown on the kit)', e: { passive keys to ADD }, s7k: { kit mechanics to add/replace }, ver, url, fy }
+function zenkaiCard(x) {
+  const z = x.zenkai, base = (x.pas && x.pas.e) || {}, add = z.e || { dmg: ZENKAI.dmg, dr: ZENKAI.dr }, e = { ...base }
+  for (const [k, v] of Object.entries(add)) e[k] = typeof v === 'number' ? (e[k] || 0) + v : v
+  if (z.s7k) e.s7k = { ...(base.s7k || {}), ...z.s7k }
+  const d = z.d || ('+' + (add.dmg || 0) + '% damage, ' + (add.dr || 0) + '% less damage taken')
+  return { ...x, zenkaid: 1, ver: z.ver || x.ver, url: z.url || x.url, fy: z.fy ?? x.fy, st: x.st.map(v => Math.round(v * ZENKAI.st)), ovr: Math.min(99, x.ovr + ZENKAI.ovr), pas: { ...(x.pas || {}), e },
+    kit: x.kit ? x.kit + ' ZENKAI: ' + d + '.' : x.kit }
+}
 // ASCENSION: a hand-designed kit for chosen veteran cards. z.e adds to (or with z.replace, replaces) the passive.
 function ascendCard(x) {
   const z = x.ascension, base = (x.pas && x.pas.e) || {}
