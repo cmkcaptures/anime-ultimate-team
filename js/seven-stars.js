@@ -562,7 +562,7 @@ function fighters(el) {
         <div class="ssf-seg">${['ALL', 'ATTACK', 'DEFENSE', 'SUPPORT', 'ALL AROUND'].map(k => `<button class="${k === FTYPE ? 'on' : ''}" data-ftype="${k}">${k === 'ALL' ? 'ANY TYPE' : k}</button>`).join('')}</div>
         <div class="ssf-seg">${Object.keys(SRCN).map(k => `<button class="${k === FSRC ? 'on' : ''}" data-fsrc="${k}">${k === 'ALL' ? 'ANY SOURCE' : SRCN[k]}</button>`).join('')}</div></div>
       <div class="ssf-cats ${FCATX ? 'open' : ''}"><span class="ssf-lbl">TEAM AURA</span><button class="ssf-more" data-catx>${FCATX ? 'LESS ▴' : `SHOW ALL ${cats.length - 1} ▾`}</button>${cats.map(c => `<button class="${c === FFIL ? 'on' : ''}" data-fil="${esc(c)}">${esc(c.toUpperCase())}</button>`).join('')}</div>
-      ${FOWN === 'BOOK' ? bookHTML(P) : FOWN === 'TIERS' ? tiersHTML(P) : ''}<div class="ssf-grid" ${FOWN === 'BOOK' || FOWN === 'TIERS' ? 'hidden' : ''}>${list.map((c, i) => sCard(c, { ovr: true, tag: c.unowned ? 'NOT OWNED' : inSq(c) ? 'IN SQUAD' : '', cls: (c.unowned ? 'unowned ' : '') + (cur && c.key === cur.key ? 'sel ' : '') }).replace('<div class="sc ', `<div style="--i:${Math.min(i, 24)}" class="sc `)).join('')}
+      <div class="ssf-grid ${FOWN === 'BOOK' || FOWN === 'TIERS' ? 'ssf-alt' : ''}">${FOWN === 'BOOK' ? bookHTML(P) : FOWN === 'TIERS' ? tiersHTML(P) : list.map((c, i) => sCard(c, { ovr: true, tag: c.unowned ? 'NOT OWNED' : inSq(c) ? 'IN SQUAD' : '', cls: (c.unowned ? 'unowned ' : '') + (cur && c.key === cur.key ? 'sel ' : '') }).replace('<div class="sc ', `<div style="--i:${Math.min(i, 24)}" class="sc `)).join('')}
         ${list.length ? '' : '<p class="ss-fnone">No fighters match that filter.</p>'}</div>
     </section>
     <div class="ss-vig"></div>${bottomNav('cards')}`

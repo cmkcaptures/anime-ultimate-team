@@ -2559,3 +2559,5 @@ html body.s7 .dz-side .ss-btn b { font-size: 1.8vh; letter-spacing: .1em }
 .tl-t b { font-size: 3.4vh; line-height: 1 } .tl-t small { font: 700 1vh Inter, sans-serif }
 .tl-cards { display: flex; flex-wrap: wrap; gap: .8vh .5vw } .tl-cards > .sc { width: 9vh !important }
 @media (max-width:600px) { .sc .tb { font-size: 10px; padding: 2px 4px } .tl-row { flex-direction: column } .tl-t { width: auto; grid-auto-flow: column; gap: 8px; padding: 4px } .tl-t b { font-size: 20px } .tl-t small { font-size: 11px } .tl-cards > .sc { width: 22vw !important } }
+
+.ssf-grid.ssf-alt { display: block !important; grid-template-columns: none }
