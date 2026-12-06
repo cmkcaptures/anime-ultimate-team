@@ -2824,3 +2824,9 @@ body.s7 .ss-page input[type=search], body.s7 .ss-page input[type=text], body.s7 
 body.s7 .ss-pill, body.s7 .cur { border-radius: 0 !important; border: 2px solid var(--ink) !important; box-shadow: 3px 3px 0 var(--ink) !important; transform: skewX(-9deg) }
 /* popups (login calendar, profile, settings) */
 body.s7 .lg-box, body.s7 .st-box { box-shadow: 10px 10px 0 var(--ink) !important }
+/* battle hub: 2 big + 4 small so Chronicle Break shows */
+.bt-grid { grid-template-columns: repeat(12, 1fr); grid-template-rows: 1fr 1fr }
+.bt-grid > .bt-t { grid-column: span 3 }
+.bt-grid > .bt-t:nth-child(-n+2) { grid-column: span 6 }
+.bt-t.chron { opacity: 1 }
+@media (max-width: 760px) { .bt-grid > .bt-t, .bt-grid > .bt-t:nth-child(-n+2) { grid-column: span 6 } .bt-grid { grid-template-rows: none; grid-auto-rows: minmax(120px,1fr) } }
