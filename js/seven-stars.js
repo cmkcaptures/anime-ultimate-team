@@ -469,6 +469,47 @@ function openLeader(lead) {
   ov.onclick = e => { if (e.target === ov || e.target.closest('.syn-x')) ov.remove() }
   document.body.append(ov)
 }
+const TC = { red: '#ff4a5a', yellow: '#ffd23f', purple: '#b07cff', green: '#4fe08a', blue: '#4fb8ff' }
+const CLS_IC = { ATTACK: '⚔', DEFENSE: '🛡', SUPPORT: '✚' }
+// squad screen extras: fighter plates, team readout, next fight, battle CTA, synergy links, embers, leader tint
+function squadFx(el, team) {
+  const F = team.filter(Boolean), lead = team[0], G = ST7().gear || { eq: {} }
+  if (lead) el.style.setProperty('--lc', TC[lead.t] || '#4fb8ff')
+  // embers + light streaks
+  const em = document.createElement('div'); em.className = 'sq-embers'
+  em.innerHTML = Array.from({ length: 26 }, (_, i) => `<i style="left:${(i * 37) % 100}%;animation-delay:${-(i * .63) % 9}s;animation-duration:${6 + (i % 5)}s;--s:${.5 + (i % 4) * .3}"></i>`).join('') + '<b class="sq-streak a"></b><b class="sq-streak b"></b>'
+  el.prepend(em)
+  // per-fighter plate: power, class, colour, gear count
+  el.querySelectorAll('.s7slot').forEach(sl => { const k = sl.querySelector('[data-slot]'); const c = k && team[+k.dataset.slot]; if (!c) return
+    const g = ((G.eq || {})[c.key] || []).filter(Boolean).length, pw = X.teamPower([c])
+    const pl = document.createElement('div'); pl.className = 'sq-plate'; pl.style.setProperty('--tc', TC[c.t] || '#888')
+    pl.innerHTML = `<i class="sq-dot"></i><span class="sq-cls">${CLS_IC[(c.cls || '').toUpperCase()] || '◆'} ${esc((c.cls || '').toUpperCase())}</span><b>${pw.toLocaleString()}</b><em class="${g === 3 ? 'ok' : ''}">⚙ ${g}/3</em>`
+    sl.append(pl) })
+  // team readout
+  const tools = el.querySelector('.sq-tools'); if (!tools || !F.length) return
+  const cols = new Set(F.map(c => c.t)), beats = new Set([...cols].map(beatsOf)), weak = S7_WHEEL.filter(t => !beats.has(t) && [...cols].some(c => losesTo(c) === t))
+  const cls = { ATTACK: 0, DEFENSE: 0, SUPPORT: 0 }; F.forEach(c => { const k = (c.cls || '').toUpperCase(); if (k in cls) cls[k]++ })
+  const gear = F.reduce((n, c) => n + ((G.eq || {})[c.key] || []).filter(Boolean).length, 0), ovr = Math.round(F.reduce((n, c) => n + (c.ovr || 0), 0) / F.length)
+  const st = document.createElement('div'); st.className = 'sq-stats'
+  st.innerHTML = `<div class="sqs-h"><span>TEAM READOUT</span><b>${ovr}<small> AVG OVR</small></b></div>
+    <div class="sqs-row"><span>COLOURS</span><div class="sqs-wheel">${S7_WHEEL.map(t => `<i class="${cols.has(t) ? 'on' : ''}" style="--tc:${TC[t]}" title="${CNAME[t]}"></i>`).join('')}</div></div>
+    <div class="sqs-row"><span>BEATS</span><div class="sqs-wheel sm">${S7_WHEEL.map(t => `<i class="${beats.has(t) ? 'on' : ''}" style="--tc:${TC[t]}"></i>`).join('')}</div><em>${beats.size}/5</em></div>
+    ${weak.length ? `<div class="sqs-warn">⚠ Exposed to ${weak.map(t => `<i style="color:${TC[t]}">${CNAME[t]}</i>`).join(', ')}</div>` : ''}
+    <div class="sqs-cls">${Object.entries(cls).map(([k, n]) => `<div><b>${n}</b><small>${CLS_IC[k]} ${k}</small></div>`).join('')}<div><b class="${gear >= F.length * 3 ? 'ok' : ''}">${gear}/${F.length * 3}</b><small>⚙ GEAR</small></div></div>`
+  tools.querySelector('.sq-gearall')?.after(st)
+  // next fight + battle CTA
+  const nf = nextFight(), nx = document.createElement('div'); nx.className = 'sq-next'
+  if (nf) { const edge = nf.foes.reduce((s, f) => s + (F.some(c => beatsOf(c.t) === f.t) ? 1 : 0), 0)
+    nx.innerHTML = `<span>NEXT STORY FIGHT</span><b>${esc(nf.st.name)}</b><small>${esc(nf.saga.name)}${nf.st.boss ? ' · BOSS' : ''}</small><div class="sqn-foes">${nf.foes.map(f => `<i style="background-image:url('${turl(f.url)}');--tc:${TC[f.t]}"></i>`).join('')}</div><em class="${edge ? 'ok' : ''}">${edge ? '✓ Your colours beat ' + edge + '/' + nf.foes.length : '✕ No colour advantage'}</em>`
+    nx.onclick = () => X.go('story'); tools.append(nx) }
+  const go = document.createElement('button'); go.className = 'sq-go'; go.innerHTML = '<b>BATTLE</b><small>TAKE THIS SQUAD INTO A FIGHT</small>'; go.onclick = () => X.go('battle'); tools.append(go)
+  // synergy links between the battle three
+  requestAnimationFrame(() => { const row = el.querySelector('.ss-row3'); if (!row) return; const sl = [...row.children], order = [1, 0, 2], cs = order.map(i => team[i])
+    for (let i = 0; i < 2; i++) { const A = cs[i], B = cs[i + 1]; if (!A || !B) continue
+      const on = X.auraHits(A, B) || X.auraHits(B, A) || (lead && lead.lead && X.leadHits(lead.lead, A) && X.leadHits(lead.lead, B))
+      const ra = sl[i].getBoundingClientRect(), rb = sl[i + 1].getBoundingClientRect(), rr = row.getBoundingClientRect()
+      const ln = document.createElement('i'); ln.className = 'sq-link' + (on ? ' on' : ''); ln.style.cssText = `left:${ra.right - rr.left}px;width:${rb.left - ra.right}px;top:${(ra.top + ra.height * .42) - rr.top}px`; ln.title = on ? 'Linked: shared Leader / Z Ability' : 'Not linked'; row.append(ln) } })
+}
 function squad(el) {
   const P = X.P(), team = squadCards(), lead = team[0], presets = (X.presets && X.presets()) || []
   el.classList.add('ss-page', 'ss-squad-page')
@@ -545,6 +586,7 @@ function squad(el) {
   // keep the fighter you are about to place in view when the strip is long
   const sel = el.querySelector('.ss-coll .sc.sel') || el.querySelector('.ss-coll .sc.used')
   if (sel) sel.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  squadFx(el, team)
   liven(el); wire(el)
 }
 

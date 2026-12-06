@@ -2664,3 +2664,50 @@ html body.s7 .dz-side .ss-btn b { font-size: 1.8vh; letter-spacing: .1em }
 .fs-open span { font-size: 1vh; font-weight: 800; letter-spacing: .25em } .fs-open b { font: italic 400 2.4vh Anton, sans-serif; letter-spacing: .05em } .fs-open em { font-style: normal; font-weight: 900; font-size: 1.5vh }
 @keyframes fsPulse { 50% { box-shadow: 0 .8vh 2vh #0009, 0 0 2.6vh #ffb000aa } }
 @media (max-width: 600px) { .fs-open { position: relative; right: auto; top: auto; margin: 1vh 3vw } }
+/* === squad v3: richer stage === */
+body.s7 .ss-squad-page { --lc: #4fb8ff }
+body.s7 .ss-squad-page::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(60% 55% at 32% 42%, color-mix(in srgb, var(--lc) 22%, transparent), transparent 70%), linear-gradient(180deg, transparent 60%, #02061299) }
+.sq-embers { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden }
+.sq-embers i { position: absolute; bottom: -2vh; width: calc(.5vh * var(--s)); height: calc(.5vh * var(--s)); border-radius: 50%; background: color-mix(in srgb, var(--lc) 70%, #fff); box-shadow: 0 0 1vh var(--lc); opacity: 0; animation: sqEmber linear infinite }
+@keyframes sqEmber { 10% { opacity: .9 } 80% { opacity: .5 } to { transform: translate(3vh, -95vh); opacity: 0 } }
+.sq-streak { position: absolute; left: -40%; width: 40%; height: 1px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--lc) 80%, #fff), transparent); opacity: .5; animation: sqStreak 7s linear infinite }
+.sq-streak.a { top: 30% } .sq-streak.b { top: 66%; animation-delay: -3.5s; animation-duration: 9s }
+@keyframes sqStreak { to { left: 120% } }
+body.s7 .ss-squad-page .ss-front, body.s7 .ss-squad-page .ss-bench, body.s7 .ss-squad-page .sq-tools { z-index: 10 }
+/* fighter plates */
+.sq-plate { display: flex; align-items: center; gap: .6vh; width: 100%; padding: .45vh .7vh; border-radius: 3px; background: linear-gradient(90deg, color-mix(in srgb, var(--tc) 22%, #08101fee), #08101fdd); border: 1px solid color-mix(in srgb, var(--tc) 40%, transparent); font-size: 1.15vh; color: #cfe0ff; box-sizing: border-box }
+.sq-plate .sq-dot { width: 1vh; height: 1vh; border-radius: 50%; background: var(--tc); box-shadow: 0 0 .8vh var(--tc); flex: none }
+.sq-plate .sq-cls { letter-spacing: .1em; font-weight: 800; white-space: nowrap; overflow: hidden }
+.sq-plate b { margin-left: auto; font: italic 400 1.7vh Anton, sans-serif; color: #ffd23f; letter-spacing: .03em }
+.sq-plate em { font-style: normal; font-weight: 800; color: #ff9a6a } .sq-plate em.ok { color: #5dff9c }
+.ss-bench .sq-plate { font-size: .95vh } .ss-bench .sq-plate b { font-size: 1.3vh } .ss-bench .sq-plate .sq-cls { display: none }
+/* links */
+.sq-link { position: absolute; height: 3px; border-radius: 2px; background: #ffffff22; z-index: -1 }
+.sq-link.on { height: 4px; background: linear-gradient(90deg, transparent, var(--lc), #fff, var(--lc), transparent); background-size: 200% 100%; box-shadow: 0 0 1.4vh var(--lc); animation: sqLink 1.6s linear infinite }
+@keyframes sqLink { to { background-position: -200% 0 } }
+/* team readout */
+.sq-stats { grid-column: span 2; padding: 1vh 1vw; border-radius: 4px; background: linear-gradient(160deg, #0d1a33ee, #081022ee); border: 1px solid #5ad1ff33; display: grid; gap: .7vh }
+.sqs-h { display: flex; align-items: baseline; justify-content: space-between } .sqs-h span { font-size: 1.1vh; letter-spacing: .25em; color: #9fd8ff } .sqs-h b { font: italic 400 2.6vh Anton, sans-serif; color: #fff } .sqs-h small { font-size: 1vh; color: #9fb4d8 }
+.sqs-row { display: flex; align-items: center; gap: .8vw } .sqs-row > span { width: 5.5vh; font-size: 1vh; letter-spacing: .18em; color: #9fb4d8 } .sqs-row em { margin-left: auto; font-style: normal; font-weight: 800; color: #fff; font-size: 1.3vh }
+.sqs-wheel { display: flex; gap: .6vh } .sqs-wheel i { width: 2.2vh; height: 2.2vh; border-radius: 50%; background: color-mix(in srgb, var(--tc) 18%, #0000); border: 1px solid color-mix(in srgb, var(--tc) 45%, transparent) } .sqs-wheel i.on { background: var(--tc); box-shadow: 0 0 1vh var(--tc) } .sqs-wheel.sm i { width: 1.6vh; height: 1.6vh }
+.sqs-warn { font-size: 1.15vh; color: #ffb0a0 } .sqs-warn i { font-style: normal; font-weight: 800 }
+.sqs-cls { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5vh } .sqs-cls div { padding: .5vh 0; text-align: center; border-radius: 3px; background: #ffffff08 } .sqs-cls b { display: block; font: italic 400 2.1vh Anton, sans-serif; color: #fff } .sqs-cls b.ok { color: #5dff9c } .sqs-cls small { font-size: .9vh; letter-spacing: .1em; color: #9fb4d8 }
+/* next fight + battle */
+.sq-next { grid-column: span 2; position: relative; padding: 1vh 1vw; border-radius: 4px; cursor: pointer; background: linear-gradient(120deg, #2a0d18ee, #0c0a1cee); border: 1px solid #ff4a6a44; display: grid; gap: .3vh; transition: transform .15s }
+.sq-next:hover { transform: translateY(-2px) } .sq-next > span { font-size: 1vh; letter-spacing: .25em; color: #ff8a9a } .sq-next > b { font: italic 400 2vh Anton, sans-serif; color: #fff } .sq-next > small { font-size: 1.05vh; color: #9fb4d8 }
+.sqn-foes { position: absolute; right: 1vw; top: 1vh; display: flex } .sqn-foes i { width: 4.4vh; height: 5.6vh; margin-left: -1vh; border-radius: 3px; background: center 15%/cover; border: 2px solid var(--tc); box-shadow: 0 .4vh 1vh #000a }
+.sq-next em { font-style: normal; font-size: 1.15vh; font-weight: 800; color: #ff9a6a } .sq-next em.ok { color: #5dff9c }
+.sq-go { grid-column: span 2; position: relative; overflow: hidden; padding: 1.4vh 1vw; border: 0; border-radius: 4px; cursor: pointer; color: #fff; text-align: center; background: linear-gradient(100deg, #ff2a4a, #ff7a1f); box-shadow: 0 1vh 2.4vh #ff2a4a55; clip-path: polygon(0 0, 100% 0, calc(100% - 1.4vh) 100%, 0 100%) }
+.sq-go::after { content: ''; position: absolute; top: 0; bottom: 0; width: 30%; left: -40%; background: linear-gradient(100deg, transparent, #ffffff66, transparent); animation: sqStreak 2.8s ease-in-out infinite }
+.sq-go b { display: block; font: italic 400 3.4vh Anton, sans-serif; letter-spacing: .12em; text-shadow: 0 .3vh .8vh #0006 } .sq-go small { font-size: 1vh; letter-spacing: .25em; font-weight: 800; opacity: .85 }
+.sq-go:hover { filter: brightness(1.1) }
+@media (min-width: 601px) { .ss-page .sq-tools { top: 8vh; max-height: calc(100vh - 8vh - 12vh); overflow-y: auto; scrollbar-width: none } }
+@media (min-width: 601px) {
+  .ss-page .sq-tools { width: 21vw; min-width: 250px; overflow-x: hidden } .ss-page .sq-tools > * { min-width: 0; box-sizing: border-box }
+  body.s7 .ss-squad-page .ss-front, body.s7 .ss-squad-page .ss-bench { right: calc(21vw + 5vw) }
+  body.s7 .ss-squad-page .ss-bench { top: auto; bottom: 7vh }
+  body.s7 .ss-squad-page .ss-row3 > * { width: 17.5vh } body.s7 .ss-squad-page .ss-row3 > .s7slot:has(.sc.big), body.s7 .ss-squad-page .ss-row3 > .big { width: 21vh }
+  body.s7 .ss-squad-page .ss-bench .ss-rowb > * { width: 11vh }
+}
+@media (min-width: 601px) { body.s7 .ss-squad-page .ss-bench { bottom: 11.5vh } body.s7 .ss-squad-page .ss-front { top: 6vh } }
+@media (max-width: 600px) { .sq-tools .sq-stats, .sq-tools .sq-next { display: none } .sq-go b { font-size: 22px } .sq-go { padding: 10px } }
