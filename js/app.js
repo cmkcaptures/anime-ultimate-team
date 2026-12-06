@@ -1,5 +1,5 @@
 import { showPatchNotes } from './patch-notes.js?v=s7pn7'
-import { GEAR_BASES, TIERS as GEAR_TIERS, SLOT_TIER, MAIN_LABEL, gearIcon, mainStats, subText, applyGear, gearReqOk, GEAR_REQ, S7_GEAR } from './gear.js?v=s7g3bb'
+import { GEAR_BASES, TIERS as GEAR_TIERS, SLOT_TIER, MAIN_LABEL, gearIcon, mainStats, subText, applyGear, gearReqOk, GEAR_REQ, S7_GEAR } from './gear.js?v=s7g3bbb'
 import { radioButton } from './radio.js?v=qol1'
 import { cardStorm } from './pull-storm.js?v=nc1'
 import { homeLife } from './home-life.js?v=claude-home-1'

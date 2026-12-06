@@ -2,7 +2,7 @@ import { PATCH_VERSION, S7_PATCH_VERSION } from './patch-notes.js?v=s7pn7'
 import { LV_MAX, lvNeed, trainingQuote } from './training.js?v=1'
 import { CRUCIBLE_STAGES, CRUCIBLE_ITEM_CAP, crucibleReward } from './crucible.js?v=claude-gshard'
 import { chronById, CHRONICLES } from './chronicle.js?v=s7ch4b'
-import { GEAR_BASES, TIERS as GEAR_TIERS, SLOT_TIER, rollGear, rollSub, gearReqOk, GEAR_REQ, S7_GEAR } from './gear.js?v=s7g3bb'
+import { GEAR_BASES, TIERS as GEAR_TIERS, SLOT_TIER, rollGear, rollSub, gearReqOk, GEAR_REQ, S7_GEAR } from './gear.js?v=s7g3bbb'
 import { NEW_GEN_ZONES } from './new-gen-zones.js?v=top1'
 import { draftWeek, draftOffers, createDraft, pickDraftCard, draftEnemyTeam, finishDraftRound, DRAFT_REWARDS } from './draft-gauntlet.js?v=1'
 import { deadZoneReward, deadZoneCleared } from './deadzone-rewards.js?v=u6dz1'
@@ -1639,7 +1639,7 @@ function gearP() {
 }
 function giveGear(tier, base) {
   const G = S.profile.gear || (S.profile.gear = { items: {}, eq: {}, shards: 0 })
-  const pool = Object.keys(GEAR_BASES).filter(b => GEAR_BASES[b].t !== 'U' && (!NEXT || S7_GEAR.has(b)) && (!tier || GEAR_BASES[b].t === tier)), b = base || pool[Math.floor(Math.random() * pool.length)]
+  const pool = Object.keys(GEAR_BASES).filter(b => GEAR_BASES[b].t !== 'U' && (!NEXT || S7_GEAR.has(b)) && (!tier || GEAR_BASES[b].t === tier)), pk = () => pool[Math.floor(Math.random() * pool.length)]; let b = base || pk(); if (!base && GEAR_BASES[b].elite && Math.random() < .75) b = pk() /* ELITE gear is rare */
   const uid = 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), it = rollGear(b); G.items[uid] = it; it.uid = uid; return it
 }
 function act(a) {
