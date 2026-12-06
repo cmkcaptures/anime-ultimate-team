@@ -1032,6 +1032,7 @@ async function pull(b, n, free) {
       const now = X.P().club.cards[k]
       res.push({ c: X.eff(X.BYKEY[k]), isNew: !had, star: had && Math.min(7, now.dia || 3) > dia0, dia: Math.min(7, now.dia || 3) })
     }
+    if (b.id === 'p2n' && !free) await X.act('s7festEarn', { n: n === 10 ? 12 : 1 })
     window.AUT_ENGINE?.persist?.(true)
     if (res.length) reveal(res, b, n)
   } finally { PULLING = false }
@@ -1163,6 +1164,26 @@ function dzShop(C, coins) {
       <div class="sh-dzl">${z.shop.map(byId).filter(Boolean).map(c => { const e = X.eff(c), cost = SHOP_COST[c.r], o = C[c.key]
         return `<div class="sh-dzi ${ok ? '' : 'locked'}">${sCard(e, { name: false })}<button class="ss-btn c ch" ${ok ? `data-buy="${esc(c.key)}"` : ''} ${!ok || coins < cost ? 'disabled' : ''}><b>${ok ? cost.toLocaleString() : 'LOCKED'}</b>${ok ? '<small>' + (o ? '+1★' : 'COINS') + '</small>' : ''}</button></div>` }).join('')}</div></div>` }).join('')}</div>`
 }
+const FEST_ITEMS = [['vegito', 1500, 'SUPER VEGITO', 'Supreme · 1 per player', 'nx_vegito_super', 1], ['gohan', 600, 'ULTIMATE GOHAN', 'Legendary · up to 3', 'nx_gohan_ultimate', 3], ['buu', 600, 'SUPER BUU (GOHAN)', 'Legendary · up to 3', 'nx_super_buu_gohan', 3], ['elite', 250, 'ELITE GEAR BOX', 'Random ELITE gold gear', null, 10], ['gold', 80, 'GOLD GEAR BOX', 'Random gold gear', null, 20], ['coins', 100, '100,000 COINS', 'Coin pack', null, 10]]
+const FEST_SUP = ['nx_vegito_super', 'nx_goku_ssj4_daima', 'nx_gogeta_blue_fest']
+let FSOPEN = false
+function festShop(el) {
+  document.querySelector('.fs-ov')?.remove()
+  const live = FEST[0].t <= Date.now() || (() => { try { return localStorage.getItem('s7-festpreview') === 'on' } catch { return false } })(); if (!live) return
+  const F = X.P().s7fest || { tok: 0, b: {}, fin: 0 }, C = X.P().club.cards, owned = FEST_SUP.filter(id => { const c = byId(id); return c && C[c.key] }).length
+  const box = document.createElement('section'); box.className = 'fs-shop'
+  box.innerHTML = `<div class="fs-hd"><div><span>SEVEN STARS FESTIVAL</span><h3>FESTIVAL SHOP</h3><small>Earn tokens from Festival summons (+1 single, +12 multi) and the Inside Buu Dead Zone. Tokens carry across all 3 parts.</small></div><b class="fs-tok">✦ ${(F.tok || 0).toLocaleString()}</b></div>
+    <div class="fs-grid">${FEST_ITEMS.map(([k, cost, n, sub, id, lim]) => { const c = id && byId(id), left = lim - ((F.b || {})[k] || 0)
+      return `<div class="fs-it">${c ? `<i style="background-image:url('${turl(c.url)}')"></i>` : `<i class="fs-ic">${k === 'coins' ? '🪙' : k === 'elite' ? '★' : '⚙'}</i>`}<b>${n}</b><small>${sub} · ${left} left</small><button class="ss-btn y ch" data-fest="${k}" ${left <= 0 || (F.tok || 0) < cost ? 'disabled' : ''}><b>✦ ${cost}</b></button></div>` }).join('')}</div>
+    <div class="fs-fin"><span>FESTIVAL FINALE</span><b>Own all 3 Festival Supremes (${owned}/3)</b><small>1,000,000 coins + 3 ELITE gear</small><button class="ss-btn y ch fs-finb" ${owned < 3 || F.fin ? 'disabled' : ''}><b>${F.fin ? 'CLAIMED' : 'CLAIM'}</b></button></div>`
+  const ov = document.createElement('div'); ov.className = 'syn-ov fs-ov'; ov.append(box); ov.onclick = e => { if (e.target === ov) { ov.remove(); FSOPEN = false } }
+  const btn = document.createElement('button'); btn.className = 'fs-open'; btn.innerHTML = `<span>SEVEN STARS FESTIVAL</span><b>FESTIVAL SHOP</b><em>✦ ${(F.tok || 0).toLocaleString()}</em>`
+  btn.onclick = () => { FSOPEN = true; document.body.append(ov) }; el.append(btn)
+  if (FSOPEN) document.body.append(ov)
+  const cl = document.createElement('button'); cl.className = 'syn-x'; cl.textContent = '✕'; cl.onclick = () => { ov.remove(); FSOPEN = false }; box.prepend(cl)
+  box.querySelectorAll('[data-fest]').forEach(b => b.onclick = async () => { b.disabled = true; const r = await X.act('s7festBuy', { item: b.dataset.fest }); if (!r.error) { X.toast(r.msg, 'ok'); X.rerender() } else b.disabled = false })
+  const fb = box.querySelector('.fs-finb'); if (fb) fb.onclick = async () => { fb.disabled = true; const r = await X.act('s7festFinale'); if (!r.error) { X.toast(r.msg, 'ok'); X.rerender() } }
+}
 function shop(el) {
   el.classList.add('ss-page', 'ss-shop-page')
   const items = shopToday(), C = X.P().club.cards, coins = X.P().coins
@@ -1175,6 +1196,7 @@ function shop(el) {
         <button class="ss-btn ${c.r === 'M' ? 'y' : 'c'} ch" data-buy="${esc(c.key)}" ${coins < cost ? 'disabled' : ''}><b>${cost.toLocaleString()}</b><small>COINS</small></button></div>` }).join('')}</div>
     ${dzShop(C, coins)}
     <div class="ss-vig"></div>${bottomNav('shop')}`
+  festShop(el)
   el.querySelectorAll('[data-buy]').forEach(b => b.onclick = async () => { b.disabled = true; const r = await X.act('s7buy', { key: b.dataset.buy }); if (!r.error) X.rerender(); else b.disabled = false })
   wire(el)
 }

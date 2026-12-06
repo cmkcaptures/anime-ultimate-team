@@ -1657,6 +1657,10 @@ function giveGear(tier, base) {
   const pool = Object.keys(GEAR_BASES).filter(b => GEAR_BASES[b].t !== 'U' && (!NEXT || S7_GEAR.has(b)) && (!tier || GEAR_BASES[b].t === tier)), pk = () => pool[Math.floor(Math.random() * pool.length)]; let b = base || pk(); if (!base && GEAR_BASES[b].elite && Math.random() < .75) b = pk() /* ELITE gear is rare */
   const uid = 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), it = rollGear(b); G.items[uid] = it; it.uid = uid; return it
 }
+// SEVEN STARS FESTIVAL: tokens carry across all 3 parts; spent in the Festival Shop
+const FEST_SHOP = { vegito: { cost: 1500, id: 'nx_vegito_super', lim: 1 }, gohan: { cost: 600, id: 'nx_gohan_ultimate', lim: 3 }, buu: { cost: 600, id: 'nx_super_buu_gohan', lim: 3 }, elite: { cost: 250, elite: 1, lim: 10 }, gold: { cost: 80, tier: 'G', lim: 20 }, coins: { cost: 100, coins: 100000, lim: 10 } }
+const FEST_SUPREMES = ['nx_vegito_super', 'nx_goku_ssj4_daima', 'nx_gogeta_blue_fest']
+const festP = () => { const P = S.profile; return P.s7fest || (P.s7fest = { tok: 0, b: {}, fin: 0 }) }
 function act(a) {
   rollDay(); rollFree()
   const P = S.profile, now = Date.now()
@@ -1998,6 +2002,26 @@ function act(a) {
       const cost = GEAR_TIERS[t].box; if ((G.shards || 0) < cost) return { error: 'You need ' + cost + ' gear shards.' }
       G.shards -= cost; const it = giveGear(t); return { msg: 'Got ' + GEAR_BASES[it.b].name + '!', gear: it.uid }
     }
+    case 's7festEarn': { const F = festP(), n = Math.max(0, Math.min(12, +a.n || 0)); F.tok += n; return { tok: F.tok } }
+    case 's7festBuy': {
+      const F = festP(), it = FEST_SHOP[a.item]; if (!it) return { error: 'Unknown item.' }
+      const got = F.b[a.item] || 0; if (got >= it.lim) return { error: 'Sold out.' }
+      if (F.tok < it.cost) return { error: 'Not enough Festival Tokens.' }
+      let msg
+      if (it.id) { const c = CARDS.find(x => x.id === it.id); if (!c) return { error: 'Not available yet.' }; giveCard(c.key); msg = c.name + ' · ' + c.ver + '!' }
+      else if (it.elite) { const el = [...S7_GEAR].filter(b => GEAR_BASES[b]?.elite), g = giveGear(null, el[Math.floor(Math.random() * el.length)]); msg = GEAR_BASES[g.b].name + ' (ELITE gear)' }
+      else if (it.tier) { const g = giveGear(it.tier); msg = GEAR_BASES[g.b].name + ' (gear)' }
+      else { P.coins += it.coins; msg = '+' + it.coins.toLocaleString() + ' coins' }
+      F.tok -= it.cost; F.b[a.item] = got + 1
+      return { msg }
+    }
+    case 's7festFinale': {
+      const F = festP(); if (F.fin) return { error: 'Already claimed.' }
+      const own = FEST_SUPREMES.map(id => CARDS.find(c => c.id === id)).filter(c => c && P.club.cards[c.key])
+      if (own.length < FEST_SUPREMES.length) return { error: 'Own all 3 Festival Supremes first.' }
+      F.fin = Date.now(); P.coins += 1000000; const el = [...S7_GEAR].filter(b => GEAR_BASES[b]?.elite); for (let i = 0; i < 3; i++) giveGear(null, el[Math.floor(Math.random() * el.length)])
+      return { msg: 'FESTIVAL FINALE! +1,000,000 coins and 3 ELITE gear' }
+    }
     case 's7event': { // Story Event full clear: coins + a copy of one of the event banner's featured cards (once per event)
       const done = P.s7events || (P.s7events = {})
       if (!a.id || done[a.id]) return { error: 'Already claimed.' }
@@ -2192,6 +2216,7 @@ function act(a) {
         if (!a.won) { addXP(20); return {} }
         if (done.includes(n)) { P.coins += 1500; addXP(30); let extra = ' + ◈60 gear shards'; { const G = gearP(); G.shards = (G.shards || 0) + 60 } if (!NEXT && Math.random() < .25) { const g = giveGear(Math.random() < .3 ? 'S' : 'B'); extra = ' + ' + GEAR_BASES[g.b].name + ' (gear)' } return { msg: 'Dead Zone stage replayed. +1,500 coins' + extra + '.' } }
         done.push(n); addXP(250); const w = st.reward, got = []
+        if (Z.id.startsWith('s7fz')) { const tk = 100 * n + (st.final ? 200 : 0); festP().tok += tk; got.push('✦' + tk + ' Festival Tokens') }
         P.coins += w.coins; got.push(w.coins.toLocaleString() + ' coins')
         if (w.premium) { P.pending.premium = (P.pending.premium || 0) + w.premium; got.push(w.premium + ' Premium Drop' + (w.premium > 1 ? 's' : '')) }
         if (w.shards) { P.shards = (P.shards || 0) + w.shards; got.push('◆' + w.shards.toLocaleString() + ' shards') }
