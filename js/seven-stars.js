@@ -151,6 +151,7 @@ function wire(el) {
   // missions that became claimable since the last screen (usually right after a fight)
   const n = claimable(); if (LASTCL != null && n > LASTCL) X.toast((n - LASTCL) + ' mission' + (n - LASTCL > 1 ? 's' : '') + ' ready to claim', 'ok'); LASTCL = n
   s7Dots(); unlockCheck()
+  if (!LOGIN_SHOWN) { try { if (X.P() && loginReady()) { LOGIN_SHOWN = true; setTimeout(() => openLogin(), 900) } } catch { } }
 }
 let LASTCL = null
 // New fighters won from a battle mode (Story, Dead Zone, Chronicle) get a full-screen unlock cinematic.
@@ -186,6 +187,23 @@ function unlockNext() {
 window.__s7byId = id => byId(id)
 window.__s7unlock = k => { const c = typeof k === 'object' ? k : X.BYKEY[k] || byId(k); if (c) { UNQ.push(c); if (!UNON) unlockNext() } }
 // sidebar dots only for things you can act on in Seven Stars
+// LOGIN CALENDAR: 28 days. Pops up once per session when today's reward is ready (and nothing else is on screen).
+const LOGIN_REW = d => d === 28 ? ['🌟', 'LEGENDARY'] : d % 7 === 0 ? ['⭐', 'SUPER'] : ['🪙', (10000 + d * 2500) / 1000 + 'K']
+let LOGIN_SHOWN = false
+function loginReady() { const L = X.P().s7login || { n: 0, last: '' }; return L.last !== new Date().toISOString().slice(0, 10) }
+function openLogin(force) {
+  if (document.querySelector('.lg') || (!force && (document.querySelector('#arena, .arc-scene, .unl, .s7-pull2')))) return
+  const L = X.P().s7login || { n: 0, last: '' }, ready = loginReady(), next = (L.n % 28) + 1, got = ready ? L.n % 28 : (L.got || L.n)
+  const o = document.createElement('div'); o.className = 'lg'
+  o.innerHTML = `<div class="mn-bd"></div><div class="lg-box glass ch2"><div class="ss-kick">DAILY LOGIN</div><h2>${ready ? 'Day ' + next + ' is ready!' : 'See you tomorrow'}</h2>
+    <div class="lg-grid">${Array.from({ length: 28 }, (_, i) => { const d = i + 1, [ic, t] = LOGIN_REW(d); return `<div class="lg-d ${d <= got ? 'got' : ''} ${ready && d === next ? 'now' : ''} ${d % 7 === 0 ? 'lg-big' : ''}"><small>DAY ${d}</small><span class="lg-ic">${ic}</span><b>${t}</b>${d <= got ? '<em>✔</em>' : ''}</div>` }).join('')}</div>
+    <div class="lg-act">${ready ? '<button class="ss-btn y ch lg-claim"><b>CLAIM DAY ' + next + '</b></button>' : ''}<button class="ss-btn c ch lg-x"><b>${ready ? 'LATER' : 'CLOSE'}</b></button></div></div>`
+  document.body.append(o)
+  const close = () => o.remove()
+  o.querySelector('.lg-x').onclick = close; o.querySelector('.mn-bd').onclick = close
+  const cb = o.querySelector('.lg-claim'); if (cb) cb.onclick = async () => { cb.disabled = true; const r = await X.act('s7login'); X.toast && X.toast(r.error || r.msg); close(); X.rerender(); if (!r.error) setTimeout(() => openLogin(true), 250) }
+}
+window.__s7login = () => openLogin(true)
 function s7Dots() {
   const dot = (p, on) => document.querySelectorAll(`#nav [data-go="${p}"]`).forEach(b => b.classList.toggle('has-dot', !!on))
   try { dot('team', (X.P().team || []).slice(0, 3).filter(Boolean).length < 3); dot('shop', false); dot('home', false); dot('summon', freeReady()); dot('missions', claimable() > 0) } catch { }
@@ -211,6 +229,10 @@ function openSettings() {
     ${tog('s7-motion', 'full', 'full', 'reduced', 'FULL MOTION', 'Off = calmer menus, fewer moving effects')}
     ${tog('s7-cutshort', 'off', 'on', 'off', 'QUICK CUTSCENES', 'Signature moves you have already seen jump straight to the hit')}
     ${tog('s7-fx', 'on', 'on', 'off', 'BACKGROUND FX', 'Rays, embers and light sweeps behind menus')}
+    ${tog('s7-quicksum', 'off', 'on', 'off', 'QUICK SUMMONS', 'Skip the Dragon Ball pillar and flip every card at once')}
+    ${tog('s7-quickintro', 'off', 'on', 'off', 'QUICK SUPREME INTROS', 'Supreme intros you have already watched are skipped')}
+    ${tog('s7-quotes', 'on', 'on', 'off', 'BATTLE QUOTES', 'Fighters say a line when they step into battle')}
+    <button class="ss-btn c ch st-login" onclick="window.__s7login()"><b>📅 DAILY LOGIN CALENDAR</b></button>
     <button class="ss-btn y ch st-close"><b>DONE</b></button></div>`
   document.body.append(o)
   const close = () => { o.remove(); X.rerender() }
@@ -995,6 +1017,7 @@ function reveal(res, b, n) {
   const finishUI = () => { o.classList.add('done'); hint.textContent = '' }
   const revealAll = () => { skip = true; o.classList.add('dealt', 'tease-done'); cells.forEach(d => flip(d)); finishUI() }
   q('.p2-skip').onclick = revealAll; q('.p2-all').onclick = revealAll
+  if (PREF('s7-quicksum', 'off') === 'on') setTimeout(revealAll, 60) // QUICK SUMMONS setting
   q('.p2-done').onclick = () => { closed = true; o.classList.add('out'); setTimeout(() => o.remove(), 240); X.rerender() }
   q('.p2-again').onclick = () => { closed = true; o.remove(); pull(b, n, false) }
   ;(async () => {

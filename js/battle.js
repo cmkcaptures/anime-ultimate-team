@@ -3698,6 +3698,7 @@ export function startBattle(stage) {
   }
   function field(side, s) {
     const a = $a(`.ar-side.${side} .ar-active`), f = act(s)
+    if (a.dataset.k !== f.card.id && S7) quoteBubble(a, f.card, side)
     if (a.dataset.k !== f.card.id) { a.innerHTML = ''; const im = S7 ? Object.assign(new Image(), { alt: f.card.name, draggable: false }) : img(f, 360); if (S7) { im.className = 's7-face'; thumbURL(s7Face(f.card), 420).then(u => { im.src = u }, () => { im.src = f.card.url }) } const cw = S7 ? document.createElement('div') : a; if (S7) { cw.className = 's7-cw'; a.append(cw) } cw.append(im); a.dataset.k = f.card.id; a.classList.toggle('myth', S7 && f.card.r === 'M'); if (S7 && f.card.r === 'M') cw.insertAdjacentHTML('beforeend', '<i class="myth-aura"></i>'); a.classList.remove('enter'); void a.offsetWidth; a.classList.add('enter') }
     a.style.setProperty('--rc', X.tierCol(f.card.r)); a.classList.toggle('aura', !!f.aura); a.classList.toggle('formed', !!f.transformed && !f.aura)
     let hb = a.querySelector('.hpb'); if (!hb) { hb = document.createElement('div'); hb.className = 'hpb'; a.append(hb) }
@@ -4944,6 +4945,20 @@ export function startBattle(stage) {
 // SUPREME cinematic (leader intro + victory outro), Dragon Ball Legends "Ultra" style:
 // light gathers into an orb -> the orb bursts into spinning sigil rings and light beams -> the art rises
 // on a parallax stage with a slow camera sway -> the chrome SUPREME stamp slams in -> name plate + line -> white burst out.
+// ENTRY QUOTES: when a fighter steps in, a short speech bubble with one of their lines (Seven Stars).
+// Only real dialogue - move descriptions ("Deal 300% PWR...") are skipped. Setting: s7-quotes.
+const QUOTE_SKIP = /%|\bPWR\b|^Deal |^Gain |^Heal|damage|\bKi\b|Ultimate|Special|Strike|Blast|Guard|\b(His|Her|Their|enemy|enemies|ally|allies|turn|turns)\b|Latches|detonat/i
+function quoteOf(c) { if (c.quote) return c.quote; const L = [c.intro && c.intro.line, ...(c.tx || [])].filter(t => t && t.length < 90 && !QUOTE_SKIP.test(t)); return L.length ? L[Math.floor(Math.random() * L.length)] : '' }
+function quoteBubble(slot, c, side, tries = 0) {
+  if (document.querySelector('.sc4, .vsi, .sx') && tries < 30) return setTimeout(() => quoteBubble(slot, c, side, tries + 1), 300) // wait out full-screen intros
+  try { if ((localStorage.getItem('s7-quotes') || 'on') === 'off') return } catch { }
+  const t = quoteOf(c); if (!t) return
+  const host = slot.closest('.ar-side'); if (!host) return
+  host.querySelector('.s7-quote')?.remove()
+  const b = document.createElement('div'); b.className = 's7-quote ' + side; b.innerHTML = `<b></b><span></span>`
+  b.querySelector('b').textContent = c.name; b.querySelector('span').textContent = '“' + t.replace(/^["“]|["”]$/g, '') + '”'
+  host.append(b); setTimeout(() => b.classList.add('out'), 2600); setTimeout(() => b.remove(), 3000)
+}
 function supremeCine(ov, c, mode, next) {
   const I = c.intro || {}, col = I.col || '#ff2a4a', col2 = I.col2 || '#ffffff', win = mode === 'win'
   const fy = Math.round((c.fy ?? .3) * 100), nm = String(c.name || '').toUpperCase()
@@ -4980,7 +4995,11 @@ function supremeCine(ov, c, mode, next) {
   let gone = false; const done = () => { if (gone) return; gone = true; o.classList.add('out'); setTimeout(() => { cancelAnimationFrame(raf); o.remove(); next() }, 600) }
   setTimeout(() => o.onclick = done, 900); setTimeout(done, LEN)
 }
-function supremeIntro(ov, c, next) { supremeCine(ov, c, 'intro', next) }
+function supremeIntro(ov, c, next) {
+  // QUICK INTROS setting: a Supreme intro you've already watched is skipped
+  try { const k = 's7-introseen', seen = JSON.parse(localStorage.getItem(k) || '[]'); if (localStorage.getItem('s7-quickintro') === 'on' && seen.includes(c.id)) return next(); if (!seen.includes(c.id)) { seen.push(c.id); localStorage.setItem(k, JSON.stringify(seen)) } } catch { }
+  supremeCine(ov, c, 'intro', next)
+}
 window.__s7supOutro = (c) => { const ov = document.createElement('div'); ov.style.cssText = 'position:fixed;inset:0;z-index:9998'; document.body.append(ov); supremeCine(ov, c, 'win', () => ov.remove()) }
 window.__s7supIntro = (c) => { const ov = document.createElement('div'); ov.style.cssText = 'position:fixed;inset:0;z-index:9998'; document.body.append(ov); supremeIntro(ov, c, () => ov.remove()) }
 

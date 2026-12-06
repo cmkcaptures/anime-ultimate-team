@@ -2561,3 +2561,25 @@ html body.s7 .dz-side .ss-btn b { font-size: 1.8vh; letter-spacing: .1em }
 @media (max-width:600px) { .sc .tb { font-size: 10px; padding: 2px 4px } .tl-row { flex-direction: column } .tl-t { width: auto; grid-auto-flow: column; gap: 8px; padding: 4px } .tl-t b { font-size: 20px } .tl-t small { font-size: 11px } .tl-cards > .sc { width: 22vw !important } }
 
 .ssf-grid.ssf-alt { display: block !important; grid-template-columns: none }
+
+/* battle entry quotes */
+.s7-quote { position: absolute; z-index: 40; top: 16%; left: 50%; translate: -50% 0; max-width: 34vh; padding: .9vh 1vw 1vh; background: linear-gradient(160deg,#0d1428f2,#070b16f2); border: 1px solid #ffd23f88; border-radius: 6px; box-shadow: 0 .6vh 2vh #000a; pointer-events: none; animation: s7q .35s cubic-bezier(.2,1.4,.4,1) both }
+.s7-quote::after { content: ''; position: absolute; bottom: -.8vh; left: 50%; width: 1.4vh; height: 1.4vh; background: #070b16; border: solid #ffd23f88; border-width: 0 1px 1px 0; transform: translateX(-50%) rotate(45deg) }
+.s7-quote b { display: block; font-size: 1.2vh; letter-spacing: .12em; color: #ffd23f } .s7-quote span { display: block; font: italic 600 1.6vh/1.35 Inter, sans-serif; color: #fff; margin-top: .3vh }
+.s7-quote.out { animation: s7qo .35s ease both }
+@keyframes s7q { from { opacity: 0; transform: translateY(1vh) scale(.9) } } @keyframes s7qo { to { opacity: 0; transform: translateY(-1vh) } }
+@media (max-width:600px) { .s7-quote { max-width: 70vw; padding: 8px 10px } .s7-quote b { font-size: 10px } .s7-quote span { font-size: 13px } }
+
+/* login calendar */
+.lg { position: fixed; inset: 0; z-index: 9990; display: grid; place-items: center }
+.lg-box { position: relative; width: min(92vw, 78vh); padding: 2.2vh 1.6vw; display: grid; gap: 1.4vh }
+.lg-box h2 { margin: 0; font-size: 3vh; color: #fff }
+.lg-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .8vh; min-width: 0 }
+.lg-d { position: relative; min-width: 0; overflow: hidden; aspect-ratio: 1; display: grid; place-content: center; text-align: center; background: #0b1224; border: 1px solid #ffffff1a; border-radius: 4px }
+.lg-d small { font: 800 1vh Inter, sans-serif; color: #8fa2c8 } .lg-d .lg-ic { font-size: 2.4vh; line-height: 1.2 } .lg-d b { font-size: 1.2vh; color: #fff }
+.lg-d.lg-big { border-color: #ffd23f88; background: linear-gradient(160deg,#3a2a0099,#0b1224) } .lg-d.lg-big b { color: #ffd23f }
+.lg-d.got { opacity: .45 } .lg-d em { position: absolute; inset: 0; display: grid; place-items: center; font-style: normal; font-size: 3vh; color: #5dff9c }
+.lg-d.now { opacity: 1; border-color: #5dff9c; box-shadow: 0 0 1.6vh #5dff9c88; animation: lgp 1.2s ease-in-out infinite alternate }
+@keyframes lgp { to { box-shadow: 0 0 2.6vh #5dff9ccc } }
+.lg-act { display: flex; gap: 1vw; justify-content: flex-end }
+@media (max-width:600px) { .lg-box { padding: 16px 12px; gap: 12px } .lg-box h2 { font-size: 20px } .lg-grid { gap: 5px } .lg-d small { font-size: 8px } .lg-d .lg-ic { font-size: 18px } .lg-d b { font-size: 9px } .lg-act { justify-content: stretch } .lg-act > * { flex: 1 } }

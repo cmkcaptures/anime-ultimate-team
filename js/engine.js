@@ -1983,6 +1983,16 @@ function act(a) {
       const cost = GEAR_TIERS[t].box; if ((G.shards || 0) < cost) return { error: 'You need ' + cost + ' gear shards.' }
       G.shards -= cost; const it = giveGear(t); return { msg: 'Got ' + GEAR_BASES[it.b].name + '!', gear: it.uid }
     }
+    case 's7login': { // 28-day login calendar: one claim per day; day 7/14/21 = random Super, day 28 = random Legendary
+      const L = P.s7login || (P.s7login = { n: 0, last: '' })
+      if (L.last === today()) return { error: 'Come back tomorrow!' }
+      const d = (L.n % 28) + 1, pick = r => { const pool = CARDS.filter(c => c.next && c.r === r && !c.src && !c.enemyOnly); return pool[Math.floor(Math.random() * pool.length)] }
+      let msg
+      if (d === 28 || d % 7 === 0) { const c = pick(d === 28 ? 'M' : 'L'); if (c) { giveCard(c.key); msg = 'Day ' + d + ': ' + c.name + ' (' + c.ver + ')!' } }
+      if (!msg) { const coins = 10000 + d * 2500; P.coins += coins; msg = 'Day ' + d + ': +' + coins.toLocaleString() + ' coins' }
+      L.n = d % 28 === 0 ? 0 : d; L.last = today(); L.got = d
+      return { msg, day: d }
+    }
     case 's7set': { // Collection Book: complete a set once for coins (20k per card, max 300k)
       const keys = [...new Set(a.keys || [])].filter(k => byKey(k)?.next), done = P.s7sets || (P.s7sets = {})
       if (!a.id || keys.length < 2) return { error: 'Unknown set.' }
