@@ -458,6 +458,17 @@ function openSynergy(team) {
   ov.onclick = e => { if (e.target === ov || e.target.closest('.syn-x')) ov.remove() }
   document.body.append(ov)
 }
+function openLeader(lead) {
+  document.querySelector('.syn-ov')?.remove(); if (!lead) return
+  const ov = document.createElement('div'); ov.className = 'syn-ov'
+  ov.innerHTML = `<div class="syn-card ld-card" style="--gc:#ff4a6a"><button class="syn-x" aria-label="Close">✕</button><div class="syn-hd"><span>LEADER · ${esc(lead.ver || '')} ${stars(lead.dia)}</span><h2>${esc(lead.name)}</h2></div>
+    <div class="ss-skill"><span class="lab">LEADER SKILL</span><b>${lead.lead ? esc(lead.lead.cats.join(' & ').toUpperCase()) : '—'}</b>
+      <ul>${lead.lead ? `<li>+${lead.lead.pct}% HP</li><li>+${lead.lead.pct}% ATK &amp; DEF</li>${lead.lead.ki ? `<li>+${lead.lead.ki} Ki per turn</li>` : ''}` : '<li>This fighter has no Leader Skill</li>'}</ul></div>
+    <div class="ss-z"><span class="lab cy">Z ABILITY</span><p>${esc((lead.pas?.d || '').split('Z Ability:')[1] || '—')}</p></div>${lead.kit ? `<div class="ss-z"><span class="lab cy">PASSIVE</span>${kitHTML(lead.kit)}</div>` : ''}
+    ${colourBlock(lead)}${sigBlock(lead)}</div>`
+  ov.onclick = e => { if (e.target === ov || e.target.closest('.syn-x')) ov.remove() }
+  document.body.append(ov)
+}
 function squad(el) {
   const P = X.P(), team = squadCards(), lead = team[0], presets = (X.presets && X.presets()) || []
   el.classList.add('ss-page', 'ss-squad-page')
@@ -487,12 +498,13 @@ function squad(el) {
   el.innerHTML = `${scene((nextFight() || { saga: S7_SAGAS[0] }).saga.id, [lead, team[1]])}${layers('FORMATION', '#2fb8ff')}${topBar('SQUAD FORMATION')}
     <div class="ss-teams">${[0, 1, 2, 3, 4, 5].map(i => { const filled = i === STAB ? P.team.some(Boolean) : presetTeam(presets[i]).some(Boolean); return `<button class="glass ch ${i === STAB ? 'on' : ''} ${filled ? '' : 'empty'}" data-stab="${i}" title="Squad ${i + 1}">${i + 1}</button>` }).join('')}</div>
     <div class="ss-pool" style="left:12vw;top:22vh;width:44vh;height:44vh"></div>
-    <div class="sq-tools"><div class="sq-pow"><small>SQUAD POWER</small><b data-count="${power}">0</b></div>${synChip(team)}${team.some(Boolean) ? `<button class="sq-gearall" title="Equip the best gear you own on every fighter in this squad"><span>⚡</span><b>EQUIP BEST GEAR</b><small>WHOLE SQUAD</small></button>` : ''}<button class="sq-mini ss-save">SAVE</button><button class="sq-mini ss-rename">RENAME</button></div>
+    <div class="sq-tools"><div class="sq-pow"><small>SQUAD POWER</small><b data-count="${power}">0</b></div>${lead ? `<button class="sq-lead"><img src="${esc(lead.url || '')}" alt=""><span><small>LEADER</small><b>${esc(lead.name)}</b></span><u>INFO ›</u></button>` : ''}${synChip(team)}${team.some(Boolean) ? `<button class="sq-gearall" title="Equip the best gear you own on every fighter in this squad"><span>⚡</span><b>EQUIP BEST GEAR</b><small>WHOLE SQUAD</small></button>` : ''}<button class="sq-mini ss-save">SAVE</button><button class="sq-mini ss-rename">RENAME</button></div>
     <div class="ss-front"><div class="ss-kick">BATTLE FIGHTERS &nbsp;${team.slice(0, 3).filter(Boolean).length} / 3${team.some(Boolean) ? ` <button class="sq-wipe" title="Remove every fighter from this squad">CLEAR SQUAD</button>` : ""}</div>
       <div class="ss-row3">${slot(1)}${slot(0, true)}${slot(2)}</div></div>
     <div class="ss-bench"><div class="ss-kick">LINEUP OPTIONS &nbsp;${team.slice(3, 6).filter(Boolean).length} / 3</div>
       <div class="ss-rowb">${[3, 4, 5].map(i => slot(i)).join('')}</div></div>
     <div class="ss-vig"></div>${bottomNav('team')}`
+  const sql = el.querySelector('.sq-lead'); if (sql) sql.onclick = () => openLeader(lead)
   const syc = el.querySelector('.sq-syn'); if (syc) syc.onclick = () => openSynergy(team)
   const gal = el.querySelector('.sq-gearall'); if (gal) gal.onclick = async () => { if (!X.autoEquipTeam) return; gal.disabled = true; gal.querySelector('b').textContent = 'EQUIPPING…'; try { const n = await X.autoEquipTeam(P.team.slice()); X.toast(n ? 'Equipped ' + n + ' gear piece' + (n > 1 ? 's' : '') + ' across the squad.' : 'No gear to equip - win some from Story, Bosses and Dead Zones.', n ? 'ok' : 'err') } finally { X.rerender() } }
   el.querySelectorAll('[data-slot]').forEach(s => s.onclick = () => { SEL = +s.dataset.slot; swapPicker(SEL) })
