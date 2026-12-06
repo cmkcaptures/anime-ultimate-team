@@ -418,6 +418,31 @@ export const SIG = {
         E.orb(tx, ty, H * (.12 + .9 * ie), GOLD, a * .6); E.orb(tx, ty, H * (.06 + .5 * ie), WH, a)
         E.ring(tx, ty, H * 1.3 * ie, 28, GOLD, 16, (1 - ie) * a); E.rays(tx, ty, GOLD, a * .8, t, 110)
         if (imp > .6) { g.save(); g.fillStyle = rgba(WH, (imp - .6) / .4 * a); g.fillRect(0, 0, W, H); g.restore() } } } },
+  nx_vegito_super: { col: '#ffd23f', supreme: 1, long: 1, clearTitle: true, quote: '"Spirit… SWORD!!"', timeline: { cut: 420, atk: 2300, hit: 5600, out: 6900, end: 7500 },
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // SUPREME: golden aura, a ki blade grows from his hand, one silent step, a single cut across the screen, the world splits in gold
+      const g = E.g, GOLD = [255, 210, 70], WH = [255, 255, 255], BLU = [90, 200, 255]
+      const pw = ease.out(seg(p, 0, .18)), grow = ease.out(seg(p, .14, .5)), hush = seg(p, .5, .6), cut = ease.inout(seg(p, .6, .74)), imp = seg(p, .74, 1)
+      // A. aura + rising sparks
+      if (p < .62) { E.aura(cx, cy, H * (.34 + .1 * pw), H * (.84 + .1 * pw), GOLD, t, a * pw * (1 - hush))
+        for (let i = 0; i < 6; i++) E.add({ x: cx + (R() - .5) * H * .5, y: cy + H * .35, vx: (R() - .5) * 2, vy: -13 - R() * 9, s: 2.2, d: .03, c: R() < .3 ? BLU : GOLD })
+        if (p < .22) E.text('SPIRIT…', W * .5, H * .3, 120 * ease.back(seg(p, .02, .1)), GOLD, a * (1 - seg(p, .18, .22)), -.04) }
+      // B. the blade: a long blue-white beam from his hand, humming
+      if (p > .14 && p < .74) { const hx = cx + H * .06, hy = cy - H * .02, L = H * (.15 + .75 * grow), an = -.55 + .1 * Math.sin(t * .004) - 1.2 * cut
+        g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'
+        for (const [w, col, al] of [[34, BLU, .25], [18, BLU, .6], [7, WH, 1]]) { g.strokeStyle = rgba(col, al * a); g.lineWidth = w * (1 + .1 * Math.sin(t * .03)); g.shadowColor = rgba(BLU, 1); g.shadowBlur = 24; g.beginPath(); g.moveTo(hx, hy); g.lineTo(hx + Math.cos(an) * L, hy + Math.sin(an) * L); g.stroke() }
+        g.restore(); E.orb(hx, hy, H * .05, WH, a * .9) }
+      // C. the hush: everything dims
+      if (hush > 0 && p < .62) { g.save(); g.fillStyle = rgba([0, 0, 0], .45 * hush * a); g.fillRect(0, 0, W, H); g.restore() }
+      // D. the cut: one diagonal slash across the whole screen, then the split and a gold burst on the target
+      if (p > .6) { const ce = ease.out(seg(p, .6, .68))
+        g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'
+        for (const [w, col, al] of [[60, BLU, .3], [22, WH, .9]]) { g.strokeStyle = rgba(col, al * a * (1 - seg(p, .86, 1))); g.lineWidth = w * (1 - .7 * imp); g.beginPath(); g.moveTo(-W * .1, H * 1.05); g.lineTo(-W * .1 + W * 1.2 * ce, H * 1.05 - H * 1.1 * ce); g.stroke() }
+        g.restore()
+        if (p > .62 && p < .7) E.text('SWORD!!', W * .62, H * .22, 170 * ease.back(seg(p, .62, .68)), GOLD, a, -.08) }
+      if (imp > 0) { const ie = ease.out(imp)
+        E.orb(tx, ty, H * (.1 + .8 * ie), GOLD, a * .6); E.orb(tx, ty, H * (.05 + .45 * ie), WH, a)
+        E.ring(tx, ty, H * 1.2 * ie, 26, GOLD, 14, (1 - ie) * a); E.rays(tx, ty, BLU, a * .8, t, 100)
+        if (imp > .6) { g.save(); g.fillStyle = rgba(WH, (imp - .6) / .4 * a); g.fillRect(0, 0, W, H); g.restore() } } } },
   nx_gogeta_super: { col: '#4fb8ff', supreme: 1, long: 1, clearTitle: true, quote: '"Soul… PUNISHER!!"', timeline: { cut: 420, atk: 2300, hit: 5800, out: 7000, end: 7600 },
     draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // SUPREME: gold aura, one hand raised, a prismatic sun of pure light, a hush, then the light rains down and purifies
       const g = E.g, GOLD = [255, 210, 70], WH = [255, 255, 255], BLU = [80, 190, 255], PRISM = [[255, 80, 120], [255, 170, 60], [255, 240, 90], [90, 255, 160], [80, 200, 255], [170, 110, 255]]

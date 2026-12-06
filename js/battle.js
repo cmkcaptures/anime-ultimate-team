@@ -1,7 +1,7 @@
 import { S7, isTurnPve, installTurnSide, canTurnSwitch, turnSwitchLeaving, beginTurnSide, damageTurnGauge, fixedTurnHand, preserveRunHp, baselineTurnEnemies, choosePveLineup } from './pve-turns.js?v=ki13xbbb'
 import { batchTax, batchDefense, batchTag, batchSpecial, batchUltimate, rewriteLethalHit, batchSupportSpecial } from './first-batch.js?v=balance-pass-1'
 import { chroniclePage } from './chronicle-ui.js?v=s7ch3bb'
-import { superCut, hasSuper } from './super-fx.js?v=s7sig13xyzbcbbbb'
+import { superCut, hasSuper } from './super-fx.js?v=s7sig13xyzbcbbbbb'
 import { ultraCut, victoryPose, teamCut } from './ult-fx.js?v=claude-ta-2'
 import { CRUCIBLE_STAGES, CRUCIBLE_ITEMS, crucibleReward, crucibleRewardText } from './crucible.js?v=claude-gshard'
 import { newGenBalance, newGenIntent, newGenFailed, newGenWarning } from './new-gen-zones.js?v=top1'
@@ -1694,6 +1694,14 @@ function ultimate(B, who, choice) {
       H(d, base * 1.6, true)
       if (ev.hits.some(x => x.t.ko)) { const nx = alive(foe).find(t => t !== d); if (nx) H(nx, base * .6, true, { area: true }); me.ki = Math.min(KI_MAX, me.ki + 3); pasNote(a, 'THE DRAGON ROARS · +3 KI') }
       else pasNote(a, 'DRAGON FIST')
+      return finish()
+    }
+    if (sig === 'spiritsword') {
+      // SPIRIT SWORD - Super Vegito's ki blade through Guard: the target loses 2 Ki; if it falls the slash carries on and Vegito gains 3 Ki
+      H(d, base * 1.55, true)
+      foe.ki = Math.max(0, (foe.ki || 0) - 2)
+      if (ev.hits.some(x => x.t.ko)) { const nx = alive(foe).find(t => t !== d); if (nx) H(nx, base * .55, true, { area: true }); me.ki = Math.min(KI_MAX, me.ki + 3); pasNote(a, 'REMEMBER IT · +3 KI') }
+      else pasNote(a, 'SPIRIT SWORD · ENEMY -2 KI')
       return finish()
     }
     if (sig === 'soulpunisher') {

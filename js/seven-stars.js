@@ -3,7 +3,7 @@
 import { thumbURL } from './cardkit.js?v=s7b8'
 import { GEAR_BASES, TIERS as GEAR_TIERS, gearIcon } from './gear.js?v=s7g3bbb'
 import { gearFrameURL, GEAR_CLIP } from './gear-frame.js?v=claude-unique-1'
-import { superCut } from './super-fx.js?v=s7sig13xyzbcbbbb'
+import { superCut } from './super-fx.js?v=s7sig13xyzbcbbbbb'
 import { CHRONICLES, chronById, ENDING_COUNT, BOSS_AB } from './chronicle.js?v=s7ch4b'
 import { S7_ARCS as S7_ARCS_ALL, arcProgress, clearChapter, evLive } from './s7-arcs.js?v=a1bbbb'
 import { S7_SAGAS, stageId, storyProgress, clearStage, sagaCleared, sagaOpen, stageOpen } from './s7-story.js?v=s7c4bbbb'
@@ -294,11 +294,11 @@ async function accountSheet() {
   try { if (me.profile?.nameLower === 'aspext' && await X.ACC.canSendPlayerGrants()) btn('PLAYER GRANTS', () => { o.remove(); X.go('player-grants') }, 'c') } catch { }
 }
 // NEWS & EVENTS: what's live right now, built from the data (no hand-edited ticker to go stale)
-const FEST = [{ t: Date.parse('2026-12-11T18:00:00Z'), name: 'SEVEN STARS FESTIVAL · PART 1', sub: 'Super Vegito · Buu Saga' }, { t: Date.parse('2026-12-18T18:00:00Z'), name: 'FESTIVAL · PART 2', sub: 'SSJ4 Goku (Daima)' }, { t: Date.parse('2026-12-24T18:00:00Z'), name: 'FESTIVAL · PART 3', sub: 'Gogeta Blue & Beast Gohan' }]
+const FEST = [{ t: Date.parse('2026-12-11T18:00:00Z'), name: 'SEVEN STARS FESTIVAL · PART 1', sub: 'Super Vegito · Buu Saga', art: 'nx_vegito_super' }, { t: Date.parse('2026-12-18T18:00:00Z'), name: 'FESTIVAL · PART 2', sub: 'SSJ4 Goku (Daima)' }, { t: Date.parse('2026-12-24T18:00:00Z'), name: 'FESTIVAL · PART 3', sub: 'Gogeta Blue & Beast Gohan' }]
 const cdown = ms => { const d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60; return d > 0 ? d + 'd ' + h + 'h' : h + 'h ' + m + 'm' }
 function newsItems() {
-  const N = [], now = Date.now()
-  const f = FEST.find(x => x.t > now); if (f) N.push({ tag: 'COMING SOON', col: '#ffcf3a', title: f.name, sub: f.sub + ' · starts in ' + cdown(f.t - now), art: byId('nx_gogeta_ssj4'), go: 'summon' })
+  syncBanners(); const N = [], now = Date.now()
+  const f = FEST.find(x => x.t > now); if (f) N.push({ tag: 'COMING SOON', col: '#ffcf3a', title: f.name, sub: f.sub + ' · starts in ' + cdown(f.t - now), art: byId(f.art || 'nx_gogeta_ssj4'), go: 'summon' })
   for (const a of S7_ARCS_GET().filter(a => a.event)) N.push({ tag: 'LIVE EVENT', col: a.col, title: a.name, sub: 'Story Event · ends in ' + evLeft(a), art: byId(a.cover), go: 'arcs', arc: a.id })
   BANNERS.slice(0, 3).forEach((b, i) => N.push({ tag: i ? 'BANNER' : 'NEW BANNER', col: b.col, title: b.name, sub: b.tag || b.sub, art: byId((b.feat || [])[0]), go: 'summon', ban: i }))
   try { if (loginReady()) N.push({ tag: 'DAILY', col: '#5dff9c', title: 'LOGIN REWARD READY', sub: 'Claim today’s reward', art: null, login: 1 }) } catch { }
@@ -976,6 +976,7 @@ const freeReady = () => ((ST7().free || {}).charges || 0) > 0
 const pool = () => [...new Map(Object.values(X.BYKEY).filter(c => c && c.key && S7_RARITY[c.r] && !c.src && !c.ban).map(c => [c.key, c])).values()]
 // Rates per banner. 10x on Shenron guarantees at least one Legendary or better.
 const BANNERS = [
+  { id: 'p2n', starts: '2026-12-11T18:00:00Z', ends: '2026-12-18T18:00:00Z', pack: 'premium', name: 'SEVEN STARS FESTIVAL', tag: 'FESTIVAL · PART 1 · STEP-UP', sub: 'SUPREME Super Vegito (5%) · Legendary Super Buu (Gohan Absorbed) & Ultimate Gohan · 5th multi = Legendary, 10th = Super Vegito', cost: 7500, rates: { X: 5, R: 35, L: 45, M: 15 }, col: '#ffb020', guarantee: true, stepup: true, feat: ['nx_vegito_super', 'nx_super_buu_gohan', 'nx_gohan_ultimate'], featRate: 60 },
   { id: 'p2m', pack: 'premium', name: 'TAG TEAM RUSH', tag: 'DOUBLE TAG BANNER', sub: 'Super Trunks & Goten (Super Hero) and Future Trunks & Goku', cost: 5000, rates: { R: 60, L: 40 }, col: '#ffd23f', feat: ['nx_trunks_goten_sh', 'nx_trunks_goku_future'], featRate: 60 },
   { id: 'p2l', pack: 'premium', name: 'UNDYING', tag: 'REGENERATION BANNER', sub: 'Super Buuhan, King Piccolo & Metal Cooler · Regeneration', cost: 5000, rates: { R: 60, L: 40 }, col: '#ff6fa8', feat: ['nx_buuhan_absorbed', 'nx_king_piccolo', 'nx_metal_cooler'], featRate: 60 },
   { id: 'p2k', pack: 'premium', name: 'FUSION FRENZY', tag: 'FUSION BANNER', sub: 'Super Gogeta, Gotenks & Fat Gotenks · all base-form fusions', cost: 5000, rates: { R: 60, L: 40 }, col: '#b07cff', feat: ['nx_gogeta_base', 'nx_gotenks_base', 'nx_gotenks_fat'], featRate: 60 },
@@ -995,6 +996,11 @@ const BANNERS = [
 const cost10 = b => Math.round(b.cost * 10 * .9)
 // PITY: every banner counts pulls toward its top rarity. Hit the limit without one and the next pull is a
 // guaranteed FEATURED card of that rarity. Saved on the account (profile.s7pity) so it follows you across devices.
+// timed banners: { starts, ends } ISO. localStorage s7-festpreview=on shows them early (testing only).
+const BANNERS_ALL = BANNERS.slice()
+const tLive = o => (!o.starts || Date.now() >= Date.parse(o.starts) || (() => { try { return localStorage.getItem('s7-festpreview') === 'on' } catch { return false } })()) && (!o.ends || Date.now() < Date.parse(o.ends))
+function syncBanners() { const L = BANNERS_ALL.filter(tLive); if (L.length !== BANNERS.length || L.some((b, i) => b !== BANNERS[i])) BANNERS.splice(0, BANNERS.length, ...L) }
+syncBanners()
 const PITY_AT = { X: 150, M: 60, L: 30 }
 const pityTop = b => ['X', 'M', 'L'].find(r => b.rates[r]) || 'L'
 const pityState = () => { const P = window.AUT_ENGINE?.save?.profile; return P ? (P.s7pity || (P.s7pity = {})) : {} }
@@ -1007,6 +1013,10 @@ function rollKeys(b, n) {
   const out = Array.from({ length: n }, () => { let k = (PS[b.id] || 0) + 1 >= PITY_AT[top] && topFeat.length ? topFeat[Math.floor(Math.random() * topFeat.length)].key : one(false)
     PS[b.id] = X.BYKEY[k].r === top || (top !== 'X' && X.BYKEY[k].r === 'X') ? 0 : (PS[b.id] || 0) + 1; return k })
   if (b.guarantee && n === 10 && !out.some(k => X.BYKEY[k].r !== 'R')) out[9] = one(true)
+  // STEP-UP: every 5th multi has a featured Legendary, every 10th has the featured Supreme
+  if (b.stepup && n === 10) { const sk = 'su_' + b.id, step = (PS[sk] || 0) + 1; PS[sk] = step % 10
+    const want = step % 10 === 0 ? 'X' : step % 5 === 0 ? 'M' : null, fw = FT.filter(c => c.r === want)
+    if (want && fw.length && !out.some(k => X.BYKEY[k].r === want && FT.includes(X.BYKEY[k]))) { out[9] = fw[Math.floor(Math.random() * fw.length)].key; if (want === 'X') PS[b.id] = 0 } }
   return out
 }
 let PULLING = false
@@ -1108,7 +1118,7 @@ function summon(el) {
   el.classList.add('ss-page', 'ss-summon-page', 'sm2', 'sm3p')
   const P0 = pool(), coins = X.P().coins
   const featOf = b => { const f = (b.feat || []).map(byId).filter(Boolean); return (f.length ? f : P0.filter(c => c.r === (b.id === 'premium' ? 'M' : 'L')).slice(0, 4)).map(c => X.eff(c)) }
-  if (SBAN >= BANNERS.length) SBAN = 0
+  syncBanners(); if (SBAN >= BANNERS.length) SBAN = 0
   const B = BANNERS[SBAN], F = featOf(B)
   el.innerHTML = `${scene('buu', [])}${layers('SUMMON', B.col)}${topBar('SUMMON')}
     <aside class="sm2-list">${BANNERS.map((b, i) => { const f = featOf(b)[0]
@@ -1124,7 +1134,7 @@ function summon(el) {
         <div class="sm3-rates">${['X', 'M', 'L', 'R'].filter(r => B.rates[r]).map(r => `<div class="r-${r}"><small>${RNAME[r]}</small><b>${B.rates[r]}%</b></div>`).join('')}</div>
         ${B.feat ? `<div class="sm3-line">Featured fighters take ${B.featRate || 0}% of Super pulls</div>` : ''}
         ${B.guarantee ? '<div class="sm3-line">x10 guarantees a Super or better</div>' : ''}
-        <div class="sm3-pity"><span>PITY</span><b>${pityLeft(B)}</b><small>pulls until a guaranteed featured ${RNAME[pityTop(B)] || ''}</small><i style="--p:${Math.round((1 - pityLeft(B) / PITY_AT[pityTop(B)]) * 100)}%"></i></div>
+        <div class="sm3-pity"><span>PITY</span><b>${pityLeft(B)}</b><small>pulls until a guaranteed featured ${RNAME[pityTop(B)] || ''}${B.stepup ? ` · STEP ${(pityState()['su_' + B.id] || 0) + 1}/10 → ${((pityState()['su_' + B.id] || 0) + 1) % 5 === 0 ? (((pityState()['su_' + B.id] || 0) + 1) % 10 === 0 ? 'SUPREME GUARANTEED' : 'LEGENDARY GUARANTEED') : 'next guarantee on multi ' + (Math.floor((pityState()['su_' + B.id] || 0) / 5) * 5 + 5)}` : ''}${B.ends ? ' · ends in ' + cdown(Date.parse(B.ends) - Date.now()) : ''}</small><i style="--p:${Math.round((1 - pityLeft(B) / PITY_AT[pityTop(B)]) * 100)}%"></i></div>
         <button class="sm3-btn x1" data-n="1" ${coins < B.cost ? 'disabled' : ''}><b>SUMMON x1</b><small>${B.cost.toLocaleString()} COINS</small></button>
         <button class="sm3-btn x10" data-n="10" ${coins < cost10(B) ? 'disabled' : ''}><b>SUMMON x10</b><small>${cost10(B).toLocaleString()} COINS · 10% OFF</small></button>
         ${freeReady() ? `<button class="sm3-free" data-free>FREE SUMMON · ${ST7().free.charges} READY</button>` : '<div class="sm3-line dim">Free summon every 12 hours</div>'}

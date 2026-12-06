@@ -1047,6 +1047,20 @@ const S7_DEADZONES = [{ id: 's7dz1', name: 'Nightmare Sagas', sub: 'Dead Zone ·
   { n: 4, name: 'Full Power Jiren', boss: 'nx_jiren_fp', final: true, enemy: ['nx_jiren_fp'], hp: 1.9, atk: 1.7,
     rules: [['The Strongest Mortal', 'Enemies take 25% less damage', { dr: 25 }], ['Power Impact', 'Enemy Strikes pierce Guard', { pierceStrike: 1 }], ['Unbreakable', 'Enemies survive their first KO', { endure: 1 }]],
     weak: ['Saiyans', 'Frieza Force', 'Universe Reps'], weakB: 65, resist: 35, tip: 'Jiren gets stronger every hit he takes. Burst him down - Universe 7 hits hardest.', reward: { coins: 120000 } },
+] }, { id: 's7fz1', name: 'Inside Buu', sub: 'Festival Dead Zone · Part 1', opens: '2026-12-11T18:00:00Z', stages: [
+  // Festival Part 1. Open to everyone from launch (no previous Dead Zone needed).
+  { n: 1, name: 'The Candy Beam', boss: 'nx_super_buu', enemy: ['nx_super_buu', 'nx_fat_buu'], hp: 3.4, atk: 1.5,
+    rules: [['Majin Body', 'Enemies heal 4% a turn', { regen: 4 }], ['Candy Beam', 'Enemies take 15% less damage', { dr: 15 }]],
+    weak: ['Fused Fighters', 'Son Family'], weakB: 60, resist: 35, tip: 'Buu keeps healing. Burst him down before the regen adds up.', reward: { coins: 80000 } },
+  { n: 2, name: 'Absorbed', boss: 'nx_super_buu_gohan', enemy: ['nx_super_buu_gohan', 'nx_buuhan_absorbed'], hp: 2.5, atk: 1.6,
+    rules: [['Gohan’s Power', 'Enemies get +6% damage every turn (up to +30%)', { ramp: 6, rampMax: 30 }], ['Regeneration', 'Enemies heal 5% a turn', { regen: 5 }]],
+    weak: ['Fused Fighters', 'Hybrid Saiyans'], weakB: 60, resist: 35, tip: 'He grows stronger every turn. Fusions and Gohan hit him hardest.', reward: { coins: 100000 } },
+  { n: 3, name: 'Inside Buu', boss: 'nx_kid_buu', enemy: ['nx_kid_buu', 'nx_super_buu_gohan'], hp: 2.3, atk: 1.65,
+    rules: [['Pure Majin', 'Enemies dodge 12% of attacks', { dodge: 12 }], ['Endless Body', 'Enemies heal 5% a turn', { regen: 5 }]],
+    weak: ['Fused Fighters', 'Saiyans'], weakB: 65, resist: 35, tip: 'Inside his body nothing stays down. Hit hard and fast.', reward: { coins: 120000 } },
+  { n: 4, name: 'Super Vegito', boss: 'nx_super_buu_gohan', final: true, enemy: ['nx_super_buu_gohan'], hp: 1.85, atk: 1.75,
+    rules: [['Absorbed Everything', 'Enemies take 25% less damage', { dr: 25 }], ['Regeneration', 'Enemies survive their first KO', { endure: 1 }]],
+    weak: ['Fused Fighters', 'Son Family', 'Hybrid Saiyans'], weakB: 70, resist: 35, tip: 'One against three. Super Vegito was made for this fight.', reward: { coins: 150000 } },
 ] }, { id: 's7dz7', name: 'The Final Three', sub: 'Dead Zone · Seven Stars', after: 's7dz6', stages: [
   // Part 2 of the Tournament of Power: the fused warrior, a God of Destruction and Jiren past his limit.
   { n: 1, name: 'Kefla', boss: 'nx_kefla', enemy: ['nx_kefla'], hp: 5.2, atk: 1.65,
@@ -1062,7 +1076,8 @@ const S7_DEADZONES = [{ id: 's7dz1', name: 'Nightmare Sagas', sub: 'Dead Zone ·
     rules: [['Strongest Mortal', 'Enemies take 25% less damage', { dr: 25 }], ['Power Impact', 'Enemy Strikes pierce Guard', { pierceStrike: 1 }], ['I Will Not Lose', 'Enemies survive their first KO', { endure: 1 }]],
     weak: ['Final Three', 'Saiyans', 'Frieza Force', 'Androids'], weakB: 70, resist: 35, tip: 'One against three. The Final Three hit him hardest - Goku, Frieza and 17 together.', reward: { coins: 150000 } },
 ] }]
-const dzList = () => NEXT ? S7_DEADZONES : DEADZONES
+const dzOpen = z => !z.opens || Date.now() >= Date.parse(z.opens) || (typeof localStorage !== 'undefined' && (() => { try { return localStorage.getItem('s7-festpreview') === 'on' } catch { return false } })())
+const dzList = () => NEXT ? S7_DEADZONES.filter(dzOpen) : DEADZONES
 // ---------- VILLAIN CAMPAIGN ----------
 const VCAMP = { name: 'The Dark Alliance', sub: 'Villain Campaign · Every world\'s villains unite', boss: 'AIZEN', stages: [
   { n: 1, name: 'The Covenant Moves', coins: 2500, enemy: ['KAKASHI', 'ZORO', 'BAKUGO', 'MEGUMI', 'GOHAN', 'YAMAMOTO'],
@@ -1557,7 +1572,7 @@ function s7Rewards() {
   for (const n of [10, 20, 30]) if (n <= all.length) out.push({ id: 's7-col-' + n, group: 'COLLECTION', name: `Own ${n} different fighters`, prog: Math.min(n, own.length), need: n, coins: n * 500 })
   // one-off milestones for the hard modes
   const rz = P.rz || {}, ch = P.chron || {}
-  for (const z of S7_DEADZONES) out.push({ id: 's7-dzc-' + z.id, group: 'COLLECTION', name: 'Clear the ' + z.name + ' Dead Zone', prog: (rz[z.id] || []).length, need: z.stages.length, coins: 40000 })
+  for (const z of S7_DEADZONES.filter(dzOpen)) out.push({ id: 's7-dzc-' + z.id, group: 'COLLECTION', name: 'Clear the ' + z.name + ' Dead Zone', prog: (rz[z.id] || []).length, need: z.stages.length, coins: 40000 })
   for (const c of CHRONICLES.filter(c => c.s7)) { const n = Object.values(c.nodes || {}).filter(x => x.type === 'ending').length + (c.trueEnding ? 1 : 0)
     out.push({ id: 's7-chr-' + c.id, group: 'COLLECTION', name: 'Find every ' + c.name + ' ending', prog: ((ch[c.id] || {}).endings || []).length, need: n || 1, coins: 30000 }) }
   out.push({ id: 's7-colall-' + all.length, group: 'COLLECTION', name: `Own every fighter (${all.length})`, prog: own.length, need: all.length, coins: 50000 })
