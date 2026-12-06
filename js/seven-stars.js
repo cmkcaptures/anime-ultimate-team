@@ -483,7 +483,7 @@ function squadFx(el, team) {
   el.querySelectorAll('.s7slot').forEach(sl => { const k = sl.querySelector('[data-slot]'); const c = k && team[+k.dataset.slot]; if (!c) return
     const g = ((G.eq || {})[c.key] || []).filter(Boolean).length, pw = X.teamPower([c])
     const pl = document.createElement('div'); pl.className = 'sq-plate'; pl.style.setProperty('--tc', TC[c.t] || '#888')
-    pl.innerHTML = `<i class="sq-dot"></i><span class="sq-cls">${CLS_IC[(c.cls || '').toUpperCase()] || '◆'} ${esc((c.cls || '').toUpperCase())}</span><b>${pw.toLocaleString()}</b><em class="${g === 3 ? 'ok' : ''}">⚙ ${g}/3</em>`
+    pl.innerHTML = `<i class="sq-dot"></i><b>${pw.toLocaleString()}</b>`
     sl.append(pl) })
   // team readout
   const tools = el.querySelector('.sq-tools'); if (!tools || !F.length) return
@@ -524,7 +524,7 @@ function squad(el) {
   // three gear sockets under every fighter, framed by the gear's rarity (Unique / Gold / Silver / Bronze)
   const G = ST7().gear || { items: {}, eq: {} }
   const gstrip = c => `<div class="s7g">${[0, 1, 2].map(s => { const u = ((G.eq || {})[c.key] || [])[s], it = u && G.items[u], gb = it && GEAR_BASES[it.b]
-    return gb ? `<button class="s7g-s t-${gb.t}" data-gk="${esc(c.key)}" data-gs="${s}" title="${esc(gb.name)} · ${GEAR_TIERS[gb.t].name}${it.lvl ? ' +' + it.lvl : ''}"><img class="s7g-a" src="${gearIcon(it.b)}" style="clip-path:${GEAR_CLIP}" alt=""><img class="s7g-f" src="${gearFrameURL(gb.t)}" alt="">${it.lvl ? `<em>+${it.lvl}</em>` : ''}</button>`
+    return gb ? `<button class="s7g-s t-${gb.t}${gb.elite ? ' elite' : ''}" data-gk="${esc(c.key)}" data-gs="${s}" title="${esc(gb.name)} · ${GEAR_TIERS[gb.t].name}${it.lvl ? ' +' + it.lvl : ''}"><img class="s7g-a" src="${gearIcon(it.b)}" style="clip-path:${GEAR_CLIP}" alt=""><i class="s7g-gem"></i>${gb.elite ? '<i class="s7g-el">★</i>' : ''}${it.lvl ? `<em>+${it.lvl}</em>` : ''}</button>`
       : `<button class="s7g-s empty" data-gk="${esc(c.key)}" data-gs="${s}" title="Equip gear">+</button>` }).join('')}</div>`
   const slot = (i, big) => team[i]
     ? `<div class="s7slot">${sCard(team[i], { cls: (i === 0 ? 'lead ' : '') + (SEL === i ? 'sel ' : '') + (big ? 'big' : '') }).replace('<div class="sc ', `<div data-slot="${i}" class="sc `)}${gstrip(team[i])}</div>`

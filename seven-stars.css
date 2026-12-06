@@ -2711,3 +2711,23 @@ body.s7 .ss-squad-page .ss-front, body.s7 .ss-squad-page .ss-bench, body.s7 .ss-
 }
 @media (min-width: 601px) { body.s7 .ss-squad-page .ss-bench { bottom: 11.5vh } body.s7 .ss-squad-page .ss-front { top: 6vh } }
 @media (max-width: 600px) { .sq-tools .sq-stats, .sq-tools .sq-next { display: none } .sq-go b { font-size: 22px } .sq-go { padding: 10px } }
+/* === gear sockets v2: faceted tier chips === */
+.s7g-s { --gc: #c98a4a; --gc2: #6a3a1a; border-radius: 0 !important; background: none !important; clip-path: none !important; filter: none !important; overflow: visible }
+.s7g-s.t-S { --gc: #cfe0f0; --gc2: #5a6a80 } .s7g-s.t-G { --gc: #ffd23f; --gc2: #a0600a } .s7g-s.t-U { --gc: #ff6ad8; --gc2: #6a1a8a } .s7g-s.elite { --gc: #ffe27a; --gc2: #ff4a1f }
+.s7g-s:not(.empty)::before { content: ''; position: absolute; inset: 0; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: linear-gradient(160deg, var(--gc), var(--gc2) 55%, var(--gc)); box-shadow: 0 0 1vh var(--gc) }
+.s7g-s:not(.empty)::after { content: ''; position: absolute; inset: 0; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: linear-gradient(115deg, transparent 35%, #ffffffaa 50%, transparent 65%); background-size: 250% 100%; animation: s7gShine 3.2s ease-in-out infinite; pointer-events: none; z-index: 3; mix-blend-mode: overlay }
+.s7g-s.t-B::after, .s7g-s.t-S::after { animation-duration: 6s; opacity: .6 }
+.s7g-s .s7g-a { inset: 7% !important; width: 86% !important; height: 86% !important; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%) !important; object-fit: cover; z-index: 1; filter: saturate(1.25) contrast(1.05) }
+.s7g-s .s7g-gem { position: absolute; left: 50%; bottom: -.5vh; width: 1.1vh; height: 1.1vh; transform: translateX(-50%) rotate(45deg); background: var(--gc); box-shadow: 0 0 .8vh var(--gc), inset 0 0 0 1px #fff8; z-index: 4 }
+.s7g-s .s7g-el { position: absolute; top: -.6vh; right: -.4vh; z-index: 5; font-style: normal; font-size: 1.3vh; color: #fff; text-shadow: 0 0 .6vh #ff6a1f, 0 0 .2vh #000 }
+.s7g-s em { z-index: 5 !important; right: -.6vh !important; bottom: auto !important; top: 50%; padding: 0 .3vh; border-radius: 2px; background: #000b }
+.s7g-s:not(.empty):hover { transform: translateY(-3px) scale(1.1); filter: drop-shadow(0 0 1vh var(--gc)) !important }
+.s7g-s.t-G:not(.empty), .s7g-s.t-U:not(.empty), .s7g-s.elite { animation: s7gGlow 2.4s ease-in-out infinite }
+.s7g-s.empty { clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%) !important; border: 0 !important; background: #5ad1ff14 !important; box-shadow: inset 0 0 0 1px #5ad1ff55 }
+@keyframes s7gShine { 0%, 40% { background-position: 150% 0 } 70%, 100% { background-position: -100% 0 } }
+@keyframes s7gGlow { 50% { filter: drop-shadow(0 0 .9vh var(--gc)) } }
+/* plates v2: slim */
+.sq-plate { justify-content: center; gap: .8vh; padding: .25vh .6vh; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--tc) 28%, #08101fcc), transparent); border: 0; border-top: 1px solid color-mix(in srgb, var(--tc) 55%, transparent) }
+.sq-plate b { margin-left: 0; font-size: 1.6vh }
+.ss-bench .sq-plate { display: none }
+@media (min-width: 601px) { body.s7 .ss-squad-page .ss-row3 > * { width: 16.5vh } body.s7 .ss-squad-page .ss-row3 > .s7slot:has(.sc.big), body.s7 .ss-squad-page .ss-row3 > .big { width: 20vh } body.s7 .ss-squad-page .ss-front > .ss-kick { margin-bottom: 2.6vh } }
