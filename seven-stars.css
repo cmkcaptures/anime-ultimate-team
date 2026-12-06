@@ -2731,3 +2731,12 @@ body.s7 .ss-squad-page .ss-front, body.s7 .ss-squad-page .ss-bench, body.s7 .ss-
 .sq-plate b { margin-left: 0; font-size: 1.6vh }
 .ss-bench .sq-plate { display: none }
 @media (min-width: 601px) { body.s7 .ss-squad-page .ss-row3 > * { width: 16.5vh } body.s7 .ss-squad-page .ss-row3 > .s7slot:has(.sc.big), body.s7 .ss-squad-page .ss-row3 > .big { width: 20vh } body.s7 .ss-squad-page .ss-front > .ss-kick { margin-bottom: 2.6vh } }
+/* gear sockets: old-game gear tile */
+.s7g-s.tiled { width: 6.6vh !important; height: 6.6vh !important; animation: none !important; filter: none !important; background: none !important; clip-path: none !important }
+.s7g-s.tiled::before, .s7g-s.tiled::after { display: none !important }
+.s7g-s.tiled .gtile { width: 100%; height: 100%; pointer-events: none }
+.s7g-s.tiled .gtile img { inset: 12%; width: 76%; height: 76% }
+.s7g-s.tiled .gtile .gt-fimg { inset: 0; width: 100%; height: 100% }
+.ss-bench .s7g-s.tiled { width: 4.4vh !important; height: 4.4vh !important }
+.s7g-s.tiled:hover { transform: translateY(-3px) scale(1.08) }
+.s7g-s.tiled { width: 5vh !important; height: 5vh !important } .ss-bench .s7g-s.tiled { width: 3.4vh !important; height: 3.4vh !important } .s7slot:has(.sc.big) .s7g-s.tiled { width: 6vh !important; height: 6vh !important }

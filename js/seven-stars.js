@@ -479,6 +479,9 @@ function squadFx(el, team) {
   const em = document.createElement('div'); em.className = 'sq-embers'
   em.innerHTML = Array.from({ length: 26 }, (_, i) => `<i style="left:${(i * 37) % 100}%;animation-delay:${-(i * .63) % 9}s;animation-duration:${6 + (i % 5)}s;--s:${.5 + (i % 4) * .3}"></i>`).join('') + '<b class="sq-streak a"></b><b class="sq-streak b"></b>'
   el.prepend(em)
+  // gear sockets use the main game's gear tile (ornate tier frame, +level, gems)
+  if (X.gearTile) el.querySelectorAll('.s7g-s[data-gk]:not(.empty)').forEach(b => { const u = ((G.eq || {})[b.dataset.gk] || [])[+b.dataset.gs], it = u && G.items && G.items[u]; if (!it) return
+    const t = X.gearTile(it); t.tabIndex = -1; t.onclick = null; b.className = 's7g-s tiled'; b.innerHTML = ''; b.append(t) })
   // per-fighter plate: power, class, colour, gear count
   el.querySelectorAll('.s7slot').forEach(sl => { const k = sl.querySelector('[data-slot]'); const c = k && team[+k.dataset.slot]; if (!c) return
     const g = ((G.eq || {})[c.key] || []).filter(Boolean).length, pw = X.teamPower([c])
