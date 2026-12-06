@@ -443,6 +443,21 @@ function synergyBlock(team) {
     <div class="syn-row"><span>SQUAD BOND</span><small>${bond.tag ? esc(bond.tag) + ' ×' + bond.n : '—'}</small><b class="${bond.tier ? '' : 'bad'}">${bond.tier ? 'TIER ' + bond.tier + (bond.dr ? ' · −' + bond.dr + '% DMG' : '') : 'NONE'}</b></div>
     ${tips.length ? `<ul class="syn-tips">${tips.slice(0, 4).map(t => `<li>${t}</li>`).join('')}</ul>` : '<p class="syn-ok">Everything is linked up - nothing missing.</p>'}</div>`
 }
+function synScore(team) {
+  const T = team.map(c => c || null), F = T.filter(Boolean); if (!F.length) return null
+  const lead = T[0] && T[0].lead, AB = X.teamAuras ? X.teamAuras(T) : T.map(() => 0), bond = X.squadBond ? X.squadBond(T) : { tier: 0 }
+  const lp = F.filter(c => lead && X.leadHits(lead, c)).length / F.length, aa = AB.filter((x, i) => T[i]).reduce((a, b) => a + b, 0) / F.length
+  const s = Math.round(lp * 55 + Math.min(1, aa / 30) * 30 + bond.tier / 3 * 15)
+  return [s, ...(s >= 85 ? ['S', '#ffd23f', 'PERFECT FIT'] : s >= 70 ? ['A', '#5dff9c', 'STRONG'] : s >= 50 ? ['B', '#5ad1ff', 'DECENT'] : s >= 30 ? ['C', '#ff9a3c', 'LOOSE'] : ['D', '#ff5a6a', 'NO SYNERGY'])]
+}
+function synChip(team) { const r = synScore(team); if (!r) return ''; const [s, g, c, w] = r; return `<button class="sq-syn" style="--gc:${c}" title="Open the full synergy breakdown"><i>${g}</i><span><small>TEAM SYNERGY</small><b>${w}</b></span><em>${s}<small>/100</small></em><u>DETAILS ›</u></button>` }
+function openSynergy(team) {
+  document.querySelector('.syn-ov')?.remove()
+  const r = synScore(team), ov = document.createElement('div'); ov.className = 'syn-ov'
+  ov.innerHTML = `<div class="syn-card" style="--gc:${r ? r[2] : '#5ad1ff'}"><button class="syn-x" aria-label="Close">✕</button><div class="syn-hd"><span>SQUAD ANALYSIS</span><h2>TEAM SYNERGY</h2></div>${synergyBlock(team)}</div>`
+  ov.onclick = e => { if (e.target === ov || e.target.closest('.syn-x')) ov.remove() }
+  document.body.append(ov)
+}
 function squad(el) {
   const P = X.P(), team = squadCards(), lead = team[0], presets = (X.presets && X.presets()) || []
   el.classList.add('ss-page', 'ss-squad-page')
@@ -472,13 +487,13 @@ function squad(el) {
   el.innerHTML = `${scene((nextFight() || { saga: S7_SAGAS[0] }).saga.id, [lead, team[1]])}${layers('FORMATION', '#2fb8ff')}${topBar('SQUAD FORMATION')}
     <div class="ss-teams">${[0, 1, 2, 3, 4, 5].map(i => { const filled = i === STAB ? P.team.some(Boolean) : presetTeam(presets[i]).some(Boolean); return `<button class="glass ch ${i === STAB ? 'on' : ''} ${filled ? '' : 'empty'}" data-stab="${i}" title="Squad ${i + 1}">${i + 1}</button>` }).join('')}</div>
     <div class="ss-pool" style="left:12vw;top:22vh;width:44vh;height:44vh"></div>
+    <div class="sq-tools">${synChip(team)}${team.some(Boolean) ? `<button class="sq-gearall" title="Equip the best gear you own on every fighter in this squad"><span>⚡</span><b>EQUIP BEST GEAR</b><small>WHOLE SQUAD</small></button>` : ''}</div>
     <div class="ss-front"><div class="ss-kick">BATTLE FIGHTERS &nbsp;${team.slice(0, 3).filter(Boolean).length} / 3${team.some(Boolean) ? ` <button class="sq-wipe" title="Remove every fighter from this squad">CLEAR SQUAD</button>` : ""}</div>
       <div class="ss-row3">${slot(1)}${slot(0, true)}${slot(2)}</div></div>
     <div class="ss-bench"><div class="ss-kick">LINEUP OPTIONS &nbsp;${team.slice(3, 6).filter(Boolean).length} / 3</div>
       <div class="ss-rowb">${[3, 4, 5].map(i => slot(i)).join('')}</div></div>
     <aside class="ss-panel glass ch2">
       <div class="ss-pow"><span>SQUAD POWER</span><b data-count="${power}">0</b></div>
-      ${synergyBlock(team)}
       <div class="ss-pn"><h2>${esc(lead?.name || '—')}</h2>${lead ? '<span class="ss-badge">LEADER</span>' : ''}</div>
       <div style="display:flex;gap:.6vw;align-items:center"><span class="ss-ver">${esc(lead?.ver || '')}</span><span class="ss-stars">${stars(lead?.dia)}</span></div>
       <div class="ss-rig7"></div>
@@ -489,6 +504,8 @@ function squad(el) {
       ${sigBlock(lead)}
       <div class="qol-row"><button class="ss-btn y ss-save"><b>SAVE SQUAD</b></button><button class="ss-btn c ss-rename"><b>RENAME</b></button></div></aside>
     <div class="ss-vig"></div>${bottomNav('team')}`
+  const syc = el.querySelector('.sq-syn'); if (syc) syc.onclick = () => openSynergy(team)
+  const gal = el.querySelector('.sq-gearall'); if (gal) gal.onclick = async () => { if (!X.autoEquipTeam) return; gal.disabled = true; gal.querySelector('b').textContent = 'EQUIPPING…'; try { const n = await X.autoEquipTeam(P.team.slice()); X.toast(n ? 'Equipped ' + n + ' gear piece' + (n > 1 ? 's' : '') + ' across the squad.' : 'No gear to equip - win some from Story, Bosses and Dead Zones.', n ? 'ok' : 'err') } finally { X.rerender() } }
   el.querySelectorAll('[data-slot]').forEach(s => s.onclick = () => { SEL = +s.dataset.slot; swapPicker(SEL) })
   el.querySelectorAll('[data-gk]').forEach(b => b.onclick = e => { e.stopPropagation(); X.gearPicker && X.gearPicker(b.dataset.gk, +b.dataset.gs) })
   el.querySelectorAll('.ss-coll .sc[data-key]').forEach(b => b.onclick = async () => {

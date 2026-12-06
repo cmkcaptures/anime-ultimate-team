@@ -16,7 +16,7 @@ import { initBattle, battlePage, startBattle, tutorial, seenTutorial, synergy, b
 const ARCH_ICON = { Protagonist: '🔥', Rival: '⚡', Mentor: '📖', Sovereign: '👑', Monster: '👹', Blademaster: '⚔️', Tactician: '🧠', Berserker: '💥', Guardian: '🛡️', Heroine: '🌸', Speedster: '💨' }
 const auraTag = t => t.startsWith('ARCH:') ? (ARCH_ICON[t.slice(5)] || '') + ' ' + t.slice(5) : t.startsWith('S:') ? ANAME(t.slice(2)) : t
 import * as ACC from './account.js?v=s7acc2'
-import { installS7 } from './seven-stars.js?v=s7d45bbbbbbbbbbbbbbbbbbbbbbbbbb'
+import { installS7 } from './seven-stars.js?v=s7d45bbbbbbbbbbbbbbbbbbbbbbbbbbb'
 import { introDue, playIntro } from './intro.js?v=intro12bb'
 import { sfx, sfxOn, music, musicOn, setVolume } from './sfx.js?v=qol1'
 // ANIME ULTIMATE TEAM — app shell + pages
@@ -1421,7 +1421,7 @@ const bootDone = () => { const o = document.getElementById('boot'); if (o) { o.c
   // Seven Stars has its own reveals; the old-game arrivals reel draws cards with the main-game renderer (blank for S7 art)
   if (!window.AUT_NEXT) try { await showArrivals({ P, POOL, cardImg, eff, ANAME, act, ascPreview: c => ascendCard({ ...eff(c), ascension: c.ascension }) }) } catch (e) { console.warn('arrivals', e) }
   if (window.AUT_NEXT) document.body.classList.add('next-mode')
-  if (window.AUT_NEXT) installS7({ ACC, PAGES, P: () => P, ST: () => ST, soundButtons: () => SND, presets: () => ST.presets || [], tutorial, seenTutorial, setVolume, loadoutRig: (k, c) => ST.gear ? loadoutRig(k, c) : null, gearPicker, openPatchNotes: () => showPatchNotes(P, async version => !(await act('ackPatchNotes', { version })).error, true), get BYKEY() { return BYKEY }, eff, owned, leaderInfo, leadHits, auraHits, teamAuras, squadBond, teamPower, act, go, toast, rerender, startBattle, storyScene, level: () => (ST.level && ST.level.lv) || 1 })
+  if (window.AUT_NEXT) installS7({ ACC, PAGES, P: () => P, ST: () => ST, soundButtons: () => SND, presets: () => ST.presets || [], tutorial, seenTutorial, setVolume, loadoutRig: (k, c) => ST.gear ? loadoutRig(k, c) : null, autoEquipTeam: async keys => { let n = 0; for (const k of keys) if (k) n += (await autoEquip(k, true)) || 0; return n }, gearPicker, openPatchNotes: () => showPatchNotes(P, async version => !(await act('ackPatchNotes', { version })).error, true), get BYKEY() { return BYKEY }, eff, owned, leaderInfo, leadHits, auraHits, teamAuras, squadBond, teamPower, act, go, toast, rerender, startBattle, storyScene, level: () => (ST.level && ST.level.lv) || 1 })
   go(PAGES[name] ? name : (window.AUT_NEXT ? 'team' : 'home'), rest.join('-') || null, { silent: !hsh })
   setInterval(async () => {
     if (document.hidden || document.body.classList.contains('in-battle') || document.body.classList.contains('in-opener')) return
@@ -2786,14 +2786,15 @@ const TIER_RANK = { U: 4, G: 3, S: 2, B: 1 }
 function gearScore(it) { const B = GEAR_BASES[it.b]; return (TIER_RANK[B.t] || 0) * 1000 + (it.lvl || 0) * 40 + (B.tag || B.only ? 120 : 0) + (it.subs || []).length * 10 }
 // Seven Stars shows the rig on its squad screen, so gear changes refresh that page instead of opening the card sheet
 const afterGear = key => { if (window.AUT_NEXT) { closeModal(); rerender() } else cardDetail(key) }
-async function autoEquip(key) {
+async function autoEquip(key, quiet) {
   const G = ST.gear, card = BYKEY[key]; if (!G || !card) return
   const mates = new Set([P.team, ...(ST.presets || []).map(p => Array.isArray(p) ? p : p && p.team)].filter(Array.isArray).filter(t => t.includes(key)).flat().filter(k => k && k !== key))
   const taken = new Set(); for (const [k, arr] of Object.entries(G.eq)) if (mates.has(k)) for (const u of arr) if (u) taken.add(u)
   const pick = Object.entries(G.items).filter(([u, it]) => !taken.has(u) && gearReqOk(card, it)).sort((a, b) => gearScore(b[1]) - gearScore(a[1]))
   const chosen = [], bases = new Set(); for (const [u, it] of pick) { if (bases.has(it.b)) continue; chosen.push(u); bases.add(it.b); if (chosen.length === 3) break }
-  if (!chosen.length) return toast('No gear this card can wear.', 'err')
+  if (!chosen.length) return quiet ? 0 : toast('No gear this card can wear.', 'err')
   for (let s = 0; s < 3; s++) { const cur = (G.eq[key] || [])[s]; if (chosen[s] && cur !== chosen[s]) await act('gearEquip', { key, slot: s, uid: chosen[s] }) }
+  if (quiet) return chosen.length
   toast('Equipped the best ' + chosen.length + ' piece' + (chosen.length > 1 ? 's' : '') + '.', 'ok')
 }
 function bulkPicker({ title, items, quick, confirmText, run }) {

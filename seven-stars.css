@@ -2594,3 +2594,23 @@ html body.s7 .dz-side .ss-btn b { font-size: 1.8vh; letter-spacing: .1em }
 .hb-n::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--c) }
 .hb-n small { font-weight: 900; font-size: 10px; letter-spacing: .14em; color: var(--c) } .hb-n b { font-size: 15px; line-height: 1.05 } .hb-n em { font: 500 11px/1.3 Inter, sans-serif; font-style: normal; color: #c3d0ea }
 .arc-card .ev-badge { position: absolute; top: 1.2vh; right: 1.2vh; z-index: 2; padding: .35vh .9vh; font: 800 1.15vh/1 inherit; letter-spacing: .08em; color: #fff; background: linear-gradient(90deg, #c0163c, #e8a33a); border-radius: 3px; box-shadow: 0 2px 8px rgba(0,0,0,.45) }
+/* squad tools: synergy chip (opens breakdown) + equip best gear for the whole squad */
+.ss-page .sq-tools { position: absolute; left: 25px; top: 1.6vh; transform: scale(.92); transform-origin: top left; z-index: 6; display: flex; gap: .8vw; align-items: stretch }
+.sq-syn { display: flex; align-items: center; gap: .8vw; padding: .7vh 1vw .7vh .7vh; color: #fff; text-align: left; cursor: pointer; background: linear-gradient(100deg, color-mix(in srgb, var(--gc) 22%, #0a1428ee), #0a1428e6 60%); border: 1px solid color-mix(in srgb, var(--gc) 55%, transparent); border-radius: 4px; box-shadow: 0 .6vh 1.6vh #0008, inset 0 0 2vh color-mix(in srgb, var(--gc) 12%, transparent); transition: transform .15s, box-shadow .15s }
+.sq-syn:hover { transform: translateY(-2px); box-shadow: 0 .8vh 2vh #000a, 0 0 1.6vh color-mix(in srgb, var(--gc) 40%, transparent) }
+.sq-syn i { font-style: normal; width: 4.4vh; height: 4.4vh; display: grid; place-items: center; font: 900 2.8vh Anton, sans-serif; color: #0a0f1c; background: var(--gc); clip-path: polygon(14% 0, 100% 0, 86% 100%, 0 100%) }
+.sq-syn span small { display: block; font-size: 1.05vh; letter-spacing: .2em; color: #9fb4d8 }
+.sq-syn span b { font: italic 400 2vh Anton, sans-serif; letter-spacing: .06em }
+.sq-syn em { font: 400 2.4vh Anton, sans-serif; font-style: normal; color: var(--gc) } .sq-syn em small { font-size: 1.1vh; color: #9fb4d8 }
+.sq-syn u { text-decoration: none; font-size: 1.1vh; letter-spacing: .15em; color: #9fd8ff; opacity: .8 }
+.sq-gearall { display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; column-gap: .6vw; align-items: center; padding: .7vh 1.1vw; color: #1a1204; cursor: pointer; text-align: left; background: linear-gradient(100deg, #ffd23f, #f0a020); border: 0; border-radius: 4px; box-shadow: 0 .6vh 1.6vh #0008; clip-path: polygon(0 0, 100% 0, calc(100% - 1vh) 100%, 0 100%); transition: filter .15s, transform .15s }
+.sq-gearall:hover { filter: brightness(1.1); transform: translateY(-2px) } .sq-gearall:disabled { filter: grayscale(.6); cursor: wait }
+.sq-gearall span { grid-row: span 2; font-size: 2.6vh } .sq-gearall b { font: italic 400 1.9vh Anton, sans-serif; letter-spacing: .06em } .sq-gearall small { font-size: 1vh; letter-spacing: .2em; font-weight: 800; opacity: .75 }
+.syn-ov { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; background: radial-gradient(circle at 50% 40%, #0a1a3acc, #000d); backdrop-filter: blur(6px); animation: synIn .2s ease-out }
+.syn-card { position: relative; width: min(560px, 92vw); max-height: 86vh; overflow: auto; padding: 2.4vh 1.6vw 2vh; background: linear-gradient(165deg, #0f1f3d, #070d1c 70%); border: 1px solid color-mix(in srgb, var(--gc) 50%, transparent); border-radius: 6px; box-shadow: 0 3vh 6vh #000c, 0 0 4vh color-mix(in srgb, var(--gc) 20%, transparent); animation: synUp .28s cubic-bezier(.2,.9,.3,1.15) }
+.syn-card::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: linear-gradient(90deg, transparent, var(--gc), transparent) }
+.syn-hd span { font-size: 1.1vh; letter-spacing: .3em; color: #9fb4d8 } .syn-hd h2 { margin: .2vh 0 1vh; font: italic 400 3.4vh Anton, sans-serif; letter-spacing: .05em; color: #fff }
+.syn-card .ss-syn { margin: 0; background: none; border: 0; padding: 0 }
+.syn-x { position: absolute; right: 1vw; top: 1.4vh; width: 3.6vh; height: 3.6vh; border-radius: 50%; border: 1px solid #ffffff33; background: #ffffff10; color: #fff; cursor: pointer }
+@keyframes synIn { from { opacity: 0 } } @keyframes synUp { from { opacity: 0; transform: translateY(2vh) scale(.97) } }
+@media (max-width: 600px) { .ss-page .sq-tools { position: relative; left: auto; top: auto; flex-wrap: wrap; margin: 1vh 3vw } }
