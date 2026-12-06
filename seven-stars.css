@@ -2740,3 +2740,55 @@ body.s7 .ss-squad-page .ss-front, body.s7 .ss-squad-page .ss-bench, body.s7 .ss-
 .ss-bench .s7g-s.tiled { width: 4.4vh !important; height: 4.4vh !important }
 .s7g-s.tiled:hover { transform: translateY(-3px) scale(1.08) }
 .s7g-s.tiled { width: 5vh !important; height: 5vh !important } .ss-bench .s7g-s.tiled { width: 3.4vh !important; height: 3.4vh !important } .s7slot:has(.sc.big) .s7g-s.tiled { width: 6vh !important; height: 6vh !important }
+/* ================= MHA COMIC STYLE (game-wide) =================
+   skewed cuts, hard black outline, offset ink shadow, halftone dots, white corner tab */
+body.s7 { --ink: #0a0a14; --ht: radial-gradient(#ffffff30 1.2px, transparent 1.4px) 0 0 / 7px 7px }
+/* primary action buttons */
+body.s7 .ss-btn, body.s7 .sm3-btn, body.s7 .sq-gearall, body.s7 .sq-go, body.s7 .fs-open, body.s7 .sq-mini, body.s7 .ss-sigbtns button {
+  border: 3px solid var(--ink) !important; border-radius: 0 !important; clip-path: none !important; transform: skewX(-9deg); box-shadow: 5px 5px 0 var(--ink) !important; transition: transform .1s, box-shadow .1s, filter .1s !important; overflow: hidden }
+body.s7 .ss-btn::before, body.s7 .sm3-btn::before, body.s7 .sq-gearall::before, body.s7 .sq-go::before, body.s7 .fs-open::before {
+  content: ''; position: absolute; inset: 0; background: var(--ht); mix-blend-mode: overlay; pointer-events: none; z-index: 0 }
+body.s7 .ss-btn > *, body.s7 .sm3-btn > *, body.s7 .sq-gearall > *, body.s7 .sq-go > *, body.s7 .fs-open > * { position: relative; z-index: 1 }
+body.s7 .ss-btn:hover:not(:disabled), body.s7 .sm3-btn:hover:not(:disabled), body.s7 .sq-gearall:hover, body.s7 .sq-go:hover, body.s7 .fs-open:hover, body.s7 .sq-mini:hover { transform: skewX(-9deg) translate(-2px, -2px); box-shadow: 7px 7px 0 var(--ink) !important; filter: brightness(1.08) }
+body.s7 .ss-btn:active:not(:disabled), body.s7 .sm3-btn:active, body.s7 .sq-gearall:active, body.s7 .sq-go:active, body.s7 .sq-mini:active { transform: skewX(-9deg) translate(4px, 4px); box-shadow: 1px 1px 0 var(--ink) !important }
+body.s7 .ss-btn:disabled, body.s7 .sm3-btn:disabled { filter: grayscale(.85) brightness(.7); box-shadow: 3px 3px 0 var(--ink) !important }
+body.s7 .ss-btn b, body.s7 .sq-go b, body.s7 .sq-gearall b { text-shadow: 2px 2px 0 #0004 }
+body.s7 .ss-btn.y b, body.s7 .sq-gearall b, body.s7 .fs-open b { color: #1a1000; text-shadow: none }
+body.s7 .ss-btn.c { background: linear-gradient(100deg, #3ad1ff, #2a6aff) !important; color: #fff } body.s7 .ss-btn.c b { color: #fff; text-shadow: 2px 2px 0 var(--ink) }
+body.s7 .ss-btn.y, body.s7 .sq-gearall { background: linear-gradient(100deg, #ffe23a, #ffa800) !important }
+body.s7 .sq-go { background: linear-gradient(100deg, #ff3a4a, #d8102e) !important } body.s7 .sq-go b { text-shadow: 3px 3px 0 var(--ink) }
+body.s7 .sq-mini { background: #1a2238 !important; color: #fff !important }
+/* the white corner tab */
+body.s7 .ss-btn.y::after, body.s7 .sq-go::after, body.s7 .sq-gearall::after { content: '' !important; position: absolute !important; left: auto !important; right: -1px !important; top: -1px !important; bottom: auto !important; width: 14px !important; height: 14px !important; background: #fff !important; clip-path: polygon(100% 0, 0 0, 100% 100%); animation: none !important; z-index: 2 }
+/* bottom nav + sidebar: ink-outlined, active tab is a skewed yellow slab */
+body.s7 .ss-nb { border-radius: 0 !important }
+body.s7 .ss-nb.on, body.s7 #nav button[data-go].on, body.s7 #nav button[data-go].active { background: linear-gradient(100deg, #ffe23a, #ffa800) !important; color: #1a1000 !important; border: 3px solid var(--ink) !important; box-shadow: 4px 4px 0 var(--ink) !important; transform: skewX(-9deg); border-radius: 0 !important }
+body.s7 #nav button[data-go].on span, body.s7 #nav button[data-go].active span { color: #1a1000 !important }
+body.s7 #nav button[data-go]:hover:not(.on):not(.active) { background: #ffffff10 !important; transform: skewX(-9deg) translateX(3px) }
+/* squad tabs 1-6 */
+body.s7 .ss-teams button { border-radius: 0 !important; border: 2px solid var(--ink) !important; transform: skewX(-12deg); box-shadow: 3px 3px 0 var(--ink); background: #1a2238 !important }
+body.s7 .ss-teams button.on { background: linear-gradient(100deg, #ffe23a, #ffa800) !important; color: #1a1000 }
+/* home tiles + news cards: ink frame, offset shadow, halftone */
+body.s7 .hb-t, body.s7 .hb-n { border: 3px solid var(--ink) !important; border-radius: 0 !important; box-shadow: 6px 6px 0 var(--ink) !important }
+body.s7 .hb-t:hover, body.s7 .hb-n:hover { transform: translate(-2px, -3px) !important; box-shadow: 8px 9px 0 var(--ink) !important }
+body.s7 .hb-t > .hb-in::before { content: ''; position: absolute; inset: -40% -10%; background: var(--ht); opacity: .55; pointer-events: none; z-index: -1 }
+body.s7 .hb-tag { border-radius: 0 !important; transform: skewX(-10deg); border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink) }
+/* squad side panels + popups */
+body.s7 .sq-pow, body.s7 .sq-syn, body.s7 .sq-lead, body.s7 .sq-stats, body.s7 .sq-next, body.s7 .syn-card, body.s7 .fs-shop, body.s7 .fs-it { border: 3px solid var(--ink) !important; border-radius: 0 !important; box-shadow: 5px 5px 0 var(--ink) !important }
+body.s7 .sq-syn i, body.s7 .syn-top .syn-gr { border: 2px solid var(--ink) }
+body.s7 .syn-x { border-radius: 0 !important; border: 2px solid var(--ink) !important; background: #ff3a4a !important; box-shadow: 2px 2px 0 var(--ink); transform: skewX(-10deg) }
+/* labels: slanted ink slabs */
+body.s7 .ss-kick { text-shadow: 2px 2px 0 var(--ink) !important }
+body.s7 .sq-wipe { border-radius: 0 !important; border: 2px solid var(--ink) !important; transform: skewX(-10deg); box-shadow: 2px 2px 0 var(--ink); background: #ff3a4a !important; color: #fff !important }
+body.s7 #nav button[data-go].on *, body.s7 #nav button[data-go].active * { color: #1a1000 !important; fill: #1a1000 !important; stroke: #1a1000 !important; opacity: 1 !important; text-shadow: none !important }
+body.s7 #nav .s7-mis, body.s7 #nav button:not([data-go]):last-child { border-radius: 0 !important; border: 3px solid var(--ink) !important; box-shadow: 4px 4px 0 var(--ink) !important; transform: skewX(-9deg) }
+body.s7 #nav button[data-go].on, body.s7 #nav button[data-go].on * { -webkit-text-fill-color: #1a1000 !important }
+body.s7 #nav button[data-go].on > span { font-size: 14px !important; font-weight: 900 !important; font-style: italic }
+body.s7 .sm2-tab { border-radius: 0 !important; border: 2px solid var(--ink) !important; box-shadow: 4px 4px 0 var(--ink) !important; transform: skewX(-6deg) }
+body.s7 .sm2-tab.on { outline: 3px solid #ffe23a; outline-offset: -3px }
+body.s7 .sm3-btn.x10 { background: linear-gradient(100deg, #ffe23a, #ffa800) !important; color: #1a1000 !important }
+body.s7 .sm3-btn.x1 { background: linear-gradient(100deg, #3ad1ff, #2a6aff) !important; color: #fff !important }
+body.s7 .sm3-free { border-radius: 0 !important; border: 2px solid var(--ink) !important; transform: skewX(-9deg); box-shadow: 3px 3px 0 var(--ink) }
+body.s7 .ss-nb.glass { border-radius: 0 !important; border: 2px solid var(--ink) !important }
+body.s7 .ss-news, body.s7 .ss-fx, body.s7 .ss-gear { border-radius: 0 !important; border: 2px solid var(--ink) !important; transform: skewX(-9deg); box-shadow: 3px 3px 0 var(--ink) }
+@media (max-width: 600px) { .s7g-s.tiled, .s7slot:has(.sc.big) .s7g-s.tiled { width: 30px !important; height: 30px !important } .ss-bench .s7g-s.tiled { width: 26px !important; height: 26px !important } .s7g { gap: 3px !important } }
