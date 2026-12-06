@@ -204,6 +204,8 @@ function openLogin(force) {
   const cb = o.querySelector('.lg-claim'); if (cb) cb.onclick = async () => { cb.disabled = true; const r = await X.act('s7login'); X.toast && X.toast(r.error || r.msg); close(); X.rerender(); if (!r.error) setTimeout(() => openLogin(true), 250) }
 }
 window.__s7login = () => openLogin(true)
+// PC top bar (sound/music/radio chips) gets a Settings gear too; phones use the in-page gear
+setInterval(() => { const c = document.querySelector('.chips2'); if (!c || c.querySelector('.s7setbtn')) return; const b = document.createElement('button'); b.className = 'cur sndbtn s7setbtn'; b.title = 'Settings'; b.setAttribute('aria-label', 'Settings'); b.textContent = '⚙'; b.onclick = () => openSettings(); c.append(b) }, 800)
 function s7Dots() {
   const dot = (p, on) => document.querySelectorAll(`#nav [data-go="${p}"]`).forEach(b => b.classList.toggle('has-dot', !!on))
   try { dot('team', (X.P().team || []).slice(0, 3).filter(Boolean).length < 3); dot('shop', false); dot('home', false); dot('summon', freeReady()); dot('missions', claimable() > 0) } catch { }
