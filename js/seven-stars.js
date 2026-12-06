@@ -369,6 +369,19 @@ function swapPicker(slot) {
 }
 // TEAM SYNERGY: one readable verdict on the squad - who the leader boosts, what each Z Ability (team aura)
 // reaches, the squad bond, and plain hints for what's missing. Sits at the top of the squad panel.
+// KIT READER: turns a kit paragraph into a name + quick stat chips + one short icon line per effect
+const KIT_IC = [[/survive|KO once|revive/i, '♥', 'sv'], [/below \d+% HP|low HP/i, '⚠', 'lo'], [/allies|bench|team|on entry|while (she|he|they) (is|are) alive/i, '👥', 'tm'], [/heal|regen/i, '✚', 'hl'], [/dodge|evade/i, '💨', 'dg'], [/twice|first hit|follow|extra hit/i, '✦', 'mh'], [/\bKi\b/i, '⚡', 'ki'], [/damage taken|less damage|take \d+% less|reduc/i, '🛡', 'df'], [/damage|DMG|ATK/i, '⚔', 'at']]
+function kitHTML(kit) {
+  if (!kit) return ''
+  const [nm, ...rest] = kit.split(' · '), body = rest.length ? rest.join(' · ') : nm, name = rest.length ? nm : ''
+  const sents = body.split(/(?<=[.!])\s+(?=[A-Z0-9+(-])/).map(x => x.trim().replace(/\.$/, '')).filter(Boolean)
+  let chips = []
+  // the opening stat sentence ("Damage dealt +22%, damage taken -16%, 8% dodge, +1 Ki per turn") becomes chips
+  if (sents.length && sents[0].includes(',') && sents[0].split(',').every(x => x.trim().length < 34)) chips = sents.shift().split(',').map(x => x.trim())
+  const ic = t => KIT_IC.find(([r]) => r.test(t)) || [0, '•', 'ot']
+  const chip = t => { const [, i, k] = ic(t); return `<i class="kc k-${k}">${i} ${esc(t.replace(/^Damage dealt/i, 'DMG').replace(/^damage taken/i, 'Taken').replace(/ per turn$/i, '/turn'))}</i>` }
+  return `<div class="kitr">${name ? `<b class="kitr-n">${esc(name)}</b>` : ''}${chips.length ? `<div class="kitr-c">${chips.map(chip).join('')}</div>` : ''}<ul>${sents.map(t => { const [, i, k] = ic(t); return `<li class="k-${k}"><span>${i}</span>${esc(t)}</li>` }).join('')}</ul></div>`
+}
 function synergyBlock(team) {
   const T = team.map(c => c || null), F = T.filter(Boolean)
   if (!F.length) return ''
@@ -433,7 +446,7 @@ function squad(el) {
       <div class="ss-rig7"></div>
       <div class="ss-skill"><span class="lab">LEADER SKILL</span><b>${lead?.lead ? esc(lead.lead.cats.join(' & ').toUpperCase()) : '—'}</b>
         <ul>${lead?.lead ? `<li>+${lead.lead.pct}% HP</li><li>+${lead.lead.pct}% ATK &amp; DEF</li>${lead.lead.ki ? `<li>+${lead.lead.ki} Ki per turn</li>` : ''}` : '<li>No leader set</li>'}</ul></div>
-      <div class="ss-z"><span class="lab cy">Z ABILITY</span><p>${esc((lead?.pas?.d || '').split('Z Ability:')[1] || '—')}</p></div>${lead?.kit ? `<div class="ss-z"><span class="lab cy">PASSIVE</span><p>${esc(lead.kit)}</p></div>` : ''}
+      <div class="ss-z"><span class="lab cy">Z ABILITY</span><p>${esc((lead?.pas?.d || '').split('Z Ability:')[1] || '—')}</p></div>${lead?.kit ? `<div class="ss-z"><span class="lab cy">PASSIVE</span>${kitHTML(lead.kit)}</div>` : ''}
       ${colourBlock(lead)}
       ${sigBlock(lead)}
       <div class="qol-row"><button class="ss-btn y ss-save"><b>SAVE SQUAD</b></button><button class="ss-btn c ss-rename"><b>RENAME</b></button></div></aside>
@@ -581,7 +594,7 @@ function showcase(c0, inSquad, formOn = false) {
       <div class="ssf-lines">
         ${c.lead ? `<p><em>LEADER</em><b>${esc(c.lead.cats.join(' & ').toUpperCase())}</b> +${c.lead.pct}% HP, ATK &amp; DEF${c.lead.ki ? ' · +' + c.lead.ki + ' Ki a turn' : ''}</p>` : ''}
         ${z ? `<p><em>Z ABILITY</em>${esc(z.trim())}</p>` : ''}
-        ${c.kit ? `<p><em>PASSIVE</em>${esc(c.kit)}</p>` : ''}
+        ${c.kit ? `<div class="ssf-kit"><em>PASSIVE</em>${kitHTML(c.kit)}</div>` : ''}
         <p><em>COLOUR</em>Beats <b class="c-${beatsOf(c.t)}">${CNAME[beatsOf(c.t)] || ''}</b> · weak to <b class="c-${losesTo(c.t)}">${CNAME[losesTo(c.t)] || ''}</b></p>
         ${c.mv ? `<p><em>SPECIAL</em><b>${esc(c.mv)}</b></p>` : ''}
         ${c.ultD ? `<p class="ult"><em>ULTIMATE</em>${esc(c.ultD)}</p>` : r === 'R' ? '<p><em>ULTIMATE</em>Warriors have no Ultimate.</p>' : ''}
@@ -785,7 +798,7 @@ function openProfile(key, formOn = false) {
           ${sigBlock(c)}
           ${c.lead ? `<div class="ss-skill"><span class="lab">LEADER SKILL</span><b>${esc(c.lead.cats.join(' & ').toUpperCase())}</b>
             <ul><li>+${c.lead.pct}% HP</li><li>+${c.lead.pct}% ATK &amp; DEF</li>${c.lead.ki ? `<li>+${c.lead.ki} Ki per turn</li>` : ''}</ul></div>` : ''}
-          <div class="ss-z"><span class="lab cy">${esc(c.pas?.n || 'Z ABILITY')}</span><p>${esc((c.pas?.d || '').split('Z Ability:')[1] || c.pas?.d || '—')}</p></div>${c.kit ? `<div class="ss-z"><span class="lab cy">PASSIVE</span><p>${esc(c.kit)}</p></div>` : ''}
+          <div class="ss-z"><span class="lab cy">${esc(c.pas?.n || 'Z ABILITY')}</span><p>${esc((c.pas?.d || '').split('Z Ability:')[1] || c.pas?.d || '—')}</p></div>${c.kit ? `<div class="ss-z"><span class="lab cy">PASSIVE</span>${kitHTML(c.kit)}</div>` : ''}
           <div class="ss-rig"><span class="lab">GEAR</span>
             <div class="ss-rigrow">
               <div class="ss-slot g"><i>G</i><b>+</b><small>SLOT 1</small></div>

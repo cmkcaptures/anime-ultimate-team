@@ -2506,3 +2506,16 @@ html body.s7 .dz-side .ss-btn b { font-size: 1.8vh; letter-spacing: .1em }
 .syn-chips i.on { background: #5dff9c26; color: #8dffb8; border: 1px solid #5dff9c55 } .syn-chips i.off { background: #ff5a6a1f; color: #ff9aa5; border: 1px solid #ff5a6a55; text-decoration: line-through }
 .syn-tips { margin: .3vh 0 0; padding-left: 1.1vw; font-size: 1.3vh; color: #ffd9a0; display: grid; gap: .3vh } .syn-ok { margin: .2vh 0 0; font-size: 1.3vh; color: #8dffb8 }
 @media (max-width:600px) { .ss-syn { padding: 10px 12px; gap: 6px } .syn-top .syn-gr { width: 40px; height: 40px; font-size: 24px } .syn-top b { font-size: 16px } .syn-top em { font-size: 13px } .syn-row { font-size: 12px; gap: 6px; padding-top: 5px } .syn-chips i { font-size: 11px; padding: 1px 5px } .syn-tips, .syn-ok { font-size: 12px; padding-left: 16px } }
+
+/* kit reader */
+.kitr { display: grid; gap: .6vh; margin-top: .3vh }
+.kitr-n { font-size: 1.6vh; letter-spacing: .06em; color: #ffd23f }
+.kitr-c { display: flex; flex-wrap: wrap; gap: .4vh .3vw }
+.kitr-c .kc { font: 700 1.35vh/1.3 Inter, sans-serif; font-style: normal; text-transform: none; letter-spacing: 0; padding: .25vh .5vw; border-radius: 3px; background: #ffffff0d; border: 1px solid #ffffff1f; color: #e6eeff; white-space: nowrap }
+.kitr ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .45vh }
+.kitr li { display: flex; gap: .5vw; font: 400 1.5vh/1.4 Inter, sans-serif; font-style: normal; text-transform: none; letter-spacing: 0; color: #d9e4ff; padding-left: .2vw; border-left: 2px solid var(--kc, #5ad1ff55) }
+.kitr li span { flex: none; width: 2.2vh; text-align: center }
+.k-at { --kc: #ff6a6a } .k-df { --kc: #5ab4ff } .k-dg { --kc: #9be7ff } .k-ki { --kc: #ffd23f } .k-hl { --kc: #5dff9c } .k-sv { --kc: #ff7ad9 } .k-tm { --kc: #b48cff } .k-mh { --kc: #ffa94d } .k-lo { --kc: #ff9a3c }
+.kitr-c .kc[class*=k-] { border-color: color-mix(in srgb, var(--kc) 55%, transparent); background: color-mix(in srgb, var(--kc) 14%, transparent) }
+.ssf-kit { margin: 0 } .ssf-kit > em { display: block }
+@media (max-width:600px) { .kitr-n { font-size: 14px } .kitr-c .kc { font-size: 12px; padding: 2px 6px } .kitr li { font-size: 13px; gap: 6px } .kitr li span { width: 18px } }
