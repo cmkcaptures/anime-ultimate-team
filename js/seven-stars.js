@@ -5,7 +5,7 @@ import { GEAR_BASES, TIERS as GEAR_TIERS, gearIcon } from './gear.js?v=s7g3bb'
 import { gearFrameURL, GEAR_CLIP } from './gear-frame.js?v=claude-unique-1'
 import { superCut } from './super-fx.js?v=s7sig13xyzbcbbbb'
 import { CHRONICLES, chronById, ENDING_COUNT, BOSS_AB } from './chronicle.js?v=s7ch4b'
-import { S7_ARCS, arcProgress, clearChapter } from './s7-arcs.js?v=a1bbbb'
+import { S7_ARCS as S7_ARCS_ALL, arcProgress, clearChapter, evLive } from './s7-arcs.js?v=a1bbbb'
 import { S7_SAGAS, stageId, storyProgress, clearStage, sagaCleared, sagaOpen, stageOpen } from './s7-story.js?v=s7c4bbb'
 
 let X = null
@@ -291,13 +291,26 @@ async function accountSheet() {
   document.body.append(o)
   try { if (me.profile?.nameLower === 'aspext' && await X.ACC.canSendPlayerGrants()) btn('PLAYER GRANTS', () => { o.remove(); X.go('player-grants') }, 'c') } catch { }
 }
+// NEWS & EVENTS: what's live right now, built from the data (no hand-edited ticker to go stale)
+const FEST = [{ t: Date.parse('2026-12-11T18:00:00Z'), name: 'SEVEN STARS FESTIVAL · PART 1', sub: 'Super Vegito · Buu Saga' }, { t: Date.parse('2026-12-18T18:00:00Z'), name: 'FESTIVAL · PART 2', sub: 'SSJ4 Goku (Daima)' }, { t: Date.parse('2026-12-24T18:00:00Z'), name: 'FESTIVAL · PART 3', sub: 'Gogeta Blue & Beast Gohan' }]
+const cdown = ms => { const d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60; return d > 0 ? d + 'd ' + h + 'h' : h + 'h ' + m + 'm' }
+function newsItems() {
+  const N = [], now = Date.now()
+  const f = FEST.find(x => x.t > now); if (f) N.push({ tag: 'COMING SOON', col: '#ffcf3a', title: f.name, sub: f.sub + ' · starts in ' + cdown(f.t - now), art: byId('nx_gogeta_ssj4'), go: 'summon' })
+  for (const a of S7_ARCS_GET().filter(a => a.event)) N.push({ tag: 'LIVE EVENT', col: a.col, title: a.name, sub: 'Story Event · ends in ' + evLeft(a), art: byId(a.cover), go: 'arcs', arc: a.id })
+  BANNERS.slice(0, 3).forEach((b, i) => N.push({ tag: i ? 'BANNER' : 'NEW BANNER', col: b.col, title: b.name, sub: b.tag || b.sub, art: byId((b.feat || [])[0]), go: 'summon', ban: i }))
+  try { if (loginReady()) N.push({ tag: 'DAILY', col: '#5dff9c', title: 'LOGIN REWARD READY', sub: 'Claim today’s reward', art: null, login: 1 }) } catch { }
+  const dz = (ST7().deadzones || []).slice(-1)[0]; if (dz) N.push({ tag: 'DEAD ZONE', col: '#ff4a5a', title: dz.name || 'DEAD ZONE', sub: 'The hardest fights in the game', art: null, go: 'deadzone' })
+  return N
+}
 function hub(el) {
   const team = squadCards(), lead = team[0], nx = nextFight()
   const ms = pool().filter(c => c.r === 'M'), feat = ms[Math.floor(Date.now() / 864e5) % Math.max(1, ms.length)]
   const art = c => c ? "--a:url('" + c.url + "')" : ''
-  const tick = ['DAILY BOSS LIVE', 'NEW DEAD ZONE: UNIVERSE 6 · WIN SSJB KAIOKEN X20 GOKU', 'CHRONICLE BREAK: PLANET VEGETA', nx ? 'NEXT FIGHT: ' + nx.st.name.toUpperCase() : 'ALL SAGAS CLEARED', 'SHENRON SUMMON: BOOSTED LEGENDARY RATES', pool().length + ' FIGHTERS', ...TIPS.slice(0, 3)]
+  const NEWS = newsItems(), tick = [...NEWS.map(n => n.tag + ': ' + n.title + ' · ' + n.sub), nx ? 'NEXT FIGHT: ' + nx.st.name.toUpperCase() : 'ALL SAGAS CLEARED', pool().length + ' FIGHTERS', ...TIPS.slice(0, 3)]
   el.classList.add('s7-hub')
   el.innerHTML = `<div class="hb-tick"><b>LIVE</b><div><p>${[...tick, ...tick].map(t => '<span>' + esc(t) + '</span>').join('')}</p></div></div>
+    <div class="hb-news"><b class="hb-nl">NEWS &amp; EVENTS</b><div class="hb-nrow">${NEWS.map((n, i) => `<button class="hb-n" data-news="${i}" style="--c:${n.col || '#5ad1ff'};${n.art ? "--a:url('" + turl(n.art.url) + "')" : ''}"><small>${esc(n.tag)}</small><b>${esc(n.title)}</b><em>${esc(n.sub)}</em></button>`).join('')}</div></div>
     <div class="hb-grid">
       <button class="hb-t hb-hero" data-go="summon" style="${art(feat)};--c:#ffcf3a"><span class="hb-tag">FEATURED</span><div class="hb-in"><div class="hb-balls">${'<i></i>'.repeat(7)}</div><small>FEATURED LEGENDARY · 召喚</small><b>${esc(feat ? feat.name : 'SUMMON')}</b><em>${esc(feat ? feat.ver || '' : '')} · Shenron Summon</em></div></button>
       <button class="hb-t hb-big" data-go="battle" style="${art(nx && nx.foes[0] || lead)};--c:#ff7a1a"><span class="hb-tag">${nx && nx.st.boss ? 'BOSS NEXT' : 'STORY'}</span><div class="hb-in"><small>バトル</small><b>BATTLE</b><em>Story · Daily Boss · Dead Zone · Chronicle Break</em></div>
@@ -306,6 +319,7 @@ function hub(el) {
       <button class="hb-t" data-go="cards" style="${art(team[1] || lead)};--c:#3ad07a"><div class="hb-in"><small>コレクション</small><b>FIGHTERS</b><em>Collection · training</em></div></button>
     </div>`
   el.querySelectorAll('[data-go]').forEach(b => b.onclick = () => X.go(b.dataset.go))
+  el.querySelectorAll('[data-news]').forEach(b => b.onclick = () => { const n = NEWS[+b.dataset.news]; if (n.login) return openLogin(true); if (n.arc) ARC = n.arc; if (n.ban != null) SBAN = n.ban; X.go(n.go) })
 }
 
 // ---------------- HOME ----------------
@@ -678,6 +692,9 @@ function startStage(saga, st) {
 }
 // ---------------- STORY ARCS ----------------
 let ARC = null
+// live arcs only: Story Events disappear once they end. Events sort first.
+const S7_ARCS_GET = () => S7_ARCS_ALL.filter(evLive).sort((x, y) => !!y.event - !!x.event)
+const evLeft = a => { const ms = Date.parse(a.event.ends) - Date.now(), d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24; return d > 0 ? d + 'd ' + h + 'h' : h + 'h ' + Math.floor(ms / 6e4) % 60 + 'm' }
 function arcScene(lines, done) {
   if (!lines || !lines.length) return done()
   let i = 0
@@ -696,16 +713,18 @@ function startChapter(arc, i) {
     s7: true, s7arena: arc.arena || 'saiyan', s7first: (arcProgress()[arc.id] || 0) <= i, mode: 'quick', id: 's7arc-' + arc.id + '-' + i, label: arc.name,
     name: (i + 1) + '. ' + ch.name, level: 3, boost: 1, n: ch.floor || 5, pveFloor: ch.floor || 5, hp: ch.hp || 1, atk: ch.atk || 1,
     rules: ch.ult ? { ultStart: ch.ult } : undefined, team: ch.team.map(keyOf), playerTeam: team,
-    afterWin: () => { clearChapter(arc.id, i); arcScene(ch.outro, () => { X.toast(ch.name + ' cleared', 'ok'); X.go('arcs') }) },
+    afterWin: () => { clearChapter(arc.id, i); arcScene(ch.outro, async () => { X.toast(ch.name + ' cleared', 'ok')
+      if (arc.event && i === arc.chapters.length - 1) { const b = BANNERS.find(x => x.id === arc.event.banner), r = await X.act('s7event', { id: arc.id, coins: arc.event.coins, keys: (b?.feat || []).map(keyOf) }); if (!r.error) { X.toast(r.msg, 'ok'); if (r.key && window.__s7unlock) window.__s7unlock(r.key) } }
+      X.go('arcs') }) },
   }))
 }
 function arcsPage(el) {
   el.classList.add('ss-page', 'ss-arcs-page')
-  const p = arcProgress(), A = ARC && S7_ARCS.find(a => a.id === ARC)
+  const p = arcProgress(), A = ARC && S7_ARCS_GET().find(a => a.id === ARC)
   let body
-  if (!S7_ARCS.length) body = `<div class="arc-empty glass ch2"><b>STORY ARCS</b><p>New arcs are on the way. Check back soon.</p></div>`
-  else if (!A) body = `<div class="arc-list">${S7_ARCS.map(a => { const c = byId(a.cover), n = p[a.id] || 0
-    return `<button class="arc-card glass ch2" data-arc="${a.id}" style="--bc:${a.col || '#ffc83a'}">${c ? `<i style="background-image:url('${turl(c.url)}')"></i>` : ''}<small>${esc(a.sub || '')}</small><b>${esc(a.name)}</b><span>${n} / ${a.chapters.length} CHAPTERS${n >= a.chapters.length ? ' · CLEARED' : ''}</span></button>` }).join('')}</div>`
+  if (!S7_ARCS_GET().length) body = `<div class="arc-empty glass ch2"><b>STORY ARCS</b><p>New arcs are on the way. Check back soon.</p></div>`
+  else if (!A) body = `<div class="arc-list">${S7_ARCS_GET().map(a => { const c = byId(a.cover), n = p[a.id] || 0
+    return `<button class="arc-card glass ch2" data-arc="${a.id}" style="--bc:${a.col || '#ffc83a'}">${c ? `<i style="background-image:url('${turl(c.url)}')"></i>` : ''}${a.event ? `<em class="ev-badge">LIVE EVENT · ENDS IN ${evLeft(a)}</em>` : ''}<small>${esc(a.sub || '')}</small><b>${esc(a.name)}</b><span>${n} / ${a.chapters.length} CHAPTERS${n >= a.chapters.length ? ' · CLEARED' : ''}</span></button>` }).join('')}</div>`
   else { const n = p[A.id] || 0
     body = `<div class="arc-ch"><button class="arc-back" data-arcback>‹ ALL ARCS</button><h2>${esc(A.name)}</h2>${A.chapters.map((ch, i) => `<button class="arc-row glass ch2 ${i < n ? 'done' : ''} ${i > n ? 'lock' : ''}" data-chap="${i}" ${i > n ? 'aria-disabled="true"' : ''}><em>${i + 1}</em><b>${esc(ch.name)}</b><span>${i < n ? 'CLEARED' : i === n ? 'FIGHT ›' : 'LOCKED'}</span></button>`).join('')}</div>` }
   el.innerHTML = `${scene('saiyan', [])}${layers('STORY ARCS', '#ffc83a')}${topBar('STORY ARCS')}${body}<div class="ss-vig"></div>${bottomNav('battle')}`
@@ -1183,7 +1202,7 @@ function battles(el) {
       ${tile('boss', 'boss', 'DAILY BOSS', 'NEW BOSS IN ' + (B ? fmtLeft(B.ends - Date.now()) : '-'), bc ? bc.name + ' · ' + bossLeft + ' / ' + B.tries + ' ATTEMPTS LEFT' : 'NO BOSS TODAY', bc, bossLeft > 0 ? bossLeft : 0)}
       ${tile('deadzone', 'dz', 'DEAD ZONE', 'THE HARDEST FIGHTS', dz ? dz.name.toUpperCase() + ' · ' + dzDone + ' / ' + dz.stages.length : 'LOCKED', dzBoss)}
       ${tile('sigtest', 'sig', 'SIGNATURE MOVES', 'EVERY LEGENDARY ULTIMATE', 'WATCH THEM ALL', byId('nx_beerus'))}
-      ${tile('arcs', 'arcs', 'STORY ARCS', S7_ARCS.length ? S7_ARCS.length + ' ARCS' : 'COMING SOON', S7_ARCS.length ? 'SHORT STORIES WITH CUTSCENES' : 'NEW ARCS ON THE WAY', byId('nx_goku_ssj') || squadCards()[0])}
+      ${tile('arcs', 'arcs', 'STORY ARCS', S7_ARCS_GET().length ? S7_ARCS_GET().length + ' ARCS' : 'COMING SOON', S7_ARCS_GET().length ? 'SHORT STORIES WITH CUTSCENES' : 'NEW ARCS ON THE WAY', byId('nx_goku_ssj') || squadCards()[0])}
       ${tile('chronicle', 'chron', 'CHRONICLE BREAK', 'NEW: MAJIN VEGETA', 'YOUR OWN TEAM AGAINST HISTORY', byId('nx_majin_vegeta') || byId('nx_bardock'))}
     </div>
     <div class="ss-vig"></div>${bottomNav('battle')}`

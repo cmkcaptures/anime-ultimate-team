@@ -1983,6 +1983,13 @@ function act(a) {
       const cost = GEAR_TIERS[t].box; if ((G.shards || 0) < cost) return { error: 'You need ' + cost + ' gear shards.' }
       G.shards -= cost; const it = giveGear(t); return { msg: 'Got ' + GEAR_BASES[it.b].name + '!', gear: it.uid }
     }
+    case 's7event': { // Story Event full clear: coins + a copy of one of the event banner's featured cards (once per event)
+      const done = P.s7events || (P.s7events = {})
+      if (!a.id || done[a.id]) return { error: 'Already claimed.' }
+      const keys = (a.keys || []).filter(k => byKey(k)?.next), k = keys[Math.floor(Math.random() * keys.length)]
+      const coins = Math.min(200000, +a.coins || 0); done[a.id] = Date.now(); P.coins += coins; if (k) giveCard(k)
+      return { msg: 'Event cleared! +' + coins.toLocaleString() + ' coins' + (k ? ' and ' + byKey(k).name : ''), key: k }
+    }
     case 's7login': { // 28-day login calendar: one claim per day; day 7/14/21 = random Super, day 28 = random Legendary
       const L = P.s7login || (P.s7login = { n: 0, last: '' })
       if (L.last === today()) return { error: 'Come back tomorrow!' }
