@@ -16,7 +16,7 @@ import { initBattle, battlePage, startBattle, tutorial, seenTutorial, synergy, b
 const ARCH_ICON = { Protagonist: '🔥', Rival: '⚡', Mentor: '📖', Sovereign: '👑', Monster: '👹', Blademaster: '⚔️', Tactician: '🧠', Berserker: '💥', Guardian: '🛡️', Heroine: '🌸', Speedster: '💨' }
 const auraTag = t => t.startsWith('ARCH:') ? (ARCH_ICON[t.slice(5)] || '') + ' ' + t.slice(5) : t.startsWith('S:') ? ANAME(t.slice(2)) : t
 import * as ACC from './account.js?v=s7acc2'
-import { installS7 } from './seven-stars.js?v=s7d45bbbbbbbbbbbbbbbbbbbbb'
+import { installS7 } from './seven-stars.js?v=s7d45bbbbbbbbbbbbbbbbbbbbbb'
 import { introDue, playIntro } from './intro.js?v=intro12bb'
 import { sfx, sfxOn, music, musicOn, setVolume } from './sfx.js?v=qol1'
 // ANIME ULTIMATE TEAM — app shell + pages
@@ -43,7 +43,7 @@ const effSig = c => { const o = club()[c.key]; if (!o) return c
   { const G = ST && ST.gear; const eq = G && G.eq[c.key]; if (eq && eq.some(Boolean)) out = applyGear(out, eq.map(u => G.items[u])) }
   return out }
 // ZENKAI (Seven Stars ascension): every S7 card can be Zenkai-awakened once - stats +6%, OVR +3,
-// passive +12% damage dealt and -8% damage taken. Shown as a ZENKAI line on the kit.
+// passive +12% damage dealt and -8% damage taken. Shown as a ASCENSION line on the kit.
 export const ZENKAI = { dmg: 12, dr: 8, st: 1.06, ovr: 3 }
 // Only cards Mickel picks get one: card.zenkai = { d: 'what it adds (shown on the kit)', e: { passive keys to ADD }, s7k: { kit mechanics to add/replace }, ver, url, fy }
 function zenkaiCard(x) {
@@ -52,7 +52,7 @@ function zenkaiCard(x) {
   if (z.s7k) e.s7k = { ...(base.s7k || {}), ...z.s7k }
   const d = z.d || ('+' + (add.dmg || 0) + '% damage, ' + (add.dr || 0) + '% less damage taken')
   return { ...x, zenkaid: 1, ver: z.ver || x.ver, url: z.url || x.url, fy: z.fy ?? x.fy, st: x.st.map(v => Math.round(v * ZENKAI.st)), ovr: Math.min(99, x.ovr + ZENKAI.ovr), pas: { ...(x.pas || {}), e },
-    kit: x.kit ? x.kit + ' ZENKAI: ' + d + '.' : x.kit }
+    kit: x.kit ? x.kit + ' ASCENSION: ' + d + '.' : x.kit }
 }
 // ASCENSION: a hand-designed kit for chosen veteran cards. z.e adds to (or with z.replace, replaces) the passive.
 function ascendCard(x) {

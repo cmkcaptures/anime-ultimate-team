@@ -370,7 +370,7 @@ function swapPicker(slot) {
 // TEAM SYNERGY: one readable verdict on the squad - who the leader boosts, what each Z Ability (team aura)
 // reaches, the squad bond, and plain hints for what's missing. Sits at the top of the squad panel.
 // KIT READER: turns a kit paragraph into a name + quick stat chips + one short icon line per effect
-const KIT_IC = [[/^ZENKAI/, '⬆', 'zk'], [/survive|KO once|revive/i, '♥', 'sv'], [/below \d+% HP|low HP/i, '⚠', 'lo'], [/allies|bench|team|on entry|while (she|he|they) (is|are) alive/i, '👥', 'tm'], [/heal|regen/i, '✚', 'hl'], [/dodge|evade/i, '💨', 'dg'], [/twice|first hit|follow|extra hit/i, '✦', 'mh'], [/\bKi\b/i, '⚡', 'ki'], [/damage taken|less damage|take \d+% less|reduc/i, '🛡', 'df'], [/damage|DMG|ATK/i, '⚔', 'at']]
+const KIT_IC = [[/^ASCENSION/, '⬆', 'zk'], [/survive|KO once|revive/i, '♥', 'sv'], [/below \d+% HP|low HP/i, '⚠', 'lo'], [/allies|bench|team|on entry|while (she|he|they) (is|are) alive/i, '👥', 'tm'], [/heal|regen/i, '✚', 'hl'], [/dodge|evade/i, '💨', 'dg'], [/twice|first hit|follow|extra hit/i, '✦', 'mh'], [/\bKi\b/i, '⚡', 'ki'], [/damage taken|less damage|take \d+% less|reduc/i, '🛡', 'df'], [/damage|DMG|ATK/i, '⚔', 'at']]
 function kitHTML(kit) {
   if (!kit) return ''
   const [nm, ...rest] = kit.split(' · '), body = rest.length ? rest.join(' · ') : nm, name = rest.length ? nm : ''
@@ -803,12 +803,12 @@ const ZK_COST = { X: 400000, M: 300000, L: 150000, R: 75000 }
 function zenkaiBlock(c, P) {
   const raw = X.BYKEY[c.key], z = raw && raw.zenkai, o = (P.club.cards || {})[c.key]; if (!o || !z) return ''
   const zd = esc(z.d || '+12% damage, 8% less damage taken')
-  if (o.asc) return `<div class="zk on"><b>⬆ ZENKAI AWAKENED</b><span>+6% stats · +3 OVR · ${zd}</span></div>`
+  if (o.asc) return `<div class="zk on"><b>⬆ ASCENDED</b><span>+6% stats · +3 OVR · ${zd}</span></div>`
   const dia = o.dia || 3, n = o.n || 1, cost = ZK_COST[c.r] || 75000, ok = dia >= 7 && n >= 3 && (P.coins || 0) >= cost
   const req = (done, t) => `<li class="${done ? 'ok' : ''}">${done ? '✔' : '○'} ${t}</li>`
-  return `<div class="zk"><div><b>⬆ ZENKAI AWAKENING</b><span>+6% stats · +3 OVR · ${zd}</span>
+  return `<div class="zk"><div><b>⬆ ASCENSION</b><span>+6% stats · +3 OVR · ${zd}</span>
     <ul>${req(dia >= 7, 'Limit Break to 7◆ (' + dia + '/7)')}${req(n >= 3, '2 spare copies (' + Math.max(0, n - 1) + '/2)')}${req((P.coins || 0) >= cost, cost.toLocaleString() + ' coins')}</ul></div>
-    <button class="ss-btn ${ok ? 'y' : 'c'} ch zk-go" data-zk="${esc(c.key)}" ${ok ? '' : 'disabled'}><b>ZENKAI</b></button></div>`
+    <button class="ss-btn ${ok ? 'y' : 'c'} ch zk-go" data-zk="${esc(c.key)}" ${ok ? '' : 'disabled'}><b>ASCEND</b></button></div>`
 }
 document.addEventListener('click', async e => { const b = e.target.closest && e.target.closest('.zk-go'); if (!b || b.disabled) return; const key = b.dataset.zk, inProf = !!b.closest('.ss-prof'); b.disabled = true; const r = await X.act('ascend', { key }); if (r.error) { b.disabled = false; return X.toast && X.toast(r.error) } X.toast && X.toast(r.msg); X.rerender(); if (inProf) setTimeout(() => openProfile(key), 120) })
 function openProfile(key, formOn = false) {

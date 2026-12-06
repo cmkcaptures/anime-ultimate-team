@@ -2004,7 +2004,7 @@ function act(a) {
         if ((P.coins || 0) < zc) return { error: 'You need ' + zc.toLocaleString() + ' coins.' }
         if (spare(a.key) < 2) return { error: 'You need 2 spare copies of this card.' }
         P.coins -= zc; e.n -= 2; e.asc = 1
-        return { msg: c.name + ' has been ZENKAI AWAKENED!' }
+        return { msg: c.name + ' has ASCENDED!' }
       }
       const cost = c.r === 'M' || c.r === 'X' ? 15000 : 8000
       if ((P.shards || 0) < cost) return { error: 'You need ◆' + cost.toLocaleString() + ' shards.' }
