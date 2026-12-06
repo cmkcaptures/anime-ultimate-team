@@ -2624,3 +2624,25 @@ html body.s7 .dz-side .ss-btn b { font-size: 1.8vh; letter-spacing: .1em }
 .sq-lead img { width: 4.4vh; height: 4.4vh; object-fit: cover; object-position: center 15%; border-radius: 3px; min-width: 30px; min-height: 30px }
 .sq-lead small { display: block; font-size: 1.05vh; letter-spacing: .2em; color: #ff8a9a } .sq-lead b { font: italic 400 1.8vh Anton, sans-serif; letter-spacing: .04em } .sq-lead u { margin-left: auto; text-decoration: none; font-size: 1.1vh; letter-spacing: .15em; color: #9fd8ff }
 .ld-card .ss-skill, .ld-card .ss-z { margin: 1.2vh 0 0 }
+/* === squad formation v2 (PC): big centred cards, bigger gear, stage lighting === */
+@media (min-width: 601px) {
+  body.s7 .ss-squad-page .ss-front { left: 3vh; right: calc(17vw + 230px * 0 + 4vw); top: 7vh; display: flex; flex-direction: column; align-items: center }
+  body.s7 .ss-squad-page .ss-bench { left: 3vh; right: calc(17vw + 4vw); top: 54vh; display: flex; flex-direction: column; align-items: center }
+  body.s7 .ss-squad-page .ss-row3 { gap: 2.6vh; align-items: flex-end; position: relative }
+  body.s7 .ss-squad-page .ss-row3 > * { width: 19vh } body.s7 .ss-squad-page .ss-row3 > .s7slot:has(.sc.big), body.s7 .ss-squad-page .ss-row3 > .big { width: 23vh }
+  body.s7 .ss-squad-page .ss-bench .ss-rowb { gap: 2.2vh } body.s7 .ss-squad-page .ss-bench .ss-rowb > * { width: 12.4vh }
+  body.s7 .ss-squad-page .s7g-s { width: 5.8vh; height: 5.8vh } body.s7 .ss-squad-page .s7g { gap: .8vh }
+  body.s7 .ss-squad-page .ss-bench .s7g-s { width: 3.9vh; height: 3.9vh } body.s7 .ss-squad-page .ss-bench .s7g { gap: .4vh }
+  body.s7 .ss-squad-page .ss-kick { align-self: center; font-size: 1.9vh }
+  /* stage floor + spotlight behind the battle three */
+  body.s7 .ss-squad-page .ss-front::before { content: ''; position: absolute; left: 50%; bottom: 5.5vh; width: 78vh; height: 12vh; transform: translateX(-50%); background: radial-gradient(50% 50% at 50% 50%, color-mix(in srgb, var(--pa, #2f7bff) 55%, transparent), transparent 70%); filter: blur(8px); z-index: -1; animation: sqFloor 4s ease-in-out infinite }
+  body.s7 .ss-squad-page .ss-front::after { content: ''; position: absolute; left: 50%; top: -6vh; width: 60vh; height: 60vh; transform: translateX(-50%); background: conic-gradient(from 180deg at 50% 0%, transparent 42%, #ffffff14 48%, #ffffff22 50%, #ffffff14 52%, transparent 58%); z-index: -1; pointer-events: none; animation: sqBeam 6s ease-in-out infinite }
+  body.s7 .ss-squad-page .ss-bench::before { content: ''; position: absolute; left: 50%; bottom: 3vh; width: 52vh; height: 7vh; transform: translateX(-50%); background: radial-gradient(50% 50% at 50% 50%, #7f5bff44, transparent 70%); filter: blur(8px); z-index: -1 }
+  body.s7 .ss-squad-page .s7slot { position: relative }
+  body.s7 .ss-squad-page .s7slot:has(.sc.lead)::before { content: 'LEADER'; position: absolute; top: -2.6vh; left: 50%; transform: translateX(-50%); z-index: 3; padding: .3vh 1.2vh; font: italic 400 1.5vh Anton, sans-serif; letter-spacing: .2em; color: #1a1204; background: linear-gradient(90deg, #ffd23f, #ff9a1f); clip-path: polygon(8% 0, 100% 0, 92% 100%, 0 100%); box-shadow: 0 0 1.6vh #ffb00088 }
+  body.s7 .ss-squad-page .s7g-s:not(.empty) { box-shadow: 0 .4vh 1vh #000a }
+  body.s7 .ss-squad-page .sc:hover { transform: translateY(-.6vh) scale(1.02); transition: transform .18s }
+}
+@keyframes sqFloor { 50% { opacity: .65; transform: translateX(-50%) scaleX(1.08) } }
+@keyframes sqBeam { 50% { opacity: .5; transform: translateX(-50%) rotate(3deg) } }
+@media (min-width: 601px) { body.s7 .ss-squad-page .ss-front > .ss-kick { margin-bottom: 3.2vh } .ss-page .sq-tools { display: grid; grid-template-columns: 1fr 1fr; gap: .8vh } .sq-tools .sq-pow, .sq-tools .sq-syn, .sq-tools .sq-gearall, .sq-tools .sq-lead { grid-column: span 2 } .sq-tools .sq-mini { padding: 1vh } }
