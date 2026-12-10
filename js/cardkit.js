@@ -332,12 +332,25 @@ export function drawCard(x, d) {
     x.font = 'italic 900 24px sans-serif'; x.textAlign = 'right'; x.textBaseline = 'alphabetic'; x.fillStyle = '#ffd36a'; x.shadowColor = 'rgba(0,0,0,.95)'; x.shadowBlur = 8; x.fillText('ASCENDED', W - 40, H * .42)
     x.restore()
   }
-  // Seven Stars: the unit's colour owns the frame (rarity metal stays as a thin outer rim) so colour reads at a glance
+  // Seven Stars frames: normal cards get a chrome frame in the unit's colour with rarity-metal corner trim;
+  // Supremes keep their own obsidian/crimson/platinum frame and carry colour as a gem + thin energy edge
   if (typeof window !== 'undefined' && window.AUT_NEXT && TYPE[d.t] && !d.noCol) { x.save()
-    const cc = TYPE[d.t].c[0]; x.lineJoin = 'round'
-    x.beginPath(); x.roundRect(9, 9, W - 18, H - 18, 28); x.lineWidth = 14; x.strokeStyle = cc; x.shadowColor = cc; x.shadowBlur = 18; x.stroke()
-    x.shadowBlur = 0; x.beginPath(); x.roundRect(2.5, 2.5, W - 5, H - 5, 33); x.lineWidth = 5; x.strokeStyle = fg; x.stroke()
-    x.beginPath(); x.roundRect(16.5, 16.5, W - 33, H - 33, 21); x.lineWidth = 2; x.strokeStyle = 'rgba(255,255,255,.55)'; x.stroke()
+    const [k1, k2, k3] = TYPE[d.t].c
+    if (!d.sup) {
+      x.beginPath(); x.roundRect(0, 0, W, H, 34); x.roundRect(19, 19, W - 38, H - 38, 20); x.fillStyle = stops(x.createLinearGradient(0, 0, W * .6, H), [k3, k1, k2, k1, k3, k1, k2, k1, k3]); x.fill('evenodd')
+      x.globalCompositeOperation = 'overlay'; x.fillStyle = stops(x.createLinearGradient(0, 0, 0, H), ['rgba(255,255,255,.55)', 'rgba(255,255,255,0)', 'rgba(0,0,0,.35)', 'rgba(255,255,255,.25)']); x.beginPath(); x.roundRect(0, 0, W, H, 34); x.roundRect(19, 19, W - 38, H - 38, 20); x.fill('evenodd'); x.globalCompositeOperation = 'source-over'
+      x.lineWidth = 2; x.strokeStyle = 'rgba(255,255,255,.7)'; x.beginPath(); x.roundRect(1.5, 1.5, W - 3, H - 3, 33); x.stroke()
+      x.strokeStyle = 'rgba(0,0,0,.6)'; x.beginPath(); x.roundRect(19, 19, W - 38, H - 38, 20); x.stroke()
+      x.strokeStyle = 'rgba(255,255,255,.35)'; x.beginPath(); x.roundRect(8.5, 8.5, W - 17, H - 17, 27); x.lineWidth = 1.5; x.stroke()
+      // rarity trim: metal corner brackets + top crest
+      const L = 96, T = 11; x.fillStyle = fg; x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 6
+      for (const [cx, cy, sx, sy] of [[0, 0, 1, 1], [W, 0, -1, 1], [0, H, 1, -1], [W, H, -1, -1]]) { x.beginPath(); x.moveTo(cx + sx * 6, cy + sy * 30); x.lineTo(cx + sx * 6, cy + sy * L); x.lineTo(cx + sx * (6 + T), cy + sy * (L - 14)); x.lineTo(cx + sx * (6 + T), cy + sy * (6 + T + 18)); x.lineTo(cx + sx * (6 + T + 18), cy + sy * (6 + T)); x.lineTo(cx + sx * (L - 14), cy + sy * (6 + T)); x.lineTo(cx + sx * L, cy + sy * 6); x.lineTo(cx + sx * 30, cy + sy * 6); x.closePath(); x.fill() }
+      x.beginPath(); x.moveTo(W / 2 - 70, 0); x.lineTo(W / 2 + 70, 0); x.lineTo(W / 2 + 54, 15); x.lineTo(W / 2 - 54, 15); x.closePath(); x.fill()
+    } else {
+      x.shadowColor = k1; x.shadowBlur = 16; x.lineWidth = 3; x.strokeStyle = k1; x.beginPath(); x.roundRect(16, 16, W - 32, H - 32, 21); x.stroke()
+      x.shadowBlur = 22; const gx = W / 2, gy = 12; x.beginPath(); x.moveTo(gx, gy - 4); x.lineTo(gx + 26, gy + 18); x.lineTo(gx, gy + 40); x.lineTo(gx - 26, gy + 18); x.closePath()
+      x.fillStyle = stops(x.createLinearGradient(gx - 26, gy, gx + 26, gy + 40), ['#ffffff', k3, k1, k2]); x.fill(); x.shadowBlur = 0; x.lineWidth = 3; x.strokeStyle = '#e8ecff'; x.stroke()
+    }
     x.restore() }
 }
 
@@ -347,7 +360,7 @@ const SMALL = innerWidth < 700
 const bucket = w => SMALL ? (w <= 300 ? 220 : w <= 460 ? 380 : 480) : w <= 260 ? 260 : w <= 440 ? 440 : w <= 560 ? 560 : 720
 // Seven Stars has its own rarity names (Warrior / Super / Legendary)
 if (typeof window !== 'undefined' && window.AUT_NEXT) { TIER.R.name = 'WARRIOR'; TIER.L.name = 'SUPER'; TIER.M.name = 'LEGENDARY' }
-const sig = c => [window.AUT_NEXT ? 'g8' : 'g1', c.nocut ? 'n' : '', c.ascended || 0, c.key, c.url, c.dia || 0, c.lv || 0, c.maxed || 0, c.ovr, c.name, c.ver, c.r, c.fx, c.fy, c.fit, c.z, c.mv, c.role, c.pas && c.pas.d, c.total, c.awoke || 0, (c.st || []).join(',')].join('|')
+const sig = c => [window.AUT_NEXT ? 'g9' : 'g1', c.nocut ? 'n' : '', c.ascended || 0, c.key, c.url, c.dia || 0, c.lv || 0, c.maxed || 0, c.ovr, c.name, c.ver, c.r, c.fx, c.fy, c.fit, c.z, c.mv, c.role, c.pas && c.pas.d, c.total, c.awoke || 0, (c.st || []).join(',')].join('|')
 // one render at a time, yielding to the browser between cards so scrolling stays smooth
 let QUEUE = Promise.resolve()
 const idle = () => new Promise(r => (window.requestIdleCallback ? requestIdleCallback(() => r(), { timeout: 120 }) : setTimeout(r, 16)))
