@@ -795,6 +795,44 @@ CHRONICLES.push({
   // clear any FINAL fight without losing a fighter
   trueEnding: { id: 'true', name: 'THE KIDS SAVE THE WORLD', text: 'Not one fighter fell, not even the ones Buu swallowed. Goten and Trunks fuse one more time, just to show off, and for once nobody tells them off.', reward: { premium: 3, card: 'nx_gotenks_base' } },
 })
+// ---- CHRISTMAS 2026 side event (free): every ending pays Santa Goku. Hidden after `ends`. ----
+CHRONICLES.push({
+  id: 'xmas_sack', s7: true, event: 'CHRISTMAS EVENT', ends: '2027-01-02T00:00:00Z', anime: 'DB', era: 'CHRISTMAS EVENT · FREE · ENDS 2 JAN', name: 'THE STOLEN SACK', title: 'SAVE CHRISTMAS, WIN SANTA GOKU', hero: 'nx_goku_santa', villain: 'nx_frieza_golden_hell', col: '#ff3a3a', col2: '#7dffb0', arena: 'saiyan',
+  canon: 'Goku borrowed a Santa suit and a sack of Senzu presents to deliver across the Earth. Golden Frieza, fresh out of Hell and in a foul mood, decided nobody gets a Christmas this year.',
+  nodes: {
+    start: { type: 'choice', title: 'THE SACK IS GONE',
+      scene: [
+        ['nx_goku_santa', 'Ho ho ho! Okay, Chi-Chi said one present per house, and NO eating the Senzu beans. Got it.', 'SANTA GOKU'],
+        ['Narrator', 'A golden streak tears across the sky. When the dust settles, the sack is gone.'],
+        ['nx_frieza_golden_hell', 'Christmas? How quaint. I spent a year in Hell listening to angels sing. Now it is your turn to suffer.'],
+        ['nx_goku_santa', 'Aw, come on, Frieza! Those are for the kids!', 'SANTA GOKU'],
+        ['Narrator', 'The presents split two ways. Pick which trail your team follows.'],
+      ],
+      choices: [
+        { id: 'ginyu', tag: 'EASY', label: 'CHASE THE GINYU FORCE', desc: 'Frieza handed half the sack to his elite squad. They are posing on a rooftop with it.', next: 'a1', art: 'nx_ginyu_force' },
+        { id: 'cooler', tag: 'HARDER', label: 'FOLLOW THE BIG BROTHER', desc: 'Cooler took the other half to prove he is the better Frieza. He brought friends.', next: 'b1', art: 'nx_cooler' },
+      ] },
+    a1: { type: 'fight', name: 'THE NAUGHTY LIST', enemy: ['nx_ginyu_force', 'nx_frieza_1st'], hp: 0.8, atk: 0.9,
+      brief: ['The Ginyu Force and Frieza’s first form. A warm-up for the holidays.'],
+      scene: [['nx_ginyu_force', 'Recoome! Burter! Jeice! Guldo! And I am Ginyu! Together we are… the Christmas Force!'], ['nx_goku_santa', 'That’s not even a thing!', 'SANTA GOKU']],
+      next: 'a2' },
+    a2: { type: 'fight', name: 'A GOLDEN GRINCH', enemy: ['nx_frieza_golden_hell', 'nx_frieza_100'], hp: 0.9, atk: 1.0, final: 1,
+      brief: ['Golden Frieza with the stolen sack. Win to bring the presents home.'],
+      scene: [['nx_frieza_golden_hell', 'You want the sack? Then take it from me.'], ['nx_goku_santa', 'Deal. Then you’re getting coal.', 'SANTA GOKU']],
+      next: 'end_sack' },
+    b1: { type: 'fight', name: 'SIBLING RIVALRY', enemy: ['nx_turles', 'nx_cooler'], hp: 1.0, atk: 1.05,
+      brief: ['Turles and Cooler guard the other half of the presents.'],
+      scene: [['nx_cooler', 'My little brother steals a sack. I steal Christmas. You see the difference.']],
+      next: 'b2' },
+    b2: { type: 'fight', name: 'METAL CHRISTMAS', enemy: ['nx_metal_cooler', 'nx_frieza_golden_hell'], hp: 1.0, atk: 1.1, final: 1,
+      brief: ['Metal Cooler and Golden Frieza team up. Win to bring the presents home.'],
+      scene: [['nx_frieza_golden_hell', 'Fine, brother. Just this once.'], ['nx_goku_santa', 'Two Friezas for Christmas. Lucky me!', 'SANTA GOKU']],
+      next: 'end_cooler' },
+    end_sack: { type: 'ending', id: 'sack', name: 'PRESENTS DELIVERED', text: 'Frieza flies off without the sack, muttering about Hell being warmer. Every house on Earth gets its present, and Goku only eats three Senzu beans.', reward: { coins: 25000, premium: 1, card: 'nx_goku_santa' } },
+    end_cooler: { type: 'ending', id: 'cooler', name: 'A FAMILY CHRISTMAS', text: 'Both brothers are sent packing. Goku makes it home just in time for dinner, and Chi-Chi lets him keep the hat.', reward: { coins: 30000, premium: 2, card: 'nx_goku_santa' } },
+  },
+  trueEnding: { id: 'true', name: 'NOBODY GOT COAL', text: 'Not one fighter fell. Even Frieza finds a small present on his doorstep. He destroys it, but he was smiling.', reward: { coins: 20000, premium: 3 } },
+})
 export const BOSS_AB = {
   deathball: { name: 'DEATH BALL', warn: '⚠ DEATH BALL INCOMING · GUARD!' },
   tbb: { name: 'TAILED BEAST BOMB', warn: '⚠ TAILED BEAST BOMB · BENCH TARGETED!' },

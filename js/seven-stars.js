@@ -1023,6 +1023,10 @@ const pool = () => [...new Map(Object.values(X.BYKEY).filter(c => c && c.key && 
 // Rates per banner. 10x on Shenron guarantees at least one Legendary or better.
 const BANNERS = [
   { id: 'p2n', starts: '2026-12-11T18:00:00Z', ends: '2026-12-18T18:00:00Z', pack: 'premium', name: 'SEVEN STARS FESTIVAL', tag: 'FESTIVAL · PART 1 · STEP-UP', sub: 'SUPREME Super Vegito (5%) · Legendary Super Buu (Gohan Absorbed) & Ultimate Gohan · 5th multi = Legendary, 10th = Super Vegito', cost: 7500, rates: { X: 5, R: 35, L: 45, M: 15 }, col: '#ffb020', guarantee: true, stepup: true, feat: ['nx_vegito_super', 'nx_super_buu_gohan', 'nx_gohan_ultimate'], featRate: 60 },
+  { id: 'p2s', ends: '2027-01-02T00:00:00Z', pack: 'premium', name: 'HOME FOR THE HOLIDAYS', tag: 'FAMILY BANNER', sub: "Super Goku's Family · the Son family together at last", cost: 5000, rates: { R: 60, L: 40 }, col: '#ff6a3a', feat: ['nx_goku_family'], featRate: 60 },
+  { id: 'p2r', starts: '2026-12-21T18:00:00Z', pack: 'premium', name: 'TOURNAMENT OF DESTROYERS', tag: 'UNIVERSE 6 BANNER', sub: 'Super Vados & Champa + Super Max Power Roshi', cost: 5000, rates: { R: 60, L: 40 }, col: '#4fe08a', feat: ['nx_vados', 'nx_champa', 'nx_roshi_max'], featRate: 60 },
+  { id: 'p2q', starts: '2026-12-14T18:00:00Z', pack: 'premium', name: 'LIMIT BREAKER', tag: 'DUAL BANNER · NEW', sub: 'Legendary SSB Kaioken ×20 Goku + Super Golden Frieza (Return From Hell)', cost: 7500, rates: { R: 40, L: 45, M: 15 }, col: '#c04aff', guarantee: true, feat: ['nx_goku_ssb_kaioken', 'nx_frieza_golden_hell'], featRate: 50 },
+  { id: 'p2p', pack: 'premium', name: 'RAGE OF A LOST FUTURE', tag: 'DUAL BANNER · NEW', sub: 'Legendary Future Trunks (Rage) + Super Trunks (Bojack Unbound)', cost: 7500, rates: { R: 40, L: 45, M: 15 }, col: '#ffd23a', guarantee: true, feat: ['nx_trunks_future_rage', 'nx_trunks_bojack'], featRate: 50 },
   { id: 'p2o', pack: 'premium', name: 'BLOOD RIVALS', tag: 'DUAL BANNER', sub: 'Legendary SSJ2 Goku vs Majin Vegeta + Super SSJ Kid Trunks', cost: 7500, rates: { R: 40, L: 45, M: 15 }, col: '#3a8cff', guarantee: true, feat: ['nx_goku_vegeta_rivals', 'nx_trunks_kid_ssj'], featRate: 50 },
   { id: 'p2m', pack: 'premium', name: 'TAG TEAM RUSH', tag: 'DOUBLE TAG BANNER', sub: 'Super Trunks & Goten (Super Hero) and Future Trunks & Goku', cost: 5000, rates: { R: 60, L: 40 }, col: '#ffd23f', feat: ['nx_trunks_goten_sh', 'nx_trunks_goku_future'], featRate: 60 },
   { id: 'p2l', pack: 'premium', name: 'UNDYING', tag: 'REGENERATION BANNER', sub: 'Super Buuhan, King Piccolo & Metal Cooler · Regeneration', cost: 5000, rates: { R: 60, L: 40 }, col: '#ff6fa8', feat: ['nx_buuhan_absorbed', 'nx_king_piccolo', 'nx_metal_cooler'], featRate: 60 },
@@ -1372,7 +1376,7 @@ function deadZone(el) {
 // fights, endings) lives in chronicle.js as s7 entries; the engine's chron* actions track progress.
 // Story text uses the main game's scene player (X.storyScene) and choice overlay (.chr-choice).
 let CSEL = null
-const S7CH = () => CHRONICLES.filter(c => c.s7)
+const S7CH = () => CHRONICLES.filter(c => c.s7 && (!c.ends || Date.now() < Date.parse(c.ends))).sort((a, b) => (b.event ? 1 : 0) - (a.event ? 1 : 0))
 const chState = () => (X.ST().chron || X.P().chron || {})
 const SOON = [['NAMEK', 'THE FINAL FIVE MINUTES'], ['THE CELL GAMES', 'A SON SURPASSES HIS FATHER'], ['RESURRECTION ‘F’', 'THE GOLDEN EMPEROR']]
 function chronicle(el) {
