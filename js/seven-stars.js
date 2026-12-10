@@ -504,7 +504,7 @@ function squadFx(el, team) {
   const nf = nextFight(), nx = document.createElement('div'); nx.className = 'sq-next'
   if (nf) { const edge = nf.foes.reduce((s, f) => s + (F.some(c => beatsOf(c.t) === f.t) ? 1 : 0), 0)
     nx.innerHTML = `<span>NEXT STORY FIGHT</span><b>${esc(nf.st.name)}</b><small>${esc(nf.saga.name)}${nf.st.boss ? ' · BOSS' : ''}</small><div class="sqn-foes">${nf.foes.map(f => `<i style="background-image:url('${turl(f.url)}');--tc:${TC[f.t]}"></i>`).join('')}</div><em class="${edge ? 'ok' : ''}">${edge ? '✓ Your colours beat ' + edge + '/' + nf.foes.length : '✕ No colour advantage'}</em>`
-    nx.onclick = () => X.go('story'); tools.append(nx) }
+    nx.onclick = () => { SAGA = Math.max(0, S7_SAGAS.indexOf(nf.saga)); X.go('story') }; tools.append(nx) }
   const go = document.createElement('button'); go.className = 'sq-go'; go.innerHTML = '<b>BATTLE</b><small>TAKE THIS SQUAD INTO A FIGHT</small>'; go.onclick = () => X.go('battle'); tools.append(go)
   // synergy links between the battle three
   requestAnimationFrame(() => { const row = el.querySelector('.ss-row3'); if (!row) return; const sl = [...row.children], order = [1, 0, 2], cs = order.map(i => team[i])
@@ -738,7 +738,7 @@ function liven(root) {
 }
 
 // ---------------- STORY ----------------
-let SAGA = 0
+let SAGA = null
 const keyOf = id => 'Next/' + id + '.webp'
 function startStage(saga, st) {
   const team = (X.P().team || []).filter(Boolean)
@@ -856,6 +856,8 @@ function sigtest(el) {
 
 function story(el) {
   const p = storyProgress()
+  // first visit: open the furthest saga that still has an unbeaten stage, not the first one
+  if (SAGA === null) { const i = S7_SAGAS.findIndex((sg, k) => sagaOpen(k, p) && sg.stages.some(st => !p[stageId(sg, st)])); SAGA = i < 0 ? 0 : i }
   if (!sagaOpen(SAGA, p)) SAGA = 0
   const saga = S7_SAGAS[SAGA]
   const done = saga.stages.filter(st => p[stageId(saga, st)]).length
@@ -1019,7 +1021,9 @@ const ST7 = () => (X.ST && X.ST()) || {}
 const claimable = () => (ST7().rewards || []).filter(r => r.done && !r.claimed).length
 const freeReady = () => ((ST7().free || {}).charges || 0) > 0
 // Summon + Shop pool. Cards with src ('story', later 'deadzone' / 'chronicle') are earned in their mode, never pulled or bought.
-const pool = () => [...new Map(Object.values(X.BYKEY).filter(c => c && c.key && S7_RARITY[c.r] && !c.src && !c.ban).map(c => [c.key, c])).values()]
+// cards featured on a banner that hasn't started yet stay out of the shop / standard pool until launch day
+const unreleased = () => { const now = Date.now(), ids = new Set(); for (const b of (typeof BANNERS_ALL !== 'undefined' ? BANNERS_ALL : [])) if (b.starts && now < Date.parse(b.starts)) for (const id of b.feat || []) ids.add(id); return ids }
+const pool = () => { const un = unreleased(); return [...new Map(Object.values(X.BYKEY).filter(c => c && c.key && S7_RARITY[c.r] && !c.src && !c.ban && !un.has(c.id)).map(c => [c.key, c])).values()] }
 // Rates per banner. 10x on Shenron guarantees at least one Legendary or better.
 const BANNERS = [
   { id: 'p2n', starts: '2026-12-11T18:00:00Z', ends: '2026-12-18T18:00:00Z', pack: 'premium', name: 'SEVEN STARS FESTIVAL', tag: 'FESTIVAL · PART 1 · STEP-UP', sub: 'SUPREME Super Vegito (5%) · Legendary Super Buu (Gohan Absorbed) & Ultimate Gohan · 5th multi = Legendary, 10th = Super Vegito', cost: 7500, rates: { X: 5, R: 35, L: 45, M: 15 }, col: '#ffb020', guarantee: true, stepup: true, feat: ['nx_vegito_super', 'nx_super_buu_gohan', 'nx_gohan_ultimate'], featRate: 60 },
@@ -1306,7 +1310,7 @@ function battles(el) {
       ${tile('deadzone', 'dz', 'DEAD ZONE', 'THE HARDEST FIGHTS', dz ? dz.name.toUpperCase() + ' · ' + dzDone + ' / ' + dz.stages.length : 'LOCKED', dzBoss)}
       ${tile('sigtest', 'sig', 'SIGNATURE MOVES', 'EVERY LEGENDARY ULTIMATE', 'WATCH THEM ALL', byId('nx_beerus'))}
       ${tile('arcs', 'arcs', 'STORY ARCS', S7_ARCS_GET().length ? S7_ARCS_GET().length + ' ARCS' : 'COMING SOON', S7_ARCS_GET().length ? 'SHORT STORIES WITH CUTSCENES' : 'NEW ARCS ON THE WAY', byId('nx_goku_ssj') || squadCards()[0])}
-      ${tile('chronicle', 'chron', 'CHRONICLE BREAK', 'NEW: SHADOW DRAGONS', 'YOUR OWN TEAM AGAINST HISTORY', byId('nx_omega_shenron') || byId('nx_bardock'))}
+      ${tile('chronicle', 'chron', 'CHRONICLE BREAK', 'CHRISTMAS EVENT LIVE', 'YOUR OWN TEAM AGAINST HISTORY', byId('nx_omega_shenron') || byId('nx_bardock'))}
     </div>
     <div class="ss-vig"></div>${bottomNav('battle')}`
   wire(el)

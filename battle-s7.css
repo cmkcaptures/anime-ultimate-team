@@ -487,3 +487,8 @@ html body #arena#arena#arena#arena#arena.bx2.s7-ar.v3.battle-redesign.bc .bct-s 
   html body #arena#arena#arena#arena#arena.bx2.s7-ar.v3.battle-redesign.bc .bct-s.ai .bm::before { right: .9vh }
 }
 @media (max-aspect-ratio: 1/1) { html body #arena#arena#arena#arena#arena.bx2.s7-ar.v3.battle-redesign.bc .bct-s .bn small { display: none !important } html body #arena#arena#arena#arena#arena.bx2.s7-ar.v3.battle-redesign.bc .bct-s .bn b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100% } }
+/* playtest fix: Transform / Power Up sits beside the Ult card inside the deck, never over the enemy fighter */
+html body #arena#arena#arena.bx2.s7-ar.v3.battle-redesign.bc .ar-btns .ar-trans { position: absolute !important; right: calc(100% + 1.4vh) !important; bottom: 0 !important; top: auto !important; left: auto !important; width: 17vh !important; height: 8vh !important; margin: 0 !important }
+body.s7 .battle-recap summary { font-size: 15px !important; letter-spacing: .08em }
+body.s7 .battle-recap li span { font-size: 14px }
+html body #arena#arena#arena.bx2 .ar-result .transfer-reward img { max-height: 16vh !important; width: auto !important; border-radius: .6vh; box-shadow: 0 0 2.4vh color-mix(in srgb, var(--k, #ffc83a) 60%, transparent) }

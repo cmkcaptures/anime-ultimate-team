@@ -2856,3 +2856,5 @@ body.s7 .lg-box, body.s7 .st-box { box-shadow: 10px 10px 0 var(--ink) !important
 .sm3-art::after { z-index: 1 }
 /* wide home tile: crisp art on the right at native scale, a dimmed copy fills behind it (no stretched portrait) */
 .hb-t.hb-big { background: var(--a) 88% 16% / auto 125% no-repeat, linear-gradient(90deg, rgba(8,11,22,.72), rgba(8,11,22,.55)), #0d1426 var(--a) center 30% / cover }
+/* playtest: readable tagline on the selected (yellow) saga tile */
+.ss-sagas .ss-sgb.on small { color: #2a1c00 !important; opacity: .9; font-weight: 600 }

@@ -4970,7 +4970,7 @@ export function startBattle(stage) {
     box.querySelector('.rs-card').append(img(mvp, 360))
     if (r.reward && BYKEY[r.reward]) {
       const reward = h('div', 'transfer-reward')
-      reward.append(h('b', '', deadZone ? 'DEAD ZONE CARD UNLOCKED' : 'STORY CARD UNLOCKED'), cardImg(BYKEY[r.reward], 180))
+      const rim = cardImg(BYKEY[r.reward], 240); if (rim._draw) rim._draw(); reward.append(h('b', '', deadZone ? 'DEAD ZONE CARD UNLOCKED' : 'STORY CARD UNLOCKED'), rim)
       box.querySelector('.rs-body').after(reward)
     }
     addBattleRecap(box, B.you.team)
