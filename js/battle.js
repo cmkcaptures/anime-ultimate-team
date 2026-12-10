@@ -3618,6 +3618,7 @@ export function startBattle(stage) {
     <footer class="ar-ctrl" aria-label="Battle commands"><div class="ar-ki"></div><div class="ar-hand"></div><div class="ar-btns"><button class="ar-trans" hidden><b>TRANSFORM</b><small></small></button><button class="ar-trans ar-fusion-tag" hidden><b>TAG</b><small></small></button><button class="ar-ult"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" cx="50" cy="50" r="44"/></svg><b>ULT</b><small></small></button><button class="ar-end"><b>END</b><small>TURN</small></button></div></footer><div class="fxl"></div>`
   if (stage.bg) { ov.classList.add('chr-arena'); ov.style.setProperty('--chr-bg', `url('${stage.bg}')`) }
   { // v3 interactivity: 3D tilt on fighters, ult gauge gradient, hit flash
+    if (S7) { const bn = ov.querySelector('.ar-side.you .ar-bench'), ctl = ov.querySelector('.ar-ctrl'); if (bn && ctl) { const w = document.createElement('div'); w.className = 'ar-side you s7tag'; w.append(bn); ctl.append(w) } } // tag stack lives in the command deck; first .ar-side.you is still the field side
     const svgNS = 'http://www.w3.org/2000/svg', s = ov.querySelector('.ar-ult svg'); if (s) { const d = document.createElementNS(svgNS, 'defs'); d.innerHTML = '<linearGradient id="v3ug" x1="0" x2="1"><stop offset="0" stop-color="#b98cff"/><stop offset="1" stop-color="#ffd27a"/></linearGradient>'; s.prepend(d) }
     ov.addEventListener('pointermove', e => { const c = e.target.closest && e.target.closest('.ar-active'); if (!c) return; const r = c.getBoundingClientRect(); c.style.transform = 'perspective(900px) rotateX(' + ((e.clientY - r.top) / r.height - .5) * -10 + 'deg) rotateY(' + ((e.clientX - r.left) / r.width - .5) * 12 + 'deg) scale(1.03)' })
     setTimeout(() => { try { teamBtn() } catch { } }, 400)
@@ -3813,7 +3814,7 @@ export function startBattle(stage) {
       if (side === 'you' && g.ko && s.team.some(z => !z.ko && PE(z).zerefRevive && (z.zerefUsed || 0) < 2)) { b.classList.toggle('revive-mark', s.reviveMark === i); b.onclick = () => { s.reviveMark = i; log('Zeref will revive ' + g.card.name + ' with his next Special.'); bn.dataset.k = ''; draw() }; bn.append(b); return }
       if (s.turnPve) {
         const gauge = h('small', 'pve-ult', Math.floor(g.pveGauge || 0) + '% ULT'); b.append(gauge)
-        if (g.pveReturnAt > s.pveTurns) b.append(h('small', 'pve-cooldown', 'READY T' + g.pveReturnAt))
+        if (g.pveReturnAt > s.pveTurns) { b.append(h('small', 'pve-cooldown', 'READY T' + g.pveReturnAt)); b.classList.add('cool'); b.dataset.wait = g.pveReturnAt - s.pveTurns }
       }
       b.onclick = () => inspect(g, side, side === 'you' && !g.ko && (s.turnPve ? canTurnSwitch(s, i) : (!B.you.switched || B.you.conjunction)) && !B.busy && !B.over ? () => doSwitch(i) : null)
       bn.append(b)
