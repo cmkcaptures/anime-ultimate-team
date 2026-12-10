@@ -2830,3 +2830,12 @@ body.s7 .lg-box, body.s7 .st-box { box-shadow: 10px 10px 0 var(--ink) !important
 .bt-grid > .bt-t:nth-child(-n+2) { grid-column: span 6 }
 .bt-t.chron { opacity: 1 }
 @media (max-width: 760px) { .bt-grid > .bt-t, .bt-grid > .bt-t:nth-child(-n+2) { grid-column: span 6 } .bt-grid { grid-template-rows: none; grid-auto-rows: minmax(120px,1fr) } }
+/* chronicle hub: every Break fits on one screen (no scrolling needed on PC) */
+@media (min-width: 761px) {
+  .ch-hub { padding: 2.4vh 4vh 12vh }
+  .ch-head p { margin-bottom: 1.6vh }
+  .ch-grid { grid-template-columns: repeat(12, 1fr); grid-auto-rows: 12vh; grid-template-rows: 40vh 12vh }
+  .ch-tile:not(.soon) { grid-row: auto; grid-column: span 3 }
+  .ch-tile.soon { grid-row: auto; grid-column: span 4 }
+  .ch-tile:not(.soon) .cht-v { width: 100%; opacity: .55 } .ch-tile:not(.soon) .cht-h { width: 75% }
+}
