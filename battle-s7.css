@@ -553,3 +553,10 @@ html body #arena#arena#arena.bx2.s7-ar .bct-vs .s7-mu small { font: 800 1.2vh/1 
 html body #arena#arena#arena.bx2.s7-ar .bct-vs .s7-mu.adv { color: #4cf08a; text-shadow: 0 0 1.2vh #4cf08a }
 html body #arena#arena#arena.bx2.s7-ar .bct-vs .s7-mu.dis { color: #ff4a5a; text-shadow: 0 0 1.2vh #ff4a5a }
 html body #arena#arena#arena.bx2.s7-ar .bct-vs .s7-mu.even { color: #c8d0e0 }
+/* ===== pacing polish: tags glide in, hold, fade — no popping ===== */
+body.s7 .ftag { animation: s7Tag 2.4s cubic-bezier(.2,.8,.3,1) forwards !important }
+@keyframes s7Tag { 0% { opacity: 0; transform: translateX(-2vh) skewX(-10deg) } 12% { opacity: 1; transform: none } 80% { opacity: 1; transform: translateY(-.4vh) } 100% { opacity: 0; transform: translateY(-1.6vh) } }
+body.s7 .dmg { animation-timing-function: cubic-bezier(.2,.9,.3,1) !important }
+html body #arena#arena#arena.bx2.s7-ar .bct-s, html body #arena#arena#arena.bx2.s7-ar .ar-active, html body #arena#arena#arena.bx2.s7-ar .bslot { transition: filter .35s ease, opacity .35s ease, box-shadow .35s ease }
+html body #arena#arena#arena.bx2.s7-ar .battle-status-chip { animation: s7Chip .4s ease-out both }
+@keyframes s7Chip { from { opacity: 0; transform: translateY(.6vh) } }

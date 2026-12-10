@@ -3749,7 +3749,8 @@ export function startBattle(stage) {
   if (replacements.length) log('Death Note replaced for this battle by ' + replacements.map(item => ARTS[item].name).join(', ') + '.')
   let SPEED = 1; try { SPEED = +localStorage.getItem('aut-bspeed') || 1 } catch { }
   let AUTO = false
-  const wait = ms => new Promise(r => setTimeout(r, ms / SPEED))
+  const PACE = S7 ? 1.3 : 1 // Seven Stars breathes: every beat a bit longer so steps read one at a time
+  const wait = ms => new Promise(r => setTimeout(r, ms * PACE / SPEED))
   const IMG = new Map()
   const img = (f, w) => { const im = new Image(); im.alt = f.card.name; im.draggable = false; const k = f.card.id + ':' + f.key + ':' + w; if (!IMG.has(k)) IMG.set(k, thumbURL(window.AUT_NEXT ? { ...f.card, noGrade: true } : f.card, w, w === 360)); IMG.get(k).then(u => im.src = u, () => {}); return im }
 
@@ -4075,7 +4076,9 @@ export function startBattle(stage) {
   }
   function turnBanner(text, mine) { const t = document.createElement('div'); t.className = 'tban ' + (mine ? 'you' : 'ai'); t.innerHTML = `<b>${text}</b>`; FX().append(t); setTimeout(() => t.remove(), 1100) }
   const TAGN = new Map()
-  function floatTag(el, text, cls) { const [x, y] = ctr(el); const n = TAGN.get(el) || 0; TAGN.set(el, n + 1); const t = document.createElement('div'); t.className = 'ftag ' + cls; t.textContent = text; t.style.left = (x + el.getBoundingClientRect().width * .62) + 'px'; t.style.top = (y - 60 + n * 34) + 'px'; FX().append(t); setTimeout(() => { t.remove(); TAGN.set(el, Math.max(0, (TAGN.get(el) || 1) - 1)) }, 2400) }
+  function floatTag(el, text, cls) { if (S7) { const q = (TAGQ.get(el) || Promise.resolve()).then(() => { spawnTag(el, text, cls); return new Promise(r => setTimeout(r, 340 / SPEED)) }); TAGQ.set(el, q); return } spawnTag(el, text, cls) }
+  const TAGQ = new WeakMap()
+  function spawnTag(el, text, cls) { if (!el.isConnected) return; const [x, y] = ctr(el); const n = TAGN.get(el) || 0; TAGN.set(el, n + 1); const t = document.createElement('div'); t.className = 'ftag ' + cls; t.textContent = text; t.style.left = (x + el.getBoundingClientRect().width * .62) + 'px'; t.style.top = (y - 60 + (S7 ? n % 3 : n) * 34) + 'px'; FX().append(t); setTimeout(() => { t.remove(); TAGN.set(el, Math.max(0, (TAGN.get(el) || 1) - 1)) }, 2400) }
 
   function flushPas() {
     if (!PASLOG?.length) return
@@ -4356,10 +4359,11 @@ export function startBattle(stage) {
     }
     if (ev.rally) floatTag(atk, 'TEAM HEALED 20%', 'adv')
     if (ev.fort) floatTag(atk, 'FORTRESS · -30% DMG', 'adv')
-    if (ev.kit && ev.kit.length) { const [kx, ky] = ctr(atk); const t = document.createElement('div'); t.className = 'ftag kit'; t.textContent = ev.kit.join('  ·  '); t.style.left = kx + 'px'; t.style.top = (ky - 90) + 'px'; FX().append(t); setTimeout(() => t.remove(), 1500) }
+    if (ev.kit && ev.kit.length) if (S7) ev.kit.forEach(k => floatTag(atk, k, 'kit')); else { const [kx, ky] = ctr(atk); const t = document.createElement('div'); t.className = 'ftag kit'; t.textContent = ev.kit.join('  ·  '); t.style.left = kx + 'px'; t.style.top = (ky - 90) + 'px'; FX().append(t); setTimeout(() => t.remove(), 1500) }
     flushPas()
     ov.classList.remove('ult')
     draw(); await wait(big ? 650 : 420)
+    if (S7 && ev.hits.some(x => x.dmg > 0)) await wait(380) // let the HP bar finish draining before anything else happens
     // knockouts
     const foe = B[other]
     if (stage.rivalry && ev.ult === 'FINAL EXPLOSION' && side === 'you' && act(foe).ko) B.finalExplosionKO = true
