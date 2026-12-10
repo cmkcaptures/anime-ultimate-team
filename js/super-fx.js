@@ -822,6 +822,56 @@ export const SIG = {
         if (p < .7) E.text('FINAL EXPLOSION!!', W * .5, H * .17, 124 * ease.back(seg(p, .55, .66)), HOT, a, -.05)
         E.orb(cx, cy, H * (.1 + 1.1 * blast), GLD, a * (1 - fade) * .9); E.orb(cx, cy, H * (.06 + .8 * blast), HOT, a * (1 - fade))
         E.ring(cx, cy, H * 1.2 * blast, 26, GLD, 14, (1 - blast) * a); E.rays(cx, cy, GLD, a * (1 - fade) * .7, t, 80) } } },
+  nx_goku_vegeta_rivals: { col: '#4fa8ff', long: 1, clearTitle: true, quote: '"Come on, Kakarot!! Show me everything!!"', timeline: { cut: 420, atk: 2000, hit: 6800, out: 8200, end: 8800 },
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // the screen tears in two: Majin Vegeta left, SSJ2 Goku right. Big Bang vs Kamehameha meet in the middle, then fold into one blast
+      const g = E.g, GLD = [255, 205, 70], VEG = [120, 170, 255], MAJ = [255, 60, 150], KAM = [90, 220, 255], HOT = [255, 250, 230]
+      const tear = ease.out(seg(p, 0, .1)), chg = ease.out(seg(p, .1, .4)), clash = seg(p, .4, .7), fold = ease.inout(seg(p, .7, .78)), blow = ease.out(seg(p, .78, 1))
+      const sh = (clash > 0 && fold < 1 ? 14 * clash : 0) + (blow > 0 && blow < .3 ? 26 * (1 - blow / .3) : 0), ox = (R() - .5) * sh, oy = (R() - .5) * sh
+      const mid = W * .5 + ox, lx = W * .2 + ox, rx = W * .8 + ox, hy = cy + oy
+      // 1 · the tear: a jagged white seam rips down the middle, each half floods with its fighter's colour
+      if (fold < 1) { const k = a * (1 - fold)
+        g.globalCompositeOperation = 'lighter'
+        const lg = g.createLinearGradient(0, 0, mid, 0); lg.addColorStop(0, rgba(MAJ, .26 * tear * k)); lg.addColorStop(1, rgba(GLD, .05 * k)); g.fillStyle = lg; g.fillRect(0, 0, mid, H)
+        const rg = g.createLinearGradient(W, 0, mid, 0); rg.addColorStop(0, rgba(KAM, .26 * tear * k)); rg.addColorStop(1, rgba(GLD, .05 * k)); g.fillStyle = rg; g.fillRect(mid, 0, W - mid, H)
+        const seamA = k * (clash > 0 ? 1 - clash : 1)
+        if (seamA > .02) { for (let q = 0; q < 2; q++) E.bolt(mid, -20, mid + (R() - .5) * 30, H * tear + 20, WHITE, seamA, 22, 34); if (R() < .4) E.bolt(mid, R() * H, mid + (R() < .5 ? -1 : 1) * W * .12, R() * H, R() < .5 ? MAJ : KAM, seamA * .7, 8, 30) }
+        if (p < .1) E.ring(mid, H * .5, H * .1, 22, WHITE, 6, .6 * a) }
+      // 2 · the names, then both charge on their own side
+      if (p > .03 && p < .4) { const n = ease.back(seg(p, .03, .1)), fade = 1 - seg(p, .3, .4)
+        E.text('KAKAROT!!', W * .25, H * .24, Math.min(92, W * .07) * n, MAJ, a * fade, -.06); E.text('VEGETA!!', W * .75, H * .24, Math.min(92, W * .07) * n, KAM, a * fade, .06)
+        E.aura(lx, hy, H * .3, H * .6, GLD, t, a * chg * .7); E.aura(rx, hy, H * .3, H * .6, GLD, t + 400, a * chg * .7)
+        if (R() < .5) E.bolt(lx + (R() - .5) * H * .25, hy - H * .3, lx + (R() - .5) * H * .25, hy + H * .2, MAJ, a * chg, 8, 22)
+        if (R() < .5) E.bolt(rx + (R() - .5) * H * .25, hy - H * .3, rx + (R() - .5) * H * .25, hy + H * .2, KAM, a * chg, 8, 22)
+        if (p > .2) { E.text('BIG BANG…', W * .25, H * .7, Math.min(70, W * .05), VEG, a * fade, -.03); E.text('KA… ME… HA… ME…', W * .75, H * .7, Math.min(62, W * .045), KAM, a * fade, .03) }
+        for (const [x, c] of [[lx + H * .1, VEG], [rx - H * .1, KAM]]) { E.orb(x, hy, H * (.02 + .07 * chg), c, a); E.orb(x, hy, H * (.01 + .03 * chg), HOT, a)
+          for (let i = 0; i < 4; i++) { const an = R() * 6.283, d = H * (.12 + R() * .14); E.add({ x: x + Math.cos(an) * d, y: hy + Math.sin(an) * d, vx: -Math.cos(an) * 9, vy: -Math.sin(an) * 9, s: 2.2, d: .05, f: 1, c: c }) } }
+        if (R() < .1) { E.ring(lx + H * .1, hy, H * .06, 8, VEG, 5, .6); E.ring(rx - H * .1, hy, H * .06, 8, KAM, 5, .6) } }
+      // 3 · the struggle: both beams fire and grind against each other, the clash point shoving back and forth
+      if (clash > 0 && fold < 1) { const k = a * (1 - fold), push = Math.sin(clash * 19) * W * .05 * (1 - clash * .5) + Math.sin(t * .03) * 8, X = mid + push
+        const sxL = lx + H * .1, sxR = rx - H * .1, grow = Math.min(1, clash * 6)
+        E.beam(sxL, hy, (X - sxL) * grow, H * .13, t, k * .8, [[1.8, VEG, .3], [1.2, VEG, .5], [.7, [150, 190, 255], .6], [.3, WHITE, .8]])
+        E.beam(sxR, hy, (sxR - X) * grow, H * .13, t, k * .8, [[1.8, KAM, .3], [1.2, KAM, .5], [.7, [140, 235, 255], .6], [.3, WHITE, .8]], -1)
+        if (grow >= 1) { const r = H * (.05 + .02 * Math.sin(t * .05) + .04 * clash)
+          E.orb(X, hy, r * 1.2, GLD, k * .6); E.orb(X, hy, r * .5, HOT, k * .8)
+          if (R() < .5) E.ring(X, hy, r, 14 + clash * 10, R() < .5 ? VEG : KAM, 8, .7 * k)
+          for (let i = 0; i < 10; i++) { const an = (R() - .5) * 2.4 + (R() < .5 ? 1.57 : -1.57), v = 18 + R() * 22; E.add({ x: X, y: hy, vx: Math.cos(an) * v, vy: Math.sin(an) * v, s: 2.6, d: .03, f: .95, c: R() < .33 ? VEG : R() < .5 ? KAM : HOT }) }
+          if (R() < .35) E.bolt(X, hy, X + (R() - .5) * W * .4, hy + (R() < .5 ? -1 : 1) * H * (.2 + R() * .3), WHITE, .8 * k, 9, 28)
+          E.text('HAAAAAAA!!', W * .5 + push * .4, H * .24, Math.min(120, W * .09) + 10 * Math.sin(t * .04), HOT, k * Math.min(1, clash * 4), (R() - .5) * .04) } }
+      // 4 · the fold: rivals stop fighting each other, the clash point turns white and rolls onto the enemy
+      if (fold > 0 && blow <= 0) { const X = mid + (tx - mid) * fold, Y = hy + (ty - hy) * fold, r = H * (.08 - .02 * fold)
+        E.orb(X, Y, r * 1.4, GLD, a * .8); E.orb(X, Y, r * .6, HOT, a * .9)
+        E.beam(lx + H * .1, hy, Math.hypot(X - lx, Y - hy) * .9, H * .2, t, a * (1 - fold * .6), [[1.2, VEG, .5], [.5, WHITE, .9]])
+        E.text('TOGETHER!!', W * .5, H * .24, Math.min(130, W * .1) * ease.back(fold), GLD, a, -.04) }
+      // 5 · impact: double-coloured shockwave, white-out, the name slams in
+      if (blow > 0) { const R2 = H * 1.8 * blow
+        E.orb(tx, ty, R2 * .45, VEG, a * (1 - blow) * .8); E.orb(tx, ty, R2 * .35, KAM, a * (1 - blow) * .7); E.orb(tx, ty, R2 * .22, HOT, a * (1 - blow))
+        E.ring(tx, ty, R2 * .55, 26, MAJ, 16, (1 - blow) * a); E.ring(tx, ty, R2 * .45, 22, KAM, 12, (1 - blow) * a); E.ring(tx, ty, R2 * .3, 18, GLD, 10, (1 - blow) * a)
+        E.rays(tx, ty, GLD, a * (1 - blow) * .9, t, 110)
+        if (blow < .5) E.burst(tx, ty, R() < .5 ? VEG : KAM, 10, 30, 3.4)
+        g.globalCompositeOperation = 'lighter'; g.fillStyle = rgba(HOT, .75 * Math.max(0, 1 - blow * 4) * a); g.fillRect(0, 0, W, H)
+        if (blow > .08) { const n = ease.back(seg(p, .8, .88)), f = 1 - seg(p, .94, 1)
+          E.text("RIVALS' CLASH!!", W * .5, H * .26, Math.min(150, W * .1) * n, GLD, a * f, -.05)
+          E.text('BLOOD RIVALS', W * .5, H * .26 + Math.min(100, W * .07) * n, Math.min(46, W * .035) * n, WHITE, a * f * .9, -.05) } } } },
   nx_omega_shenron: { col: '#b45aff', long: 1, clearTitle: true, quote: '"I am the strongest being in the universe!"', timeline: { cut: 420, atk: 1900, hit: 5400, out: 6600, end: 7200 },
     draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // every Dragon Ball's negative energy pulled into one black-violet sun overhead, then thrown down
       const PU = [180, 90, 255], TL = [60, 230, 210], DK = [40, 0, 60], HOT = [240, 215, 255]
