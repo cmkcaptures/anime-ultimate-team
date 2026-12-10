@@ -727,6 +727,73 @@ CHRONICLES.push({
   },
   // clear any FINAL fight without losing a fighter
   trueEnding: { id: 'true', name: 'THE LAST WISH', text: 'Not one fighter fell. Shenron grants one more wish, and Goku doesn’t have to leave. Pan gets her grandpa back.', reward: { premium: 3, card: 'nx_goku_pan_whatif' } },
+}, {
+  id: 'majin_war', s7: true, anime: 'DBZ', era: 'MAJIN BUU SAGA · THE CHILDREN’S WAR', name: 'KIDS OF THE MAJIN WAR', title: 'THE FUSION THAT SAVED THE WORLD', hero: 'nx_gotenks_base', villain: 'nx_super_buu', col: '#ff6ab4', col2: '#ffd23a', arena: 'buu',
+  canon: 'Babidi woke Majin Buu, Vegeta sold his pride for power, and the world was left to two kids who could barely hold a fusion. Buu turned evil, absorbed the strongest fighters on Earth, and very nearly won.',
+  nodes: {
+    start: { type: 'choice', title: 'THE WORLD TOURNAMENT ENDS EARLY',
+      scene: [
+        ['nx_goten_trunks', 'I’m gonna win the junior division! No, I am! Trunks, you can’t just punch me mid-sentence!', 'GOTEN'],
+        ['Narrator', 'Then the arena goes quiet. A tiny wizard in a cloak has marked half the fighters with an M.'],
+        ['nx_babidi', 'Papapara! Majin Buu will wake today, and this planet will be his playground!'],
+        ['nx_trunks_kid_ssj', 'Goten, my dad just… my dad has the mark on his forehead.', 'TRUNKS'],
+        ['Narrator', 'A rift tears open over the arena. Your team drops in beside the kids.'],
+      ],
+      choices: [
+        { id: 'ship', tag: 'CANON+', label: 'STORM BABIDI’S SHIP', desc: 'Fight through Babidi’s men and face Majin Vegeta before Buu’s shell finishes filling.', next: 'a1', art: 'nx_majin_vegeta' },
+        { id: 'fusion', tag: 'DUO', label: 'BUY TIME FOR THE FUSION', desc: 'Keep Majin Buu busy while Goten and Trunks learn the Fusion Dance. The first try won’t go well.', next: 'b1', art: 'nx_gotenks_fat' },
+        { id: 'malice', tag: 'HARDEST', label: 'FACE MALICE ITSELF', desc: 'Skip straight to Super Buu. He absorbs one of your benched fighters mid-fight, and you have to beat him to get them back.', next: 'c1', art: 'nx_super_buu' },
+      ] },
+    // ---- PATH A: storm the ship ----
+    a1: { type: 'fight', name: 'BABIDI’S SHIP', enemy: ['nx_yakon', 'nx_babidi', 'nx_dabura'], hp: 1.2, atk: 1.2,
+      brief: ['Babidi’s guards. Yakon goes first, and Dabura waits at the bottom of the ship.'],
+      scene: [['nx_babidi', 'Yakon, eat their light! Dabura, make sure nobody reaches the pod!'], ['nx_yakon', 'Hungry… so hungry…']],
+      next: 'a2' },
+    a2: { type: 'fight', name: 'PRINCE OF PRIDE', enemy: ['nx_majin_vegeta', 'nx_babidi'], hp: 0.75, atk: 1.25,
+      brief: ['Majin Vegeta, at full strength. He hits harder the lower his HP gets, so finish him fast.'],
+      scene: [['nx_majin_vegeta', 'I let him in. I wanted to be the cruel, heartless Saiyan again. Kakarot first. Then you.'], ['nx_trunks_kid_ssj', 'Dad, stop it! That’s not you!', 'TRUNKS']],
+      next: 'a_ally' },
+    a_ally: { type: 'choice', title: 'VEGETA’S CHOICE',
+      scene: [['nx_majin_vegeta', 'Trunks. Take care of your mother.'], ['Narrator', 'Vegeta flies off toward the creature now waking up outside. The kids want to help you.'], ['nx_goten_trunks', 'We can do it too! Watch!', 'GOTEN']],
+      choices: [
+        { id: 'buster', tag: 'OFFENSE', label: 'BUSTER CANNON', desc: 'Trunks fires from the side. Your whole team deals +20% damage.', next: 'a3', youRules: { dmg: 20 }, art: 'nx_trunks_kid_ssj' },
+        { id: 'playground', tag: 'DEFENSE', label: 'PLAYGROUND RULES', desc: 'Goten and Trunks draw Buu’s eye. Your team takes 18% less damage.', next: 'a3', youRules: { dr: 18 }, art: 'nx_goten_trunks' },
+      ] },
+    a3: { type: 'fight', name: 'MALICE INCARNATE', enemy: ['nx_super_buu', 'nx_fat_buu'], hp: 1.3, atk: 1.25, encounter: 'absorb', final: 1,
+      brief: ['Super Buu. On turn 3 he absorbs one of your benched fighters and gets stronger.', 'Knock him out and they break free.'],
+      scene: [['nx_super_buu', 'The fat one was too soft. I’m what’s left when you take the kindness out.'], ['nx_gotenks_base', 'Hey, ugly! The Grim Reaper of Justice is here!', 'GOTENKS']],
+      next: 'end_ship' },
+    // ---- PATH B: buy time ----
+    b1: { type: 'fight', name: 'THE INNOCENT MONSTER', enemy: ['nx_fat_buu', 'nx_babidi'], hp: 1.4, atk: 1.2,
+      brief: ['Majin Buu with Babidi still giving the orders. Hold him off while the kids practise.'],
+      scene: [['nx_fat_buu', 'Buu play! Buu want candy!'], ['nx_babidi', 'Turn them into chocolate, Buu! All of them!']],
+      next: 'b_ally' },
+    b_ally: { type: 'choice', title: 'FU-SION… HA!',
+      scene: [['nx_gotenks_fat', 'Wait. Why am I… round?', 'GOTENKS'], ['nx_trunks_kid_ssj', 'You put your finger out wrong! Again! Thirty minutes until we can try again!', 'TRUNKS'], ['Narrator', 'The second try works. Gotenks wants to show off. Pick how he helps you.']],
+      choices: [
+        { id: 'ghosts', tag: 'BURST', label: 'SUPER GHOST KAMIKAZE ATTACK', desc: 'Start with 60% Ultimate gauge and +15% Special damage.', next: 'b2', youRules: { spec: 15, ultStart: 60 }, art: 'nx_gotenks_base' },
+        { id: 'donut', tag: 'DEFENSE', label: 'GALACTIC DONUT', desc: 'Gotenks pins Buu down. Your team takes 18% less damage.', next: 'b2', youRules: { dr: 18 }, art: 'nx_gotenks_base' },
+      ] },
+    b2: { type: 'fight', name: 'HE TOOK GOHAN', enemy: ['nx_super_buu_gohan', 'nx_super_buu'], hp: 0.36, atk: 1.25, encounter: 'absorb', turnLimit: 15, limitText: 'BUU DESTROYS THE EARTH', final: 1,
+      brief: ['Super Buu with Gohan absorbed. Beat him in 24 turns.', 'On turn 3 he absorbs one of your benched fighters too. Knock him out to free them.'],
+      scene: [['nx_super_buu_gohan', 'Gotenks, Piccolo, Gohan. All of them, inside me. You’re next.'], ['nx_gohan_ultimate', 'Not this time.', 'GOHAN']],
+      next: 'end_fusion' },
+    // ---- PATH C: face malice ----
+    c1: { type: 'fight', name: 'MALICE UNLEASHED', enemy: ['nx_super_buu', 'nx_fat_buu'], hp: 1.2, atk: 1.3, encounter: 'absorb', turnLimit: 10, limitText: 'HE TAKES GOTENKS',
+      brief: ['No allies and no buffs. On turn 3 Super Buu absorbs one of your benched fighters. Beat him in 16 turns.'],
+      scene: [['nx_super_buu', 'Let me guess. Another fusion? I’ll just eat that one too.']],
+      next: 'c2' },
+    c2: { type: 'fight', name: 'THE ABSORBED', enemy: ['nx_super_buu_gohan', 'nx_buuhan_absorbed'], hp: 0.3, atk: 1.2, encounter: 'absorb', turnLimit: 14, limitText: 'THE EARTH EXPLODES', final: 1,
+      brief: ['Both of Buu’s absorbed forms back to back. Beat them in 22 turns.', 'He absorbs a benched fighter again. Knock him out to free them.'],
+      scene: [['nx_buuhan_absorbed', 'Gohan’s mind, Piccolo’s tricks. I’ve never felt so clever.'], ['nx_vegito_super', 'Then you’ll feel it when I take them back.', 'VEGITO']],
+      next: 'end_malice' },
+    // ---- ENDINGS ----
+    end_ship: { type: 'ending', id: 'ship', name: 'THE PRINCE COMES HOME', text: 'Vegeta never has to blow himself up. Babidi’s mark fades, Super Buu falls to a team that should never have been there, and Trunks gets to keep his dad.', reward: { coins: 40000, premium: 2 } },
+    end_fusion: { type: 'ending', id: 'fusion', name: 'GRIM REAPER OF JUSTICE', text: 'Gotenks holds long enough. Gohan breaks out of Buu himself, and two kids who couldn’t do a dance right end up saving the planet.', reward: { coins: 40000, premium: 2 } },
+    end_malice: { type: 'ending', id: 'malice', name: 'NOTHING LEFT TO ABSORB', text: 'Super Buu is beaten twice, everyone he took is pulled back out, and the Earth never explodes. Kid Buu never gets to be born.', reward: { coins: 40000, premium: 3 } },
+  },
+  // clear any FINAL fight without losing a fighter
+  trueEnding: { id: 'true', name: 'THE KIDS SAVE THE WORLD', text: 'Not one fighter fell, not even the ones Buu swallowed. Goten and Trunks fuse one more time, just to show off, and for once nobody tells them off.', reward: { premium: 3, card: 'nx_gotenks_base' } },
 })
 export const BOSS_AB = {
   deathball: { name: 'DEATH BALL', warn: '⚠ DEATH BALL INCOMING · GUARD!' },

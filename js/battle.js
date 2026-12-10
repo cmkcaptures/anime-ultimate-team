@@ -898,6 +898,7 @@ function legacyHit(att, def, base, stat, pierce, A, D, kind, ranged = rangedHit(
     if (def.deadZoneEnemy) def.guard = 1
     pasNote(def, 'FINAL STAND · ULTIMATE READY')
   }
+  if (def.hp === 0 && def.absorbHost) { const v = def.absorbHost; def.absorbHost = null; v.ko = false; v.absorbed = false; v.hp = Math.max(1, v.absorbHp || 1); pasNote(v, 'BREAKS FREE') }
   if (def.hp === 0 && !def.ko) surviveHogyoku(def)
   if (def.hp === 0 && !def.ko && gtSurvive(def, D)) pasNote(def, 'SAIYAN RESOLVE · SURVIVED AT 25% HP')
   if (def.hp === 0 && !def.ko && !shrineWaveSurvive(def, pasNote)) fusionCaptainSave(def, D, pasNote)
@@ -2715,6 +2716,7 @@ const ENCOUNTER_HINTS = {
   'ring-out': 'Lower the opponent to 25% HP to force a ring-out.',
   'hold-out': 'Survive three enemy turns or win by KO.',
   'second-phase': 'The lead returns at 35% HP with a full Ultimate gauge.',
+  absorb: 'On turn 3 the enemy absorbs one of your benched fighters. Knock it out to free them.',
   'break-guard': 'The enemy renews Guard each turn.',
   'guard-school': 'Open with Guard to weather the first exchange.',
   pressure: 'The enemy gains 40% Ultimate gauge on even rounds.',
@@ -4565,6 +4567,10 @@ export function startBattle(stage) {
       log('PRESSURE · The enemy gains 40% Ultimate gauge.')
     }
     if (stage.encounter === 'hold-out' && B.turn % 2 === 0) s.gauge = Math.min(GAUGE_MAX, s.gauge + 30)
+    if (stage.encounter === 'absorb' && S7 && B.turn >= 3 && !B.absorbDone && !act(s).ko) { // Majin Buu absorbs a benched fighter; beating the absorber frees them
+      const vic = B.you.team.find((f, i) => i !== B.you.active && !f.ko)
+      if (vic) { B.absorbDone = 1; vic.absorbHp = vic.hp; vic.ko = true; vic.absorbed = true; const host = act(s); host.absorbHost = vic; s7addBuff(host, { dmg: 25, dr: 15, t: 99 }); pasNote(host, 'ABSORBED ' + vic.card.name.toUpperCase() + ' · +25% DMG'); log(host.card.name + ' absorbs ' + vic.card.name + '! Beat him to break them free.'); turnBanner('ABSORPTION', false); await wait(900) }
+    }
     if ((stage.chapterRule === 'emperor-cover' || stage.encounter === 'duet') && alive(s).length > 1) {
       const active = act(s)
       active.shieldHp = Math.max(active.shieldHp, Math.round(active.max * .12))

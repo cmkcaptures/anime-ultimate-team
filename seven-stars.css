@@ -2839,3 +2839,10 @@ body.s7 .lg-box, body.s7 .st-box { box-shadow: 10px 10px 0 var(--ink) !important
   .ch-tile.soon { grid-row: auto; grid-column: span 4 }
   .ch-tile:not(.soon) .cht-v { width: 100%; opacity: .55 } .ch-tile:not(.soon) .cht-h { width: 75% }
 }
+/* chronicle hub: 5 live Breaks across the top row, 3 coming-soon tiles below */
+@media (min-width: 761px) {
+  .ch-grid { grid-template-columns: repeat(60, 1fr) }
+  .ch-tile:not(.soon) { grid-column: span 12 }
+  .ch-tile.soon { grid-column: span 20 }
+  .ch-tile:not(.soon) .cht-t b { font-size: min(4.4vh, 2.3vw) }
+}
