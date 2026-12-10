@@ -2858,3 +2858,24 @@ body.s7 .lg-box, body.s7 .st-box { box-shadow: 10px 10px 0 var(--ink) !important
 .hb-t.hb-big { background: var(--a) 88% 16% / auto 125% no-repeat, linear-gradient(90deg, rgba(8,11,22,.72), rgba(8,11,22,.55)), #0d1426 var(--a) center 30% / cover }
 /* playtest: readable tagline on the selected (yellow) saga tile */
 .ss-sagas .ss-sgb.on small { color: #2a1c00 !important; opacity: .9; font-weight: 600 }
+/* playtest polish: bigger new-fighter reveal */
+.unl-card{width:min(380px,58vw,48vh)}
+/* playtest polish: Choose Your Three in the Seven Stars look */
+body.s7 .pve-lineup-overlay { background: radial-gradient(ellipse at 50% 40%, rgba(40,24,70,.55), rgba(3,4,10,.92)) !important; backdrop-filter: blur(6px) }
+body.s7 .pve-lineup-box { width: min(1180px, 94vw) !important; max-width: none !important; padding: 3vh 3.2vw 2.6vh !important; border-radius: 4px !important; border: 1px solid rgba(255,200,80,.35) !important; background: linear-gradient(160deg, rgba(26,20,48,.96), rgba(10,10,22,.97)) !important; box-shadow: 0 30px 80px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.08) !important; clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 22px 100%, 0 calc(100% - 22px)) }
+body.s7 .pve-lineup-box h2 { font: 900 italic 6vh/.9 'Sofia Sans Extra Condensed', Anton, sans-serif !important; letter-spacing: .01em; text-transform: uppercase; background: linear-gradient(180deg, #fff6d6, #ffc83a); -webkit-background-clip: text; background-clip: text; color: transparent !important; margin: 0 0 .6vh !important }
+body.s7 .pve-lineup-box > p:not(.pve-lineup-status) { font: 600 1.7vh 'Barlow Condensed', sans-serif !important; letter-spacing: .1em; color: #b9c4e0 !important; text-transform: uppercase }
+body.s7 .pve-lineup-grid { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(min(130px, 12.5vw), 1fr)) !important; gap: 1.6vh !important; margin: 2.2vh 0 !important; max-height: 58vh; overflow: auto; padding: 1vh .4vh }
+body.s7 .pve-lineup-card { position: relative; padding: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; transition: transform .18s, filter .18s; filter: brightness(.72) saturate(.85) }
+body.s7 .pve-lineup-card img { width: 100% !important; height: auto !important; border-radius: 6px; display: block }
+body.s7 .pve-lineup-card:hover { transform: translateY(-4px); filter: none }
+body.s7 .pve-lineup-card.selected { filter: none; transform: translateY(-6px) }
+body.s7 .pve-lineup-card.selected img { box-shadow: 0 0 0 2px #ffc83a, 0 0 26px rgba(255,200,58,.55) }
+body.s7 .pve-lineup-card strong { display: block; margin-top: .8vh; font: 900 italic 2.2vh/1 'Sofia Sans Extra Condensed', Anton, sans-serif !important; text-transform: uppercase; color: #fff }
+body.s7 .pve-lineup-card small { display: block; font: 600 1.3vh 'Barlow Condensed', sans-serif !important; letter-spacing: .08em; color: #9fb0d6; text-transform: uppercase }
+body.s7 .pve-lineup-order:not(:empty) { position: absolute; top: -.8vh; left: 50%; transform: translateX(-50%); padding: .3vh 1vh; background: linear-gradient(180deg, #ffe176, #ffb31a); color: #2a1c00; font: 900 1.4vh 'Barlow Condensed', sans-serif; letter-spacing: .14em; clip-path: polygon(8% 0, 100% 0, 92% 100%, 0 100%); z-index: 2 }
+body.s7 .pve-lineup-status { font: 600 1.6vh 'Barlow Condensed', sans-serif !important; letter-spacing: .1em; color: #ffd76b !important; text-transform: uppercase }
+body.s7 .pve-lineup-actions { display: flex; justify-content: flex-end; gap: 1.4vh }
+body.s7 .pve-lineup-actions .btn { min-width: 18vh; padding: 1.4vh 3vh !important; font: 900 italic 2.4vh 'Sofia Sans Extra Condensed', Anton, sans-serif !important; letter-spacing: .04em; border-radius: 0 !important; clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%) }
+body.s7 .pve-lineup-actions .btn.gold { background: linear-gradient(180deg, #ffe176, #ffb31a) !important; color: #2a1c00 !important }
+body.s7 .pve-lineup-actions .btn.dark { background: rgba(255,255,255,.08) !important; color: #dfe6ff !important }

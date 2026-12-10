@@ -167,7 +167,7 @@ export function choosePveLineup(cards, stage, context, proceed) {
   const buttons = cards.map((card, i) => {
     const b = h('button', 'pve-lineup-card');
     b.type = 'button';
-    b.append(cardImg(card, 200));
+    b.append(cardImg(typeof window !== 'undefined' && window.AUT_NEXT ? { ...card, noGrade: true } : card, typeof window !== 'undefined' && window.AUT_NEXT ? 300 : 200));
     b.append(h('strong', '', card.name));
     b.append(h('small', '', card.ver || card.role));
     const badge = h('span', 'pve-lineup-order');

@@ -1,4 +1,4 @@
-import { S7, isTurnPve, installTurnSide, canTurnSwitch, turnSwitchLeaving, beginTurnSide, damageTurnGauge, fixedTurnHand, s7PlayedCard, preserveRunHp, baselineTurnEnemies, choosePveLineup } from './pve-turns.js?v=ki13xbbbbb'
+import { S7, isTurnPve, installTurnSide, canTurnSwitch, turnSwitchLeaving, beginTurnSide, damageTurnGauge, fixedTurnHand, s7PlayedCard, preserveRunHp, baselineTurnEnemies, choosePveLineup } from './pve-turns.js?v=ki13xbbbbbb'
 import { batchTax, batchDefense, batchTag, batchSpecial, batchUltimate, rewriteLethalHit, batchSupportSpecial } from './first-batch.js?v=balance-pass-1'
 import { chroniclePage } from './chronicle-ui.js?v=s7ch3bb'
 import { superCut, hasSuper } from './super-fx.js?v=s7sig13xyzbcbbbbbbcdb'
@@ -3751,7 +3751,7 @@ export function startBattle(stage) {
   let AUTO = false
   const wait = ms => new Promise(r => setTimeout(r, ms / SPEED))
   const IMG = new Map()
-  const img = (f, w) => { const im = new Image(); im.alt = f.card.name; im.draggable = false; const k = f.card.id + ':' + f.key + ':' + w; if (!IMG.has(k)) IMG.set(k, thumbURL(f.card, w, w === 360)); IMG.get(k).then(u => im.src = u, () => {}); return im }
+  const img = (f, w) => { const im = new Image(); im.alt = f.card.name; im.draggable = false; const k = f.card.id + ':' + f.key + ':' + w; if (!IMG.has(k)) IMG.set(k, thumbURL(window.AUT_NEXT ? { ...f.card, noGrade: true } : f.card, w, w === 360)); IMG.get(k).then(u => im.src = u, () => {}); return im }
 
   const markupCache = new WeakMap()
   function updateMarkup(element, markup) {
@@ -4970,7 +4970,7 @@ export function startBattle(stage) {
     box.querySelector('.rs-card').append(img(mvp, 360))
     if (r.reward && BYKEY[r.reward]) {
       const reward = h('div', 'transfer-reward')
-      const rim = cardImg(BYKEY[r.reward], 240); if (rim._draw) rim._draw(); reward.append(h('b', '', deadZone ? 'DEAD ZONE CARD UNLOCKED' : 'STORY CARD UNLOCKED'), rim)
+      const rim = cardImg(window.AUT_NEXT ? { ...BYKEY[r.reward], noGrade: true } : BYKEY[r.reward], 240); if (rim._draw) rim._draw(); reward.append(h('b', '', deadZone ? 'DEAD ZONE CARD UNLOCKED' : 'STORY CARD UNLOCKED'), rim)
       box.querySelector('.rs-body').after(reward)
     }
     addBattleRecap(box, B.you.team)
