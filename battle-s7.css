@@ -560,3 +560,8 @@ body.s7 .dmg { animation-timing-function: cubic-bezier(.2,.9,.3,1) !important }
 html body #arena#arena#arena.bx2.s7-ar .bct-s, html body #arena#arena#arena.bx2.s7-ar .ar-active, html body #arena#arena#arena.bx2.s7-ar .bslot { transition: filter .35s ease, opacity .35s ease, box-shadow .35s ease }
 html body #arena#arena#arena.bx2.s7-ar .battle-status-chip { animation: s7Chip .4s ease-out both }
 @keyframes s7Chip { from { opacity: 0; transform: translateY(.6vh) } }
+/* colour identity v2: beats the older card styles + a colour aura behind each fighter */
+html body #arena#arena#arena#arena#arena#arena.bx2.s7-ar.v3.battle-redesign.bc .mat .ar-side .ar-active { outline: .6vh solid var(--uc) !important; outline-offset: .3vh !important; box-shadow: 0 0 4vh var(--uc), 0 0 0 1.1vh color-mix(in srgb, var(--uc) 30%, transparent) !important }
+html body #arena#arena#arena#arena#arena#arena.bx2.s7-ar.v3.battle-redesign.bc .mat .ar-side .ar-active::before { content: ""; position: absolute; inset: -14% -22%; z-index: -1; pointer-events: none; background: radial-gradient(closest-side, color-mix(in srgb, var(--uc) 70%, transparent), color-mix(in srgb, var(--uc) 25%, transparent) 60%, transparent); filter: blur(1.5vh); animation: s7Aura 2.6s ease-in-out infinite }
+@keyframes s7Aura { 50% { opacity: .6; transform: scale(1.05) } }
+html body #arena#arena#arena#arena#arena#arena.bx2.s7-ar .ar-active .s7-colbadge { top: -2.4vh; padding: .7vh 2.6vh; font-size: 2.6vh }
