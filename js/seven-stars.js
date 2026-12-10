@@ -119,7 +119,7 @@ function bottomNav(active) {
 // Shared living backdrop for every screen: slow colour rays, rising ki embers, energy streaks,
 // a drifting page word, a light sweep and a ticker of real game tips. All pointer-events: none.
 const TIPS = ['RED beats YELLOW · YELLOW beats PURPLE · PURPLE beats GREEN · GREEN beats BLUE · BLUE beats RED',
-  'Advantage hits for +30% · Disadvantage hits for -20%', 'Every extra action in a turn adds +5% combo',
+  'Advantage hits for +30% · Disadvantage hits for -20%', 'Draw 4 arts cards · each extra card in a turn adds +7% chain', 'Specials go on a 2-turn cooldown after use', 'Strike › Strike › Blast = RUSH COMBO · Strike › Blast › Special = FULL ASSAULT',
   'Ki: start on 4, +3 a turn, cap 10', 'Ultimates cost 5 and need a full gauge - once per turn',
   'Tagged-out fighters sit out for two turns', 'Each saga ends on a boss wall - bring the right colour',
   'Long-press any card to open its full profile']

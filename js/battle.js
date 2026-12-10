@@ -1,4 +1,4 @@
-import { S7, isTurnPve, installTurnSide, canTurnSwitch, turnSwitchLeaving, beginTurnSide, damageTurnGauge, fixedTurnHand, preserveRunHp, baselineTurnEnemies, choosePveLineup } from './pve-turns.js?v=ki13xbbbbb'
+import { S7, isTurnPve, installTurnSide, canTurnSwitch, turnSwitchLeaving, beginTurnSide, damageTurnGauge, fixedTurnHand, s7PlayedCard, preserveRunHp, baselineTurnEnemies, choosePveLineup } from './pve-turns.js?v=ki13xbbbbb'
 import { batchTax, batchDefense, batchTag, batchSpecial, batchUltimate, rewriteLethalHit, batchSupportSpecial } from './first-batch.js?v=balance-pass-1'
 import { chroniclePage } from './chronicle-ui.js?v=s7ch3bb'
 import { superCut, hasSuper } from './super-fx.js?v=s7sig13xyzbcbbbbbbcdb'
@@ -338,7 +338,7 @@ function drawOne(s) { if (s.deck) { if (!s.pile || !s.pile.length) { s.pile = []
 const ATTACK_ARTS = ['strike', 'blast', 'special', 'burst']
 const turnClock = side => side?.formTurn || 0
 const storyStrikeDiscount = (f, art, side) => art === 'strike' && PE(f).storyRush && f.storyStrikeClock !== turnClock(side) ? 1 : 0
-const artCost = (f, art, side, opponent) => Math.max(0, (side?.turnPve ? (art === 'strike' || art === 'blast' ? (S7 ? 1 : 0) : art === 'special' ? (f.pveFreeSpecial ? 0 : S7 ? 3 : 2) : ARTS[art].cost) : ARTS[art].cost) + (f.fcFrostTax && ATTACK_ARTS.includes(art) ? 2 : 0) - (art === 'special' && f.crDiscount ? 2 : 0) - (art === 'special' && gtForm(f) === 2 && f.gtDiscountTurn === turnClock(side) ? 2 : 0) - storyStrikeDiscount(f, art, side) + Number(!!f.gravityArts && ATTACK_ARTS.includes(art)) + Number(!!f.sageTax && ATTACK_ARTS.includes(art)) + waveArtTax(side, opponent && act(opponent), ATTACK_ARTS.includes(art), PE) + (ATTACK_ARTS.includes(art) ? batchTax(art, side, opponent, PE) : 0))
+const artCost = (f, art, side, opponent) => Math.max(0, (side?.turnPve ? (art === 'strike' ? (S7 ? 1 : 0) : art === 'blast' ? (S7 ? 2 : 0) : art === 'special' ? (f.pveFreeSpecial ? 0 : S7 ? 3 : 2) : ARTS[art].cost) : ARTS[art].cost) + (f.fcFrostTax && ATTACK_ARTS.includes(art) ? 2 : 0) - (art === 'special' && f.crDiscount ? 2 : 0) - (art === 'special' && gtForm(f) === 2 && f.gtDiscountTurn === turnClock(side) ? 2 : 0) - storyStrikeDiscount(f, art, side) + Number(!!f.gravityArts && ATTACK_ARTS.includes(art)) + Number(!!f.sageTax && ATTACK_ARTS.includes(art)) + waveArtTax(side, opponent && act(opponent), ATTACK_ARTS.includes(art), PE) + (ATTACK_ARTS.includes(art) ? batchTax(art, side, opponent, PE) : 0))
 const healHP = (f, amount) => {
   if (f.deadZoneEnemy) return 0 // Dead Zones: enemies never heal
   const reduced = amount > 0 && f.hp < f.max && f.crHealCut
@@ -369,7 +369,7 @@ function setActive(side, index, forced = false) {
   if (entering.pe.shisuiFlicker) entering.flickerEntry = side.formTurn || 0
 }
 function refill(s) {
-  if (s.turnPve) { fixedTurnHand(s, ARTS, gtForm(act(s)) === 4); return }
+  if (s.turnPve) { fixedTurnHand(s, ARTS, gtForm(act(s)) === 4, () => rnd(s)); return }
   while (s.hand.length < HAND) s.hand.push(drawOne(s))
   // never get stuck: a hand with no attacks swaps its oldest card for a fresh draw (up to 3 tries)
   for (let t = 0; t < 3 && !s.hand.some(a => ATTACK_ARTS.includes(a)); t++) { s.hand.shift(); s.hand.push(drawOne(s)) }
@@ -815,6 +815,8 @@ function legacyHit(att, def, base, stat, pierce, A, D, kind, ranged = rangedHit(
   }
   const previousHP = def.hp
   if (def.newGenBoss) dmg = Math.min(dmg, Math.ceil(def.max * def.newGenIncomingHitCap))
+  // SEVEN STARS PvE (DBL-style): arts chip, Specials swing, only an Ultimate can take a big chunk in one go
+  if (S7 && D?.turnPve && !def.s7hitCap) { const lim = kind === 'ult' ? .6 : kind === 'special' ? .38 : kind === 'strike' || kind === 'blast' ? .2 : .25; dmg = Math.min(dmg, Math.ceil(def.max * lim)) }
   if (def.s7hitCap) { const cap = Math.ceil(def.max * def.s7hitCap); if (dmg > cap) { dmg = cap; if (!def.s7capNote) { def.s7capNote = 1; pasNote(def, 'TOO STRONG · ONE HIT CAN ONLY TAKE ' + Math.round(def.s7hitCap * 100) + '%') } } }
   if (dmg >= def.hp && !ea.antiKit && !mod.sever && rewriteLethalHit(def, D, PE, healHP, pasNote))
     return { dmg: 0, hpDamage: 0, crit: false, mu, miss: 'REJECTED' }
@@ -1060,7 +1062,7 @@ function playArt(B, who, idx) {
   if (art === 'burst' && me.ki < 2) return null
   const firstStoryStrike = storyStrikeDiscount(a, art, me)
   if (firstStoryStrike) a.storyStrikeClock = turnClock(me)
-  me.ki -= cost; me.hand.splice(idx, 1); if (S7 && me.turnPve) fixedTurnHand(me, ARTS, gtForm(a) === 4)
+  me.ki -= cost; me.hand.splice(idx, 1); if (S7 && me.turnPve) { s7PlayedCard(me, art); fixedTurnHand(me, ARTS, gtForm(a) === 4, () => rnd(me)) }
   if (me.turnPve) { if (S7) me.pveCount = (me.pveCount || 0) + 1; else me.pveActed = true; if (ARTS[art].item) me.pveItems[art]--; if (!S7 && (art === 'strike' || art === 'blast')) me.ki++; if (art === 'special') a.pveFreeSpecial = false }
   if (ATTACK_ARTS.includes(art)) {
     if (foe.team.some(f => !f.ko && PE(f).batch === 'gowther')) me.batchMemory = art
@@ -1118,11 +1120,11 @@ function playArt(B, who, idx) {
     return ev
   }
   me.seq.push(art)
-  const combo = me.turnPve ? null : comboFor(me.seq), dmgArts = me.seq.filter(x => x !== 'guard').length
-  let chain = me.turnPve ? (S7 ? 1 + .05 * Math.max(0, (me.pveCount || 1) - 1) : 1) : 1 + Math.min(.32, Math.max(0, dmgArts - 1) * .08) + (combo ? combo.bonus : 0)
+  const combo = me.turnPve && !S7 ? null : comboFor(me.seq), dmgArts = me.seq.filter(x => x !== 'guard').length
+  let chain = me.turnPve ? (S7 ? 1 + Math.min(.35, .07 * Math.max(0, (me.pveCount || 1) - 1)) + (combo ? combo.bonus * .5 : 0) : 1) : 1 + Math.min(.32, Math.max(0, dmgArts - 1) * .08) + (combo ? combo.bonus : 0)
   if (art !== 'guard' && me.chargeNext) { chain *= 1 + me.chargeNext / 100; ev.charged = me.chargeNext; me.chargeNext = 0 }
   if (combo) { ev.combo = combo.name; me.seq = [] }
-  ev.chain = art === 'guard' ? 0 : me.turnPve ? 1 : dmgArts
+  ev.chain = art === 'guard' ? 0 : me.turnPve ? (S7 ? me.pveCount || 1 : 1) : dmgArts
   const pierce = /Ignores Guard/.test(kitTxt(a.card)), kit = PE(a)
   let finishingForm = false, frostEcho = false
   foe.waveArtRunning = ATTACK_ARTS.includes(art)
@@ -1511,7 +1513,7 @@ function playArt(B, who, idx) {
       if (a.violetReady) pasNote(a, 'VIOLET FLASH READY')
     }
   }
-  if (me.turnPve) { me.gauge += art === 'special' ? 30 : 20; me.seq = me.seq.slice(-8) }
+  if (me.turnPve) { me.gauge += art === 'special' ? 30 : 20; if (!S7) me.seq = me.seq.slice(-8) }
   else { me.gauge = Math.min(GAUGE_MAX, me.gauge + (6 + dealt / 90) * (1 + (PE(a).gaugeBoost || 0) / 100)); foe.gauge = Math.min(GAUGE_MAX, foe.gauge + dealt / 140 * (frostEcho ? .5 : 1) * (1 - (d.gaugeDeny || 0) / 100)) }
   if (art === 'special') ev.kit = [...(ev.kit || []), ...kitEffects(me, a)]
   return ev
@@ -3818,7 +3820,7 @@ export function startBattle(stage) {
     const rc = X.tierCol(f.card.r), fx = Math.round((f.card.fx ?? .5) * 100), fy = Math.round((f.card.fy ?? .22) * 100)
     const KIND = { strike: ['PHYSICAL', '#ff3d4a', '#ff9a3a'], blast: ['ENERGY', '#ffb020', '#fff04a'], guard: ['DEFENSE', '#20e0a0', '#a8ffda'], special: ['SIGNATURE', tcol(f.card), '#ffffff'], burst: ['TACTIC', '#ff3b6b', '#ffd0dc'], senzu: ['ITEM', '#3aa83a', '#d8ffb0'], cylinder: ['ITEM', '#c8102e', '#ffd23a'], rumble: ['ITEM', '#ff7ab0', '#ffe0ee'], finger: ['ITEM', '#8a0a2a', '#ffb0c0'], deathnote: ['ITEM', '#111', '#e0e0e0'], hogyoku: ['ITEM', '#7a3aff', '#e0d0ff'], wing: ['ITEM', '#ff9a1a', '#fff0a0'], scroll: ['ITEM', '#c8a050', '#fff3d0'], clock: ['ITEM', '#3a8aff', '#d0e8ff'], charge: ['TACTIC', '#ff9a00', '#ffe2a8'], transfer: ['TACTIC', '#3ab8ff', '#c8ecff'], heal: ['TACTIC', '#2fe0b0', '#c8fff0'], cleanse: ['TACTIC', '#a46bff', '#e8d8ff'] }
     s.hand.forEach((a, i) => {
-      const d = gtArt(f, a) || (s.turnPve && (a === 'strike' || a === 'blast') ? { ...ARTS[a], cost: 0, desc: '+1 Energy · +20% personal gauge' } : s.turnPve && a === 'special' ? { ...ARTS[a], cost: 2, desc: 'Signature · +30% personal gauge' } : ARTS[a]), sp = a === 'special', [kind, c1, c2] = KIND[a], b = document.createElement('button')
+      const d = gtArt(f, a) || (s.turnPve && (a === 'strike' || a === 'blast') ? { ...ARTS[a], cost: 0, desc: S7 ? (a === 'strike' ? 'Chain it · +7% per card this turn' : 'Ranged · chain it for +7% per card') : '+1 Energy · +20% personal gauge' } : s.turnPve && a === 'special' ? { ...ARTS[a], cost: 2, desc: S7 ? 'Signature · 2-turn cooldown after use' : 'Signature · +30% personal gauge' } : ARTS[a]), sp = a === 'special', [kind, c1, c2] = KIND[a], b = document.createElement('button')
       b.className = 'art2 ' + a + (d.item ? ' item' : ''); b.addEventListener('pointerdown', () => { if (b.disabled) return; b.classList.remove('fire'); void b.offsetWidth; b.classList.add('fire') })
       b.style.cssText = `--c1:${c1};--c2:${c2};--rc:${rc};--i:${i - (s.hand.length - 1) / 2};--art:url("${d.item || f.card.url}");--fx:${d.item ? 50 : fx}%;--fy:${d.item ? 50 : fy}%`
       b.innerHTML = `<span class="fr"></span><span class="pic"></span><span class="holo"></span><span class="glints"><i></i><i></i><i></i><i></i></span>
@@ -3914,7 +3916,7 @@ export function startBattle(stage) {
       dzWarning.hidden = !warning
       if (dzWarning.textContent !== warning) dzWarning.textContent = warning
     }
-    if (turnPve) { $a('.ar-end b').textContent = S7 ? 'END' : 'PASS'; $a('.ar-end small').textContent = S7 ? 'TURN · ' + (B.you.pveCount ? 'COMBO ×' + B.you.pveCount : B.you.ki + ' CARRY') : 'TURN'; $a('.ar-end').title = 'Pass your attack and let the enemy act.' }
+    if (turnPve) { $a('.ar-end b').textContent = S7 ? 'END' : 'PASS'; $a('.ar-end small').textContent = S7 ? 'TURN · ' + (B.you.pveCount ? 'CHAIN ×' + B.you.pveCount : B.you.ki + ' CARRY') + ((B.you.s7cd || []).length ? ' · SPECIAL IN ' + Math.min(...B.you.s7cd) : '') : 'TURN'; $a('.ar-end').title = 'Pass your attack and let the enemy act.' }
     $a('.ar-end').disabled = !my
     $a('.ar-turn').textContent = 'TURN ' + B.turn
   }
@@ -3975,7 +3977,7 @@ export function startBattle(stage) {
   function banner(text, sub, col) { const b = document.createElement('div'); b.className = 'mvban'; b.style.setProperty('--bc', col); b.innerHTML = `<small>${sub}</small><b>${text}</b>`; FX().append(b); setTimeout(() => b.remove(), 1300) }
   function chainPop(side, n, combo) {
     const c = document.createElement('div'); c.className = 'chainpop ' + side + (combo ? ' combo' : '')
-    c.innerHTML = combo ? `<small>COMBO</small><b>${combo}</b>` : `<b>${n}</b><small>CHAIN · +${Math.min(32, (n - 1) * 8)}%</small>`
+    c.innerHTML = combo ? `<small>COMBO</small><b>${combo}</b>` : `<b>${n}</b><small>CHAIN · +${S7 ? Math.min(35, (n - 1) * 7) : Math.min(32, (n - 1) * 8)}%</small>`
     FX().append(c); setTimeout(() => c.remove(), 1200); if (combo) sfx('bcharge')
   }
   function turnBanner(text, mine) { const t = document.createElement('div'); t.className = 'tban ' + (mine ? 'you' : 'ai'); t.innerHTML = `<b>${text}</b>`; FX().append(t); setTimeout(() => t.remove(), 1100) }

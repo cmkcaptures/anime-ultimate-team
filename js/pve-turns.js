@@ -2,7 +2,7 @@
 // SEVEN STARS (/next/, window.AUT_NEXT): Energy 4 start / 8 max / +3 per turn, multiple actions per turn, combo.
 export const S7 = (typeof window !== 'undefined' && !!window.AUT_NEXT);
 export const isTurnPve = stage => !stage.live && !stage.pvp;
-export const S7_HP = 1.6, S7_HP_AI = 1.3 // your fighters / enemy fighters
+export const S7_HP = 1.45, S7_HP_AI = 1.2 // your fighters / enemy fighters
 export function installTurnSide(side, player = false, hpMul) {
   side.turnPve = true;
   side.pvePlayer = player;
@@ -40,6 +40,7 @@ export function beginTurnSide(side) {
   side.switched = false;
   side.pveCount = 0;
   side.pveUlt = false;
+  if (S7) { s7TickCooldowns(side); side.seq = []; }
   for (const f of side.team) {
     f.pveIncomingGauge = 0;
     f.pveDodgeGauge = false;
@@ -87,10 +88,38 @@ export function damageTurnGauge(side, fighter, result) {
   }
   fighter.pveGauge = Math.min(100, fighter.pveGauge + gain);
 }
-export function fixedTurnHand(side, arts, rememberGuard = false) {
+// SEVEN STARS arts deck (DBL-style): a 4-card hand drawn from 5 Strike / 4 Blast / 2 Special.
+// Every card played is replaced at once; a Special that was used sits out S7_CD of your turns before it can be drawn again.
+export const S7_DECK = { strike: 5, blast: 4, special: 2 }, S7_HAND = 4, S7_CD = 2;
+function s7DrawOne(side, rand) {
+  if (!side.s7pile || !side.s7pile.length) {
+    const left = { ...S7_DECK };
+    for (const c of side.s7hand) left[c]--;
+    left.special -= (side.s7cd || []).length;
+    side.s7pile = [];
+    for (const [k, v] of Object.entries(left)) for (let i = 0; i < v; i++) side.s7pile.push(k);
+    for (let i = side.s7pile.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [side.s7pile[i], side.s7pile[j]] = [side.s7pile[j], side.s7pile[i]]; }
+    if (!side.s7pile.length) side.s7pile.push('strike');
+  }
+  // a Special still cooling down goes back under the pile
+  let c = side.s7pile.shift(), tries = 0;
+  while (c === 'special' && (side.s7cd || []).length >= S7_DECK.special && tries++ < 12) { side.s7pile.push(c); c = side.s7pile.shift(); }
+  return c;
+}
+export function s7PlayedCard(side, art) {
+  if (!side.s7hand) return;
+  const i = side.s7hand.indexOf(art); if (i < 0) return;
+  side.s7hand.splice(i, 1);
+  if (art === 'special') (side.s7cd = side.s7cd || []).push(S7_CD);
+}
+export function s7TickCooldowns(side) { if (side.s7cd) side.s7cd = side.s7cd.map(t => t - 1).filter(t => t > 0); }
+export function fixedTurnHand(side, arts, rememberGuard = false, rand = Math.random) {
   if (!side.pveItems) side.pveItems = { ...(side.deck || {}) };
   const items = Object.keys(side.pveItems).filter(key => side.pveItems[key] > 0 && arts[key]?.item && key !== 'deathnote');
-  side.hand = ['strike', 'blast', 'special', ...(rememberGuard ? ['guard'] : []), ...items];
+  if (!S7) { side.hand = ['strike', 'blast', 'special', ...(rememberGuard ? ['guard'] : []), ...items]; return; }
+  if (!side.s7hand) side.s7hand = [];
+  while (side.s7hand.length < S7_HAND) side.s7hand.push(s7DrawOne(side, rand));
+  side.hand = [...side.s7hand, ...(rememberGuard ? ['guard'] : []), ...items];
 }
 export function preserveRunHp(side, original) {
   if (!side.turnPve || !original) return side.team.map(f => f.ko ? 0 : Math.min(1, f.hp / f.max));

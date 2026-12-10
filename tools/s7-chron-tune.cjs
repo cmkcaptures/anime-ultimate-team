@@ -35,7 +35,7 @@ const fs = require('fs'), path = require('path'), os = require('os')
     if (stage.ult) B.ai.gauge = Math.max(B.ai.gauge, stage.ult)
     q.refill(B.you); q.refill(B.ai)
     B.you.rngS = seed; B.ai.rngS = seed * 7 + 13
-    const lim = stage.turnLimit || 70
+    const lim = stage.turnLimit ? Math.round(stage.turnLimit * +(process.env.LIMMUL || 1.6)) : 70
     for (let t = 1; t <= lim; t++) for (const who of ['you', 'ai']) {
       if (who === 'ai' && stage.bossAb && t % 3 === 0) for (const f of B.you.team) if (!f.ko) f.hp = Math.max(1, f.hp - Math.round(f.max * .12))
       const me = B[who], foe = B[who === 'you' ? 'ai' : 'you']
