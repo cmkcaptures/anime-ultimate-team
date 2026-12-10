@@ -3874,6 +3874,13 @@ export function startBattle(stage) {
       b.disabled = !my || s.ki < artCost(f, a, s, B.ai) || (a === 'burst' && s.ki < 2)
       { let lp; b.addEventListener('pointerdown', () => { clearTimeout(lp); lp = setTimeout(() => { b.__lp = 1; battleInfo(ov, sp ? f.card.mv : d.name, [sp ? (f.card.tx || []).join(' ') || d.desc : d.desc, 'Cost: ' + (a === 'burst' ? 'all' : artCost(f, a, s, B.ai)) + ' ' + EN()]) }, 450) }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, () => clearTimeout(lp))); b.addEventListener('contextmenu', e => e.preventDefault()) }
       b.onclick = () => { if (b.__lp) { b.__lp = 0; return } doArt(i) }
+      if (S7) { // command deck: cards tilt to the pointer, the Ki tube previews the spend
+        const kiPrev = on => { const c = a === 'burst' ? s.ki : artCost(f, a, s, B.ai), pips = [...ov.querySelectorAll('.ar-ki .kpips i')]; pips.forEach(p => p.classList.remove('spend', 'short')); if (!on) return; if (c > s.ki) pips.slice(s.ki, c).forEach(p => p.classList.add('short')); else pips.slice(Math.max(0, s.ki - c), s.ki).forEach(p => p.classList.add('spend')) }
+        b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; b.style.setProperty('--ry', (x * 22).toFixed(1) + 'deg'); b.style.setProperty('--rx', (-y * 18).toFixed(1) + 'deg'); b.style.setProperty('--hx', Math.round((x + .5) * 100) + '%') })
+        b.addEventListener('pointerenter', () => kiPrev(true)); b.addEventListener('focus', () => kiPrev(true))
+        b.addEventListener('pointerleave', () => { b.style.removeProperty('--rx'); b.style.removeProperty('--ry'); kiPrev(false) }); b.addEventListener('blur', () => kiPrev(false))
+        b.addEventListener('pointerdown', () => { if (!b.disabled) return; b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope') })
+      }
       hand.append(b)
     }) }
     for (const [i, button] of [...hand.children].entries()) {
@@ -3930,6 +3937,7 @@ export function startBattle(stage) {
     if (exNoUlt) u.style.setProperty('display', 'none', 'important'); else u.style.removeProperty('display')
     u.setAttribute('aria-disabled', String(!my || exNoUlt || s.gauge < GAUGE_MAX || (s.turnPve && s.ki < 4))); u.classList.toggle('ready', !exNoUlt && s.gauge >= GAUGE_MAX)
     const ult = signatureUltimate(f, act(B.ai)) || ultOf(f.card)
+    if (S7) { u.style.setProperty('--uart', `url("${new URL(f.card.url, document.baseURI).href}")`); const e2 = $a('.ar-end'); e2.classList.toggle('urge', !!my && !s.hand.some(x => ['strike','blast','special'].includes(x) && artCost(f, x, s, B.ai) <= s.ki) && !(s.gauge >= GAUGE_MAX && s.ki >= 5)) }
     u.style.setProperty('--g', s.gauge / GAUGE_MAX); u.querySelector('small').textContent = s.gauge >= GAUGE_MAX ? (s.turnPve ? ULT_KI + (S7 ? ' KI · ' : ' ENERGY · ') : '') + ult[0] : Math.floor(s.gauge) + '%'; u.title = ult.join(': ')
     if (mission) {
       const counter = $a('.transfer-status'), action = $a('.transfer-action')
