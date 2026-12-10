@@ -995,6 +995,7 @@ export function installS7(ctx) {
   X = ctx
   setTimeout(() => { try { applyPrefs() } catch { } }, 0)
   document.body.classList.add('s7')
+  import('./fest-teaser.js?v=1').then(m => { if (m.teaserDue()) setTimeout(m.playTeaser, 400) }).catch(() => { })
   ctx.PAGES.home = hub
   shellNav()
   ctx.PAGES.team = squad
