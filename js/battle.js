@@ -3766,6 +3766,7 @@ export function startBattle(stage) {
       }))
     }
     const fg = el.querySelector('.fg'), gh = el.querySelector('.gh'), was = parseFloat(fg.style.width)
+    if (S7) { el.dataset.hp = pct > 50 ? 'hi' : pct > 25 ? 'mid' : 'lo'; el.style.setProperty('--hpp', pct / 100) }
     if (fg.style.width !== pct + '%') {
       // DBL-style: the bar drops instantly, a red damage chunk holds while the combo continues, then drains after a short pause
       const drop = !(pct > was)
@@ -3777,7 +3778,7 @@ export function startBattle(stage) {
     if (pct < was - .1) { el.classList.remove('dmgd'); void el.offsetWidth; el.classList.add('dmgd') }
     el.classList.toggle('low', pct < 30)
     { const bn = el.querySelector('.bnum'), from = bn._hp ?? f.hp, to = f.hp; bn._hp = to; cancelAnimationFrame(bn._raf); if (from === to) bn.textContent = to.toLocaleString() + ' / ' + f.max.toLocaleString(); else { const t0 = performance.now(), D = 520; const step = t => { const k = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - k, 3); bn.textContent = Math.round(from + (to - from) * e).toLocaleString() + ' / ' + f.max.toLocaleString(); if (k < 1) bn._raf = requestAnimationFrame(step) }; bn._raf = requestAnimationFrame(step) } }
-    el.querySelector('.battle-ult-readout').textContent = 'ULT ' + Math.floor(s.gauge) + '%'; el.style.setProperty('--g', Math.floor(s.gauge) + '%'); el.style.setProperty('--cc', tcol(f.card))
+    el.querySelector('.battle-ult-readout').textContent = 'ULT ' + Math.floor(s.gauge) + '%'; el.style.setProperty('--g', Math.floor(s.gauge) + '%'); if (S7) { el.style.setProperty('--gn', Math.min(1, s.gauge / GAUGE_MAX)); el.classList.toggle('ult', s.gauge >= GAUGE_MAX) } el.style.setProperty('--cc', tcol(f.card))
     el.querySelector('.be').innerHTML = `⚡ <b>${s.ki}</b>/${s.turnPve ? (S7 ? 10 : 6) : KI_MAX}`
     el.querySelector('.bk').innerHTML = s.team.map(g => `<i class="${g.ko ? 'ko' : ''}"></i>`).join('')
     
