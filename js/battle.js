@@ -815,6 +815,7 @@ function legacyHit(att, def, base, stat, pierce, A, D, kind, ranged = rangedHit(
   }
   const previousHP = def.hp
   if (def.newGenBoss) dmg = Math.min(dmg, Math.ceil(def.max * def.newGenIncomingHitCap))
+  if (def.s7hitCap) { const cap = Math.ceil(def.max * def.s7hitCap); if (dmg > cap) { dmg = cap; if (!def.s7capNote) { def.s7capNote = 1; pasNote(def, 'TOO STRONG · ONE HIT CAN ONLY TAKE ' + Math.round(def.s7hitCap * 100) + '%') } } }
   if (dmg >= def.hp && !ea.antiKit && !mod.sever && rewriteLethalHit(def, D, PE, healHP, pasNote))
     return { dmg: 0, hpDamage: 0, crit: false, mu, miss: 'REJECTED' }
   const hpDamage = Math.min(def.hp, dmg)
@@ -3420,6 +3421,7 @@ export function startBattle(stage) {
   }
   if (stage.rules) for (const f of B.ai.team) { const r = { ...stage.rules }; f.pe = { ...(f.pe || {}), ...r, dmg: ((f.pe || {}).dmg || 0) + (r.dmg || 0), dodge: Math.min(60, ((f.pe || {}).dodge || 0) + (r.dodge || 0)), regen: ((f.pe || {}).regen || 0) + (r.regen || 0) }; if (r.endure) f.endure = (f.endure || 0) + r.endure }
   if (stage.mode === 'redzone') for (const f of B.ai.team) { f.pe = { ...(f.pe || {}) }; for (const k of ['regen', 'teamHeal', 's7heal', 'koHeal', 'drain', 'bigHitHeal', 'ultHeal']) delete f.pe[k] } // Dead Zones: enemies never heal
+  if (stage.hitCap) for (const f of B.ai.team) if (!stage.bossId || f.card.id === stage.bossId) f.s7hitCap = stage.hitCap // Dead Zone bosses: one hit can only take this share of their HP
   if (stage.rules?.ultStart) B.ai.gauge = Math.max(B.ai.gauge, stage.rules.ultStart)
   if (stage.youRules) { const yr = stage.youRules; for (const f of B.you.team) { f.pe = { ...(f.pe || {}) }; for (const [k, v] of Object.entries(yr)) if (k !== 'ultStart' && k !== 'teamDmg') f.pe[k] = typeof v === 'number' && typeof f.pe[k] === 'number' ? f.pe[k] + v : v } if (yr.ultStart) B.you.gauge = Math.max(B.you.gauge, yr.ultStart); if (yr.teamDmg) B.you.teamDmg = (B.you.teamDmg || 0) + yr.teamDmg }
   applyLeader(B.you); applyLeader(B.ai); applyAuras(B.you, 3); applyAuras(B.ai, (stage.level || 1) >= 5 ? 5 : 4); applyLinks(B.you); applyLinks(B.ai)

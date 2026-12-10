@@ -35,6 +35,7 @@ const fs = require('fs'), path = require('path'), os = require('os')
     B.you.kiBonus = B.ai.kiBonus = 0; B.you.pveTurns = 1; B.ai.pveTurns = 1
     R.baselineTurnEnemies(B.ai, { pveFloor: st.n, rules })
     M.s7StageScale(B.ai, { hp, atk })
+    const CAP = process.env.CAP === undefined ? (st.cap ?? Z.cap ?? .2) : +process.env.CAP; if (CAP) for (const f of B.ai.team) if (f.card.id === st.boss) f.s7hitCap = CAP
     B.ai.ki = B.ai.ki + 1
     q.refill(B.you); q.refill(B.ai)
     B.you.rngS = seed; B.ai.rngS = seed * 7 + 13
@@ -51,7 +52,7 @@ const fs = require('fs'), path = require('path'), os = require('os')
   const win = (sq, st, hp, atk) => { let w = 0; for (let i = 1; i <= runs; i++) if (battle(sq, st, hp, atk, i * 101)) w++; return w / runs }
   const thresh = (sq, st, atk) => { if (win(sq, st, 1, atk) < .5) return '<1'; let lo = 1, hi = 1; while (win(sq, st, hi * 2, atk) >= .5 && hi < 64) hi *= 2; lo = hi; hi = hi * 2
     for (let i = 0; i < 7; i++) { const m = (lo + hi) / 2; if (win(sq, st, m, atk) >= .5) lo = m; else hi = m } return +lo.toFixed(2) }
-  const META = ['nx_gohan_ssj2', 'nx_goku_vegeta_buu', 'nx_goku_ssj_rage'], STARTER = ['nx_goku_saiyan', 'nx_vegeta_saiyan', 'nx_piccolo_saiyan']
+  const META = process.env.SQUAD ? process.env.SQUAD.split(',') : ['nx_gohan_ssj2', 'nx_goku_vegeta_buu', 'nx_goku_ssj_rage'], STARTER = ['nx_goku_saiyan', 'nx_vegeta_saiyan', 'nx_piccolo_saiyan']
   const COUNTER = { 1: ['nx_tien', 'nx_piccolo_saiyan', 'nx_gohan_ssj2'], 2: ['nx_goku_ssj_rage', 'nx_goku_vegeta_buu', 'nx_vegeta_namek'],
     3: ['nx_great_ape_vegeta', 'nx_gohan_cape', 'nx_goku_vegeta_buu'], 4: ['nx_trunks_ssj', 'nx_gohan_ssj2', 'nx_goku_ssj_rage'], 5: ['nx_gohan_ssj2', 'nx_trunks_ssj', 'nx_goku_vegeta_buu'] }
   if (process.argv[4]) { const GODS = ['nx_beerus', 'nx_golden_frieza', 'nx_goku_ssjb']; COUNTER[1] = COUNTER[2] = COUNTER[3] = GODS }
