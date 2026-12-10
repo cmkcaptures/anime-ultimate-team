@@ -1,4 +1,4 @@
-import { S7, isTurnPve, installTurnSide, canTurnSwitch, turnSwitchLeaving, beginTurnSide, damageTurnGauge, fixedTurnHand, preserveRunHp, baselineTurnEnemies, choosePveLineup } from './pve-turns.js?v=ki13xbbbb'
+import { S7, isTurnPve, installTurnSide, canTurnSwitch, turnSwitchLeaving, beginTurnSide, damageTurnGauge, fixedTurnHand, preserveRunHp, baselineTurnEnemies, choosePveLineup } from './pve-turns.js?v=ki13xbbbbb'
 import { batchTax, batchDefense, batchTag, batchSpecial, batchUltimate, rewriteLethalHit, batchSupportSpecial } from './first-batch.js?v=balance-pass-1'
 import { chroniclePage } from './chronicle-ui.js?v=s7ch3bb'
 import { superCut, hasSuper } from './super-fx.js?v=s7sig13xyzbcbbbbbbcd'
@@ -3370,7 +3370,7 @@ export function startBattle(stage) {
   const lockedKit = stage.rivalrySetup || (stage.lockedKit && { kit: stage.lockedKit, form: stage.lockedForm })
   if (lockedKit?.kit && yours[0]) yours[0] = rivalryLead(yours[0], lockedKit, X.POOL)
   const B = { you: newSide(yours), ai: newSide(turnPve ? enemyTeam(stage).slice(0, 3) : enemyTeam(stage)), turn: 1, over: false, busy: false, noDeathNote: blocksDeathNote(stage), pvp: !!(stage.live || stage.pvp), deadZone: stage.mode === 'redzone' }
-  if (turnPve) { installTurnSide(B.you, true); installTurnSide(B.ai); B.you.team.forEach((f, i) => { f.pveSourceIndex = stage.pveLineup[i] }); B.you.pveTurns = 1 }
+  if (turnPve) { installTurnSide(B.you, true); installTurnSide(B.ai, false, B.pvp ? 1.6 : 0); B.you.team.forEach((f, i) => { f.pveSourceIndex = stage.pveLineup[i] }); B.you.pveTurns = 1 }
   PASLOG = []
   if (stage.draft) {
     B.you.team.forEach((f, i) => { f.ko = stage.draft.hp[f.pveSourceIndex ?? i] === 0 })
