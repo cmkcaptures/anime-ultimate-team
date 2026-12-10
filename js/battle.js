@@ -955,7 +955,7 @@ function legacyHit(att, def, base, stat, pierce, A, D, kind, ranged = rangedHit(
         ally.guard = 1
       }
       if (ed.jackpot) { def.rage = (def.rage || 0) + ed.jackpot; pasNote(def, 'JACKPOT! FULLY HEALED') } else pasNote(def, 'REVIVED') }
-    else if (S7 && !noSurvive && !mod.noRevive && ed.s7k?.survive && !def.s7survUsed) { def.s7survUsed = 1; def.hp = 1; healHP(def, def.max * (ed.s7k.survive.heal || 0) / 100); { const sv = ed.s7k.survive; if (D && sv.ki) D.ki = Math.min(KI_MAX, D.ki + sv.ki); if (sv.dodgeT) s7addBuff(def, { dodge: 100, t: sv.dodgeT }) } pasNote(def, ed.s7k.survive.name || 'SURVIVED') }
+    else if (S7 && !noSurvive && !mod.noRevive && ed.s7k?.survive && !def.s7survUsed) { def.s7survUsed = 1; def.hp = 1; healHP(def, def.max * (ed.s7k.survive.heal || 0) / 100); { const sv = ed.s7k.survive; if (D && sv.ki) D.ki = Math.min(KI_MAX, D.ki + sv.ki); if (sv.dodgeT) s7addBuff(def, { dodge: 100, t: sv.dodgeT }); if (sv.maxRamp) def.s7on = 99 } pasNote(def, ed.s7k.survive.name || 'SURVIVED') }
     else {
       def.ko = true; att.kos++
       if (ea.curseWarding && def.curseOwner === att.key && A && D && act(A) === att) {
@@ -1718,6 +1718,19 @@ function ultimate(B, who, choice) {
       foe.ki = Math.max(0, (foe.ki || 0) - 2)
       const got = ev.hits.reduce((n, x) => n + (x.dmg || 0), 0); if (got) healHP(a, Math.round(got * .2))
       pasNote(a, 'NEGATIVE KARMA · ENEMY -2 KI')
+      return finish()
+    }
+    if (sig === 'rivalsclash') {
+      // RIVALS' CLASH - SSJ2 Goku's Kamehameha then Majin Vegeta's Big Bang through Guard; scales with turns on the field
+      const on = 1 + Math.min(.36, .06 * (a.s7on || 0))
+      H(d, base * .85 * on, true)
+      if (!d.ko) H(d, base * .85 * on, true)
+      pasNote(a, 'KAMEHAMEHA × BIG BANG · x' + on.toFixed(2))
+      return finish()
+    }
+    if (sig === 'bustercannon') {
+      // BUSTER CANNON - one huge blast; +20% while Trunks is above 70% HP
+      H(d, base * 1.6 * (a.hp / a.max > .7 ? 1.2 : 1), true)
       return finish()
     }
     if (sig === 'tenxkame') {
