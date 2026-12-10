@@ -54,10 +54,12 @@ function sigBlock(c, cls = 'ss-prof-mv') {
 // Small cards load the 300px thumbnail (atg/t/), not the 720x1280 original - ~6x less to download
 // FX: 'off' = still screens (s7-lite), 'on' = full, unset = auto (lite on <=4 cores / <=4GB)
 const fxPref = () => { try { return localStorage.getItem('s7-fx') } catch { return null } }
-const weakDevice = () => window.__s7phone || (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4
+const weakDevice = () => window.__s7phone || (matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 900) || (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4
 const applyFx = () => document.documentElement.classList.toggle('s7-lite', fxPref() === 'off' || (fxPref() !== 'on' && weakDevice()))
 applyFx()
 const turl = u => (u && u.startsWith('atg/') && u.indexOf('/', 4) < 0) ? 'atg/t/' + u.slice(4) : u
+// full art on big screens, light thumbnail on phones (saves memory + decode time)
+const hurl = u => (innerWidth < 700 || document.documentElement.classList.contains('perf-lite')) ? turl(u) : u
 // Cards are drawn by the main game's canvas renderer (cardkit drawCard), so they look like real TCG
 // cards: grade, name over the art, special bar, stat boxes, rarity diamonds. Seven Stars tweaks the
 // face: the role line shows the card TYPE, and the text box shows the PASSIVE where there is one.
@@ -128,7 +130,7 @@ const TIPS = ['RED beats YELLOW · YELLOW beats PURPLE · PURPLE beats GREEN · 
 function scene(sagaId = 'saiyan', arts = []) {
   const art = arts.filter(Boolean).slice(0, 2)
   return `<div class="ss-scene sn-${sagaId}" aria-hidden="true"><div class="sn-sky"></div>
-    ${art.map((c, i) => `<div class="sn-art a${i}" style="background-image:url('${c.url}')"></div>`).join('')}
+    ${art.map((c, i) => `<div class="sn-art a${i}" style="background-image:url('${hurl(c.url)}')"></div>`).join('')}
     <div class="sn-fog f1"></div><div class="sn-fog f2"></div>
     <div class="sn-hills far"></div><div class="sn-hills near"></div><div class="sn-hz"></div></div>`
 }
@@ -766,7 +768,7 @@ function arcScene(lines, done) {
   const ov = document.createElement('div'); ov.className = 'arc-scene'
   const show = () => {
     const [who, text, nm] = lines[i], c = who !== 'Narrator' && byId(who)
-    ov.innerHTML = `${c ? `<i class="arc-sp" style="background-image:url('${c.url}')"></i>` : ''}<div class="arc-box ${c ? '' : 'nar'}"><small>${esc(nm || (c ? c.name : 'NARRATOR')).toUpperCase()}</small><p>${esc(text)}</p><em>TAP ›</em></div>`
+    ov.innerHTML = `${c ? `<i class="arc-sp" style="background-image:url('${hurl(c.url)}')"></i>` : ''}<div class="arc-box ${c ? '' : 'nar'}"><small>${esc(nm || (c ? c.name : 'NARRATOR')).toUpperCase()}</small><p>${esc(text)}</p><em>TAP ›</em></div>`
   }
   ov.onclick = () => { if (++i >= lines.length) { ov.remove(); done() } else show() }
   show(); document.body.append(ov)
@@ -789,7 +791,7 @@ function arcsPage(el) {
   let body
   if (!S7_ARCS_GET().length) body = `<div class="arc-empty glass ch2"><b>STORY ARCS</b><p>New arcs are on the way. Check back soon.</p></div>`
   else if (!A) body = `<div class="arc-list">${S7_ARCS_GET().map(a => { const c = byId(a.cover), n = p[a.id] || 0
-    return `<button class="arc-card glass ch2" data-arc="${a.id}" style="--bc:${a.col || '#ffc83a'}">${c ? `<i style="background-image:url('${c.url}')"></i>` : ''}${a.event ? `<em class="ev-badge">LIVE EVENT · ENDS IN ${evLeft(a)}</em>` : ''}<small>${esc(a.sub || '')}</small><b>${esc(a.name)}</b><span>${n} / ${a.chapters.length} CHAPTERS${n >= a.chapters.length ? ' · CLEARED' : ''}</span></button>` }).join('')}</div>`
+    return `<button class="arc-card glass ch2" data-arc="${a.id}" style="--bc:${a.col || '#ffc83a'}">${c ? `<i style="background-image:url('${hurl(c.url)}')"></i>` : ''}${a.event ? `<em class="ev-badge">LIVE EVENT · ENDS IN ${evLeft(a)}</em>` : ''}<small>${esc(a.sub || '')}</small><b>${esc(a.name)}</b><span>${n} / ${a.chapters.length} CHAPTERS${n >= a.chapters.length ? ' · CLEARED' : ''}</span></button>` }).join('')}</div>`
   else { const n = p[A.id] || 0
     body = `<div class="arc-ch"><button class="arc-back" data-arcback>‹ ALL ARCS</button><h2>${esc(A.name)}</h2>${A.chapters.map((ch, i) => `<button class="arc-row glass ch2 ${i < n ? 'done' : ''} ${i > n ? 'lock' : ''}" data-chap="${i}" ${i > n ? 'aria-disabled="true"' : ''}><em>${i + 1}</em><b>${esc(ch.name)}</b><span>${i < n ? 'CLEARED' : i === n ? 'FIGHT ›' : 'LOCKED'}</span></button>`).join('')}</div>` }
   el.innerHTML = `${scene('saiyan', [])}${layers('STORY ARCS', '#ffc83a')}${topBar('STORY ARCS')}${body}<div class="ss-vig"></div>${bottomNav('battle')}`
@@ -1159,7 +1161,7 @@ function walkout(c) { return new Promise(res => {
   const nm = String(c.name || '').toUpperCase()
   w.innerHTML = `${r === 'X' ? '<i class="supi-ink a"></i><i class="supi-ink b"></i><i class="supi-ink c"></i>' : ''}
     <div class="sc2-bg"><i class="sc2-grad"></i><div class="sc2-type a">${(nm + ' · ').repeat(6)}</div><div class="sc2-type b">${(nm + ' · ').repeat(6)}</div></div>
-    <div class="sc2-panel"><div class="sc2-art" style="background-image:url('${c.url}');background-position:50% ${(c.fy ?? .3) * 100}%"></div><i class="sc2-sweep"></i><i class="sc2-edge"></i></div>
+    <div class="sc2-panel"><div class="sc2-art" style="background-image:url('${hurl(c.url)}');background-position:50% ${(c.fy ?? .3) * 100}%"></div><i class="sc2-sweep"></i><i class="sc2-edge"></i></div>
     <div class="sc2-copy"><div class="sc2-tag"><i></i><span>${r === 'X' ? 'SUPREME PULL' : 'LEGENDARY PULL'}</span></div><div class="sc2-name"><b>${nm}</b></div><div class="sc2-ver">${c.ver || ''}</div><div class="sc2-rule"></div>${r === 'X' && I.line ? `<div class="sc2-line">${I.line}</div>` : ''}</div>
     <i class="sc2-bar t"></i><i class="sc2-bar b"></i><i class="sc2-flash"></i><div class="p2-wo-tap">TAP</div>`
   document.body.append(w)
@@ -1181,7 +1183,7 @@ function summon(el) {
       return `<button class="sm2-tab ${i === SBAN ? 'on' : ''}" data-ban="${i}" style="--bc:${b.col}"><i style="background-image:url('${f ? turl(f.url) : ''}')"></i><b>${b.name}</b><small>${b.tag || b.sub}</small></button>` }).join('')}
       <div class="sm2-soon">MORE BANNERS SOON</div></aside>
     <section class="sm3" style="--bc:${B.col}">
-      <div class="sm3-arts n${Math.min(3, F.length)}">${F.slice(0, 3).map((c, i) => `<div class="sm3-art c-${esc(c.t || 'red')}" style="--i:${i};background-image:url('${c.url}')"><i></i><b class="sm3-c" style="background-image:url('${c.url}')"></b></div>`).join('')}</div>
+      <div class="sm3-arts n${Math.min(3, F.length)}">${F.slice(0, 3).map((c, i) => `<div class="sm3-art c-${esc(c.t || 'red')}" style="--i:${i};background-image:url('${hurl(c.url)}')"><i></i><b class="sm3-c" style="background-image:url('${hurl(c.url)}')"></b></div>`).join('')}</div>
       <div class="sm3-shade"></div>
       <div class="sm3-sparks">${Array.from({ length: 14 }, (_, i) => `<i style="--x:${(i * 41) % 100}%;--d:${(i * .53) % 6}s"></i>`).join('')}</div>
       <header class="sm3-head"><span class="sm3-tag">${B.tag || 'SUMMON'}</span><h2>${B.name}</h2><p>${B.sub}</p></header>
@@ -1301,7 +1303,7 @@ function battles(el) {
   const storyDone = S7_SAGAS.reduce((n, sg) => n + sg.stages.filter(st => p[stageId(sg, st)]).length, 0), storyAll = S7_SAGAS.reduce((n, sg) => n + sg.stages.length, 0)
   const bossLeft = B ? B.tries - (B.me ? B.me.tries : 0) : 0, bc = B && X.BYKEY[B.key]
   const dz = ZS.find(z => (rz[z.id] || []).length < z.stages.length) || ZS[ZS.length - 1], dzDone = dz ? (rz[dz.id] || []).length : 0, dzBoss = dz && byId(dz.stages[dz.stages.length - 1].boss)
-  const tile = (k, cls, title, sub, info, art, badge) => `<button class="bt-t glass ch2 ${cls}" data-ss="${k}">${art ? `<i class="bt-art" style="background-image:url('${art.url}')"></i>` : ''}
+  const tile = (k, cls, title, sub, info, art, badge) => `<button class="bt-t glass ch2 ${cls}" data-ss="${k}">${art ? `<i class="bt-art" style="background-image:url('${hurl(art.url)}')"></i>` : ''}
     <div class="bt-tx"><small>${sub}</small><b>${title}</b><span>${info}</span></div>${badge ? `<em class="ss-badge">${badge}</em>` : ''}</button>`
   el.innerHTML = `${scene('saiyan', bc ? [X.eff(bc)] : [])}${layers('BATTLES', '#ff4a5a')}${topBar('BATTLES')}
     <div class="bt-grid">

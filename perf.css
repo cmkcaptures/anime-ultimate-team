@@ -10,3 +10,11 @@
 .perf-lite .gtile, .perf-lite .g-G.gtile, .perf-lite .g-S.gtile, .perf-lite .g-U.gtile { filter: none !important }
 .perf-lite .cs-c { box-shadow: none !important }
 .perf-lite .uc-band i, .perf-lite .uc-main i { filter: none !important }
+/* ===== Seven Stars lite (phones + weak devices): ambient loops play once then rest, no live blur, lighter glows ===== */
+.perf-lite body.s7 *, .perf-lite body.s7 *::before, .perf-lite body.s7 *::after,
+.s7-lite body.s7 *, .s7-lite body.s7 *::before, .s7-lite body.s7 *::after { animation-iteration-count: 1 !important }
+.perf-lite body.s7 *::before, .perf-lite body.s7 *::after, .s7-lite body.s7 *::before, .s7-lite body.s7 *::after { filter: none !important }
+.perf-lite body.s7 .ar-active::before, .s7-lite body.s7 .ar-active::before { animation: none !important }
+.perf-lite body.s7 .ar-hand .art2, .s7-lite body.s7 .ar-hand .art2 { box-shadow: none !important }
+.perf-lite body.s7 .ar-hand .art2 .holo, .perf-lite body.s7 .ar-hand .art2 .glints, .s7-lite body.s7 .ar-hand .art2 .holo, .s7-lite body.s7 .ar-hand .art2 .glints { display: none !important }
+.perf-lite body.s7 .bct-s .bh .fg, .s7-lite body.s7 .bct-s .bh .fg { box-shadow: none !important }
