@@ -332,6 +332,13 @@ export function drawCard(x, d) {
     x.font = 'italic 900 24px sans-serif'; x.textAlign = 'right'; x.textBaseline = 'alphabetic'; x.fillStyle = '#ffd36a'; x.shadowColor = 'rgba(0,0,0,.95)'; x.shadowBlur = 8; x.fillText('ASCENDED', W - 40, H * .42)
     x.restore()
   }
+  // Seven Stars: the unit's colour owns the frame (rarity metal stays as a thin outer rim) so colour reads at a glance
+  if (typeof window !== 'undefined' && window.AUT_NEXT && TYPE[d.t] && !d.noCol) { x.save()
+    const cc = TYPE[d.t].c[0]; x.lineJoin = 'round'
+    x.beginPath(); x.roundRect(9, 9, W - 18, H - 18, 28); x.lineWidth = 14; x.strokeStyle = cc; x.shadowColor = cc; x.shadowBlur = 18; x.stroke()
+    x.shadowBlur = 0; x.beginPath(); x.roundRect(2.5, 2.5, W - 5, H - 5, 33); x.lineWidth = 5; x.strokeStyle = fg; x.stroke()
+    x.beginPath(); x.roundRect(16.5, 16.5, W - 33, H - 33, 21); x.lineWidth = 2; x.strokeStyle = 'rgba(255,255,255,.55)'; x.stroke()
+    x.restore() }
 }
 
 // ---- small card images for menus, cached per card + awakening level ----
@@ -340,7 +347,7 @@ const SMALL = innerWidth < 700
 const bucket = w => SMALL ? (w <= 300 ? 220 : w <= 460 ? 380 : 480) : w <= 260 ? 260 : w <= 440 ? 440 : w <= 560 ? 560 : 720
 // Seven Stars has its own rarity names (Warrior / Super / Legendary)
 if (typeof window !== 'undefined' && window.AUT_NEXT) { TIER.R.name = 'WARRIOR'; TIER.L.name = 'SUPER'; TIER.M.name = 'LEGENDARY' }
-const sig = c => [window.AUT_NEXT ? 'g7' : 'g1', c.nocut ? 'n' : '', c.ascended || 0, c.key, c.url, c.dia || 0, c.lv || 0, c.maxed || 0, c.ovr, c.name, c.ver, c.r, c.fx, c.fy, c.fit, c.z, c.mv, c.role, c.pas && c.pas.d, c.total, c.awoke || 0, (c.st || []).join(',')].join('|')
+const sig = c => [window.AUT_NEXT ? 'g8' : 'g1', c.nocut ? 'n' : '', c.ascended || 0, c.key, c.url, c.dia || 0, c.lv || 0, c.maxed || 0, c.ovr, c.name, c.ver, c.r, c.fx, c.fy, c.fit, c.z, c.mv, c.role, c.pas && c.pas.d, c.total, c.awoke || 0, (c.st || []).join(',')].join('|')
 // one render at a time, yielding to the browser between cards so scrolling stays smooth
 let QUEUE = Promise.resolve()
 const idle = () => new Promise(r => (window.requestIdleCallback ? requestIdleCallback(() => r(), { timeout: 120 }) : setTimeout(r, 16)))

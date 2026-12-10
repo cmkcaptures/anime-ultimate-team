@@ -565,3 +565,7 @@ html body #arena#arena#arena#arena#arena#arena.bx2.s7-ar.v3.battle-redesign.bc .
 html body #arena#arena#arena#arena#arena#arena.bx2.s7-ar.v3.battle-redesign.bc .mat .ar-side .ar-active::before { content: ""; position: absolute; inset: -14% -22%; z-index: -1; pointer-events: none; background: radial-gradient(closest-side, color-mix(in srgb, var(--uc) 70%, transparent), color-mix(in srgb, var(--uc) 25%, transparent) 60%, transparent); filter: blur(1.5vh); animation: s7Aura 2.6s ease-in-out infinite }
 @keyframes s7Aura { 50% { opacity: .6; transform: scale(1.05) } }
 html body #arena#arena#arena#arena#arena#arena.bx2.s7-ar .ar-active .s7-colbadge { top: -2.4vh; padding: .7vh 2.6vh; font-size: 2.6vh }
+/* hand cards carry the active fighter's colour */
+html body #arena#arena#arena#arena#arena#arena.bx2.s7-ar .ar-hand .art2 { outline: .45vh solid var(--uc) !important; outline-offset: -.1vh; box-shadow: 0 0 2.2vh color-mix(in srgb, var(--uc) 70%, transparent) !important }
+html body #arena#arena#arena#arena#arena#arena.bx2.s7-ar .ar-hand .art2[disabled] { outline-color: color-mix(in srgb, var(--uc) 45%, #222) !important; box-shadow: none !important }
+html body #arena#arena#arena.bx2.s7-ar .ar-hand .art2 .s7-hcol { position: absolute; z-index: 6; top: .5vh; left: .5vh; padding: .25vh .9vh; background: var(--uc); color: #0a0a10; font: italic 900 1.3vh/1 var(--disp); letter-spacing: .1em; clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%); pointer-events: none }

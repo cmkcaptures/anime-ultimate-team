@@ -3892,8 +3892,8 @@ export function startBattle(stage) {
     s.hand.forEach((a, i) => {
       const d = gtArt(f, a) || (s.turnPve && (a === 'strike' || a === 'blast') ? { ...ARTS[a], cost: 0, desc: S7 ? (a === 'strike' ? 'Chain it · +7% per card this turn' : 'Ranged · chain it for +7% per card') : '+1 Energy · +20% personal gauge' } : s.turnPve && a === 'special' ? { ...ARTS[a], cost: 2, desc: S7 ? 'Signature · 2-turn cooldown after use' : 'Signature · +30% personal gauge' } : ARTS[a]), sp = a === 'special', [kind, c1, c2] = KIND[a], b = document.createElement('button')
       b.className = 'art2 ' + a + (d.item ? ' item' : ''); b.addEventListener('pointerdown', () => { if (b.disabled) return; b.classList.remove('fire'); void b.offsetWidth; b.classList.add('fire') })
-      b.style.cssText = `--c1:${c1};--c2:${c2};--rc:${rc};--i:${i - (s.hand.length - 1) / 2};--art:url("${d.item || f.card.url}");--fx:${d.item ? 50 : fx}%;--fy:${d.item ? 50 : fy}%`
-      b.innerHTML = `<span class="fr"></span><span class="pic"></span><span class="holo"></span><span class="glints"><i></i><i></i><i></i><i></i></span>
+      b.style.cssText = `--uc:${tcol(f.card)};--c1:${c1};--c2:${c2};--rc:${rc};--i:${i - (s.hand.length - 1) / 2};--art:url("${d.item || f.card.url}");--fx:${d.item ? 50 : fx}%;--fy:${d.item ? 50 : fy}%`
+      b.innerHTML = `<span class="fr"></span><span class="pic"></span>${S7 ? `<span class="s7-hcol">${String(tname(f.card) || "").toUpperCase()}</span>` : ""}<span class="holo"></span><span class="glints"><i></i><i></i><i></i><i></i></span>
         <span class="gem"><b>${a === 'burst' ? 'ALL' : artCost(f, a, s, B.ai)}</b></span><span class="kind">${kind}</span>
         <span class="sym">${ICON[a] || `<b class="tac-ic">${TAC_ICON[a]}</b>`}</span>
         <span class="plate"><b>${sp ? f.card.mv : d.name}</b><small>${sp ? (isAoe(f.card) ? 'HITS ALL ENEMIES' : 'MASSIVE SINGLE HIT') : d.desc.toUpperCase()}</small></span>`
