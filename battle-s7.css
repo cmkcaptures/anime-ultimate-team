@@ -539,3 +539,17 @@ html body #arena#arena#arena.bx2.s7-ar .bc-ko b { animation: koSlam .45s cubic-b
 html body #arena#arena#arena.bx2.s7-ar .bc-ko small { animation: koTxt .4s .3s both !important; opacity: 1 !important }
 html body #arena#arena#arena.bx2.s7-ar .bc-ko::before { animation: none !important; opacity: 1 !important }
 html body #arena#arena#arena.bx2.s7-ar .bc-ko .ko-por { width: 34vh }
+/* ===== unit colour identity ===== */
+html body #arena#arena#arena.bx2.s7-ar .mat .ar-side .ar-active { outline: .55vh solid var(--uc, #fff) !important; outline-offset: .2vh; box-shadow: 0 0 3.5vh color-mix(in srgb, var(--uc, #fff) 75%, transparent), 0 0 0 .9vh color-mix(in srgb, var(--uc, #fff) 25%, transparent) !important; border-radius: 1vh }
+html body #arena#arena#arena.bx2.s7-ar .ar-active .s7-colbadge { position: absolute; z-index: 8; top: -1.6vh; left: 50%; translate: -50% 0; padding: .45vh 1.8vh; background: var(--uc); color: #0a0a10; font: italic 900 2vh/1 var(--disp); letter-spacing: .12em; clip-path: polygon(8% 0, 100% 0, 92% 100%, 0 100%); box-shadow: 0 0 2vh var(--uc); pointer-events: none }
+html body #arena#arena#arena.bx2.s7-ar.v3.battle-redesign.bc .bct-s .bp { box-shadow: 0 0 0 .45vh var(--uc, #fff), 0 0 2.4vh var(--uc, #fff) !important }
+html body #arena#arena#arena.bx2.s7-ar.v3.battle-redesign.bc .bct-s .bh { border-bottom: .5vh solid var(--uc, #fff) !important }
+html body #arena#arena#arena.bx2.s7-ar.v3.battle-redesign.bc .bct-s .bn b::after { content: attr(data-x); }
+html body #arena#arena#arena.bx2.s7-ar .ar-bench .bslot:not(.ko) { box-shadow: 0 0 0 .35vh var(--cc, #fff), 0 0 1.6vh var(--cc, #fff) !important }
+/* matchup arrow between the two fighters */
+html body #arena#arena#arena.bx2.s7-ar .bct-vs .s7-mu { position: absolute; top: calc(100% + 1vh); left: 50%; translate: -50% 0; display: grid; justify-items: center; gap: .3vh; padding: .5vh 1.4vh; background: #000c; border: 1px solid currentColor; white-space: nowrap; transition: color .4s }
+html body #arena#arena#arena.bx2.s7-ar .bct-vs .s7-mu b { font: 900 2.6vh/1 var(--disp) }
+html body #arena#arena#arena.bx2.s7-ar .bct-vs .s7-mu small { font: 800 1.2vh/1 var(--ui); letter-spacing: .25em }
+html body #arena#arena#arena.bx2.s7-ar .bct-vs .s7-mu.adv { color: #4cf08a; text-shadow: 0 0 1.2vh #4cf08a }
+html body #arena#arena#arena.bx2.s7-ar .bct-vs .s7-mu.dis { color: #ff4a5a; text-shadow: 0 0 1.2vh #ff4a5a }
+html body #arena#arena#arena.bx2.s7-ar .bct-vs .s7-mu.even { color: #c8d0e0 }

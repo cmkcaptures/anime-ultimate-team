@@ -4005,7 +4005,15 @@ export function startBattle(stage) {
     $a('.ar-end').disabled = !my
     $a('.ar-turn').textContent = 'TURN ' + B.turn
   }
-  function draw() { syncReworkMatchup(B.you, B.ai); hud('ai', B.ai); hud('you', B.you); field('ai', B.ai); field('you', B.you); controls(); bcHud('ai', B.ai); bcHud('you', B.you) }
+  function s7Colours() { // colour identity: frame, badge, HP edge + live matchup arrow
+    for (const side of ['you', 'ai']) { const f = act(B[side]); if (!f) continue; const col = tcol(f.card), nm = String(tname(f.card) || '').toUpperCase()
+      for (const el of [ov.querySelector(`.mat .ar-side.${side}`), $a('.bct-s.' + side)]) if (el) { el.style.setProperty('--uc', col); el.dataset.col = nm }
+      const a = ov.querySelector(`.mat .ar-side.${side} .ar-active`); if (a) { let bd = a.querySelector('.s7-colbadge'); if (!bd) { bd = document.createElement('i'); bd.className = 's7-colbadge'; a.append(bd) } bd.textContent = nm } }
+    const vs = ov.querySelector('.bct-vs'); if (!vs || !act(B.you) || !act(B.ai)) return
+    let m = vs.querySelector('.s7-mu'); if (!m) { m = document.createElement('div'); m.className = 's7-mu'; vs.append(m) }
+    const mu = matchup(act(B.you), act(B.ai)), them = matchup(act(B.ai), act(B.you)), k = mu > 1 ? 'adv' : them > 1 ? 'dis' : 'even'
+    m.className = 's7-mu ' + k; m.innerHTML = k === 'adv' ? '<b>▶</b><small>ADVANTAGE</small>' : k === 'dis' ? '<b>◀</b><small>DISADVANTAGE</small>' : '<b>=</b><small>NEUTRAL</small>' }
+  function draw() { if (S7) s7Colours(); syncReworkMatchup(B.you, B.ai); hud('ai', B.ai); hud('you', B.you); field('ai', B.ai); field('you', B.you); controls(); bcHud('ai', B.ai); bcHud('you', B.you) }
 
   function inspect(f, side, onSwitch) {
     if (B.busy && !onSwitch) { }
