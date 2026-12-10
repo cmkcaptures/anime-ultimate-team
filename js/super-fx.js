@@ -872,6 +872,90 @@ export const SIG = {
         if (blow > .08) { const n = ease.back(seg(p, .8, .88)), f = 1 - seg(p, .94, 1)
           E.text("RIVALS' CLASH!!", W * .5, H * .26, Math.min(150, W * .1) * n, GLD, a * f, -.05)
           E.text('BLOOD RIVALS', W * .5, H * .26 + Math.min(100, W * .07) * n, Math.min(46, W * .035) * n, WHITE, a * f * .9, -.05) } } } },
+  nx_trunks_future_rage: { col: '#ffd23a', long: 1, clearTitle: true, quote: '"You took everything from me!!"', timeline: { cut: 420, atk: 2100, hit: 6600, out: 8000, end: 8600 },
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // a lost future cracks open behind him, two golden suns in his palms slam together, and a Final Flash wipes the screen
+      const g = E.g, GLD = [255, 210, 60], AMB = [255, 150, 30], HOT = [255, 252, 225], ASH = [120, 110, 140], BLU = [120, 190, 255]
+      const ruin = ease.out(seg(p, 0, .14)), spread = ease.out(seg(p, .14, .42)), clap = ease.inout(seg(p, .42, .5)), fire = ease.out(seg(p, .5, .78)), blow = ease.out(seg(p, .78, 1))
+      const sh = (fire > 0 && blow <= 0 ? 12 + 16 * fire : 0) + (blow > 0 && blow < .3 ? 30 * (1 - blow / .3) : 0) + (clap > .8 && fire <= 0 ? 20 : 0), ox = (R() - .5) * sh, oy = (R() - .5) * sh
+      const hx = cx + ox, hy = cy + oy
+      // 1 · the ruined future: grey cracks spread across a dark screen, ash drifts up, his rage line
+      if (p < .5) { const k = a * (1 - seg(p, .4, .5))
+        g.globalCompositeOperation = 'source-over'; g.fillStyle = rgba([10, 8, 16], .55 * ruin * k); g.fillRect(0, 0, W, H)
+        for (let i = 0; i < 3; i++) if (R() < .5 * ruin) E.bolt(R() * W, R() < .5 ? 0 : H, hx + (R() - .5) * W * .3, hy + (R() - .5) * H * .3, ASH, .55 * k, 10, 26)
+        for (let i = 0; i < 4; i++) E.add({ x: R() * W, y: H + 10, vx: (R() - .5) * 2, vy: -3 - R() * 4, s: 1.6 + R() * 2, d: .012, f: 1, c: R() < .3 ? AMB : ASH })
+        if (p < .16) E.text('YOU TOOK EVERYTHING…', W * .5, H * .24, Math.min(84, W * .062) * ease.back(seg(p, .01, .07)), ASH, k, -.04) }
+      // 2 · arms flung wide: a gold orb in each palm, lightning arcing between them across his body
+      if (spread > 0 && fire <= 0) { const k = a, gap = W * .3 * (1 - clap), lx = hx - gap, rx = hx + gap, r = H * (.035 + .06 * spread)
+        E.aura(hx, hy, H * .34, H * .66, GLD, t, k * spread * .75); E.aura(hx, hy, H * .24, H * .5, AMB, t + 300, k * spread * .5)
+        for (const x of [lx, rx]) { E.orb(x, hy, r * 1.6, AMB, k * .6); E.orb(x, hy, r, GLD, k * .85); E.orb(x, hy, r * .45, HOT, k)
+          if (R() < .25) E.ring(x, hy, r * 1.4, 10, GLD, 5, .7 * k)
+          for (let i = 0; i < 5; i++) { const an = R() * 6.283, d = H * (.12 + R() * .16); E.add({ x: x + Math.cos(an) * d, y: hy + Math.sin(an) * d, vx: -Math.cos(an) * 10, vy: -Math.sin(an) * 10, s: 2.2, d: .05, f: 1, c: R() < .3 ? HOT : GLD }) } }
+        if (clap <= 0 && R() < .7) E.bolt(lx, hy, rx, hy + (R() - .5) * H * .1, R() < .5 ? GLD : HOT, .8 * k, 12, 26)
+        if (R() < .4) E.bolt(hx + (R() - .5) * W * .5, -10, hx + (R() - .5) * H * .2, hy - H * .2, GLD, .6 * k, 8, 22)
+        const n = ease.back(seg(p, .16, .24)); E.text('FINAL…', W * .5, H * .24, Math.min(120, W * .09) * n, GLD, k * (1 - clap), -.05)
+        if (clap > 0) { E.ring(hx, hy, H * .25 * clap, 26, HOT, 12, (1 - clap * .5) * k); E.text('FLASH!!', W * .5, H * .24, Math.min(160, W * .12) * ease.back(clap), HOT, k, -.06) } }
+      // 3 · the Final Flash: a wall of gold light from his palms to the far edge, thick enough to fill the screen
+      if (fire > 0 && blow < 1) { const k = a * (1 - blow), len = Math.max(W * .4, (W + 80 - hx) * Math.min(1, fire * 2.2)), base = H * (.2 + .2 * fire)
+        E.beam(hx, hy, len, base, t, k, [[2.2, AMB, .25], [1.6, GLD, .45], [1.05, [255, 230, 130], .6], [.6, HOT, .85], [.25, WHITE, 1]])
+        E.orb(hx, hy, base * .9, GLD, k * .8); E.orb(hx, hy, base * .5, HOT, k)
+        for (let i = 0; i < 14; i++) { const y = hy + (R() - .5) * base * 2.2; E.add({ x: hx + R() * len, y, vx: 30 + R() * 30, vy: (R() - .5) * 4, s: 2 + R() * 2, d: .04, f: .98, c: R() < .4 ? HOT : GLD }) }
+        if (R() < .5) E.bolt(hx + R() * len, hy - base * 1.2, hx + R() * len, hy + base * 1.2, BLU, .5 * k, 8, 20)
+        g.globalCompositeOperation = 'lighter'; g.fillStyle = rgba(GLD, .18 * fire * k); g.fillRect(0, 0, W, H)
+        E.text('HAAAAAAAAA!!', W * .5, H * .2, Math.min(130, W * .1) + 8 * Math.sin(t * .05), HOT, k * Math.min(1, fire * 4), (R() - .5) * .04) }
+      // 4 · impact: the screen whites out gold, rings tear outward, title slams in
+      if (blow > 0) { const R2 = H * 2 * blow
+        E.orb(tx, ty, R2 * .5, GLD, a * (1 - blow) * .9); E.orb(tx, ty, R2 * .3, HOT, a * (1 - blow))
+        E.ring(tx, ty, R2 * .6, 28, AMB, 18, (1 - blow) * a); E.ring(tx, ty, R2 * .45, 22, GLD, 12, (1 - blow) * a); E.ring(tx, ty, R2 * .3, 16, HOT, 8, (1 - blow) * a)
+        E.rays(tx, ty, GLD, a * (1 - blow), t, 120)
+        if (blow < .5) E.burst(tx, ty, R() < .5 ? GLD : HOT, 12, 34, 3.6)
+        g.globalCompositeOperation = 'lighter'; g.fillStyle = rgba(HOT, .85 * Math.max(0, 1 - blow * 3.5) * a); g.fillRect(0, 0, W, H)
+        if (blow > .08) { const n = ease.back(seg(p, .8, .88)), f = 1 - seg(p, .94, 1)
+          E.text('FINAL FLASH!!', W * .5, H * .26, Math.min(160, W * .11) * n, GLD, a * f, -.05)
+          E.text('RAGE OF A LOST FUTURE', W * .5, H * .26 + Math.min(100, W * .07) * n, Math.min(42, W * .032) * n, WHITE, a * f * .9, -.05) } } } },
+  nx_goku_ssb_kaioken: { col: '#b04aff', long: 1, clearTitle: true, quote: '"My body can’t take this for long!!"', timeline: { cut: 420, atk: 2200, hit: 6800, out: 8200, end: 8800 },
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // blue aura, then the Kaioken explodes over it stage by stage (x2 to x20), body cracking with strain, then a blue Kamehameha wrapped in a red spiral
+      const g = E.g, BLU = [70, 190, 255], CY = [150, 235, 255], RED = [255, 40, 60], MAG = [255, 60, 170], HOT = [255, 245, 250]
+      const blue = ease.out(seg(p, 0, .12)), kai = seg(p, .12, .44), kame = ease.out(seg(p, .44, .56)), fire = ease.out(seg(p, .56, .8)), blow = ease.out(seg(p, .8, 1))
+      const STG = ['×2', '×3', '×4', '×10', '×20'], si = Math.min(4, Math.floor(kai * 5)), sub = (kai * 5) % 1
+      const sh = (kai > 0 && kame <= 0 ? 4 + si * 4 : 0) + (fire > 0 && blow <= 0 ? 18 : 0) + (blow > 0 && blow < .3 ? 30 * (1 - blow / .3) : 0), ox = (R() - .5) * sh, oy = (R() - .5) * sh
+      const hx = cx + ox, hy = cy + oy
+      // 1 · Super Saiyan Blue: a calm cyan aura
+      if (p < .56) E.aura(hx, hy, H * .3, H * .6, BLU, t, a * blue * (kai > 0 ? .6 : .8))
+      if (p < .12) E.text('SUPER SAIYAN BLUE', W * .5, H * .24, Math.min(80, W * .06) * ease.back(seg(p, .01, .06)), CY, a, -.04)
+      // 2 · Kaioken stacks: each stage a bigger red flare, screen pulse, the multiplier slams bigger every time, strain cracks
+      if (kai > 0 && kame <= 0) { const k = a, lvl = (si + 1) / 5
+        E.aura(hx, hy, H * (.32 + .1 * lvl), H * (.62 + .2 * lvl), RED, t, k * (.5 + .4 * lvl)); E.aura(hx, hy, H * .26, H * .5, MAG, t + 200, k * .35 * lvl)
+        if (sub < .18) { E.ring(hx, hy, H * (.2 + .6 * sub / .18), 18 + si * 6, RED, 10, (1 - sub / .18) * k); g.globalCompositeOperation = 'lighter'; g.fillStyle = rgba(RED, .28 * (1 - sub / .18) * k); g.fillRect(0, 0, W, H) }
+        E.text('KAIOKEN', W * .5, H * .17, Math.min(70, W * .05), RED, k, -.03)
+        E.text(STG[si] + '!!', W * .5, H * .29, Math.min(110 + si * 24, W * (.08 + si * .018)) * ease.back(Math.min(1, sub * 4)), si === 4 ? HOT : RED, k, (R() - .5) * .03 * si)
+        for (let i = 0; i < 2 + si * 2; i++) if (R() < .6) E.bolt(hx + (R() - .5) * H * .3, hy + (R() - .5) * H * .5, hx + (R() - .5) * H * .5, hy + (R() - .5) * H * .6, R() < .5 ? RED : HOT, .7 * k, 6, 18)
+        for (let i = 0; i < 4 + si * 2; i++) E.add({ x: hx + (R() - .5) * H * .4, y: hy + H * .3, vx: (R() - .5) * 3, vy: -8 - R() * 10 * lvl, s: 2 + R() * 2, d: .03, f: 1, c: R() < .5 ? RED : MAG }) }
+      // 3 · Kamehameha charge: a blue orb in red flame cupped at his side
+      if (kame > 0 && fire <= 0) { const k = a, ox2 = hx - H * .12, r = H * (.05 + .08 * kame)
+        E.aura(hx, hy, H * .42, H * .8, RED, t, k * .8)
+        E.orb(ox2, hy, r * 1.8, RED, k * .6); E.orb(ox2, hy, r, BLU, k * .9); E.orb(ox2, hy, r * .45, HOT, k)
+        E.ring(ox2, hy, r * 1.3, 10, MAG, 6, .7 * k)
+        for (let i = 0; i < 8; i++) { const an = R() * 6.283, d = H * (.14 + R() * .18); E.add({ x: ox2 + Math.cos(an) * d, y: hy + Math.sin(an) * d, vx: -Math.cos(an) * 12, vy: -Math.sin(an) * 12, s: 2.4, d: .05, f: 1, c: R() < .5 ? RED : BLU }) }
+        E.text('KA… ME… HA… ME…', W * .5, H * .24, Math.min(100, W * .075), CY, k, -.04) }
+      // 4 · the beam: blue core, red Kaioken spiral twisting around it, the screen strobing red/blue
+      if (fire > 0 && blow < 1) { const k = a * (1 - blow), len = Math.max(W * .4, (W + 80 - hx) * Math.min(1, fire * 2.4)), base = H * (.16 + .12 * fire)
+        E.beam(hx, hy, len, base, t, k, [[2.3, RED, .3], [1.6, MAG, .35], [1.1, BLU, .6], [.6, CY, .8], [.25, WHITE, 1]])
+        for (let i = 0; i < 26; i++) { const u = i / 26, x = hx + u * len, ph = t * .02 + u * 18
+          for (const sgn of [1, -1]) E.orb(x, hy + Math.sin(ph) * base * 1.3 * sgn, H * .018, RED, k * .8) }
+        E.orb(hx, hy, base * .9, BLU, k * .8); E.orb(hx, hy, base * .5, HOT, k)
+        if (R() < .6) E.bolt(hx + R() * len, hy - base * 1.4, hx + R() * len, hy + base * 1.4, RED, .7 * k, 8, 22)
+        g.globalCompositeOperation = 'lighter'; g.fillStyle = rgba(Math.sin(t * .04) > 0 ? RED : BLU, .14 * k); g.fillRect(0, 0, W, H)
+        E.text('HAAAAAAAAA!!', W * .5, H * .2, Math.min(130, W * .1) + 8 * Math.sin(t * .05), HOT, k * Math.min(1, fire * 4), (R() - .5) * .04) }
+      // 5 · impact
+      if (blow > 0) { const R2 = H * 2 * blow
+        E.orb(tx, ty, R2 * .5, RED, a * (1 - blow) * .8); E.orb(tx, ty, R2 * .35, BLU, a * (1 - blow) * .8); E.orb(tx, ty, R2 * .2, HOT, a * (1 - blow))
+        E.ring(tx, ty, R2 * .6, 28, RED, 18, (1 - blow) * a); E.ring(tx, ty, R2 * .45, 22, BLU, 12, (1 - blow) * a); E.ring(tx, ty, R2 * .3, 16, MAG, 8, (1 - blow) * a)
+        E.rays(tx, ty, RED, a * (1 - blow) * .9, t, 120)
+        if (blow < .5) E.burst(tx, ty, R() < .5 ? RED : BLU, 12, 34, 3.6)
+        g.globalCompositeOperation = 'lighter'; g.fillStyle = rgba(HOT, .8 * Math.max(0, 1 - blow * 3.5) * a); g.fillRect(0, 0, W, H)
+        if (blow > .08) { const n = ease.back(seg(p, .82, .9)), f = 1 - seg(p, .95, 1)
+          E.text('×20 KAMEHAMEHA!!', W * .5, H * .26, Math.min(150, W * .1) * n, RED, a * f, -.05)
+          E.text('SUPER SAIYAN BLUE · KAIOKEN', W * .5, H * .26 + Math.min(100, W * .07) * n, Math.min(40, W * .03) * n, CY, a * f * .9, -.05) } } } },
   nx_omega_shenron: { col: '#b45aff', long: 1, clearTitle: true, quote: '"I am the strongest being in the universe!"', timeline: { cut: 420, atk: 1900, hit: 5400, out: 6600, end: 7200 },
     draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // every Dragon Ball's negative energy pulled into one black-violet sun overhead, then thrown down
       const PU = [180, 90, 255], TL = [60, 230, 210], DK = [40, 0, 60], HOT = [240, 215, 255]

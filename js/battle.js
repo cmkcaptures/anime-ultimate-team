@@ -81,7 +81,7 @@ export const leadHits = (lead, c) => !!(lead && c && lead.cats.some(k => k === c
 const ROLE_TAG = { FIGHTER: 'Fighters', TANK: 'Tanks', SHOOTER: 'Shooters', ASSASSIN: 'Assassins', SUPPORT: 'Supports' }
 // Seven Stars categories (tags). Cards list theirs in card.cat; Leader Skill = card.lead (Dokkan-style),
 // Z Ability = card.aura (Legends-style: buffs allies with that tag, scaled by the card's diamonds).
-export const S7_CATS = ['Saiyans', 'Hybrid Saiyans', 'Earthlings', 'Majin', 'Gods', 'Namekians', 'Movie Bosses', 'Androids', 'Future Fighters', 'Daima', 'Dragon Ball', 'Fused Fighters', 'Kids', 'Regeneration', 'Son Family', 'Vegeta Family', 'Universe Reps', 'GT', 'Otherworld Fighters', 'Girls', 'Frieza Force', 'Movie Made', 'Powerful Opponent', 'Frost Demons', 'Movie Heroes', 'Pride Troopers', 'Final Three', 'Shadow Dragons']
+export const S7_CATS = ['Saiyans', 'Hybrid Saiyans', 'Earthlings', 'Majin', 'Gods', 'Namekians', 'Movie Bosses', 'Androids', 'Future Fighters', 'Daima', 'Dragon Ball', 'Fused Fighters', 'Kids', 'Regeneration', 'Son Family', 'Vegeta Family', 'Universe Reps', 'GT', 'Girls', 'Frieza Force', 'Movie Made', 'Powerful Opponent', 'Frost Demons', 'Movie Heroes', 'Final Three']
 export const AURA_PCT = (typeof window !== 'undefined' && !!window.AUT_NEXT) ? { 3: 6, 4: 8, 5: 10, 6: 12, 7: 15 } : { 3: 3, 4: 4, 5: 5, 6: 7, 7: 10 }, AURA_CAP = (typeof window !== 'undefined' && !!window.AUT_NEXT) ? 60 : 40
 export const tagsOf = c => ['S:' + c.anime, c.faction, ...(c.cat || []), ...(c.arch || []), ROLE_TAG[c.role] || 'Fighters']
 export const auraHits = (src, c) => !!(src && c && src.aura && src.aura.some(t => tagsOf(c).includes(t)))
@@ -1849,6 +1849,21 @@ function ultimate(B, who, choice) {
       H(d, base * 1.7 * (low ? 1.5 : 1), true)
       foe.ki = Math.max(0, (foe.ki || 0) - 3)
       pasNote(a, (low ? 'NO ENERGY LEFT · +50% · ' : '') + 'ENEMY -3 KI')
+      return finish()
+    }
+    if (sig === 'tfinalflash') {
+      // FINAL FLASH (Future Trunks, rage) - one huge beam through Guard; +30% for every fallen ally (max +60%)
+      const fall = Math.min(2, me.team.filter(f => f.ko && f !== a).length)
+      H(d, base * 1.45 * (1 + .3 * fall), true)
+      pasNote(a, fall ? 'RAGE OF A LOST FUTURE · +' + (30 * fall) + '%' : 'FINAL FLASH')
+      return finish()
+    }
+    if (sig === 'kaioken20') {
+      // x20 KAIOKEN KAMEHAMEHA - two beams through Guard, costs Goku 10% HP
+      H(d, base * .85, true)
+      if (!d.ko) H(d, base * .85, true)
+      a.hp = Math.max(1, a.hp - Math.round(a.max * .1))
+      pasNote(a, 'KAIOKEN ×20 · -10% HP')
       return finish()
     }
     if (sig === 'finalflash') {
