@@ -4,7 +4,7 @@ import { thumbURL } from './cardkit.js?v=s7b8'
 import { GEAR_BASES, TIERS as GEAR_TIERS, gearIcon } from './gear.js?v=s7g3bbb'
 import { gearFrameURL, GEAR_CLIP } from './gear-frame.js?v=claude-unique-1'
 import { superCut } from './super-fx.js?v=s7sig13xyzbcbbbbb'
-import { CHRONICLES, chronById, ENDING_COUNT, BOSS_AB } from './chronicle.js?v=s7ch4b'
+import { CHRONICLES, chronById, ENDING_COUNT, BOSS_AB } from './chronicle.js?v=s7ch4bb'
 import { S7_ARCS as S7_ARCS_ALL, arcProgress, clearChapter, evLive } from './s7-arcs.js?v=a1bbbb'
 import { S7_SAGAS, stageId, storyProgress, clearStage, sagaCleared, sagaOpen, stageOpen } from './s7-story.js?v=s7c4bbbb'
 
@@ -1300,7 +1300,7 @@ function battles(el) {
       ${tile('deadzone', 'dz', 'DEAD ZONE', 'THE HARDEST FIGHTS', dz ? dz.name.toUpperCase() + ' · ' + dzDone + ' / ' + dz.stages.length : 'LOCKED', dzBoss)}
       ${tile('sigtest', 'sig', 'SIGNATURE MOVES', 'EVERY LEGENDARY ULTIMATE', 'WATCH THEM ALL', byId('nx_beerus'))}
       ${tile('arcs', 'arcs', 'STORY ARCS', S7_ARCS_GET().length ? S7_ARCS_GET().length + ' ARCS' : 'COMING SOON', S7_ARCS_GET().length ? 'SHORT STORIES WITH CUTSCENES' : 'NEW ARCS ON THE WAY', byId('nx_goku_ssj') || squadCards()[0])}
-      ${tile('chronicle', 'chron', 'CHRONICLE BREAK', 'NEW: MAJIN VEGETA', 'YOUR OWN TEAM AGAINST HISTORY', byId('nx_majin_vegeta') || byId('nx_bardock'))}
+      ${tile('chronicle', 'chron', 'CHRONICLE BREAK', 'NEW: SHADOW DRAGONS', 'YOUR OWN TEAM AGAINST HISTORY', byId('nx_omega_shenron') || byId('nx_bardock'))}
     </div>
     <div class="ss-vig"></div>${bottomNav('battle')}`
   wire(el)
@@ -1413,10 +1413,10 @@ function chMoment(el, C) {
   const tree = paths.map(p => `<div class="chm-path ${p.list.some(([k]) => k === R.node) ? 'on' : ''}"><span class="chm-lab">${esc(p.ch.label)}</span>${p.list.map(([k, n]) => { const d = n.type === 'ending' && ends.includes(n.id)
     return `<span class="chm-node ${n.type} ${k === R.node ? 'cur' : ''} ${d ? 'done' : ''}"><i></i><small>${esc(n.type === 'fight' ? n.name : n.type === 'ending' ? (d ? n.name : '???') : n.title)}</small></span>` }).join('')}</div>`).join('')
   const allE = [...Object.values(C.nodes).filter(n => n.type === 'ending'), C.trueEnding && { ...C.trueEnding, isTrue: 1 }].filter(Boolean)
-  const endRow = allE.map(E => { const got = ends.includes(E.id), rc = E.reward && E.reward.card && byId(E.reward.card), rw = E.reward || {}
+  const endRow = allE.map(E => { const got = ends.includes(E.id), rw = E.reward || {}, rcs = [...(rw.cards || []), ...(rw.card ? [rw.card] : [])].map(byId).filter(Boolean), rc = rcs[0]
     const pay = [rw.coins && rw.coins.toLocaleString() + ' COINS', rw.premium && rw.premium + ' PREMIUM DROPS'].filter(Boolean).join(' · ')
     return `<div class="chm-end ${got ? 'got' : ''} ${E.isTrue ? 'true' : ''}">${rc ? sCard(rc, { cls: got ? '' : 'unowned' }) : `<div class="chm-pay"><b>${pay || 'REWARD'}</b></div>`}
-      <small>${E.isTrue ? '★ TRUE ENDING' : 'ENDING'}</small><b>${got ? esc(E.name) : '???'}</b><em>${rc ? esc(rc.name + ' · ' + rc.ver) : esc(pay)}</em></div>` }).join('')
+      <small>${E.isTrue ? '★ TRUE ENDING' : 'ENDING'}</small><b>${got ? esc(E.name) : '???'}</b><em>${rc ? esc(rcs.map(c => c.name).join(' + ')) : esc(pay)}</em></div>` }).join('')
   el.innerHTML = `${scene(C.arena || 'saiyan', [])}${layers('CHRONICLE', C.col)}${topBar('CHRONICLE BREAK')}
     <div class="chm" style="--c1:${C.col};--c2:${C.col2}">
       <button class="chm-back" data-back-ch>‹ ALL MOMENTS</button>

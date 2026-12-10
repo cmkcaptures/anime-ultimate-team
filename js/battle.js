@@ -81,7 +81,7 @@ export const leadHits = (lead, c) => !!(lead && c && lead.cats.some(k => k === c
 const ROLE_TAG = { FIGHTER: 'Fighters', TANK: 'Tanks', SHOOTER: 'Shooters', ASSASSIN: 'Assassins', SUPPORT: 'Supports' }
 // Seven Stars categories (tags). Cards list theirs in card.cat; Leader Skill = card.lead (Dokkan-style),
 // Z Ability = card.aura (Legends-style: buffs allies with that tag, scaled by the card's diamonds).
-export const S7_CATS = ['Saiyans', 'Hybrid Saiyans', 'Earthlings', 'Majin', 'Gods', 'Namekians', 'Movie Bosses', 'Androids', 'Future Fighters', 'Daima', 'Dragon Ball', 'Fused Fighters', 'Kids', 'Regeneration', 'Son Family', 'Vegeta Family', 'Universe Reps', 'GT', 'Otherworld Fighters', 'Girls', 'Frieza Force', 'Movie Made', 'Powerful Opponent', 'Frost Demons', 'Movie Heroes', 'Pride Troopers', 'Final Three']
+export const S7_CATS = ['Saiyans', 'Hybrid Saiyans', 'Earthlings', 'Majin', 'Gods', 'Namekians', 'Movie Bosses', 'Androids', 'Future Fighters', 'Daima', 'Dragon Ball', 'Fused Fighters', 'Kids', 'Regeneration', 'Son Family', 'Vegeta Family', 'Universe Reps', 'GT', 'Otherworld Fighters', 'Girls', 'Frieza Force', 'Movie Made', 'Powerful Opponent', 'Frost Demons', 'Movie Heroes', 'Pride Troopers', 'Final Three', 'Shadow Dragons']
 export const AURA_PCT = (typeof window !== 'undefined' && !!window.AUT_NEXT) ? { 3: 6, 4: 8, 5: 10, 6: 12, 7: 15 } : { 3: 3, 4: 4, 5: 5, 6: 7, 7: 10 }, AURA_CAP = (typeof window !== 'undefined' && !!window.AUT_NEXT) ? 60 : 40
 export const tagsOf = c => ['S:' + c.anime, c.faction, ...(c.cat || []), ...(c.arch || []), ROLE_TAG[c.role] || 'Fighters']
 export const auraHits = (src, c) => !!(src && c && src.aura && src.aura.some(t => tagsOf(c).includes(t)))
@@ -1702,6 +1702,29 @@ function ultimate(B, who, choice) {
       foe.ki = Math.max(0, (foe.ki || 0) - 2)
       if (ev.hits.some(x => x.t.ko)) { const nx = alive(foe).find(t => t !== d); if (nx) H(nx, base * .55, true, { area: true }); me.ki = Math.min(KI_MAX, me.ki + 3); pasNote(a, 'REMEMBER IT · +3 KI') }
       else pasNote(a, 'SPIRIT SWORD · ENEMY -2 KI')
+      return finish()
+    }
+    if (sig === 'minusball') {
+      // MINUS ENERGY POWER BALL - Omega's negative energy over the whole enemy team through Guard; every enemy loses 1 Ki and he heals 15%
+      for (const t of alive(foe)) H(t, base * (t === d ? 1.6 : .85), true, { area: true })
+      foe.ki = Math.max(0, (foe.ki || 0) - 1); healHP(a, Math.round(a.max * .15))
+      pasNote(a, 'MINUS ENERGY · ENEMY -1 KI')
+      return finish()
+    }
+    if (sig === 'dragonthunder') {
+      // DRAGON THUNDER - Syn's lightning through Guard: the enemy loses 2 Ki and he drinks 20% of the damage
+      H(d, base * 1.5, true)
+      foe.ki = Math.max(0, (foe.ki || 0) - 2)
+      const got = ev.hits.reduce((n, x) => n + (x.dmg || 0), 0); if (got) healHP(a, Math.round(got * .2))
+      pasNote(a, 'NEGATIVE KARMA · ENEMY -2 KI')
+      return finish()
+    }
+    if (sig === 'tenxkame') {
+      // 10x KAMEHAMEHA - SSJ4 Goku through Guard, Pan follows up and strips the target's buffs; +25% against Villains
+      const vil = ((d.card.arch || []).includes('Villain') || (d.card.cat || []).includes('Villains')) ? 1.25 : 1
+      H(d, base * 1.55 * vil, true)
+      if (!d.ko) { d.s7b = []; d.s7ramp = 0; H(d, base * .4 * vil, false) }
+      if (ev.hits.some(x => x.t.ko)) { me.ki = Math.min(KI_MAX, me.ki + 2); pasNote(a, 'FOR OLD TIMES SAKE · +2 KI') } else pasNote(a, 'PAN FOLLOWS UP · BUFFS ERASED')
       return finish()
     }
     if (sig === 'soulpunisher') {

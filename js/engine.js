@@ -1,7 +1,7 @@
 import { PATCH_VERSION, S7_PATCH_VERSION } from './patch-notes.js?v=s7pn7'
 import { LV_MAX, lvNeed, trainingQuote } from './training.js?v=1'
 import { CRUCIBLE_STAGES, CRUCIBLE_ITEM_CAP, crucibleReward } from './crucible.js?v=claude-gshard'
-import { chronById, CHRONICLES } from './chronicle.js?v=s7ch4b'
+import { chronById, CHRONICLES } from './chronicle.js?v=s7ch4bb'
 import { GEAR_BASES, TIERS as GEAR_TIERS, SLOT_TIER, rollGear, rollSub, gearReqOk, GEAR_REQ, S7_GEAR } from './gear.js?v=s7g3bbb'
 import { NEW_GEN_ZONES } from './new-gen-zones.js?v=top1'
 import { draftWeek, draftOffers, createDraft, pickDraftCard, draftEnemyTeam, finishDraftRound, DRAFT_REWARDS } from './draft-gauntlet.js?v=1'
@@ -1707,7 +1707,9 @@ function act(a) {
         if (rw.coins) { P.coins += rw.coins; got.push(rw.coins.toLocaleString() + ' coins') }
         if (rw.gearShards) { const G = gearP(); G.shards = (G.shards || 0) + rw.gearShards; got.push('◈' + rw.gearShards.toLocaleString() + ' gear shards') }
         if (rw.premium) { P.pending.premium = (P.pending.premium || 0) + rw.premium; got.push(rw.premium + ' Premium Drop' + (rw.premium > 1 ? 's' : '')) }
-        if (rw.card) { const c = CARDS.find(x => x.id === rw.card); if (c) { giveCard(c.key); got.push(c.name + ' · ' + c.ver); return c.key } }
+        let last = null
+        for (const id of [...(rw.cards || []), ...(rw.card ? [rw.card] : [])]) { const c = CARDS.find(x => x.id === id); if (c) { giveCard(c.key); got.push(c.name + ' · ' + c.ver); last = c.key } }
+        return last
       }
       let reward = null, endName = null
       if (N.final && !(a.lost > 0) && C.trueEnding && !R.endings.includes(C.trueEnding.id)) { R.endings.push(C.trueEnding.id); reward = grant(C.trueEnding.reward) || reward; endName = C.trueEnding.name }

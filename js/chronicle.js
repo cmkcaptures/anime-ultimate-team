@@ -659,6 +659,75 @@ CHRONICLES.push({
   // clear any FINAL fight without losing a fighter
   trueEnding: { id: 'true', name: 'MASTER AND STUDENT', text: 'Not one fighter fell. Gohan lives, Trunks never has to go back in time alone, and the future finally has a chance.', reward: { premium: 3, card: 'nx_gohan_trunks_whatif' } },
 })
+CHRONICLES.push({
+  id: 'shadow_dragons', s7: true, anime: 'DBGT', era: 'SHADOW DRAGON SAGA · THE PRICE OF EVERY WISH', name: 'SHADOW DRAGONS', title: 'THE LAST WISH', hero: 'nx_goku_pan_whatif', villain: 'nx_omega_shenron', col: '#b45aff', col2: '#2ad6c8', arena: 'buu',
+  canon: 'Every wish ever made left negative energy in the Dragon Balls. Seven Shadow Dragons broke free, Syn absorbed the rest to become Omega Shenron, and Goku left with Shenron after the Spirit Bomb, never to be seen again.',
+  nodes: {
+    start: { type: 'choice', title: 'THE DRAGON BALLS CRACK',
+      scene: [
+        ['Narrator', 'The sky goes black. Shenron rises from the Dragon Balls, but he is wrong: grey, cracked, laughing.'],
+        ['nx_syn_shenron', 'A hundred years of selfish wishes. Did you think the price would never be paid?'],
+        ['nx_oceanus_shenron', 'Seven of us now. One for every ball. Run while it’s still funny.'],
+        ['nx_goku_pan_whatif', 'Pan, stay close. This one’s gonna be a big one.', 'GOKU'],
+        ['Narrator', 'A rift tears open over the crater. Your team drops in beside Goku and Pan.'],
+      ],
+      choices: [
+        { id: 'hunt', tag: 'CANON+', label: 'HUNT THE DRAGONS', desc: 'Track the Shadow Dragons one by one with Goku and Pan. Stop the one-star dragon before he can gather the others.', next: 'a1', art: 'nx_goku_pan_whatif' },
+        { id: 'twins', tag: 'DUO', label: 'FIRE AND ICE', desc: 'Eis and Nuova fight as a pair: one freezes you, the other burns you. Beat Eis and Nuova may stand down with honour.', next: 'b1', art: 'nx_nuova_shenron' },
+        { id: 'omega', tag: 'HARDEST', label: 'STOP OMEGA', desc: 'Go straight for Syn before he absorbs the Dragon Balls. If you’re too slow, you face Omega Shenron at full power.', next: 'c1', art: 'nx_omega_shenron' },
+      ] },
+    // ---- PATH A: hunt the dragons ----
+    a1: { type: 'fight', name: 'THE PRINCESS’S TRAP', enemy: ['nx_oceanus_shenron', 'nx_eis_shenron'], hp: 0.65, atk: 1.2,
+      brief: ['Oceanus heals and buffs Eis from the bench. Knock her out first or the fight drags on.'],
+      scene: [['nx_oceanus_shenron', 'Princess Oto needs help! Oh, wait. That was me all along.'], ['nx_eis_shenron', 'Freeze them, sister. I want them to feel it.']],
+      next: 'a_ally' },
+    a_ally: { type: 'choice', title: 'GOKU AND PAN',
+      scene: [['nx_goku_pan_whatif', 'Two down! Pan, you okay back there?', 'GOKU'], ['nx_goku_pan_whatif', 'I’m fine, Grandpa! Let me help them too!', 'PAN'], ['Narrator', 'Choose how Goku and Pan help you.']],
+      choices: [
+        { id: 'ssj4', tag: 'OFFENSE', label: 'SUPER SAIYAN 4', desc: 'Goku goes all in. Your whole team deals +20% damage.', next: 'a2', youRules: { dmg: 20 }, art: 'nx_goku_pan_whatif' },
+        { id: 'pan', tag: 'DEFENSE', label: 'PAN’S GUARD', desc: 'Pan won’t let anyone get hurt. Your team takes 18% less damage.', next: 'a2', youRules: { dr: 18 }, art: 'nx_goku_pan_whatif' },
+        { id: 'kame', tag: 'BURST', label: '10x KAMEHAMEHA', desc: 'Start with 60% Ultimate gauge and +15% Special damage.', next: 'a2', youRules: { spec: 15, ultStart: 60 }, art: 'nx_goku_pan_whatif' },
+      ] },
+    a2: { type: 'fight', name: 'THE ONE-STAR DRAGON', enemy: ['nx_syn_shenron', 'nx_nuova_shenron'], hp: 0.34, atk: 1.25,
+      brief: ['Syn steals your Ki every turn. Save it for Specials that land.'],
+      scene: [['nx_syn_shenron', 'You beat my siblings. Good. Their Dragon Balls are mine now.'], ['nx_nuova_shenron', 'Brother, this is not honourable.']],
+      next: 'a3' },
+    a3: { type: 'fight', name: 'OMEGA SHENRON', enemy: ['nx_omega_shenron', 'nx_syn_shenron'], hp: 0.27, atk: 1.35, turnLimit: 15, limitText: 'THE WORLD FREEZES OVER', encounter: 'second-phase', final: 1,
+      brief: ['Omega Shenron. Beat him before 15 turns pass.', 'When you first beat him he comes back at 35% HP with a full Ultimate gauge: the Minus Energy Power Ball.'],
+      scene: [['nx_omega_shenron', 'All seven Dragon Balls. I am the strongest being in the universe!'], ['nx_goku_pan_whatif', 'Everyone, lend me your energy. One last time.', 'GOKU']],
+      next: 'end_omega' },
+    // ---- PATH B: fire and ice ----
+    b1: { type: 'fight', name: 'FIRE AND ICE', enemy: ['nx_eis_shenron', 'nx_nuova_shenron'], hp: 0.8, atk: 1.25,
+      brief: ['Eis and Nuova together. Eis softens you up with Frostbite, Nuova burns through what’s left.'],
+      scene: [['nx_eis_shenron', 'You look warm. Let me fix that.'], ['nx_nuova_shenron', 'Eis, enough tricks. Fight them properly.']],
+      next: 'b_ally' },
+    b_ally: { type: 'choice', title: 'NUOVA KNEELS',
+      scene: [['nx_nuova_shenron', 'Eis is down. I won’t fight someone who beat him fairly.'], ['nx_nuova_shenron', 'Syn is next. Let me give you something before you go.']],
+      choices: [
+        { id: 'sun', tag: 'OFFENSE', label: 'DRAGON SUN', desc: 'Nuova lends you his fire. Your whole team deals +20% damage.', next: 'b2', youRules: { dmg: 20 }, art: 'nx_nuova_shenron' },
+        { id: 'honour', tag: 'DEFENSE', label: 'HONOUR GUARD', desc: 'Nuova stands in front of you. Your team takes 18% less damage.', next: 'b2', youRules: { dr: 18 }, art: 'nx_nuova_shenron' },
+      ] },
+    b2: { type: 'fight', name: 'SYN’S BETRAYAL', enemy: ['nx_syn_shenron', 'nx_oceanus_shenron'], hp: 0.38, atk: 1.35, turnLimit: 14, limitText: 'SYN BECOMES OMEGA', final: 1,
+      brief: ['Syn with Oceanus backing him up. Beat him in 14 turns, before he absorbs the Dragon Balls.'],
+      scene: [['nx_syn_shenron', 'Nuova, you traitor. I’ll take your ball after I’m done with them.'], ['nx_oceanus_shenron', 'Sorry, big brother. I’m on the winning side.']],
+      next: 'end_twins' },
+    // ---- PATH C: stop omega ----
+    c1: { type: 'fight', name: 'THE RACE TO SYN', enemy: ['nx_syn_shenron', 'nx_oceanus_shenron'], hp: 0.42, atk: 1.3, turnLimit: 10, limitText: 'HE TAKES THE BALLS',
+      brief: ['No allies and no buffs. Get through in 10 turns.'],
+      scene: [['nx_syn_shenron', 'Too late. I can already feel them.']],
+      next: 'c2' },
+    c2: { type: 'fight', name: 'OMEGA AT FULL POWER', enemy: ['nx_omega_shenron', 'nx_syn_shenron'], hp: 0.3, atk: 1.3, turnLimit: 14, limitText: 'MINUS ENERGY POWER BALL', encounter: 'second-phase', final: 1,
+      brief: ['Omega at full power with Syn beside him. Beat him in 14 turns.', 'When you first beat him he comes back at 35% HP with a full Ultimate gauge.'],
+      scene: [['nx_omega_shenron', 'You came to stop me? I already won.']],
+      next: 'end_power' },
+    // ---- ENDINGS ----
+    end_omega: { type: 'ending', id: 'omega', name: 'THE SPIRIT BOMB', text: 'Omega falls to a Spirit Bomb made from the whole universe. Shenron returns clean and grants a final wish. Goku still climbs onto his back and leaves.', reward: { coins: 40000, premium: 2, card: 'nx_omega_shenron' } },
+    end_twins: { type: 'ending', id: 'twins', name: 'HONOUR AMONG DRAGONS', text: 'Syn never becomes Omega. Nuova keeps his word, Eis stays frozen in his own ice, and the Dragon Balls go quiet.', reward: { coins: 40000, premium: 2, cards: ['nx_nuova_shenron', 'nx_eis_shenron'] } },
+    end_power: { type: 'ending', id: 'power', name: 'THE STRONGEST BEING FALLS', text: 'Omega at full power, beaten without a Spirit Bomb. The one-star ball cracks in half, and Oceanus is the first to run.', reward: { coins: 40000, premium: 3, cards: ['nx_syn_shenron', 'nx_oceanus_shenron'] } },
+  },
+  // clear any FINAL fight without losing a fighter
+  trueEnding: { id: 'true', name: 'THE LAST WISH', text: 'Not one fighter fell. Shenron grants one more wish, and Goku doesn’t have to leave. Pan gets her grandpa back.', reward: { premium: 3, card: 'nx_goku_pan_whatif' } },
+})
 export const BOSS_AB = {
   deathball: { name: 'DEATH BALL', warn: '⚠ DEATH BALL INCOMING · GUARD!' },
   tbb: { name: 'TAILED BEAST BOMB', warn: '⚠ TAILED BEAST BOMB · BENCH TARGETED!' },
