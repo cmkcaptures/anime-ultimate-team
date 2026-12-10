@@ -625,7 +625,7 @@ function tiersHTML(P) {
 }
 function fighters(el) {
   const P = X.P(), mine = X.owned().map(c => X.eff(c)), mk = new Set(mine.map(c => c.key))
-  const all = FOWN === 'ALL' ? [...mine, ...[...new Map(Object.values(X.BYKEY).filter(c => c && c.key && S7_RARITY[c.r] && !mk.has(c.key)).map(c => [c.key, c])).values()].map(c => ({ ...c, unowned: true }))] : mine
+  const all = FOWN === 'ALL' ? [...mine, ...[...new Map(Object.values(X.BYKEY).filter(c => c && c.key && c.next && S7_RARITY[c.r] && !mk.has(c.key)).map(c => [c.key, c])).values()].map(c => ({ ...c, unowned: true }))] : mine
   const owned = all
   // busiest categories first, so the chip row stays useful as the roster grows
   const tally = {}
@@ -803,7 +803,7 @@ function arcsPage(el) {
 // against three punching bags, and your gauge and Ki refill every turn so you can fire the
 // Ultimate immediately and as many times as you like. Nothing here touches your save.
 function sigTeam() {
-  return [...new Map(Object.values(X.BYKEY).filter(c => c && c.next && c.pas?.e?.s7Ult).map(c => [c.id, c])).values()].sort((a, b) => (b.ovr || 0) - (a.ovr || 0))
+  return [...new Map(Object.values(X.BYKEY).filter(c => c && c.next && (c.r === 'M' || c.r === 'X') && c.pas?.e?.s7Ult).map(c => [c.id, c])).values()].sort((a, b) => (b.ovr || 0) - (a.ovr || 0))
 }
 function startSigTest(card) {
   const pool = sigTeam()
