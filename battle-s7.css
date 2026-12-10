@@ -572,3 +572,15 @@ html body #arena#arena#arena.bx2.s7-ar .ar-hand .art2 .s7-hcol { position: absol
 /* perf: colour aura pulses with opacity only (no blur/scale repaint every frame) */
 html body #arena#arena#arena#arena#arena#arena.bx2.s7-ar.v3.battle-redesign.bc .mat .ar-side .ar-active::before { filter: none !important; animation-name: s7AuraO !important; will-change: opacity }
 @keyframes s7AuraO { 50% { opacity: .55 } }
+/* ===== PC smoothness: re-cut looping effects that forced a full repaint every frame.
+   Shine sweeps / pulses now animate opacity or transform only (GPU-composited), glow pulses hold still. ===== */
+@keyframes gSheen { 0%, 100% { opacity: .35 } 50% { opacity: 1 } }
+@keyframes s7gShine { 0%, 40%, 100% { opacity: .3 } 70% { opacity: 1 } }
+@keyframes sqLink { 0%, 100% { opacity: .55 } 50% { opacity: 1 } }
+@keyframes ssfSweep { 0%, 100% { opacity: .4 } 50% { opacity: 1 } }
+@keyframes dkFlow { 0%, 100% { opacity: .6 } 50% { opacity: 1 } }
+@keyframes sqStreak { from { transform: translateX(-120%) } to { transform: translateX(260%) } }
+@keyframes supPulse { 50% { opacity: 1 } }
+@keyframes dkOrb { 50% { opacity: 1 } }
+@keyframes v3Shim { 50% { opacity: 1 } }
+@keyframes amb { 50% { opacity: 1 } }

@@ -79,13 +79,13 @@ function hydrateCards(root) {
   }
 }
 // draw card faces in the order they scroll into view, not DOM order
-const VIS = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { const im = e.target; VIS.unobserve(im); const f = FACES.get(im.dataset.ck); if (f) thumbURL(f, Math.max(340, Math.round(((im.parentElement && im.parentElement.getBoundingClientRect().width) || 0) * (window.devicePixelRatio || 1)))).then(u => { im.onload = () => im.classList.add('in'); im.src = u }, () => {}) } }, { rootMargin: '400px' })
+const VIS = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { const im = e.target; VIS.unobserve(im); const f = FACES.get(im.dataset.ck); if (f) thumbURL(f, Math.max(340, Math.round((e.boundingClientRect.width || 0) * (window.devicePixelRatio || 1)))).then(u => { im.onload = () => im.classList.add('in'); im.decoding = 'async'; im.src = u }, () => {}) } }, { rootMargin: '400px' })
 new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) hydrateCards(n) }).observe(document.documentElement, { childList: true, subtree: true })
 function sCard(c, { cls = '', w = '', name = true, key = true, ovr = false, tag = '' } = {}) {
   if (!c) return `<div class="sc-empty ${cls}" style="${w ? 'width:' + w : ''}">+</div>`
   const ck = face(c)
   return `<div class="sc cf tcg c-${esc(c.t || 'red')} r-${rOf(c)} ${cls}" style="${w ? 'width:' + w : ''}"${key ? ` data-key="${esc(c.key)}"` : ''}>
-    <u style="background-image:url('${turl(c.url)}')"></u><img class="sc-img" data-ck="${esc(ck)}" alt="${esc(c.name)}" draggable="false">${c.tier ? `<i class="tb tb-${c.tier}" title="Tier ${c.tier} · #${c.tierRank} overall">${c.tier}<small>#${c.tierRank}</small></i>` : ''}${c.r === 'X' ? '<i class="sup-fx"><i></i><i></i><i></i></i>' : ''}
+    <u style="background-image:url('${turl(c.url)}')"></u><img class="sc-img" decoding="async" data-ck="${esc(ck)}" alt="${esc(c.name)}" draggable="false">${c.tier ? `<i class="tb tb-${c.tier}" title="Tier ${c.tier} · #${c.tierRank} overall">${c.tier}<small>#${c.tierRank}</small></i>` : ''}${c.r === 'X' ? '<i class="sup-fx"><i></i><i></i><i></i></i>' : ''}
     ${tag ? `<span class="tg">${esc(tag)}</span>` : ''}</div>`
 }
 function sCardOld(c, { cls = '', w = '', name = true, key = true, ovr = false, tag = '' } = {}) {

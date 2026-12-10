@@ -1237,7 +1237,7 @@ html body #arena#arena.v3.s7-ar .ar-active .mtag.none { display: none !important
 /* Idle bobbing on many small cards at once adds up: keep it on the hero/leader only */
 .ss-story-page .ss-stfoes .sc, .ss-home-page .ss-mysquad .sc, .ss-home-page .am-next .sc { animation: none }
 /* Off-screen strip cards don't need to be laid out or painted until scrolled to */
-.ss-squad-page .ss-coll .sc, .ssf-grid .sc { content-visibility: auto; contain-intrinsic-size: auto 19vh auto 34vh }
+/* content-visibility removed: it rendered whole batches of cards in one frame while scrolling (300ms+ freezes) */
 /* Low-power mode the main game already sets: drop the ambient layer entirely */
 .perf-lite .ss-amb, .perf-lite .sn-fog, .perf-lite .sn-art, .s7-lite .ss-amb, .s7-lite .sn-fog, .s7-lite .sn-art { display: none }
 .s7-lite .ss-page .sc { animation: none !important }
