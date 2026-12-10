@@ -2362,7 +2362,12 @@ function s7FieldValue(me, foe, f, i, entering) {
   } else { // what he loses by leaving: stacks, ramps and timed buffs on him
     v += Math.min(30, (f.s7hits || 0) * 3) + (f.s7ramp || 0) * .6 + (f.s7dgStack || 0) * .6 + (f.s7b || []).reduce((s, x) => s + (x.dmg || 0) * .4 + (x.dr || 0) * .3, 0)
     if (k.support && !k.entry) v -= 10
+    if (e.s7ramp) v += Math.min(e.s7rampMax || 30, e.s7ramp * (f.s7on || 0)) * .7 // turns-on-field build-up is lost on tag-out
   }
+  // the enemy Ultimate is loaded: a low fighter shouldn't be the one eating it, unless he still has his survive
+  const threat = foe.gauge >= GAUGE_MAX && foe.ki + 3 >= 5
+  if (threat && f.hp / f.max < .4 && !(k.survive && !f.s7survUsed)) v -= 25
+  if (threat && entering && f.hp / f.max > .8) v += 8
   return v
 }
 function s7Switch(B, who) {
@@ -2396,6 +2401,44 @@ function s7Pick(B, who) {
   const per = a => val(a) / Math.max(1, artCost(at, a, me, foe) - (a === 'special' ? (s7KitOf(at).spKi || 0) : 0))
   return opts.sort((x, y) => per(y) - per(x))[0]
 }
+// SEVEN STARS turn planner: tries every order of the cards in hand (plus the Ultimate) and plays the first card of the best line.
+// Values chain bonus, named combos, per-hit caps, kit edges, kills, and Ki carried into next turn. Re-plans after every redraw.
+function s7Best(B, who) {
+  const me = B[who], foe = B[who === 'you' ? 'ai' : 'you'], at = act(me), opp = act(foe)
+  const kd = s7KitOf(at), left = opp.hp + (opp.shieldHp || 0)
+  const ok = art => artCost(at, art, me, foe) <= 10 && !(art === 'special' && me.confiscated && !unwritten(at)) && !(PE(opp).absorbRanged && rangedHit(at, art) && !PE(at).antiKit)
+  const cards = me.hand.filter(a => ['strike', 'blast', 'special'].includes(a) && ok(a))
+  const ultReady = me.gauge >= GAUGE_MAX && !me.pveUlt && at.card.r !== 'R'
+  const pool = ultReady ? [...cards, 'ultimate'] : cards
+  const cap = a => opp.max * (a === 'ultimate' ? .6 : a === 'special' ? .38 : .2)
+  const base = { strike: estArt(me, foe, 'strike', 0) * s7Edge(at, opp, 'strike'), blast: estArt(me, foe, 'blast', 0) * s7Edge(at, opp, 'blast'), special: estArt(me, foe, 'special', 0) * s7Edge(at, opp, 'special') }
+  const ultD = ultReady ? estHit(at, opp, pctOf(at.card) * 6, Math.max(at.pwr, at.ki), true) : 0
+  const kiVal = Math.max(base.strike, base.blast / 2) * (typeof window !== 'undefined' && window.__kiv != null ? window.__kiv : .6) // a Ki kept is roughly half a Strike next turn
+  let best = null
+  const walk = (seq, used, ki, dmg, n, hist) => {
+    // score this line as it stands
+    const killed = dmg >= left
+    let v = Math.min(dmg, left) + (killed ? opp.max * .5 + ki * kiVal * 1.5 : ki * kiVal)
+    if (!killed && ultReady && !seq.includes('ultimate') && ki >= 5) v += ultD * .15 // holding a ready Ultimate with the Ki for it is worth a little
+    if (seq.length && (!best || v > best.v)) best = { v, first: seq[0] }
+    if (killed || seq.length >= 6) return
+    pool.forEach((a, i) => {
+      if (used & (1 << i)) return
+      const cost = a === 'ultimate' ? 5 : artCost(at, a, me, foe); if (cost > ki) return
+      const h2 = [...hist, a], combo = a !== 'ultimate' ? comboFor(h2) : null
+      const chain = 1 + Math.min(.35, .07 * n) + (combo ? combo.bonus * .5 : 0)
+      let d = a === 'ultimate' ? ultD : base[a] * chain
+      if (!seq.length && kd.firstDouble && !at.s7dhDone && a !== 'ultimate') d *= 1 + (kd.firstDouble.pct || 100) / 100
+      d = Math.min(d, cap(a))
+      walk([...seq, a], used | (1 << i), ki - cost, dmg + d, n + 1, combo ? [] : h2)
+    })
+  }
+  walk([], 0, me.ki, 0, me.pveCount || 0, [...(me.seq || [])])
+  if (!best) return null
+  // a line whose first card is worth less than the Ki it burns is no line: end the turn
+  if (best.v <= me.ki * kiVal + 1) return null
+  return best.first
+}
 function planPveTurn(B, who) {
   const me = B[who], foe = B[who === 'you' ? 'ai' : 'you'], events = []
   if (S7 && !me.pveChain) { me.pveChain = true; const all = []; try { const sw = s7Old(who) ? null : s7Switch(B, who); if (sw) all.push(...sw); for (let i = 0; i < 6; i++) { const ev = planPveTurn(B, who); if (!ev.length) break; all.push(...ev); if (act(foe).ko || act(me).ko || me.ki < 1) break } } finally { me.pveChain = false } return all }
@@ -2407,7 +2450,8 @@ function planPveTurn(B, who) {
   if (S7 && me.pveChain && !s7Old(who)) {
     const cur = act(me)
     if (cur.hp < cur.max * .35 && me.hand.includes('senzu') && artCost(cur, 'senzu', me, foe) <= me.ki) { const ev = playArt(B, who, me.hand.indexOf('senzu')); if (ev) return [ev] }
-    const art = s7Pick(B, who); if (!art) return events
+    let art = s7Pick(B, who); if (art !== 'guard' && !s7Old(who)) { const b = s7Best(B, who); if (b || art !== 'ultimate') art = b }
+    if (!art) return events
     if (art === 'ultimate') { const ev = ultimate(B, who); return ev ? [ev] : events }
     const ev = playArt(B, who, me.hand.indexOf(art)); if (ev) events.push(ev); return events
   }
