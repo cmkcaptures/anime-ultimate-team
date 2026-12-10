@@ -4,7 +4,7 @@ import { thumbURL } from './cardkit.js?v=s7b8'
 import { GEAR_BASES, TIERS as GEAR_TIERS, gearIcon } from './gear.js?v=s7g3bbb'
 import { gearFrameURL, GEAR_CLIP } from './gear-frame.js?v=claude-unique-1'
 import { superCut } from './super-fx.js?v=s7sig13xyzbcbbbbbbcd'
-import { CHRONICLES, chronById, ENDING_COUNT, BOSS_AB } from './chronicle.js?v=s7ch4bb'
+import { CHRONICLES, chronById, ENDING_COUNT, BOSS_AB } from './chronicle.js?v=s7ch4bbb'
 import { S7_ARCS as S7_ARCS_ALL, arcProgress, clearChapter, evLive } from './s7-arcs.js?v=a1bbbb'
 import { S7_SAGAS, stageId, storyProgress, clearStage, sagaCleared, sagaOpen, stageOpen } from './s7-story.js?v=s7c4bbbb'
 
@@ -1436,7 +1436,7 @@ function chMoment(el, C) {
       mode: 'chronicle', id: 'chron:' + C.id + ':' + R.node, label: 'CHRONICLE BREAK', name: N.name, level: 5, boost: 1, hp: N.hp, atk: N.atk,
       team: N.enemy.map(id => 'Next/' + id + '.webp'), playerTeam: t, rules: N.rules || {}, encounter: N.encounter,
       bossAb: N.bossAb ? { id: N.bossAb, ...BOSS_AB[N.bossAb], ...(N.abName ? { name: N.abName, warn: '⚠ ' + N.abName + ' INCOMING · GUARD!' } : {}) } : null,
-      turnLimit: N.turnLimit, limitText: N.limitText, fury: N.fury, youRules: R.rules ? { ...R.rules } : null,
+      turnLimit: N.turnLimit && Math.round(N.turnLimit * 1.6), limitText: N.limitText, fury: N.fury, youRules: R.rules ? { ...R.rules } : null,
       chronicle: { id: C.id, node: R.node }, s7arena: C.arena || 'saiyan' })) }
   wire(el)
 }

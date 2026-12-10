@@ -2,6 +2,7 @@
 // SEVEN STARS (/next/, window.AUT_NEXT): Energy 4 start / 8 max / +3 per turn, multiple actions per turn, combo.
 export const S7 = (typeof window !== 'undefined' && !!window.AUT_NEXT);
 export const isTurnPve = stage => !stage.live && !stage.pvp;
+export const S7_HP = 1.6
 export function installTurnSide(side, player = false) {
   side.turnPve = true;
   side.pvePlayer = player;
@@ -11,6 +12,7 @@ export function installTurnSide(side, player = false) {
     f.pveGauge = 0;
     f.pveIncomingGauge = 0;
     f.pveDodgeGauge = false;
+    if (S7 && !f.s7hpUp) { f.s7hpUp = 1; f.max = f.hp = Math.round(f.max * S7_HP) } // Seven Stars: everyone has more HP so fights last longer
     f.pveBase = { max: f.max, pwr: f.pwr, ki: f.ki, def: f.def };
     f.pveReturnAt = 0;
   }
