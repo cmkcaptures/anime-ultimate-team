@@ -15,7 +15,7 @@ import { WAR_REWARD, WAR_TITLE, warLanes, warLineupError, warScore } from './war
 // Replaces serve.js: same rules, same actions. The save lives in Supabase (one row), with a localStorage copy.
 // It answers the app's existing fetch('/api/...') calls, so app.js did not need rewriting.
 const CFG = window.AUT_CONFIG || {}
-import { useSevenStars, loadOldSave, initAccount, loadSave, storeSave, claimCoinGrant, claimPlayerGrants, publish, me, backupSave, listBackups, loadBackup, deleteBackup, reportError } from './account.js?v=s7acc2'
+import { useSevenStars, loadOldSave, initAccount, loadSave, storeSave, claimCoinGrant, claimPlayerGrants, publish, me, backupSave, listBackups, loadBackup, deleteBackup, reportError } from './account.js?v=s7acc2b'
 let LS_SAVE = 'aut-save-v3'
 // the old single-player key (from the ?key= link era), used once to move that save onto your account
 let OLDKEY = null; try { OLDKEY = localStorage.getItem('aut-key') } catch { }
@@ -32,6 +32,8 @@ async function cloudSave() {
   try { await storeSave(S); setSync('ok'); publish(summary()) } catch (error) {
     setSync('err')
     if (error.code === 'stale-player-grant') location.reload()
+    // background tab lost the race: un-stamp so it reloads the newer cloud save when shown again
+    if (error.code === 'stale-background') { S.savedAt = S.prevSavedAt; try { localStorage.removeItem(LS_SAVE) } catch { } } // its stale copy also just hit the shared local save - drop it so the cloud (newer) wins on load
   }
   cloudBusy = false
   if (cloudAgain) { cloudAgain = false; cloudSave() }
@@ -206,7 +208,7 @@ window.AUT_BACKUPS = {
 let savePending = false
 function save(immediate = false) {
   clearTimeout(saveTimer); savePending = true
-  const persist = () => { savePending = false; S.savedAt = Date.now(); try { localStorage.setItem(LS_SAVE, JSON.stringify(S)) } catch { } cloudSave(); snapshot() }
+  const persist = () => { savePending = false; S.prevSavedAt = S.savedAt || 0; S.savedAt = Date.now(); try { localStorage.setItem(LS_SAVE, JSON.stringify(S)) } catch { } cloudSave(); snapshot() }
   if (immediate) persist()
   else saveTimer = setTimeout(persist, 600)
 }
@@ -1641,9 +1643,12 @@ function retireMarket() {
 
 function refreshWonder(noSave) {
   const now = Date.now()
+  const n0 = S.wonder.length
   S.wonder = S.wonder.filter(w => w.exp > now && !w.keys.some(k => byKey(k)?.arcReward || campaignLocked(byKey(k))))
-  while (S.wonder.length < 6) S.wonder.push({ id: S.market.seq++, who: pick(TRADERS), keys: aiPack(), exp: now + (60 + Math.random() * 240) * 60000 })
-  if (!noSave) save()
+  let changed = S.wonder.length !== n0
+  while (S.wonder.length < 6) { changed = true; S.wonder.push({ id: S.market.seq++, who: pick(TRADERS), keys: aiPack(), exp: now + (60 + Math.random() * 240) * 60000 }) }
+  // only save when the market actually rolled - a blind save every 10s let an old tab/device overwrite newer progress
+  if (!noSave && changed) save()
 }
 
 // ---------------- actions ----------------

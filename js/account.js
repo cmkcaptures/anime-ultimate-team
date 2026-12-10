@@ -89,6 +89,12 @@ export async function storeSave(S) {
   data[RF] = revision
   await F.runTransaction(db, async tx => {
     const existing = await tx.get(ref)
+    // a background tab/device must never overwrite newer progress saved elsewhere; it picks the newer save up when it is shown again
+    if (typeof document !== 'undefined' && document.hidden && S.prevSavedAt && (existing.data()?.[TF] || 0) > S.prevSavedAt) {
+      const error = new Error('A newer save exists on another device.')
+      error.code = 'stale-background'
+      throw error
+    }
     if ((existing.data()?.[RF] || 0) > revision) {
       const error = new Error('This save predates a player grant.')
       error.code = 'stale-player-grant'
