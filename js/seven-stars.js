@@ -77,7 +77,7 @@ function hydrateCards(root) {
   }
 }
 // draw card faces in the order they scroll into view, not DOM order
-const VIS = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { const im = e.target; VIS.unobserve(im); const f = FACES.get(im.dataset.ck); if (f) thumbURL(f, 340).then(u => { im.onload = () => im.classList.add('in'); im.src = u }, () => {}) } }, { rootMargin: '400px' })
+const VIS = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { const im = e.target; VIS.unobserve(im); const f = FACES.get(im.dataset.ck); if (f) thumbURL(f, Math.max(340, Math.round(((im.parentElement && im.parentElement.getBoundingClientRect().width) || 0) * (window.devicePixelRatio || 1)))).then(u => { im.onload = () => im.classList.add('in'); im.src = u }, () => {}) } }, { rootMargin: '400px' })
 new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) hydrateCards(n) }).observe(document.documentElement, { childList: true, subtree: true })
 function sCard(c, { cls = '', w = '', name = true, key = true, ovr = false, tag = '' } = {}) {
   if (!c) return `<div class="sc-empty ${cls}" style="${w ? 'width:' + w : ''}">+</div>`
@@ -128,7 +128,7 @@ const TIPS = ['RED beats YELLOW · YELLOW beats PURPLE · PURPLE beats GREEN · 
 function scene(sagaId = 'saiyan', arts = []) {
   const art = arts.filter(Boolean).slice(0, 2)
   return `<div class="ss-scene sn-${sagaId}" aria-hidden="true"><div class="sn-sky"></div>
-    ${art.map((c, i) => `<div class="sn-art a${i}" style="background-image:url('${turl(c.url)}')"></div>`).join('')}
+    ${art.map((c, i) => `<div class="sn-art a${i}" style="background-image:url('${c.url}')"></div>`).join('')}
     <div class="sn-fog f1"></div><div class="sn-fog f2"></div>
     <div class="sn-hills far"></div><div class="sn-hills near"></div><div class="sn-hz"></div></div>`
 }
@@ -766,7 +766,7 @@ function arcScene(lines, done) {
   const ov = document.createElement('div'); ov.className = 'arc-scene'
   const show = () => {
     const [who, text, nm] = lines[i], c = who !== 'Narrator' && byId(who)
-    ov.innerHTML = `${c ? `<i class="arc-sp" style="background-image:url('${turl(c.url)}')"></i>` : ''}<div class="arc-box ${c ? '' : 'nar'}"><small>${esc(nm || (c ? c.name : 'NARRATOR')).toUpperCase()}</small><p>${esc(text)}</p><em>TAP ›</em></div>`
+    ov.innerHTML = `${c ? `<i class="arc-sp" style="background-image:url('${c.url}')"></i>` : ''}<div class="arc-box ${c ? '' : 'nar'}"><small>${esc(nm || (c ? c.name : 'NARRATOR')).toUpperCase()}</small><p>${esc(text)}</p><em>TAP ›</em></div>`
   }
   ov.onclick = () => { if (++i >= lines.length) { ov.remove(); done() } else show() }
   show(); document.body.append(ov)
@@ -789,7 +789,7 @@ function arcsPage(el) {
   let body
   if (!S7_ARCS_GET().length) body = `<div class="arc-empty glass ch2"><b>STORY ARCS</b><p>New arcs are on the way. Check back soon.</p></div>`
   else if (!A) body = `<div class="arc-list">${S7_ARCS_GET().map(a => { const c = byId(a.cover), n = p[a.id] || 0
-    return `<button class="arc-card glass ch2" data-arc="${a.id}" style="--bc:${a.col || '#ffc83a'}">${c ? `<i style="background-image:url('${turl(c.url)}')"></i>` : ''}${a.event ? `<em class="ev-badge">LIVE EVENT · ENDS IN ${evLeft(a)}</em>` : ''}<small>${esc(a.sub || '')}</small><b>${esc(a.name)}</b><span>${n} / ${a.chapters.length} CHAPTERS${n >= a.chapters.length ? ' · CLEARED' : ''}</span></button>` }).join('')}</div>`
+    return `<button class="arc-card glass ch2" data-arc="${a.id}" style="--bc:${a.col || '#ffc83a'}">${c ? `<i style="background-image:url('${c.url}')"></i>` : ''}${a.event ? `<em class="ev-badge">LIVE EVENT · ENDS IN ${evLeft(a)}</em>` : ''}<small>${esc(a.sub || '')}</small><b>${esc(a.name)}</b><span>${n} / ${a.chapters.length} CHAPTERS${n >= a.chapters.length ? ' · CLEARED' : ''}</span></button>` }).join('')}</div>`
   else { const n = p[A.id] || 0
     body = `<div class="arc-ch"><button class="arc-back" data-arcback>‹ ALL ARCS</button><h2>${esc(A.name)}</h2>${A.chapters.map((ch, i) => `<button class="arc-row glass ch2 ${i < n ? 'done' : ''} ${i > n ? 'lock' : ''}" data-chap="${i}" ${i > n ? 'aria-disabled="true"' : ''}><em>${i + 1}</em><b>${esc(ch.name)}</b><span>${i < n ? 'CLEARED' : i === n ? 'FIGHT ›' : 'LOCKED'}</span></button>`).join('')}</div>` }
   el.innerHTML = `${scene('saiyan', [])}${layers('STORY ARCS', '#ffc83a')}${topBar('STORY ARCS')}${body}<div class="ss-vig"></div>${bottomNav('battle')}`
@@ -1177,7 +1177,7 @@ function summon(el) {
       return `<button class="sm2-tab ${i === SBAN ? 'on' : ''}" data-ban="${i}" style="--bc:${b.col}"><i style="background-image:url('${f ? turl(f.url) : ''}')"></i><b>${b.name}</b><small>${b.tag || b.sub}</small></button>` }).join('')}
       <div class="sm2-soon">MORE BANNERS SOON</div></aside>
     <section class="sm3" style="--bc:${B.col}">
-      <div class="sm3-arts">${F.slice(0, 3).map((c, i) => `<div class="sm3-art c-${esc(c.t || 'red')}" style="--i:${i};background-image:url('${c.url}');background-position:${Math.round((c.fx ?? .5) * 100)}% ${Math.round((c.fy ?? .2) * 100)}%"><i></i></div>`).join('')}</div>
+      <div class="sm3-arts n${Math.min(3, F.length)}">${F.slice(0, 3).map((c, i) => `<div class="sm3-art c-${esc(c.t || 'red')}" style="--i:${i};background-image:url('${c.url}')"><i></i><b class="sm3-c" style="background-image:url('${c.url}')"></b></div>`).join('')}</div>
       <div class="sm3-shade"></div>
       <div class="sm3-sparks">${Array.from({ length: 14 }, (_, i) => `<i style="--x:${(i * 41) % 100}%;--d:${(i * .53) % 6}s"></i>`).join('')}</div>
       <header class="sm3-head"><span class="sm3-tag">${B.tag || 'SUMMON'}</span><h2>${B.name}</h2><p>${B.sub}</p></header>
@@ -1297,7 +1297,7 @@ function battles(el) {
   const storyDone = S7_SAGAS.reduce((n, sg) => n + sg.stages.filter(st => p[stageId(sg, st)]).length, 0), storyAll = S7_SAGAS.reduce((n, sg) => n + sg.stages.length, 0)
   const bossLeft = B ? B.tries - (B.me ? B.me.tries : 0) : 0, bc = B && X.BYKEY[B.key]
   const dz = ZS.find(z => (rz[z.id] || []).length < z.stages.length) || ZS[ZS.length - 1], dzDone = dz ? (rz[dz.id] || []).length : 0, dzBoss = dz && byId(dz.stages[dz.stages.length - 1].boss)
-  const tile = (k, cls, title, sub, info, art, badge) => `<button class="bt-t glass ch2 ${cls}" data-ss="${k}">${art ? `<i class="bt-art" style="background-image:url('${turl(art.url)}')"></i>` : ''}
+  const tile = (k, cls, title, sub, info, art, badge) => `<button class="bt-t glass ch2 ${cls}" data-ss="${k}">${art ? `<i class="bt-art" style="background-image:url('${art.url}')"></i>` : ''}
     <div class="bt-tx"><small>${sub}</small><b>${title}</b><span>${info}</span></div>${badge ? `<em class="ss-badge">${badge}</em>` : ''}</button>`
   el.innerHTML = `${scene('saiyan', bc ? [X.eff(bc)] : [])}${layers('BATTLES', '#ff4a5a')}${topBar('BATTLES')}
     <div class="bt-grid">
@@ -1353,7 +1353,7 @@ function deadZone(el) {
     <div class="qol-dzlast">${lastSquadBtn('deadzone')}</div><div class="dz-head"><div class="ss-kick">${esc(Z.sub.toUpperCase())}</div><h2>${esc(Z.name.toUpperCase())}</h2><small>${done.length} / ${Z.stages.length} CLEARED · Built to be lost to. Read the rules, bring the counter.</small></div>
     <div class="dz-list">${Z.stages.map((st, i) => { const open = !zLocked(Z) && (st.n === 1 || done.includes(st.n - 1)), clr = done.includes(st.n), boss = byId(st.boss)
       return `<div class="dz-st glass ch2 ${open ? '' : 'locked'} ${clr ? 'done' : ''} ${st.final ? 'final' : ''}" style="--i:${i}">
-        <div class="dz-art" style="background-image:url('${boss ? turl(boss.url) : ''}')"><span>DZ-${st.n}${st.final ? ' · FINAL' : ''}</span></div>
+        <div class="dz-art" style="background-image:url('${boss ? boss.url : ''}')"><span>DZ-${st.n}${st.final ? ' · FINAL' : ''}</span></div>
         <div class="dz-body"><b>${esc(st.name.toUpperCase())}${clr ? ' <em>✓ CLEARED</em>' : ''}</b>
           <div class="dz-foes">${st.enemy.map(byId).filter(Boolean).map(c => esc(c.name)).join(' · ')} <i>· ENEMY HP x${st.hp} · ATK x${st.atk}</i></div>
           <div class="dz-rules">${st.rules.map(r => `<span><b>${esc(r[0])}</b> ${esc(r[1])}</span>`).join('')}</div>
@@ -1389,7 +1389,7 @@ function chronicle(el) {
       <p>Drop your own squad into the moments that decided Dragon Ball, and change how they end. Every path is a different fight. Every ending pays out once.</p></div>
     <div class="ch-grid">${S7CH().map((C, i) => { const R = st[C.id] || { endings: [] }, tot = ENDING_COUNT(C), got = (R.endings || []).length, h = byId(C.hero), v = byId(C.villain)
       return `<button class="ch-tile ch2" data-ch="${C.id}" style="--c1:${C.col};--c2:${C.col2};--i:${i}">
-        <i class="cht-v" style="background-image:url('${v ? turl(v.url) : ''}')"></i><i class="cht-h" style="background-image:url('${h ? turl(h.url) : ''}')"></i><i class="cht-g"></i>
+        <i class="cht-v" style="background-image:url('${v ? v.url : ''}')"></i><i class="cht-h" style="background-image:url('${h ? h.url : ''}')"></i><i class="cht-g"></i>
         <span class="cht-era">${esc(C.era)}</span><span class="cht-t"><b>${esc(C.name)}</b><em>${esc(C.title)}</em></span>
         <span class="cht-p">${Array.from({ length: tot }, (_, k) => `<i class="${k < got ? 'on' : ''}"></i>`).join('')}<small>${got}/${tot} ENDINGS</small></span></button>` }).join('')}
       ${SOON.map(([n, t]) => `<div class="ch-tile soon ch2"><span class="cht-era">COMING SOON</span><span class="cht-t"><b>${n}</b><em>${t}</em></span></div>`).join('')}</div></div>

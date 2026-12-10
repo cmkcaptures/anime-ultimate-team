@@ -337,7 +337,7 @@ export function drawCard(x, d) {
 // ---- small card images for menus, cached per card + awakening level ----
 const THUMBS = {}
 const SMALL = innerWidth < 700
-const bucket = w => SMALL ? (w <= 300 ? 220 : w <= 460 ? 380 : 480) : w <= 260 ? 260 : w <= 440 ? 440 : 560
+const bucket = w => SMALL ? (w <= 300 ? 220 : w <= 460 ? 380 : 480) : w <= 260 ? 260 : w <= 440 ? 440 : w <= 560 ? 560 : 720
 // Seven Stars has its own rarity names (Warrior / Super / Legendary)
 if (typeof window !== 'undefined' && window.AUT_NEXT) { TIER.R.name = 'WARRIOR'; TIER.L.name = 'SUPER'; TIER.M.name = 'LEGENDARY' }
 const sig = c => [window.AUT_NEXT ? 'g7' : 'g1', c.nocut ? 'n' : '', c.ascended || 0, c.key, c.url, c.dia || 0, c.lv || 0, c.maxed || 0, c.ovr, c.name, c.ver, c.r, c.fx, c.fy, c.fit, c.z, c.mv, c.role, c.pas && c.pas.d, c.total, c.awoke || 0, (c.st || []).join(',')].join('|')
