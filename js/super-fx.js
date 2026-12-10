@@ -822,6 +822,44 @@ export const SIG = {
         if (p < .7) E.text('FINAL EXPLOSION!!', W * .5, H * .17, 124 * ease.back(seg(p, .55, .66)), HOT, a, -.05)
         E.orb(cx, cy, H * (.1 + 1.1 * blast), GLD, a * (1 - fade) * .9); E.orb(cx, cy, H * (.06 + .8 * blast), HOT, a * (1 - fade))
         E.ring(cx, cy, H * 1.2 * blast, 26, GLD, 14, (1 - blast) * a); E.rays(cx, cy, GLD, a * (1 - fade) * .7, t, 80) } } },
+  nx_omega_shenron: { col: '#b45aff', long: 1, clearTitle: true, quote: '"I am the strongest being in the universe!"', timeline: { cut: 420, atk: 1900, hit: 5400, out: 6600, end: 7200 },
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // every Dragon Ball's negative energy pulled into one black-violet sun overhead, then thrown down
+      const PU = [180, 90, 255], TL = [60, 230, 210], DK = [40, 0, 60], HOT = [240, 215, 255]
+      const hx = cx, hy = cy - H * .22, charge = ease.out(seg(p, 0, .55)), drop = ease.inout(seg(p, .55, .74)), blow = ease.out(seg(p, .74, 1))
+      if (p < .55) { E.text(p < .3 ? 'MINUS ENERGY…' : 'POWER BALL!!', W * .5, H * .15, p < .3 ? 96 : 136, p < .3 ? TL : HOT, a, -.05)
+        E.aura(cx, cy, H * .35, H * .6, PU, t, a * charge * .8)
+        // negative energy streams in from every edge of the screen
+        for (let i = 0; i < 12; i++) { const an = R() * 6.283, d = H * (.5 + R() * .5); E.add({ x: hx + Math.cos(an) * d, y: hy + Math.sin(an) * d, vx: -Math.cos(an) * 14, vy: -Math.sin(an) * 14, s: 2.6, d: .04, f: 1, c: R() < .35 ? TL : PU }) }
+        if (R() < .5) E.bolt(hx + (R() - .5) * W * .6, hy - H * .3, hx, hy, R() < .5 ? TL : PU, a * charge * .7, 7, 22)
+        if (R() < .15) E.ring(hx, hy, H * .1 * (1 + charge), 10, TL, 5, .7 * a) }
+      const by = hy + (ty - hy) * drop, bx = hx + (tx - hx) * drop, r = H * (.03 + .09 * charge)
+      if (blow < 1) { E.orb(bx, by, r * 1.4, PU, a * (1 - blow) * .55); E.orb(bx, by, r * .5, TL, a * (1 - blow) * .5); E.ring(bx, by, r * 1.05, 12, PU, 6, a * (1 - blow)); E.ring(bx, by, r * .8, 8, TL, 4, a * (1 - blow) * .8) }
+      if (blow > 0) { const R2 = H * 1.6 * blow
+        E.orb(tx, ty, R2 * .5, PU, a * (1 - blow) * .9); E.orb(tx, ty, R2 * .3, HOT, a * (1 - blow))
+        E.ring(tx, ty, R2 * .55, 24, TL, 14, (1 - blow) * a); E.ring(tx, ty, R2 * .4, 18, PU, 10, (1 - blow) * a)
+        E.rays(tx, ty, PU, a * (1 - blow) * .8, t, 90)
+        for (let i = 0; i < 12; i++) { const an = R() * 6.283, v = 28 * (.3 + R()); E.add({ x: tx, y: ty, vx: Math.cos(an) * v, vy: Math.sin(an) * v, s: 3.2 * (.5 + R()), d: .018, f: .95, c: R() < .4 ? TL : PU }) }
+        if (blow < .35) E.text('MINUS ENERGY POWER BALL!!', W * .5, H * .15, 100 * ease.back(seg(p, .74, .82)), HOT, a, -.05) } } },
+  nx_goku_pan_whatif: { col: '#ffb43a', long: 1, clearTitle: true, quote: '"Hold on tight, Pan!"', timeline: { cut: 420, atk: 1900, hit: 5400, out: 6600, end: 7200 },
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // red-gold SSJ4 charge, a 10x Kamehameha across the screen, then Pan's little blast lands the finish
+      const GLD = [255, 190, 60], RED = [255, 70, 60], HOT = [255, 245, 210], PAN = [255, 140, 70], BLU = [120, 200, 255]
+      const charge = ease.out(seg(p, 0, .45)), beam = ease.inout(seg(p, .45, .75)), pan = ease.out(seg(p, .75, .9)), fade = seg(p, .9, 1)
+      const hx = cx - H * .05, hy = cy + H * .02
+      if (p < .45) { E.text(p < .22 ? 'PAN, HOLD ON!' : 'KA… ME… HA… ME…', W * .5, H * .16, p < .22 ? 92 : 104, p < .22 ? PAN : GLD, a, -.04)
+        E.aura(cx, cy, H * .38, H * .66, RED, t, a * charge * .7); E.aura(cx, cy, H * .3, H * .5, GLD, t, a * charge * .6)
+        for (let i = 0; i < 9; i++) { const an = R() * 6.283, d = H * (.15 + R() * .2); E.add({ x: hx + Math.cos(an) * d, y: hy + Math.sin(an) * d, vx: -Math.cos(an) * 9, vy: -Math.sin(an) * 9, s: 2.2, d: .05, f: 1, c: R() < .4 ? RED : BLU }) }
+        E.orb(hx, hy, H * (.02 + .07 * charge), BLU, a); E.orb(hx, hy, H * (.01 + .04 * charge), HOT, a) }
+      if (beam > 0 && fade < 1) { const g = E.g, ex = hx + (tx - hx) * Math.min(1, beam * 1.4), ey = hy + (ty - hy) * Math.min(1, beam * 1.4), w = H * .16 * (1 - fade)
+        if (p < .75) E.text('×10 KAMEHAMEHA!!', W * .5, H * .16, 130 * ease.back(seg(p, .45, .55)), HOT, a, -.05)
+        g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'
+        for (const [col, k] of [[RED, 1], [BLU, .7], [HOT, .35]]) { g.strokeStyle = rgba(col, .85 * a); g.lineWidth = w * k * (1 + .08 * Math.sin(t * .05)); g.shadowColor = rgba(col, 1); g.shadowBlur = 30; g.beginPath(); g.moveTo(hx, hy); g.lineTo(ex, ey); g.stroke() }
+        g.restore()
+        for (let i = 0; i < 8; i++) { const k = R(); E.add({ x: hx + (ex - hx) * k, y: hy + (ey - hy) * k + (R() - .5) * w, vx: 20 + R() * 8, vy: (R() - .5) * 5, s: 2.4, d: .05, c: R() < .3 ? RED : HOT }) }
+        E.orb(ex, ey, w * 1.2, GLD, a * .8); E.ring(ex, ey, w * 2 * beam, 16, RED, 10, a * (1 - beam) * .8) }
+      if (pan > 0 && fade < 1) { const sx = cx + H * .12, sy = cy - H * .18, px = sx + (tx - sx) * pan, py = sy + (ty - sy) * pan
+        E.text('PAN!', W * .62, H * .3, 110 * ease.back(seg(p, .75, .8)), PAN, a * (1 - fade), -.08)
+        E.orb(px, py, H * .035, PAN, a); E.orb(px, py, H * .018, HOT, a)
+        if (pan > .95) { E.ring(tx, ty, H * .5, 18, PAN, 12, a * (1 - fade)); E.rays(tx, ty, GLD, a * (1 - fade) * .7, t, 60) } } } },
   nx_kid_buu: { col: '#ff5ad0', long: 1, quote: '"Hee hee hee…"',
     draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // a small sphere, held up casually, that ends a planet
       const PK = [255, 90, 210], HOT = [255, 200, 245], hx = cx + H * .04, hy = cy - H * .2
