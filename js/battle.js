@@ -3765,7 +3765,7 @@ export function startBattle(stage) {
     const f = act(s), el = $a('.bct-s.' + side), pct = f.hp / f.max * 100
     if (el.dataset.k !== f.card.id) {
       el.dataset.k = f.card.id
-      el.innerHTML = `<div class="bp" style="background-image:url('${f.card.url}');background-position:${Math.round((f.card.fx ?? .5) * 100)}% ${Math.round((f.card.fy ?? .22) * 100)}%"></div><div class="bi"><div class="bn"><b>${battleName(f)}</b>${side === 'you' && mastL(f.key) > 0 ? `<em class="ml">M${mastL(f.key)}</em>` : ''}<small>${f.card.ver}</small></div><div class="bh"><i class="gh"></i><i class="fg"></i><span class="bnum"></span></div><div class="bm"><span class="be"></span><span class="battle-ult-readout"></span><span class="bk"></span></div></div>`
+      el.innerHTML = `<div class="bp" style="background-image:url('${f.card.url}');background-position:${Math.round((f.card.fx ?? .5) * 100)}% ${Math.round((f.card.fy ?? .22) * 100)}%"></div><div class="bi"><div class="bn"><b>${battleName(f)}</b>${side === 'you' && mastL(f.key) > 0 ? `<em class="ml">M${mastL(f.key)}</em>` : ''}<small>${f.card.ver}</small></div><div class="bh"><i class="gh"></i><i class="fg"></i><span class="bnum"></span><span class="bpct"></span></div><div class="bm"><span class="be"></span><span class="battle-ult-readout"></span><span class="bk"></span></div></div>`
       el.classList.remove('in'); void el.offsetWidth; el.classList.add('in')
       el.querySelector('.gh').style.width = el.querySelector('.fg').style.width = pct + '%'
     }
@@ -3783,7 +3783,7 @@ export function startBattle(stage) {
       }))
     }
     const fg = el.querySelector('.fg'), gh = el.querySelector('.gh'), was = parseFloat(fg.style.width)
-    if (S7) { el.dataset.hp = pct > 50 ? 'hi' : pct > 25 ? 'mid' : 'lo'; el.style.setProperty('--hpp', pct / 100) }
+    if (S7) { el.dataset.hp = pct > 50 ? 'hi' : pct > 25 ? 'mid' : 'lo'; el.style.setProperty('--hpp', pct / 100); const bp = el.querySelector('.bpct'); if (bp) bp.textContent = (pct > 0 && pct < 1 ? '<1' : Math.round(pct)) + '%'; if (!isNaN(was) && Math.abs(pct - was) > .1) { const bh = fg.parentElement, c = pct > was ? 'healed' : 'hit'; bh.classList.remove('healed', 'hit'); void bh.offsetWidth; bh.classList.add(c) } }
     if (fg.style.width !== pct + '%') {
       // DBL-style: the bar drops instantly, a red damage chunk holds while the combo continues, then drains after a short pause
       const drop = !(pct > was)
@@ -3879,7 +3879,13 @@ export function startBattle(stage) {
     updateMarkup($a('.ar-ki'), `<div class="kring" style="--k:${s.ki / (s.turnPve ? (S7 ? 10 : 6) : KI_MAX)}"><b>${s.ki}</b><small>${S7 ? 'KI' : 'ENERGY'}</small></div><div class="kpips">${Array.from({ length: s.turnPve ? (S7 ? 10 : 6) : KI_MAX }, (_, i) => `<i class="${i < s.ki ? 'on' : ''}"></i>`).join('')}</div>`)
     const hand = $a('.ar-hand'), f = act(s), hkey = f.card.id + '|' + s.hand.join(',')
     if (hand.dataset.k === hkey && hand.children.length === s.hand.length) { s.hand.forEach((a, i) => { const el = hand.children[i]; el.querySelector('.gem b').textContent = a === 'burst' ? 'ALL' : artCost(f, a, s, B.ai); el.disabled = !my || s.ki < artCost(f, a, s, B.ai) || (a === 'burst' && s.ki < 2) }) }
-    else { hand.dataset.k = hkey; hand.innerHTML = ''
+    else { hand.dataset.k = hkey
+    const prevArts = (hand._arts || []).slice(), fresh = new Set()
+    if (S7) { const pool = prevArts.slice(); s.hand.forEach((a, i) => { const j = pool.indexOf(a); if (j >= 0) pool.splice(j, 1); else fresh.add(i) })
+      // cards that left the hand without being played slide down and out
+      const left = prevArts.slice(); s.hand.forEach(a => { const j = left.indexOf(a); if (j >= 0) left.splice(j, 1) })
+      for (const old of [...hand.children]) { if (old._played) continue; const k = left.indexOf(old._art); if (k < 0) continue; left.splice(k, 1); const r = old.getBoundingClientRect(), g = old.cloneNode(true); g.className += ' art2-ghost'; Object.assign(g.style, { position: 'fixed', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', margin: 0, zIndex: 60, pointerEvents: 'none' }); document.body.append(g); g.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(70%) rotate(-8deg) scale(.8)', opacity: 0 }], { duration: 380, easing: 'cubic-bezier(.5,0,.8,.4)' }).onfinish = () => g.remove() } }
+    hand._arts = s.hand.slice(); hand.innerHTML = ''
     const rc = X.tierCol(f.card.r), fx = Math.round((f.card.fx ?? .5) * 100), fy = Math.round((f.card.fy ?? .22) * 100)
     const KIND = { strike: ['PHYSICAL', '#ff3d4a', '#ff9a3a'], blast: ['ENERGY', '#ffb020', '#fff04a'], guard: ['DEFENSE', '#20e0a0', '#a8ffda'], special: ['SIGNATURE', tcol(f.card), '#ffffff'], burst: ['TACTIC', '#ff3b6b', '#ffd0dc'], senzu: ['ITEM', '#3aa83a', '#d8ffb0'], cylinder: ['ITEM', '#c8102e', '#ffd23a'], rumble: ['ITEM', '#ff7ab0', '#ffe0ee'], finger: ['ITEM', '#8a0a2a', '#ffb0c0'], deathnote: ['ITEM', '#111', '#e0e0e0'], hogyoku: ['ITEM', '#7a3aff', '#e0d0ff'], wing: ['ITEM', '#ff9a1a', '#fff0a0'], scroll: ['ITEM', '#c8a050', '#fff3d0'], clock: ['ITEM', '#3a8aff', '#d0e8ff'], charge: ['TACTIC', '#ff9a00', '#ffe2a8'], transfer: ['TACTIC', '#3ab8ff', '#c8ecff'], heal: ['TACTIC', '#2fe0b0', '#c8fff0'], cleanse: ['TACTIC', '#a46bff', '#e8d8ff'] }
     s.hand.forEach((a, i) => {
@@ -3892,7 +3898,15 @@ export function startBattle(stage) {
         <span class="plate"><b>${sp ? f.card.mv : d.name}</b><small>${sp ? (isAoe(f.card) ? 'HITS ALL ENEMIES' : 'MASSIVE SINGLE HIT') : d.desc.toUpperCase()}</small></span>`
       b.disabled = !my || s.ki < artCost(f, a, s, B.ai) || (a === 'burst' && s.ki < 2)
       { let lp; b.addEventListener('pointerdown', () => { clearTimeout(lp); lp = setTimeout(() => { b.__lp = 1; battleInfo(ov, sp ? f.card.mv : d.name, [sp ? (f.card.tx || []).join(' ') || d.desc : d.desc, 'Cost: ' + (a === 'burst' ? 'all' : artCost(f, a, s, B.ai)) + ' ' + EN()]) }, 450) }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, () => clearTimeout(lp))); b.addEventListener('contextmenu', e => e.preventDefault()) }
-      b.onclick = () => { if (b.__lp) { b.__lp = 0; return } doArt(i) }
+      b._art = a; if (S7 && (fresh.has(i) || !prevArts.length)) { b.classList.add('deal'); b.style.setProperty('--dd', (fresh.size ? [...fresh].indexOf(i) : i) * 90 + 'ms') }
+      b.onclick = () => { if (b.__lp) { b.__lp = 0; return }
+        if (S7 && !b.disabled) { // the played card launches up into your fighter
+          const r = b.getBoundingClientRect(), tgt = ov.querySelector('.ar-side.you .ar-active')?.getBoundingClientRect()
+          if (tgt) { b._played = 1; const g = b.cloneNode(true); g.className += ' art2-ghost played'; Object.assign(g.style, { position: 'fixed', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', margin: 0, zIndex: 60, pointerEvents: 'none' }); document.body.append(g)
+            const dx = tgt.left + tgt.width / 2 - (r.left + r.width / 2), dy = tgt.top + tgt.height / 2 - (r.top + r.height / 2)
+            g.animate([{ transform: 'none', opacity: 1, filter: 'brightness(1)' }, { transform: `translate(${dx * .35}px, ${dy * .35 - 30}px) scale(1.15) rotate(-3deg)`, opacity: 1, filter: 'brightness(1.6)', offset: .35 }, { transform: `translate(${dx}px, ${dy}px) scale(.35) rotate(6deg)`, opacity: 0, filter: 'brightness(3)' }], { duration: 520, easing: 'cubic-bezier(.3,.7,.4,1)' }).onfinish = () => g.remove()
+            b.style.visibility = 'hidden' } }
+        doArt(i) }
       if (S7) { // command deck: cards tilt to the pointer, the Ki tube previews the spend
         const kiPrev = on => { const c = a === 'burst' ? s.ki : artCost(f, a, s, B.ai), pips = [...ov.querySelectorAll('.ar-ki .kpips i')]; pips.forEach(p => p.classList.remove('spend', 'short')); if (!on) return; if (c > s.ki) pips.slice(s.ki, c).forEach(p => p.classList.add('short')); else pips.slice(Math.max(0, s.ki - c), s.ki).forEach(p => p.classList.add('spend')) }
         b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; b.style.setProperty('--ry', (x * 22).toFixed(1) + 'deg'); b.style.setProperty('--rx', (-y * 18).toFixed(1) + 'deg'); b.style.setProperty('--hx', Math.round((x + .5) * 100) + '%') })
@@ -4344,7 +4358,7 @@ export function startBattle(stage) {
     if (act(foe).ko) {
       highlight(side, act(foe).card.name + ' was knocked out.', alive(foe).length ? 76 : 92)
       sfx('bko'); shake(3); { const [kx, ky] = ctr(tgtEl); FXC.ko(kx, ky) } ST3 && ST3.ko(other); log(`${act(foe).card.name} is knocked out!`)
-      $a(`.ar-side.${other} .ar-active`).classList.add('kod'); { const k = document.createElement('div'); k.className = 'bc-ko ' + other; k.innerHTML = `<b>K.O.</b><small>${act(foe).card.name}</small>`; ov.append(k); ov.classList.add('slowmo'); setTimeout(() => { k.remove(); ov.classList.remove('slowmo') }, 1500) } await wait(1200); $a(`.ar-side.${other} .ar-active`).classList.remove('kod')
+      $a(`.ar-side.${other} .ar-active`).classList.add('kod'); { const k = document.createElement('div'); k.className = 'bc-ko ' + other; const left = alive(foe).length; k.innerHTML = S7 ? `<i class="ko-por" style="background-image:url('${act(foe).card.url}')"></i><em>${other === 'you' ? 'YOUR FIGHTER IS DOWN' : 'ENEMY DEFEATED'}</em><b>K.O.</b><small>${act(foe).card.name}</small><span class="ko-left">${left ? left + ' ' + (other === 'you' ? (left > 1 ? 'FIGHTERS' : 'FIGHTER') : (left > 1 ? 'ENEMIES' : 'ENEMY')) + ' LEFT' : 'NONE LEFT'}</span>` : `<b>K.O.</b><small>${act(foe).card.name}</small>`; ov.append(k); ov.classList.add('slowmo', 'ko-' + other); setTimeout(() => { k.remove(); ov.classList.remove('slowmo', 'ko-' + other) }, S7 ? 2300 : 1500) } await wait(S7 ? 2000 : 1200); $a(`.ar-side.${other} .ar-active`).classList.remove('kod')
       if (!nextAlive(foe)) {
         if (other !== 'ai' || (finishAfterWork && steps >= operation.count) || !['hold', 'work'].includes(operation?.kind)) return end(other === 'ai')
         const threat = act(foe)
