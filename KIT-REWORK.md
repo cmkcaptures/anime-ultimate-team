@@ -157,3 +157,47 @@ Format: Leader · Passive · Special · Ultimate · Signature (only if it fits).
   - **From turn 3:** +10% Special damage.
 - **Special:** Heavy damage.
 - **Ultimate:** Big damage, enemy -1 Energy.
+
+### Batch 2: Dragon Ball (locked 2026-12-11)
+
+**Caulifla & Kale: Universe 6 Saiyans (S 91), Fighter**
+- **Leader:** Saiyan and Universe 6 allies +20% stats.
+- **Passive:**
+  - **Always:** +20% damage.
+  - **Every turn:** +5% damage, up to +20%.
+- **Special:** Heavy damage, then +10% crit for 2 turns.
+- **Ultimate:** Massive damage, +5% for each turn they have been on the field.
+
+**Android 16: Protector of Nature (S 89), Tank**
+- **Leader:** Android allies +20% stats.
+- **Passive:**
+  - **Always:** takes 25% less damage.
+  - **On entry:** a shield worth 20% of his max HP.
+- **Special:** Damage, ignores Guard.
+- **Ultimate:** Massive damage (Hell's Flash).
+- **Signature, Self-Destruct (once per battle):** when KO'd, deals 30% of the enemy's max HP.
+
+**Cell: Perfect Form (S 88), Fighter**
+- **Leader:** Dragon Ball villains +20% stats.
+- **Passive:**
+  - **Always:** +15% damage.
+  - **Every turn:** heals 5%.
+- **Special:** Heavy damage.
+- **Ultimate:** Big damage, then heals 15%.
+- **Signature, Perfect Regeneration (once per battle):** survives his first KO at 1 HP.
+
+**Gohan: Future · Last Hope (S 88), Fighter**
+- **Leader:** Future-timeline and Z Fighter allies +20% stats.
+- **Passive:**
+  - **Always:** +15% damage.
+  - **When an ally is KO'd:** +20% damage, up to 2 stacks.
+- **Special:** Heavy damage.
+- **Ultimate:** Massive damage, +30% when he is the last fighter standing.
+
+**Vegeta: Super Saiyan (S 88), Fighter**
+- **Leader:** Saiyan allies +20% stats.
+- **Passive:**
+  - **Always:** +15% damage.
+  - **Against higher-rated enemies:** +20% damage.
+- **Special:** Heavy damage, removes the enemy's shield.
+- **Ultimate:** Massive damage (Final Flash).
