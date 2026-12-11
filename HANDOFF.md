@@ -1,3 +1,11 @@
+## 11 Dec 2026 · Claude · Old game roster cut + fixes
+- Old game (`?old`) roster cut is done at runtime in `engine.js` `cutAnime()`/`refundCut()` (nothing deleted from cards-list.json): 19 anime gone (`CUT_ANIME`), all Mythic/UR cards gone, plus top-end forms and Micke's picks (`CUT_FORMS`). ~217 fighters left. Owned cut cards refund shards; cut gear (`CUT_GEAR`, ~95 pieces) refunds 150 gear shards each. Seven Stars is untouched.
+- Events stay; only battles/stages that use cut cards are pruned. Empty Story Arcs show NEW CHAPTERS COMING. Dead Zones of cut anime are dropped. A cut reward card pays 2,000 shards instead (`giveCardTo`). Campaign unlock now follows the previous remaining chapter.
+- Service worker retired (it stalled loads until a hard refresh): `sw.js` unregisters itself; both index files clear registrations. Page-level load watchdog in both index heads; engine boot watchdog skips while signing in.
+- Classic button in the Seven Stars sidebar opens `../?old`. One-time Legacy Reward for old players (by old card count). Fixed `?old` redirect (stray control char) and the old-game reload loop (cross-mode grant counter, `account.js storeSave`).
+- Seven Stars summon page is layout B (banner tabs, card spotlight, pull column). 5 S7 cards had anime 'DBS'/'DB' and never drew; set to 'DBZ'.
+- GAME-GUIDE.md: how the old game works, for the coming rework. Its section 7 lists loose ends (weekly event and packs for cut anime, item arts from cut series).
+
 ## 3 Dec 2026 · Codex · Seven Stars Buu Saga trio
 
 Added Mythic SSJ3 Goku & SSJ2 Vegeta (95), Sparking Supreme Kai (87), and Extreme Dabura (79), using Micke’s three supplied portraits. The duo uses the existing two-hit tag Ultimate; it has no partner toggle or custom cutscene. Shin and Dabura use standard battle mechanics with category-based Leader Skills and Z Abilities. Dabura has no Ultimate.
