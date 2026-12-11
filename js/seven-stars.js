@@ -1179,15 +1179,14 @@ function summon(el) {
   syncBanners(); if (SBAN >= BANNERS.length) SBAN = 0
   const B = BANNERS[SBAN], F = featOf(B)
   el.innerHTML = `${scene('buu', [])}${layers('SUMMON', B.col)}${topBar('SUMMON')}
-    <aside class="sm2-list">${BANNERS.map((b, i) => { const f = featOf(b)[0]
-      return `<button class="sm2-tab ${i === SBAN ? 'on' : ''}" data-ban="${i}" style="--bc:${b.col}"><i style="background-image:url('${f ? turl(f.url) : ''}')"></i><b>${b.name}</b><small>${b.tag || b.sub}</small></button>` }).join('')}
-      <div class="sm2-soon">MORE BANNERS SOON</div></aside>
-    <section class="sm3" style="--bc:${B.col}">
-      <div class="sm3-arts n${Math.min(3, F.length)}">${F.slice(0, 3).map((c, i) => `<div class="sm3-art c-${esc(c.t || 'red')}" style="--i:${i};background-image:url('${hurl(c.url)}')"><i></i><b class="sm3-c" style="background-image:url('${hurl(c.url)}')"></b></div>`).join('')}</div>
-      <div class="sm3-shade"></div>
-      <div class="sm3-sparks">${Array.from({ length: 14 }, (_, i) => `<i style="--x:${(i * 41) % 100}%;--d:${(i * .53) % 6}s"></i>`).join('')}</div>
-      <header class="sm3-head"><span class="sm3-tag">${B.tag || 'SUMMON'}</span><h2>${B.name}</h2><p>${B.sub}</p></header>
-      <div class="sm3-feat">${F.slice(0, 4).map(c => `<div class="sm3-fc">${sCard(c, { w: '12.5vh' })}${B.feat ? '<span class="sm3-up">RATE UP</span>' : ''}<b>${esc(c.name)}</b><small>${esc(c.ver || '')}</small></div>`).join('')}</div>
+    <nav class="sm4-tabs">${BANNERS.map((b, i) => { const f = featOf(b)[0]
+      return `<button class="sm4-tab ${i === SBAN ? 'on' : ''}" data-ban="${i}" style="--bc:${b.col}"><i style="background-image:url('${f ? turl(f.url) : ''}')"></i><b>${b.name}</b><small>${b.tag || b.sub}</small></button>` }).join('')}</nav>
+    <section class="sm4" style="--bc:${B.col}">
+      <div class="sm4-stage">
+        <i class="sm4-bg" style="background-image:url('${F[0] ? hurl(F[0].url) : ''}')"></i><i class="sm4-shade"></i>
+        <header class="sm4-head"><span class="sm3-tag">${B.tag || 'SUMMON'}</span><h2>${B.name}</h2><p>${B.sub}</p></header>
+        <div class="sm4-fan n${Math.min(3, F.length)}">${F.slice(0, 3).map((c, i, A) => `<div class="sm4-fc" style="--i:${i - (A.length - 1) / 2};--n:${A.length}">${sCard(c, { w: '100%' })}${B.feat ? '<span class="sm3-up">RATE UP</span>' : ''}<b>${esc(c.name)}</b><small>${esc(c.ver || '')}</small></div>`).join('')}</div>
+      </div>
       <aside class="sm3-pull">
         <div class="sm3-rates">${['X', 'M', 'L', 'R'].filter(r => B.rates[r]).map(r => `<div class="r-${r}"><small>${RNAME[r]}</small><b>${B.rates[r]}%</b></div>`).join('')}</div>
         ${B.feat ? `<div class="sm3-line">Featured fighters take ${B.featRate || 0}% of Super pulls</div>` : ''}

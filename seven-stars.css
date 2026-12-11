@@ -2879,3 +2879,33 @@ body.s7 .pve-lineup-actions { display: flex; justify-content: flex-end; gap: 1.4
 body.s7 .pve-lineup-actions .btn { min-width: 18vh; padding: 1.4vh 3vh !important; font: 900 italic 2.4vh 'Sofia Sans Extra Condensed', Anton, sans-serif !important; letter-spacing: .04em; border-radius: 0 !important; clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%) }
 body.s7 .pve-lineup-actions .btn.gold { background: linear-gradient(180deg, #ffe176, #ffb31a) !important; color: #2a1c00 !important }
 body.s7 .pve-lineup-actions .btn.dark { background: rgba(255,255,255,.08) !important; color: #dfe6ff !important }
+/* ===== Summon layout B: banner tabs on top, card spotlight stage, pull column ===== */
+.sm4-tabs { position: absolute; left: 2.4vw; right: 2.4vw; top: 10vh; height: 8.4vh; z-index: 6; display: flex; gap: 1vh; overflow-x: auto; scrollbar-width: none }
+.sm4-tab { position: relative; flex: 0 0 auto; width: 24vh; display: grid; align-content: end; padding: 0 1.2vh 1vh; text-align: left; border: 1px solid #ffffff22; border-radius: .5vh; background: #0b0a14; overflow: hidden; color: #fff; cursor: pointer; transition: border-color .2s, transform .2s }
+.sm4-tab i { position: absolute; inset: 0; background-size: cover; background-position: 50% 20%; opacity: .45; transition: opacity .2s }
+.sm4-tab::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #07060dee 30%, #07060d55) }
+.sm4-tab b, .sm4-tab small { position: relative; z-index: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.sm4-tab b { font: italic 900 2.2vh/1 'Sofia Sans Extra Condensed', Anton, sans-serif; text-transform: uppercase }
+.sm4-tab small { font: 700 1.1vh/1.4 'Barlow Condensed', sans-serif; letter-spacing: .14em; color: var(--bc); text-transform: uppercase }
+.sm4-tab:hover { transform: translateY(-.3vh) } .sm4-tab:hover i { opacity: .7 }
+.sm4-tab.on { border-color: var(--bc); box-shadow: inset 0 -.4vh 0 var(--bc) } .sm4-tab.on i { opacity: .8 }
+.sm4 { position: absolute; left: 2.4vw; right: 2.4vw; top: 20vh; bottom: 13vh; z-index: 5; display: grid; grid-template-columns: minmax(0, 1fr) 32vh; gap: 1.6vh }
+.sm4-stage { position: relative; overflow: hidden; border-radius: .6vh; border: 1px solid #ffffff1a; background: #07080f }
+.sm4-bg { position: absolute; inset: 0; background-size: cover; background-position: 50% 25%; opacity: .32; transform: scale(1.06) }
+.sm4-shade { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 60%, transparent 20%, #05060ccc 80%), linear-gradient(180deg, #05060c99, transparent 30%, transparent 70%, #05060cdd) }
+.sm4-head { position: absolute; left: 2.4vh; top: 2vh; z-index: 3 }
+.sm4-head h2 { margin: .8vh 0 .3vh; font: italic 900 5.6vh/.9 'Sofia Sans Extra Condensed', Anton, sans-serif; text-transform: uppercase; color: #fff; text-shadow: 0 .4vh 2vh #000 }
+.sm4-head p { margin: 0; font: 500 1.7vh 'Inter', sans-serif; color: #c8cbe0 }
+.sm4-fan { position: absolute; left: 0; right: 0; bottom: 3vh; top: 13vh; z-index: 2; display: flex; align-items: flex-end; justify-content: center; gap: 2vh }
+.sm4-fc { position: relative; width: 22vh; display: grid; justify-items: center; gap: .5vh; transform: translateY(calc(var(--i) * var(--i) * 2vh)) rotate(calc(var(--i) * 6deg)); transition: transform .3s; animation: sm4In .6s calc((var(--i) + 1) * .1s) cubic-bezier(.2,1.2,.4,1) backwards }
+.sm4-fan.n1 .sm4-fc { width: 30vh }
+.sm4-fan.n2 .sm4-fc, .sm4-fan.n3 .sm4-fc { width: 25vh }
+.sm4-fan.n3 .sm4-fc[style*="--i:0;"] { width: 30vh; z-index: 2 }
+.sm4-fc:hover { transform: translateY(-1.4vh) rotate(0); z-index: 3 }
+.sm4-fc .sc { width: 100% !important; filter: drop-shadow(0 1.4vh 2.4vh #000c) }
+.sm4-fc > b { font: italic 900 2.2vh/1 'Sofia Sans Extra Condensed', Anton, sans-serif; color: #fff; text-transform: uppercase }
+.sm4-fc > small { font: 700 1.2vh 'Barlow Condensed', sans-serif; letter-spacing: .14em; color: #a9b0cc; text-transform: uppercase }
+.sm4-fc .sm3-up { position: absolute; top: -1.2vh; left: 50%; translate: -50% 0; z-index: 4 }
+@keyframes sm4In { from { opacity: 0; transform: translateY(6vh) scale(.9) } }
+.sm4 .sm3-pull { position: relative !important; right: auto !important; bottom: auto !important; width: auto !important; align-self: stretch; justify-content: flex-end }
+.sm3p .sm2-list, .sm3p .sm3:not(.sm4) { display: none !important }
