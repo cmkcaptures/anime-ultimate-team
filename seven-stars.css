@@ -2909,3 +2909,7 @@ body.s7 .pve-lineup-actions .btn.dark { background: rgba(255,255,255,.08) !impor
 @keyframes sm4In { from { opacity: 0; transform: translateY(6vh) scale(.9) } }
 .sm4 .sm3-pull { position: relative !important; right: auto !important; bottom: auto !important; width: auto !important; align-self: stretch; justify-content: flex-end }
 .sm3p .sm2-list, .sm3p .sm3:not(.sm4) { display: none !important }
+.sm4-fan { top: 17vh; bottom: 2vh }
+.sm4-fan.n1 .sm4-fc { width: 25vh }
+.sm4-fan.n2 .sm4-fc, .sm4-fan.n3 .sm4-fc { width: 22vh }
+.sm4-fan.n3 .sm4-fc[style*="--i:0;"] { width: 25vh }
