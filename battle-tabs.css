@@ -108,3 +108,32 @@ html body .tp-card.on::after { content: ""; position: absolute; inset: 0; backgr
 .cmp-out { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start } .cmp-out > .btn { grid-column: 1 / -1; justify-self: start }
 .cmp-col { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0 } .cmp-col > img, .cmp-col > canvas { max-width: 200px; width: 100% }
 @media (max-width: 600px) { .cmp-out { gap: 6px } .cmp-col .bs-row small { font-size: 10px } }
+
+/* ===== old game: Seven Stars-style battle hub (2026-12-11) ===== */
+.aut-hub-h { font: italic 900 44px/1 'Sofia Sans Extra Condensed', Anton, sans-serif; margin: 6px 0 14px; letter-spacing: -.01em }
+.aut-hub { display: grid; grid-template-columns: 1fr 1fr; gap: 14px }
+.aut-ht { position: relative; height: 170px; border: 1px solid #ffffff22; border-radius: 6px; overflow: hidden; cursor: pointer; text-align: left; color: #fff; padding: 0;
+  box-shadow: inset 3px 0 0 var(--tc), 0 10px 24px #0006; transition: transform .14s, box-shadow .14s; animation: autHubIn .4s cubic-bezier(.2,1.2,.3,1) both }
+.aut-ht:hover { transform: translateY(-3px); box-shadow: inset 3px 0 0 var(--tc), 0 16px 30px #0008 }
+.aut-ht:nth-child(2n) { animation-delay: .05s }
+.aut-ha { position: absolute; right: 0; top: 0; bottom: 0; width: 58%; background: center 18% / cover no-repeat; transition: transform .3s;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%); mask-image: linear-gradient(90deg, transparent, #000 45%) }
+.aut-ht:hover .aut-ha { transform: scale(1.05) }
+.aut-hx { position: absolute; left: 20px; bottom: 18px; z-index: 2; display: grid; gap: 5px; max-width: 62% }
+.aut-hx small { font: 700 11px/1 'Barlow Condensed', Inter, sans-serif; letter-spacing: .24em; color: var(--tc) }
+.aut-hx b { font: italic 900 42px/.9 'Sofia Sans Extra Condensed', Anton, sans-serif; text-shadow: 0 3px 14px #000a }
+.aut-hx span { font: 700 12px/1.2 'Barlow Condensed', Inter, sans-serif; letter-spacing: .1em; color: #dfeaf7 }
+.aut-ht.camp { --tc: #ffc83a; background: linear-gradient(120deg, #4a2408f0, #1a0c06e6) }
+.aut-ht.arcs { --tc: #ffd772; background: linear-gradient(120deg, #3a2a08f0, #0c0a06e6) }
+.aut-ht.dz { --tc: #ff3a4a; background: linear-gradient(120deg, #2a0410f0, #0a0206e6) }
+.aut-ht.boss { --tc: #ff6a7a; background: linear-gradient(120deg, #4a0a18f0, #16060ce6) }
+.aut-ht.chron { --tc: #9fd8ff; background: linear-gradient(120deg, #0e2448f0, #060c1ae6) }
+.aut-ht.cruc { --tc: #ff9a3a; background: linear-gradient(120deg, #3a1606f0, #120604e6) }
+.aut-ht.live { --tc: #4af0c8; background: linear-gradient(120deg, #06302af0, #04100ee6) }
+.aut-ht.pass { --tc: #c9a8ff; background: linear-gradient(120deg, #24104af0, #0a0618e6) }
+.aut-modebar { display: flex; align-items: center; gap: 14px; margin: 4px 0 14px }
+.aut-modebar b { font: italic 900 32px/1 'Sofia Sans Extra Condensed', Anton, sans-serif }
+.aut-back { border: 1px solid #ffffff33; background: #0a0e1acc; color: #fff; padding: 8px 14px; border-radius: 4px; font: 700 13px/1 'Barlow Condensed', Inter, sans-serif; letter-spacing: .12em; cursor: pointer }
+.kit-trig { color: #ffd76b; margin-right: 6px; letter-spacing: .04em }
+@keyframes autHubIn { from { opacity: 0; transform: translateY(14px) } }
+@media (max-width: 620px) { .aut-hub { grid-template-columns: 1fr } .aut-ht { height: 140px } .aut-hx b { font-size: 34px } }

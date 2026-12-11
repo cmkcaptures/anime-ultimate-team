@@ -12,7 +12,7 @@ import { cardCounterPage } from './card-counter.js?v=counter-1'
 import { matchesCard, spendableCopies, keepReveal } from './qol.js?v=qol-1'
 import { formCard } from './transformations.js?v=nc1'
 import { createFX } from './fx2d.js?v=mobile-render'
-import { initBattle, battlePage, startBattle, tutorial, seenTutorial, synergy, beats, SYN, combosFor, DRAGONS, isDragon, leadHits, leaderInfo, teamAuras, auraHits, AURA_PCT, tagsOf, teamLinks, squadBond, multiverse, storyScene } from './battle.js?v=bx3bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'
+import { initBattle, battlePage, startBattle, tutorial, seenTutorial, synergy, beats, SYN, combosFor, DRAGONS, isDragon, leadHits, leaderInfo, teamAuras, auraHits, AURA_PCT, tagsOf, teamLinks, squadBond, multiverse, storyScene } from './battle.js?v=bx3bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'
 const ARCH_ICON = { Protagonist: '🔥', Rival: '⚡', Mentor: '📖', Sovereign: '👑', Monster: '👹', Blademaster: '⚔️', Tactician: '🧠', Berserker: '💥', Guardian: '🛡️', Heroine: '🌸', Speedster: '💨' }
 const auraTag = t => t.startsWith('ARCH:') ? (ARCH_ICON[t.slice(5)] || '') + ' ' + t.slice(5) : t.startsWith('S:') ? ANAME(t.slice(2)) : t
 import * as ACC from './account.js?v=s7acc2bbb'
@@ -805,7 +805,7 @@ async function cardDetail(key, { kitOnly = false, auraDiamonds = 4 } = {}) {
     d.append(h('div', 'movebox', `<b style="color:${TYPE[c.t].c[2]}">${TYPE[c.t].en} · ${c.mv}</b><p>${c.tx.join(' ')}</p>`))
     if (e) d.append(progBox(key))
     if (false) { const x = (P.mast || {})[key] || 0, T = ST.mastT, l = T.filter(t => x >= t).length - 1, nx = T[l + 1]; d.append(h('div', 'mastbox', `<b>MASTERY ${l ? 'M' + l : '—'}${l >= 4 ? ' · MASTERED' : ''}</b><i><s style="width:${nx ? Math.min(100, (x - T[l]) / (nx - T[l]) * 100) : 100}%"></s></i><small>${nx ? `${x} / ${nx} XP · win battles with this card in your team` : 'Max mastery reached'}</small>`)) }
-    if (c.pas) d.append(h('div', 'movebox pasbox', `<b>⚡ MOMENT · ${c.pas.n}</b><p>${c.pas.d}</p>`))
+    if (c.pas) d.append(h('div', 'movebox pasbox', `<b>⚡ KIT · ${c.pas.n}</b>` + (!window.AUT_NEXT && c.pas.k && c.pas.k.length ? c.pas.k.map(l => { const m = /^([^:·]+?)(:| ·)(.*)$/.exec(l); return m ? `<p><b class="kit-trig">${m[1]}</b>${m[2] === ':' ? '' : ' ·'}${m[3]}</p>` : `<p>${l}</p>` }).join('') : `<p>${c.pas.d}</p>`)))
     d.append(kitBreakdown(c))
     if (e) { const lv = e.lv || 1, dia = Math.min(7, e.dia || 3), stat = ((lv - 1) * .15).toFixed(1), nextR = lv >= 100 ? null : (Math.floor((lv - 1) / 25) + 1) * 25 + 1; d.append(h('div', 'movebox lvbox', `<b>📈 LEVEL & DIAMONDS</b><p><b>Lv ${lv}/100:</b> +${stat}% all stats, +${Math.floor((lv - 1) / 25)} rating${nextR ? ' · next +1 rating at Lv ' + nextR : ' · MAXED'}. Level 100 = +15% stats, +3 rating. Earn XP from battles (win +60), Training Tickets (+400) or coins.</p><p><b>${dia}◆:</b> +${(dia - 3) * 4}% stats, +${dia - 3} rating from diamonds. Each duplicate pull adds a diamond. 7◆ = Limit Break: the passive gets 25% stronger (e.g. +20% damage → +25%), plus the Awakened Ultimate.</p>`)) }
     if (c.lead) d.append(h('div', 'movebox leadbox', `<b>👑 LEADER SKILL</b><p>${leadText(c.lead)}</p>`))

@@ -2581,7 +2581,7 @@ function enemyTeam(stage) {
   return out.sort((a, b) => b.ovr - a.ovr)
 }
 
-let MODE = 'transfer-campaign'
+let MODE = S7 ? 'transfer-campaign' : 'hub'
 const mastL = k => { const x = (X.P.mast || {})[k] || 0, T = X.ST().mastT || [0, 60, 180, 400, 750]; return T.filter(t => x >= t).length - 1 }
 function eventTeam(pool, difficulty) {
   const distinct = [...new Map(pool.slice().reverse().map(card => [card.name, card])).values()].reverse()
@@ -2590,8 +2590,35 @@ function eventTeam(pool, difficulty) {
   return distinct.slice(start, start + sizes[difficulty]).map(card => card.key)
 }
 const MODES_ON = new Set(['chronicle', 'transfer-campaign', 'crucible', 'live', 'redzone', 'arcs', 'boss', 'pass', 'story'])
+const HUB_TILES = [ // old game: Seven Stars-style mode tiles
+  ['transfer-campaign', 'CAMPAIGN', 'THE STORY', 'Crossover chapters across every series', 'camp', /^NARUTO$/],
+  ['arcs', 'STORY ARCS', 'SHORT STORIES', 'Fight as the characters, earn their cards', 'arcs', /^BYAKUYA$/],
+  ['redzone', 'DEAD ZONE', 'THE HARDEST FIGHTS', 'Boss gauntlets · enemies never heal', 'dz', /^SUKUNA$/],
+  ['boss', 'DAILY BOSS', 'NEW EVERY DAY', 'Deal damage, climb the reward tiers', 'boss', /^FRIEZA$/],
+  ['chronicle', 'CHRONICLE BREAK', 'REWRITE HISTORY', 'Your own team against history', 'chron', /^YORUICHI$/],
+  ['crucible', 'THE CRUCIBLE', 'ONE LONG RUN', 'HP and KOs carry from stage to stage', 'cruc', /^ICHIGO$/],
+  ['live', 'LIVE PVP', 'BATTLE A MATE', 'Real-time fights against friends', 'live', /^GOKU$/],
+  ['pass', 'SEASON PASS', 'REWARD TRACK', 'Earn pass XP from every fight', 'pass', /^LUFFY$/],
+]
+function hubArt(re) { const L = X.POOL.filter(c => re.test(c.name) && c.url); return L.sort((a, b) => b.ovr - a.ovr)[0] }
+function battleHub(el) {
+  const { h } = X, g = h('div', 'aut-hub')
+  for (const [k, title, sub, info, cls, re] of HUB_TILES) {
+    const c = hubArt(re), b = h('button', 'aut-ht ' + cls, (c ? `<i class="aut-ha" style="background-image:url('${c.url}')"></i>` : '') + `<div class="aut-hx"><small>${sub}</small><b>${title}</b><span>${info}</span></div>`)
+    b.onclick = () => { if (k === 'pass') return X.go('pass'); MODE = k; X.go('battle') }
+    g.append(b)
+  }
+  el.append(h('h2', 'aut-hub-h', 'BATTLE'), g)
+}
 function modeTabs(el) {
-  const { h } = X, t = h('div', 'mtabs')
+  const { h } = X
+  if (!S7) {
+    if (MODE === 'hub') { battleHub(el); return true }
+    const tile = HUB_TILES.find(x => x[0] === MODE), bar = h('div', 'aut-modebar'), back = h('button', 'aut-back', '‹ ALL MODES')
+    back.onclick = () => { MODE = 'hub'; X.go('battle') }
+    bar.append(back, h('b', '', tile ? tile[1] : 'BATTLE')); el.append(bar); return false
+  }
+  const t = h('div', 'mtabs')
   // Temporarily limited while core modes are being balanced. Re-add ids here to bring modes back.
   if (!MODES_ON.has(MODE)) MODE = 'transfer-campaign'
   for (const [k, n] of [['chronicle', '⏳ CHRONICLE BREAK'], ['transfer-campaign', 'CAMPAIGN'], ['war', 'MULTI-TEAM WAR'], ['draft', 'DRAFT GAUNTLET'], ['live', '⚔️ LIVE PVP'], ['crucible', '🔥 THE CRUCIBLE'], ['redzone', '💀 DEAD ZONE'], ['rift', '🌀 RIFT'], ['raid', 'RAID'], ['ranked', 'RANKED'], ['boss', 'DAILY BOSS'], ['tower', 'TOWER'], ['arcs', 'STORY ARCS'], ['event', 'EVENT'], ['pass', 'SEASON PASS'], ['story', '📖 HOW TO PLAY']].filter(([k]) => MODES_ON.has(k))) {
@@ -3427,7 +3454,7 @@ export function battlePage(el) {
   try { const m = sessionStorage.getItem('bmode'); if (m) { sessionStorage.removeItem('bmode'); MODE = m === 'rivalry' ? 'draft' : ['camp', 'villain'].includes(m) ? 'redzone' : m } } catch { }
   const prog = (P.battle && P.battle.cleared) || 0
   const team = P.team.filter(Boolean)
-  modeTabs(el)
+  if (modeTabs(el)) return
   // Old-game rework (Mickel): every event stays, but all battles inside them are removed until new ones are made.
   const EV_SHELL = { chronicle: ['⏳ CHRONICLE BREAK', 'Change how history ends.'], 'transfer-campaign': ['CAMPAIGN', 'The story campaign.'], crucible: ['🔥 THE CRUCIBLE', 'One long run where HP carries over.'], redzone: ['💀 DEAD ZONE', 'Brutal boss gauntlets.'], arcs: ['STORY ARCS', 'Fight through iconic arcs as the characters.'], boss: ['DAILY BOSS', 'A new boss every day.'] }
   if (false && !S7 && EV_SHELL[MODE]) { /* event shells off: roster cut reverted */ const [t, d] = EV_SHELL[MODE]; el.append(h('section', 'panel pad ev-shell', `<span class="sh-tag">EVENT</span><h2>${t}</h2><p>${d}</p><p><b>NEW BATTLES COMING SOON</b></p><p class="muted">The cards are being reworked. New battles for this event are on the way.</p>`)); return }
