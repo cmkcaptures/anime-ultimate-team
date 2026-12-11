@@ -236,7 +236,7 @@ const PRINT = { C: 9999, U: 7500, R: 5000, E: 2500, L: 1000, M: 500, X: 250 }
 const rollSerial = k => { const c = byKey(k), cap = PRINT[c ? c.r : 'C'] || 9999; return 1 + Math.floor(Math.pow(Math.random(), .85) * cap) }
 // every new copy gets a serial; the card keeps its lowest (best) one
 const giveCard = k => giveCardTo(S.profile, k)
-const giveCardTo = (profile, k) => { const sr = rollSerial(k), r = giveCard0(k, profile), o = profile.club.cards[k]; if (o) o.ser = Math.min(o.ser || 1e9, sr); return r }
+const giveCardTo = (profile, k) => { if (!NEXT && CUT_CARDS.some(c => c.key === k)) { profile.shards = (profile.shards || 0) + 2000; return null } const sr = rollSerial(k), r = giveCard0(k, profile), o = profile.club.cards[k]; if (o) o.ser = Math.min(o.ser || 1e9, sr); return r }
 const giveCard0 = (k, profile = S.profile) => { const now = Date.now(), C = profile.club.cards, had = C[k], e = had || (C[k] = { n: 1, first: now, dia: 3, lv: 1, xp: 0, asc: 0 }); if (had) { if ((e.dia || 3) < 7) e.dia = (e.dia || 3) + 1; else e.n++ } e.last = now; return e }
 // ---------- LEVEL (1-100) ----------
 function addCardXP(o, n) { o.lv = o.lv || 1; o.xp = (o.xp || 0) + n; let up = 0; while (o.lv < LV_MAX && o.xp >= lvNeed(o.lv)) { o.xp -= lvNeed(o.lv); o.lv++; up++ } if (o.lv >= LV_MAX) o.xp = 0; return up }
@@ -2549,18 +2549,23 @@ const NEXT = typeof window !== 'undefined' && !!window.AUT_NEXT
 // stage that uses one of them is removed (the event itself stays), and owned copies are refunded as shards on load.
 const CUT_ANIME = new Set(['YGO', 'PKM', 'K8', 'DN', 'YYH', 'SL', 'OPM', 'JJBA', 'BERSERK', 'BAKI', 'BL', 'DAN', 'TG', 'BOR', 'CSM', 'FF', 'FT', 'AOT', 'SDS'])
 let CUT_CARDS = []
+const CUT_FORMS = new Set(['android_17_golden_frieza_universe_7', 'frieza_golden_frieza', 'goku_ui', 'goku_kaioken', 'goku_ssj3_dragon_fist', 'goku_ssg_god_bind', 'goku_ssb', 'goku_ssj3_mini', 'goku_ssg', 'goku_vegeta_god', 'goku_black_rose', 'great_ape_baby', 'jiren_full_power', 'majin_duu_super_saiyan_mimic', 'vegeta_ssb_evolved', 'vegeta_ssj4_final_shine', 'vegeta_ssj3_daima', 'vegito_blue', 'hagoromo_sage_of_six_paths', 'madara_susanoo', 'naruto_vs_madara', 'obito_ten_tails', 'sasuke_indra', 'luffy_g5_vs_lucci', 'luffy_gear5', 'ichigo_vastolorde', 'ulquiorra_segunda', 'hakari_vs_kashimo', 'kashimo_mythical', 'zenitsu_godspeed', 'asta_devil_union', 'toppo_god_of_destruction'])
 const CUT_GEAR = new Set(["u_tbv_boruto", "u_shibai", "u_yusuke", "bz_gmax", "bz_monarch", "bz_dragonforce", "t_ft1", "t_ft2", "t_pk1", "t_pk2", "t_jo1", "t_jo2", "stand_arrow", "poke_ball", "rare_candy", "ultra_ball", "master_ball", "great_ball", "premier_ball", "luxury_ball", "dusk_ball", "quick_ball", "choice_band", "focus_sash", "celestial_keys", "key_stone", "z_ring", "titan_serum", "ito_fruit", "stone_mask", "red_stone_aja", "saints_corpse", "moon_ball", "nest_ball", "net_ball", "heal_ball", "timer_ball", "safari_ball", "dive_ball", "poke_flute", "silph_scope", "steel_ball", "lacrima", "dream_ball", "beast_ball", "goro_fruit", "mochi_fruit", "suna_fruit", "nikyu_fruit", "hobi_fruit", "rokakaka", "oran_berry", "lum_berry", "razz_berry", "leaf_stone", "water_stone", "dusk_stone", "everstone", "metal_coat", "quick_claw", "kings_rock", "pokedex", "ryuk_apple", "spirit_sword", "dragon_slayer_sword", "berserker_armor", "dynamax_band", "mega_stone", "system_window", "dragon_slayer_magic", "chainsaw_heart", "behelit", "demon_king_daggers", "demon_king_longsword", "kamish_wrath", "orb_of_avarice", "black_heart", "death_note", "soul_dew", "rainbow_wing", "etherion", "fairy_sphere", "lacrima2", "ghoul_mask", "contract", "devil_union", "berserk_brand", "monarch", "star_platinum", "igris", "beru", "stand", "adolla", "za_warudo"])
 function cutAnime() {
-  CUT_CARDS = CARDS.filter(c => CUT_ANIME.has(c.anime)); CARDS = CARDS.filter(c => !CUT_ANIME.has(c.anime))
+  // Rework (Mickel): no Mythics/URs and no top-end forms (Gear 5, UI, SSJ Blue/God/3/4, Six Paths, Rinnegan...) in the old game.
+  const out = c => CUT_ANIME.has(c.anime) || c.r === 'M' || c.r === 'X' || CUT_FORMS.has(c.id)
+  CUT_CARDS = CARDS.filter(out); CARDS = CARDS.filter(c => !out(c))
   const keep = new Set(CARDS.flatMap(c => [c.id, c.key, (c.name || '').toUpperCase()]))
   const bad = new Set(CUT_CARDS.flatMap(c => [c.id, c.key, (c.name || '').toUpperCase()]).filter(x => x && !keep.has(x)))
   const hit = v => { if (typeof v === 'string') { const u = v.split('#')[0]; return bad.has(v) || bad.has(u) || bad.has(u.toUpperCase()) } if (Array.isArray(v)) return v.some(hit); if (v && typeof v === 'object') return Object.values(v).some(hit); return false }
   const prune = (arr, keepFn) => { for (let i = arr.length - 1; i >= 0; i--) if (!keepFn(arr[i])) arr.splice(i, 1) }
   prune(CAMPAIGN, ch => !CUT_ANIME.has(ch.anime) && !hit(ch.boss) && !ch.stages.some(hit))
   for (const A of ARCS) prune(A.chapters || [], c => !hit(c))
-  prune(ARCS, A => !CUT_ANIME.has(A.anime) && !hit(A.rewardCard) && (A.chapters || []).length)
+  prune(ARCS, A => !CUT_ANIME.has(A.anime))
+  // a zone built entirely around a cut anime goes; zones from kept anime stay (empty ones wait for new stages)
+  const CUT_NAMES = [...[...CUT_ANIME].map(a => (ANIME_NAMES[a] || NAMES[a] || a).toLowerCase()), 'solo leveling', 'pokémon', 'yu yu hakusho', 'jojo', 'fairy tail', 'chainsaw man', 'tokyo ghoul', 'boruto', 'one punch man', 'death note', 'attack on titan', 'seven deadly sins', 'baki', 'berserk', 'blue lock', 'dandadan', 'fire force', 'kaiju', 'yu-gi-oh']
+  prune(DEADZONES, Z => !CUT_ANIME.has(Z.anime) && !CUT_NAMES.some(n => ((Z.sub || '') + ' ' + (Z.tag || '') + ' ' + (Z.series || '')).toLowerCase().includes(n)))
   for (const Z of DEADZONES) { prune(Z.stages, st => !hit(st)); Z.stages.forEach((st, i) => { if ('n' in st) st.n = i + 1 }) }
-  prune(DEADZONES, Z => Z.stages.length)
   if (VCAMP && VCAMP.stages) { prune(VCAMP.stages, st => !hit(st)); VCAMP.stages.forEach((st, i) => { if ('n' in st) st.n = i + 1 }) }
   prune(CRUCIBLE_STAGES, st => !hit(st))
   prune(CHRONICLES, c => !CUT_ANIME.has(c.anime))

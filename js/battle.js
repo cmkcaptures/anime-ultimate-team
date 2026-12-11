@@ -3100,9 +3100,11 @@ function arcsPage(el) {
   el.append(h('section', 'bhero', `<div><h2>STORY ARCS</h2><p>Fight as the characters from each scene. Clear an arc to earn its card, a Premium Drop and ◆1,000 shards.</p></div><div class="bstat"><b>${cleared}</b><span>/ ${total} ARCS</span></div>`))
   const grid = h('div', 'arcs')
   for (const { arc, cast } of available) {
-    const done = A[arc.id] || 0, count = arc.chapters.length, boss = cast.get(arc.chapters[count - 1].enemy)
+    const count = arc.chapters.length
+    if (!count) { const c0 = h('div', 'arc'); c0.innerHTML = `<div class="arc-art"></div><div class="arc-info"><small>${X.ANAME(arc.anime)}</small><b>${arc.name}</b><span>NEW CHAPTERS COMING</span></div>`; grid.append(c0); continue }
+    const done = A[arc.id] || 0, boss = cast.get(arc.chapters[count - 1].enemy) || {}
     const card = h('div', 'arc' + (done >= count ? ' done' : ''))
-    card.style.setProperty('--art', `url("${boss.url}")`)
+    card.style.setProperty('--art', `url("${boss.url || ''}")`)
     card.innerHTML = `<div class="arc-art"></div><div class="arc-info"><small>${X.ANAME(arc.anime)}</small><b>${arc.name}</b><span>${done >= count ? 'ARC COMPLETE' : done + ' / ' + count + ' chapters'}</span><div class="arc-ch"></div></div>`
     const open = h('button', 'btn gold sm', 'OPEN STORY')
     open.onclick = () => { selectedStoryArc = arc.id; X.go('battle') }
