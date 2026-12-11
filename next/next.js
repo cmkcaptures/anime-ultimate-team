@@ -1,5 +1,5 @@
-import { ROSTER, RULES, createBattle } from "./engine.js?v=u6dz7bbbbbbbbbbbbbbbbbbbbbbbb";
-import { createRenderer } from "./renderer.js?v=next12bbbbbbbbbbbbbbbbbbbbbbbb";
+import { ROSTER, RULES, createBattle } from "./engine.js?v=u6dz7bbbbbbbbbbbbbbbbbbbbbbbbb";
+import { createRenderer } from "./renderer.js?v=next12bbbbbbbbbbbbbbbbbbbbbbbbb";
 const $ = (id) => document.getElementById(id);
 let selected = ["goku_ss", "vegeta_ss", "piccolo_ss"],
   battle = null,

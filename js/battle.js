@@ -2994,8 +2994,8 @@ function campPage(el, ok) {
       if (st0 && st0.outro && (C0.stars[pend.c + ':' + pend.s] || 0) > 0 && !pend.had) setTimeout(() => scene(st0.outro, 'AFTER · ' + st0.name, null, () => X.go('battle')), 300) } }
   const { h } = X, ST = X.ST(), C = ST.campP || { stars: {}, chests: [] }
   for (const ch of ST.camp) {
-    const tot = Object.entries(C.stars).filter(([k]) => k.startsWith(ch.id + ':')).reduce((n, [, v]) => n + v, 0), unlocked = ch.id === 1 || (C.stars[(ch.id - 1) + ':6'] || 0) > 0
-    if (!unlocked) { el.append(h('section', 'bhero camp-hero camp-locked', `<div><span class="sh-tag">${ch.sub.toUpperCase()}</span><h2>🔒 ${ch.name.toUpperCase()}</h2><p>Beat the Chapter ${ch.id - 1} boss to unlock.</p></div>`)); continue }
+    const tot = Object.entries(C.stars).filter(([k]) => k.startsWith(ch.id + ':')).reduce((n, [, v]) => n + v, 0), prevCh = ST.camp[ST.camp.indexOf(ch) - 1], unlocked = !prevCh || (C.stars[prevCh.id + ':' + (prevCh.stages.at(-1)?.n || 6)] || 0) > 0 || (C.stars[prevCh.id + ':6'] || 0) > 0
+    if (!unlocked) { el.append(h('section', 'bhero camp-hero camp-locked', `<div><span class="sh-tag">${ch.sub.toUpperCase()}</span><h2>🔒 ${ch.name.toUpperCase()}</h2><p>Beat the ${prevCh ? prevCh.name : 'previous chapter'} boss to unlock.</p></div>`)); continue }
     const boss = X.POOL.find(c => c.key === ch.boss)
     el.append(h('section', 'bhero camp-hero', `<div><span class="sh-tag">${ch.sub.toUpperCase()}</span><h2>${ch.name.toUpperCase()}</h2><p>Clear each stage to unlock the next. Win with at most 1 fighter KO'd and within 12 turns for 3 stars. The boss drops <b>${boss ? boss.name + ' · ' + boss.ver : 'a Mythic'}</b>.</p></div><div class="bstat"><b>${tot}</b><span>/ ${ch.stages.length * 3} STARS</span></div>`))
     const bossDone = (C.stars[ch.id + ':6'] || 0) > 0, hard = bossDone && CHARD[ch.id]

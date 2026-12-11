@@ -2545,9 +2545,38 @@ function applyPlayerGrant(save, grant) {
 }
 
 const NEXT = typeof window !== 'undefined' && !!window.AUT_NEXT
+// 2026-12-11 ROSTER CUT (Mickel): the old game drops these 17 anime. Their cards leave the pool, every event chapter /
+// stage that uses one of them is removed (the event itself stays), and owned copies are refunded as shards on load.
+const CUT_ANIME = new Set(['YGO', 'PKM', 'K8', 'DN', 'YYH', 'SL', 'OPM', 'JJBA', 'BERSERK', 'BAKI', 'BL', 'DAN', 'TG', 'BOR', 'CSM', 'FF', 'FT'])
+let CUT_CARDS = []
+function cutAnime() {
+  CUT_CARDS = CARDS.filter(c => CUT_ANIME.has(c.anime)); CARDS = CARDS.filter(c => !CUT_ANIME.has(c.anime))
+  const keep = new Set(CARDS.flatMap(c => [c.id, c.key, (c.name || '').toUpperCase()]))
+  const bad = new Set(CUT_CARDS.flatMap(c => [c.id, c.key, (c.name || '').toUpperCase()]).filter(x => x && !keep.has(x)))
+  const hit = v => { if (typeof v === 'string') { const u = v.split('#')[0]; return bad.has(v) || bad.has(u) || bad.has(u.toUpperCase()) } if (Array.isArray(v)) return v.some(hit); if (v && typeof v === 'object') return Object.values(v).some(hit); return false }
+  const prune = (arr, keepFn) => { for (let i = arr.length - 1; i >= 0; i--) if (!keepFn(arr[i])) arr.splice(i, 1) }
+  prune(CAMPAIGN, ch => !CUT_ANIME.has(ch.anime) && !hit(ch.boss) && !ch.stages.some(hit))
+  for (const A of ARCS) prune(A.chapters || [], c => !hit(c))
+  prune(ARCS, A => !CUT_ANIME.has(A.anime) && !hit(A.rewardCard) && (A.chapters || []).length)
+  for (const Z of DEADZONES) { prune(Z.stages, st => !hit(st)); Z.stages.forEach((st, i) => { if ('n' in st) st.n = i + 1 }) }
+  prune(DEADZONES, Z => Z.stages.length)
+  if (VCAMP && VCAMP.stages) { prune(VCAMP.stages, st => !hit(st)); VCAMP.stages.forEach((st, i) => { if ('n' in st) st.n = i + 1 }) }
+  prune(CRUCIBLE_STAGES, st => !hit(st))
+  prune(CHRONICLES, c => !CUT_ANIME.has(c.anime))
+}
+function refundCut() {
+  const P = S.profile, gone = new Map(CUT_CARDS.map(c => [c.key, c])); let sh = 0, n = 0
+  for (const [k, o] of Object.entries(P.club.cards)) { const c = gone.get(k); if (!c) continue
+    sh += (SHARD_COST[c.r] || 100) * ((o.n || 1) + Math.max(0, (o.dia || 3) - 3)); n++; delete P.club.cards[k] }
+  if (!n) return
+  P.team = (P.team || []).map(k => gone.has(k) ? null : k); P.shards = (P.shards || 0) + sh
+  notice(`ROSTER UPDATE: ${n} card${n > 1 ? 's' : ''} from retired anime left the game. You got ◆${sh.toLocaleString()} shards back.`, 'ok')
+  S.savedAt = Date.now(); setTimeout(() => save(true), 1500)
+}
 async function boot() {
   CARDS = await (await fetch('cards-list.json', { cache: 'no-cache' })).json()
   CARDS = NEXT ? CARDS.filter(c => c.next) : CARDS.filter(c => !c.next)
+  if (!NEXT) cutAnime()
   for (const card of CARDS) {
     const unlock = campaignRewardUnlocks.get(card.id)
     if (unlock) card.campaignUnlock = unlock
@@ -2603,6 +2632,7 @@ async function boot() {
   { const g = new URLSearchParams(location.search).get('gift'), P = S.profile; if (g === '7325c9533d65' && Date.now() < 1795368062184 && !(P.gifts || {})[g]) { (P.gifts = P.gifts || {})[g] = 1; P.coins += 10000000; S.savedAt = Date.now(); setTimeout(save, 500) } if (g) history.replaceState(null, '', location.pathname) }
   try { const S2 = passP(), m = freeCardTiers(), reached = Math.floor(S2.xp / PASS_TIER); for (const [t, k] of Object.entries(m)) if ((S2.f.includes(+t) || reached >= +t && S2.f.length) && !S.profile.club.cards[k] && S2.f.includes(+t)) giveCard(k) } catch (x) { console.warn(x) }
   S.market = { ...f.market, ...S.market }; S.notices = S.notices || []; S.wonder = S.wonder || []
+  if (!NEXT) refundCut()
   for (const [k, o] of Object.entries(S.profile.club.cards)) if (!o.ser && byKey(k)) o.ser = rollSerial(k)
   { const P = S.profile, o = P.club.cards['Mythic/imu.jpg']; if (o) { const n = (o.n || 1) + Math.max(0, (o.dia || 3) - 3), sh = 4000 * n; P.shards = (P.shards || 0) + sh; delete P.club.cards['Mythic/imu.jpg']; P.team = P.team.map(k => k === 'Mythic/imu.jpg' ? null : k); notice('Mythic Imu was retired. You got ◆' + sh.toLocaleString() + ' shards.', 'ok') } }
   if (!S.profile.prog2) { const P = S.profile; let refund = 0
