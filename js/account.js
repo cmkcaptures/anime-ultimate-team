@@ -95,7 +95,12 @@ export async function storeSave(S) {
       error.code = 'stale-background'
       throw error
     }
-    if ((existing.data()?.[RF] || 0) > revision) {
+    // The old game and Seven Stars share this doc, and grants to one mode also bump the shared top-level counter.
+    // If the cloud copy of THIS mode's save isn't actually newer, the bump came from the other mode: adopt it instead of
+    // treating it as stale (that used to reload the page forever).
+    { const top = existing.data()?.[RF] || 0; let own = 0; try { own = JSON.parse(existing.data()?.[SF] || 'null')?.playerGrantRevision || 0 } catch { }
+      if (top > revision && own <= revision) { S.playerGrantRevision = top; data[RF] = top; data[SF] = JSON.stringify(S) } }
+    if ((existing.data()?.[RF] || 0) > (data[RF] || 0)) {
       const error = new Error('This save predates a player grant.')
       error.code = 'stale-player-grant'
       throw error

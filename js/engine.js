@@ -15,7 +15,7 @@ import { WAR_REWARD, WAR_TITLE, warLanes, warLineupError, warScore } from './war
 // Replaces serve.js: same rules, same actions. The save lives in Supabase (one row), with a localStorage copy.
 // It answers the app's existing fetch('/api/...') calls, so app.js did not need rewriting.
 const CFG = window.AUT_CONFIG || {}
-import { useSevenStars, loadOldSave, initAccount, loadSave, storeSave, claimCoinGrant, claimPlayerGrants, publish, me, backupSave, listBackups, loadBackup, deleteBackup, reportError } from './account.js?v=s7acc2b'
+import { useSevenStars, loadOldSave, initAccount, loadSave, storeSave, claimCoinGrant, claimPlayerGrants, publish, me, backupSave, listBackups, loadBackup, deleteBackup, reportError } from './account.js?v=s7acc2bb'
 let LS_SAVE = 'aut-save-v3'
 // the old single-player key (from the ?key= link era), used once to move that save onto your account
 let OLDKEY = null; try { OLDKEY = localStorage.getItem('aut-key') } catch { }
@@ -2476,7 +2476,13 @@ function bootError(e) {
   o.querySelector('button').onclick = () => location.reload()
   document.body.append(o)
 }
-const ready = (async () => { try { await boot() } catch (e) { console.error(e); bootError(e); throw e } })()
+// Boot watchdog: a stalled Firebase/network call used to leave the loading screen up forever (only a hard refresh fixed it).
+// If boot hasn't finished in 15s, reload once automatically; if it stalls again, show the error screen with a Reload button.
+let BOOTED = false
+const BOOT_WD = setTimeout(() => { if (BOOTED) return; let last = 0; try { last = +sessionStorage.getItem('aut-boot-retry') || 0 } catch { }
+  if (Date.now() - last > 60000) { try { sessionStorage.setItem('aut-boot-retry', Date.now()) } catch { } location.reload() }
+  else bootError(new Error('Loading took too long. Check your connection and tap Reload.')) }, 15000)
+const ready = (async () => { try { await boot(); BOOTED = true; clearTimeout(BOOT_WD) } catch (e) { BOOTED = true; clearTimeout(BOOT_WD); console.error(e); bootError(e); throw e } })()
 function retireKuramaLink(save) {
   const key = 'Epic/a0f8820420f4d8becca1fcb65ab6e7b0.jpg'
   const P = save.profile, M = save.market
@@ -2582,7 +2588,7 @@ async function boot() {
   const f = fresh(); S.profile = { ...f.profile, ...S.profile };
   // LEGACY REWARD (2026-12-11): one-time thank-you for players who built up the original multi-anime game.
   // Scaled by how many cards they collected there. The old save is untouched and still playable via CLASSIC.
-  if (NEXT && !S.profile.legacyRw) { try { const old = await loadOldSave(), n = Object.keys(old?.profile?.club?.cards || {}).length
+  if (NEXT && !S.profile.legacyRw) { try { const old = await Promise.race([loadOldSave(), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 5000))]), n = Object.keys(old?.profile?.club?.cards || {}).length
     if (n >= 5) { const T = n >= 150 ? { tier: 3, name: 'LEGEND', coins: 300000, prem: 10 } : n >= 50 ? { tier: 2, name: 'VETERAN', coins: 150000, prem: 6 } : { tier: 1, name: 'OG', coins: 50000, prem: 3 }, P = S.profile
       P.coins += T.coins; P.pending = P.pending || {}; P.pending.premium = (P.pending.premium || 0) + T.prem; P.legacy = T.tier
       S.notices = S.notices || []; S.notices.push({ text: `LEGACY REWARD · ${T.name}: thanks for playing the original game (${n} cards collected). +${T.coins.toLocaleString()} coins and ${T.prem} Premium Drops. Your old club is safe: tap CLASSIC on the home screen to play it any time.`, kind: 'ok', t: Date.now() }) }
