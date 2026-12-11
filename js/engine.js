@@ -1155,7 +1155,7 @@ const ARCS = [
   { id: 'ble_rescue', rw: 1, anime: 'BLE', name: 'Soul Society: The Rescue', rewardCard: 'ble_rukia',
     synopsis: 'Rukia gave her powers to a human and was sentenced to death for it. Her own brother came to take her back. Ichigo is going to Soul Society to bring her home.',
     chapters: [
-      { name: 'The Arrest', player: 'ble_ichigo', enemy: 'ble_byakuya', level: 5, boost: 1.45,
+      { name: 'The Arrest', player: 'ble_ichigo', enemy: 'ble_byakuya', level: 5, foeBoost: 1.3,
         matchup: 'Byakuya is faster and colder. Survive Senbonzakura and hit back.',
         scene: [
           ['ble_rukia', 'Brother… please. He has nothing to do with this.'],
@@ -1169,7 +1169,7 @@ const ARCS = [
           ['Narrator', 'Rukia is taken through the Senkaimon. Ichigo has ten days before her execution.'],
         ],
       },
-      { name: 'Zabimaru', player: 'ble_ichigo', enemy: 'renji_zabimaru', level: 5, boost: 2.3,
+      { name: 'Zabimaru', player: 'ble_ichigo', enemy: 'renji_zabimaru', level: 5, foeBoost: 2.3,
         matchup: 'Renji knows every inch of the Seireitei. Break through him.',
         scene: [
           ['renji_zabimaru', 'You actually came. Do you know what it took to get her this far?'],
@@ -1181,7 +1181,7 @@ const ARCS = [
           ['ble_ichigo', 'You don’t have to ask.'],
         ],
       },
-      { name: 'Senbonzakura Kageyoshi', player: 'ble_ichigo', enemy: 'ble_byakuya', level: 5, boost: 1.8,
+      { name: 'Senbonzakura Kageyoshi', player: 'ble_ichigo', enemy: 'ble_byakuya', level: 5, foeBoost: 1.35,
         matchup: 'Byakuya now fights at full strength. Bankai against Bankai on Sōkyoku Hill.',
         scene: [
           ['ble_byakuya', 'Still alive. Then I will show you the true form of my blade, so there is no confusion this time.'],
@@ -1195,7 +1195,7 @@ const ARCS = [
           ['ble_byakuya', 'My blade has been broken. So has the law I held to. Go. She is on the hill.'],
         ],
       },
-      { name: 'Betrayal on Sōkyoku Hill', player: ['ble_ichigo', 'ble_byakuya', 'ble_rukia'], enemy: 'aizen_kyoka', level: 5, boost: 3.4,
+      { name: 'Betrayal on Sōkyoku Hill', player: ['ble_ichigo', 'ble_byakuya', 'ble_rukia'], enemy: 'aizen_kyoka', level: 5, foeBoost: 2.7,
         matchup: 'Aizen planned all of it. Fight together: Byakuya protects, Rukia freezes, Ichigo finishes.',
         scene: [
           ['aizen_kyoka', 'Thank you for bringing her to me. The Hōgyoku has been inside her this whole time.'],

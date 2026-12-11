@@ -3653,7 +3653,7 @@ export function startBattle(stage) {
   if (stage.draft) B.you.team.forEach((f, i) => {
     f.hp = f.ko ? 0 : Math.max(1, Math.round(f.max * stage.draft.hp[f.pveSourceIndex ?? i]))
   })
-  if (turnPve) { Object.assign(balance || {}, baselineTurnEnemies(B.ai, stage)); s7StageScale(B.ai, stage); for (const side of [B.you, B.ai]) for (const f of side.team) f.startingMax = f.max }
+  if (turnPve) { Object.assign(balance || {}, baselineTurnEnemies(B.ai, stage)); s7StageScale(B.ai, stage); if (stage.foeBoost) for (const f of B.ai.team) { const b = stage.foeBoost; f.max = f.hp = Math.round(f.max * b); f.pwr = Math.round(f.pwr * (1 + (b - 1) * .6)); f.ki = Math.round(f.ki * (1 + (b - 1) * .6)); f.def = Math.round(f.def * (1 + (b - 1) * .3)) } for (const side of [B.you, B.ai]) for (const f of side.team) f.startingMax = f.max }
   const sealNow = () => { for (const [me, foe] of [[B.you, B.ai], [B.ai, B.you]]) { const a = act(me), o = act(foe); if (a && o && PE(a).nullPassive && !a.ko) o.sealed = 1 } }
   for (const side of [B.you, B.ai]) {
     const active = act(side)
