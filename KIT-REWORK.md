@@ -201,3 +201,48 @@ Format: Leader · Passive · Special · Ultimate · Signature (only if it fits).
   - **Against higher-rated enemies:** +20% damage.
 - **Special:** Heavy damage, removes the enemy's shield.
 - **Ultimate:** Massive damage (Final Flash).
+
+### Batch 3: Naruto (locked 2026-12-11)
+
+**Shisui: Body Flicker (S 93), Assassin (genjutsu)**
+- **Leader:** Uchiha and Leaf allies +20% stats.
+- **Passive:**
+  - **Always:** +15% damage.
+  - **On entry:** puts the enemy in genjutsu for 2 turns. Their attacks have a 25% chance to miss.
+  - **Against an enemy in genjutsu:** his attacks always crit.
+- **Special:** Heavy damage, then genjutsu for 1 turn.
+- **Ultimate:** Massive damage, enemy -2 Energy.
+- **Signature, Kotoamatsukami (once per battle):** the enemy's next action hits themselves.
+
+**Jiraiya: Sage Mode · Final Stand (S 92), Support**
+- **Leader:** Leaf and Sannin allies +20% stats.
+- **Passive:**
+  - **Always:** team +5% damage.
+  - **Every turn:** team heals 3%.
+- **Special:** Damage, then heals the team 10%.
+- **Ultimate:** Big damage, then burns the enemy 5% a turn for 3 turns.
+
+**Kakashi: Copy Ninja (S 92), Assassin**
+- **Leader:** Leaf allies +20% stats.
+- **Passive:**
+  - **Always:** +15% damage.
+  - **When the enemy repeats the same attack:** he takes 40% less damage from it.
+- **Special:** Heavy damage (Lightning Blade), ignores Guard.
+- **Ultimate:** Massive damage.
+- **Signature, Copy (once per battle):** copies the enemy's last Special and fires it back.
+
+**Shiori: Transfer Seal (S 92), Support**
+- **Leader:** Sealing and Support allies +20% stats.
+- **Passive:**
+  - **When she switches out:** the incoming ally gets a 12% shield and +1 Energy.
+- **Special:** Damage, then a 10% shield for the team.
+- **Ultimate:** Big damage, removes enemy buffs.
+
+**Rock Lee: Hidden Lotus (S 92), Fighter**
+- **Leader:** Leaf and Taijutsu allies +20% stats.
+- **Passive:**
+  - **Always:** +20% damage.
+  - **After 2 Strikes:** his next Special gets +50% and ignores Guard, but costs him 8% HP.
+- **Special:** Heavy damage.
+- **Ultimate:** Massive damage (Morning Peacock).
+- **Signature, Eight Gates (once per battle):** below 30% HP, +40% damage for 3 turns.
