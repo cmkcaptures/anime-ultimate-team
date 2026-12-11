@@ -1,7 +1,7 @@
 import { S7, isTurnPve, installTurnSide, canTurnSwitch, turnSwitchLeaving, beginTurnSide, damageTurnGauge, fixedTurnHand, s7PlayedCard, preserveRunHp, baselineTurnEnemies, choosePveLineup } from './pve-turns.js?v=ki13xbbbbbb'
 import { batchTax, batchDefense, batchTag, batchSpecial, batchUltimate, rewriteLethalHit, batchSupportSpecial } from './first-batch.js?v=balance-pass-1'
 import { chroniclePage } from './chronicle-ui.js?v=s7ch3bb'
-import { superCut, hasSuper } from './super-fx.js?v=s7sig13xyzbcbbbbbbcdb'
+import { superCut, hasSuper } from './super-fx.js?v=s7sig13xyzbcbbbbbbcdbb'
 import { ultraCut, victoryPose, teamCut } from './ult-fx.js?v=claude-ta-2'
 import { CRUCIBLE_STAGES, CRUCIBLE_ITEMS, crucibleReward, crucibleRewardText } from './crucible.js?v=claude-gshard'
 import { newGenBalance, newGenIntent, newGenFailed, newGenWarning } from './new-gen-zones.js?v=top1'
@@ -4975,7 +4975,7 @@ export function startBattle(stage) {
     if (LV) { try { lvUnsub && lvUnsub(); clearInterval(lvTimer) } catch { } X.ACC.pvpFinish(LV.code, won ? LV.me : LV.oppUid) }
     const mvp = B.you.team.slice().sort((a, b) => b.dealt - a.dealt)[0]
     const supW = S7 && won && !window.__SIM && B.you.team.map(f => f.card).find(c => c && c.r === 'X')
-    if (supW) { await new Promise(r => supremeCine(ov, supW, 'win', r)) }
+    if (supW) { await new Promise(r => supPre(supW, 'win', () => supremeCine(ov, supW, 'win', r))) }
     else if (won && mvp && !window.__SIM && !stage.war) { try { await victoryPose(mvp) } catch { } }
     const recordWar = async () => {
       const result = await X.act('warResult', { ...stage.war, won })
@@ -5144,12 +5144,27 @@ function supremeCine(ov, c, mode, next) {
   let gone = false; const done = () => { if (gone) return; gone = true; o.classList.add('out'); setTimeout(() => { cancelAnimationFrame(raf); o.remove(); next() }, 600) }
   setTimeout(() => o.onclick = done, 900); setTimeout(done, LEN)
 }
+// Per-Supreme pre-scenes. Super Vegito: Goku and Vegeta charge in from both sides, the Potara flash, then the reveal.
+// On victory: one Spirit Sword slash wipes the screen before the outro.
+const SUP_PRE = { nx_vegito_super: { a: 'atg/L_nx_goku_ssj.webp', b: 'atg/L_nx_vegeta_ssj.webp', l1: 'TWO RIVALS', l2: 'ONE WARRIOR', col: '#ffd23f', col2: '#4fb8ff' } }
+function supPre(c, mode, next) {
+  const P = SUP_PRE[c.id]; if (!P) return next()
+  const o = document.createElement('div'); o.className = 'sp-pre ' + mode; o.style.cssText = `--c1:${P.col};--c2:${P.col2}`
+  o.innerHTML = mode === 'win'
+    ? `<i class="sp-dim"></i><i class="sp-slash"></i><i class="sp-slash s2"></i><i class="sp-white"></i>`
+    : `<i class="sp-dim"></i><i class="sp-a" style="background-image:url('${P.a}')"></i><i class="sp-b" style="background-image:url('${P.b}')"></i>
+       <b class="sp-l1">${P.l1}</b><b class="sp-l2">${P.l2}</b><i class="sp-ear l"></i><i class="sp-ear r"></i><i class="sp-bolt"></i><i class="sp-white"></i>`
+  document.body.append(o)
+  try { sfx(mode === 'win' ? 'bblast' : 'bcharge'); if (mode !== 'win') { setTimeout(() => sfx('bimpact'), 1750); setTimeout(() => sfx('crack'), 1900) } } catch { }
+  let gone = false; const end = () => { if (gone) return; gone = true; next(); setTimeout(() => o.remove(), 450) }
+  o.onclick = end; setTimeout(end, mode === 'win' ? 1100 : 2600)
+}
 function supremeIntro(ov, c, next) {
   // QUICK INTROS setting: a Supreme intro you've already watched is skipped
   try { const k = 's7-introseen', seen = JSON.parse(localStorage.getItem(k) || '[]'); if (localStorage.getItem('s7-quickintro') === 'on' && seen.includes(c.id)) return next(); if (!seen.includes(c.id)) { seen.push(c.id); localStorage.setItem(k, JSON.stringify(seen)) } } catch { }
-  supremeCine(ov, c, 'intro', next)
+  supPre(c, 'intro', () => supremeCine(ov, c, 'intro', next))
 }
-window.__s7supOutro = (c) => { const ov = document.createElement('div'); ov.style.cssText = 'position:fixed;inset:0;z-index:9998'; document.body.append(ov); supremeCine(ov, c, 'win', () => ov.remove()) }
+window.__s7supOutro = (c) => { const ov = document.createElement('div'); ov.style.cssText = 'position:fixed;inset:0;z-index:9998'; document.body.append(ov); supPre(c, 'win', () => supremeCine(ov, c, 'win', () => ov.remove())) }
 window.__s7supIntro = (c) => { const ov = document.createElement('div'); ov.style.cssText = 'position:fixed;inset:0;z-index:9998'; document.body.append(ov); supremeIntro(ov, c, () => ov.remove()) }
 
 // ---------------- tutorial ----------------

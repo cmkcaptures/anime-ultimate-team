@@ -418,31 +418,50 @@ export const SIG = {
         E.orb(tx, ty, H * (.12 + .9 * ie), GOLD, a * .6); E.orb(tx, ty, H * (.06 + .5 * ie), WH, a)
         E.ring(tx, ty, H * 1.3 * ie, 28, GOLD, 16, (1 - ie) * a); E.rays(tx, ty, GOLD, a * .8, t, 110)
         if (imp > .6) { g.save(); g.fillStyle = rgba(WH, (imp - .6) / .4 * a); g.fillRect(0, 0, W, H); g.restore() } } } },
-  nx_vegito_super: { col: '#ffd23f', supreme: 1, long: 1, clearTitle: true, quote: '"Spirit… SWORD!!"', timeline: { cut: 420, atk: 2300, hit: 5600, out: 6900, end: 7500 },
-    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // SUPREME: golden aura, a ki blade grows from his hand, one silent step, a single cut across the screen, the world splits in gold
-      const g = E.g, GOLD = [255, 210, 70], WH = [255, 255, 255], BLU = [90, 200, 255]
-      const pw = ease.out(seg(p, 0, .18)), grow = ease.out(seg(p, .14, .5)), hush = seg(p, .5, .6), cut = ease.inout(seg(p, .6, .74)), imp = seg(p, .74, 1)
-      // A. aura + rising sparks
-      if (p < .62) { E.aura(cx, cy, H * (.34 + .1 * pw), H * (.84 + .1 * pw), GOLD, t, a * pw * (1 - hush))
-        for (let i = 0; i < 6; i++) E.add({ x: cx + (R() - .5) * H * .5, y: cy + H * .35, vx: (R() - .5) * 2, vy: -13 - R() * 9, s: 2.2, d: .03, c: R() < .3 ? BLU : GOLD })
-        if (p < .22) E.text('SPIRIT…', W * .5, H * .3, 120 * ease.back(seg(p, .02, .1)), GOLD, a * (1 - seg(p, .18, .22)), -.04) }
-      // B. the blade: a long blue-white beam from his hand, humming
-      if (p > .14 && p < .74) { const hx = cx + H * .06, hy = cy - H * .02, L = H * (.15 + .75 * grow), an = -.55 + .1 * Math.sin(t * .004) - 1.2 * cut
+  nx_vegito_super: { col: '#ffd23f', supreme: 1, long: 1, clearTitle: true, quote: '"Spirit… SWORD!!"', timeline: { cut: 420, atk: 2100, hit: 7400, out: 8700, end: 9300 },
+    // SUPREME · SPIRIT SWORD in five beats:
+    // 1 POWER: SSJ aura erupts, SSJ2-style lightning crawls over him, the ground lifts.  2 IGNITE: a spiralling blade grows from his palm, humming.
+    // 3 VANISH: time stops, he blinks out in speed lines.  4 THREE CUTS: three slashes cross the foe in the frozen frame, each one leaves a burning line.
+    // 5 RELEASE: the lines snap, the screen splits gold, a pillar explodes upward, shockwaves and white-out.
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) {
+      const g = E.g, GOLD = [255, 210, 70], WH = [255, 255, 255], BLU = [90, 200, 255], DEEP = [255, 150, 20]
+      const pw = seg(p, 0, .2), ign = ease.out(seg(p, .16, .42)), van = seg(p, .42, .5), cut = seg(p, .5, .78), rel = seg(p, .78, 1)
+      const hx = cx + H * .07, hy = cy - H * .03
+      // 1. POWER
+      if (p < .46) { const k = ease.out(pw) * (1 - van)
+        E.aura(cx, cy, H * (.3 + .14 * k), H * (.8 + .16 * k), GOLD, t, a * k)
+        if (R() < .55 * k) { const a0 = R() * 6.283, r0 = H * (.12 + R() * .2); E.bolt(cx + Math.cos(a0) * r0, cy + Math.sin(a0) * r0 * 1.4, cx + Math.cos(a0 + .7) * r0 * 1.3, cy + Math.sin(a0 + .7) * r0 * 1.6, BLU, a * .9, 7, 18) }
+        for (let i = 0; i < 5; i++) E.add({ x: cx + (R() - .5) * H * .55, y: cy + H * .38, vx: (R() - .5) * 1.5, vy: -10 - R() * 12, s: 2 + R() * 2, d: .025, c: R() < .25 ? BLU : GOLD })
+        if (R() < .25 * k) E.ring(cx, cy + H * .3, H * .1, 14, GOLD, 5, .5 * a)
+        if (p < .2) E.text('SPIRIT…', W * .52, H * .26, 130 * ease.back(seg(p, .02, .1)), GOLD, a * (1 - seg(p, .16, .2)), -.05) }
+      // 2. IGNITE: spiralling blade
+      if (p > .16 && p < .5) { const L = H * (.12 + .82 * ign), an = -.62 + .06 * Math.sin(t * .006), ex = hx + Math.cos(an) * L, ey = hy + Math.sin(an) * L
         g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'
-        for (const [w, col, al] of [[34, BLU, .25], [18, BLU, .6], [7, WH, 1]]) { g.strokeStyle = rgba(col, al * a); g.lineWidth = w * (1 + .1 * Math.sin(t * .03)); g.shadowColor = rgba(BLU, 1); g.shadowBlur = 24; g.beginPath(); g.moveTo(hx, hy); g.lineTo(hx + Math.cos(an) * L, hy + Math.sin(an) * L); g.stroke() }
-        g.restore(); E.orb(hx, hy, H * .05, WH, a * .9) }
-      // C. the hush: everything dims
-      if (hush > 0 && p < .62) { g.save(); g.fillStyle = rgba([0, 0, 0], .45 * hush * a); g.fillRect(0, 0, W, H); g.restore() }
-      // D. the cut: one diagonal slash across the whole screen, then the split and a gold burst on the target
-      if (p > .6) { const ce = ease.out(seg(p, .6, .68))
-        g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'
-        for (const [w, col, al] of [[60, BLU, .3], [22, WH, .9]]) { g.strokeStyle = rgba(col, al * a * (1 - seg(p, .86, 1))); g.lineWidth = w * (1 - .7 * imp); g.beginPath(); g.moveTo(-W * .1, H * 1.05); g.lineTo(-W * .1 + W * 1.2 * ce, H * 1.05 - H * 1.1 * ce); g.stroke() }
+        for (const [w, col, al] of [[52, BLU, .18], [30, BLU, .45], [14, [170, 230, 255], .9], [6, WH, 1]]) { g.strokeStyle = rgba(col, al * a * (1 - van)); g.lineWidth = w * (1 + .12 * Math.sin(t * .04)); g.shadowColor = rgba(BLU, 1); g.shadowBlur = 30; g.beginPath(); g.moveTo(hx, hy); g.lineTo(ex, ey); g.stroke() }
+        g.shadowBlur = 0; g.lineWidth = 3
+        for (let s2 = 0; s2 < 2; s2++) { g.strokeStyle = rgba(WH, .8 * a * (1 - van)); g.beginPath(); for (let u = 0; u <= 1.0001; u += .02) { const px = hx + Math.cos(an) * L * u, py = hy + Math.sin(an) * L * u, off = Math.sin(u * 26 - t * .03 + s2 * Math.PI) * 16 * (1 - u * .5); const nx = px - Math.sin(an) * off, ny = py + Math.cos(an) * off; u ? g.lineTo(nx, ny) : g.moveTo(nx, ny) } g.stroke() }
+        g.restore(); E.orb(hx, hy, H * (.05 + .02 * Math.sin(t * .02)), WH, a * (1 - van)); E.orb(ex, ey, H * .03, BLU, a * .8 * (1 - van))
+        if (R() < .6) E.add({ x: ex, y: ey, vx: (R() - .5) * 6, vy: (R() - .5) * 6, s: 2.4, d: .05, c: R() < .5 ? WH : BLU }) }
+      // 3. VANISH: time stops; speed lines streak from him to the target
+      if (van > 0 && p < .56) { g.save(); g.fillStyle = rgba([0, 0, 10], .55 * a * Math.min(1, van * 2)); g.fillRect(0, 0, W, H)
+        g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 24; i++) { const yy = cy + (R() - .5) * H * .7, len = W * (.2 + R() * .5), x0 = cx + (tx - cx) * van * R(); g.strokeStyle = rgba(i % 3 ? GOLD : WH, (.25 + R() * .5) * a); g.lineWidth = 1 + R() * 3; g.beginPath(); g.moveTo(x0, yy); g.lineTo(x0 + len, yy + (ty - cy) * .2); g.stroke() }
+        g.restore(); if (van > .3 && van < .7) E.text('…', tx, ty - H * .32, 90, WH, a, 0) }
+      // 4. THREE CUTS in frozen time, each leaves a burning line
+      if (p > .5) { const cuts = [[-.75, .5, .58], [.65, .58, .66], [-.05, .66, .74]]
+        g.save(); g.fillStyle = rgba([0, 0, 10], .5 * a * (1 - rel)); g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'
+        for (const [ang, s0, s1] of cuts) { if (p < s0) continue; const k = ease.out(seg(p, s0, s1)), Lc = Math.hypot(W, H) * .42, dx = Math.cos(ang) * Lc, dy = Math.sin(ang) * Lc
+          const x0 = tx - dx, y0 = ty - dy, x1 = x0 + 2 * dx * k, y1 = y0 + 2 * dy * k, burn = rel > 0 ? 1 + 2.5 * ease.out(rel) : 1
+          for (const [w, col, al] of [[40 * burn, GOLD, .25], [16 * burn, DEEP, .5], [5 * burn, WH, 1]]) { g.strokeStyle = rgba(col, al * a * (1 - seg(rel, .55, 1))); g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke() }
+          if (k < 1) { E.orb(x1, y1, H * .05, WH, a); E.add({ x: x1, y: y1, vx: (R() - .5) * 10, vy: (R() - .5) * 10, s: 3, d: .04, c: GOLD }) } }
         g.restore()
-        if (p > .62 && p < .7) E.text('SWORD!!', W * .62, H * .22, 170 * ease.back(seg(p, .62, .68)), GOLD, a, -.08) }
-      if (imp > 0) { const ie = ease.out(imp)
-        E.orb(tx, ty, H * (.1 + .8 * ie), GOLD, a * .6); E.orb(tx, ty, H * (.05 + .45 * ie), WH, a)
-        E.ring(tx, ty, H * 1.2 * ie, 26, GOLD, 14, (1 - ie) * a); E.rays(tx, ty, BLU, a * .8, t, 100)
-        if (imp > .6) { g.save(); g.fillStyle = rgba(WH, (imp - .6) / .4 * a); g.fillRect(0, 0, W, H); g.restore() } } } },
+        if (p > .74 && p < .82) E.text('SWORD!!', W * .58, H * .2, 190 * ease.back(seg(p, .74, .79)), GOLD, a * (1 - seg(p, .8, .82)), -.08) }
+      // 5. RELEASE: lines snap, gold pillar, shockwaves, split flash, white-out
+      if (rel > 0) { const ie = ease.out(rel)
+        g.save(); g.globalCompositeOperation = 'lighter'; const pg = g.createLinearGradient(tx - H * .2, 0, tx + H * .2, 0); pg.addColorStop(0, rgba(GOLD, 0)); pg.addColorStop(.5, rgba(WH, .9 * a * (1 - seg(rel, .7, 1)))); pg.addColorStop(1, rgba(GOLD, 0)); g.fillStyle = pg; g.fillRect(tx - H * .2 * (.3 + ie), 0, H * .4 * (.3 + ie), ty + H * .2); g.restore()
+        E.orb(tx, ty, H * (.12 + .9 * ie), GOLD, a * .55); E.orb(tx, ty, H * (.06 + .4 * ie), WH, a)
+        if (rel < .1) { E.ring(tx, ty, H * .1, 30, GOLD, 16, a); E.ring(tx, ty, H * .05, 22, WH, 10, a); E.burst(tx, ty, GOLD, 60, 34, 3.4); E.burst(tx, ty, BLU, 30, 26, 2.6) }
+        E.rays(tx, ty, GOLD, a * .9 * (1 - seg(rel, .6, 1)), t, 110)
+        if (rel > .55) { g.save(); g.fillStyle = rgba(WH, ease.inout(seg(rel, .55, 1)) * a); g.fillRect(0, 0, W, H); g.restore() } } } },
   nx_gogeta_super: { col: '#4fb8ff', supreme: 1, long: 1, clearTitle: true, quote: '"Soul… PUNISHER!!"', timeline: { cut: 420, atk: 2300, hit: 5800, out: 7000, end: 7600 },
     draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // SUPREME: gold aura, one hand raised, a prismatic sun of pure light, a hush, then the light rains down and purifies
       const g = E.g, GOLD = [255, 210, 70], WH = [255, 255, 255], BLU = [80, 190, 255], PRISM = [[255, 80, 120], [255, 170, 60], [255, 240, 90], [90, 255, 160], [80, 200, 255], [170, 110, 255]]
