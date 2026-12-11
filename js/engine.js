@@ -2547,8 +2547,9 @@ function applyPlayerGrant(save, grant) {
 const NEXT = typeof window !== 'undefined' && !!window.AUT_NEXT
 // 2026-12-11 ROSTER CUT (Mickel): the old game drops these 17 anime. Their cards leave the pool, every event chapter /
 // stage that uses one of them is removed (the event itself stays), and owned copies are refunded as shards on load.
-const CUT_ANIME = new Set(['YGO', 'PKM', 'K8', 'DN', 'YYH', 'SL', 'OPM', 'JJBA', 'BERSERK', 'BAKI', 'BL', 'DAN', 'TG', 'BOR', 'CSM', 'FF', 'FT'])
+const CUT_ANIME = new Set(['YGO', 'PKM', 'K8', 'DN', 'YYH', 'SL', 'OPM', 'JJBA', 'BERSERK', 'BAKI', 'BL', 'DAN', 'TG', 'BOR', 'CSM', 'FF', 'FT', 'AOT', 'SDS'])
 let CUT_CARDS = []
+const CUT_GEAR = new Set(["u_tbv_boruto", "u_shibai", "u_yusuke", "bz_gmax", "bz_monarch", "bz_dragonforce", "t_ft1", "t_ft2", "t_pk1", "t_pk2", "t_jo1", "t_jo2", "stand_arrow", "poke_ball", "rare_candy", "ultra_ball", "master_ball", "great_ball", "premier_ball", "luxury_ball", "dusk_ball", "quick_ball", "choice_band", "focus_sash", "celestial_keys", "key_stone", "z_ring", "titan_serum", "ito_fruit", "stone_mask", "red_stone_aja", "saints_corpse", "moon_ball", "nest_ball", "net_ball", "heal_ball", "timer_ball", "safari_ball", "dive_ball", "poke_flute", "silph_scope", "steel_ball", "lacrima", "dream_ball", "beast_ball", "goro_fruit", "mochi_fruit", "suna_fruit", "nikyu_fruit", "hobi_fruit", "rokakaka", "oran_berry", "lum_berry", "razz_berry", "leaf_stone", "water_stone", "dusk_stone", "everstone", "metal_coat", "quick_claw", "kings_rock", "pokedex", "ryuk_apple", "spirit_sword", "dragon_slayer_sword", "berserker_armor", "dynamax_band", "mega_stone", "system_window", "dragon_slayer_magic", "chainsaw_heart", "behelit", "demon_king_daggers", "demon_king_longsword", "kamish_wrath", "orb_of_avarice", "black_heart", "death_note", "soul_dew", "rainbow_wing", "etherion", "fairy_sphere", "lacrima2", "ghoul_mask", "contract", "devil_union", "berserk_brand", "monarch", "star_platinum", "igris", "beru", "stand", "adolla", "za_warudo"])
 function cutAnime() {
   CUT_CARDS = CARDS.filter(c => CUT_ANIME.has(c.anime)); CARDS = CARDS.filter(c => !CUT_ANIME.has(c.anime))
   const keep = new Set(CARDS.flatMap(c => [c.id, c.key, (c.name || '').toUpperCase()]))
@@ -2563,11 +2564,15 @@ function cutAnime() {
   if (VCAMP && VCAMP.stages) { prune(VCAMP.stages, st => !hit(st)); VCAMP.stages.forEach((st, i) => { if ('n' in st) st.n = i + 1 }) }
   prune(CRUCIBLE_STAGES, st => !hit(st))
   prune(CHRONICLES, c => !CUT_ANIME.has(c.anime))
+  for (const b of CUT_GEAR) delete GEAR_BASES[b]
 }
 function refundCut() {
   const P = S.profile, gone = new Map(CUT_CARDS.map(c => [c.key, c])); let sh = 0, n = 0
   for (const [k, o] of Object.entries(P.club.cards)) { const c = gone.get(k); if (!c) continue
     sh += (SHARD_COST[c.r] || 100) * ((o.n || 1) + Math.max(0, (o.dia || 3) - 3)); n++; delete P.club.cards[k] }
+  let gn = 0; { const G = gearP(); for (const [u, it] of Object.entries(G.items || {})) if (CUT_GEAR.has(it.b)) { delete G.items[u]; gn++ }
+    if (gn) { for (const arr of Object.values(G.eq || {})) arr.forEach((u, i) => { if (u && !G.items[u]) arr[i] = null }); G.shards = (G.shards || 0) + gn * 150 } }
+  if (gn) { notice(`ROSTER UPDATE: ${gn} gear piece${gn > 1 ? 's' : ''} from retired anime were removed. You got ◈${(gn * 150).toLocaleString()} gear shards back.`, 'ok'); S.savedAt = Date.now(); setTimeout(() => save(true), 1500) }
   if (!n) return
   P.team = (P.team || []).map(k => gone.has(k) ? null : k); P.shards = (P.shards || 0) + sh
   notice(`ROSTER UPDATE: ${n} card${n > 1 ? 's' : ''} from retired anime left the game. You got ◆${sh.toLocaleString()} shards back.`, 'ok')
