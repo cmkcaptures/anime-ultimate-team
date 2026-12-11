@@ -74,9 +74,9 @@ export async function initAccount(cfg) {
   A = a; F = f
   const app = initializeApp(cfg); auth = A.getAuth(app); db = F.getFirestore(app)
   USER = await new Promise(r => { const off = A.onAuthStateChanged(auth, u => { off(); r(u) }) })
-  if (!USER) USER = await loginScreen()
+  if (!USER) { window.__AUT_BOOTED = 1; window.__AUT_WAITUSER = 1; USER = await loginScreen() }
   const p = await F.getDoc(F.doc(db, 'profiles', USER.uid))
-  PROFILE = p.exists() ? p.data() : await pickName()
+  PROFILE = p.exists() ? p.data() : (window.__AUT_BOOTED = 1, window.__AUT_WAITUSER = 1, await pickName())
   return { uid: USER.uid, profile: PROFILE }
 }
 export const me = () => ({ uid: USER && USER.uid, profile: PROFILE })

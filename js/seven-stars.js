@@ -150,7 +150,7 @@ function wire(el) {
   // the old-game shell (sidebar + top bar) frames every page now and keeps its own sound buttons
   // pages are fixed layouts: a focused / scrolled-into-view child could scroll the page itself and slide rows under the tray
   if (!el.dataset.nos) { el.dataset.nos = 1; el.addEventListener('scroll', () => { if (el.scrollTop && innerWidth > 600) el.scrollTop = 0 }) } el.scrollTop = 0
-  el.querySelectorAll('[data-ss]').forEach(b => b.onclick = () => { const k = b.dataset.ss; if (k === 'classic') { location.href = new URL('../?old', location.href).href; return } if (k === 'menu') return openMenu(); if (k === 'fx') { const lite = document.documentElement.classList.contains('s7-lite'); try { localStorage.setItem('s7-fx', lite ? 'on' : 'off') } catch { } applyFx(); return X.rerender() } if (k === 'patch') return X.openPatchNotes && X.openPatchNotes(); if (k === 'howto') return X.tutorial && X.tutorial(); if (k === 'settings') return openSettings(); X.go(k) })
+  el.querySelectorAll('[data-ss]').forEach(b => b.onclick = () => { const k = b.dataset.ss; if (k === 'classic') { location.href = new URL('../?old&r=' + Date.now().toString(36), location.href).href; return } if (k === 'menu') return openMenu(); if (k === 'fx') { const lite = document.documentElement.classList.contains('s7-lite'); try { localStorage.setItem('s7-fx', lite ? 'on' : 'off') } catch { } applyFx(); return X.rerender() } if (k === 'patch') return X.openPatchNotes && X.openPatchNotes(); if (k === 'howto') return X.tutorial && X.tutorial(); if (k === 'settings') return openSettings(); X.go(k) })
   // missions that became claimable since the last screen (usually right after a fight)
   const n = claimable(); if (LASTCL != null && n > LASTCL) X.toast((n - LASTCL) + ' mission' + (n - LASTCL > 1 ? 's' : '') + ' ready to claim', 'ok'); LASTCL = n
   s7Dots(); unlockCheck()
@@ -282,7 +282,7 @@ function shellNav() {
   add('missions', 'Missions', '<path d="M9 5h10M9 12h10M9 19h10"/><path d="m4 5 1 1 2-2M4 12l1 1 2-2M4 19l1 1 2-2"/>')
   add('armory', 'Armory', '<path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/>')
   add('account', 'Account', '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>').onclick = accountSheet
-  { const cb = add('classic', 'Classic', '<rect x="4" y="3" width="12" height="17" rx="2"/><path d="M8 7h4M8 11h4"/><path d="M18 7v12a2 2 0 0 1-2 2H8"/>'); cb.title = 'Play the original multi-anime game with your old progress'; cb.classList.add('s7-classic-nav'); cb.onclick = () => { location.href = new URL('../?old', location.href).href } }
+  { const cb = add('classic', 'Classic', '<rect x="4" y="3" width="12" height="17" rx="2"/><path d="M8 7h4M8 11h4"/><path d="M18 7v12a2 2 0 0 1-2 2H8"/>'); cb.title = 'Play the original multi-anime game with your old progress'; cb.classList.add('s7-classic-nav'); cb.onclick = () => { location.href = new URL('../?old&r=' + Date.now().toString(36), location.href).href } }
   const lg = document.createElement('div'); lg.className = 's7-brand'; lg.innerHTML = '<i class="s7-db"><b>★</b><b>★</b><b>★</b><b>★</b></i><span>SEVEN<br>STARS</span>'; lg.onclick = () => X.go('home'); nav.prepend(lg)
 }
 // account: who you are signed in as, sign out, and (for Aspext only) the Player Grants page

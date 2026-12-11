@@ -15,7 +15,7 @@ import { WAR_REWARD, WAR_TITLE, warLanes, warLineupError, warScore } from './war
 // Replaces serve.js: same rules, same actions. The save lives in Supabase (one row), with a localStorage copy.
 // It answers the app's existing fetch('/api/...') calls, so app.js did not need rewriting.
 const CFG = window.AUT_CONFIG || {}
-import { useSevenStars, loadOldSave, initAccount, loadSave, storeSave, claimCoinGrant, claimPlayerGrants, publish, me, backupSave, listBackups, loadBackup, deleteBackup, reportError } from './account.js?v=s7acc2bb'
+import { useSevenStars, loadOldSave, initAccount, loadSave, storeSave, claimCoinGrant, claimPlayerGrants, publish, me, backupSave, listBackups, loadBackup, deleteBackup, reportError } from './account.js?v=s7acc2bbb'
 let LS_SAVE = 'aut-save-v3'
 // the old single-player key (from the ?key= link era), used once to move that save onto your account
 let OLDKEY = null; try { OLDKEY = localStorage.getItem('aut-key') } catch { }
@@ -2479,10 +2479,10 @@ function bootError(e) {
 // Boot watchdog: a stalled Firebase/network call used to leave the loading screen up forever (only a hard refresh fixed it).
 // If boot hasn't finished in 15s, reload once automatically; if it stalls again, show the error screen with a Reload button.
 let BOOTED = false
-const BOOT_WD = setTimeout(() => { if (BOOTED) return; let last = 0; try { last = +sessionStorage.getItem('aut-boot-retry') || 0 } catch { }
+const BOOT_WD = setTimeout(() => { if (BOOTED || window.__AUT_WAITUSER) return; let last = 0; try { last = +sessionStorage.getItem('aut-boot-retry') || 0 } catch { }
   if (Date.now() - last > 60000) { try { sessionStorage.setItem('aut-boot-retry', Date.now()) } catch { } location.reload() }
   else bootError(new Error('Loading took too long. Check your connection and tap Reload.')) }, 15000)
-const ready = (async () => { try { await boot(); BOOTED = true; clearTimeout(BOOT_WD) } catch (e) { BOOTED = true; clearTimeout(BOOT_WD); console.error(e); bootError(e); throw e } })()
+const ready = (async () => { try { await boot(); BOOTED = true; window.__AUT_BOOTED = 1; try { sessionStorage.removeItem('aut-pg-retry') } catch { } clearTimeout(BOOT_WD) } catch (e) { BOOTED = true; window.__AUT_BOOTED = 1; clearTimeout(BOOT_WD); console.error(e); bootError(e); throw e } })()
 function retireKuramaLink(save) {
   const key = 'Epic/a0f8820420f4d8becca1fcb65ab6e7b0.jpg'
   const P = save.profile, M = save.market
