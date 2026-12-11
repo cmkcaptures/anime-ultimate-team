@@ -1152,6 +1152,67 @@ function campP() { const P = S.profile; return P.camp || (P.camp = { stars: {}, 
 // ---------- TOWER / ARCS / EVENTS ----------
 const towerFloor = n => ({ rating: Math.min(95, 68 + Math.round(n * .55)), level: Math.min(5, 1 + Math.floor(n / 10)), boost: 1 + Math.max(0, n - 25) * .012, coins: 300 + n * 40, pack: n % 10 === 0 ? (n === 50 ? 'lightning' : n >= 30 ? 'premium' : 'jumbo') : null })
 const ARCS = [
+  { id: 'ble_rescue', rw: 1, anime: 'BLE', name: 'Soul Society: The Rescue', rewardCard: 'ble_rukia',
+    synopsis: 'Rukia gave her powers to a human and was sentenced to death for it. Her own brother came to take her back. Ichigo is going to Soul Society to bring her home.',
+    chapters: [
+      { name: 'The Arrest', player: 'ble_ichigo', enemy: 'ble_byakuya', level: 5, boost: 1.45,
+        matchup: 'Byakuya is faster and colder. Survive Senbonzakura and hit back.',
+        scene: [
+          ['ble_rukia', 'Brother… please. He has nothing to do with this.'],
+          ['ble_byakuya', 'You gave a Soul Reaper’s power to a human. The law is not interested in your reasons, Rukia.'],
+          ['ble_ichigo', 'Then I’ll give you mine. Let her go.'],
+          ['ble_byakuya', 'You are not even worth the name of a sword I would draw.'],
+        ],
+        outro: [
+          ['ble_byakuya', 'Remember the weight of that blade. You were never meant to lift it.'],
+          ['ble_rukia', 'Don’t follow me, Ichigo. If you come after me, I will never forgive you.'],
+          ['Narrator', 'Rukia is taken through the Senkaimon. Ichigo has ten days before her execution.'],
+        ],
+      },
+      { name: 'Zabimaru', player: 'ble_ichigo', enemy: 'renji_zabimaru', level: 5, boost: 2.3,
+        matchup: 'Renji knows every inch of the Seireitei. Break through him.',
+        scene: [
+          ['renji_zabimaru', 'You actually came. Do you know what it took to get her this far?'],
+          ['ble_ichigo', 'I know she is about to die and you are standing in my way.'],
+          ['renji_zabimaru', 'I spent my whole life chasing her brother. I am not losing to a kid with a borrowed sword.'],
+        ],
+        outro: [
+          ['renji_zabimaru', 'I could never reach Captain Kuchiki… Ichigo. Save her. I am asking you.'],
+          ['ble_ichigo', 'You don’t have to ask.'],
+        ],
+      },
+      { name: 'Senbonzakura Kageyoshi', player: 'ble_ichigo', enemy: 'ble_byakuya', level: 5, boost: 1.8,
+        matchup: 'Byakuya now fights at full strength. Bankai against Bankai on Sōkyoku Hill.',
+        scene: [
+          ['ble_byakuya', 'Still alive. Then I will show you the true form of my blade, so there is no confusion this time.'],
+          ['ble_ichigo', 'Good. Because this time I brought mine. Bankai. Tensa Zangetsu.'],
+          ['ble_byakuya', 'Speed alone will not save her. Nothing will.'],
+          ['ble_ichigo', 'Then why does it look like you want someone to try?'],
+        ],
+        outro: [
+          ['ble_byakuya', 'Why… do you fight so hard for her?'],
+          ['ble_ichigo', 'Because you wouldn’t. Somebody had to.'],
+          ['ble_byakuya', 'My blade has been broken. So has the law I held to. Go. She is on the hill.'],
+        ],
+      },
+      { name: 'Betrayal on Sōkyoku Hill', player: ['ble_ichigo', 'ble_byakuya', 'ble_rukia'], enemy: 'aizen_kyoka', level: 5, boost: 3.4,
+        matchup: 'Aizen planned all of it. Fight together: Byakuya protects, Rukia freezes, Ichigo finishes.',
+        scene: [
+          ['aizen_kyoka', 'Thank you for bringing her to me. The Hōgyoku has been inside her this whole time.'],
+          ['ble_rukia', 'Captain Aizen? You were… dead.'],
+          ['aizen_kyoka', 'A convenient illusion. Most of what you believe about Soul Society is.'],
+          ['ble_byakuya', 'You will not lay a hand on my sister.'],
+          ['ble_ichigo', 'Took you long enough to say it.'],
+        ],
+        outro: [
+          ['aizen_kyoka', 'Impressive. But I was never planning to stay. Enjoy your little victory.'],
+          ['ble_byakuya', 'Rukia. I was wrong. I am sorry.'],
+          ['ble_rukia', 'Brother…'],
+          ['Narrator', 'Aizen escapes into Hueco Mundo with the Hōgyoku. Rukia is free, and Soul Society will never look at that human boy the same way again.'],
+        ],
+      },
+    ],
+  },
   { id: 'hxh', anime: 'HXH', name: 'Chimera Ant Arc', rewardCard: 'meruem_rose_aftermath',
     synopsis: 'A Royal Guard cuts off the Hunters’ retreat. As the King comes into his own, Kite, Netero and Gon each face the cost of standing their ground.',
     chapters: [
@@ -1551,7 +1612,7 @@ function grantArcCard(arc) {
 ARCS.push(...LAST_DOOR_ARCS)
 const arcCleared = (P, arc) => !!arc && (P.arcs?.[arc.id] || 0) >= arc.chapters.length
 const EVENT_ANIME = ['JJK', 'DS', 'DBZ', 'OP', 'NAR', 'MHA', 'JJBA', 'HXH', 'BLE', 'BC', 'FT', 'FF']
-function eventNow() { const EA = NEXT ? EVENT_ANIME : EVENT_ANIME.filter(x => !CUT_ANIME.has(x)), wk = Math.floor((Date.now() / 864e5 + 3) / 7), a = EA[wk % EA.length]; return { id: 'e' + wk, anime: a, pack: PACKS[a] ? a : 'standard', ends: (wk + 1) * 7 * 864e5 - 3 * 864e5, tiers: [{ name: 'Normal', level: 2, boost: 1, coins: 1500 }, { name: 'Hard', level: 4, boost: 1.2, coins: 3000 }, { name: 'Nightmare', level: 5, boost: 1.45, coins: 5000, pack: true }] } }
+function eventNow() { const EA = NEXT || !ROSTER_CUT ? EVENT_ANIME : EVENT_ANIME.filter(x => !CUT_ANIME.has(x)), wk = Math.floor((Date.now() / 864e5 + 3) / 7), a = EA[wk % EA.length]; return { id: 'e' + wk, anime: a, pack: PACKS[a] ? a : 'standard', ends: (wk + 1) * 7 * 864e5 - 3 * 864e5, tiers: [{ name: 'Normal', level: 2, boost: 1, coins: 1500 }, { name: 'Hard', level: 4, boost: 1.2, coins: 3000 }, { name: 'Nightmare', level: 5, boost: 1.45, coins: 5000, pack: true }] } }
 
 // ---------------- rewards / missions ----------------
 const NAMES = { YYH: 'Yu Yu Hakusho', SDS: 'Seven Deadly Sins', AOT: 'Attack on Titan', PKM: 'Pokémon', DBZ: 'Dragon Ball', NAR: 'Naruto', BOR: 'Boruto', JJK: 'Jujutsu Kaisen', OP: 'One Piece', MHA: 'My Hero Academia', BC: 'Black Clover', DS: 'Demon Slayer', BL: 'Blue Lock', HXH: 'Hunter x Hunter', FT: 'Fairy Tail', CSM: 'Chainsaw Man', JJBA: 'JoJo', TG: 'Tokyo Ghoul', BLE: 'Bleach', K8: 'Kaiju No. 8', MOB: 'Mob Psycho 100', FF: 'Fire Force', OPM: 'One Punch Man', KGB: 'Kagurabachi', YGO: 'Yu-Gi-Oh!', DAN: 'Dandadan', SL: 'Solo Leveling' }
@@ -2547,6 +2608,7 @@ function applyPlayerGrant(save, grant) {
 const NEXT = typeof window !== 'undefined' && !!window.AUT_NEXT
 // 2026-12-11 ROSTER CUT (Mickel): the old game drops these 17 anime. Their cards leave the pool, every event chapter /
 // stage that uses one of them is removed (the event itself stays), and owned copies are refunded as shards on load.
+const ROSTER_CUT = false // 2026-12-11: Mickel reverted the old-game roster cut. Code kept so it can be switched back on.
 const CUT_ANIME = new Set(['YGO', 'PKM', 'K8', 'DN', 'YYH', 'SL', 'OPM', 'JJBA', 'BERSERK', 'BAKI', 'BL', 'DAN', 'TG', 'BOR', 'CSM', 'FF', 'FT', 'AOT', 'SDS'])
 let CUT_CARDS = []
 const CUT_ITEMS = []
@@ -2562,7 +2624,7 @@ function cutAnime() {
   const prune = (arr, keepFn) => { for (let i = arr.length - 1; i >= 0; i--) if (!keepFn(arr[i])) arr.splice(i, 1) }
   prune(CAMPAIGN, ch => !CUT_ANIME.has(ch.anime) && !hit(ch.boss) && !ch.stages.some(hit))
   for (const A of ARCS) prune(A.chapters || [], c => !hit(c))
-  prune(ARCS, A => !CUT_ANIME.has(A.anime))
+  prune(ARCS, A => A.rw) // rework: only new arcs
   // a zone built entirely around a cut anime goes; zones from kept anime stay (empty ones wait for new stages)
   const CUT_NAMES = [...[...CUT_ANIME].map(a => (ANIME_NAMES[a] || NAMES[a] || a).toLowerCase()), 'solo leveling', 'pokémon', 'yu yu hakusho', 'jojo', 'fairy tail', 'chainsaw man', 'tokyo ghoul', 'boruto', 'one punch man', 'death note', 'attack on titan', 'seven deadly sins', 'baki', 'berserk', 'blue lock', 'dandadan', 'fire force', 'kaiju', 'yu-gi-oh']
   prune(DEADZONES, Z => !CUT_ANIME.has(Z.anime) && !CUT_NAMES.some(n => ((Z.sub || '') + ' ' + (Z.tag || '') + ' ' + (Z.series || '')).toLowerCase().includes(n)))
@@ -2591,7 +2653,7 @@ function refundCut() {
 async function boot() {
   CARDS = await (await fetch('cards-list.json', { cache: 'no-cache' })).json()
   CARDS = NEXT ? CARDS.filter(c => c.next) : CARDS.filter(c => !c.next)
-  if (!NEXT) cutAnime()
+  if (!NEXT && ROSTER_CUT) cutAnime()
   for (const card of CARDS) {
     const unlock = campaignRewardUnlocks.get(card.id)
     if (unlock) card.campaignUnlock = unlock
@@ -2647,7 +2709,7 @@ async function boot() {
   { const g = new URLSearchParams(location.search).get('gift'), P = S.profile; if (g === '7325c9533d65' && Date.now() < 1795368062184 && !(P.gifts || {})[g]) { (P.gifts = P.gifts || {})[g] = 1; P.coins += 10000000; S.savedAt = Date.now(); setTimeout(save, 500) } if (g) history.replaceState(null, '', location.pathname) }
   try { const S2 = passP(), m = freeCardTiers(), reached = Math.floor(S2.xp / PASS_TIER); for (const [t, k] of Object.entries(m)) if ((S2.f.includes(+t) || reached >= +t && S2.f.length) && !S.profile.club.cards[k] && S2.f.includes(+t)) giveCard(k) } catch (x) { console.warn(x) }
   S.market = { ...f.market, ...S.market }; S.notices = S.notices || []; S.wonder = S.wonder || []
-  if (!NEXT) refundCut()
+  if (!NEXT && ROSTER_CUT) refundCut()
   for (const [k, o] of Object.entries(S.profile.club.cards)) if (!o.ser && byKey(k)) o.ser = rollSerial(k)
   { const P = S.profile, o = P.club.cards['Mythic/imu.jpg']; if (o) { const n = (o.n || 1) + Math.max(0, (o.dia || 3) - 3), sh = 4000 * n; P.shards = (P.shards || 0) + sh; delete P.club.cards['Mythic/imu.jpg']; P.team = P.team.map(k => k === 'Mythic/imu.jpg' ? null : k); notice('Mythic Imu was retired. You got ◆' + sh.toLocaleString() + ' shards.', 'ok') } }
   if (!S.profile.prog2) { const P = S.profile; let refund = 0

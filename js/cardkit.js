@@ -256,7 +256,7 @@ export function drawCard(x, d) {
     x.fillStyle = '#efeafc'; lines.forEach((l, i) => x.fillText(l, 30, PY + 138 + i * (fs + 7)))
   }
   const OLD4 = !(typeof window !== 'undefined' && window.AUT_NEXT), st0 = d.st || [70, 70, 70, 70, 70, 70]
-  const STV = OLD4 ? [Math.max(st0[0], st0[2]), Math.round((st0[1] + st0[3]) / 2), st0[2], st0[4]] : st0, STL = OLD4 ? ['POWER', 'SPEED', 'ENERGY', 'DEFENCE'] : ['PWR', 'SPD', 'ENG', 'TEC', 'DEF', 'IQ']
+  const STV = OLD4 ? d.s4 || [Math.max(st0[0], st0[2]), Math.round((st0[1] + st0[3]) / 2), st0[2], st0[4]] : st0, STL = OLD4 ? ['POWER', 'SPEED', 'ENERGY', 'DEFENCE'] : ['PWR', 'SPD', 'ENG', 'TEC', 'DEF', 'IQ']
   const sw = (W - 60 - (STV.length - 1) * 8) / STV.length
   STV.forEach((v, i) => {
     const X = 30 + i * (sw + 8), Y = PY + 210

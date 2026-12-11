@@ -20,7 +20,7 @@ import { addBattleRecap, addTurningPoints, createTurningPoints, recordWarMvp, wa
 import { fitWarPreset, warCardAllowed, warLineupError, warScore, WAR_REWARD, WAR_TITLE } from './war.js?v=qol-1'
 // AUT Battle — turn-based hybrid of DB Legends (Arts cards, Energy, Ultimates, switching) and TCG Pocket (turns, energy, bench).
 // PvE: choose three fighters, one active, one action per turn. Legacy live PvP uses its synchronized six-card rules.
-import { TIER, TYPE, thumbURL } from './cardkit.js?v=s7b8bb'
+import { TIER, TYPE, thumbURL } from './cardkit.js?v=s7b8bbb'
 import { sfx, sfxOn, music } from './sfx.js?v=qol1'
 import { createFX } from './fx2d.js?v=mobile-render'
 import { nextTransformation, enterTransformation, advanceFormTurn } from './transformations.js?v=nc1'
@@ -206,8 +206,8 @@ function fighter(card, lvl = 0) {
     pe: e, endure: e.endure || 0, revive: e.revive || 0, firstNull: e.firstNull || 0, hitsTaken: 0, turns: 0, rage: 0, shieldHp: e.shield ? Math.round(hp * e.shield / 100) : 0, burn: 0, burnT: 0, attacks: 0, ultFired: 0, ultDodge: e.ultDodge || 0, sealed: 0, opened: 0, arise: 0 }
   if (e.emperor) { f.pwr = Math.round(f.pwr * 1.1); f.ki = Math.round(f.ki * 1.1); f.def = Math.round(f.def * 1.1) }
   if (!S7) { // old game: 4 stats. Power = all damage, Speed = turn order + crit + dodge, Energy = Ultimate charge + Energy over time, Defence = damage taken + HP
-    const P = Math.max(f.pwr, f.ki), Sp = Math.round((f.spd + f.tec) / 2)
-    f.en = Math.round(ki * boost); f.pwr = f.ki = P; f.spd = f.tec = Sp
+    const s4 = card.s4, P = s4 ? Math.round(s4[0] * boost) : Math.max(f.pwr, f.ki), Sp = s4 ? Math.round(s4[1] * boost) + (e.spd || 0) : Math.round((f.spd + f.tec) / 2)
+    f.en = Math.round((s4 ? s4[2] : ki) * boost); f.pwr = f.ki = P; f.spd = f.tec = Sp; if (s4) f.def = Math.round(s4[3] * boost)
     f.spdDodge = Math.max(0, (Sp - 60) / 5); f.enBank = 0
   }
   return f
@@ -422,9 +422,48 @@ function newGenSignatureBudget(att, def, side, kind) {
   return { remaining, spend: damage => targets.set(def, limit - remaining + damage) }
 }
 
+// ---- rework kits (old game, cards with rwk) ----
+const RWK = f => (f && f.card && f.card.rwk) || {}
+function rwPre(att, def, kind, A, D) {
+  const k = RWK(att), q = RWK(def); let m = 1, pierce = 0, noDodge = 0
+  if (k.low && att.hp / att.max < k.low[0] / 100) m *= 1 + k.low[1] / 100
+  if (att.rwHollowT > 0 && k.hollow) m *= 1 + k.hollow[1] / 100
+  if (kind === 'special' && k.mark && (def.rwMark || 0) >= k.mark) { m *= 1 + k.markSp / 100; def.rwMark = 0; pasNote(att, 'NIGEKI KESSATSU') }
+  if (kind === 'special' && k.spDouble) { m *= 1.6; pasNote(att, 'SHUNKŌ · 2 HITS') }
+  if (kind === 'special' && k.spNoDodge) noDodge = 1
+  if (kind === 'ult' && k.ultPierce) pierce = 1
+  if (A?.rwTeamDmg) m *= 1 + A.rwTeamDmg / 100
+  if (q.low && def.hp / def.max < q.low[0] / 100) m *= 1 - q.low[2] / 100
+  if (D?.rwTeamDrT > 0) m *= 1 - (D.rwTeamDr || 0) / 100
+  return { m, pierce, noDodge }
+}
+function rwAfter(att, def, kind, res, A, D) {
+  const k = RWK(att), q = RWK(def)
+  if (/DODG/.test(res.miss || '') && q.dodgeEnergy && D && def.rwDodgeT !== turnClock(D)) { def.rwDodgeT = turnClock(D); D.ki = Math.min(KI_MAX, D.ki + 1); pasNote(def, 'FLASH STEP · +1 ENERGY') }
+  if (!(res.dmg > 0) || def.ko && !q.hollow) return
+  if (k.mark) def.rwMark = Math.min(k.mark, (def.rwMark || 0) + 1)
+  if (k.frost && (def.rwFrost || 0) < k.frost) { def.rwFrost = (def.rwFrost || 0) + 1; def.spd = Math.round(def.spd * (1 - k.frostSpd / 100)) }
+  if (kind === 'special' && k.spFreeze && (def.rwFrost || 0) >= k.frost) { def.frozen = 1; def.rwFrost = 0; pasNote(att, 'TSUKISHIRO · FROZEN') }
+  if (kind === 'special' && k.spTeamDr && A) { A.rwTeamDr = k.spTeamDr; A.rwTeamDrT = 2; pasNote(att, 'PETAL WALL · TEAM -' + k.spTeamDr + '% DMG') }
+  if (kind === 'ult') {
+    if (k.ultFreeze && !def.ko) { def.frozen = 1; pasNote(att, 'FROZEN') }
+    if (k.ultTeamHeal && A) for (const f of A.team) if (!f.ko) healHP(f, f.max * k.ultTeamHeal / 100)
+    if (k.senkei && !att.rwSenkei && D) { att.rwSenkei = 1; D.rwNoSwitch = k.senkei; pasNote(att, 'SENKEI · NO ESCAPE') }
+    if (k.ultReturn && att.rwAbsorbed && !def.ko) { def.hp = Math.max(1, def.hp - Math.round(att.rwAbsorbed * k.ultReturn / 100)); att.rwAbsorbed = 0; pasNote(att, 'CERO DOBLE · RETURNED') }
+  }
+  if (def.ko && q.hollow && !def.rwHollowUsed) { def.rwHollowUsed = 1; def.ko = false; def.hp = Math.round(def.max * q.hollow[0] / 100); def.rwHollowT = q.hollow[2]; pasNote(def, 'HOLLOW MASK · BACK AT ' + q.hollow[0] + '%') }
+}
+function rwAbsorb(att, def, base, stat, kind, D) {
+  const q = RWK(def); if (!q.absorbBlast || kind !== 'blast' || !D || def.rwAbsorbT === turnClock(D)) return null
+  def.rwAbsorbT = turnClock(D); def.rwAbsorbed = Math.round(base * (stat / 80) * (100 / (60 + def.def * .5))); D.ki = Math.min(KI_MAX, D.ki + 1); pasNote(def, 'ABSORBED · +1 ENERGY')
+  return { dmg: 0, hpDamage: 0, crit: false, mu: 1, miss: 'ABSORBED' }
+}
 function hit(att, def, base, stat, pierce, A, D, kind, ranged = rangedHit(att, kind), mod = {}) {
+  if (!S7 && !def.ko && !att.ko) { const ab = rwAbsorb(att, def, base, stat, kind, D); if (ab) return ab }
   if ((A?.turnPve || D?.turnPve) && (att.ko || def.ko)) return { dmg: 0, hpDamage: 0, crit: false, mu: 1, miss: 'KO' }
+  if (!S7 && ['strike', 'blast', 'special', 'ult'].includes(kind)) { const r = rwPre(att, def, kind, A, D); base *= r.m; if (r.pierce) pierce = true; if (r.noDodge) mod = { ...mod, noDodge: 1 } }
   const result = legacyHit(att, def, base, stat, pierce, A, D, kind, ranged, mod)
+  if (!S7) rwAfter(att, def, kind, result, A, D)
   damageTurnGauge(D, def, result)
   if (S7) s7kAfterHit(att, def, A, D, result, kind)
   if (S7 && A && def.ko && PE(att).s7koKi && !def.s7koPaid) { def.s7koPaid = 1; A.ki = Math.min(10, A.ki + PE(att).s7koKi); pasNote(att, 'KO · +' + PE(att).s7koKi + ' KI') }
@@ -2170,6 +2209,7 @@ function ultimate(B, who, choice) {
 function switchFighter(B, who, index) {
   const side = B[who], foe = B[who === 'you' ? 'ai' : 'you'], leaving = act(side)
   if (index === side.active || (side.turnPve && !canTurnSwitch(side, index))) return null
+  if (!S7 && side.rwNoSwitch > 0 && !act(side).ko) return null
   const standardTag = !side.turnPve && (side.seq.includes('special') || side.ultTurn === B.turn)
   setActive(side, index)
   const entering = act(side), target = act(foe)
@@ -3390,7 +3430,7 @@ export function battlePage(el) {
   modeTabs(el)
   // Old-game rework (Mickel): every event stays, but all battles inside them are removed until new ones are made.
   const EV_SHELL = { chronicle: ['⏳ CHRONICLE BREAK', 'Change how history ends.'], 'transfer-campaign': ['CAMPAIGN', 'The story campaign.'], crucible: ['🔥 THE CRUCIBLE', 'One long run where HP carries over.'], redzone: ['💀 DEAD ZONE', 'Brutal boss gauntlets.'], arcs: ['STORY ARCS', 'Fight through iconic arcs as the characters.'], boss: ['DAILY BOSS', 'A new boss every day.'] }
-  if (!S7 && EV_SHELL[MODE]) { const [t, d] = EV_SHELL[MODE]; el.append(h('section', 'panel pad ev-shell', `<span class="sh-tag">EVENT</span><h2>${t}</h2><p>${d}</p><p><b>NEW BATTLES COMING SOON</b></p><p class="muted">The cards are being reworked. New battles for this event are on the way.</p>`)); return }
+  if (false && !S7 && EV_SHELL[MODE]) { /* event shells off: roster cut reverted */ const [t, d] = EV_SHELL[MODE]; el.append(h('section', 'panel pad ev-shell', `<span class="sh-tag">EVENT</span><h2>${t}</h2><p>${d}</p><p><b>NEW BATTLES COMING SOON</b></p><p class="muted">The cards are being reworked. New battles for this event are on the way.</p>`)); return }
   if (MODE === 'chronicle') return chroniclePage(el, { X, startBattle, campTeam, scene })
   if (MODE === 'transfer-campaign') return transferCampaignPage(el)
   if (MODE === 'war') return warPage(el)
@@ -4838,6 +4878,11 @@ export function startBattle(stage) {
   }
   function startTurn(s) {
     beginTurnSide(s)
+    if (!S7) { const a0 = act(s), k0 = RWK(a0)
+      if (s.rwTeamDrT > 0) s.rwTeamDrT--; if (s.rwNoSwitch > 0) s.rwNoSwitch--
+      for (const f of s.team) if (f.rwHollowT > 0) f.rwHollowT--
+      const by = s.team.find(f => !f.ko && RWK(f).teamRamp); if (by) s.rwTeamDmg = Math.min(RWK(by).rampMax, (s.rwTeamDmg || 0) + RWK(by).teamRamp)
+      if (a0 && !a0.ko && k0.entryTeamShield && !a0.rwEntered) { a0.rwEntered = 1; for (const f of s.team) if (!f.ko) f.shieldHp = (f.shieldHp || 0) + Math.round(f.max * k0.entryTeamShield / 100); log(a0.card.name + ' · PETAL SHIELD') } }
     if (!S7 && s.turnPve) { const a0 = act(s); if (a0 && !a0.ko && a0.en) { a0.enBank = (a0.enBank || 0) + a0.en / 250; if (a0.enBank >= 1) { a0.enBank--; s.ki = Math.min(KI_MAX, s.ki + 1); log(a0.card.name + ' · ENERGY +1') } } }
     // Sandbox (the signature-move test page): your side starts every turn with a full gauge and
     // full Energy, so an Ultimate can be fired on demand and as often as you like. Enemies are
