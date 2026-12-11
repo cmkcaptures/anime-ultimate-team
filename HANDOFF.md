@@ -1,3 +1,8 @@
+## 11 Dec 2026 · Claude · One Piece Island Dweller (new game, own link)
+- New separate game at `/island-dweller/`. Screens only so far: 3D Home and Voyage, Crew, Cards, Battle menu, Shop. No battle engine, accounts or saves yet; numbers, rarities and pulls are placeholders.
+- Source lives outside this repo, in the `GrandBounty` folder on Micke's PC. Edit there, then run `python publish.py`: it copies into `island-dweller/` and stamps `?v=` tags. Don't edit `island-dweller/` directly, the next publish overwrites it.
+- Cards are still images baked by `bake.html` (local only): pirates are wanted posters, Marines and Revolutionaries have their own frames. Micke wants no effects or motion on them (lag).
+
 ## 11 Dec 2026 · Claude · Old game roster cut + fixes
 - Old game (`?old`) roster cut is done at runtime in `engine.js` `cutAnime()`/`refundCut()` (nothing deleted from cards-list.json): 19 anime gone (`CUT_ANIME`), all Mythic/UR cards gone, plus top-end forms and Micke's picks (`CUT_FORMS`). ~217 fighters left. Owned cut cards refund shards; cut gear (`CUT_GEAR`, ~95 pieces) refunds 150 gear shards each. Seven Stars is untouched.
 - Events stay; only battles/stages that use cut cards are pruned. Empty Story Arcs show NEW CHAPTERS COMING. Dead Zones of cut anime are dropped. A cut reward card pays 2,000 shards instead (`giveCardTo`). Campaign unlock now follows the previous remaining chapter.
