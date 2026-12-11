@@ -1,3 +1,4 @@
+import { mark, cleared, LOOT } from './story.js?v=6b1c8cbd'
 // Coins and gems, saved on this device, plus what a fight pays. Every page shares this.
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem('id_' + k)) ?? d } catch { return d } }, write = (k, v) => { try { localStorage.setItem('id_' + k, JSON.stringify(v)) } catch { } }
 const num = (v, d) => Number.isFinite(v) && v >= 0 ? Math.floor(v) : d
@@ -12,4 +13,7 @@ const log = () => { const s = read('wins', {}); return { day: s.day === today() 
 export const due = (foe, lvl) => { const s = log(); return { daily: !s.daily[lvl], first: !s.first[foe + '-' + lvl] } }
 // returns [label, coins or 0, gems or 0] lines, already added to the purse
 export function pay(foe, lvl, won) { load(); const out = []; if (!won) out.push(['For trying', PAY.lose, 0]); else { const d = due(foe, lvl), s = log(); out.push(['Win', PAY.win[lvl], 0]); if (d.daily) out.push(['First win today', 0, PAY.daily[lvl]]); if (d.first) out.push(['First time beating them', 0, PAY.first[lvl]]); s.daily[lvl] = 1; s.first[foe + '-' + lvl] = 1; write('wins', s) }
+  for (const [, c, g] of out) { state.coins += c; state.gems += g } save(); return out }
+// a voyage fight: i island, f fight, l difficulty
+export function payVoyage(i, f, l, won) { load(); const out = []; if (!won) out.push(['For trying', PAY.lose, 0]); else if (mark(i, f, l)) { out.push(['First win', LOOT.coins[l], 0], ['First win bonus', 0, LOOT.gems[l]]); if (cleared(i, l)) out.push(['Island cleared', 0, LOOT.island[l]]) } else out.push(['Win', LOOT.again[l], 0])
   for (const [, c, g] of out) { state.coins += c; state.gems += g } save(); return out }

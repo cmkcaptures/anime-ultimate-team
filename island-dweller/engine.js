@@ -1,18 +1,18 @@
 // The rules of a fight, with no drawing in it. Each action returns a list of events the screen plays back one at a time.
-import { CARDS } from './roster.js?v=6b1c788e'
-import { KITS, BASE } from './kits.js?v=6b1c788e'
+import { CARDS } from './roster.js?v=6b1c8cbd'
+import { KITS, BASE } from './kits.js?v=6b1c8cbd'
 const BEATS = { red: 'yellow', yellow: 'purple', purple: 'green', green: 'blue', blue: 'red' }
 export const edge = (a, b) => BEATS[a] === b ? 1.2 : BEATS[b] === a ? .85 : 1
 const CREW = { Pirates: 'pow', Marines: 'def', Revolutionaries: 'tec' } // 2 / 4 / 6 from one side
 const COST = { strike: 1, ult: 5, assist: 2 }
 export const costOf = (u, a) => a === 'special' ? KITS[u.k].haki ? 3 : 2 : COST[a] || 0
-const unit = (k, boost) => { const c = CARDS.find(x => x.k === k), q = KITS[k], [h, p] = BASE[c.rarity]; return { k, name: c.name, side: c.side, color: c.color, rarity: c.rarity, max: Math.round(h * q.s.hp * boost), hp: Math.round(h * q.s.hp * boost), pow: p * q.s.pow * boost, spd: q.s.spd, tec: q.s.tec, def: q.s.def, gauge: 0, haki: 1, rest: 0, shield: 0, buffs: [], m: { pow: 0, spd: 0, tec: 0, def: 0 } } }
-function team(ks, boost) { const t = { u: ks.slice(0, 3).map(k => unit(k, boost)), b: ks.slice(3, 6).map(k => ({ ...unit(k, boost), used: false })), a: 0, st: 4, turns: 0, free: false }, all = [...t.u, ...t.b], bonus = []
+const unit = (k, boost, hp = 1) => { const c = CARDS.find(x => x.k === k), q = KITS[k], [h, p] = BASE[c.rarity]; return { k, name: c.name, side: c.side, color: c.color, rarity: c.rarity, max: Math.round(h * q.s.hp * boost * hp), hp: Math.round(h * q.s.hp * boost * hp), pow: p * q.s.pow * boost, spd: q.s.spd, tec: q.s.tec, def: q.s.def, gauge: 0, haki: 1, rest: 0, shield: 0, buffs: [], m: { pow: 0, spd: 0, tec: 0, def: 0 } } }
+function team(ks, boost, hp) { const t = { u: ks.slice(0, 3).filter(Boolean).map(k => unit(k, boost, hp)), b: ks.slice(3, 6).filter(Boolean).map(k => ({ ...unit(k, boost), used: false })), a: 0, st: 4, turns: 0, free: false }, all = [...t.u, ...t.b], bonus = []
   const give = (m, why) => { for (const u of t.u) if ((!m.side || u.side === m.side) && (!m.tag || (KITS[u.k].tags || []).includes(m.tag))) for (const s of ['pow', 'spd', 'tec', 'def']) if (m[s]) u.m[s] += m[s]; bonus.push(why) }
   give(KITS[ks[0]].capM, `Captain ${t.u[0].name}: ${KITS[ks[0]].captain}`); for (const u of t.b) if (KITS[u.k].benchM) give(KITS[u.k].benchM, `${u.name} on the bench: ${KITS[u.k].bench}`)
   for (const s in CREW) { const n = all.filter(u => u.side === s).length, v = n >= 6 ? .1 : n >= 4 ? .06 : n >= 2 ? .03 : 0; if (v) give({ [CREW[s]]: v, side: s }, `${n} ${s}: ${Math.round(v * 100)}% more ${{ pow: 'Power', def: 'Defence', tec: 'Technique' }[CREW[s]]}`) }
   for (const u of t.u) for (const s in u.m) u.m[s] = Math.min(.25, u.m[s]); t.bonus = bonus; return t }
-export function start(mine, foes, { rng = Math.random, boost = 1, smart = 1, quiet = false } = {}) { const S = { t: [team(mine, 1), team(foes, boost)], n: 1, over: null, need: null, rng, smart, quiet, ev: [] }
+export function start(mine, foes, { rng = Math.random, boost = 1, hp = 1, smart = 1, quiet = false } = {}) { const S = { t: [team(mine, 1), team(foes, boost, hp)], n: 1, over: null, need: null, rng, smart, quiet, ev: [] }
   for (const i of [0, 1]) { const T = S.t[i], O = S.t[1 - i]; if (T.b.some(u => u.k === 'nami1')) T.st++; if (T.b.some(u => u.k === 'usopp1')) O.u.forEach(u => u.m.def -= .05) }
   S.turn = stat(S, 0, act(S, 0), 'spd') >= stat(S, 1, act(S, 1), 'spd') ? 0 : 1; S.t[1 - S.turn].st += 2; return S }
 export const act = (S, i) => S.t[i].u[S.t[i].a]
@@ -26,7 +26,7 @@ function strikeAt(S, i, u, mult, mv, kind) { const j = 1 - i, v = act(S, j), T =
   if (v.dodge && kind !== 'ball') { v.dodge = 0; u.arm = 0; u.blind = 0; say(S, 'hit', { ...aff, miss: 1, kind, mv, fx: mv.fx, hits: mv.hits }); return false }
   const gap = (stat(S, j, v, 'spd') - stat(S, i, u, 'spd')) / stat(S, i, u, 'spd'); if (kind === 'strike' && R() < Math.max(0, Math.min(.12, gap * .35))) { u.arm = 0; say(S, 'hit', { ...aff, miss: 1, kind, mv, fx: mv.fx }); return false }
   let def = stat(S, j, v, 'def'); if (u.arm) def *= .5; if (u.k === 'garp1' && kind === 'special' && !u.first) { def *= .5; u.first = 1 }
-  let d = stat(S, i, u, 'pow') * mult / (1 + .5 * def / 100) * edge(u.color, v.color) * (.95 + R() * .1), crit = R() < .06 + Math.max(0, stat(S, i, u, 'tec') - 90) * .004; if (crit) d *= 1.5
+  let d = stat(S, i, u, 'pow') * mult / (1 + .5 * def / 100) * edge(u.color, v.color) * (.95 + R() * .1), crit = R() < .06 + Math.max(0, stat(S, i, u, 'tec') - 90) * .004 + (u.k === 'zoro1' && v.hp > v.max / 2 ? .2 : 0) + (S.t[i].b.some(q => q.k === 'zoro1') ? .05 : 0); if (crit) d *= 1.5
   if (u.k === 'garp1' && v.side === 'Pirates') d *= 1.15; if (u.fresh && u.k === 'sanji1') d *= 1.3; u.fresh = 0; if (u.blind) { d *= .6; u.blind = 0 }
   if (kind === 'strike') { if (v.k === 'luffy1') d *= .8; if (v.k === 'smoker1' && !u.arm) d *= .7 } if (v.side === 'Revolutionaries' && [...T.u, ...T.b].some(q => q.k === 'dragon1' && q.hp > 0)) d *= .9; if (KITS[u.k].fruit && T.b.some(q => q.k === 'smoker1')) d *= .95
   u.arm = 0; d = Math.round(d); hurt(S, j, v, d, mv); if (v.k === 'luffy1') v.rage = Math.min(5, (v.rage || 0) + 1); v.gauge = Math.min(100, v.gauge + 8)

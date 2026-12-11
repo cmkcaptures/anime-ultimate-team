@@ -1,11 +1,12 @@
 // Every card in the game. Cards, Crew and Shop all read this one list.
 // { k: 'luffy1', name: 'Luffy', side: 'Pirates' | 'Marines' | 'Revolutionaries', rarity: 'Common' | 'Rare' | 'Epic' | 'Legendary' | 'Supreme' }
-// The images are cards/<k>.webp?v=6b1c788e and cards/s_<k>.webp?v=6b1c788e, made by bake.html. The old 23 are in old/.
+// The images are cards/<k>.webp?v=6b1c8cbd and cards/s_<k>.webp?v=6b1c8cbd, made by bake.html. The old 23 are in old/.
 export const CARDS = [
   { k: 'dragon1', name: 'Dragon', side: 'Revolutionaries', rarity: 'Epic', color: 'purple' },
   { k: 'garp1', name: 'Garp', side: 'Marines', rarity: 'Epic', color: 'red' },
   { k: 'luffy1', name: 'Luffy', side: 'Pirates', rarity: 'Epic', color: 'red' },
   { k: 'sanji1', name: 'Sanji', side: 'Pirates', rarity: 'Rare', color: 'yellow' },
+  { k: 'zoro1', name: 'Zoro', side: 'Pirates', rarity: 'Rare', color: 'green' },
   { k: 'smoker1', name: 'Smoker', side: 'Marines', rarity: 'Rare', color: 'blue' },
   { k: 'koby1', name: 'Koby', side: 'Marines', rarity: 'Common', color: 'purple' },
   { k: 'nami1', name: 'Nami', side: 'Pirates', rarity: 'Common', color: 'yellow' },

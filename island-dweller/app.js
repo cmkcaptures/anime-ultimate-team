@@ -1,13 +1,13 @@
-import { voyage } from './voyage.js?v=6b1c788e'
-import { home } from './home.js?v=6b1c788e'
-import { shop } from './shop.js?v=6b1c788e'
-import { crew } from './crew.js?v=6b1c788e'
-import { copies, has, total } from './owned.js?v=6b1c788e'
-import { state, save, load } from './purse.js?v=6b1c788e'
-import { CARDS, RANKS, card } from './roster.js?v=6b1c788e'
+import { voyage } from './voyage.js?v=6b1c8cbd'
+import { home } from './home.js?v=6b1c8cbd'
+import { shop } from './shop.js?v=6b1c8cbd'
+import { crew } from './crew.js?v=6b1c8cbd'
+import { copies, has, total } from './owned.js?v=6b1c8cbd'
+import { state, save, load } from './purse.js?v=6b1c8cbd'
+import { CARDS, RANKS, card } from './roster.js?v=6b1c8cbd'
 // One Piece Island Dweller — main screen mockup. Numbers and card names are placeholders.
 const $ = s => document.querySelector(s), app = $('#app'), hero = $('#hero')
-const art = k => `style="background-image:url(art/${k}.webp?v=6b1c788e)"`
+const art = k => `style="background-image:url(art/${k}.webp?v=6b1c8cbd)"`
 const TABS = [['voyage', 'Voyage', 'Sail to the next island', 'luffy'], ['crew', 'Crew', 'Choose who fights', 'zoro'], ['cards', 'Cards', 'Your whole collection', 'shanks'], ['battle', 'Battle', 'Hunt the strongest', 'kaido'], ['shop', 'Shop', 'New recruits are in', 'nami']]
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches
 let page = 'home', sel = 0
@@ -15,7 +15,7 @@ hero.innerHTML = TABS.map(t => `<i data-k="${t[3]}" ${art(t[3])}></i>`).join('')
 $('#tabs').innerHTML = TABS.map(t => `<button data-go="${t[0]}">${t[1]}</button>`).join('')
 const setHero = n => { sel = n; hero.querySelectorAll('i').forEach((e, i) => e.classList.toggle('on', i === n)); document.querySelectorAll('.menu button').forEach((b, i) => b.classList.toggle('on', i === n)) }
 const strip = ([k, name, sub, cls = ''], i) => `<button class="strip ${cls}" style="--i:${i}"><i ${art(k)}></i><div><b>${name}</b><span>${sub}</span></div></button>`
-const tile = (k, sub = has(k) ? copies(k) > 1 ? copies(k) + ' copies' : '' : 'Not recruited', cls = has(k) ? '' : 'no') => `<button class="pc ${cls}" data-side="${card(k).side}" aria-label="${card(k).name}${sub ? ', ' + sub : ''}"><img src="cards/s_${k}.webp?v=6b1c788e" width="396" height="528" alt="" loading="lazy">${sub ? `<span>${sub}</span>` : ''}</button>`
+const tile = (k, sub = has(k) ? copies(k) > 1 ? copies(k) + ' copies' : '' : 'Not recruited', cls = has(k) ? '' : 'no') => `<button class="pc ${cls}" data-side="${card(k).side}" aria-label="${card(k).name}${sub ? ', ' + sub : ''}"><img src="cards/s_${k}.webp?v=6b1c8cbd" width="396" height="528" alt="" loading="lazy">${sub ? `<span>${sub}</span>` : ''}</button>`
 const V = {
   home: () => '',
   voyage: () => '', shop: () => '', crew: () => '',
