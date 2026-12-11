@@ -2913,3 +2913,5 @@ body.s7 .pve-lineup-actions .btn.dark { background: rgba(255,255,255,.08) !impor
 .sm4-fan.n1 .sm4-fc { width: 25vh }
 .sm4-fan.n2 .sm4-fc, .sm4-fan.n3 .sm4-fc { width: 22vh }
 .sm4-fan.n3 .sm4-fc[style*="--i:0;"] { width: 25vh }
+.ss-classic { color: #ffd76b !important; letter-spacing: .12em }
+.s7-classic-nav span { color: #ffd76b }

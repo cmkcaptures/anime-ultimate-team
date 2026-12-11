@@ -2580,6 +2580,13 @@ async function boot() {
     } catch (error) { console.warn('Player grants will retry on reload', error) }
   }
   const f = fresh(); S.profile = { ...f.profile, ...S.profile };
+  // LEGACY REWARD (2026-12-11): one-time thank-you for players who built up the original multi-anime game.
+  // Scaled by how many cards they collected there. The old save is untouched and still playable via CLASSIC.
+  if (NEXT && !S.profile.legacyRw) { try { const old = await loadOldSave(), n = Object.keys(old?.profile?.club?.cards || {}).length
+    if (n >= 5) { const T = n >= 150 ? { tier: 3, name: 'LEGEND', coins: 300000, prem: 10 } : n >= 50 ? { tier: 2, name: 'VETERAN', coins: 150000, prem: 6 } : { tier: 1, name: 'OG', coins: 50000, prem: 3 }, P = S.profile
+      P.coins += T.coins; P.pending = P.pending || {}; P.pending.premium = (P.pending.premium || 0) + T.prem; P.legacy = T.tier
+      S.notices = S.notices || []; S.notices.push({ text: `LEGACY REWARD · ${T.name}: thanks for playing the original game (${n} cards collected). +${T.coins.toLocaleString()} coins and ${T.prem} Premium Drops. Your old club is safe: tap CLASSIC on the home screen to play it any time.`, kind: 'ok', t: Date.now() }) }
+    if (old) { S.profile.legacyRw = 1; S.savedAt = Date.now(); setTimeout(() => save(true), 1500) } } catch (x) { console.warn('legacy reward will retry', x) } }
   // 2026-12-05: Aspext asked for a one-time card reset (back to the starter team; coins and progress kept). No more free cards.
   if (TESTER && !S.profile.s7CardReset) { const P = S.profile; P.club.cards = {}; delete P.allBak; P.team = [null, null, null, null, null, null]; P.s7CardReset = 1; S.savedAt = Date.now(); setTimeout(() => save(true), 1500) }
   if (NEXT && !Object.keys(S.profile.club.cards).length) { const P = S.profile, ids = ['nx_krillin', 'nx_gohan_wild', 'nx_goten_trunks', 'nx_yamcha', 'nx_cabba', 'nx_pan_gt'], keys = ids.map(id => CARDS.find(c => c.id === id)?.key).filter(Boolean); for (const k of keys) giveCard(k); P.team = [...keys, null, null, null, null, null, null].slice(0, 6) }
