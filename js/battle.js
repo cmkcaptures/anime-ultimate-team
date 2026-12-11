@@ -3388,6 +3388,9 @@ export function battlePage(el) {
   const prog = (P.battle && P.battle.cleared) || 0
   const team = P.team.filter(Boolean)
   modeTabs(el)
+  // Old-game rework (Mickel): every event stays, but all battles inside them are removed until new ones are made.
+  const EV_SHELL = { chronicle: ['⏳ CHRONICLE BREAK', 'Change how history ends.'], 'transfer-campaign': ['CAMPAIGN', 'The story campaign.'], crucible: ['🔥 THE CRUCIBLE', 'One long run where HP carries over.'], redzone: ['💀 DEAD ZONE', 'Brutal boss gauntlets.'], arcs: ['STORY ARCS', 'Fight through iconic arcs as the characters.'], boss: ['DAILY BOSS', 'A new boss every day.'] }
+  if (!S7 && EV_SHELL[MODE]) { const [t, d] = EV_SHELL[MODE]; el.append(h('section', 'panel pad ev-shell', `<span class="sh-tag">EVENT</span><h2>${t}</h2><p>${d}</p><p><b>NEW BATTLES COMING SOON</b></p><p class="muted">The cards are being reworked. New battles for this event are on the way.</p>`)); return }
   if (MODE === 'chronicle') return chroniclePage(el, { X, startBattle, campTeam, scene })
   if (MODE === 'transfer-campaign') return transferCampaignPage(el)
   if (MODE === 'war') return warPage(el)
