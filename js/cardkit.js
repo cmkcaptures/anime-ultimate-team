@@ -255,12 +255,14 @@ export function drawCard(x, d) {
     if (lines.length > 2) { lines = lines.slice(0, 2); while (x.measureText(lines[1] + '…').width > maxW) lines[1] = lines[1].slice(0, -1); lines[1] += '…' }
     x.fillStyle = '#efeafc'; lines.forEach((l, i) => x.fillText(l, 30, PY + 138 + i * (fs + 7)))
   }
-  const sw = (W - 60 - 5 * 8) / 6
-  d.st.forEach((v, i) => {
+  const OLD4 = !(typeof window !== 'undefined' && window.AUT_NEXT), st0 = d.st || [70, 70, 70, 70, 70, 70]
+  const STV = OLD4 ? [Math.max(st0[0], st0[2]), Math.round((st0[1] + st0[3]) / 2), st0[2], st0[4]] : st0, STL = OLD4 ? ['POWER', 'SPEED', 'ENERGY', 'DEFENCE'] : ['PWR', 'SPD', 'ENG', 'TEC', 'DEF', 'IQ']
+  const sw = (W - 60 - (STV.length - 1) * 8) / STV.length
+  STV.forEach((v, i) => {
     const X = 30 + i * (sw + 8), Y = PY + 210
     x.save(); x.transform(1, 0, -.18, 1, 0, 0); const bx = x.createLinearGradient(0, Y, 0, Y + 66); bx.addColorStop(0, 'rgba(255,255,255,.18)'); bx.addColorStop(1, 'rgba(255,255,255,.04)')
     x.fillStyle = bx; x.fillRect(X + Y * .18, Y, sw, 66); x.fillStyle = d.r === 'X' ? '#fff' : low ? tr.pal[1] : c1; x.fillRect(X + Y * .18, Y + 62, sw, 4); x.restore()
-    x.textAlign = 'center'; x.font = '500 14px "JetBrains Mono"'; x.fillStyle = '#d5cdea'; x.fillText(['PWR', 'SPD', 'ENG', 'TEC', 'DEF', 'IQ'][i], X + sw / 2 - 4, Y + 20)
+    x.textAlign = 'center'; x.font = '500 14px "JetBrains Mono"'; x.fillStyle = '#d5cdea'; x.fillText(STL[i], X + sw / 2 - 4, Y + 20)
     x.font = DISP(42); x.fillStyle = '#fff'; x.fillText(Math.min(99, v), X + sw / 2 - 6, Y + 58); x.textAlign = 'left'
   })
   const n = tr.rank + 1
@@ -365,7 +367,7 @@ const sig = c => [window.AUT_NEXT ? 'g9' : 'g1', c.nocut ? 'n' : '', c.ascended 
 let QUEUE = Promise.resolve()
 const idle = () => new Promise(r => (window.requestIdleCallback ? requestIdleCallback(() => r(), { timeout: 120 }) : setTimeout(r, 16)))
 export function thumbURL(c, w = 340, prio) {
-  const bw = bucket(w), art = '|' + c.url, k = 't16|' + sig(c) + (c.noGrade ? '|ng' : '') + art + '|' + bw
+  const bw = bucket(w), art = '|' + c.url, k = (window.AUT_NEXT ? 't16|' : 't17|') + sig(c) + (c.noGrade ? '|ng' : '') + art + '|' + bw
   return THUMBS[k] || (THUMBS[k] = (async () => {
     const hit = await idbGet(k)
     if (hit) return URL.createObjectURL(hit)

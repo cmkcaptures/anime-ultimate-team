@@ -1,4 +1,4 @@
-import { S7, isTurnPve, installTurnSide, canTurnSwitch, turnSwitchLeaving, beginTurnSide, damageTurnGauge, fixedTurnHand, s7PlayedCard, preserveRunHp, baselineTurnEnemies, choosePveLineup } from './pve-turns.js?v=ki13xbbbbbb'
+import { S7, isTurnPve, installTurnSide, canTurnSwitch, turnSwitchLeaving, beginTurnSide, damageTurnGauge, fixedTurnHand, s7PlayedCard, preserveRunHp, baselineTurnEnemies, choosePveLineup } from './pve-turns.js?v=ki13xbbbbbbb'
 import { batchTax, batchDefense, batchTag, batchSpecial, batchUltimate, rewriteLethalHit, batchSupportSpecial } from './first-batch.js?v=balance-pass-1'
 import { chroniclePage } from './chronicle-ui.js?v=s7ch3bb'
 import { superCut, hasSuper } from './super-fx.js?v=s7sig13xyzbcbbbbbbcdbb'
@@ -20,7 +20,7 @@ import { addBattleRecap, addTurningPoints, createTurningPoints, recordWarMvp, wa
 import { fitWarPreset, warCardAllowed, warLineupError, warScore, WAR_REWARD, WAR_TITLE } from './war.js?v=qol-1'
 // AUT Battle — turn-based hybrid of DB Legends (Arts cards, Energy, Ultimates, switching) and TCG Pocket (turns, energy, bench).
 // PvE: choose three fighters, one active, one action per turn. Legacy live PvP uses its synchronized six-card rules.
-import { TIER, TYPE, thumbURL } from './cardkit.js?v=s7b8b'
+import { TIER, TYPE, thumbURL } from './cardkit.js?v=s7b8bb'
 import { sfx, sfxOn, music } from './sfx.js?v=qol1'
 import { createFX } from './fx2d.js?v=mobile-render'
 import { nextTransformation, enterTransformation, advanceFormTurn } from './transformations.js?v=nc1'
@@ -205,6 +205,11 @@ function fighter(card, lvl = 0) {
   const f = { card, key: card.key, hp, max: hp, pwr: Math.round(pwr * boost), spd: Math.round(spd * boost) + (e.spd || 0), ki: Math.round(ki * boost), tec: Math.round(tec * boost), def: Math.round(def * boost), iq, guard: 0, ko: false, lvl, dealt: 0, kos: 0, fort: 0,
     pe: e, endure: e.endure || 0, revive: e.revive || 0, firstNull: e.firstNull || 0, hitsTaken: 0, turns: 0, rage: 0, shieldHp: e.shield ? Math.round(hp * e.shield / 100) : 0, burn: 0, burnT: 0, attacks: 0, ultFired: 0, ultDodge: e.ultDodge || 0, sealed: 0, opened: 0, arise: 0 }
   if (e.emperor) { f.pwr = Math.round(f.pwr * 1.1); f.ki = Math.round(f.ki * 1.1); f.def = Math.round(f.def * 1.1) }
+  if (!S7) { // old game: 4 stats. Power = all damage, Speed = turn order + crit + dodge, Energy = Ultimate charge + Energy over time, Defence = damage taken + HP
+    const P = Math.max(f.pwr, f.ki), Sp = Math.round((f.spd + f.tec) / 2)
+    f.en = Math.round(ki * boost); f.pwr = f.ki = P; f.spd = f.tec = Sp
+    f.spdDodge = Math.max(0, (Sp - 60) / 5); f.enBank = 0
+  }
   return f
 }
 function drawArt(f, s) {
@@ -557,7 +562,7 @@ function legacyHit(att, def, base, stat, pierce, A, D, kind, ranged = rangedHit(
     if (def.firstNull > 0 && !ea.antiKit) { def.firstNull--; pasNote(def, 'NULLIFIED'); return { dmg: 0, crit: false, mu: 1, miss: 'NULLIFIED' } }
     if (kind === 'ult' && !ea.antiKit && !mod.noDodge && def.ultDodge > 0) { def.ultDodge--; pasNote(def, 'ERASED'); return { dmg: 0, crit: false, mu: 1, miss: 'ERASED' } }
     if (S7 && offensive && !mod.noDodge && def.s7dodgeNext > 0) { def.s7dodgeNext--; pasNote(def, 'DODGED'); return { dmg: 0, crit: false, mu: 1, miss: 'DODGED' } }
-    const s7dv = (ed.dodge || 0) + (S7 ? s7dg(def, D) : 0)
+    const s7dv = (ed.dodge || 0) + (S7 ? s7dg(def, D) : (def.spdDodge || 0))
     if (!mod.noDodge && s7dv && rnd(A || D) * 100 < s7dv) {
       if (D && ed.uiEnergy && def.uiEnergyTurn !== clock) {
         def.uiEnergyTurn = clock
@@ -4024,7 +4029,7 @@ export function startBattle(stage) {
     const foe = act(side === 'you' ? B.ai : B.you), mu = matchup(f, foe), t = tOf(f.card)
     o.innerHTML = `<div class="insp-card"></div><div class="insp-info"><span class="tp" style="--tc:${tcol(f.card)}">${tname(f.card)}</span><h3>${f.card.name}</h3><small>${f.card.ver}</small>
       <div class="ihp"><i style="width:${f.hp / f.max * 100}%"></i><span>${f.hp.toLocaleString()} / ${f.max.toLocaleString()} HP</span></div>
-      <div class="ist">${['PWR', 'SPD', 'ENG', 'TEC', 'DEF', 'IQ'].map((k, i) => `<div><span>${k}</span><b>${[f.pwr, f.spd, f.ki, f.tec, f.def, f.iq][i]}</b></div>`).join('')}</div>
+      <div class="ist">${(S7 ? ['PWR', 'SPD', 'ENG', 'TEC', 'DEF', 'IQ'] : ['POWER', 'SPEED', 'ENERGY', 'DEFENCE']).map((k, i) => `<div><span>${k}</span><b>${(S7 ? [f.pwr, f.spd, f.ki, f.tec, f.def, f.iq] : [f.pwr, f.spd, f.en, f.def])[i]}</b></div>`).join('')}</div>
       <div class="imv"><b>${f.card.mv}</b><p>${(f.card.tx || []).join(' ')}</p></div>${f.card.pas ? `<div class="imp"><b>⚡ ${f.card.pas.n}</b><p>${f.card.pas.d}</p></div>` : ''}
       <div class="imu"><span>STRONG VS <b>${(TYPE[RING[(RING.indexOf(t) + 1) % RING.length]] || {}).en || ''}</b></span><span>WEAK TO <b>${(TYPE[weakTo(t)] || {}).en || ''}</b></span>${foe && f !== foe ? `<em class="${mu > 1 ? 'adv' : mu < 1 ? 'weak' : ''}">${mu > 1 ? 'Advantage vs ' + foe.card.name : mu < 1 ? 'Weak vs ' + foe.card.name : 'Neutral vs ' + foe.card.name}</em>` : ''}</div>
       <div class="ibtn"></div></div>`
@@ -4830,6 +4835,7 @@ export function startBattle(stage) {
   }
   function startTurn(s) {
     beginTurnSide(s)
+    if (!S7 && s.turnPve) { const a0 = act(s); if (a0 && !a0.ko && a0.en) { a0.enBank = (a0.enBank || 0) + a0.en / 250; if (a0.enBank >= 1) { a0.enBank--; s.ki = Math.min(KI_MAX, s.ki + 1); log(a0.card.name + ' · ENERGY +1') } } }
     // Sandbox (the signature-move test page): your side starts every turn with a full gauge and
     // full Energy, so an Ultimate can be fired on demand and as often as you like. Enemies are
     // left alone - they are punching bags, not opponents.

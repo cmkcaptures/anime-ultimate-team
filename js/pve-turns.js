@@ -80,6 +80,7 @@ export function damageTurnGauge(side, fighter, result) {
   if (result.dmg > 0 && fighter.pveIncomingGauge < 20) {
     gain = Math.min(10, 20 - fighter.pveIncomingGauge);
     if (fighter.pe?.s7gauge) gain = Math.round(gain * 1.5);
+    if (!S7 && fighter.en) gain = Math.round(gain * (0.6 + fighter.en / 200));
     fighter.pveIncomingGauge += gain;
   }
   if (/DODG|ERASED/.test(result.miss || '') && !fighter.pveDodgeGauge && (fighter.pe?.uiEnergy || fighter.pe?.muiCounter)) {
