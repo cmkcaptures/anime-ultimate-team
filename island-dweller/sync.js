@@ -1,10 +1,11 @@
 // Decides which save wins when this device and the account differ. No Firebase in here: cloud.js passes in `be` { uid, read(), write(save, at, base) }.
-import { load } from './purse.js?v=6b1c99d9'
-import { START } from './owned.js?v=6b1c99d9'
-export const KEYS = ['bag', 'boss', 'crew', 'crewn', 'crews', 'gear', 'haggle', 'hidden', 'owned', 'pity', 'purse', 'voyage', 'wins']
+import { load } from './purse.js?v=6b1c9d12'
+import { START } from './owned.js?v=6b1c9d12'
+const OLD = ['bag', 'boss', 'crew', 'crewn', 'crews', 'gear', 'haggle', 'hidden', 'owned', 'pity', 'purse', 'voyage', 'wins'], ADDED = ['lvls'] // a key added later only counts once it is used, so older saves still match
+export const KEYS = [...OLD, ...ADDED]
 const ls = localStorage, js = s => { try { return JSON.parse(s) } catch { return null } }
 export const snap = () => Object.fromEntries(KEYS.map(k => [k, ls.getItem('id_' + k)]).filter(([, v]) => v !== null))
-export const hash = s => { let h = 5381; for (const c of JSON.stringify(KEYS.map(k => s[k] ?? null))) h = (h * 33 ^ c.charCodeAt(0)) >>> 0; return h }
+export const hash = s => { let h = 5381; for (const c of JSON.stringify([...OLD.map(k => s[k] ?? null), ...ADDED.flatMap(k => s[k] == null ? [] : [k, s[k]])])) h = (h * 33 ^ c.charCodeAt(0)) >>> 0; return h }
 export const meta = () => js(ls.getItem('id_sync')) || {}
 const note = (uid, at, h) => ls.setItem('id_sync', JSON.stringify({ uid, at, h }))
 export const dirty = () => meta().h !== hash(snap())
@@ -14,7 +15,7 @@ const stash = (name, s) => { try { ls.setItem('idbak_' + name, JSON.stringify({ 
 export const wipe = () => { put({}); ls.removeItem('id_sync') }
 export const sum = s => { const o = js(s.owned) || Object.fromEntries(START.map(k => [k, 1])), p = js(s.purse) || {}, v = js(s.voyage) || {}; return { cards: Object.keys(o).length, gems: p.gems ?? 2500, coins: p.coins ?? 840000, fights: Object.entries(v).reduce((a, [k, n]) => a + (/^\d+-\d$/.test(k) ? n | 0 : 0), 0) } }
 // a device nobody has really played on yet
-export const fresh = s => { const t = sum(s); return !s.owned && !s.wins && !s.boss && !s.bag && !s.gear && !s.hidden && !t.fights && t.gems === 2500 && t.coins >= 840000 && t.coins < 900000 }
+export const fresh = s => { const t = sum(s); return !s.owned && !s.wins && !s.boss && !s.bag && !s.gear && !s.lvls && !s.hidden && !t.fights && t.gems === 2500 && t.coins >= 840000 && t.coins < 900000 }
 async function push(be, base) { const s = snap(), at = Math.max(Date.now(), base + 1); await be.write(s, at, base); note(be.uid, at, hash(s)) }
 // returns 'saved', 'loaded' (this device was replaced, so reload the page) or 'later' (both changed and we may not ask right now)
 export async function sync(be, { ask, busy = false }) { const cloud = await be.read(); let m = meta(), here = snap()

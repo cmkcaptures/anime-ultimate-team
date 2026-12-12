@@ -1,6 +1,6 @@
 // Every card in the game. Cards, Crew and Shop all read this one list.
 // { k: 'luffy1', name: 'Luffy', side: 'Pirates' | 'Marines' | 'Revolutionaries', rarity: 'Common' | 'Rare' | 'Epic' | 'Legendary' | 'Supreme' }
-// The images are cards/<k>.webp?v=6b1c99d9 and cards/s_<k>.webp?v=6b1c99d9, made by bake.html. The old 23 are in old/.
+// The images are cards/<k>.webp?v=6b1c9d12 and cards/s_<k>.webp?v=6b1c9d12, made by bake.html. The old 23 are in old/.
 export const CARDS = [
   { k: 'mihawk1', name: 'Mihawk', side: 'Pirates', rarity: 'Legendary', color: 'green' },
   { k: 'arlong1', name: 'Arlong', side: 'Pirates', rarity: 'Epic', color: 'blue' },

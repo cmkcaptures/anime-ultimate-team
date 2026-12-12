@@ -1,40 +1,39 @@
-import { voyage } from './voyage.js?v=6b1c99d9'
-import { home } from './home.js?v=6b1c99d9'
-import { shop } from './shop.js?v=6b1c99d9'
-import { crew } from './crew.js?v=6b1c99d9'
-import { copies, has, total } from './owned.js?v=6b1c99d9'
-import { state, save, load } from './purse.js?v=6b1c99d9'
-import { CARDS, RANKS, card } from './roster.js?v=6b1c99d9'
-import { ICON, RC } from './ui.js?v=6b1c99d9'
-import { bossOn, status, triesLeft } from './boss.js?v=6b1c99d9'
-import { watch, account } from './cloud.js?v=6b1c99d9'
+import { voyage } from './voyage.js?v=6b1c9d12'
+import { home } from './home.js?v=6b1c9d12'
+import { shop } from './shop.js?v=6b1c9d12'
+import { crew } from './crew.js?v=6b1c9d12'
+import { copies, has, total } from './owned.js?v=6b1c9d12'
+import { state, save, load } from './purse.js?v=6b1c9d12'
+import { CARDS, RANKS, card } from './roster.js?v=6b1c9d12'
+import { ICON, RC } from './ui.js?v=6b1c9d12'
+import { level, stars, ready, raise, poster } from './bounty.js?v=6b1c9d12'
+import { bossOn, status, triesLeft } from './boss.js?v=6b1c9d12'
+import { watch, account } from './cloud.js?v=6b1c9d12'
 // One Piece Island Dweller — main screen mockup. Numbers and card names are placeholders.
 const $ = s => document.querySelector(s), app = $('#app'), hero = $('#hero')
-const art = k => `style="background-image:url(art/${k}.webp?v=6b1c99d9)"`
+const art = k => `style="background-image:url(art/${k}.webp?v=6b1c9d12)"`
 const TABS = [['voyage', 'Voyage', 'Sail to the next island', 'luffy'], ['crew', 'Crew', 'Choose who fights', 'zoro'], ['cards', 'Cards', 'Your whole collection', 'shanks'], ['battle', 'Battle', 'Hunt the strongest', 'kaido'], ['shop', 'Shop', 'New recruits are in', 'nami']]
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches
 let page = 'home', sel = 0
 $('#tabs').innerHTML = TABS.map(t => `<button data-go="${t[0]}">${ICON[t[0]]}<span>${t[1]}</span></button>`).join('')
 const setHero = n => { sel = n; hero.querySelectorAll('i').forEach((e, i) => e.classList.toggle('on', i === n)); document.querySelectorAll('.menu button').forEach((b, i) => b.classList.toggle('on', i === n)) }
-const tile = (k, sub = has(k) ? copies(k) > 1 ? copies(k) + ' copies' : '' : 'Not recruited', cls = has(k) ? '' : 'no') => `<button class="pc ${cls}" style="--r:${RC[card(k).rarity]}" data-side="${card(k).side}" aria-label="${card(k).name}${sub ? ', ' + sub : ''}"><img src="cards/s_${k}.webp?v=6b1c99d9" width="396" height="528" alt="" loading="lazy"><b class="rar">${card(k).rarity}</b>${has(k) ? sub ? `<span>${sub}</span>` : '' : `<span>${ICON.lock}${sub}</span>`}</button>`
+const tile = (k, sub = has(k) ? copies(k) > 1 ? copies(k) + ' copies' : '' : 'Not recruited', cls = has(k) ? '' : 'no') => `<button class="pc ${cls}" data-k="${k}" style="--r:${RC[card(k).rarity]}" data-side="${card(k).side}" aria-label="${card(k).name}${sub ? ', ' + sub : ''}">${poster(k, 's')}<b class="rar">${card(k).rarity}</b>${has(k) ? (level(k) ? stars(level(k)) : '') + (ready(k) ? '<span class="up">Can raise</span>' : !level(k) && sub ? `<span>${sub}</span>` : '') : `<span>${ICON.lock}${sub}</span>`}</button>`
 const V = {
   home: () => '',
   voyage: () => '', shop: () => '', crew: () => '',
   cards: () => `<section class="page"><div class="chead"><h2>Cards</h2><div class="sides">${['All', 'Pirates', 'Marines', 'Revolutionaries'].map((s, i) => `<button data-f="${s}" aria-pressed="${!i}">${s}</button>`).join('')}</div><div class="have"><b>${total()}<small>/${CARDS.length}</small></b><div><span>recruited</span><u><i style="width:${total() / CARDS.length * 100}%"></i></u></div></div></div>${CARDS.length ? `<div class="deck all">${RANKS.flatMap(r => CARDS.filter(c => c.rarity === r)).map(c => tile(c.k)).join('')}</div>` : '<p class="none">No cards yet. The first crew is on its way.</p>'}</section>`,
   battle: () => `<section class="page bt"><div class="chead"><h2>Battle</h2></div>
     <div class="bt-main"><a class="bt-big" href="battle.html" style="--c:#e0182d;--d1:#5a0716"><i ${art('luffyw')}></i><div><b>Quick fight</b><span>Pick a rival crew and a difficulty. Wins pay coins and gems.</span><em class="go">Fight now</em></div></a>
-    <button class="bt-big" data-go="voyage" style="--c:#0d86d8;--d1:#06264d"><i ${art('grandline').replace('.webp?v=6b1c99d9', '.jpg')}></i><div><b>Voyage</b><span>The East Blue story. Seven islands, fifteen fights.</span><em class="go blue">Set sail</em></div></button>${(s => `<a class="bt-big bt-boss" href="battle.html?boss=1" style="--c:#7a2be0;--d1:#22074f;--a:url(art/${bossOn(s.day).k}.webp?v=6b1c99d9);--ap:50% 12%"><i></i><div><b>Daily Boss</b><span>${card(bossOn(s.day).k).name}, ${bossOn(s.day).title}. ${s.left <= 0 ? 'Beaten today.' : `${Math.max(1, Math.ceil(s.left * 100))}% health left, ${triesLeft()} ${triesLeft() === 1 ? 'try' : 'tries'} left.`}</span><em class="go alt">${s.left <= 0 ? 'Beaten' : 'Face them'}</em></div></a>`)(status())}</div>
-    <h3 class="sub">Coming soon</h3><div class="bt-soon">${[['kaido', 'Dead Zone', 'The hardest fights', '70% 40%'], ['lucci', 'Impel Down', 'One run, six levels', '50% 12%'], ['whitebeard', 'Chronicle Break', 'Change how it ended', '50% 30%'], ['mihawk', 'Live PvP', 'Duel your mates', '50% 25%']].map(([k, n, t, p]) => `<div><i style="background-image:url(art/${k}.webp?v=6b1c99d9);background-position:${p}"></i><p><b>${n}</b>${t}</p></div>`).join('')}</div></section>`
+    <button class="bt-big" data-go="voyage" style="--c:#0d86d8;--d1:#06264d"><i ${art('grandline').replace('.webp?v=6b1c9d12', '.jpg')}></i><div><b>Voyage</b><span>Two stories across East Blue, twenty-three fights.</span><em class="go blue">Set sail</em></div></button>${(s => `<a class="bt-big bt-boss" href="battle.html?boss=1" style="--c:#7a2be0;--d1:#22074f;--a:url(art/${bossOn(s.day).k}.webp?v=6b1c9d12);--ap:50% 12%"><i></i><div><b>Daily Boss</b><span>${card(bossOn(s.day).k).name}, ${bossOn(s.day).title}. ${s.left <= 0 ? 'Beaten today.' : `${Math.max(1, Math.ceil(s.left * 100))}% health left, ${triesLeft()} ${triesLeft() === 1 ? 'try' : 'tries'} left.`}</span><em class="go alt">${s.left <= 0 ? 'Beaten' : 'Face them'}</em></div></a>`)(status())}</div>
+    <h3 class="sub">Coming soon</h3><div class="bt-soon">${[['kaido', 'Dead Zone', 'The hardest fights', '70% 40%'], ['lucci', 'Impel Down', 'One run, six levels', '50% 12%'], ['whitebeard', 'Chronicle Break', 'Change how it ended', '50% 30%'], ['mihawk', 'Live PvP', 'Duel your mates', '50% 25%']].map(([k, n, t, p]) => `<div><i style="background-image:url(art/${k}.webp?v=6b1c9d12);background-position:${p}"></i><p><b>${n}</b>${t}</p></div>`).join('')}</div></section>`
 }
 const purse = () => { save(); const p = document.querySelectorAll('.purse span b'); p[0].textContent = state.gems.toLocaleString(); p[1].textContent = state.coins.toLocaleString() }
 let tm; const toast = m => { let t = $('#toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; t.setAttribute('role', 'status'); document.body.append(t) } t.textContent = m; t.classList.add('on'); clearTimeout(tm); tm = setTimeout(() => t.classList.remove('on'), 2600) }
-// tap a card to see it big
-function zoom(from) { const o = document.createElement('div'); o.className = 'zoom'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', from.getAttribute('aria-label')); o.innerHTML = `<img src="${from.querySelector('img').getAttribute('src').replace('s_', '')}" alt="${from.getAttribute('aria-label')}"><button>Close</button>`; const shut = () => { o.remove(); from.focus() }; o.onclick = shut; o.onkeydown = e => { e.stopPropagation(); if (e.key === 'Escape') shut(); if (e.key === 'Tab') e.preventDefault() }; document.body.append(o); o.querySelector('button').focus() }
 const LIVE = { home, voyage, shop, crew }; let leave = null
 function draw(p) { leave?.(); leave = null; page = p; document.body.classList.add('sub'); document.body.dataset.p = p; app.innerHTML = V[p](); if (LIVE[p]) leave = LIVE[p](app, { state, purse, toast, still, go }); app.scrollTop = 0; document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.go === p)); const i = TABS.findIndex(t => t[0] === p); setHero(i < 0 ? sel : i) }
 function go(p) { if (p === page) return; if (still) return draw(p); const w = $('#wipe'); w.classList.remove('go1'); void w.offsetWidth; w.classList.add('go1'); setTimeout(() => draw(p), 300) }
 document.addEventListener('click', e => { const f = e.target.closest('[data-f]'); if (f) { f.parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === f)); document.querySelectorAll('.deck .pc').forEach(c => c.hidden = f.dataset.f !== 'All' && c.dataset.side !== f.dataset.f); return }
-  const pc = e.target.closest('.pc'); if (pc) return zoom(pc)
+  const pc = e.target.closest('.pc'); if (pc) return raise(pc.dataset.k, { purse, still, from: pc, done: () => { const y = app.scrollTop; draw('cards'); app.scrollTop = y } })
   const g = e.target.closest('[data-go]'); if (g) return go(g.dataset.go); const s = e.target.closest('.strips .strip'); if (s) s.parentNode.querySelectorAll('.strip').forEach(x => x.classList.toggle('on', x === s)) })
 for (const ev of ['mouseover', 'focusin']) document.addEventListener(ev, e => { const b = e.target.closest?.('.menu button'); if (b) setHero(+b.dataset.i) })
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('.chest')) go('home'); if (page === 'home' && /Arrow(Up|Down)/.test(e.key)) { e.preventDefault(); const n = (sel + (e.key === 'ArrowDown' ? 1 : 4)) % 5; document.querySelectorAll('.menu button')[n].focus() } })

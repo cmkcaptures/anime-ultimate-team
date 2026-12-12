@@ -1,6 +1,6 @@
 // The Daily Boss: one boss a day, three tries, and the damage you do stays until midnight.
 // boost = strength, hp = health multiplier, both set by old/sim/boss.mjs. rule = how engine.js bends the fight for this boss.
-import { state, load, save } from './purse.js?v=6b1c99d9'
+import { state, load, save } from './purse.js?v=6b1c9d12'
 export const BOSSES = [
   { k: 'garp1', boost: 1.1, hp: 8.2, title: 'The Fist', rule: 'Iron fist', d: 'He has 20% more Power.', say: 'Bwahaha! Three tries? You will need the doughnuts after one.' },
   { k: 'luffy1', boost: 1.1, hp: 6.8, title: 'The Bottomless Stomach', rule: 'Meat break', d: 'He heals 2% of his health every turn.', say: 'I just ate! Come on, hit me!' },
@@ -9,7 +9,7 @@ export const BOSSES = [
   { k: 'dragon1', boost: 1.1, hp: 8.7, title: 'The Storm', rule: 'Gathering storm', d: 'Lightning hits your fighter every 3 turns.', say: 'The wind is already against you. Walk into it anyway.' },
   { k: 'sanji1', boost: 1.1, hp: 11.8, title: 'The Cook', rule: 'Quick service', d: 'He gets 1 extra Stamina every turn.', say: 'Dinner is at eight. This will not take that long.' },
   { k: 'nami1', boost: 1.1, hp: 14.1, title: 'The Weather Witch', rule: 'Charged sky', d: 'Her Ultimate charges on its own.', say: 'Entry fee is your purse. Kidding. Mostly.' },
-  { k: 'mihawk1', boost: 1.1, hp: 8.7, title: 'Hawk Eyes', rule: 'Nothing but openings', d: 'His critical hits do 90% more damage instead of 50%.', say: 'I was killing time. Try to make it last longer than my wine.' },
+  { k: 'mihawk1', boost: 0.9, hp: 9.6, title: 'Hawk Eyes', rule: 'Nothing but openings', d: 'You move first, but his critical hits do 90% more damage instead of 50%.', say: 'I was killing time. Try to make it last longer than my wine.' },
   { k: 'arlong1', boost: 1.1, hp: 8.1, title: 'The Saw', rule: 'Shark teeth', d: 'Every hit he lands makes you bleed.', say: 'A human came all this way to be fish food? How thoughtful.' },
   { k: 'kuro1', boost: 1.1, hp: 11.5, title: 'Of a Hundred Plans', rule: 'Right on schedule', d: 'From his 8th turn he has 30% more Power.', say: 'You have until my plan says you are dead. Do check the clock.' },
   { k: 'buggy1', boost: 1.1, hp: 10, title: 'The Flashy Clown', rule: 'All in pieces', d: '1 in 4 of your attacks misses him.', say: 'Who said anything about my NOSE?! Flashily destroy them!' },

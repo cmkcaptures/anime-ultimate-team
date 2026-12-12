@@ -1,10 +1,11 @@
 // 3D voyage: low-poly East Blue you can drag around and sail. Every island is open; the fights and progress live in story.js.
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js'
-import { ISLANDS, won, cleared, at as docked, dockAt, LOOT } from './story.js?v=6b1c99d9'
-import { active } from './crew.js?v=6b1c99d9'
-import { card as who } from './roster.js?v=6b1c99d9'
-import { face, ICON } from './ui.js?v=6b1c99d9'
-import { openIsle, HIDDEN } from './bag.js?v=6b1c99d9'
+import { BOSSES } from './boss.js?v=6b1c9d12'
+import { ISLANDS, CHAPTERS, chapterOf, spotOf, won, cleared, at as docked, dockAt, LOOT } from './story.js?v=6b1c9d12'
+import { active } from './crew.js?v=6b1c9d12'
+import { card as who } from './roster.js?v=6b1c9d12'
+import { face, ICON } from './ui.js?v=6b1c9d12'
+import { openIsle, HIDDEN } from './bag.js?v=6b1c9d12'
 const ISL = [[-34, 10, 4.6], [-20, -4, 4.4], [-4, 8, 4.6], [11, -6, 4.8], [25, 7, 3.4], [40, -5, 5], [55, 8, 5]].map(([x, z, r], i) => ({ x, z, r, ...ISLANDS[i] })), N = ISL.length
 const LV = ['Story', 'Hard', 'Nightmare']; let lvl = 0; try { lvl = Math.min(2, Math.max(0, JSON.parse(localStorage.getItem('id_lvl')) | 0)) } catch { }
 const SKY = [
@@ -12,11 +13,14 @@ const SKY = [
   { n: 'Sunset', sky: '#f2a66b', fog: '#eeb07e', deep: '#1b5570', shal: '#4fa59b', sun: '#ffb066', si: 2.8, amb: 1.05, pos: [-24, 10, -6], lamp: 1 },
   { n: 'Night', sky: '#10233c', fog: '#16304a', deep: '#0a2f49', shal: '#1f7085', sun: '#a8c8ff', si: 1.1, amb: .75, pos: [12, 22, -8], lamp: 2.6 }]
 let sky = 0
+// the map has seven islands. A chapter decides which story happens on them: id(i) is the story island at map spot i, or -1 for none
+let ch = chapterOf(docked())
+const id = i => { const c = CHAPTERS[ch]; for (let k = c.from; k < c.to; k++) if (spotOf(k) === i) return k; return -1 }, spots = () => { const c = CHAPTERS[ch]; return ISLANDS.slice(c.from, c.to).map((_, k) => spotOf(c.from + k)) }
 const wave = (x, z, t) => Math.sin(x * .55 + t * 1.1) * .13 + Math.sin(z * .7 - t * .9) * .11 + Math.sin((x + z) * 1.3 + t * 1.7) * .05
 
 export function voyage(el, { toast, still, go: goTo }) {
   el.innerHTML = `<div class="vy"><canvas aria-label="Sea map of East Blue"></canvas><div class="vy-lab"></div>
-    <div class="vy-head"><h2>East Blue</h2><p class="vy-sum"></p>${openIsle() >= 0 ? `<a class="go vy-hid" href="battle.html?hidden=1">${HIDDEN[openIsle()].n}<small>Hidden island found</small></a>` : ''}<div class="vy-line"></div></div>
+    <div class="vy-head"><h2>East Blue</h2><div class="vy-ch">${CHAPTERS.map((c, i) => `<button data-c="${i}" aria-pressed="${i === ch}">${i + 1}. ${c.n === 'East Blue' ? 'The letter' : c.n}</button>`).join('')}</div><p class="vy-sum"></p>${openIsle() >= 0 ? `<a class="go vy-hid" href="battle.html?hidden=1">${HIDDEN[openIsle()].n}<small>Hidden island found</small></a>` : ''}<div class="vy-line"></div></div>
     <aside class="vy-card"></aside><div class="vy-ctl"><button data-a="ship">Find my ship</button><button data-a="sky"></button></div><p class="vy-tip">Drag to look around, scroll to zoom, click an island to sail there</p></div>`
   const root = el.firstElementChild, cv = root.querySelector('canvas'), labs = root.querySelector('.vy-lab'), card = root.querySelector('.vy-card')
   let R
@@ -78,20 +82,20 @@ export function voyage(el, { toast, still, go: goTo }) {
   // labels + card
   labs.innerHTML = ISL.map((I, i) => `<button data-i="${i}" style="--n:'${i + 1}'"><b>${I.n}</b><span></span></button>`).join('')
   const lb = [...labs.children], line = root.querySelector('.vy-line')
-  const state = i => cleared(i, lvl) ? 'done' : won(i, lvl) ? 'now' : 'new', next = () => { const n = ISL.findIndex((_, i) => !cleared(i, lvl)); return n < 0 ? N - 1 : n }
-  const refresh = () => { const nx = next(); lb.forEach((b, i) => { const t = state(i); b.className = t === 'done' ? 'done' : i === nx ? 'now' : ''; b.lastElementChild.textContent = t === 'done' ? 'Cleared' : `${won(i, lvl)} of ${ISL[i].fights.length} fights won` }); root.querySelector('.vy-sum').textContent = `${ISL.filter((_, i) => cleared(i, lvl)).length} of ${N} islands cleared on ${LV[lvl]}`; line.innerHTML = ISL.map((I, i) => `<i class="${state(i) === 'done' ? 'done' : i === nx ? 'now' : ''}" title="${I.n}"></i>`).join(''); buoys.forEach(b => b.material = mat(state(Math.min(N - 1, Math.floor(b.userData.u * (N - 1) + 1e-6))) === 'done' ? '#f3e8cf' : '#b5281f')) }
-  let sel = -1, here = docked(), u = uAt(here), goal = u, dir = 1, dist = 25, dT = 25
+  const state = i => id(i) < 0 ? 'done' : cleared(id(i), lvl) ? 'done' : won(id(i), lvl) ? 'now' : 'new', next = () => { const s = spots(), n = s.find(i => !cleared(id(i), lvl)); return n ?? s[s.length - 1] }
+  const refresh = () => { const nx = next(); lb.forEach((b, i) => { const t = state(i); b.hidden = id(i) < 0; if (b.hidden) return; b.style.setProperty('--n', `'${spots().indexOf(i) + 1}'`); b.className = t === 'done' ? 'done' : i === nx ? 'now' : ''; b.lastElementChild.textContent = t === 'done' ? 'Cleared' : `${won(id(i), lvl)} of ${ISLANDS[id(i)].fights.length} fights won` }); root.querySelector('.vy-sum').textContent = `${spots().filter(i => cleared(id(i), lvl)).length} of ${spots().length} islands cleared on ${LV[lvl]}`; line.innerHTML = ISL.map((I, i) => `<i class="${state(i) === 'done' ? 'done' : i === nx ? 'now' : ''}" title="${I.n}"></i>`).join(''); buoys.forEach(b => b.material = mat(state(Math.min(N - 1, Math.floor(b.userData.u * (N - 1) + 1e-6))) === 'done' ? '#f3e8cf' : '#b5281f')) }
+  let sel = -1, here = spotOf(docked()), u = uAt(here), goal = u, dir = 1, dist = 25, dT = 25
   const tgt = at(u).clone(), want = tgt.clone(); tgt.z = want.z -= 4
-  const open = i => { const I = ISL[i], w = won(i, lvl), done = cleared(i, lvl), ready = active().every(Boolean), cap = active()[0]; sel = i
-    card.innerHTML = `<button class="x" aria-label="Close">Close</button><i style="background-image:url(art/${I.art}.webp?v=6b1c99d9);background-position:${I.pos}"></i><div><h3>${I.n}</h3><p>${I.tx}</p><div class="vy-lv">${LV.map((n, k) => `<button data-l="${k}" aria-pressed="${k === lvl}">${n}</button>`).join('')}</div>
-      <ol>${I.fights.map((x, k) => `<li class="${k < w ? 'done' : k === w ? 'now' : ''}">${k < w ? `<button data-f="${k}"><span class="fs">${x.f.map(face).join('')}</span><b>${x.n}</b><em>Replay</em></button>` : `<span class="fs">${x.f.map(face).join('')}</span><b>${x.n}</b><em>${k === w ? 'Next' : ICON.lock}</em>`}</li>`).join('')}</ol>
+  const open = i => { const n = id(i); if (n < 0) return toast('Nothing is happening here in this chapter'); const I = ISLANDS[n], w = won(n, lvl), done = cleared(n, lvl), ready = active().every(Boolean), cap = active()[0]; sel = i
+    card.innerHTML = `<button class="x" aria-label="Close">Close</button><i style="background-image:url(art/${I.art}.webp?v=6b1c9d12);background-position:${I.pos}"></i><div><h3>${I.n}</h3><p>${I.tx}</p><div class="vy-lv">${LV.map((n, k) => `<button data-l="${k}" aria-pressed="${k === lvl}">${n}</button>`).join('')}</div>
+      <ol>${I.fights.map((x, k) => `<li class="${k < w ? 'done' : k === w ? 'now' : ''}">${k < w ? `<button data-f="${k}"><span class="fs">${x.f.map(face).join('')}</span><b>${x.n}</b><em>Replay</em></button>` : `<span class="fs">${x.f.map(face).join('')}</span><b>${x.n}</b><em>${k === w ? 'Next' : ICON.lock}</em>`}</li>`).join('')}</ol>${I.fights.filter(x => x.r).map(x => { const b = x.r === 'knife' ? { rule: 'The small knife', d: 'You move first, and he holds back 40% of his Power. At half health he draws Yoru, and his critical hits do 90% more damage.' } : BOSSES.find(q => q.k === x.r); return `<p class="vy-rule"><b>${x.n}: ${b.rule}</b>${b.d}</p>` }).join('')}
       <div class="vy-pay">${done ? `<p><b>Cleared on ${LV[lvl]}</b></p><p>Replays<span><i class="coin"></i>${LOOT.again[lvl].toLocaleString()}</span></p>` : `<p>First wins<span><i class="gem"></i>${LOOT.gems[lvl]}</span><span><i class="coin"></i>${LOOT.coins[lvl].toLocaleString()}</span></p><p>Clear the island<span><i class="gem"></i>${LOOT.island[lvl]}</span></p>`}</div>
       ${!ready ? '<button class="go" data-crew>Finish your crew first</button>' : done ? '' : `<button class="go" data-f="${w}">Fight</button>`}<button class="vy-crew" data-crew>${cap ? `<span class="fs">${active().filter(Boolean).map(face).join('')}</span>` : 'Pick your crew'}<em>Change crew</em></button></div>`; card.classList.add('on')
-    card.onclick = e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if (b.className === 'x') return shut(); if (d.l) { lvl = +d.l; try { localStorage.setItem('id_lvl', lvl) } catch { } refresh(); const y = card.scrollTop; open(i); card.scrollTop = y; return } if ('crew' in d) return goTo('crew'); if (d.f) { e.stopPropagation(); if (!ready) return goTo('crew'); dockAt(i); location.href = `battle.html?v=${i}.${d.f}.${lvl}` } } }
+    card.onclick = e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if (b.className === 'x') return shut(); if (d.l) { lvl = +d.l; try { localStorage.setItem('id_lvl', lvl) } catch { } refresh(); const y = card.scrollTop; open(i); card.scrollTop = y; return } if ('crew' in d) return goTo('crew'); if (d.f) { e.stopPropagation(); if (!ready) return goTo('crew'); dockAt(n); location.href = `battle.html?v=${n}.${d.f}.${lvl}` } } }
   const shut = () => { card.classList.remove('on'); sel = -1 }
   const focus = i => { want.copy(isles[i].position); if (innerWidth > 760) want.x += 3.4; else want.z += 5; dT = 20 }
   const sail = i => { shut(); here = i; goal = uAt(i); follow = true; if (Math.abs(goal - u) < .002) arrive() }
-  const arrive = () => { follow = false; dockAt(here); focus(here); open(here) }
+  const arrive = () => { follow = false; if (id(here) >= 0) dockAt(id(here)); focus(here); open(here) }
   let follow = false, dead = false
   const bits = [...Array(50)].map(() => { const m = new T.Mesh(new T.BoxGeometry(.16, .16, .03), mat('#e0aa3e')); m.visible = false; m.userData.v = new T.Vector3(); sc.add(m); return m })
   const burst = p => bits.forEach((b, i) => { b.visible = true; b.material = mat(['#e0aa3e', '#b5281f', '#f3e8cf'][i % 3]); b.position.set(p.x, 3, p.z); b.userData.v.set((Math.random() - .5) * 9, 6 + Math.random() * 6, (Math.random() - .5) * 9) })
@@ -104,6 +108,7 @@ export function voyage(el, { toast, still, go: goTo }) {
   cv.onpointerup = cv.onpointercancel = e => { P.delete(e.pointerId); pin = 0; if (moved <= 6 && e.type === 'pointerup') { const i = pick(e); i == null ? shut() : sail(i) } }
   const wheel = e => { e.preventDefault(); dT = T.MathUtils.clamp(dT * (1 + e.deltaY * .001), 13, 42) }; cv.addEventListener('wheel', wheel, { passive: false })
   labs.onclick = e => { const b = e.target.closest('button'); if (b) sail(+b.dataset.i) }
+  root.querySelector('.vy-ch').onclick = e => { const b = e.target.closest('button'); if (!b || +b.dataset.c === ch) return; ch = +b.dataset.c; root.querySelectorAll('.vy-ch button').forEach((x, i) => x.setAttribute('aria-pressed', i === ch)); refresh(); sail(next()) }
   const sb = root.querySelector('[data-a=sky]'), setSky = () => sb.textContent = 'Sky: ' + SKY[sky].n; setSky(); sb.onclick = () => { sky = (sky + 1) % 3; setSky() }; root.querySelector('[data-a=ship]').onclick = () => { want.copy(ship.position); want.z -= 4; dT = 20 }
   const size = () => { const w = root.clientWidth, h = root.clientHeight; R.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 52 : 36; cam.updateProjectionMatrix() }; addEventListener('resize', size); size(); refresh()
   const cA = new T.Color(), lp = new T.Vector3(), v3 = new T.Vector3(), K = { i: -1 }, t0 = performance.now(); let last = t0, raf
