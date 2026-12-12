@@ -1,6 +1,6 @@
 // Decides which save wins when this device and the account differ. No Firebase in here: cloud.js passes in `be` { uid, read(), write(save, at, base) }.
-import { load } from './purse.js?v=6b1ca257'
-import { START } from './owned.js?v=6b1ca257'
+import { load } from './purse.js?v=6b1ca744'
+import { START } from './owned.js?v=6b1ca744'
 const OLD = ['bag', 'boss', 'crew', 'crewn', 'crews', 'gear', 'haggle', 'hidden', 'owned', 'pity', 'purse', 'voyage', 'wins'], ADDED = ['lvls'] // a key added later only counts once it is used, so older saves still match
 export const KEYS = [...OLD, ...ADDED]
 const ls = localStorage, js = s => { try { return JSON.parse(s) } catch { return null } }
@@ -12,6 +12,8 @@ export const dirty = () => meta().h !== hash(snap())
 const put = s => { for (const k of KEYS) typeof s[k] === 'string' ? ls.setItem('id_' + k, s[k]) : ls.removeItem('id_' + k); load() }
 // the save that loses is kept on this device, just in case
 const stash = (name, s) => { try { ls.setItem('idbak_' + name, JSON.stringify({ at: Date.now(), save: s })) } catch { } }
+// a gift was added to the account save. Give it to this device too, on top of anything played in the last second
+export const gifted = (uid, at, cloudSave, add) => { put(add(snap())); note(uid, at, hash(cloudSave)) }
 export const wipe = () => { put({}); ls.removeItem('id_sync') }
 export const sum = s => { const o = js(s.owned) || Object.fromEntries(START.map(k => [k, 1])), p = js(s.purse) || {}, v = js(s.voyage) || {}; return { cards: Object.keys(o).length, gems: p.gems ?? 2500, coins: p.coins ?? 840000, fights: Object.entries(v).reduce((a, [k, n]) => a + (/^\d+-\d$/.test(k) ? n | 0 : 0), 0) } }
 // a device nobody has really played on yet

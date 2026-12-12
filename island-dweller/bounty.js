@@ -1,9 +1,9 @@
 // Bounty levels: a spare copy and some coins raise a card's price. Each level adds Health and Power, and pastes the new number on the poster.
-import { card } from './roster.js?v=6b1ca257'
-import { KITS, BASE } from './kits.js?v=6b1ca257'
-import { copies, has } from './owned.js?v=6b1ca257'
-import { state, save, load } from './purse.js?v=6b1ca257'
-import { RC, HUE } from './ui.js?v=6b1ca257'
+import { card } from './roster.js?v=6b1ca744'
+import { KITS, BASE } from './kits.js?v=6b1ca744'
+import { copies, has } from './owned.js?v=6b1ca744'
+import { state, save, load } from './purse.js?v=6b1ca744'
+import { RC, HUE } from './ui.js?v=6b1ca744'
 export const TOP = 5, STEP = .04
 const M = 1e6, B = 1e9
 const PRICE = { luffy1: [100 * M, 300 * M, 500 * M, 1.5 * B, 3 * B], zoro1: [77 * M, 120 * M, 320 * M, 700 * M, 1.111 * B], sanji1: [120 * M, 177 * M, 330 * M, 700 * M, 1.032 * B], nami1: [24 * M, 45 * M, 66 * M, 180 * M, 366 * M], usopp1: [50 * M, 100 * M, 200 * M, 350 * M, 500 * M],
@@ -21,7 +21,7 @@ export const price = (k, n = level(k)) => (PRICE[k] || [100 * M, 200 * M, 400 * 
 const beli = v => '฿ ' + Math.round(v).toLocaleString('en-GB')
 export const strip = (k, n = level(k)) => n ? `<b class="bty">${beli(price(k, n))}</b>` : ''
 export const stars = n => `<span class="stars" role="img" aria-label="Bounty level ${n} of ${TOP}">${[...Array(TOP)].map((_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`
-export const poster = (k, small = '') => `<em class="pst"><img src="cards/${small ? 's_' : ''}${k}.webp?v=6b1ca257" width="396" height="528" alt="" draggable="false">${strip(k)}</em>`
+export const poster = (k, small = '') => `<em class="pst"><img src="cards/${small ? 's_' : ''}${k}.webp?v=6b1ca744" width="396" height="528" alt="" draggable="false">${strip(k)}</em>`
 export const stat = (k, n = level(k)) => { const q = KITS[k], [h, p] = BASE[card(k).rarity], b = 1 + STEP * n; return { hp: Math.round(h * q.s.hp * b), pow: Math.round(p * q.s.pow * b) } }
 function buy(k) { load(); if (!ready(k)) return false; const c = cost(k), s = read(); s[k] = level(k) + 1; localStorage.setItem('id_lvls', JSON.stringify(s)); state.coins -= c; save(); return true }
 

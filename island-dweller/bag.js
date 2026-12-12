@@ -1,5 +1,5 @@
 // What Nami's shelf sells: meat, Rumble Balls, the Log Pose and gear crates, plus the hidden islands the Log Pose leads to.
-import { today } from './boss.js?v=6b1ca257'
+import { today } from './boss.js?v=6b1ca744'
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem('id_' + k)) ?? d } catch { return d } }, write = (k, v) => localStorage.setItem('id_' + k, JSON.stringify(v))
 export const count = k => Math.max(0, read('bag', {})[k] | 0)
 export const add = (k, n) => { const b = read('bag', {}); b[k] = Math.max(0, (b[k] | 0) + n); write('bag', b) }
