@@ -1,4 +1,5 @@
-import { mark, cleared, LOOT } from './story.js?v=6b1c9054'
+import { PRIZE, closeIsle } from './bag.js?v=6b1c9373'
+import { mark, cleared, LOOT } from './story.js?v=6b1c9373'
 // Coins and gems, saved on this device, plus what a fight pays. Every page shares this.
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem('id_' + k)) ?? d } catch { return d } }, write = (k, v) => { try { localStorage.setItem('id_' + k, JSON.stringify(v)) } catch { } }
 const num = (v, d) => Number.isFinite(v) && v >= 0 ? Math.floor(v) : d
@@ -17,3 +18,5 @@ export function pay(foe, lvl, won) { load(); const out = []; if (!won) out.push(
 // a voyage fight: i island, f fight, l difficulty
 export function payVoyage(i, f, l, won) { load(); const out = []; if (!won) out.push(['For trying', PAY.lose, 0]); else if (mark(i, f, l)) { out.push(['First win', LOOT.coins[l], 0], ['First win bonus', 0, LOOT.gems[l]]); if (cleared(i, l)) out.push(['Island cleared', 0, LOOT.island[l]]) } else out.push(['Win', LOOT.again[l], 0])
   for (const [, c, g] of out) { state.coins += c; state.gems += g } save(); return out }
+// a hidden island pays once, then it is gone
+export function payHidden(won) { load(); const out = won ? [['Treasure', PRIZE.coins, PRIZE.gems]] : [['For trying', PAY.lose, 0]]; if (won) closeIsle(); for (const [, c, g] of out) { state.coins += c; state.gems += g } save(); return out }
