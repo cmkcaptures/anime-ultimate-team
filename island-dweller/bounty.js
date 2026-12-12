@@ -1,12 +1,13 @@
 // Bounty levels: a spare copy and some coins raise a card's price. Each level adds Health and Power, and pastes the new number on the poster.
-import { card } from './roster.js?v=6b1c9d12'
-import { KITS, BASE } from './kits.js?v=6b1c9d12'
-import { copies, has } from './owned.js?v=6b1c9d12'
-import { state, save, load } from './purse.js?v=6b1c9d12'
-import { RC, HUE } from './ui.js?v=6b1c9d12'
+import { card } from './roster.js?v=6b1ca257'
+import { KITS, BASE } from './kits.js?v=6b1ca257'
+import { copies, has } from './owned.js?v=6b1ca257'
+import { state, save, load } from './purse.js?v=6b1ca257'
+import { RC, HUE } from './ui.js?v=6b1ca257'
 export const TOP = 5, STEP = .04
 const M = 1e6, B = 1e9
 const PRICE = { luffy1: [100 * M, 300 * M, 500 * M, 1.5 * B, 3 * B], zoro1: [77 * M, 120 * M, 320 * M, 700 * M, 1.111 * B], sanji1: [120 * M, 177 * M, 330 * M, 700 * M, 1.032 * B], nami1: [24 * M, 45 * M, 66 * M, 180 * M, 366 * M], usopp1: [50 * M, 100 * M, 200 * M, 350 * M, 500 * M],
+  ace1: [700 * M, 1 * B, 1.5 * B, 2.2 * B, 3.5 * B], robin1: [130 * M, 250 * M, 500 * M, 800 * M, 930 * M], crocodile1: [150 * M, 400 * M, 900 * M, 1.5 * B, 1.965 * B], chopper1: [75, 100, 300, 500, 1000], vivi1: [5 * M, 25 * M, 70 * M, 160 * M, 300 * M],
   mihawk1: [900 * M, 1.5 * B, 2.2 * B, 3 * B, 3.59 * B], arlong1: [40 * M, 80 * M, 150 * M, 280 * M, 450 * M], kuro1: [30 * M, 65 * M, 120 * M, 220 * M, 380 * M], buggy1: [60 * M, 250 * M, 800 * M, 1.9 * B, 3.189 * B], krieg1: [35 * M, 70 * M, 130 * M, 240 * M, 400 * M],
   dragon1: [1.2 * B, 2 * B, 3 * B, 4 * B, 5 * B], garp1: [800 * M, 1.3 * B, 1.9 * B, 2.6 * B, 3 * B], koby1: [5 * M, 40 * M, 130 * M, 300 * M, 500 * M], smoker1: [60 * M, 150 * M, 320 * M, 560 * M, 900 * M] }
 const COIN = [3000, 6000, 12000, 25000, 50000], TIMES = { Common: 1, Rare: 1.5, Epic: 2, Legendary: 3, Supreme: 4 }
@@ -20,7 +21,7 @@ export const price = (k, n = level(k)) => (PRICE[k] || [100 * M, 200 * M, 400 * 
 const beli = v => '฿ ' + Math.round(v).toLocaleString('en-GB')
 export const strip = (k, n = level(k)) => n ? `<b class="bty">${beli(price(k, n))}</b>` : ''
 export const stars = n => `<span class="stars" role="img" aria-label="Bounty level ${n} of ${TOP}">${[...Array(TOP)].map((_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`
-export const poster = (k, small = '') => `<em class="pst"><img src="cards/${small ? 's_' : ''}${k}.webp?v=6b1c9d12" width="396" height="528" alt="" draggable="false">${strip(k)}</em>`
+export const poster = (k, small = '') => `<em class="pst"><img src="cards/${small ? 's_' : ''}${k}.webp?v=6b1ca257" width="396" height="528" alt="" draggable="false">${strip(k)}</em>`
 export const stat = (k, n = level(k)) => { const q = KITS[k], [h, p] = BASE[card(k).rarity], b = 1 + STEP * n; return { hp: Math.round(h * q.s.hp * b), pow: Math.round(p * q.s.pow * b) } }
 function buy(k) { load(); if (!ready(k)) return false; const c = cost(k), s = read(); s[k] = level(k) + 1; localStorage.setItem('id_lvls', JSON.stringify(s)); state.coins -= c; save(); return true }
 
@@ -41,7 +42,7 @@ export function raise(k, { purse = () => { }, still = false, from, done = () => 
     await A(b, [{ transform: 'translate(-50%,-50%) rotate(9deg) scale(3.2)', opacity: 0 }, { transform: 'translate(-50%,-50%) rotate(-2deg) scale(1)', opacity: 1 }], { duration: 190, easing: 'cubic-bezier(.6,0,1,.7)' })
     P.insertAdjacentHTML('beforeend', '<u class="bo-ring"></u>' + [...Array(26)].map((_, i) => { const a = i / 26 * 6.283 + Math.random() * .4, d = 26 + Math.random() * 44; return `<s class="${i % 3 ? '' : 'g'}" style="--x:${(Math.cos(a) * d).toFixed(1)}cqw;--y:${(Math.sin(a) * d * .6 - 12).toFixed(1)}cqw;--t:${Math.random() * 720 - 360 | 0}deg;--z:${(.6 + Math.random()).toFixed(2)}"></s>` }).join(''))
     A(P, [{ transform: 'translateY(-1.5%) scale(1.03)' }, { transform: 'translate(1.4%,1.6%) rotate(1.1deg) scale(.985)' }, { transform: 'translate(-1%,-.6%) rotate(-.7deg)' }, { transform: 'translate(.4%,.3%) rotate(.3deg)' }, { transform: 'none' }], { duration: 420 }); paint()
-    const t0 = performance.now(), run = t => { const q = Math.min(1, (t - t0) / 650), e = 1 - (1 - q) ** 3; b.textContent = beli(q < 1 ? Math.round(((start || now * .1) + (now - (start || now * .1)) * e) / 1e5) * 1e5 : now); if (q < 1 && b.isConnected) requestAnimationFrame(run) }; requestAnimationFrame(run)
+    const t0 = performance.now(), run = t => { const q = Math.min(1, (t - t0) / 650), e = 1 - (1 - q) ** 3; b.textContent = beli(q < 1 ? Math.round(((start || now * .1) + (now - (start || now * .1)) * e) / (now > 1e6 ? 1e5 : 1)) * (now > 1e6 ? 1e5 : 1) : now); if (q < 1 && b.isConnected) requestAnimationFrame(run) }; requestAnimationFrame(run)
     await new Promise(r => setTimeout(r, 380)); busy = false; setTimeout(() => P.querySelectorAll('s,.bo-ring').forEach(x => x.remove()), 900) }
   o.onclick = e => { const b = e.target.closest('button'); if (b && 'up' in b.dataset) return up(); if (b || e.target === o || e.target.closest('.bo-p')) shut() }
   o.onkeydown = e => { e.stopPropagation(); if (e.key === 'Escape') shut(); if (e.key === 'Tab') { const bs = [...o.querySelectorAll('button:not(:disabled)')], i = bs.indexOf(document.activeElement); e.preventDefault(); bs[(i + (e.shiftKey ? bs.length - 1 : 1)) % bs.length]?.focus() } } }

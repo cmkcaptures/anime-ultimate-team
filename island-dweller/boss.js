@@ -1,6 +1,6 @@
 // The Daily Boss: one boss a day, three tries, and the damage you do stays until midnight.
 // boost = strength, hp = health multiplier, both set by old/sim/boss.mjs. rule = how engine.js bends the fight for this boss.
-import { state, load, save } from './purse.js?v=6b1c9d12'
+import { state, load, save } from './purse.js?v=6b1ca257'
 export const BOSSES = [
   { k: 'garp1', boost: 1.1, hp: 8.2, title: 'The Fist', rule: 'Iron fist', d: 'He has 20% more Power.', say: 'Bwahaha! Three tries? You will need the doughnuts after one.' },
   { k: 'luffy1', boost: 1.1, hp: 6.8, title: 'The Bottomless Stomach', rule: 'Meat break', d: 'He heals 2% of his health every turn.', say: 'I just ate! Come on, hit me!' },

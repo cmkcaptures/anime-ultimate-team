@@ -1,9 +1,10 @@
 // Legendary moments: an intro the first time they show up, and their own Ultimate. One WebGL canvas, only alive while a scene plays.
-// To add a Legendary: give them an entry in WHO and, if they need new scenery, another scene in the shader.
-export const WHO = { mihawk1: { first: 'Dracule', name: 'MIHAWK', line: 'Greatest swordsman in the world', tag: 'Warlord of the Sea', ult: ['World\'s', 'Strongest Slash'] } }
+// To add a Legendary: give them an entry in WHO and their own scenes in SCENES (four acts: 0 intro, 1 intro held, 2 Ultimate pose, 3 Ultimate hit).
+export const WHO = { mihawk1: { first: 'Dracule', name: 'MIHAWK', line: 'Greatest swordsman in the world', tag: 'Warlord of the Sea', ult: ['World\'s', 'Strongest Slash'] },
+  ace1: { first: 'Portgas D.', name: 'ACE', line: 'Commander of the Second Division', tag: 'Whitebeard Pirates', ult: ['Great Flame Commandment', 'Flame Emperor'], look: 'fire' } }
 const V = `#version 300 es
 in vec2 a;void main(){gl_Position=vec4(a,0.,1.);}`
-const G = `#version 300 es
+export const HEAD = `#version 300 es
 precision highp float;out vec4 o;uniform vec2 R;uniform float T;uniform sampler2D A,B;uniform float asp;
 float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float hi(ivec2 p){uvec2 q=uvec2(p)*uvec2(1597334673u,3812015801u);uint n=(q.x^q.y)*1597334673u;return float(n>>8)/16777215.;}
@@ -13,7 +14,8 @@ float fb3(vec2 p){float v=0.,a=.55;for(int i=0;i<3;i++){v+=a*vn(p);p=mat2(1.6,1.
 float ez(float x){x=clamp(x,0.,1.);return 1.-pow(1.-x,4.);}
 float S(float a,float b,float x){return smoothstep(a,b,x);}
 vec2 uvA(vec2 p,vec2 c,float s){vec2 q=(p-c)/s;return vec2(q.x/asp+.5,.5-q.y);}
-vec4 cut(vec2 u,float l){if(u.x<0.||u.x>1.||u.y<0.||u.y>1.)return vec4(0.);return textureLod(A,u,l);}
+vec4 cut(vec2 u,float l){if(u.x<0.||u.x>1.||u.y<0.||u.y>1.)return vec4(0.);return textureLod(A,u,l);}`
+const MIHAWK = `
 float flame(vec2 p,float k){p.x+=(vn(vec2(p.y*9.-T*5.,k))-.5)*.05*S(.0,.16,p.y);float w=.036*S(-.03,.03,p.y)*pow(max(0.,1.-p.y/.19),.8);return S(w,w*.25,abs(p.x))*step(-.03,p.y)*step(p.y,.19);}
 float hz=-.2;
 vec3 moonsky(vec2 p){vec3 c=mix(vec3(.004,.022,.032),vec3(.03,.2,.19),exp(-max(p.y-hz,0.)*1.7));vec2 m=vec2(0.,.3);float d=length(p-m);
@@ -77,22 +79,79 @@ void main(){vec2 p=(gl_FragCoord.xy-.5*R)/R.y*2.;vec2 n=normalize(vec2(.46,.89))
  c.rgb=sea(p,T-.84);
 #endif
  c.rgb*=1.-.22*dot(p*.55,p*.55);c.rgb+=(h1(gl_FragCoord.xy+fract(T)*91.)-.5)*.03;c.rgb=clamp(c.rgb,0.,1.);o=vec4(c.rgb*c.a,c.a);}`
-let gl, cv, par, cost = [0, 0, 0, 0], P = [], tex = {}, ready = {}
+const ACE = `
+float hz=-.34;
+vec3 ramp(float x){x=clamp(x,0.,1.25);return vec3(min(1.,x*2.1),min(1.,pow(x,1.75)*1.12),min(1.,pow(x,4.2)*.72));}
+float fir(vec2 p,float t){p.x+=.34*(fb3(vec2(p.x*1.4,p.y*1.1-t*1.3))-.5);return fbm(vec2(p.x*2.3,p.y*1.35-t*2.3));}
+mat2 ro(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
+vec3 embers(vec2 p,float t,float k){vec3 c=vec3(0.);for(int i=0;i<4;i++){float z=float(i);vec2 g=vec2(p.x*(3.+z*2.2)+.5*sin(p.y*2.+t*1.5+z),p.y*(2.6+z*2.)-t*(2.6-z*.3));vec2 id=floor(g),f=fract(g)-.5-(vec2(h1(id+z),h1(id+7.+z))-.5)*.8;float h=h1(id+3.*z);float tw=.5+.5*sin(t*14.*h+h*40.);c+=vec3(1.,.5,.12)*(S(.05+.03*h,.0,length(f*vec2(1.,.6)))*1.6+exp(-length(f)*13.)*.35)*step(1.-k,h)*tw;}return c;}
+vec3 dark(vec2 p){float z=1.-.18*S(0.,1.4,T);p*=z;vec3 c;float li=S(.28,.5,T)*(.82+.18*vn(vec2(T*13.,2.)))+S(1.,1.35,T)*1.6;vec2 hc=vec2(.0,hz+.42);float hs=1.42;
+ vec2 hand=vec2((.43-.5)*asp,.5-.075)*hs+hc+vec2(0.,.07);
+ if(p.y>hz){c=mix(vec3(.012,.012,.045),vec3(.06,.035,.09),exp(-(p.y-hz)*1.6));vec2 g=p*26.;vec2 id=floor(g),f=fract(g)-.5;float h=h1(id);c+=vec3(.8,.85,1.)*step(.93,h)*S(.11*h,.0,length(f-(vec2(h1(id+2.),h1(id+5.))-.5)*.6))*(.5+.5*sin(T*5.*h+h*60.));float cl=fb3(vec2(p.x*1.2+T*.06,p.y*3.));c=mix(c,vec3(.02,.018,.04)+vec3(.55,.18,.04)*li*exp(-length(p-hand)*1.6),S(.5,.75,cl)*.8);}
+ else{float y=hz-p.y,d=1./(y+.035);float n=fb3(vec2(p.x*d*1.1,d*1.3+T*1.2)),n2=fb3(vec2(p.x*d*3.,d*3.4-T*.7));c=mix(vec3(.006,.008,.025),vec3(.04,.035,.09),n*n*1.7);c+=vec3(1.,.42,.08)*exp(-pow((p.x-hand.x+(n-.5)*.4)/(.16+y*.7),2.))*S(.45,.72,n*.5+n2*.55)*li*1.5;}
+ vec2 u=uvA(p,hc,hs);vec4 m=cut(u,0.);float sd=S(1.,.82,u.x)*S(.0,.05,u.x)*S(hz-.12,hz+.1,p.y);float a=m.a*sd;float e=sd*max(0.,m.a-cut(u+vec2(.006,.014),2.4).a);float lit=exp(-length(p-hand)*2.2)*li;vec3 b=m.rgb/max(m.a,.01);b=b*b*vec3(1.,.5,.25)*(.02+lit*.85)+vec3(1.,.55,.16)*e*li*.9;c=mix(c,b,a);
+ c+=vec3(1.,.42,.09)*exp(-length(p-hand)*(4.2-1.8*S(1.,1.35,T)))*li*.7;
+ float gr=1.+7.*pow(S(.98,1.45,T),2.);vec2 f=(p-hand)/(.2*gr*(.25+.75*S(.28,.45,T)));float n=fir(f*.55+3.,T*1.1);float sh=S(.62,.1,length(vec2(f.x*(1.25+max(0.,f.y)*.75),f.y*.62-.28))+(n-.5)*.75);c=mix(c,ramp(sh*(.55+n*.9)),S(.02,.4,sh)*step(.28,T));
+ c+=embers(p,T,.02+.16*li)*li;
+ // the wall of fire climbs up and swallows everything
+ float w=fir(p*.8,T*1.25),lv=mix(-1.7,2.4,S(1.2,1.62,T))-p.y+(w-.5)*1.5;c=mix(c,ramp((.16+w*.95)*(.35+.65*S(.0,.55,lv))),S(.0,.2,lv));return c*S(-.02,.2,T);}
+vec3 blaze(vec2 p,float t){float W=R.x/R.y,tall=step(W,.85);vec2 hc=mix(vec2(W*.5,-.17),vec2(.0,.2),tall);float hs=mix(2.36,1.72,tall)*(1.+.02*t);
+ float y=p.y*.5+.5;vec3 c=mix(vec3(1.,.5,.08),vec3(.62,.07,.05),S(.2,1.,y));vec2 sc=hc+vec2(-.06,.34);float sd=length(p-sc);c+=vec3(1.,.62,.2)*exp(-max(sd-.72,0.)*2.1)*.75;c=mix(c,vec3(1.,.7,.2)*(.86+.3*fb3(p*3.-t*.2)),S(.725,.71,sd));
+ float cl=fbm(vec2(p.x*.9-t*.14,p.y*3.1+2.));c=mix(c,mix(vec3(.42,.04,.06),vec3(1.,.42,.1),S(.35,.75,fb3(vec2(p.x*.9-t*.14,p.y*3.1+2.25)))),S(.48,.66,cl)*.82*S(-.2,.5,p.y+.5));
+ // a ring of fire turning behind
+ vec2 d=p-sc+vec2(.0,.12);float r=length(d);vec2 v=ro(r*1.9-t*2.3)*d;float n=fbm(v*2.7+t*.15),n3=fb3(v*6.-t*.6);float rr=.98+.07*sin(t*3.);float rg=exp(-pow((r-rr)/(.2+.13*n),2.));float fl=rg*(.35+n*1.15+n3*.35);c+=vec3(1.,.32,.04)*exp(-pow((r-rr)/.5,2.))*.5;c=mix(c,ramp(min(fl*.78,.86)),S(.3,.7,fl));
+ // flames licking up from below
+ float f=fir(p*.95+vec2(t*.2,0.),t*1.05),lv=-.63-p.y+(f-.45)*1.35;vec3 low=ramp(.12+f*.8);c=mix(c,low*vec3(.9,.7,.7),S(.0,.4,lv));
+ c=mix(c,vec3(.13,.008,.02),mix(S(W*.2,-W*.62,p.x+p.y*.25),S(-.05,-.75,p.y),tall)*.88);
+ vec2 cc=hc+vec2(.65*exp(-t*8.5),0.)+vec2(-.02*t*(1.-tall),.012*sin(t*2.));vec2 u=uvA(p,cc,hs);c*=1.-.6*cut(u+vec2(.03,-.022),4.4).a;float au=cut(u+vec2(0.,.02),5.4).a;c+=ramp(S(.1,.85,au*(.5+f))*.8)*.36;
+ vec4 m=cut(u,0.);vec3 b=m.rgb/max(m.a,.01);b=(b-.5)*1.16+.48;float rim=max(0.,m.a-cut(u+vec2(-.012,.004),2.3).a);b+=vec3(1.,.62,.2)*rim*.7;float gl=S(.06,.0,abs(dot(u-vec2(.5,.7),normalize(vec2(1.,.8)))+.85-t*1.1));b+=gl*.45*vec3(1.,.85,.55);c=mix(c,b,m.a);
+ // the pendant catches the light
+ vec2 s=u-vec2(.7,.375);s.x*=asp;float tw=exp(-pow((t-.7)*3.,2.))+.18;c+=vec3(1.,.9,.6)*tw*(exp(-abs(s.x)*120.)*exp(-abs(s.y)*5.)+exp(-abs(s.y)*120.)*exp(-abs(s.x)*5.)+exp(-length(s)*15.)*.6);
+ float ff=fir(p*1.15+vec2(0.,1.),t*1.2),lf=-.86-p.y+(ff-.5)*1.05;c=mix(c,ramp(.1+ff*.85),S(.0,.35,lf)*.9);c+=embers(p,t,.16);
+ // what is left of the wall burns away
+ float w=fir(p*.8,(T)*1.25),k=t/.62;float left=w+.25*(1.-y)-mix(-.25,1.15,k);c=mix(c,ramp(.16+w*.95),S(.0,.16,left)*step(k,1.));c+=vec3(1.,.5,.1)*exp(-abs(left)*16.)*step(k,1.)*.8;return c;}
+vec3 sun(vec2 q,float t){float r=length(q);vec2 v=ro(t*.5)*q*1.2;v*=1.+.4*r*r;float n=fbm(v*2.4+vec2(t*.5,-t*.9)),n2=fb3(v*6.-t*1.5);return ramp(.46+n*.62+n2*.28-.16*r*r)+vec3(1.,.5,.1)*pow(r,7.)*.8;}
+vec4 pose(vec2 p,float t){float W=R.x/R.y,tall=step(W,.85);vec2 hc=vec2(mix(W-.86,0.,tall)-.05*t,-.36+tall*.12);float hs=mix(2.2,1.75,tall)*(1.+.06*t);vec2 cc=hc+vec2(.5*exp(-t*11.),0.);vec3 c=mix(vec3(.06,.006,.02),vec3(.3,.03,.02),S(-1.,1.2,p.y));
+ float f=fir(p*.8,t*1.5);c+=ramp(f*.75*S(1.1,-1.1,p.y+.2))*.5;float st=pow(vn(vec2(p.y*38.,floor(t*24.)*3.+.5+p.x*.2)),7.);c+=vec3(1.,.5,.15)*st*.45;
+ vec2 hand=vec2((.46-.5)*asp,.5-.04)*hs+cc;float sr=mix(.1,.62,S(.05,.6,t));vec2 so=hand+vec2(-.05,sr*.92);float sd=length(p-so);c+=vec3(1.,.4,.07)*exp(-max(sd-sr,0.)*3.)*.95;float lick=fir((p-so)*1.4+4.,t*1.7);float ed=sr-sd+(lick-.5)*.3*sr;c=mix(c,ramp(.3+lick),S(-.03,.08,ed));c=mix(c,sun((p-so)/sr,t*2.),S(.01,-.02,sd-sr));
+ vec2 u=uvA(p,cc,hs);vec4 m=cut(u,0.);vec3 b=m.rgb/max(m.a,.01);b=b*b*vec3(1.1,.72,.55)*.75;float lit=exp(-length(p-so)*1.1);b+=m.rgb*vec3(1.,.55,.25)*lit*.9+vec3(1.,.6,.2)*max(0.,m.a-cut(u+vec2(0.,.013),2.3).a)*1.1;c=mix(c,b,m.a);c+=embers(p,t,.2);
+ float k=max(0.,(t-.56)/.24);float go=k*k*3.4;c=mix(c,vec3(1.,.93,.72),S(go,go-.5,sd)*step(.001,k));return vec4(c,S(0.,.12,t));}
+vec3 fall(vec2 p,float t){float hit=.62,a=max(0.,t-hit);p+=vec2(h1(vec2(floor(t*40.),1.))-.5,h1(vec2(floor(t*40.),2.))-.5)*(.012+.06*exp(-a*3.)*step(hit,t));float hh=-.12;vec2 so=vec2(0.,mix(1.5,hh+.1,pow(min(t/hit,1.),1.7)));float sr=mix(.62,.74,min(t/hit,1.));float pw=.6+.6*t;vec3 c;vec2 q=p-so;float sd=length(q);
+ if(p.y>hh){float y=p.y-hh;float cl=fbm(vec2(p.x*.9/(y+.3),1.2/(y+.18)-T*.5));c=mix(vec3(.05,.008,.03),vec3(.75,.16,.04),pow(cl,1.5)*1.25*pw);c+=vec3(1.,.38,.07)*exp(-max(sd-sr,0.)*1.9)*pw;}
+ else{float y=hh-p.y,d=1./(y+.025);float n=fbm(vec2(p.x*d*1.,d*.8+T*2.2)),n2=fb3(vec2(p.x*d*3.,d*2.6+T*3.4));c=mix(vec3(.03,.006,.025),vec3(.42,.07,.03),n*n*1.9*pw);c+=vec3(1.,.5,.12)*exp(-pow((p.x+(n-.5)*.5)/(.3+y*.9),2.))*S(.42,.75,n*.5+n2*.55)*1.6*pw;}
+ float lick=fir(q*1.1+4.,t*2.2);vec2 tl=vec2(q.x*(1.+max(0.,q.y)*.25),q.y<0.?q.y:q.y*.62);float ed=sr-length(tl)+(lick-.5)*.42;vec3 fc=ramp(.22+lick*1.05);float sea=S(hh-.015,hh+.015,p.y+.03*sin(p.x*9.+t*8.));float keep=mix(sea,1.,0.);c=mix(c,fc,S(-.04,.14,ed)*keep);c=mix(c,sun(q/sr,t*1.6),S(.01,-.02,sd-sr)*keep);
+ if(t>hit){float g=ez(a*1.9);vec2 e=p-vec2(0.,hh);float rr=length(e*vec2(1.,e.y<0.?3.2:1.))-g*2.6;c+=vec3(1.,.8,.4)*exp(-abs(rr)*9.)*(1.-g)*1.8;float col=abs(e.x)-(.28+g*.75+(fir(p*1.2,t*3.)-.5)*.8)*(1.+.35*max(0.,e.y));vec3 cf=ramp(.5+fir(p*.9+2.,t*2.8)*.85);c=mix(c,cf,S(.06,-.22,col)*S(hh-.5*g-.02,hh,p.y));c+=vec3(1.,.85,.55)*exp(-a*9.)*1.3;}
+ c+=embers(p,t*1.6,.2);return c+S(.96,1.16,t)*1.7*vec3(1.,.95,.8)+exp(-t*9.)*vec3(1.,.8,.5);}
+void main(){vec2 p=(gl_FragCoord.xy-.5*R)/R.y*2.;vec4 c=vec4(0.,0.,0.,1.);
+#if ACT==0
+ c.rgb=T<1.62?dark(p):blaze(p,T-1.62);
+#elif ACT==1
+ c.rgb=blaze(p,T-1.62);
+#elif ACT==2
+ c=pose(p,T);
+#else
+ c.rgb=fall(p,T-.84);
+#endif
+ c.rgb*=1.-.2*dot(p*.55,p*.55);c.rgb+=(h1(gl_FragCoord.xy+fract(T)*91.)-.5)*.025;c.rgb=clamp(c.rgb,0.,1.);o=vec4(c.rgb*c.a,c.a);}`
+const SCENES = { mihawk1: MIHAWK, ace1: ACE }
+let gl, cv, par, vs, cost = {}, P = {}, tex = {}, ready = {}
 const img = s => new Promise((r, x) => { const i = new Image(); i.onload = () => r(i); i.onerror = x; i.src = s })
+const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); return x }
+// four small programs for each character, built side by side so the page never freezes while they compile
+const make = k => P[k] ||= [0, 1, 2, 3].map(n => { const p = gl.createProgram(), f = sh(gl.FRAGMENT_SHADER, (HEAD + SCENES[k]).replace('precision', `#define ACT ${n}\nprecision`)); gl.attachShader(p, vs); gl.attachShader(p, f); gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p); return { p, f } })
 function boot() { if (gl) return gl; cv = document.createElement('canvas'); cv.className = 'lg-cv'; gl = cv.getContext('webgl2', { alpha: true, antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' }); if (!gl) return null
-  // four small programs built side by side, so the page never freezes while they compile
-  par = gl.getExtension('KHR_parallel_shader_compile'); const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); return x }, vs = sh(gl.VERTEX_SHADER, V); P = [0, 1, 2, 3].map(n => { const p = gl.createProgram(), f = sh(gl.FRAGMENT_SHADER, G.replace('precision', `#define ACT ${n}\nprecision`)); gl.attachShader(p, vs); gl.attachShader(p, f); gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p); return { p, f } })
+  par = gl.getExtension('KHR_parallel_shader_compile'); vs = sh(gl.VERTEX_SHADER, V)
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0)
-  cv.addEventListener('webglcontextlost', () => { gl = null; ready = {}; tex = {} }); return gl }
-async function built() { for (const x of P) { if (x.U) continue; while (par && gl && !gl.getProgramParameter(x.p, par.COMPLETION_STATUS_KHR)) await new Promise(r => setTimeout(r, 40)); if (!gl) throw Error('context lost'); if (!gl.getProgramParameter(x.p, gl.LINK_STATUS)) throw Error(gl.getShaderInfoLog(x.f) || gl.getProgramInfoLog(x.p)); gl.useProgram(x.p); x.U = Object.fromEntries(['R', 'T', 'A', 'B', 'asp'].map(n => [n, gl.getUniformLocation(x.p, n)])); gl.uniform1i(x.U.A, 0); gl.uniform1i(x.U.B, 1) } }
+  cv.addEventListener('webglcontextlost', () => { gl = null; ready = {}; tex = {}; P = {} }); return gl }
+async function built(k) { for (const x of make(k)) { if (x.U) continue; while (par && gl && !gl.getProgramParameter(x.p, par.COMPLETION_STATUS_KHR)) await new Promise(r => setTimeout(r, 40)); if (!gl) throw Error('context lost'); if (!gl.getProgramParameter(x.p, gl.LINK_STATUS)) throw Error(gl.getShaderInfoLog(x.f) || gl.getProgramInfoLog(x.p)); gl.useProgram(x.p); x.U = Object.fromEntries(['R', 'T', 'A', 'B', 'asp'].map(n => [n, gl.getUniformLocation(x.p, n)])); gl.uniform1i(x.U.A, 0); gl.uniform1i(x.U.B, 1) } }
 function up(i, pre) { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, pre); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, i); gl.generateMipmap(gl.TEXTURE_2D); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return t }
 export const has = k => k in WHO
 // warm everything up early so the first frame never stutters
-export const load = k => ready[k] ||= (async () => { if (!boot()) throw Error('no webgl'); const [a, b] = await Promise.all([img(`cards/f_${k}.webp?v=6b1c9d12`), img(`art/${k}.webp?v=6b1c9d12`)]); tex[k] = { a: up(a, true), b: up(b, false), asp: a.width / a.height }; await built(); cv.width = 32; cv.height = 18; for (const [m, t] of [[0, .5], [0, 2.6], [1, .3], [1, 1.3]]) draw(k, m, t); const px = new Uint8Array(4), ms = (m, t) => { draw(k, m, t); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); const a = performance.now(); draw(k, m, t); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return performance.now() - a }; cv.width = 640; cv.height = 360; for (const [n, m, t] of [[0, 0, 1], [1, 0, 2.8], [2, 1, .4], [3, 1, 1.2]]) cost[n] = ms(m, t) / 230400 })().catch(e => { console.warn('legend', e.message); delete ready[k]; throw e })
+export const load = k => ready[k] ||= (async () => { if (!boot()) throw Error('no webgl'); make(k); const [a, b] = await Promise.all([img(`cards/f_${k}.webp?v=6b1ca257`), img(`art/${k}.webp?v=6b1ca257`)]); tex[k] = { a: up(a, true), b: up(b, false), asp: a.width / a.height }; await built(k); cost[k] = [0, 0, 0, 0]; cv.width = 32; cv.height = 18; for (const [m, t] of [[0, .5], [0, 2.6], [1, .3], [1, 1.3]]) draw(k, m, t); const px = new Uint8Array(4), ms = (m, t) => { draw(k, m, t); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); const a = performance.now(); draw(k, m, t); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return performance.now() - a }; cv.width = 640; cv.height = 360; for (const [n, m, t] of [[0, 0, 1], [1, 0, 2.8], [2, 1, .4], [3, 1, 1.2]]) cost[k][n] = ms(m, t) / 230400 })().catch(e => { console.warn('legend', e.message); delete ready[k]; throw e })
 const act = (m, t) => m ? t < .84 ? 2 : 3 : t < 2.3 ? 0 : 1
-function draw(k, m, t) { const x = tex[k], { p, U } = P[act(m, t)]; gl.useProgram(p); gl.viewport(0, 0, cv.width, cv.height); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, x.a); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, x.b); gl.uniform2f(U.R, cv.width, cv.height); gl.uniform1f(U.T, t); gl.uniform1f(U.asp, x.asp); gl.drawArrays(gl.TRIANGLES, 0, 3) }
+function draw(k, m, t) { const x = tex[k], { p, U } = P[k][act(m, t)]; gl.useProgram(p); gl.viewport(0, 0, cv.width, cv.height); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, x.a); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, x.b); gl.uniform2f(U.R, cv.width, cv.height); gl.uniform1f(U.T, t); gl.uniform1f(U.asp, x.asp); gl.drawArrays(gl.TRIANGLES, 0, 3) }
 // plays one scene in a full screen box; cues are [time, class] switched on as it runs. Tap or any key skips.
-function play(k, m, end, html, cues, speed) { return new Promise(done => { const o = document.createElement('button'); o.className = 'lg'; o.setAttribute('aria-label', 'Skip'); o.innerHTML = html; o.prepend(cv); document.body.append(o); document.body.classList.add('lg-on'); o.style.setProperty('--sp', 1 / speed); const dpr = Math.min(devicePixelRatio || 1, 2), area = innerWidth * innerHeight, best = [0, 1, 2, 3].map(n => Math.max(.4, Math.min(dpr, 1600 / Math.max(innerWidth, innerHeight), Math.sqrt(9 / (cost[n] || 1e-9) / area)))); let drop = 1, q = 1, raf, slow = 0, last = 0, t0 = 0
+function play(k, m, end, html, cues, speed) { return new Promise(done => { const o = document.createElement('button'); o.className = `lg ${WHO[k].look || ''}`; o.setAttribute('aria-label', 'Skip'); o.innerHTML = html; o.prepend(cv); document.body.append(o); document.body.classList.add('lg-on'); o.style.setProperty('--sp', 1 / speed); const dpr = Math.min(devicePixelRatio || 1, 2), area = innerWidth * innerHeight, best = [0, 1, 2, 3].map(n => Math.max(.4, Math.min(dpr, 1600 / Math.max(innerWidth, innerHeight), Math.sqrt(9 / (cost[k][n] || 1e-9) / area)))); let drop = 1, q = 1, raf, slow = 0, last = 0, t0 = 0
   const size = t => { q = best[act(m, t)] * drop; const w = Math.round(innerWidth * q), h = Math.round(innerHeight * q); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h } }, stop = full => { cancelAnimationFrame(raf); clearTimeout(safe); removeEventListener('keydown', key, true); document.body.classList.remove('lg-on'); done({ o, full }) }, key = e => { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); stop(false) } }, safe = setTimeout(() => stop(false), end / speed * 1000 + 4000)
   const tick = now => { if (!gl) return stop(false); t0 ||= now; const dt = now - (last || now); last = now; if (dt > 30 && ++slow > 8 && drop === 1) drop = .75; const t = (now - t0) / 1000 * speed; if (t >= end) return stop(true); size(t); draw(k, m, t); cues.forEach(c => { if (!c.on && t >= c[0]) { c.on = 1; o.classList.add(c[1]) } }); raf = requestAnimationFrame(tick) }
   o.onclick = e => { e.stopPropagation(); stop(false) }; addEventListener('keydown', key, true); size(0); raf = requestAnimationFrame(tick) }) }
@@ -100,7 +159,7 @@ const soon = (k, ms = 3500) => Promise.race([load(k), new Promise((_, x) => setT
 const halves = t => `<i>${t}</i><i aria-hidden="true">${t}</i>`
 // to = where the card should land on screen { x, y, w } (centre x, top y), or nothing to just fade out
 export async function intro(k, to, speed = 1) { await soon(k); const w = WHO[k], { o, full } = await play(k, 0, 4.3, `<div class="lg-t"><em>${w.first}</em><strong>${halves(w.name)}</strong><p>${w.line}</p><span>${w.tag}</span></div><b class="lg-don" aria-hidden="true">ドン!!</b>`, [[1.95, 'nm'], [2.25, 'ep'], [2.1, 'don']], speed)
-  if (full && to) { const c = new Image(); c.src = `cards/${k}.webp?v=6b1c9d12`; c.className = 'lg-c'; c.alt = ''; await c.decode().catch(() => { }); document.body.append(c); const z = Math.min(innerHeight * .82 / 1.42, innerWidth * .8), x = innerWidth / 2 - z / 2, y = innerHeight * .08; c.style.width = z + 'px'; o.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420 / speed, fill: 'forwards', easing: 'ease-in' })
+  if (full && to) { const c = new Image(); c.src = `cards/${k}.webp?v=6b1ca257`; c.className = 'lg-c'; c.alt = ''; await c.decode().catch(() => { }); document.body.append(c); const z = Math.min(innerHeight * .82 / 1.42, innerWidth * .8), x = innerWidth / 2 - z / 2, y = innerHeight * .08; c.style.width = z + 'px'; o.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420 / speed, fill: 'forwards', easing: 'ease-in' })
     await c.animate([{ transform: `translate(${x}px,${y}px) scale(1.25) rotate(-5deg)`, opacity: 0, filter: 'brightness(3)' }, { transform: `translate(${x}px,${y}px) scale(1) rotate(0)`, opacity: 1, filter: 'brightness(1.1)', offset: .42 }, { transform: `translate(${to.x - z / 2}px,${to.y + to.w * .71 - z * .71}px) scale(${to.w / z})`, opacity: 1, filter: 'brightness(1)' }], { duration: 720 / speed, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'forwards' }).finished.catch(() => { }); c.remove() }
   else await o.animate([{ opacity: 1 }, { opacity: 0 }], { duration: full ? 300 : 120, fill: 'forwards' }).finished.catch(() => { }); o.remove() }
 export async function ult(k, speed = 1) { await soon(k); const w = WHO[k], { o, full } = await play(k, 1, 2, `<div class="lg-u"><em>${w.ult[0]}</em><strong>${halves(w.ult[1])}</strong></div>`, [[.08, 'nm'], [.62, 'off']], speed); o.animate([{ opacity: 1 }, { opacity: 0 }], { duration: full ? 160 : 80, fill: 'forwards' }).finished.then(() => o.remove(), () => o.remove()) }
@@ -109,5 +168,9 @@ export function slice(world, x, y, speed = 1) { const W = innerWidth, H = innerH
   for (const s of [-1, 1]) { const c = world.cloneNode(true); c.removeAttribute('id'); c.classList.add('lg-half'); c.setAttribute('aria-hidden', 'true'); c.style.clipPath = `polygon(${pt(-L, 0)},${pt(L, 0)},${pt(L, s * L)},${pt(-L, s * L)})`; world.after(c); const m = H * .035, t = `translate(${nx * s * m + dx * s * m * 1.4}px,${ny * s * m + dy * s * m * 1.4}px)`; c.animate([{ transform: 'none' }, { transform: t, offset: .12, easing: 'ease-out' }, { transform: t, offset: .62, easing: 'cubic-bezier(.7,0,1,.5)' }, { transform: 'none' }], { duration: ms }).onfinish = () => c.remove() }
   world.style.visibility = 'hidden'; setTimeout(() => { world.style.visibility = '' }, ms - 30)
   const l = document.createElement('div'); l.className = 'lg-line'; l.style.cssText = `left:${x}px;top:${y}px;width:${L * 2}px;margin-left:${-L}px;transform:rotate(${a}rad)`; document.body.append(l); l.animate([{ clipPath: 'inset(-40px 100% -40px 0)', opacity: 1 }, { clipPath: 'inset(-40px 0 -40px 0)', opacity: 1, offset: .14 }, { clipPath: 'inset(-40px 0 -40px 0)', opacity: 1, offset: .6 }, { clipPath: 'inset(-40px 0 -40px 0)', opacity: 0 }], { duration: ms, fill: 'forwards' }).onfinish = () => l.remove(); return new Promise(r => setTimeout(r, ms * .8)) }
+// the fight shakes and catches fire around (x, y)
+function scorch(world, x, y, speed) { const ms = 900 / speed, o = document.createElement('div'); o.className = 'lg-burst'; o.style.cssText = `left:${x}px;top:${y}px`; o.innerHTML = '<i></i><i></i><i></i>'; document.body.append(o); [...o.children].forEach((e, n) => e.animate([{ transform: 'scale(.05)', opacity: 1 }, { transform: `scale(${[1, .72, 1.5][n]})`, opacity: n === 2 ? .7 : 1, offset: .35 }, { transform: `scale(${[1.25, .9, 2.1][n]})`, opacity: 0 }], { duration: ms, easing: 'cubic-bezier(.1,.8,.3,1)', fill: 'both' })); world.animate([0, 1, 2, 3, 4, 5, 6, 7].map(n => ({ transform: `translate(${(n % 2 ? 1 : -1) * 16 * (1 - n / 7)}px,${(n % 3 - 1) * 11 * (1 - n / 7)}px)`, filter: `brightness(${1 + 1.3 * (1 - n / 7) ** 2}) sepia(${.8 * (1 - n / 7)}) saturate(${1 + (1 - n / 7)})` })), { duration: ms * .8 }); setTimeout(() => o.remove(), ms); return new Promise(r => setTimeout(r, ms * .8)) }
+// how an Ultimate lands back in the fight
+export const land = (k, ...a) => WHO[k].look === 'fire' ? scorch(...a) : slice(...a)
 // for checking one frozen moment while designing: freeze('mihawk1', 0, 2.4)
 export async function freeze(k, m, t) { await load(k); cv.width = innerWidth; cv.height = innerHeight; cv.style.cssText = 'position:fixed;inset:0;z-index:95'; document.body.append(cv); draw(k, m, t) }

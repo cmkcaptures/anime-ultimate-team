@@ -1,15 +1,18 @@
 // Team-ups: the right people in one crew, fighting or on the bench, give your whole crew something extra. Only your side gets them.
-// in = who counts, steps = [how many are needed, stats as multipliers, what it says, st = Stamina at the start, sh = shield for the first fighter, weak = enemy Defence lost]
+// must = has to be one of them. in = who counts, steps = [how many are needed, stats as multipliers, what it says, st = Stamina at the start, sh = shield for the first fighter, weak = enemy Defence lost]
 export const LINKS = [
   { id: 'eastblue', n: 'East Blue crew', in: ['luffy1', 'zoro1', 'nami1', 'usopp1', 'sanji1'], steps: [[3, { pow: .03 }, '3% more Power'], [4, { pow: .05 }, '5% more Power'], [5, { pow: .08, st: 1 }, '8% more Power, and you start with 1 extra Stamina']] },
   { id: 'trio', n: 'Monster trio', in: ['luffy1', 'zoro1', 'sanji1'], steps: [[3, { spd: .05, tec: .05 }, '5% more Speed and Technique']] },
   { id: 'villains', n: 'Old villains of East Blue', in: ['buggy1', 'kuro1', 'krieg1', 'arlong1'], steps: [[2, { pow: .03 }, '3% more Power'], [3, { pow: .05 }, '5% more Power'], [4, { pow: .08, weak: .08 }, '8% more Power, and enemies start with 8% less Defence']] },
   { id: 'family', n: 'Three generations', in: ['garp1', 'dragon1', 'luffy1'], steps: [[2, { def: .04 }, '4% more Defence'], [3, { def: .08, sh: .15 }, '8% more Defence, and your first fighter starts with a shield']] },
+  { id: 'brothers', n: 'Sworn brothers', in: ['luffy1', 'ace1'], steps: [[2, { pow: .05, spd: .03 }, '5% more Power and 3% more Speed']] },
+  { id: 'baroque', n: 'Baroque Works', in: ['crocodile1', 'robin1'], steps: [[2, { tec: .05, weak: .05 }, '5% more Technique, and enemies start with 5% less Defence']] },
+  { id: 'desert', n: 'Friends of Alabasta', must: 'vivi1', in: ['vivi1', 'luffy1', 'zoro1', 'sanji1', 'nami1', 'usopp1', 'chopper1', 'robin1'], steps: [[4, { def: .06, sh: .1 }, '6% more Defence, and your first fighter starts with a shield']] },
   { id: 'swords', n: 'The promise', in: ['mihawk1', 'zoro1'], steps: [[2, { tec: .08, pow: .03 }, '8% more Technique and 3% more Power']] },
   { id: 'pupil', n: 'Teacher and pupil', in: ['garp1', 'koby1'], steps: [[2, { spd: .06 }, '6% more Speed']] },
   { id: 'friends', n: 'First friends', in: ['luffy1', 'koby1'], steps: [[2, { spd: .03, def: .03 }, '3% more Speed and Defence']] },
   { id: 'harbour', n: 'Loguetown patrol', in: ['smoker1', 'koby1'], steps: [[2, { def: .04 }, '4% more Defence']] },
   { id: 'kitchen', n: 'First served', in: ['sanji1', 'nami1'], steps: [[2, { tec: .04 }, '4% more Technique']] }]
 // every team-up with how far this crew has got: have = who is in, now = the step reached, next = the step after it
-export const links = ks => LINKS.map(L => { const have = L.in.filter(k => ks.includes(k)), i = L.steps.filter(s => have.length >= s[0]).length; return { ...L, have, now: L.steps[i - 1] || null, next: L.steps[i] || null } })
+export const links = ks => LINKS.map(L => { const have = L.in.filter(k => ks.includes(k)), i = L.steps.filter(s => have.length >= s[0] && (!L.must || have.includes(L.must))).length; return { ...L, have, now: L.steps[i - 1] || null, next: L.steps[i] || null } })
 export const linked = ks => links(ks).filter(L => L.now)

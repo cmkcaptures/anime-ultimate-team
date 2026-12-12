@@ -1,6 +1,21 @@
 // Every card's kit. stats are multipliers on the rarity base. fx = what the hit looks like on screen.
 export const BASE = { Common: [8200, 1290], Rare: [8700, 1370], Epic: [9300, 1460], Legendary: [10000, 1560], Supreme: [10800, 1680] } // health, power at level 50
 export const KITS = {
+  ace1: { fruit: 1, haki: ['conq'], s: { hp: 1.1, pow: 1.3, spd: 114, tec: 106, def: 98 },
+    strike: { n: 'Fire Gun', fx: 'fire', burn: 1, d: 'Burns them for 1 turn.' }, special: { n: 'Flame Pillar', fx: 'fire', hits: 4, burn: 3, heat: 1.25, d: 'Burns for 3 turns. Hits 25% harder if they are already burning.' }, ult: { n: 'Flame Emperor', fx: 'fire', power: 4.8, burn: 3, spread: 2, d: 'One giant fireball. Sets their whole crew on fire.' },
+    passive: ['Fire: Strikes do 30% less to him unless they use Armament.', 'Fires he starts burn 50% hotter.'], bench: 'Enemies start the fight burning for 2 turns.', captain: 'Crew gets 10% more Power.', capM: { pow: .10 } },
+  robin1: { tags: ['Straw Hats'], fruit: 1, s: { hp: .92, pow: 1.06, spd: 124, tec: 116, def: 92 },
+    strike: { n: 'Dos Fleur', fx: 'punch' }, special: { n: 'Seis Fleur: Twist', fx: 'punch', hits: 3, crit: .35, trap: 1, d: 'Lands critical hits far more often. They cannot switch next turn.' }, ult: { n: 'Clutch', fx: 'smash', pierce: 1, exec: 2, d: 'Goes straight through shields. Double damage below 35% health.' },
+    passive: ['Up to 40% more damage the lower their health is.', 'A knockout gives back 2 Stamina and readies a dodge.'], bench: 'Crew does 10% more damage to enemies below 35% health.', captain: 'Crew lands 8% more critical hits.', capM: {} },
+  crocodile1: { fruit: 1, s: { hp: 1.06, pow: 1, spd: 98, tec: 106, def: 102 },
+    strike: { n: 'Golden Hook', fx: 'slash', burn: 1, dot: 'Poisoned', d: 'Poisons them for 1 turn. Poisoned fighters cannot heal.' }, special: { n: 'Desert Spada', fx: 'wind', leech: .3, d: 'Drains their life. Heals him for 30% of the damage.' }, ult: { n: 'Ground Death', fx: 'smoke', debuff: { pow: -.2, def: -.2 }, d: 'Dries up everything. Lowers their Power and Defence 20% for 2 turns.' },
+    passive: ['Sand: Strikes do 30% less to him, unless they come from a blue card or use Armament.'], bench: 'Enemies heal 30% less.', captain: 'Crew gets 8% more Technique.', capM: { tec: .08 } },
+  chopper1: { tags: ['Straw Hats'], fruit: 1, s: { hp: 1.06, pow: .86, spd: 100, tec: 96, def: 106 },
+    strike: { n: 'Hoof Punch', fx: 'punch' }, special: { n: 'Emergency Treatment', fx: 'punch', cure: .1, d: 'Hits, then heals your whole crew for 10%.' }, ult: { n: 'Monster Point', fx: 'smash', cure: .2, clear: 1, d: 'A huge smash. Heals your whole crew for 20% and clears burns, bleeds and poison.' },
+    passive: ['Heals your waiting fighters 3% every turn.', 'Once a fight, saves a crewmate from a knockout.'], bench: 'Doctor: heals your fighter 4% every turn.', captain: 'Crew gets 8% more Health.', capM: {}, capHp: .08 },
+  vivi1: { s: { hp: 1.04, pow: 1, spd: 108, tec: 104, def: 100 },
+    strike: { n: 'Peacock Slasher', fx: 'slash' }, special: { n: 'Peacock String Slasher', fx: 'slash', hits: 3, cheer: 1, d: 'Your next fighter in gets 20% more Power for 2 turns.' }, ult: { n: 'Rain Over Alabasta', fx: 'wind', cover: .12, d: 'The rain returns. Shields your whole crew.' },
+    passive: ['Takes 10% less damage while a crewmate is hurt.'], bench: 'Your first switch of the fight gives 1 Stamina.', captain: 'Crew gets 4% more Defence.', capM: { def: .04 } },
   mihawk1: { sword: 1, haki: ['obs', 'arm'], s: { hp: .98, pow: 1.04, spd: 108, tec: 118, def: 102 },
     strike: { n: 'Little Knife', fx: 'slash' }, special: { n: 'Black Blade', fx: 'slash', crit: .35, d: 'Lands critical hits far more often.' }, ult: { n: "World's Strongest Slash", fx: 'slash', pierce: 1, d: 'One perfect cut. Goes straight through shields.' },
     passive: ['25% more damage to enemies above 75% health.'], bench: "Your fighter's first attack of the fight cannot be dodged.", captain: 'Crew lands 8% more critical hits.', capM: {} },
