@@ -1,8 +1,9 @@
 // 3D voyage: low-poly East Blue you can drag around and sail. Every island is open; the fights and progress live in story.js.
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js'
-import { ISLANDS, won, cleared, at as docked, dockAt, LOOT } from './story.js?v=6b1c8cbd'
-import { active } from './crew.js?v=6b1c8cbd'
-import { card as who } from './roster.js?v=6b1c8cbd'
+import { ISLANDS, won, cleared, at as docked, dockAt, LOOT } from './story.js?v=6b1c9054'
+import { active } from './crew.js?v=6b1c9054'
+import { card as who } from './roster.js?v=6b1c9054'
+import { face, ICON } from './ui.js?v=6b1c9054'
 const ISL = [[-34, 10, 4.6], [-20, -4, 4.4], [-4, 8, 4.6], [11, -6, 4.8], [25, 7, 3.4], [40, -5, 5], [55, 8, 5]].map(([x, z, r], i) => ({ x, z, r, ...ISLANDS[i] })), N = ISL.length
 const LV = ['Story', 'Hard', 'Nightmare']; let lvl = 0; try { lvl = Math.min(2, Math.max(0, JSON.parse(localStorage.getItem('id_lvl')) | 0)) } catch { }
 const SKY = [
@@ -14,7 +15,7 @@ const wave = (x, z, t) => Math.sin(x * .55 + t * 1.1) * .13 + Math.sin(z * .7 - 
 
 export function voyage(el, { toast, still, go: goTo }) {
   el.innerHTML = `<div class="vy"><canvas aria-label="Sea map of East Blue"></canvas><div class="vy-lab"></div>
-    <div class="vy-head"><h2>East Blue</h2><div class="vy-line"></div></div>
+    <div class="vy-head"><h2>East Blue</h2><p class="vy-sum"></p><div class="vy-line"></div></div>
     <aside class="vy-card"></aside><div class="vy-ctl"><button data-a="ship">Find my ship</button><button data-a="sky"></button></div><p class="vy-tip">Drag to look around, scroll to zoom, click an island to sail there</p></div>`
   const root = el.firstElementChild, cv = root.querySelector('canvas'), labs = root.querySelector('.vy-lab'), card = root.querySelector('.vy-card')
   let R
@@ -74,17 +75,17 @@ export function voyage(el, { toast, still, go: goTo }) {
     #include <colorspace_fragment>
     }` })); sc.add(sea)
   // labels + card
-  labs.innerHTML = ISL.map((I, i) => `<button data-i="${i}"><b>${I.n}</b><span></span></button>`).join('')
+  labs.innerHTML = ISL.map((I, i) => `<button data-i="${i}" style="--n:'${i + 1}'"><b>${I.n}</b><span></span></button>`).join('')
   const lb = [...labs.children], line = root.querySelector('.vy-line')
   const state = i => cleared(i, lvl) ? 'done' : won(i, lvl) ? 'now' : 'new', next = () => { const n = ISL.findIndex((_, i) => !cleared(i, lvl)); return n < 0 ? N - 1 : n }
-  const refresh = () => { const nx = next(); lb.forEach((b, i) => { const t = state(i); b.className = t === 'done' ? 'done' : i === nx ? 'now' : ''; b.lastElementChild.textContent = t === 'done' ? 'Cleared' : `${won(i, lvl)} of ${ISL[i].fights.length} fights won` }); line.innerHTML = ISL.map((I, i) => `<i class="${state(i) === 'done' ? 'done' : i === nx ? 'now' : ''}" title="${I.n}"></i>`).join(''); buoys.forEach(b => b.material = mat(state(Math.min(N - 1, Math.floor(b.userData.u * (N - 1) + 1e-6))) === 'done' ? '#f3e8cf' : '#b5281f')) }
+  const refresh = () => { const nx = next(); lb.forEach((b, i) => { const t = state(i); b.className = t === 'done' ? 'done' : i === nx ? 'now' : ''; b.lastElementChild.textContent = t === 'done' ? 'Cleared' : `${won(i, lvl)} of ${ISL[i].fights.length} fights won` }); root.querySelector('.vy-sum').textContent = `${ISL.filter((_, i) => cleared(i, lvl)).length} of ${N} islands cleared on ${LV[lvl]}`; line.innerHTML = ISL.map((I, i) => `<i class="${state(i) === 'done' ? 'done' : i === nx ? 'now' : ''}" title="${I.n}"></i>`).join(''); buoys.forEach(b => b.material = mat(state(Math.min(N - 1, Math.floor(b.userData.u * (N - 1) + 1e-6))) === 'done' ? '#f3e8cf' : '#b5281f')) }
   let sel = -1, here = docked(), u = uAt(here), goal = u, dir = 1, dist = 25, dT = 25
   const tgt = at(u).clone(), want = tgt.clone(); tgt.z = want.z -= 4
   const open = i => { const I = ISL[i], w = won(i, lvl), done = cleared(i, lvl), ready = active().every(Boolean), cap = active()[0]; sel = i
-    card.innerHTML = `<button class="x" aria-label="Close">Close</button><i style="background-image:url(art/${I.art}.webp?v=6b1c8cbd);background-position:${I.pos}"></i><div><h3>${I.n}</h3><p>${I.tx}</p><div class="vy-lv">${LV.map((n, k) => `<button data-l="${k}" aria-pressed="${k === lvl}">${n}</button>`).join('')}</div>
-      <ol>${I.fights.map((x, k) => `<li class="${k < w ? 'done' : k === w ? 'now' : ''}">${k < w ? `<button data-f="${k}">${x.n}<em>Play again</em></button>` : x.n}</li>`).join('')}</ol>
-      <p class="vy-pay">${done ? `Cleared on ${LV[lvl]}. Replays pay ${LOOT.again[lvl].toLocaleString()} coins.` : `First win of each fight: ${LOOT.gems[lvl]} gems and ${LOOT.coins[lvl].toLocaleString()} coins. Clear the island for ${LOOT.island[lvl]} more gems.`}</p>
-      ${!ready ? '<button class="go" data-crew>Finish your crew first</button>' : done ? '' : `<button class="go" data-f="${w}">Fight: ${I.fights[w].n}</button>`}<button class="vy-crew" data-crew>${cap ? `Your crew: ${who(cap).name} leads` : 'Pick your crew'}<em>Change</em></button></div>`; card.classList.add('on')
+    card.innerHTML = `<button class="x" aria-label="Close">Close</button><i style="background-image:url(art/${I.art}.webp?v=6b1c9054);background-position:${I.pos}"></i><div><h3>${I.n}</h3><p>${I.tx}</p><div class="vy-lv">${LV.map((n, k) => `<button data-l="${k}" aria-pressed="${k === lvl}">${n}</button>`).join('')}</div>
+      <ol>${I.fights.map((x, k) => `<li class="${k < w ? 'done' : k === w ? 'now' : ''}">${k < w ? `<button data-f="${k}"><span class="fs">${x.f.map(face).join('')}</span><b>${x.n}</b><em>Replay</em></button>` : `<span class="fs">${x.f.map(face).join('')}</span><b>${x.n}</b><em>${k === w ? 'Next' : ICON.lock}</em>`}</li>`).join('')}</ol>
+      <div class="vy-pay">${done ? `<p><b>Cleared on ${LV[lvl]}</b></p><p>Replays<span><i class="coin"></i>${LOOT.again[lvl].toLocaleString()}</span></p>` : `<p>First wins<span><i class="gem"></i>${LOOT.gems[lvl]}</span><span><i class="coin"></i>${LOOT.coins[lvl].toLocaleString()}</span></p><p>Clear the island<span><i class="gem"></i>${LOOT.island[lvl]}</span></p>`}</div>
+      ${!ready ? '<button class="go" data-crew>Finish your crew first</button>' : done ? '' : `<button class="go" data-f="${w}">Fight</button>`}<button class="vy-crew" data-crew>${cap ? `<span class="fs">${active().filter(Boolean).map(face).join('')}</span>` : 'Pick your crew'}<em>Change crew</em></button></div>`; card.classList.add('on')
     card.onclick = e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if (b.className === 'x') return shut(); if (d.l) { lvl = +d.l; try { localStorage.setItem('id_lvl', lvl) } catch { } refresh(); const y = card.scrollTop; open(i); card.scrollTop = y; return } if ('crew' in d) return goTo('crew'); if (d.f) { e.stopPropagation(); if (!ready) return goTo('crew'); dockAt(i); location.href = `battle.html?v=${i}.${d.f}.${lvl}` } } }
   const shut = () => { card.classList.remove('on'); sel = -1 }
   const focus = i => { want.copy(isles[i].position); if (innerWidth > 760) want.x += 3.4; else want.z += 5; dT = 20 }
@@ -121,7 +122,7 @@ export function voyage(el, { toast, still, go: goTo }) {
     const kt = t * .32; segs.forEach((s, i) => { const a = kt - i * .062; s.position.set(18 + Math.cos(a) * 7, Math.sin(a * 5) * 1.9 - .9, -17 + Math.sin(a) * 4.5); s.rotation.y = -a - Math.PI / 2 })
     bits.forEach(b => { if (!b.visible) return; b.userData.v.y -= 16 * dt; b.position.addScaledVector(b.userData.v, dt); b.rotation.x += dt * 8; b.rotation.y += dt * 6; if (b.position.y < 0) b.visible = false })
     R.render(sc, cam)
-    const w = root.clientWidth, h = root.clientHeight; lb.forEach((b, i) => { v3.copy(isles[i].position); v3.y = i === 5 ? 8 : i === 6 ? 6.6 : i === 1 ? 7 : 5.4; v3.project(cam); const on = Math.abs(v3.x) < 1.15 && v3.z < 1 && i !== sel && !((v3.x + 1) / 2 * w < 300 && (1 - v3.y) / 2 * h < 270); b.style.opacity = on ? 1 : 0; b.style.pointerEvents = on ? '' : 'none'; b.style.transform = `translate(${(v3.x + 1) / 2 * w}px,${(1 - v3.y) / 2 * h}px) translate(-50%,-100%)` }) }
+    const w = root.clientWidth, h = root.clientHeight; lb.forEach((b, i) => { v3.copy(isles[i].position); v3.y = i === 5 ? 8 : i === 6 ? 6.6 : i === 1 ? 7 : 5.4; v3.project(cam); const on = Math.abs(v3.x) < 1.15 && v3.z < 1 && i !== sel && (1 - v3.y) / 2 * h > (w > 760 ? 150 : 124) && !((v3.x + 1) / 2 * w < 300 && (1 - v3.y) / 2 * h < 270); b.style.opacity = on ? 1 : 0; b.style.pointerEvents = on ? '' : 'none'; b.style.transform = `translate(${(v3.x + 1) / 2 * w}px,${(1 - v3.y) / 2 * h}px) translate(-50%,-100%)` }) }
   raf = requestAnimationFrame(tick)
   if (sessionStorage.id_back) { sessionStorage.removeItem('id_back'); arrive() }
   window.__vy = { sail, get here() { return [u, goal] }, info: R.info }

@@ -1,5 +1,5 @@
 // Which cards you have, saved on this device. Extra copies are counted and pay coins.
-import { CARDS, card } from './roster.js?v=6b1c8cbd'
+import { CARDS, card } from './roster.js?v=6b1c9054'
 export const START = ['luffy1', 'sanji1', 'smoker1', 'koby1', 'nami1', 'usopp1']
 export const SPARE = { Common: 500, Rare: 1500, Epic: 5000, Legendary: 15000, Supreme: 50000 }
 const read = () => { try { const s = JSON.parse(localStorage.getItem('id_owned')); if (s && typeof s === 'object') return s } catch { } return Object.fromEntries(START.map(k => [k, 1])) }

@@ -1,6 +1,6 @@
 // The rules of a fight, with no drawing in it. Each action returns a list of events the screen plays back one at a time.
-import { CARDS } from './roster.js?v=6b1c8cbd'
-import { KITS, BASE } from './kits.js?v=6b1c8cbd'
+import { CARDS } from './roster.js?v=6b1c9054'
+import { KITS, BASE } from './kits.js?v=6b1c9054'
 const BEATS = { red: 'yellow', yellow: 'purple', purple: 'green', green: 'blue', blue: 'red' }
 export const edge = (a, b) => BEATS[a] === b ? 1.2 : BEATS[b] === a ? .85 : 1
 const CREW = { Pirates: 'pow', Marines: 'def', Revolutionaries: 'tec' } // 2 / 4 / 6 from one side
