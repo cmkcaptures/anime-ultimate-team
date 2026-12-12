@@ -1,5 +1,5 @@
-import { PRIZE, closeIsle } from './bag.js?v=6b1c9373'
-import { mark, cleared, LOOT } from './story.js?v=6b1c9373'
+import { PRIZE, closeIsle } from './bag.js?v=6b1c99d9'
+import { mark, cleared, LOOT } from './story.js?v=6b1c99d9'
 // Coins and gems, saved on this device, plus what a fight pays. Every page shares this.
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem('id_' + k)) ?? d } catch { return d } }, write = (k, v) => { try { localStorage.setItem('id_' + k, JSON.stringify(v)) } catch { } }
 const num = (v, d) => Number.isFinite(v) && v >= 0 ? Math.floor(v) : d

@@ -8,5 +8,10 @@ export const POSE = {
   smoker1: { face: [.445, .34, .17], focus: [.77, .58, .36], dir: 'r', w: 940, top: 60, cx: .56 },
   nami1: { face: [.29, .24, .46], focus: [.82, .3, .36], dir: 'r', w: 740, top: 110, cx: .47 },
   zoro1: { face: [.5, .155, .22], focus: [.5, .3, .42], dir: 'r', w: 820, top: 90, cx: .5 },
+  mihawk1: { face: [.48, .205, .3], focus: [.5, .74, .6], dir: 'r' },
+  arlong1: { face: [.5, .19, .2], focus: [.6, .68, .6], dir: 'l' },
+  kuro1: { face: [.6, .125, .17], focus: [.24, .57, .4], dir: 'l' },
+  buggy1: { face: [.55, .34, .3], focus: [.42, .45, .55], dir: 'l' },
+  krieg1: { face: [.66, .26, .32], focus: [.35, .62, .6], dir: 'l' },
   usopp1: { face: [.4, .27, .62], focus: [.64, .55, .5], dir: 'l', w: 650, top: 96, cx: .5 }
 }

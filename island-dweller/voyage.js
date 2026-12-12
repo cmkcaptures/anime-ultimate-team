@@ -1,10 +1,10 @@
 // 3D voyage: low-poly East Blue you can drag around and sail. Every island is open; the fights and progress live in story.js.
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js'
-import { ISLANDS, won, cleared, at as docked, dockAt, LOOT } from './story.js?v=6b1c9373'
-import { active } from './crew.js?v=6b1c9373'
-import { card as who } from './roster.js?v=6b1c9373'
-import { face, ICON } from './ui.js?v=6b1c9373'
-import { openIsle, HIDDEN } from './bag.js?v=6b1c9373'
+import { ISLANDS, won, cleared, at as docked, dockAt, LOOT } from './story.js?v=6b1c99d9'
+import { active } from './crew.js?v=6b1c99d9'
+import { card as who } from './roster.js?v=6b1c99d9'
+import { face, ICON } from './ui.js?v=6b1c99d9'
+import { openIsle, HIDDEN } from './bag.js?v=6b1c99d9'
 const ISL = [[-34, 10, 4.6], [-20, -4, 4.4], [-4, 8, 4.6], [11, -6, 4.8], [25, 7, 3.4], [40, -5, 5], [55, 8, 5]].map(([x, z, r], i) => ({ x, z, r, ...ISLANDS[i] })), N = ISL.length
 const LV = ['Story', 'Hard', 'Nightmare']; let lvl = 0; try { lvl = Math.min(2, Math.max(0, JSON.parse(localStorage.getItem('id_lvl')) | 0)) } catch { }
 const SKY = [
@@ -83,7 +83,7 @@ export function voyage(el, { toast, still, go: goTo }) {
   let sel = -1, here = docked(), u = uAt(here), goal = u, dir = 1, dist = 25, dT = 25
   const tgt = at(u).clone(), want = tgt.clone(); tgt.z = want.z -= 4
   const open = i => { const I = ISL[i], w = won(i, lvl), done = cleared(i, lvl), ready = active().every(Boolean), cap = active()[0]; sel = i
-    card.innerHTML = `<button class="x" aria-label="Close">Close</button><i style="background-image:url(art/${I.art}.webp?v=6b1c9373);background-position:${I.pos}"></i><div><h3>${I.n}</h3><p>${I.tx}</p><div class="vy-lv">${LV.map((n, k) => `<button data-l="${k}" aria-pressed="${k === lvl}">${n}</button>`).join('')}</div>
+    card.innerHTML = `<button class="x" aria-label="Close">Close</button><i style="background-image:url(art/${I.art}.webp?v=6b1c99d9);background-position:${I.pos}"></i><div><h3>${I.n}</h3><p>${I.tx}</p><div class="vy-lv">${LV.map((n, k) => `<button data-l="${k}" aria-pressed="${k === lvl}">${n}</button>`).join('')}</div>
       <ol>${I.fights.map((x, k) => `<li class="${k < w ? 'done' : k === w ? 'now' : ''}">${k < w ? `<button data-f="${k}"><span class="fs">${x.f.map(face).join('')}</span><b>${x.n}</b><em>Replay</em></button>` : `<span class="fs">${x.f.map(face).join('')}</span><b>${x.n}</b><em>${k === w ? 'Next' : ICON.lock}</em>`}</li>`).join('')}</ol>
       <div class="vy-pay">${done ? `<p><b>Cleared on ${LV[lvl]}</b></p><p>Replays<span><i class="coin"></i>${LOOT.again[lvl].toLocaleString()}</span></p>` : `<p>First wins<span><i class="gem"></i>${LOOT.gems[lvl]}</span><span><i class="coin"></i>${LOOT.coins[lvl].toLocaleString()}</span></p><p>Clear the island<span><i class="gem"></i>${LOOT.island[lvl]}</span></p>`}</div>
       ${!ready ? '<button class="go" data-crew>Finish your crew first</button>' : done ? '' : `<button class="go" data-f="${w}">Fight</button>`}<button class="vy-crew" data-crew>${cap ? `<span class="fs">${active().filter(Boolean).map(face).join('')}</span>` : 'Pick your crew'}<em>Change crew</em></button></div>`; card.classList.add('on')
