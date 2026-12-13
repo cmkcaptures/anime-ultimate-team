@@ -1,4 +1,4 @@
-import { person } from './roster.js?v=6b1ef766'
+import { people } from './roster.js?v=6b1f0192'
 // Team-ups: the right people in one crew, fighting or on the bench, give your whole crew something extra. Only your side gets them.
 // must = has to be one of them. in = who counts, steps = [how many are needed, stats as multipliers, what it says, st = Stamina at the start, sh = shield for the first fighter, weak = enemy Defence lost]
 export const LINKS = [
@@ -11,6 +11,9 @@ export const LINKS = [
   { id: 'seasons', n: 'Sons of the Sea', in: ['jinbe1', 'ace1', 'luffy1'], steps: [[2, { cut: .05 }, 'Your crew takes 5% less damage'], [3, { cut: .08 }, 'Your crew takes 8% less damage']] },
   { id: 'baroque', n: 'Baroque Works', in: ['crocodile1', 'robin1', 'bonclay1'], steps: [[2, { tec: .05, weak: .05 }, '5% more Technique, and enemies start with 5% less Defence'], [3, { tec: .07, pow: .04, weak: .06 }, '7% more Technique, 4% more Power, and enemies start with 6% less Defence']] },
   { id: 'jail', n: 'Great escape', in: ['luffy1', 'buggy1', 'crocodile1', 'bonclay1', 'jinbe1'], steps: [[2, { spd: .04 }, '4% more Speed'], [3, { spd: .05, pow: .05 }, '5% more Speed and Power'], [4, { spd: .06, pow: .07, sh: .1 }, '6% more Speed, 7% more Power, and your first fighter starts with a shield']] },
+  { id: 'old', n: 'The old guard', in: ['garp1', 'sengoku1', 'whitebeard1'], steps: [[2, { cut: .05 }, 'Your crew takes 5% less damage'], [3, { cut: .08, dmg: .05 }, 'Your crew takes 8% less damage and does 5% more']] },
+  { id: 'army', n: 'The Revolutionary Army', in: ['dragon1', 'ivankov1', 'kuma1'], steps: [[2, { tec: .05, def: .03 }, '5% more Technique and 3% more Defence'], [3, { tec: .06, def: .04, dmg: .06 }, '6% more Technique, 4% more Defence and 6% more damage']] },
+  { id: 'level6', n: 'Straight out of hell', in: ['luffy1', 'jinbe1', 'ivankov1', 'buggy1', 'crocodile1'], steps: [[3, { dmg: .05 }, '5% more damage'], [5, { dmg: .1 }, '10% more damage']] },
   { id: 'warden', n: 'Wardens of Impel Down', in: ['magellan1', 'shiryu1'], steps: [[2, { def: .06, tec: .05 }, '6% more Defence and 5% more Technique']] },
   { id: 'swan', n: 'Friends to the end', in: ['bonclay1', 'luffy1'], steps: [[2, { def: .05, spd: .03 }, '5% more Defence and 3% more Speed']] },
   { id: 'desert', n: 'Friends of Alabasta', must: 'vivi1', in: ['vivi1', 'luffy1', 'zoro1', 'sanji1', 'nami1', 'usopp1', 'chopper1', 'robin1'], steps: [[4, { def: .06, sh: .1 }, '6% more Defence, and your first fighter starts with a shield']] },
@@ -19,7 +22,7 @@ export const LINKS = [
   { id: 'lesson', n: 'The Admiral and the child', in: ['aokiji1', 'robin1'], steps: [[2, { def: .05, tec: .05 }, '5% more Defence and Technique']] },
   { id: 'worst', n: 'The Worst Generation', in: ['law1', 'hawkins1', 'killer1', 'luffy1', 'zoro1'], steps: [[3, { pow: .05 }, '5% more Power'], [4, { pow: .07, spd: .04 }, '7% more Power and 4% more Speed']] },
   { id: 'warlords', n: 'Warlords of the Sea', in: ['moria1', 'hancock1', 'kuma1', 'mihawk1', 'crocodile1', 'blackbeard1', 'jinbe1'], steps: [[2, { pow: .03, def: .03 }, '3% more Power and Defence'], [3, { pow: .06, def: .05 }, '6% more Power and 5% more Defence']] },
-  { id: 'admirals', n: 'Absolute Justice', in: ['kizaru1', 'aokiji1'], steps: [[2, { spd: .05, def: .04 }, '5% more Speed and 4% more Defence']] },
+  { id: 'admirals', n: 'Absolute Justice', in: ['kizaru1', 'aokiji1', 'akainu1', 'sengoku1'], steps: [[2, { spd: .05, def: .04 }, '5% more Speed and 4% more Defence'], [3, { spd: .05, def: .05, dmg: .06 }, '5% more Speed and Defence, and 6% more damage'], [4, { spd: .06, def: .06, dmg: .1 }, '6% more Speed and Defence, and 10% more damage']] },
   { id: 'smitten', n: 'Love is a hurricane', in: ['hancock1', 'luffy1'], steps: [[2, { pow: .05, tec: .04 }, '5% more Power and 4% more Technique']] },
   { id: 'encore', n: 'One more song', must: 'brook1', in: ['brook1', 'luffy1', 'zoro1', 'nami1', 'usopp1', 'sanji1', 'chopper1', 'robin1', 'franky1'], steps: [[3, { spd: .04 }, '4% more Speed'], [5, { spd: .06, pow: .05 }, '6% more Speed and 5% more Power']] },
   { id: 'teach', n: 'An old grudge', in: ['ace1', 'blackbeard1'], steps: [[2, { pow: .06 }, '6% more Power. They are not enjoying this']] },
@@ -30,5 +33,5 @@ export const LINKS = [
   { id: 'harbour', n: 'Loguetown patrol', in: ['smoker1', 'koby1'], steps: [[2, { def: .04 }, '4% more Defence']] },
   { id: 'kitchen', n: 'First served', in: ['sanji1', 'nami1'], steps: [[2, { tec: .04 }, '4% more Technique']] }]
 // every team-up with how far this crew has got: have = who is in, now = the step reached, next = the step after it
-export const links = cards => LINKS.map(L => { const ks = cards.map(k => k && person(k)), have = L.in.filter(k => ks.includes(k)), i = L.steps.filter(s => have.length >= s[0] && (!L.must || have.includes(L.must))).length; return { ...L, have, now: L.steps[i - 1] || null, next: L.steps[i] || null } })
+export const links = cards => LINKS.map(L => { const ks = cards.flatMap(k => k ? people(k) : []), have = L.in.filter(k => ks.includes(k)), i = L.steps.filter(s => have.length >= s[0] && (!L.must || have.includes(L.must))).length; return { ...L, have, now: L.steps[i - 1] || null, next: L.steps[i] || null } })
 export const linked = ks => links(ks).filter(L => L.now)

@@ -41,3 +41,5 @@
 /* settings */
 .hm-sky.hm-op{top:244px}.dw-op .dw-in{grid-template-columns:minmax(0,460px)}.op-r{display:flex;width:100%;align-items:center;gap:18px;text-align:left;margin-top:14px;padding:14px 16px;min-height:64px;background:#ffffff12;border:2px solid #ffffff30;border-radius:4px;color:#fff;font:inherit;cursor:pointer}.op-r span{flex:1}.op-r b{display:block;font-size:19px}.op-r small{font-size:15px;color:#cfdde6}.op-r i{flex:none;position:relative;width:58px;height:32px;border-radius:16px;background:#06121f;box-shadow:inset 0 0 0 2px #ffffff50;transition:background .15s}.op-r i:after{content:'';position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}.op-r[aria-checked=true] i{background:#2fb35a}.op-r[aria-checked=true] i:after{transform:translateX(26px)}.dw-op .go{margin-top:18px}
 @media(max-width:760px){.hm-sky.hm-op{top:auto;bottom:494px}}
+
+@media(max-width:1100px){.vy .vy-ch{display:flex;flex-wrap:nowrap;width:auto;max-width:calc(100vw - 36px);overflow-x:auto;scrollbar-width:thin;padding-bottom:4px}.vy .vy-ch button{flex:none;white-space:nowrap}}

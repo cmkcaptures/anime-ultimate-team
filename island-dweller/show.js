@@ -1,13 +1,14 @@
 // New character showcase: plays once when a batch of characters arrives, and again from the news button on Home.
 // For the next batch: change BATCH. Each act names a scene in SCENE below (sand, bloom, snow, rain). Legendaries use their own intro from legend.js, so list them last.
-import { HEAD, WHO, intro, load as warm } from './legend.js?v=6b1ef766'
-import { PLACES, PLACE } from './scenes3.js?v=6b1ef766'
-import { PLACES4, PLACE4 } from './scenes4.js?v=6b1ef766'
-import { card } from './roster.js?v=6b1ef766'
-import { RC, scenes } from './ui.js?v=6b1ef766'
-export const BATCH = { id: 'marineford1', small: 'New characters', title: 'Marineford', acts: [
-  { k: 'jinbe1' }, { k: 'marco1' }, // below Legendary: on the board, no entrance
-  { k: 'whitebeard1' }] }
+import { HEAD, WHO, intro, load as warm } from './legend.js?v=6b1f0192'
+import { PLACES, PLACE } from './scenes3.js?v=6b1f0192'
+import { PLACES4, PLACE4 } from './scenes4.js?v=6b1f0192'
+import { PLACES5, PLACE5 } from './scenes5.js?v=6b1f0192'
+import { card } from './roster.js?v=6b1f0192'
+import { RC, scenes } from './ui.js?v=6b1f0192'
+export const BATCH = { id: 'marineford2', small: 'Marineford, parts two and three', title: 'Fire Fist', acts: [
+  { k: 'ivankov1' }, { k: 'garp2' }, { k: 'sengoku1' }, // below Legendary: on the board, no entrance
+  { k: 'akainu1' }, { k: 'brothers1' }] }
 // entrances from earlier batches
 const PAST = [
   { k: 'franky1', scene: 'city', c: '#ff8ad0', role: 'Boss of the Franky Family', say: 'OW! I am having a super good week!' },
@@ -32,7 +33,7 @@ vec4 petals(vec2 p,float t,float k,vec3 col){vec4 o=vec4(0.);for(int i=0;i<4;i++
 vec3 chr(vec3 c,vec2 p,float t,vec2 hc,float hs,vec3 rim,float side,vec4 ed){vec2 cc=hc+vec2(side*(.9*exp(-t*8.)-.03*t),.008*sin(t*1.7));float z=hs*(1.+.022*t+.12*exp(-t*9.));vec2 u=uvA(p,cc,z);float em=S(0.,max(ed.x,.001),u.x)*S(0.,max(ed.y,.001),1.-u.x)*S(0.,max(ed.z,.001),u.y)*S(0.,max(ed.w,.001),1.-u.y);
  c*=1.-.5*cut(u+vec2(.03*side,-.025),4.6).a*em;float f=fbm(vec2(p.x*3.,p.y*2.-t*2.));c+=rim*S(.1,.9,cut(u,5.5).a*(.5+f*.8))*.4*em;vec4 m=cut(u,0.);vec3 b=m.rgb/max(m.a,.01);b=(b-.5)*1.08+.5;b+=rim*max(0.,m.a-cut(u+vec2(.011*side,.004),2.3).a)*.75;b+=S(.06,.0,abs(dot(u-vec2(.5,.6),normalize(vec2(1.,.8)))+.85-t*1.15))*.4*rim;return mix(c,b,m.a*em);}
 `
-const SCENE = { ...PLACES, ...PLACES4, sky: `
+const SCENE = { ...PLACES, ...PLACES4, ...PLACES5, sky: `
 vec3 cum(vec3 c,vec2 p,vec2 q,float lo,float hi){float a=fbm(q),b=fb3(q+vec2(.11,.17));return mix(c,mix(vec3(.42,.62,.93),vec3(1.,.99,.95),S(-.07,.16,a-b+.03)),S(lo,hi,a));}
 vec3 sc(vec2 p,float t,float W,float tall){vec3 c=mix(vec3(.55,.88,1.),vec3(.03,.3,.82),S(-.5,1.,p.y));vec2 so=vec2(mix(-W*.45,.3,tall),.75),d=p-so;float an=atan(d.y,d.x),ray=vn(vec2(an*10.+t*.2,1.))*.6+vn(vec2(an*25.-t*.3,4.))*.4;c+=vec3(1.,.9,.6)*S(.4,.9,ray)*exp(-length(d)*.7)*.8+vec3(1.,.95,.75)*exp(-length(d)*3.)*.9;
  c=cum(c,p,vec2(p.x*.8-t*.06,p.y*1.5+1.),.5,.62);
@@ -131,14 +132,14 @@ vec3 fr(vec3 c,vec2 p,float t){// one kick, and the picture comes apart along it
  float a=-.42;vec2 d=mat2(cos(a),-sin(a),sin(a),cos(a))*p;float w=t/.55;float y=d.y+.1*d.x*d.x-.05;float op=S(.45,1.,w)*2.6;c=mix(c,mix(vec3(.1,.3,.24),vec3(.02,.09,.1),abs(y)),step(op,abs(y))*step(w,1.));c+=vec3(.75,1.,.85)*S(.05,.0,abs(abs(y)-op))*step(w,1.)*step(d.x,-3.+w*14.)*1.4;
  for(int i=0;i<3;i++){float z=float(i);float s=p.y*(5.+z*3.)+p.x*1.6+z*3.;float id=floor(s),f=fract(s)-.5,h=h1(vec2(id,z));float x=fract(p.x*.22-t*(.9+h)+h*5.);c+=vec3(1.)*S(.07,.0,abs(f))*S(0.,.1,x)*S(.3,.1,x)*step(.55,h)*.6;}return c;}` }
 // where each scene puts the character: wide screen [x from centre as a share of the width, y, size], tall screen [x, y, size], side they slide in from, how much each edge melts away [left, right, top, bottom]
-const PUT = { ...PLACE, ...PLACE4, grave: ['0.,0.', 1, '0.,0.', 1, 1, '.0,.0,.0,.0'], bubble: ['0.,0.', 1, '0.,0.', 1, 1, '.0,.0,.0,.0'], city: ['-W*.46,-.22', 2.6, '.0,.14', 1.75, -1, '.04,.04,.0,.06'], ice: ['W*.36,-.16', 2.3, '.0,.12', 1.45, 1, '.06,.06,.0,.12'], burn: ['-W*.44,-.16', 2.5, '.0,.12', 1.7, -1, '.0,.0,.0,.06'], noon: ['W*.52,-.12', 2.5, '.0,.18', 1.7, 1, '.06,.04,.05,.08'], sky: ['W*.4,-.1', 2.15, '.1,.12', 1.5, 1, '.06,.04,.0,.1'], storm: ['0.,0.', 1, '0.,0.', 1, 1, '.0,.0,.0,.0'], sand: ['W*.42,-.12', 2.9, '.05,.22', 2.1, 1, '.0,.04,.0,.0'], rain: ['-W*.42,-.2', 2.55, '.0,.16', 1.85, -1, '.0,.03,.0,.0'], snow: ['W*.48,-.3', 3.05, '.0,.2', 1.95, 1, '.1,.0,.0,.14'], bloom: ['-W*.5,-.06', 2.45, '-.02,.3', 1.5, -1, '.0,.16,.0,.12'] }
+const PUT = { ...PLACE, ...PLACE4, ...PLACE5, grave: ['0.,0.', 1, '0.,0.', 1, 1, '.0,.0,.0,.0'], bubble: ['0.,0.', 1, '0.,0.', 1, 1, '.0,.0,.0,.0'], city: ['-W*.46,-.22', 2.6, '.0,.14', 1.75, -1, '.04,.04,.0,.06'], ice: ['W*.36,-.16', 2.3, '.0,.12', 1.45, 1, '.06,.06,.0,.12'], burn: ['-W*.44,-.16', 2.5, '.0,.12', 1.7, -1, '.0,.0,.0,.06'], noon: ['W*.52,-.12', 2.5, '.0,.18', 1.7, 1, '.06,.04,.05,.08'], sky: ['W*.4,-.1', 2.15, '.1,.12', 1.5, 1, '.06,.04,.0,.1'], storm: ['0.,0.', 1, '0.,0.', 1, 1, '.0,.0,.0,.0'], sand: ['W*.42,-.12', 2.9, '.05,.22', 2.1, 1, '.0,.04,.0,.0'], rain: ['-W*.42,-.2', 2.55, '.0,.16', 1.85, -1, '.0,.03,.0,.0'], snow: ['W*.48,-.3', 3.05, '.0,.2', 1.95, 1, '.1,.0,.0,.14'], bloom: ['-W*.5,-.06', 2.45, '-.02,.3', 1.5, -1, '.0,.16,.0,.12'] }
 const build = (n, bare, A) => { const [a, za, b, zb, side, ed] = PUT[n]; return HEAD + COMMON + SCENE[n] + `
 void main(){vec2 p=(gl_FragCoord.xy-.5*R)/R.y*2.;float W=R.x/R.y,tall=step(W,.85);vec3 c=sc(p,T,W,tall);${bare ? 'if(false)' : ''}c=chr(c,p,max(0.,T-.22),tall>.5?vec2(${b}):vec2(${a}),tall>.5?${zb.toFixed(2)}:${za.toFixed(2)},C,${side.toFixed(1)},vec4(${ed}));${bare ? '' : 'c=fr(c,p,T);'}c=mix(c,c*vec3(.2,.12,.2),${bare ? '0.*' : ''}mix(S(-.1,.9,p.x*${(-side).toFixed(1)}/W),0.,tall)*.5+tall*S(-.15,-.75,p.y)*.8);c*=1.-.16*dot(p*.5,p*.5);c+=(h1(gl_FragCoord.xy+fract(T)*91.)-.5)*.02;c+=C*S(${(A - .2).toFixed(2)},${A.toFixed(2)},T)*.9;o=vec4(clamp(c,0.,1.),1.);}` }
 const img = s => new Promise((r, x) => { const i = new Image(); i.onload = () => r(i); i.onerror = x; i.src = s })
 async function studio(acts, bare) { const cv = document.createElement('canvas'), gl = cv.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' }); if (!gl) return null; const par = gl.getExtension('KHR_parallel_shader_compile'), sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); return x }, vs = sh(gl.VERTEX_SHADER, `#version 300 es
 in vec2 a;void main(){gl_Position=vec4(a,0.,1.);}`)
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0)
-  const X = acts.map(a => { const p = gl.createProgram(), f = sh(gl.FRAGMENT_SHADER, build(a.scene, bare || a.bare, a.len || 2.9)); gl.attachShader(p, vs); gl.attachShader(p, f); gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p); return { p, f, a } }), pics = await Promise.all(acts.map(a => img(`cards/f_${a.k}.webp?v=6b1ef766`)))
+  const X = acts.map(a => { const p = gl.createProgram(), f = sh(gl.FRAGMENT_SHADER, build(a.scene, bare || a.bare, a.len || 2.9)); gl.attachShader(p, vs); gl.attachShader(p, f); gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p); return { p, f, a } }), pics = await Promise.all(acts.map(a => img(`cards/f_${a.k}.webp?v=6b1f0192`)))
   for (const [i, x] of X.entries()) { while (par && !gl.getProgramParameter(x.p, par.COMPLETION_STATUS_KHR)) await new Promise(r => setTimeout(r, 30)); if (!gl.getProgramParameter(x.p, gl.LINK_STATUS)) throw Error(x.a.scene + ': ' + gl.getShaderInfoLog(x.f)); gl.useProgram(x.p); x.u = Object.fromEntries(['R', 'T', 'A', 'C', 'asp'].map(n => [n, gl.getUniformLocation(x.p, n)])); x.t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, x.t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, pics[i]); gl.generateMipmap(gl.TEXTURE_2D); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); x.asp = pics[i].width / pics[i].height; const h = parseInt(x.a.c.slice(1), 16); x.c = [h >> 16, h >> 8 & 255, h & 255].map(v => v / 255) }
   const draw = (i, t) => { const x = X[i]; gl.useProgram(x.p); gl.viewport(0, 0, cv.width, cv.height); gl.bindTexture(gl.TEXTURE_2D, x.t); gl.uniform2f(x.u.R, cv.width, cv.height); gl.uniform1f(x.u.T, t); gl.uniform1f(x.u.asp, x.asp); gl.uniform3f(x.u.C, ...x.c); gl.uniform1i(x.u.A, 0); gl.drawArrays(gl.TRIANGLES, 0, 3) }
   // first frames are the slow ones, so get them out of the way. Then time a small one to pick a size this machine can keep up with
@@ -162,6 +163,22 @@ const FILMS = {
   straw: { open: 'Everybody heard it before they saw it.', title: 'A Straw Hat Falls', small: 'The war will continue in part two', acts: [
     { scene: 'fall', k: 'luffy3', bare: 1, c: '#fff2c8', len: 8, say: ['It sounded like a clown, screaming.', 'A warship does not normally come from that direction.'] },
     { scene: 'fall', k: 'luffy3', c: '#ffcf5a', len: 9, say: ['Two hundred and forty prisoners, two Warlords and a boy in a straw hat.', '"ACE! I CAME TO SAVE YOU!"'] }] },
+  run: { open: 'It is four hundred steps from the bay to the scaffold.', title: 'Run to the Scaffold', small: 'Marineford, part two', acts: [
+    { scene: 'frozen', k: 'luffy3', c: '#ffcf5a', len: 8, say: ['He did not have a plan. People kept asking him about it.', 'He pointed at his brother, and started to run.'] },
+    { scene: 'square', k: 'akainu1', c: '#ff7a3a', len: 9, say: ['There are people who believe in justice, and people who believe that they are justice.', 'One of the second kind was standing in the way.'] },
+    { scene: 'high', k: 'sengoku1', bare: 1, c: '#ffd98a', len: 8, say: ['And the man who had planned all of it looked down from the top, and counted steps.'] }] },
+  firefist: { open: 'When they were small, two boys stole three cups and a bottle of sake.', title: 'Fire Fist', small: 'Marineford, part three', acts: [
+    { scene: 'camp', k: 'ace1', c: '#ff9a4a', len: 9, say: ['"If we drink from the same bottle, we become brothers," said the older one.', 'The younger one spilled most of it. It still counted.'] },
+    { scene: 'high', k: 'garp2', c: '#9fd0ff', len: 8, say: ['The man who raised them was standing on the bridge.', 'He had asked them to be Marines. They had both said no.'] },
+    { scene: 'high', k: 'ace2', bare: 1, c: '#ffc27a', len: 8, say: ['All his life he had asked people if he should have been born.', 'That day a hundred ships came to answer him.'] }] },
+  lives: { open: 'The fist went through the place where he was.', title: 'Ace Lives', small: 'The world will remember this', acts: [
+    { scene: 'molten', k: 'akainu1', c: '#ff7a3a', len: 7, say: ['For the first time that day, the Admiral had missed.'] },
+    { scene: 'high', k: 'brothers1', c: '#ffe08a', len: 9, say: ['He carried his brother up the side of the ship on his back, the way he always used to.', 'Nobody on board said anything. Then everybody did, at the same time.'] },
+    { scene: 'camp', k: 'ace2', c: '#ffb04a', len: 8, say: ['He had asked the question all his life. He never asked it again.'] }] },
+  ashes: { open: 'It was very quiet.', title: 'Ace', small: 'The world will remember this', acts: [
+    { scene: 'molten', k: 'ace2', bare: 1, c: '#ffb08a', len: 8, say: ['He had wanted to know if he should have been born.', 'He died in the middle of the answer.'] },
+    { scene: 'camp', k: 'ace1', c: '#ff9a4a', len: 9, say: ['"I will never die," he had once told a small boy who would not stop crying. "I can\'t leave a little brother like you alone."', 'He had meant it.'] },
+    { scene: 'dark', k: 'luffy3', bare: 1, c: '#c8b4ff', len: 7, say: ['Some people carry a hat. Some people carry a name.'] }] },
   execution: { open: 'The news took one day to reach every sea.', title: 'Seven days', small: 'Portgas D. Ace will be executed at Marineford', acts: [
     { scene: 'stand', k: 'luffy1', bare: 1, c: '#ffd9a0', len: 8, say: ['The same stairs. The same crowd. A different name on the paper.', 'The strongest man in the world read it twice, and told his sons to turn the ships around.'] },
     { scene: 'dark', k: 'luffy3', c: '#ffb04a', len: 8, say: ['And on an island where no man is allowed, a boy in a straw hat watched a piece of paper burn.'] }] },
@@ -186,7 +203,7 @@ export async function showcase({ shop = () => { }, still = false, only } = {}) {
     for (const [i, a] of moving.entries()) { if (gone) break; const c = card(a.k), n = $('.sw-n'); n.className = 'sw-n ' + (PUT[a.scene][4] > 0 ? 'l' : 'r'); n.style.setProperty('--c', a.c); n.style.setProperty('--fit', Math.min(1, 6.4 / c.name.length)); n.innerHTML = `<em>${a.role}</em><strong>${c.name}</strong><p>${a.say}</p><span style="--r:${RC[c.rarity]}">${c.rarity}</span>`; let cut = false, t1 = 0, last = 0, slow = 0; await new Promise(done => { next = () => { cut = true; done() }; const tick = now => { if (cut) return; t1 ||= now; if (last && now - last > 34 && ++slow === 10) st.lower(); last = now; const t = (now - t1) / 1000; if (t >= A) return done(); st.size(); st.draw(i, t); raf = requestAnimationFrame(tick) }; raf = requestAnimationFrame(tick) }); cancelAnimationFrame(raf) }
     $('.sw-n').innerHTML = ''; st.end(); next = null; for (const k of stars) if (!gone) { o.classList.add('dark'); await intro(k).catch(() => { }) } } catch (e) { console.warn('showcase', e.message) }
   // the whole batch goes up on the board
-  if (only) return close(); mark(); next = null; o.classList.add('end'); o.classList.remove('dark'); o.innerHTML = `<div class="sw-b"><h2><small>${BATCH.small}</small>${BATCH.title}</h2><div class="sw-p">${[...BATCH.acts].reverse().sort((a, b) => !!WHO[b.k] - !!WHO[a.k]).map((a, i) => `<figure style="--i:${i};--a:${[-2.2, 1.6, -1.2, 2.3, -1.7][i % 5]}deg"><img src="cards/${a.k}.webp?v=6b1ef766" alt="${card(a.k).name}, ${card(a.k).rarity}" draggable="false"></figure>`).join('')}</div><div class="sw-go"><button class="go" data-shop>Find them in the Shop</button><button class="sw-x" data-x>Close</button>${still ? '' : '<button class="sw-x" data-re>Watch again</button>'}</div></div>`
+  if (only) return close(); mark(); next = null; o.classList.add('end'); o.classList.remove('dark'); o.innerHTML = `<div class="sw-b"><h2><small>${BATCH.small}</small>${BATCH.title}</h2><div class="sw-p">${[...BATCH.acts].reverse().sort((a, b) => !!WHO[b.k] - !!WHO[a.k]).map((a, i) => `<figure style="--i:${i};--a:${[-2.2, 1.6, -1.2, 2.3, -1.7][i % 5]}deg"><img src="cards/${a.k}.webp?v=6b1f0192" alt="${card(a.k).name}, ${card(a.k).rarity}" draggable="false"></figure>`).join('')}</div><div class="sw-go"><button class="go" data-shop>Find them in the Shop</button><button class="sw-x" data-x>Close</button>${still ? '' : '<button class="sw-x" data-re>Watch again</button>'}</div></div>`
   if (still) o.classList.add('still'); o.querySelector('[data-shop]').focus(); o.onclick = e => { const b = e.target.closest('button'); if (!b) return; if ('shop' in b.dataset) { close(); shop() } else if ('x' in b.dataset) close(); else { removeEventListener('keydown', key, true); o.remove(); running = false; showcase({ shop, still }) } } }
 // one frozen frame of one scene, for design checks. scene = its name
 export async function peek(scene, t, w, h, bare) { const a = SOLO.find(a => a.scene === scene) || { k: 'enel1', scene, c: '#6fd8ff' }, s = await (peek[scene + !!bare] ||= studio([a], bare)); s.cv.width = w; s.cv.height = h; s.draw(0, t); const d = document.createElement('canvas'); d.width = w; d.height = h; d.getContext('2d').drawImage(s.cv, 0, 0); return d }

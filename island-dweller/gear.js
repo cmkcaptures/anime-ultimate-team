@@ -1,8 +1,8 @@
-// Gear: what every piece is, what it does, and who wears it. Pictures are cards/gear/<id>.webp?v=6b1ef766, the Armoury page is armoury.js.
+// Gear: what every piece is, what it does, and who wears it. Pictures are cards/gear/<id>.webp?v=6b1f0192, the Armoury page is armoury.js.
 // Up to three pieces a card, any piece in any slot. Saved as id_armoury { items: { id: { b, l, s } }, eq: { card: [id, id, id] }, scrap, n }
-import { card, person } from './roster.js?v=6b1ef766'
-import { KITS } from './kits.js?v=6b1ef766'
-import { has } from './owned.js?v=6b1ef766'
+import { card, people } from './roster.js?v=6b1f0192'
+import { KITS } from './kits.js?v=6b1f0192'
+import { has } from './owned.js?v=6b1f0192'
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem('id_' + k)) ?? d } catch { return d } }
 export const STATS = { pow: 'Power', hp: 'Health', def: 'Defence', spd: 'Speed', tec: 'Technique' }
 // t: how many extra lines, the main stat, the price of one level, rerolling, and the Scrap you get back
@@ -113,7 +113,7 @@ export const save = write
 export function fullSet() { const s = store(), had = new Set([...(s.all || []), ...Object.values(s.items).map(i => i.b)]), n = Object.keys(GEAR).filter(b => !had.has(b)); if (!n.length) return 0; for (const b of n) s.items['g' + ++s.n] = { b, l: 0, s: roll3(GEAR[b].t, Math.random), new: 1 }; s.all = Object.keys(GEAR); write(s); return n.length }
 const ORDER = ['Common', 'Rare', 'Epic', 'Legendary', 'Supreme']
 // why this card cannot wear it, or ''
-export function refuse(k, b) { const g = GEAR[b], c = card(k), o = g.on; if (o && !((o.side && c.side === o.side) || (o.tag && (KITS[k].tags || []).includes(o.tag)) || (o.who && o.who.includes(person(k))) || (o.fruit && KITS[k].fruit))) return `Only for ${o.n}`; const need = TIER[g.t].need; return need && !g.sig && ORDER.indexOf(c.rarity) < ORDER.indexOf(need) ? `${TIER[g.t].n} needs ${need === 'Epic' ? 'an Epic' : 'a Legendary'} card or better` : '' }
+export function refuse(k, b) { const g = GEAR[b], c = card(k), o = g.on; if (o && !((o.side && c.side === o.side) || (o.tag && (KITS[k].tags || []).includes(o.tag)) || (o.who && o.who.some(q => people(k).includes(q))) || (o.fruit && KITS[k].fruit))) return `Only for ${o.n}`; const need = TIER[g.t].need; return need && !g.sig && ORDER.indexOf(c.rarity) < ORDER.indexOf(need) ? `${TIER[g.t].n} needs ${need === 'Epic' ? 'an Epic' : 'a Legendary'} card or better` : '' }
 // everything one card gets from its pieces, added up: { pow, hp, dmg, cut ... }
 export function worn(k, s = store()) { const o = {}; for (const u of s.eq[k] || []) { const it = s.items[u]; if (!it || refuse(k, it.b)) continue; const g = GEAR[it.b], put = (q, v) => { o[q] = (o[q] || 0) + v }; put(g.m, mainOf(it)); for (const q in g.fx) put(q, g.fx[q]); for (const x of it.s) put(...lineOf(it, x)) } return o }
 export const wornBy = ks => { const s = store(); return Object.fromEntries(ks.filter(Boolean).map(k => [k, worn(k, s)]).filter(([, o]) => Object.keys(o).length)) }
@@ -141,4 +141,4 @@ const kindOf = b => { const g = GEAR[b]; return g.sig ? `Made for ${g.on.n}` : g
 export const kind = kindOf
 // a line for the result screen, or nothing
 export const drop = want => { const g = find(want); return g ? [['Gear: ' + GEAR[g.b].n, 0, 0, kindOf(g.b)]] : [] }
-export const gearPic = b => `<img class="gp" src="cards/gear/${b}.webp?v=6b1ef766" width="240" height="240" alt="" draggable="false" loading="lazy" decoding="async">`
+export const gearPic = b => `<img class="gp" src="cards/gear/${b}.webp?v=6b1f0192" width="240" height="240" alt="" draggable="false" loading="lazy" decoding="async">`

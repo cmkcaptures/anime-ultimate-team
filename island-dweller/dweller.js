@@ -1,20 +1,20 @@
 // Three sheets about you: your wanted poster and rank, the treasure map you piece together, and the morning newspaper.
-import { scenes, setScenes } from './ui.js?v=6b1ef766'
-import { fame, RANKS, rankOf, beli, promote, set, solved, PIECES, day } from './fame.js?v=6b1ef766'
-import { state, save, load } from './purse.js?v=6b1ef766'
-import { openIsle, chartIsle, HIDDEN } from './bag.js?v=6b1ef766'
-import { bossOn, today } from './boss.js?v=6b1ef766'
-import { active } from './crew.js?v=6b1ef766'
-import { CARDS, card } from './roster.js?v=6b1ef766'
-import { has } from './owned.js?v=6b1ef766'
-import { POSE } from './poses.js?v=6b1ef766'
-import { BATCH } from './show.js?v=6b1ef766'
-import { ISLANDS, settled } from './story.js?v=6b1ef766'
-import { moments, standing, flags, FLAG } from './world.js?v=6b1ef766'
+import { scenes, setScenes } from './ui.js?v=6b1f0192'
+import { fame, RANKS, rankOf, beli, promote, set, solved, PIECES, day } from './fame.js?v=6b1f0192'
+import { state, save, load } from './purse.js?v=6b1f0192'
+import { openIsle, chartIsle, HIDDEN } from './bag.js?v=6b1f0192'
+import { bossOn, today } from './boss.js?v=6b1f0192'
+import { active } from './crew.js?v=6b1f0192'
+import { CARDS, card } from './roster.js?v=6b1f0192'
+import { has } from './owned.js?v=6b1f0192'
+import { POSE } from './poses.js?v=6b1f0192'
+import { BATCH } from './show.js?v=6b1f0192'
+import { ISLANDS, settled } from './story.js?v=6b1f0192'
+import { moments, standing, flags, FLAG, did } from './world.js?v=6b1f0192'
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches
 const mine = () => { const s = fame(); return has(s.p) ? s.p : active().find(Boolean) || 'luffy1' }
 // a card's cutout, framed on the face. z = how much room around the head
-const shot = (k, z = 2.1) => { const [x, y, w] = POSE[k].face, q = 100 / (w * z); return `<i class="dw-shot"><img src="cards/f_${k}.webp?v=6b1ef766" alt="" style="width:${q}%;left:${50 - x * q}%" onload="this.style.top=46-${y * q}*this.naturalHeight/this.naturalWidth*this.parentNode.clientWidth/this.parentNode.clientHeight+'%'"></i>` }
+const shot = (k, z = 2.1) => { const [x, y, w] = POSE[k].face, q = 100 / (w * z); return `<i class="dw-shot"><img src="cards/f_${k}.webp?v=6b1f0192" alt="" style="width:${q}%;left:${50 - x * q}%" onload="this.style.top=46-${y * q}*this.naturalHeight/this.naturalWidth*this.parentNode.clientWidth/this.parentNode.clientHeight+'%'"></i>` }
 let up = null
 function sheet(cls, label, html, done) { up?.(); const back = document.activeElement, o = document.createElement('div'); o.className = 'dw ' + cls; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', label); o.innerHTML = html; document.body.append(o)
   const key = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); shut() } if (e.key === 'Tab') { const b = [...o.querySelectorAll('button:not([disabled]),a')]; if (!b.length) return; e.preventDefault(); b[(b.indexOf(document.activeElement) + (e.shiftKey ? b.length - 1 : 1)) % b.length].focus() } }
@@ -70,7 +70,7 @@ const SMALL = [['Weather', 'Sun in the morning, snow by noon, and a sea king aft
 export const newPaper = () => { try { return localStorage.getItem('id_paper') !== today() } catch { return false } }
 export function paper({ go = () => { }, done } = {}) { const f = fame(), d = new Date(), no = Math.round(Date.parse(today() + 'T00:00:00Z') / 864e5); let last = ''; try { last = localStorage.getItem('id_paper_prev') || ''; if (newPaper()) { last = localStorage.getItem('id_paper') || ''; localStorage.setItem('id_paper_prev', last); localStorage.setItem('id_paper', today()) } } catch { }
   const fresh = f.log.filter(x => x.d >= last), top = [...fresh].sort((a, b) => b.b - a.b)[0], sum = fresh.reduce((a, x) => a + x.b, 0), k = mine(), boss = bossOn(today()), b = card(boss.k), isle = ISLANDS.find((_, i) => !settled(i, 0)), q = QUIET[no % QUIET.length], sm = [0, 3, 5].map(i => SMALL[(no * 3 + i) % SMALL.length]), star = BATCH.acts.at(-1).k, r = RANKS[rankOf(f.b)][0]
-  const head = top ? top.t : q[0], body = top ? `The pirate known only as Island Dweller has struck again. ${fresh.length > 1 ? `Marines count ${fresh.length} separate attacks since our last edition` : 'It is the only attack Marines will confirm'}, and have raised the bounty by ${beli(sum)}.` : q[1], more = top ? [`"We had them surrounded," said one Marine captain, from inside a barrel. "Then they noticed."`, `"I do not read the papers," said one Marine captain. "I am in them quite enough this week."`, `"They were polite about it," said one witness. "That was the worst part."`][no % 3] : `Anyone who sees Island Dweller is asked not to wave. It only encourages them.`
+  const aft = did('saved') ? ['Where is Fire Fist Ace?', 'The Navy says it knows exactly where Portgas D. Ace is. It has asked anyone who sees him to write in. A fisherman reports a man on fire buying nine lunches and falling asleep in the last one.'] : did('ash') ? ['Flowers on a quiet island', 'Nobody will say who put them there. There are two graves now, facing the sea. Someone has left an orange hat, and someone else comes every morning to make sure that the wind has not taken it.'] : null, qq = aft && no % 2 ? aft : q, head = top ? top.t : qq[0], body = top ? `The pirate known only as Island Dweller has struck again. ${fresh.length > 1 ? `Marines count ${fresh.length} separate attacks since our last edition` : 'It is the only attack Marines will confirm'}, and have raised the bounty by ${beli(sum)}.` : qq[1], more = top ? [`"We had them surrounded," said one Marine captain, from inside a barrel. "Then they noticed."`, `"I do not read the papers," said one Marine captain. "I am in them quite enough this week."`, `"They were polite about it," said one witness. "That was the worst part."`][no % 3] : `Anyone who sees Island Dweller is asked not to wave. It only encourages them.`
   const { o } = sheet('dw-n', 'The morning paper', `<article class="np"><header><span>No. ${no.toLocaleString('en-GB')}</span><span>${d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</span><span>Price: 100 beli</span></header><h1>World Economy News</h1>
     <section class="np-a"><h2>${head}</h2><div class="np-c"><figure class="np-f">${shot(k, 3)}<figcaption>${card(k).name}, seen sailing with Island Dweller.</figcaption></figure><div><p class="np-l">${body}</p><p>${more}</p><button class="np-w" data-o="fame"><small>Current bounty</small><b>${beli(f.b)}</b><em>${r}</em></button></div></div></section>
     <div class="np-b"><button data-o="battle"><figure>${shot(boss.k, 2.4)}</figure><h3>${b.name} spotted at sea</h3><p>"${boss.say}" Boats are advised to stay home until midnight.</p></button>${isle ? `<button data-o="voyage"><h3>Trouble at ${isle.n}</h3><p>${isle.tx}</p></button>` : ''}<button data-o="shop"><figure>${shot(star, 2.4)}</figure><h3>New posters printed</h3><p>${BATCH.acts.map(a => card(a.k).name).slice(0, -1).join(', ')} and ${card(star).name} are up on the wall.</p></button></div>

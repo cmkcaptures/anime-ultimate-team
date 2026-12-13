@@ -1,10 +1,10 @@
-import { PRIZE, BIG, fromMap, closeIsle } from './bag.js?v=6b1ef766'
-import { mark, cleared, won as wonAt, LOOT, ISLANDS } from './story.js?v=6b1ef766'
-import { gain } from './owned.js?v=6b1ef766'
-import { open, earn, worth, piece, beli, PIECES } from './fame.js?v=6b1ef766'
-import { card } from './roster.js?v=6b1ef766'
-import { drop } from './gear.js?v=6b1ef766'
-import { remember } from './world.js?v=6b1ef766'
+import { PRIZE, BIG, fromMap, closeIsle } from './bag.js?v=6b1f0192'
+import { mark, cleared, won as wonAt, LOOT, ISLANDS } from './story.js?v=6b1f0192'
+import { gain } from './owned.js?v=6b1f0192'
+import { open, earn, worth, piece, beli, PIECES } from './fame.js?v=6b1f0192'
+import { card } from './roster.js?v=6b1f0192'
+import { drop } from './gear.js?v=6b1f0192'
+import { remember } from './world.js?v=6b1f0192'
 // Coins and gems, saved on this device, plus what a fight pays. Every page shares this.
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem('id_' + k)) ?? d } catch { return d } }, write = (k, v) => { try { localStorage.setItem('id_' + k, JSON.stringify(v)) } catch { } }
 const num = (v, d) => Number.isFinite(v) && v >= 0 ? Math.floor(v) : d
@@ -27,7 +27,7 @@ export function pay(foe, lvl, won) { load(); open(); const out = []; if (!won) o
 const firstClear = (i, l) => [0, 1, 2].every(q => q === l || !cleared(i, q))
 // lost = the story's losing ending was just played: the world remembers that one instead
 export function payVoyage(i, f, l, won, lost) { load(); open(); const out = [], turn = (won || lost) && f === ISLANDS[i].fights.length - 1 && remember(i, lost); if (!won) out.push(['For trying', PAY.lose, 0]); else if (mark(i, f, l)) { const I0 = ISLANDS[i]; out.push(['First win', LOOT.coins[l], 0], ['First win bonus', 0, LOOT.gems[l]]); if (!cleared(i, l)) out.push(...drop([{ B: 45, S: 10 }, { B: 20, S: 35, G: 3 }, { S: 40, G: 12 }][l])); if (cleared(i, l)) { out.push(['Island cleared', 0, LOOT.island[l]], ...drop([{ S: 100 }, { G: 100 }, { U: 60, E: 40 }][l])); const I = ISLANDS[i]; if (firstClear(i, l)) { if (I.bonus) out.push([`${I.n} is saved`, 0, I.bonus]); if (I.gift) { const g = gain([I.gift])[0]; out.push([`${card(I.gift).name} ${g.fresh ? 'joins you' : 'again, a spare copy'}`, g.coins, 0]) } } } out.push(...glory(cleared(i, l) ? lost && I0.sad || I0.news || `${I0.n} falls to Island Dweller` : `Uproar at ${I0.n}`, worth(i, l), .6)) } else out.push(['Win', LOOT.again[l], 0], ...drop([{ B: 14, S: 3 }, { B: 10, S: 10, G: 1 }, { S: 18, G: 3 }][l]), ...glory(turn ? lost && ISLANDS[i].sad || ISLANDS[i].news : '', [.2, .4, .8][l] * M, .2)); if (turn) out.push(['The world will remember this', 0, 0, ''])
-  for (const [, c, g] of out) { state.coins += c; state.gems += g } if (lost) for (const x of out) x[0] = /First win$/.test(x[0]) ? 'The end of Banaro' : /First win bonus/.test(x[0]) ? 'First time bonus' : /is saved$/.test(x[0]) ? 'Story finished' : x[0]; save(); return out }
+  for (const [, c, g] of out) { state.coins += c; state.gems += g } if (lost) for (const x of out) x[0] = /First win$/.test(x[0]) ? i === 59 ? 'One second too late' : `The end of ${ISLANDS[i].n}` : /First win bonus/.test(x[0]) ? 'First time bonus' : /is saved$/.test(x[0]) ? 'Story finished' : x[0]; save(); return out }
 // the Blackbeard event fight: each difficulty pays big once, then a little
 export const DUEL = { gems: [200, 400, 800], coins: [20000, 40000, 80000], again: [3000, 6000, 12000] }
 export const duels = () => read('duel', {})
@@ -35,8 +35,11 @@ export function payDuel(l, won) { load(); open(); const s = duels(), out = []; i
 // Whitebeard at full strength, the Marineford event fight. Kept in the same save as w0, w1, w2
 export function payKing(l, won) { load(); open(); const s = duels(), out = []; if (!won) out.push(['For trying', PAY.lose, 0]); else if (!s['w' + l]) { s['w' + l] = 1; write('duel', s); out.push(['Whitebeard beaten', DUEL.coins[l], DUEL.gems[l]], ...drop([{ G: 100 }, { E: 100 }, { U: 100 }][l]), ...glory('Island Dweller trades blows with Whitebeard', [60, 120, 240][l] * M, 1)) } else out.push(['Win', DUEL.again[l], 0], ...drop([{ S: 20 }, { S: 25, G: 3 }, { S: 20, G: 8, E: 1 }][l]), ...glory('', [.4, .8, 1.6][l] * M, .2)); for (const [, c, g] of out) { state.coins += c; state.gems += g } save(); return out }
 // ---- the war bar: every Marineford fight you win, on every difficulty, pushes Whitebeard's side forward once
-const WAR = [44, 49]
-export const FRONT = [{ at: 2, gems: 50, coins: 10000 }, { at: 5, gems: 100, coins: 20000 }, { at: 8, gems: 150, coins: 30000, w: { G: 100 } }, { at: 12, gems: 200, coins: 40000 }, { at: 16, gems: 300, coins: 60000, w: { E: 100 } }, { at: 24, gems: 800, coins: 150000, w: { U: 100 } }]
+// Pick Your Side: sw and sm = how far you are on each side
+export const SPOILS = [{ gems: 100, coins: 20000 }, { gems: 150, coins: 30000 }, { gems: 200, coins: 40000, w: { G: 100 } }, { gems: 300, coins: 60000, w: { E: 100 } }, { gems: 600, coins: 120000, w: { U: 100 } }]
+export function paySide(s, f, won) { load(); open(); const d = duels(), k = 's' + s, out = [], P = SPOILS[f]; if (!won) out.push(['For trying', PAY.lose, 0]); else if ((d[k] | 0) === f) { d[k] = f + 1; write('duel', d); out.push(['First win', P.coins, P.gems], ...(P.w ? drop(P.w) : []), ...glory(f === 4 ? s === 'm' ? 'Island Dweller seen in a Marine coat' : 'Island Dweller breaks the Marine line' : '', [8, 12, 18, 30, 90][f] * M, .6)) } else out.push(['Win', 5000, 0], ...drop({ S: 22, G: 3 }), ...glory('', .6 * M, .2)); for (const [, c, g] of out) { state.coins += c; state.gems += g } save(); return out }
+const WAR = [44, 61]
+export const FRONT = [{ at: 2, gems: 50, coins: 10000 }, { at: 5, gems: 100, coins: 20000 }, { at: 8, gems: 150, coins: 30000, w: { G: 100 } }, { at: 12, gems: 200, coins: 40000 }, { at: 16, gems: 300, coins: 60000, w: { E: 100 } }, { at: 24, gems: 800, coins: 150000, w: { U: 100 } }, { at: 34, gems: 300, coins: 60000, w: { G: 100 } }, { at: 46, gems: 400, coins: 80000, w: { E: 100 } }, { at: 58, gems: 500, coins: 100000, w: { E: 100 } }, { at: 72, gems: 1200, coins: 200000, w: { U: 100 } }]
 export const war = () => { let n = 0, all = 0; for (let i = WAR[0]; i < WAR[1]; i++) { all += ISLANDS[i].fights.length * 3; for (const l of [0, 1, 2]) n += wonAt(i, l) } const got = duels().war | 0; return { n, all, got, due: FRONT.filter((s, i) => i >= got && n >= s.at).length } }
 export function payWar() { const { got, due } = war(), out = []; if (!due) return out; load(); const s = duels(); s.war = got + due; write('duel', s); for (const x of FRONT.slice(got, got + due)) { state.coins += x.coins; state.gems += x.gems; out.push([x.coins, x.gems, x.w ? drop(x.w)[0]?.[0] || '' : '']) } save(); return out }
 // a hidden island pays once, then it is gone

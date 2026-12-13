@@ -47,6 +47,11 @@ export const POSE = {
   whitebeard1: { face: [.67, .4, .2], focus: [.5, .42, .8], dir: 'r' },
   marco1: { face: [.63, .15, .2], focus: [.5, .4, .9], dir: 'l' },
   jinbe1: { face: [.44, .36, .24], focus: [.55, .5, .85], dir: 'r' },
+  akainu1: { face: [.57, .17, .26], focus: [.45, .45, .9], dir: 'l' },
+  brothers1: { face: [.37, .38, .3], focus: [.5, .45, .9], dir: 'r' },
+  sengoku1: { face: [.46, .18, .14], focus: [.5, .4, .8], dir: 'l' },
+  garp2: { face: [.4, .22, .16], focus: [.55, .45, .75], dir: 'r' },
+  ivankov1: { face: [.53, .67, .42], focus: [.5, .65, .95], dir: 'r' },
   killer1: { face: [.49, .47, .24, 0.8125], focus: [.49, .4, .85], dir: 'r' },
   usopp1: { face: [.4, .27, .62], focus: [.64, .55, .5], dir: 'l', w: 650, top: 96, cx: .5 }
 }
