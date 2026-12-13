@@ -1,7 +1,8 @@
 // Every card in the game. Cards, Crew and Shop all read this one list.
 // { k: 'luffy1', name: 'Luffy', side: 'Pirates' | 'Marines' | 'Revolutionaries', rarity: 'Common' | 'Rare' | 'Epic' | 'Legendary' | 'Supreme' }
-// The images are cards/<k>.webp?v=6b1eea12 and cards/s_<k>.webp?v=6b1eea12, made by bake.html. The old 23 are in old/.
+// The images are cards/<k>.webp?v=6b1ef766 and cards/s_<k>.webp?v=6b1ef766, made by bake.html. The old 23 are in old/.
 export const CARDS = [
+  { k: 'whitebeard1', name: 'Whitebeard', side: 'Pirates', rarity: 'Supreme', color: 'purple' },
   { k: 'ace2', name: 'Ace, Fire Fist', side: 'Pirates', rarity: 'Supreme', color: 'red' },
   { k: 'ace1', name: 'Ace', side: 'Pirates', rarity: 'Legendary', color: 'red' },
   { k: 'enel1', name: 'Enel', side: 'Pirates', rarity: 'Legendary', color: 'yellow' },
@@ -25,6 +26,8 @@ export const CARDS = [
   { k: 'aokiji1', name: 'Aokiji', side: 'Marines', rarity: 'Epic', color: 'blue' },
   { k: 'kuma1', name: 'Kuma', side: 'Pirates', rarity: 'Epic', color: 'blue' },
   { k: 'brook1', name: 'Brook', side: 'Pirates', rarity: 'Epic', color: 'blue' },
+  { k: 'marco1', name: 'Marco', side: 'Pirates', rarity: 'Epic', color: 'blue' },
+  { k: 'jinbe1', name: 'Jinbe', side: 'Pirates', rarity: 'Epic', color: 'red' },
   { k: 'shiryu1', name: 'Shiryu', side: 'Marines', rarity: 'Epic', color: 'red' },
   { k: 'bonclay1', name: 'Bon Clay', side: 'Pirates', rarity: 'Epic', color: 'blue' },
   { k: 'buggy2', name: 'Buggy, Jailbreak', side: 'Pirates', rarity: 'Epic', color: 'green' },
@@ -47,7 +50,8 @@ export const CARDS = [
   { k: 'usopp1', name: 'Usopp', side: 'Pirates', rarity: 'Common', color: 'green' }]
 // { top: 'luffy', art: 'luffy', title: '', text: '', color: '#e0452f', pos: '50% 30%', say: '' }
 // leave top out for a general banner where nobody is featured
-export const BANNERS = [{ top: 'ace2', art: 'ace2', title: 'Fire Fist', text: 'The first Supreme. Half of the Supremes in here are Ace, and one is guaranteed within 100 recruits.', color: '#ff6a1c', pos: '50% 42%', say: 'Mind the awnings. Mind the rug. Mind ME!' },
+export const BANNERS = [{ top: 'whitebeard1', art: 'whitebeard1', title: 'The Strongest Man', text: 'Half of the Supremes in here are Whitebeard, and one is guaranteed within 100 recruits.', color: '#a76bff', pos: '50% 34%', say: 'The shelves are shaking. He is only breathing.' },
+  { top: 'ace2', art: 'ace2', title: 'Fire Fist', text: 'Half of the Supremes in here are Ace, and one is guaranteed within 100 recruits.', color: '#ff6a1c', pos: '50% 42%', say: 'Mind the awnings. Mind the rug. Mind ME!' },
   { top: 'magellan1', art: 'magellan1', title: 'Impel Down', text: 'At least half of the Legendaries in here are Magellan.', color: '#c04dff', pos: '50% 14%', say: 'He asked for the bathroom. That was four hours ago.' },
   { top: 'luffy3', art: 'luffy3', title: 'Not Yet', text: 'At least half of the Legendaries in here are this Luffy.', color: '#ffb02a', pos: '50% 24%', say: 'I watched him get knocked out twice. He paid both times.' },
   { top: 'moria1', art: 'moria1', title: 'Thriller Bark', text: 'At least half of the Legendaries in here are Gecko Moria.', color: '#b06bff', pos: '50% 32%', say: 'Count your shadow on the way out. Count it twice.' },

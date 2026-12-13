@@ -1,7 +1,8 @@
 // Accounts: the same sign-in as the other games on the site. Progress is saved in users/{uid}.island.
 // That document also holds the other games' saves, so every write here MUST merge.
-import { sync, dirty, wipe, snap, meta, gifted } from './sync.js?v=6b1eea12'
-import * as G from './grants.js?v=6b1eea12'
+import { sync, dirty, wipe, snap, meta, gifted } from './sync.js?v=6b1ef766'
+import * as G from './grants.js?v=6b1ef766'
+import { fullSet } from './gear.js?v=6b1ef766'
 const CFG = { apiKey: 'AIzaSyD2OippaOLK4UXtVO_1c3iTG4UERRBE8Yk', authDomain: 'animetcg-533c0.firebaseapp.com', projectId: 'animetcg-533c0', storageBucket: 'animetcg-533c0.firebasestorage.app', messagingSenderId: '937728200329', appId: '1:937728200329:web:41d901793aca433bec8058' } // public web config, same as the site's config.js
 const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/', $ = s => document.querySelector(s)
 let A, F, auth, db, user = null, name = '', state = 'off', opt = {}, running = null, boot = null, box = null
@@ -12,7 +13,7 @@ const start = () => boot ||= (async () => { const [{ initializeApp }, a, f] = aw
 const back = () => { const ref = F.doc(db, 'users', user.uid); return { uid: user.uid,
   async read() { const d = (await F.getDocFromServer(ref)).data(); return d?.island ? { save: JSON.parse(d.island), at: d.islandSavedAt || 0 } : null },
   write: (s, at, base) => F.runTransaction(db, async tx => { const d = await tx.get(ref), v = d.data(); if ((v?.islandSavedAt || 0) !== base) throw Object.assign(new Error('newer'), { code: 'newer' }); tx.set(ref, { island: JSON.stringify(s), islandSavedAt: at, ...(v ? {} : { playerGrantRevision: 0 }) }, { merge: true }) }) } }
-const go = () => running ||= (async () => { if (!user) return; set('busy'); try { const r = await sync(back(), { ask: choose, busy: opt.busy }); set(r === 'later' ? 'late' : 'ok'); if (r === 'loaded') return location.reload(); if (r === 'saved' && !opt.busy) await gifts() } catch (e) { console.warn('save', e.code || e.message); set('fail') } })().finally(() => { running = null })
+const go = () => running ||= (async () => { if (!user) return; set('busy'); try { const r = await sync(back(), { ask: choose, busy: opt.busy }); set(r === 'later' ? 'late' : 'ok'); if (r === 'loaded') return location.reload(); if (r === 'saved' && !opt.busy) { if (boss && !box) { const n = fullSet(); if (n) { await sync(back(), { ask: choose, busy: true }); const b = open('gift', 'You have a delivery', `<p>Every piece of gear in the game.</p><ul class="gr-l got"><li><b>${n} new pieces</b><span>In your Armoury</span></li></ul><button class="go" data-x>Take it</button>`); b.addEventListener('click', e => { if (e.target.closest('[data-x]') || e.target === b) location.reload() }); return } } await gifts() } } catch (e) { console.warn('save', e.code || e.message); set('fail') } })().finally(() => { running = null })
 // anything Aspext sent, collected once per visit and once each time you come back to the page
 let looked = 0, boss = false
 async function gifts() { if (Date.now() - looked < 60000 || box || dirty()) return; looked = Date.now(); let got = []; try { got = await G.claim(F, db, user, { at: () => meta().at || 0, snap, done: (at, save, r) => gifted(user.uid, at, save, s => G.give(s, r)) }) } catch (e) { console.warn('gifts', e.code || e.message) } if (got.length) { const b = open('gift', 'You have a delivery', `<p>Aspext sent you something.</p><ul class="gr-l got">${got.map(r => `<li><b>${G.name(r)}</b></li>`).join('')}</ul><button class="go" data-x>Take it</button>`); b.addEventListener('click', e => { if (e.target.closest('[data-x]') || e.target === b) location.reload() }) } }

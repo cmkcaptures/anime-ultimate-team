@@ -1,10 +1,10 @@
-import { PRIZE, BIG, fromMap, closeIsle } from './bag.js?v=6b1eea12'
-import { mark, cleared, LOOT, ISLANDS } from './story.js?v=6b1eea12'
-import { gain } from './owned.js?v=6b1eea12'
-import { open, earn, worth, piece, beli, PIECES } from './fame.js?v=6b1eea12'
-import { card } from './roster.js?v=6b1eea12'
-import { drop } from './gear.js?v=6b1eea12'
-import { remember } from './world.js?v=6b1eea12'
+import { PRIZE, BIG, fromMap, closeIsle } from './bag.js?v=6b1ef766'
+import { mark, cleared, won as wonAt, LOOT, ISLANDS } from './story.js?v=6b1ef766'
+import { gain } from './owned.js?v=6b1ef766'
+import { open, earn, worth, piece, beli, PIECES } from './fame.js?v=6b1ef766'
+import { card } from './roster.js?v=6b1ef766'
+import { drop } from './gear.js?v=6b1ef766'
+import { remember } from './world.js?v=6b1ef766'
 // Coins and gems, saved on this device, plus what a fight pays. Every page shares this.
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem('id_' + k)) ?? d } catch { return d } }, write = (k, v) => { try { localStorage.setItem('id_' + k, JSON.stringify(v)) } catch { } }
 const num = (v, d) => Number.isFinite(v) && v >= 0 ? Math.floor(v) : d
@@ -32,5 +32,12 @@ export function payVoyage(i, f, l, won, lost) { load(); open(); const out = [], 
 export const DUEL = { gems: [200, 400, 800], coins: [20000, 40000, 80000], again: [3000, 6000, 12000] }
 export const duels = () => read('duel', {})
 export function payDuel(l, won) { load(); open(); const s = duels(), out = []; if (!won) out.push(['For trying', PAY.lose, 0]); else if (!s[l]) { s[l] = 1; write('duel', s); out.push(['The darkness beaten', DUEL.coins[l], DUEL.gems[l]], ...drop([{ G: 100 }, { E: 100 }, { U: 100 }][l]), ...glory('Blackbeard driven off by Island Dweller', [40, 80, 160][l] * M, 1)) } else out.push(['Win', DUEL.again[l], 0], ...drop([{ S: 20 }, { S: 25, G: 3 }, { S: 20, G: 8, E: 1 }][l]), ...glory('', [.4, .8, 1.6][l] * M, .2)); for (const [, c, g] of out) { state.coins += c; state.gems += g } save(); return out }
+// Whitebeard at full strength, the Marineford event fight. Kept in the same save as w0, w1, w2
+export function payKing(l, won) { load(); open(); const s = duels(), out = []; if (!won) out.push(['For trying', PAY.lose, 0]); else if (!s['w' + l]) { s['w' + l] = 1; write('duel', s); out.push(['Whitebeard beaten', DUEL.coins[l], DUEL.gems[l]], ...drop([{ G: 100 }, { E: 100 }, { U: 100 }][l]), ...glory('Island Dweller trades blows with Whitebeard', [60, 120, 240][l] * M, 1)) } else out.push(['Win', DUEL.again[l], 0], ...drop([{ S: 20 }, { S: 25, G: 3 }, { S: 20, G: 8, E: 1 }][l]), ...glory('', [.4, .8, 1.6][l] * M, .2)); for (const [, c, g] of out) { state.coins += c; state.gems += g } save(); return out }
+// ---- the war bar: every Marineford fight you win, on every difficulty, pushes Whitebeard's side forward once
+const WAR = [44, 49]
+export const FRONT = [{ at: 2, gems: 50, coins: 10000 }, { at: 5, gems: 100, coins: 20000 }, { at: 8, gems: 150, coins: 30000, w: { G: 100 } }, { at: 12, gems: 200, coins: 40000 }, { at: 16, gems: 300, coins: 60000, w: { E: 100 } }, { at: 24, gems: 800, coins: 150000, w: { U: 100 } }]
+export const war = () => { let n = 0, all = 0; for (let i = WAR[0]; i < WAR[1]; i++) { all += ISLANDS[i].fights.length * 3; for (const l of [0, 1, 2]) n += wonAt(i, l) } const got = duels().war | 0; return { n, all, got, due: FRONT.filter((s, i) => i >= got && n >= s.at).length } }
+export function payWar() { const { got, due } = war(), out = []; if (!due) return out; load(); const s = duels(); s.war = got + due; write('duel', s); for (const x of FRONT.slice(got, got + due)) { state.coins += x.coins; state.gems += x.gems; out.push([x.coins, x.gems, x.w ? drop(x.w)[0]?.[0] || '' : '']) } save(); return out }
 // a hidden island pays once, then it is gone
 export function payHidden(won) { load(); open(); const P = fromMap() ? BIG : PRIZE, out = won ? [['Treasure', P.coins, P.gems]] : [['For trying', PAY.lose, 0]]; if (won) { closeIsle(); out.push(...drop({ S: 60, G: 40 }), ...glory('Treasure vanishes from secret island', 15 * M, 0)) } for (const [, c, g] of out) { state.coins += c; state.gems += g } save(); return out }

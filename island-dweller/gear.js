@@ -1,8 +1,8 @@
-// Gear: what every piece is, what it does, and who wears it. Pictures are cards/gear/<id>.webp?v=6b1eea12, the Armoury page is armoury.js.
+// Gear: what every piece is, what it does, and who wears it. Pictures are cards/gear/<id>.webp?v=6b1ef766, the Armoury page is armoury.js.
 // Up to three pieces a card, any piece in any slot. Saved as id_armoury { items: { id: { b, l, s } }, eq: { card: [id, id, id] }, scrap, n }
-import { card, person } from './roster.js?v=6b1eea12'
-import { KITS } from './kits.js?v=6b1eea12'
-import { has } from './owned.js?v=6b1eea12'
+import { card, person } from './roster.js?v=6b1ef766'
+import { KITS } from './kits.js?v=6b1ef766'
+import { has } from './owned.js?v=6b1ef766'
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem('id_' + k)) ?? d } catch { return d } }
 export const STATS = { pow: 'Power', hp: 'Health', def: 'Defence', spd: 'Speed', tec: 'Technique' }
 // t: how many extra lines, the main stat, the price of one level, rerolling, and the Scrap you get back
@@ -102,13 +102,15 @@ export const lineOf = (it, [k, v]) => [k, v * (1 + .04 * it.l)]
 // ---- the save
 const OLD = ['cutlass', 'coat', 'boots'], KEY = ['pow', 'def', 'spd']
 export function store() { const s = read('armoury', null), o = { items: {}, eq: {}, scrap: 0, n: 0 }
-  if (s && typeof s === 'object') { for (const [u, it] of Object.entries(s.items || {})) if (GEAR[it?.b]) o.items[u] = { b: it.b, l: Math.min(TOP, Math.max(0, it.l | 0)), s: (it.s || []).filter(x => LINE[x?.[0]] && x[1] > 0 && x[1] < .1), ...(it.f ? { f: 1 } : {}) }; for (const k in s.eq || {}) o.eq[k] = [0, 1, 2].map(i => o.items[s.eq[k]?.[i]] ? s.eq[k][i] : null); o.scrap = Math.max(0, s.scrap | 0); o.n = s.n | 0; return o }
+  if (s && typeof s === 'object') { for (const [u, it] of Object.entries(s.items || {})) if (GEAR[it?.b]) o.items[u] = { b: it.b, l: Math.min(TOP, Math.max(0, it.l | 0)), s: (it.s || []).filter(x => LINE[x?.[0]] && x[1] > 0 && x[1] < .1), ...(it.f ? { f: 1 } : {}) }; for (const k in s.eq || {}) o.eq[k] = [0, 1, 2].map(i => o.items[s.eq[k]?.[i]] ? s.eq[k][i] : null); o.scrap = Math.max(0, s.scrap | 0); o.n = s.n | 0; if (Array.isArray(s.all)) o.all = s.all; return o }
   // the first time: the old crew-wide cutlass, coat and boots turn into real pieces, three of each, already levelled
   const g = read('gear', {}); let any = 0; KEY.forEach((q, i) => { if (Number.isInteger(g[q]) && g[q] >= 0) for (let c = 0; c < 3; c++) { any = 1; o.items['g' + ++o.n] = { b: OLD[i], l: [1, 4, 7, 10][g[q]] ?? 1, s: roll3('B', Math.random) } } })
   if (!any) for (const b of OLD) o.items['g' + ++o.n] = { b, l: 0, s: roll3('B', Math.random) }
   write(o); return o }
 const write = s => localStorage.setItem('id_armoury', JSON.stringify(s))
 export const save = write
+// the Aspext account owns one of every piece, and gets new pieces as they are added. all = pieces already handed out, so scrapping one is final
+export function fullSet() { const s = store(), had = new Set([...(s.all || []), ...Object.values(s.items).map(i => i.b)]), n = Object.keys(GEAR).filter(b => !had.has(b)); if (!n.length) return 0; for (const b of n) s.items['g' + ++s.n] = { b, l: 0, s: roll3(GEAR[b].t, Math.random), new: 1 }; s.all = Object.keys(GEAR); write(s); return n.length }
 const ORDER = ['Common', 'Rare', 'Epic', 'Legendary', 'Supreme']
 // why this card cannot wear it, or ''
 export function refuse(k, b) { const g = GEAR[b], c = card(k), o = g.on; if (o && !((o.side && c.side === o.side) || (o.tag && (KITS[k].tags || []).includes(o.tag)) || (o.who && o.who.includes(person(k))) || (o.fruit && KITS[k].fruit))) return `Only for ${o.n}`; const need = TIER[g.t].need; return need && !g.sig && ORDER.indexOf(c.rarity) < ORDER.indexOf(need) ? `${TIER[g.t].n} needs ${need === 'Epic' ? 'an Epic' : 'a Legendary'} card or better` : '' }
@@ -139,4 +141,4 @@ const kindOf = b => { const g = GEAR[b]; return g.sig ? `Made for ${g.on.n}` : g
 export const kind = kindOf
 // a line for the result screen, or nothing
 export const drop = want => { const g = find(want); return g ? [['Gear: ' + GEAR[g.b].n, 0, 0, kindOf(g.b)]] : [] }
-export const gearPic = b => `<img class="gp" src="cards/gear/${b}.webp?v=6b1eea12" width="240" height="240" alt="" draggable="false" loading="lazy" decoding="async">`
+export const gearPic = b => `<img class="gp" src="cards/gear/${b}.webp?v=6b1ef766" width="240" height="240" alt="" draggable="false" loading="lazy" decoding="async">`

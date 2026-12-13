@@ -1,9 +1,9 @@
-import { card } from './roster.js?v=6b1eea12'
+import { card } from './roster.js?v=6b1ef766'
 // The Daily Boss: one boss a day, three tries, and the damage you do stays until midnight.
 // boost = strength, hp = health multiplier, both set by old/sim/boss.mjs. rule = how engine.js bends the fight for this boss.
-import { state, load, save, glory } from './purse.js?v=6b1eea12'
-import { drop } from './gear.js?v=6b1eea12'
-import { open } from './fame.js?v=6b1eea12'
+import { state, load, save, glory } from './purse.js?v=6b1ef766'
+import { drop } from './gear.js?v=6b1ef766'
+import { open } from './fame.js?v=6b1ef766'
 export const BOSSES = [
   { k: 'garp1', boost: 1.1, hp: 8.2, title: 'The Fist', rule: 'Iron fist', d: 'He has 20% more Power.', say: 'Bwahaha! Three tries? You will need the doughnuts after one.' },
   { k: 'luffy1', boost: 1.1, hp: 6.8, title: 'The Bottomless Stomach', rule: 'Meat break', d: 'He heals 2% of his health every turn.', say: 'I just ate! Come on, hit me!' },
@@ -29,16 +29,19 @@ export const BOSSES = [
   { k: 'blackbeard1', boost: 1.1, hp: 8.2, title: 'The Darkness', rule: 'Nothing gets out', d: 'Every 4 turns he shuts off your Devil Fruit.', say: 'Zehahaha! Dreams never end, right? Come on, come closer!' },
   { k: 'magellan1', boost: 1.1, hp: 4.9, title: 'The Chief Warden', rule: 'Poison in the air', d: 'Every 3 turns your waiting fighters breathe in a dose of poison.', say: 'Visiting hours are over. They were never open. Please do not touch anything, above all me.' },
   { k: 'shiryu1', boost: 1.1, hp: 6.1, title: 'Shiryu of the Rain', rule: 'Never enough', d: 'He heals 6% of his health every time he knocks someone out.', say: 'They locked me up for enjoying the job. Come in. Close the door behind you.' },
-  { k: 'ace2', boost: 1.1, hp: 4.7, title: 'Fire Fist', rule: 'The street is burning', d: 'Every 3 turns your fighter is set on fire.', say: 'You look strong. Good. I have not had a proper fight since breakfast.' }]
+  { k: 'ace2', boost: 1.1, hp: 4.7, title: 'Fire Fist', rule: 'The street is burning', d: 'Every 3 turns your fighter is set on fire.', say: 'You look strong. Good. I have not had a proper fight since breakfast.' },
+  { k: 'whitebeard1', boost: 1.1, hp: 4.6, title: 'The Strongest Man', rule: 'The air is cracking', d: 'Every 4th turn he does 30% more damage. You get a warning the turn before.', say: 'Gurarara! You brought six people? Good. It would not have been fair otherwise.' },
+  { k: 'marco1', boost: 1.1, hp: 1.9, title: 'The Phoenix', rule: 'Reborn', d: 'He does not heal every turn here. Every 4 turns he heals 4% of his health all at once.', say: 'Take your time, yoi. I have got all day, and so does this wing.' },
+  { k: 'jinbe1', boost: 1.1, hp: 6, title: 'Knight of the Sea', rule: 'Ocean current', d: 'Every 4 turns he throws your fighter out and pulls in whoever is weakest.', say: 'I have no quarrel with you. Let us keep it polite, and let us not hold back.' }]
 // the five new bosses join from this day, so nobody's boss changes halfway through a day
-const FROM = '2026-12-13', FROM2 = '2026-12-15', FROM3 = '2026-12-16', FROM4 = '2026-12-18', FROM5 = '2026-12-20' // Enel and Gear 2 Luffy, then Lucci and Aokiji
+const FROM = '2026-12-13', FROM2 = '2026-12-15', FROM3 = '2026-12-16', FROM4 = '2026-12-18', FROM5 = '2026-12-20', FROM6 = '2026-12-22' // Enel and Gear 2 Luffy, then Lucci and Aokiji
 const NAME = k => card(k).name
 export const TRIES = 3, MEAT = 2 // tries a day, and how many more meat can buy
 // reached when the boss is down to this share of their health
 export const STEPS = [{ at: .75, gems: 10, coins: 3000 }, { at: .5, gems: 15, coins: 5000 }, { at: .25, gems: 20, coins: 8000 }, { at: 0, gems: 55, coins: 20000 }]
 const p2 = n => String(n).padStart(2, '0')
 export const today = (d = new Date()) => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`
-export const bossOn = day => { const n = day < FROM ? 7 : day < FROM2 ? 12 : day < FROM3 ? 14 : day < FROM4 ? 16 : day < FROM5 ? 22 : BOSSES.length; return BOSSES[Math.round(Date.parse(day + 'T00:00:00Z') / 864e5) % n] }
+export const bossOn = day => { const n = day < FROM ? 7 : day < FROM2 ? 12 : day < FROM3 ? 14 : day < FROM4 ? 16 : day < FROM5 ? 22 : day < FROM6 ? 25 : BOSSES.length; return BOSSES[Math.round(Date.parse(day + 'T00:00:00Z') / 864e5) % n] }
 const read = () => { try { const s = JSON.parse(localStorage.getItem('id_boss')); if (s?.day) return s } catch { } return null }
 const write = s => localStorage.setItem('id_boss', JSON.stringify(s))
 export const status = () => { const s = read(), day = today(); return s?.day === day ? s : { day, left: 1, used: 0, meat: 0, paid: 0 } }

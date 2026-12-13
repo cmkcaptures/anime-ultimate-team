@@ -1,6 +1,6 @@
 // What the world remembers about you: the choices you made on your voyage, who likes you, and the islands that fly your flag. Saved as id_world. No drawing in here: dweller.js shows it.
-import { ISLANDS, cleared } from './story.js?v=6b1eea12'
-import { day } from './fame.js?v=6b1eea12'
+import { ISLANDS, cleared } from './story.js?v=6b1ef766'
+import { day } from './fame.js?v=6b1ef766'
 const raw = () => { try { const s = JSON.parse(localStorage.getItem('id_world')); return s && typeof s === 'object' ? s : {} } catch { return {} } }
 const write = s => { try { localStorage.setItem('id_world', JSON.stringify(s)) } catch { } }
 export const did = flag => !!raw().f?.[flag]
@@ -27,7 +27,10 @@ export const MOMENTS = [
   { c: 'Fire and Darkness', flag: 'nightfall', or: 'sunrise', n: 'The dark won', t: 'You saw the fire go out. Blackbeard bought a seat with the Seven Warlords, and paid for it with Ace.', st: { emperors: -1, warlords: 1 } },
   { c: 'Impel Down', flag: 'clown', n: 'Captain Buggy\'s great escape', t: 'The clown is on your side. Nobody is sure if that is good news. Two hundred prisoners think he is a genius.', st: { emperors: 1 } },
   { c: 'Impel Down', flag: 'croc', n: 'Your only door', t: 'Crocodile walked out of hell at your side. He did not do it for you, and he said so twice.', st: { warlords: 1, people: -1 } },
-  { c: 'Impel Down', at: 43, n: 'A swan leaves the stage', t: 'The gates only open for the Warden. So somebody stayed behind and wore his face. You could hear him on the speaker all the way out to sea.', st: { marines: -3, people: 2, rev: 1 } }]
+  { c: 'Impel Down', at: 43, n: 'A swan leaves the stage', t: 'The gates only open for the Warden. So somebody stayed behind and wore his face. You could hear him on the speaker all the way out to sea.', st: { marines: -3, people: 2, rev: 1 } },
+  { c: 'Marineford', at: 45, n: 'A cup of sake', t: 'You swam to the bottom of the sea to bring Whitebeard a message. He poured you a drink. Very few people alive can say that.', st: { emperors: 2 } },
+  { c: 'Marineford', flag: 'oars', n: 'The hat on the ice', t: 'You stood in front of a giant until somebody could carry him home. He is breathing. He keeps asking for his hat.', st: { emperors: 1, people: 1, warlords: -1 } },
+  { c: 'Marineford', at: 48, n: 'The day the war began', t: 'The whole world saw you on the ice at Marineford, next to Whitebeard. There is no quiet way back from that.', st: { marines: -2, emperors: 2 } }]
 const known = m => m.flag ? did(m.flag) : any(m.at)
 // a choice you have not reached is one hidden entry. Once you have chosen, only your side shows
 export const moments = () => MOMENTS.filter((m, i) => !m.flag || known(m) || m.or && !did(m.or) && MOMENTS.findIndex(q => q.flag === m.or) > i).map(m => ({ ...m, on: known(m), pick: !!m.flag }))

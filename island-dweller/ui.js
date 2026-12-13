@@ -1,5 +1,5 @@
 // Small pieces every menu shares: tab icons, character faces and rarity colours.
-import { POSE } from './poses.js?v=6b1eea12'
+import { POSE } from './poses.js?v=6b1ef766'
 const svg = p => `<svg class="ic" viewBox="0 0 32 32" aria-hidden="true">${p}</svg>`
 export const ICON = {
   voyage: svg('<g fill="none" stroke="currentColor" stroke-width="3"><circle cx="16" cy="16" r="8.5"/><path stroke-linecap="round" d="M16 2v28M2 16h28M6 6l20 20M26 6L6 26"/></g><circle cx="16" cy="16" r="4" fill="currentColor"/>'),
@@ -10,7 +10,7 @@ export const ICON = {
   armoury: svg('<path fill="currentColor" d="M16 2l12 4v9c0 8-5 12-12 15C9 27 4 23 4 15V6z"/><path fill="none" stroke="var(--cut,#0a2136)" stroke-width="2.600" stroke-linecap="round" d="M11 9l10 13M21 9L11 22M9 19l4 4M23 19l-4 4"/>'),
   lock: svg('<path fill="currentColor" d="M6 14h20v15H6z"/><path fill="none" stroke="currentColor" stroke-width="4" d="M10 15V10a6 6 0 0 1 12 0v5"/>')
 }
-export const face = k => { const [x, y, w, tall = 4 / 3] = POSE[k].face, z = w * 1.35, q = 100 / z; return `<i class="face"><img src="cards/f_${k}.webp?v=6b1eea12" alt="" style="width:${q}%;left:${-(x - z / 2) * q}%;top:${50 - y * q * tall}%"></i>` }
+export const face = k => { const [x, y, w, tall = 4 / 3] = POSE[k].face, z = w * 1.35, q = 100 / z; return `<i class="face"><img src="cards/f_${k}.webp?v=6b1ef766" alt="" style="width:${q}%;left:${-(x - z / 2) * q}%;top:${50 - y * q * tall}%"></i>` }
 export const RC = { Supreme: '#ff5a3c', Legendary: '#ffc21c', Epic: '#b46cff', Rare: '#39a7ff', Common: '#c98d52' }
 export const HUE = { red: '#ff3b30', yellow: '#ffc21c', green: '#22c55e', blue: '#2a9dff', purple: '#a24bff' }
 

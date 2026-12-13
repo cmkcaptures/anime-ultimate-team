@@ -44,6 +44,9 @@ export const POSE = {
   shiryu1: { face: [.37, .31, .26], focus: [.62, .52, .8], dir: 'r' },
   bonclay1: { face: [.36, .17, .5], focus: [.5, .55, .85], dir: 'r' },
   buggy2: { face: [.4, .46, .46], focus: [.4, .45, .8], dir: 'l' },
+  whitebeard1: { face: [.67, .4, .2], focus: [.5, .42, .8], dir: 'r' },
+  marco1: { face: [.63, .15, .2], focus: [.5, .4, .9], dir: 'l' },
+  jinbe1: { face: [.44, .36, .24], focus: [.55, .5, .85], dir: 'r' },
   killer1: { face: [.49, .47, .24, 0.8125], focus: [.49, .4, .85], dir: 'r' },
   usopp1: { face: [.4, .27, .62], focus: [.64, .55, .5], dir: 'l', w: 650, top: 96, cx: .5 }
 }

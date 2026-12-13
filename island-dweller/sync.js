@@ -1,6 +1,6 @@
 // Decides which save wins when this device and the account differ. No Firebase in here: cloud.js passes in `be` { uid, read(), write(save, at, base) }.
-import { load } from './purse.js?v=6b1eea12'
-import { START } from './owned.js?v=6b1eea12'
+import { load } from './purse.js?v=6b1ef766'
+import { START } from './owned.js?v=6b1ef766'
 const OLD = ['bag', 'boss', 'crew', 'crewn', 'crews', 'gear', 'haggle', 'hidden', 'owned', 'pity', 'purse', 'voyage', 'wins'], ADDED = ['lvls', 'fame', 'world', 'duel', 'armoury'] // a key added later only counts once it is used, so older saves still match
 export const KEYS = [...OLD, ...ADDED]
 const ls = localStorage, js = s => { try { return JSON.parse(s) } catch { return null } }
