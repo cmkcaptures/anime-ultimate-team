@@ -19,5 +19,9 @@ export const POSE = {
   crocodile1: { face: [.5, .31, .32], focus: [.62, .5, .62], dir: 'l' },
   chopper1: { face: [.48, .48, .75], focus: [.48, .5, .85], dir: 'l', flat: .72 },
   vivi1: { face: [.56, .24, .25], focus: [.45, .4, .6], dir: 'l' },
+  enel1: { face: [.58, .28, .2], focus: [.62, .36, .55], dir: 'r' },
+  amaru1: { face: [.5, .34, .3], focus: [.5, .45, .7], dir: 'l' },
+  luffy2: { face: [.5, .28, .24], focus: [.45, .35, .6], dir: 'l' },
+  sogeking1: { face: [.5, .22, .2], focus: [.55, .45, .5], dir: 'l' },
   usopp1: { face: [.4, .27, .62], focus: [.64, .55, .5], dir: 'l', w: 650, top: 96, cx: .5 }
 }

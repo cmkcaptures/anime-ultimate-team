@@ -1,7 +1,11 @@
 // Legendary moments: an intro the first time they show up, and their own Ultimate. One WebGL canvas, only alive while a scene plays.
 // To add a Legendary: give them an entry in WHO and their own scenes in SCENES (four acts: 0 intro, 1 intro held, 2 Ultimate pose, 3 Ultimate hit).
 export const WHO = { mihawk1: { first: 'Dracule', name: 'MIHAWK', line: 'Greatest swordsman in the world', tag: 'Warlord of the Sea', ult: ['World\'s', 'Strongest Slash'] },
-  ace1: { first: 'Portgas D.', name: 'ACE', line: 'Commander of the Second Division', tag: 'Whitebeard Pirates', ult: ['Great Flame Commandment', 'Flame Emperor'], look: 'fire' } }
+  ace1: { first: 'Portgas D.', name: 'ACE', line: 'Commander of the Second Division', tag: 'Whitebeard Pirates', ult: ['Great Flame Commandment', 'Flame Emperor'], look: 'fire' },
+  luffy2: { first: 'Monkey D.', name: 'LUFFY', line: 'You will never keep up with me', tag: 'Gear Second', ult: ['Gum-Gum', 'Jet Gatling'], look: 'fire jet', hand: 'fist1' },
+  enel1: { first: 'The God of Skypiea', name: 'ENEL', line: 'I am thunder', tag: 'Thunder-Thunder Fruit', ult: ['One hundred million volts', 'El Thor'], look: 'fire volt' },
+  // a transformation: the intro is the change itself. was = who they were a moment before
+  amaru1: { first: '200 million volts', name: 'AMARU', line: 'Kneel before your god', tag: 'Enel, transformed', ult: ['The end of the sky', 'Raigo'], look: 'fire volt', was: 'enel1' } }
 const V = `#version 300 es
 in vec2 a;void main(){gl_Position=vec4(a,0.,1.);}`
 export const HEAD = `#version 300 es
@@ -133,7 +137,134 @@ void main(){vec2 p=(gl_FragCoord.xy-.5*R)/R.y*2.;vec4 c=vec4(0.,0.,0.,1.);
  c.rgb=fall(p,T-.84);
 #endif
  c.rgb*=1.-.2*dot(p*.55,p*.55);c.rgb+=(h1(gl_FragCoord.xy+fract(T)*91.)-.5)*.025;c.rgb=clamp(c.rgb,0.,1.);o=vec4(c.rgb*c.a,c.a);}`
-const SCENES = { mihawk1: MIHAWK, ace1: ACE }
+const LUFFY2 = `
+float hz=-.42;
+vec3 embers(vec2 p,float t,float k){vec3 c=vec3(0.);for(int i=0;i<4;i++){float z=float(i);vec2 g=vec2(p.x*(3.+z*2.2)+.4*sin(p.y*2.+t+z),p.y*(2.4+z*2.)-t*(2.2-z*.3));vec2 id=floor(g),f=fract(g)-.5-(vec2(h1(id+z),h1(id+7.+z))-.5)*.8;float h=h1(id+3.*z);c+=vec3(1.,.55,.5)*S(.05+.03*h,.0,length(f))*step(1.-k,h);}return c;}
+float steam(vec2 p,float t){p.x+=.3*(fb3(p*1.3-vec2(0.,t*.9))-.5);return fbm(vec2(p.x*1.5,p.y*1.1-t*1.5));}
+vec3 city(vec2 p,float t){float y=p.y*.5+.5;vec3 c=mix(vec3(.6,.86,1.),vec3(.05,.3,.75),S(.15,1.1,y));float cl=fbm(vec2(p.x*1.1-t*.08,p.y*2.1+3.)),cd=fb3(vec2(p.x*1.1-t*.08+.1,p.y*2.1+3.18));c=mix(c,mix(vec3(.55,.72,.92),vec3(1.),S(-.05,.16,cl-cd+.04)),S(.45,.62,cl)*.95);return c;}
+// before: he plants his fist, his heart beats, the blood starts to pump
+vec3 dark(vec2 p){float b=0.;for(int i=0;i<3;i++){float a=T-.35-float(i)*.38;b+=exp(-max(a,0.)*9.)*step(0.,a);}float z=1.-.14*S(0.,1.5,T)-.05*b;p*=z;vec3 c=mix(vec3(.05,.015,.03),vec3(.32,.03,.06),exp(-length(p-vec2(0.,-.1))*1.1)*(.35+b));
+ for(int i=0;i<3;i++){float a=T-.35-float(i)*.38;float r=length(p-vec2(0.,-.1));c+=vec3(1.,.18,.2)*exp(-abs(r-a*2.4)*12.)*exp(-a*2.2)*step(0.,a);}
+ vec2 hc=vec2(.0,-.3);float hs=2.15;vec2 u=uvA(p,hc,hs);vec4 m=cut(u,0.);float e=max(0.,m.a-cut(u+vec2(.0,.013),2.4).a);vec3 q=m.rgb/max(m.a,.01);float red=S(.2,1.45,T);float sk=S(.06,.3,q.r-q.b)*S(.15,.4,q.r);q=q*q*vec3(.5,.32,.4)*(.16+.5*red+.45*b)+vec3(.9,.16,.14)*sk*(.12*red+.3*b)+vec3(1.,.3,.28)*e*(.4+b);c=mix(c,q,m.a);
+ vec2 ey=vec2((.465-.5)*asp,.5-.268)*hs+hc,e2=vec2((.545-.5)*asp,.5-.266)*hs+hc;float on=S(.9,1.2,T);for(int i=0;i<2;i++){vec2 d=p-(i==0?ey:e2);c+=vec3(1.,.85,.75)*on*(exp(-length(d*vec2(1.,2.))*60.)*1.2+exp(-abs(d.y)*260.)*exp(-abs(d.x)*7.)*.55);}
+ float s=steam(p,T*1.6);float k=S(.75,1.6,T);c=mix(c,vec3(.95,.72,.74)*(.5+s*.7),S(.5,.95,s*(.55+k*1.1)+.35*k-.25*abs(p.y+.2))*k);return c*S(-.02,.2,T)+vec3(1.)*S(1.5,1.63,T);}
+vec3 go2(vec2 p,float t){float W=R.x/R.y,tall=step(W,.85);vec2 hc=mix(vec2(W*.47,-.3),vec2(.0,.16),tall);float hs=mix(2.55,1.62,tall)*(1.+.02*t);vec3 c=city(p,t);
+ vec2 so=hc+vec2(0.,-.3);float an=atan(p.y-so.y,p.x-so.x),r=length(p-so);float ray=S(.45,.75,vn(vec2(an*13.,floor(t*14.)))*.7+vn(vec2(an*41.,floor(t*14.)+4.))*.4);c=mix(c,vec3(1.),ray*S(.5,2.2,r)*.5);
+ for(int i=0;i<3;i++){float a=t-float(i)*.16;float g=ez(a*1.5)*2.4;c=mix(c,vec3(1.,.95,.97),exp(-abs(length((p-so)*vec2(1.,2.1))-g)*11.)*S(1.1,.1,a)*step(0.,a)*.85);}
+ float s=steam(p*.9+vec2(0.,1.),t);c=mix(c,mix(vec3(.96,.62,.68),vec3(1.),S(.3,.75,s)),S(.5,.82,s+.34*exp(-pow((p.x-hc.x)/.75,2.))-.06)*.9);
+ c=mix(c,vec3(.02,.05,.2),mix(S(W*.2,-W*.62,p.x+p.y*.25),S(-.05,-.75,p.y),tall)*.86);
+ vec2 cc=hc+vec2(0.,-.55*exp(-t*9.));vec2 sh2=vec2(h1(vec2(floor(t*36.),1.))-.5,h1(vec2(floor(t*36.),2.))-.5)*.02*(.25+exp(-t*3.));vec2 u=uvA(p+sh2,cc,hs);c*=1.-.45*cut(u+vec2(.03,-.022),4.4).a;c+=vec3(1.,.32,.4)*cut(u,5.4).a*.5;
+ vec4 m=cut(u,0.);vec3 b=m.rgb/max(m.a,.01);b=(b-.5)*1.12+.5;b+=vec3(1.,.75,.78)*max(0.,m.a-cut(u+vec2(-.011,.004),2.3).a)*.8;float gl=S(.06,.0,abs(dot(u-vec2(.5,.6),normalize(vec2(1.,.8)))+.85-t*1.1));b+=gl*.45;c=mix(c,b,m.a);
+ float f=steam(p*1.3+vec2(3.,0.),t*1.25);c=mix(c,vec3(1.,.97,.98),S(.6,.95,f+.5*S(-.35,-1.1,p.y)-.1)*.85);
+ for(int i=0;i<4;i++){float z=float(i);vec2 g=vec2(p.x*(3.+z),(p.y+1.1)*(3.+z)-t*(5.-z)+t*t*2.2);vec2 id=floor(g),q=fract(g)-.5;float h=h1(id+z*5.);c=mix(c,vec3(.2,.16,.2),S(.03,.0,max(abs(q.x),abs(q.y))-.07*h)*step(.82,h)*S(1.6,.6,t));}
+ return c+vec3(1.)*exp(-t*7.);}
+vec4 pose(vec2 p,float t){float W=R.x/R.y,tall=step(W,.85);vec3 c=mix(vec3(.55,.04,.08),vec3(.1,.0,.06),S(-.2,1.4,abs(p.y)));float l=vn(vec2(p.x*.3-t*9.,p.y*42.));c+=vec3(1.,.5,.5)*pow(l,5.)*1.2;float s=steam(p,t*2.);c=mix(c,vec3(1.,.86,.88),S(.55,.9,s+.3*S(0.,-1.,p.y))*.75);
+ vec2 hc=vec2(mix(W-.95,0.,tall)-.04*t,-.36+tall*.2);float hs=mix(2.7,1.7,tall)*(1.+.07*t);
+ for(int i=2;i>=0;i--){float k=float(i);vec2 u=uvA(p,hc+vec2(.5*exp(-t*11.)+k*.14*S(.1,.4,t),k*.02),hs);vec4 m=cut(u,k*.9);vec3 b=m.rgb/max(m.a,.01);if(i>0)b=mix(b,vec3(1.,.3,.35),.65);else b+=vec3(1.,.6,.6)*max(0.,m.a-cut(u+vec2(.012,.0),2.3).a);c=mix(c,b,m.a*(i>0?.4:1.));}return vec4(c+vec3(1.)*S(.52,.62,t),S(0.,.12,t));}
+// a storm of fists coming straight at you
+vec3 gat(vec2 p,float t){float bz=t*26.;p+=vec2(h1(vec2(floor(bz),1.))-.5,h1(vec2(floor(bz),2.))-.5)*.05;float r=length(p),an=atan(p.y,p.x);vec3 c=mix(vec3(1.,.62,.5),vec3(.42,.0,.07),S(.0,1.2,r));float ln=vn(vec2(an*24.,floor(bz)));c=mix(c,vec3(1.),S(.5,.8,ln)*S(.5,1.7,r)*.55);c=mix(c,vec3(.16,.0,.05),S(.68,.9,vn(vec2(an*31.+5.,floor(bz)+7.)))*S(.5,1.8,r)*.8);
+ vec2 fc=vec2((.465-.5)*asp,.5-.945);
+ for(int i=0;i<16;i++){float k=float(i);float a=fract(t*2.35+k/16.);float n=floor(t*2.35+k/16.);vec2 d=vec2(h1(vec2(k,n))-.5,h1(vec2(n,k+3.))-.5)*vec2(2.5,1.7)*min(1.6,R.x/R.y*.7+.35);float z=.35+pow(a,2.)*2.2;d+=normalize(d+.001)*.35;vec2 q=p-d*(.25+.9*pow(a,1.3));float rt=atan(d.y,d.x)+1.571+(h1(vec2(k,n+9.))-.5)*.35;q=mat2(cos(rt),-sin(rt),sin(rt),cos(rt))*q;
+  vec2 u=vec2(q.x/(z*.62)+.5,.82-q.y/(z*.775));vec4 m=vec4(0.);float sw=0.;if(u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.){m=textureLod(B,u,1.3-a);sw=textureLod(B,u,5.).a;}float al=S(.0,.1,a)*S(1.,.93,a);vec3 b=m.rgb/max(m.a,.01);b=((b-.5)*1.15+.48)*(.7+.42*a);c*=1.-.55*sw*al;c=mix(c,b,m.a*al);}
+ float s=steam(p*1.2,t*2.4);c=mix(c,vec3(1.,.95,.95),S(.65,1.,s+.3*S(.8,1.9,r))*.6);float f=exp(-pow(fract(t*7.)*3.,2.))*.12;c+=f;return c+S(.96,1.16,t)*1.7+exp(-t*9.);}
+void main(){vec2 p=(gl_FragCoord.xy-.5*R)/R.y*2.;vec4 c=vec4(0.,0.,0.,1.);
+#if ACT==0
+ c.rgb=T<1.62?dark(p):go2(p,T-1.62);
+#elif ACT==1
+ c.rgb=go2(p,T-1.62);
+#elif ACT==2
+ c=pose(p,T);
+#else
+ c.rgb=gat(p,T-.84);
+#endif
+ c.rgb*=1.-.18*dot(p*.5,p*.5);c.rgb+=(h1(gl_FragCoord.xy+fract(T)*91.)-.5)*.02;c.rgb=clamp(c.rgb,0.,1.);o=vec4(c.rgb*c.a,c.a);}`
+const ENEL = `
+float bolt(vec2 p,float x,float s,float w){float n=(fb3(vec2(p.y*2.2+s*7.,s))-.5)*.75+(vn(vec2(p.y*13.,s*3.))-.5)*.12;return w/(abs(p.x-x-n)+.0015);}
+vec3 strike(vec2 p,float x,float s,float a){float b=bolt(p,x,s,.006),q=bolt(p,x+.02,s+4.,.0022)*step(.4,vn(vec2(p.y*3.,s)));return (vec3(.25,.75,1.)*min(b*1.5,1.6)+vec3(1.)*S(.8,2.4,b)+vec3(.4,.8,1.)*min(q,1.2))*a;}
+vec3 clouds(vec2 p,float t,float lit){float y=p.y+.3;float cl=fbm(vec2(p.x*.9+t*.1,p.y*1.5-t*.05)),cd=fb3(vec2(p.x*.9+t*.1+.1,p.y*1.5+.18));vec3 c=mix(vec3(.015,.02,.09),vec3(.12,.1,.36),cl*1.2);c+=vec3(.3,.28,.75)*S(.0,.22,cl-cd+.04)*(.25+lit);c+=vec3(.3,.7,1.)*lit*pow(cl,3.)*1.3;return c;}
+// the white sea of clouds
+vec3 wsea(vec3 c,vec2 p,float h,float t){float y=h-p.y+.1*(fb3(vec2(p.x*1.6+t*.12,1.))-.5);if(y<0.)return c;float d=1./(y+.22);float n=fbm(vec2(p.x*d*.8+t*.1,d*1.6)),m=fb3(vec2(p.x*d*.8+t*.1+.12,d*1.6+.2));return mix(c,mix(vec3(.34,.42,.78),vec3(.93,.97,1.),S(-.1,.18,n-m+.05)),S(.0,.05,y));}
+float fl(float t,float s){float k=floor(t*9.);return step(.62,h1(vec2(k,s)))*(1.-fract(t*9.)*.7);}
+
+// night over the clouds: four drums, one laugh
+vec3 dark(vec2 p){float z=1.-.16*S(0.,1.5,T);p*=z;float f=fl(T,1.)*S(.1,.4,T);vec3 c=clouds(p,T,f*.9);vec2 mo=vec2(.0,.28);float r=length(p-mo);c+=vec3(.5,.7,1.)*exp(-max(r-.6,0.)*3.)*.35;c=mix(c,vec3(.93,.95,.8)*(.75+.3*fb3(p*4.)),S(.61,.6,r));
+ for(int i=0;i<2;i++){float k=float(i),n=floor(T*5.+k*.5),a=fract(T*5.+k*.5);c+=strike(p,(h1(vec2(n,k+3.))-.5)*3.2,n*3.+k,(1.-a)*step(.35,h1(vec2(n,k))));}
+ c=wsea(c,p,-.5,T);vec2 hc=vec2(-.03,-.0);float hs=1.6;vec2 u=uvA(p,hc,hs);float sd=S(-.95,-.5,p.y);vec4 m=cut(u,0.)*sd;float e=sd*max(0.,cut(u,0.).a-cut(u+vec2(.005,-.01),2.4).a);vec3 b=m.rgb/max(m.a,.01);b=b*b*vec3(.3,.5,.8)*(.07+f*.6)+vec3(.5,.85,1.)*e*(.6+f);c=mix(c,b,m.a);
+ vec2 hd=vec2((.73-.5)*asp,.5-.13)*hs+hc;float g=S(.55,1.5,T);float d=length(p-hd);float an=atan(p.y-hd.y,p.x-hd.x);float sp=pow(vn(vec2(an*7.,floor(T*22.))),3.);c+=vec3(.3,.75,1.)*exp(-d*(7.-4.6*g))*g*1.5+vec3(1.)*S(.05+.28*g+.4*sp*g,.0,d)*g;
+ return c*S(-.02,.2,T)+vec3(.8,.95,1.)*S(1.36,1.62,T)*1.4;}
+vec3 god(vec2 p,float t){float W=R.x/R.y,tall=step(W,.85);vec2 hc=mix(vec2(W*.47,-.16),vec2(.0,.16),tall);float hs=mix(2.5,1.85,tall)*(1.+.02*t);float y=p.y*.5+.5;
+ vec3 c=mix(vec3(.2,.85,1.),vec3(.03,.12,.62),S(.1,1.1,y));vec2 so=hc+vec2(.28*hs*.5,.37*hs*.95);vec2 d=p-so;float r=length(d),an=atan(d.y,d.x);float ry=vn(vec2(an*15.,t*2.))*.7+vn(vec2(an*39.,t*3.))*.45;c+=vec3(.6,.95,1.)*S(.45,.95,ry)*S(.1,1.3,r)*.75;c+=vec3(.8,1.,1.)*exp(-r*1.4)*1.1;
+ float cl=fbm(vec2(p.x*1.1+t*.12,p.y*2.+2.)),cd=fb3(vec2(p.x*1.1+t*.12+.1,p.y*2.+2.18));c=mix(c,mix(vec3(.25,.42,.9),vec3(.95,1.,1.),S(-.06,.16,cl-cd+.03)),S(.55,.72,cl+.16*S(.2,-.9,p.y))*.85);c=wsea(c,p,-.62,t);
+ for(int i=0;i<3;i++){float k=float(i),n=floor(t*3.4+k*.33),a=fract(t*3.4+k*.33);c+=strike(p,(h1(vec2(n,k+3.))-.5)*W*2.2,n*3.+k,pow(1.-a,1.5)*step(.3,h1(vec2(n,k))));}
+ c=mix(c,vec3(.01,.03,.22),mix(S(W*.2,-W*.62,p.x+p.y*.25),S(-.05,-.75,p.y),tall)*.86);
+ vec2 cc=hc+vec2(.0,.8*exp(-t*8.)+.012*sin(t*2.));vec2 u=uvA(p,cc,hs);c*=1.-.45*cut(u+vec2(.03,-.022),4.4).a;c+=vec3(.2,.7,1.)*cut(u,5.4).a*(.35+.25*fl(t,5.));vec4 m=cut(u,0.);vec3 b=m.rgb/max(m.a,.01);b=(b-.5)*1.1+.5;b+=vec3(.6,.95,1.)*max(0.,m.a-cut(u+vec2(-.011,-.004),2.3).a)*.8;b+=S(.06,.0,abs(dot(u-vec2(.5,.6),normalize(vec2(1.,.8)))+.85-t*1.1))*.45;c=mix(c,b,m.a);
+ vec2 o2=vec2((.73-.5)*asp,.5-.13)*hs+cc;float sp=pow(vn(vec2(atan(p.y-o2.y,p.x-o2.x)*6.,floor(t*20.))),4.);c+=vec3(.6,.95,1.)*exp(-length(p-o2)*4.)*(.45+.4*fl(t,2.))+vec3(1.)*S(.12+.5*sp,.0,length(p-o2))*.35;
+ return c+vec3(.8,.97,1.)*exp(-t*6.);}
+vec4 pose(vec2 p,float t){float W=R.x/R.y,tall=step(W,.85);vec3 c=clouds(p,t*2.,.25+fl(t,1.)*.7);for(int i=0;i<3;i++){float k=float(i),n=floor(t*11.+k*.4),a=fract(t*11.+k*.4);c+=strike(p,(h1(vec2(n,k+3.))-.5)*W*2.3,n*3.+k,(1.-a)*step(.3,h1(vec2(n,k))));}
+ vec2 hc=vec2(mix(W-.95,0.,tall)-.04*t,-.2+tall*.2);float hs=mix(2.7,1.95,tall)*(1.+.07*t);vec2 cc=hc+vec2(.5*exp(-t*11.),0.);vec2 u=uvA(p,cc,hs);c+=vec3(.2,.7,1.)*cut(u,5.4).a*.6;vec4 m=cut(u,0.);vec3 b=m.rgb/max(m.a,.01);b+=vec3(.5,.9,1.)*max(0.,m.a-cut(u+vec2(.011,-.004),2.3).a);c=mix(c,b,m.a);vec2 o2=vec2((.73-.5)*asp,.5-.13)*hs+cc;float g=S(.1,.62,t);c+=vec3(.7,.97,1.)*exp(-length(p-o2)*(5.-4.2*g))*g*2.2;return vec4(c,S(0.,.12,t));}
+// El Thor: one pillar from the sky, straight down on the island
+vec3 thor(vec2 p,float t){float h=-.3,a=max(0.,t-.3);p+=vec2(h1(vec2(floor(t*40.),1.))-.5,h1(vec2(floor(t*40.),2.))-.5)*.07*exp(-a*2.)*step(.3,t);float g=ez(a*3.2),w=.5*g*(1.+.08*sin(t*50.));vec3 c=clouds(p,t,.35+g*.8);
+ vec2 q=vec2(p.x,(p.y-h)*2.6);float rl=length(q*vec2(.8,1.));c=wsea(c,p,h,t);c*=mix(vec3(1.),vec3(.45,.75,1.1),.55);float rk=S(.0,.02,.95-abs(p.x)-.35*max(0.,h-.06-p.y)-.08*vn(vec2(p.y*9.,1.)))*S(h+.06,h+.02,p.y);c=mix(c,vec3(.08,.13,.22)+vec3(.2,.5,.8)*g*S(.5,.0,abs(p.x))*.8,rk);
+ for(int i=0;i<3;i++){float k=float(i),f=fract(a*1.6-k*.33);c+=vec3(.5,.9,1.)*exp(-abs(length(q*vec2(.55,1.))-f*2.6)*9.)*(1.-f)*step(.02,a)*1.1;}
+ float ex=abs(p.x)+.05*(fb3(vec2(p.y*5.-t*22.,1.))-.5);float top=step(h-.04,p.y);float b=S(w,w*.55,ex)*top;c+=vec3(.15,.6,1.)*exp(-max(ex-w,0.)*4.)*g*top*1.2;c=mix(c,vec3(.45,.9,1.),b);c=mix(c,vec3(1.),S(w*.72,w*.3,ex)*top*g);float st=vn(vec2(p.x*26.,p.y*1.2+t*16.));c+=vec3(.2,.5,.8)*(st-.5)*b*.9;
+ for(int i=0;i<4;i++){float k=float(i),n=floor(t*16.+k*.3);c+=strike(p-vec2(0.,0.),(i<2?-1.:1.)*(w+.12*k*.5),n+k*5.,g*top*.8);}
+ c+=vec3(.8,.97,1.)*exp(-length(q*vec2(.6,.8))*2.4)*g*1.7;if(t<.3){float l=t/.3;c+=strike(p,0.,3.,step(1.2-l*1.6,p.y))*1.4;}
+ return c+S(.98,1.16,t)*1.7+vec3(.8,.95,1.)*exp(-a*11.)*step(.3,t)*1.2;}
+void main(){vec2 p=(gl_FragCoord.xy-.5*R)/R.y*2.;vec4 c=vec4(0.,0.,0.,1.);
+#if ACT==0
+ c.rgb=T<1.62?dark(p):god(p,T-1.62);
+#elif ACT==1
+ c.rgb=god(p,T-1.62);
+#elif ACT==2
+ c=pose(p,T);
+#else
+ c.rgb=thor(p,T-.84);
+#endif
+ c.rgb*=1.-.18*dot(p*.5,p*.5);c.rgb+=(h1(gl_FragCoord.xy+fract(T)*91.)-.5)*.02;c.rgb=clamp(c.rgb,0.,1.);o=vec4(c.rgb*c.a,c.a);}`
+const AMARU = `
+float bolt(vec2 p,float x,float s,float w){float n=(fb3(vec2(p.y*2.2+s*7.,s))-.5)*.75+(vn(vec2(p.y*13.,s*3.))-.5)*.12;return w/(abs(p.x-x-n)+.0015);}
+vec3 strike(vec2 p,float x,float s,float a){float b=bolt(p,x,s,.006),q=bolt(p,x+.02,s+4.,.0022)*step(.4,vn(vec2(p.y*3.,s)));return (vec3(.25,.75,1.)*min(b*1.5,1.6)+vec3(1.)*S(.8,2.4,b)+vec3(.4,.8,1.)*min(q,1.2))*a;}
+vec3 clouds(vec2 p,float t,float lit){float y=p.y+.3;float cl=fbm(vec2(p.x*.9+t*.1,p.y*1.5-t*.05)),cd=fb3(vec2(p.x*.9+t*.1+.1,p.y*1.5+.18));vec3 c=mix(vec3(.015,.02,.09),vec3(.12,.1,.36),cl*1.2);c+=vec3(.3,.28,.75)*S(.0,.22,cl-cd+.04)*(.25+lit);c+=vec3(.3,.7,1.)*lit*pow(cl,3.)*1.3;return c;}
+// the white sea of clouds
+vec3 wsea(vec3 c,vec2 p,float h,float t){float y=h-p.y+.1*(fb3(vec2(p.x*1.6+t*.12,1.))-.5);if(y<0.)return c;float d=1./(y+.22);float n=fbm(vec2(p.x*d*.8+t*.1,d*1.6)),m=fb3(vec2(p.x*d*.8+t*.1+.12,d*1.6+.2));return mix(c,mix(vec3(.34,.42,.78),vec3(.93,.97,1.),S(-.1,.18,n-m+.05)),S(.0,.05,y));}
+float fl(float t,float s){float k=floor(t*9.);return step(.62,h1(vec2(k,s)))*(1.-fract(t*9.)*.7);}
+
+const float EA=.6767;vec4 was(vec2 p,vec2 c,float s){vec2 q=(p-c)/s;vec2 u=vec2(q.x/EA+.5,.5-q.y);if(u.x<0.||u.x>1.||u.y<0.||u.y>1.)return vec4(0.);return textureLod(B,u,0.);}
+// Enel is hit by his own sky, turns white, and is gone
+vec3 turn(vec2 p){float hit=.55,a=max(0.,T-hit),f=fl(T,1.);float z=1.-.22*S(0.,1.6,T);p*=z;p+=vec2(h1(vec2(floor(T*40.),1.))-.5,h1(vec2(floor(T*40.),2.))-.5)*.05*S(.3,1.5,T);vec3 c=clouds(p,T,f*.7+S(.6,1.5,T)*.6);
+ vec2 ce=vec2(0.,.05);float r=length(p-ce),an=atan(p.y-ce.y,p.x-ce.x);c+=vec3(.3,.8,1.)*exp(-r*1.6)*S(.4,1.5,T)*1.1;
+ for(int i=0;i<4;i++){float k=float(i),n=floor(T*8.+k*.25),q=fract(T*8.+k*.25);c+=strike(p,(h1(vec2(n,k+3.))-.5)*mix(3.2,.5,S(.4,1.3,T)),n*3.+k,(1.-q)*step(.25,h1(vec2(n,k)))*S(0.,.3,T));}
+ c=wsea(c,p,-.6,T);vec4 m=was(p,vec2(-.05,-.02),1.75*(1.+.5*pow(S(.9,1.62,T),2.)));vec3 b=m.rgb/max(m.a,.01);float w=S(.45,1.15,T);float n=fbm(p*5.+vec2(0.,-T*3.));b=mix(b*.8,vec3(.55,.92,1.)+.6*vec3(S(.45,.7,n)),S(n*.8,n*.8+.2,w*1.15));c=mix(c,b,m.a);
+ for(int i=0;i<3;i++){float k=float(i),q=fract(T*2.2+k/3.);c+=vec3(.6,.95,1.)*exp(-abs(r-(1.-q)*1.9)*14.)*q*S(.5,1.,T)*.9;}
+ c+=pow(vn(vec2(an*8.,floor(T*24.))),4.)*vec3(.6,.95,1.)*S(.7,1.6,T)*exp(-r*1.)*1.8;return c*S(-.02,.12,T)+vec3(.85,.97,1.)*S(1.3,1.62,T)*1.7+vec3(.8,.95,1.)*exp(-a*10.)*step(hit,T)*.7;}
+vec3 giant(vec2 p,float t){float W=R.x/R.y,tall=step(W,.85);vec2 hc=mix(vec2(W*.36,-.05),vec2(.0,.22),tall);float hs=mix(2.35,1.5,tall)*(1.+.025*t);vec3 c=clouds(p,t,.4+fl(t,1.)*.5);
+ vec2 so=hc+vec2(0.,.1*hs);vec2 d=p-so;float r=length(d),an=atan(d.y,d.x);c+=vec3(.5,.35,.95)*exp(-max(r-.6,0.)*1.4)*.7;float ry=vn(vec2(an*13.,t*2.))*.7+vn(vec2(an*37.,t*3.))*.45;c+=vec3(.4,.8,1.)*S(.5,1.,ry)*exp(-r*.45)*.8;
+ for(int i=0;i<4;i++){float k=float(i),n=floor(t*4.5+k*.25),a=fract(t*4.5+k*.25);c+=strike(p,(h1(vec2(n,k+3.))-.5)*W*2.3,n*3.+k,pow(1.-a,1.4)*step(.2,h1(vec2(n,k))));}
+ c=mix(c,vec3(.01,.01,.12),mix(S(W*.2,-W*.62,p.x+p.y*.25),S(-.05,-.75,p.y),tall)*.8);
+ vec2 cc=hc+vec2(0.,-1.1*exp(-t*5.));vec2 u=uvA(p,cc,hs);c+=vec3(.2,.65,1.)*cut(u,5.6).a*(.6+.35*fl(t,5.));vec4 m=cut(u,0.);vec3 b=m.rgb/max(m.a,.01);b=(b-.5)*1.1+.5;float n=fbm(vec2(p.x*5.,p.y*4.-t*3.));b+=vec3(.5,.9,1.)*S(.55,.8,n)*.35;b+=vec3(.7,.97,1.)*max(0.,m.a-cut(u+vec2(0.,.012),2.4).a)*.7;c=mix(c,b,m.a);
+ vec3 s=wsea(c,p,-.66+tall*.1,t);c=mix(c,s*vec3(.8,.95,1.1),.95);c+=strike(p,-W*.2+.6*sin(floor(t*7.)*9.),floor(t*7.),(1.-fract(t*7.))*.8);return c+vec3(.85,.97,1.)*exp(-t*5.);}
+vec4 pose(vec2 p,float t){float W=R.x/R.y,tall=step(W,.85);vec3 c=clouds(p,t*2.,.5);vec2 hc=vec2(mix(W*.36,0.,tall),-.1+tall*.2);float hs=mix(2.7,1.7,tall)*(1.+.08*t);vec2 cc=hc+vec2(0.,-.5*exp(-t*9.));
+ vec2 so=hc+vec2(0.,hs*.62);float g=S(.1,.8,t);for(int i=0;i<4;i++){float k=float(i),n=floor(t*13.+k*.25);c+=strike(p,(h1(vec2(n,k+3.))-.5)*W*2.3,n*3.+k,.8*step(.3,h1(vec2(n,k))));}vec2 u=uvA(p,cc,hs);c+=vec3(.2,.65,1.)*cut(u,5.6).a*.7;vec4 m=cut(u,0.);c=mix(c,m.rgb/max(m.a,.01),m.a);c+=vec3(.75,.95,1.)*exp(-length(p-so)*(3.6-2.8*g))*g*1.9;return vec4(c,S(0.,.12,t));}
+// Raigo: a ball of thunder the size of an island comes out of the clouds
+vec3 raigo(vec2 p,float t){float hit=.68,a=max(0.,t-hit),h=-.45;p+=vec2(h1(vec2(floor(t*40.),1.))-.5,h1(vec2(floor(t*40.),2.))-.5)*(.015+.08*exp(-a*3.)*step(hit,t));float dn=min(t/hit,1.);vec2 so=vec2(0.,mix(1.75,h+.35,pow(dn,1.5)));float sr=mix(.75,1.,dn);vec3 c=clouds(p,t,.35+.5*dn);c=wsea(c,p,h,t);c*=mix(vec3(.5,.65,1.),vec3(.8,.95,1.2),dn);
+ float il=S(.0,.02,.5-abs(p.x-.1)-.5*max(0.,h-.02-p.y)-.12*vn(vec2(p.y*9.,1.)))*S(h+.13,h+.08,p.y-.1*vn(vec2(p.x*8.,2.)));c=mix(c,vec3(.04,.07,.12)+vec3(.1,.3,.5)*dn,il);
+ vec2 q=p-so;float r=length(q);for(int i=0;i<3;i++){float k=float(i);float y=.12*k-.12;vec2 e=vec2(q.x,(q.y-sr*.2-y)*3.4);c+=vec3(.45,.6,1.)*exp(-abs(length(e)-sr*(1.35+.3*k))*10.)*.6;}
+ c+=vec3(.2,.6,1.)*exp(-max(r-sr,0.)*2.6)*1.1;float b=S(sr,sr-.015,r);float z=sqrt(max(0.,1.-r*r/(sr*sr)));vec2 v=q/sr*(1.+.35*r*r/(sr*sr));float n=fbm(v*2.6+vec2(t*.7,-t*.4)),n2=fb3(v*7.-t);float ve=S(.07,.0,abs(n-.5))+S(.04,.0,abs(n2-.55))*.6;vec3 bc=mix(vec3(.05,.12,.6),vec3(.3,.75,1.),n+.25*z)+vec3(.7,.95,1.)*ve*.9;bc+=vec3(.4,.8,1.)*pow(1.-z,3.);c=mix(c,bc,b);
+ for(int i=0;i<4;i++){float k=float(i),s=floor(t*15.+k*.25),an=h1(vec2(s,k))*6.28;vec2 e=mat2(cos(an),-sin(an),sin(an),cos(an))*q;c+=strike(e,0.,s+k,S(sr*1.5,sr*.9,e.y)*step(0.,e.y)*.7);}
+ if(t>hit){float g=ez(a*2.);vec2 e=p-vec2(0.,h);c+=vec3(.7,.95,1.)*exp(-abs(length(e*vec2(1.,e.y<0.?2.6:1.2))-g*2.8)*7.)*(1.-g)*2.;c=mix(c,vec3(.9,.98,1.),S(g*1.6+.2,g*1.2,length(e*vec2(1.,.8)))*.9);}
+ return c+S(.98,1.16,t)*1.8+exp(-t*9.);}
+void main(){vec2 p=(gl_FragCoord.xy-.5*R)/R.y*2.;vec4 c=vec4(0.,0.,0.,1.);
+#if ACT==0
+ c.rgb=T<1.62?turn(p):giant(p,T-1.62);
+#elif ACT==1
+ c.rgb=giant(p,T-1.62);
+#elif ACT==2
+ c=pose(p,T);
+#else
+ c.rgb=raigo(p,T-.84);
+#endif
+ c.rgb*=1.-.18*dot(p*.5,p*.5);c.rgb+=(h1(gl_FragCoord.xy+fract(T)*91.)-.5)*.02;c.rgb=clamp(c.rgb,0.,1.);o=vec4(c.rgb*c.a,c.a);}`
+const SCENES = { mihawk1: MIHAWK, ace1: ACE, luffy2: LUFFY2, enel1: ENEL, amaru1: AMARU }
 let gl, cv, par, vs, cost = {}, P = {}, tex = {}, ready = {}
 const img = s => new Promise((r, x) => { const i = new Image(); i.onload = () => r(i); i.onerror = x; i.src = s })
 const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); return x }
@@ -147,7 +278,7 @@ async function built(k) { for (const x of make(k)) { if (x.U) continue; while (p
 function up(i, pre) { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, pre); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, i); gl.generateMipmap(gl.TEXTURE_2D); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return t }
 export const has = k => k in WHO
 // warm everything up early so the first frame never stutters
-export const load = k => ready[k] ||= (async () => { if (!boot()) throw Error('no webgl'); make(k); const [a, b] = await Promise.all([img(`cards/f_${k}.webp?v=6b1ca744`), img(`art/${k}.webp?v=6b1ca744`)]); tex[k] = { a: up(a, true), b: up(b, false), asp: a.width / a.height }; await built(k); cost[k] = [0, 0, 0, 0]; cv.width = 32; cv.height = 18; for (const [m, t] of [[0, .5], [0, 2.6], [1, .3], [1, 1.3]]) draw(k, m, t); const px = new Uint8Array(4), ms = (m, t) => { draw(k, m, t); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); const a = performance.now(); draw(k, m, t); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return performance.now() - a }; cv.width = 640; cv.height = 360; for (const [n, m, t] of [[0, 0, 1], [1, 0, 2.8], [2, 1, .4], [3, 1, 1.2]]) cost[k][n] = ms(m, t) / 230400 })().catch(e => { console.warn('legend', e.message); delete ready[k]; throw e })
+export const load = k => ready[k] ||= (async () => { if (!boot()) throw Error('no webgl'); make(k); const [a, b] = await Promise.all([img(`cards/f_${k}.webp?v=6b1e1959`), img(WHO[k].hand ? `cards/${WHO[k].hand}.webp?v=6b1e1959` : WHO[k].was ? `cards/f_${WHO[k].was}.webp?v=6b1e1959` : `cards/f_${k}.webp?v=6b1e1959`)]); tex[k] = { a: up(a, true), b: up(b, true), asp: a.width / a.height }; await built(k); cost[k] = [0, 0, 0, 0]; cv.width = 32; cv.height = 18; for (const [m, t] of [[0, .5], [0, 2.6], [1, .3], [1, 1.3]]) draw(k, m, t); const px = new Uint8Array(4), ms = (m, t) => { draw(k, m, t); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); const a = performance.now(); draw(k, m, t); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return performance.now() - a }; cv.width = 640; cv.height = 360; for (const [n, m, t] of [[0, 0, 1], [1, 0, 2.8], [2, 1, .4], [3, 1, 1.2]]) cost[k][n] = ms(m, t) / 230400 })().catch(e => { console.warn('legend', e.message); delete ready[k]; throw e })
 const act = (m, t) => m ? t < .84 ? 2 : 3 : t < 2.3 ? 0 : 1
 function draw(k, m, t) { const x = tex[k], { p, U } = P[k][act(m, t)]; gl.useProgram(p); gl.viewport(0, 0, cv.width, cv.height); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, x.a); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, x.b); gl.uniform2f(U.R, cv.width, cv.height); gl.uniform1f(U.T, t); gl.uniform1f(U.asp, x.asp); gl.drawArrays(gl.TRIANGLES, 0, 3) }
 // plays one scene in a full screen box; cues are [time, class] switched on as it runs. Tap or any key skips.
@@ -159,7 +290,7 @@ const soon = (k, ms = 3500) => Promise.race([load(k), new Promise((_, x) => setT
 const halves = t => `<i>${t}</i><i aria-hidden="true">${t}</i>`
 // to = where the card should land on screen { x, y, w } (centre x, top y), or nothing to just fade out
 export async function intro(k, to, speed = 1) { await soon(k); const w = WHO[k], { o, full } = await play(k, 0, 4.3, `<div class="lg-t"><em>${w.first}</em><strong>${halves(w.name)}</strong><p>${w.line}</p><span>${w.tag}</span></div><b class="lg-don" aria-hidden="true">ドン!!</b>`, [[1.95, 'nm'], [2.25, 'ep'], [2.1, 'don']], speed)
-  if (full && to) { const c = new Image(); c.src = `cards/${k}.webp?v=6b1ca744`; c.className = 'lg-c'; c.alt = ''; await c.decode().catch(() => { }); document.body.append(c); const z = Math.min(innerHeight * .82 / 1.42, innerWidth * .8), x = innerWidth / 2 - z / 2, y = innerHeight * .08; c.style.width = z + 'px'; o.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420 / speed, fill: 'forwards', easing: 'ease-in' })
+  if (full && to) { const c = new Image(); c.src = `cards/${k}.webp?v=6b1e1959`; c.className = 'lg-c'; c.alt = ''; await c.decode().catch(() => { }); document.body.append(c); const z = Math.min(innerHeight * .82 / 1.42, innerWidth * .8), x = innerWidth / 2 - z / 2, y = innerHeight * .08; c.style.width = z + 'px'; o.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420 / speed, fill: 'forwards', easing: 'ease-in' })
     await c.animate([{ transform: `translate(${x}px,${y}px) scale(1.25) rotate(-5deg)`, opacity: 0, filter: 'brightness(3)' }, { transform: `translate(${x}px,${y}px) scale(1) rotate(0)`, opacity: 1, filter: 'brightness(1.1)', offset: .42 }, { transform: `translate(${to.x - z / 2}px,${to.y + to.w * .71 - z * .71}px) scale(${to.w / z})`, opacity: 1, filter: 'brightness(1)' }], { duration: 720 / speed, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'forwards' }).finished.catch(() => { }); c.remove() }
   else await o.animate([{ opacity: 1 }, { opacity: 0 }], { duration: full ? 300 : 120, fill: 'forwards' }).finished.catch(() => { }); o.remove() }
 export async function ult(k, speed = 1) { await soon(k); const w = WHO[k], { o, full } = await play(k, 1, 2, `<div class="lg-u"><em>${w.ult[0]}</em><strong>${halves(w.ult[1])}</strong></div>`, [[.08, 'nm'], [.62, 'off']], speed); o.animate([{ opacity: 1 }, { opacity: 0 }], { duration: full ? 160 : 80, fill: 'forwards' }).finished.then(() => o.remove(), () => o.remove()) }
@@ -169,8 +300,8 @@ export function slice(world, x, y, speed = 1) { const W = innerWidth, H = innerH
   world.style.visibility = 'hidden'; setTimeout(() => { world.style.visibility = '' }, ms - 30)
   const l = document.createElement('div'); l.className = 'lg-line'; l.style.cssText = `left:${x}px;top:${y}px;width:${L * 2}px;margin-left:${-L}px;transform:rotate(${a}rad)`; document.body.append(l); l.animate([{ clipPath: 'inset(-40px 100% -40px 0)', opacity: 1 }, { clipPath: 'inset(-40px 0 -40px 0)', opacity: 1, offset: .14 }, { clipPath: 'inset(-40px 0 -40px 0)', opacity: 1, offset: .6 }, { clipPath: 'inset(-40px 0 -40px 0)', opacity: 0 }], { duration: ms, fill: 'forwards' }).onfinish = () => l.remove(); return new Promise(r => setTimeout(r, ms * .8)) }
 // the fight shakes and catches fire around (x, y)
-function scorch(world, x, y, speed) { const ms = 900 / speed, o = document.createElement('div'); o.className = 'lg-burst'; o.style.cssText = `left:${x}px;top:${y}px`; o.innerHTML = '<i></i><i></i><i></i>'; document.body.append(o); [...o.children].forEach((e, n) => e.animate([{ transform: 'scale(.05)', opacity: 1 }, { transform: `scale(${[1, .72, 1.5][n]})`, opacity: n === 2 ? .7 : 1, offset: .35 }, { transform: `scale(${[1.25, .9, 2.1][n]})`, opacity: 0 }], { duration: ms, easing: 'cubic-bezier(.1,.8,.3,1)', fill: 'both' })); world.animate([0, 1, 2, 3, 4, 5, 6, 7].map(n => ({ transform: `translate(${(n % 2 ? 1 : -1) * 16 * (1 - n / 7)}px,${(n % 3 - 1) * 11 * (1 - n / 7)}px)`, filter: `brightness(${1 + 1.3 * (1 - n / 7) ** 2}) sepia(${.8 * (1 - n / 7)}) saturate(${1 + (1 - n / 7)})` })), { duration: ms * .8 }); setTimeout(() => o.remove(), ms); return new Promise(r => setTimeout(r, ms * .8)) }
+function scorch(world, x, y, speed, look = '') { const ms = 900 / speed, o = document.createElement('div'); o.className = 'lg-burst ' + look; o.style.cssText = `left:${x}px;top:${y}px`; o.innerHTML = '<i></i><i></i><i></i>'; document.body.append(o); [...o.children].forEach((e, n) => e.animate([{ transform: 'scale(.05)', opacity: 1 }, { transform: `scale(${[1, .72, 1.5][n]})`, opacity: n === 2 ? .7 : 1, offset: .35 }, { transform: `scale(${[1.25, .9, 2.1][n]})`, opacity: 0 }], { duration: ms, easing: 'cubic-bezier(.1,.8,.3,1)', fill: 'both' })); world.animate([0, 1, 2, 3, 4, 5, 6, 7].map(n => ({ transform: `translate(${(n % 2 ? 1 : -1) * 16 * (1 - n / 7)}px,${(n % 3 - 1) * 11 * (1 - n / 7)}px)`, filter: `brightness(${1 + 1.3 * (1 - n / 7) ** 2}) sepia(${.8 * (1 - n / 7)})${/volt/.test(look) ? ' hue-rotate(165deg)' : ''} saturate(${1 + (1 - n / 7)})` })), { duration: ms * .8 }); setTimeout(() => o.remove(), ms); return new Promise(r => setTimeout(r, ms * .8)) }
 // how an Ultimate lands back in the fight
-export const land = (k, ...a) => WHO[k].look === 'fire' ? scorch(...a) : slice(...a)
+export const land = (k, ...a) => WHO[k].look ? scorch(...a, WHO[k].look) : slice(...a)
 // for checking one frozen moment while designing: freeze('mihawk1', 0, 2.4)
 export async function freeze(k, m, t) { await load(k); cv.width = innerWidth; cv.height = innerHeight; cv.style.cssText = 'position:fixed;inset:0;z-index:95'; document.body.append(cv); draw(k, m, t) }

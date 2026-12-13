@@ -1,6 +1,6 @@
 // The Daily Boss: one boss a day, three tries, and the damage you do stays until midnight.
 // boost = strength, hp = health multiplier, both set by old/sim/boss.mjs. rule = how engine.js bends the fight for this boss.
-import { state, load, save } from './purse.js?v=6b1ca744'
+import { state, load, save } from './purse.js?v=6b1e1959'
 export const BOSSES = [
   { k: 'garp1', boost: 1.1, hp: 8.2, title: 'The Fist', rule: 'Iron fist', d: 'He has 20% more Power.', say: 'Bwahaha! Three tries? You will need the doughnuts after one.' },
   { k: 'luffy1', boost: 1.1, hp: 6.8, title: 'The Bottomless Stomach', rule: 'Meat break', d: 'He heals 2% of his health every turn.', say: 'I just ate! Come on, hit me!' },
@@ -13,15 +13,17 @@ export const BOSSES = [
   { k: 'arlong1', boost: 1.1, hp: 8.1, title: 'The Saw', rule: 'Shark teeth', d: 'Every hit he lands makes you bleed.', say: 'A human came all this way to be fish food? How thoughtful.' },
   { k: 'kuro1', boost: 1.1, hp: 11.5, title: 'Of a Hundred Plans', rule: 'Right on schedule', d: 'From his 8th turn he has 30% more Power.', say: 'You have until my plan says you are dead. Do check the clock.' },
   { k: 'buggy1', boost: 1.1, hp: 10, title: 'The Flashy Clown', rule: 'All in pieces', d: '1 in 4 of your attacks misses him.', say: 'Who said anything about my NOSE?! Flashily destroy them!' },
-  { k: 'krieg1', boost: 1.1, hp: 13, title: 'The Foul Play', rule: 'Golden armour', d: 'He puts on a new shield every 4 turns.', say: 'A truce? Of course. Put your weapons down first.' }]
+  { k: 'krieg1', boost: 1.1, hp: 13, title: 'The Foul Play', rule: 'Golden armour', d: 'He puts on a new shield every 4 turns.', say: 'A truce? Of course. Put your weapons down first.' },
+  { k: 'enel1', boost: 1.1, hp: 16.2, title: 'God', rule: 'Thunder drums', d: 'Every 3 turns he shocks your waiting fighters.', say: 'Yahahaha! You came up here to fight a god? Say your prayers. I will hear them.' },
+  { k: 'luffy2', boost: 1.1, hp: 9.1, title: 'Gear Second', rule: 'Second wind', d: 'Gear Second does not cost him any health.', say: 'I am way faster than before. Do not blink!' }]
 // the five new bosses join from this day, so nobody's boss changes halfway through a day
-const FROM = '2026-12-13'
+const FROM = '2026-12-13', FROM2 = '2026-12-15' // Enel and Gear 2 Luffy
 export const TRIES = 3, MEAT = 2 // tries a day, and how many more meat can buy
 // reached when the boss is down to this share of their health
 export const STEPS = [{ at: .75, gems: 10, coins: 3000 }, { at: .5, gems: 15, coins: 5000 }, { at: .25, gems: 20, coins: 8000 }, { at: 0, gems: 55, coins: 20000 }]
 const p2 = n => String(n).padStart(2, '0')
 export const today = (d = new Date()) => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`
-export const bossOn = day => { const n = day < FROM ? 7 : BOSSES.length; return BOSSES[Math.round(Date.parse(day + 'T00:00:00Z') / 864e5) % n] }
+export const bossOn = day => { const n = day < FROM ? 7 : day < FROM2 ? 12 : BOSSES.length; return BOSSES[Math.round(Date.parse(day + 'T00:00:00Z') / 864e5) % n] }
 const read = () => { try { const s = JSON.parse(localStorage.getItem('id_boss')); if (s?.day) return s } catch { } return null }
 const write = s => localStorage.setItem('id_boss', JSON.stringify(s))
 export const status = () => { const s = read(), day = today(); return s?.day === day ? s : { day, left: 1, used: 0, meat: 0, paid: 0 } }
