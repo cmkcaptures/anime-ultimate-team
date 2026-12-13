@@ -32,3 +32,4 @@
 @media(max-width:760px){.vy .vy-ch{display:grid;grid-template-columns:auto auto;width:max-content;gap:5px}
 .sp .sp-rope button{width:104px;padding:5px;margin-top:10px;display:flex;align-items:center;gap:6px;text-align:left}.sp .sp-rope button:before{left:47px;top:-11px;height:14px}.sp .sp-rope u{height:38px;width:34px;flex:none}.sp .sp-rope b{margin:0;font-size:13px;line-height:1.1}.sp .sp-fan{top:58px;height:300px}.sp .sp-info{margin-top:40px}}
 @media(max-width:760px){.f .fm{width:auto;padding:4px 12px;font-size:15px;gap:6px;border-width:2px;white-space:nowrap}.f .fm b{font-size:15px}.f .fm img{width:18px}}
+@media(max-width:760px){.sp .sp-rope{gap:5px}.sp .sp-rope button{width:calc(25vw - 8px);padding:4px;gap:4px}.sp .sp-rope u{width:26px;height:34px}.sp .sp-rope b{font-size:11px}.sp .sp-rope button:before{left:calc(50% - 5px)}}

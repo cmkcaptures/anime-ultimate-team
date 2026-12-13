@@ -5,7 +5,9 @@ export const WHO = { mihawk1: { first: 'Dracule', name: 'MIHAWK', line: 'Greates
   luffy2: { first: 'Monkey D.', name: 'LUFFY', line: 'You will never keep up with me', tag: 'Gear Second', ult: ['Gum-Gum', 'Jet Gatling'], look: 'fire jet', hand: 'fist1' },
   enel1: { first: 'The God of Skypiea', name: 'ENEL', line: 'I am thunder', tag: 'Thunder-Thunder Fruit', ult: ['One hundred million volts', 'El Thor'], look: 'fire volt' },
   // a transformation: the intro is the change itself. was = who they were a moment before
-  amaru1: { first: '200 million volts', name: 'AMARU', line: 'Kneel before your god', tag: 'Enel, transformed', ult: ['The end of the sky', 'Raigo'], look: 'fire volt', was: 'enel1' } }
+  amaru1: { first: '200 million volts', name: 'AMARU', line: 'Kneel before your god', tag: 'Enel, transformed', ult: ['The end of the sky', 'Raigo'], look: 'fire volt', was: 'enel1' },
+  lucci1: { first: 'The strongest of CP9', name: 'ROB LUCCI', line: 'The pigeon says goodbye', tag: 'Cipher Pol No. 9', ult: ['Six Powers, secret art', 'Rokuogan'], look: 'fire law' },
+  leopard1: { first: 'Cat-Cat Fruit', name: 'LEOPARD', line: 'Blood is the only honest thing', tag: 'Lucci, transformed', ult: ['All six at once', 'Great Rokuogan'], look: 'fire cat', was: 'lucci1' } }
 const V = `#version 300 es
 in vec2 a;void main(){gl_Position=vec4(a,0.,1.);}`
 export const HEAD = `#version 300 es
@@ -264,7 +266,78 @@ void main(){vec2 p=(gl_FragCoord.xy-.5*R)/R.y*2.;vec4 c=vec4(0.,0.,0.,1.);
  c.rgb=raigo(p,T-.84);
 #endif
  c.rgb*=1.-.18*dot(p*.5,p*.5);c.rgb+=(h1(gl_FragCoord.xy+fract(T)*91.)-.5)*.02;c.rgb=clamp(c.rgb,0.,1.);o=vec4(c.rgb*c.a,c.a);}`
-const SCENES = { mihawk1: MIHAWK, ace1: ACE, luffy2: LUFFY2, enel1: ENEL, amaru1: AMARU }
+const LAW = `
+// rooftops, a huge moon and violet cloud
+vec3 night(vec2 p,float t,float lit){float cl=fbm(vec2(p.x*.9+t*.07,p.y*1.7)),cd=fb3(vec2(p.x*.9+t*.07+.1,p.y*1.7+.17));vec3 c=mix(vec3(.16,.05,.3),vec3(.02,.01,.08),S(-.5,1.,p.y));c+=vec3(.42,.2,.75)*S(.0,.22,cl-cd+.03)*(.3+lit)*S(.3,.7,cl);return c;}
+vec3 roofs(vec3 c,vec2 p,float t){for(int i=0;i<3;i++){float k=float(i),x=p.x*(1.5-.25*k)+k*4.3+t*.05*(k+1.),id=floor(x),f=fract(x)-.5,h=h1(vec2(id,k+2.));float top=-.36-.17*k+h*.24,y=top+.16-abs(f)*.36;float s=S(.006,-.006,p.y-y);vec3 m=mix(vec3(.2,.09,.36),vec3(.03,.012,.08),S(.0,-.5,p.y-top)+.18*k);m+=vec3(.6,.4,1.)*S(.02,.0,abs(p.y-y))*.5;vec2 w=abs(vec2(f,p.y-top+.1))-vec2(.07,.05);m=mix(m,vec3(1.,.75,.3),step(max(w.x,w.y),0.)*step(.55,h));c=mix(c,m,s);}return c;}
+// a white feather from the pigeon
+vec4 feathers(vec2 p,float t){vec4 o=vec4(0.);for(int i=0;i<3;i++){float z=float(i),sz=3.4-z*.8;vec2 g=vec2(p.x*sz+t*.5+.3*sin(p.y*2.+t+z*2.),p.y*sz+t*(.9+z*.3));vec2 id=floor(g);float h=h1(id+z*7.);vec2 f=fract(g)-.5;float a=h*6.3+t*(h-.5)*2.,cs=cos(a),sn=sin(a);f=mat2(cs,-sn,sn,cs)*f;f.y+=f.x*f.x*.8;float w=.085*sqrt(max(0.,1.-pow(f.x/.32,2.)))*(1.-.5*S(.0,.32,f.x));float m=S(.012,.0,abs(f.y)-w)*step(abs(f.x),.32)*step(.82,h1(id+z));vec3 fc=mix(vec3(.72,.66,.95),vec3(1.),S(-.06,.06,f.y));fc-=.16*S(.1,.0,abs(fract(f.x*16.+abs(f.y)*22.)-.5))+.2*S(.007,.0,abs(f.y));o=mix(o,vec4(fc,1.),m);}return o;}
+// a hole punched through the glass by one finger
+vec3 hole(vec3 c,vec2 p,vec2 q,float a){if(a<0.)return c;vec2 d=p-q;float r=length(d),an=atan(d.y,d.x),s=floor(q.x*31.+q.y*17.);float k=vn(vec2(an*3.2+s,s)),cr=S(.014,.0,abs(fract(an*1.43+k*.8+s)-.5)*r)*S(.2+.42*k,.0,r)*S(0.,.06,a);c+=vec3(.85,.75,1.)*cr*.9;c+=vec3(.8,.7,1.)*S(.012,.0,abs(r-.12-.05*k))*.4;c=mix(c,vec3(0.),S(.06,.05,r+.012*k));c+=vec3(1.)*S(.016,.0,abs(r-.058))*.9;return c+vec3(.9,.8,1.)*exp(-r*5.)*exp(-a*16.)*2.5;}
+// sharp shards of light behind someone
+vec3 shards(vec2 p,vec2 o,float t,vec3 a,vec3 b,vec3 hi){vec2 d=p-o;float r=length(d),an=atan(d.y,d.x);vec3 c=mix(b,a,S(2.4,.1,r));float n=vn(vec2(an*7.+floor(t*1.)*0.,3.)),m=step(.5,fract(an*3.5+n*1.7+t*.05)),k=step(.62,fract(an*8.+n*3.-t*.08));c=mix(c,c*1.55+hi*.12,m*S(.1,.9,r));c+=hi*k*S(.4,1.6,r)*.22;c+=hi*exp(-r*1.7)*.55;return c;}
+vec3 who(vec3 c,vec2 u,vec3 rim,float glow){c*=1.-.5*cut(u+vec2(.03,-.02),4.6).a;c+=rim*cut(u,5.5).a*glow;vec4 m=cut(u,0.);vec3 b=m.rgb/max(m.a,.01);b=(b-.5)*1.1+.52;b+=rim*max(0.,m.a-cut(u+vec2(-.012,-.004),2.3).a)*.9;return mix(c,b,m.a);}
+// Six Powers: six blows in a ring, then everything at once from the middle
+vec3 six(vec2 p,float t,vec3 A0,vec3 A1,vec3 H){float hit=.5,a=max(0.,t-hit);p+=vec2(h1(vec2(floor(t*40.),1.))-.5,h1(vec2(floor(t*40.),2.))-.5)*(.02+.1*exp(-a*4.)*step(hit,t));float r=length(p),an=atan(p.y,p.x);
+ // the air itself bends where the shock passes
+ float g=a*3.4;vec2 q=p+normalize(p+1e-4)*.22*exp(-pow((r-g)/.14,2.))*step(hit,t);float qr=length(q),qa=atan(q.y,q.x);float n=fbm(vec2(qa*2.5,qr*2.-t*5.)),ray=vn(vec2(qa*16.,2.))*.6+vn(vec2(qa*44.,floor(t*14.)))*.5;vec3 c=mix(A1,A0,S(.2,.95,ray+.3*n)*S(.15,1.5,qr));
+ for(int i=0;i<6;i++){float k=float(i),s=t-.07*k,an2=1.57-k*1.0472;if(s<0.)continue;vec2 o=vec2(cos(an2),sin(an2))*vec2(.86,.7)*(1.-.0*s);vec2 d=p-o;float l=length(d),w=ez(s*5.);float ha=atan(d.y,d.x),star=.1+.2*pow(abs(cos(ha*4.+k)),9.);float f=1.-S(.18,.5,s);c=mix(c,vec3(1.),S(star*w,star*w*.6,l)*f);c+=H*S(.03,.0,abs(l-.38*w))*f*1.2+H*exp(-l*5.)*f*.8;c+=H*S(.018,.0,abs(dot(p,vec2(-sin(an2),cos(an2)))))*step(0.,dot(p,o))*S(.9,.2,r)*f*.7;}
+ if(t>hit){for(int i=0;i<3;i++){float k=float(i),e=g*(1.-.22*k);c+=H*exp(-abs(r-e)*(22.-5.*k))*(1.-S(.0,.75,a))*1.6;}float st=.5+.75*pow(vn(vec2(an*9.,5.)),2.)+.5*pow(abs(cos(an*3.)),16.);float w=ez(a*4.);c=mix(c,H,S(st*w,st*w*.75,r)*.95);c=mix(c,vec3(1.),S(st*w*.75,st*w*.45,r));
+  vec2 gd=vec2(an*5.,r*3.-a*6.);vec2 id=floor(gd),f=fract(gd)-.5;c=mix(c,vec3(.06,.02,.12),S(.02,-.02,max(abs(f.y)*1.1+f.x*(.5+h1(id+2.)),-f.x-.3*h1(id+5.))-.12)*step(.74,h1(id))*S(.5,.9,r)*.9);}
+ return c+S(.98,1.16,t)*1.7+vec3(1.)*exp(-a*13.)*step(hit,t)*1.3;}
+`
+const LUCCI = LAW + `
+vec3 before(vec2 p){float W=R.x/R.y;float z=1.-.14*S(0.,1.5,T);p*=z;vec3 c=night(p,T,.2);vec2 mo=vec2(.0,.3);float r=length(p-mo);c+=vec3(.6,.45,1.)*exp(-max(r-.62,0.)*2.6)*.5;c=mix(c,vec3(.95,.9,1.)*(.76+.3*fb3(p*4.)),S(.63,.62,r));c=roofs(c,p,T);
+ float hs=2.5;vec2 hc=vec2(0.,-.62);vec2 u=uvA(p,hc,hs);vec4 m=cut(u,0.);float e=max(0.,m.a-cut(u+vec2(.012,-.006),2.4).a);vec3 b=m.rgb/max(m.a,.01);b=b*b*vec3(.2,.14,.36)*.35+vec3(.75,.6,1.)*e*.9;c=mix(c,b,m.a);
+ vec2 ey=hc+vec2((.452-.5)*asp,.5-.207)*hs;float g=S(.55,.8,T);for(int i=0;i<2;i++){vec2 d=p-ey-vec2((float(i)-.5)*.088,0.);c+=vec3(.85,.5,1.)*(S(.013,.0,abs(d.y)*2.2+abs(d.x)*.45)*1.6+exp(-length(d*vec2(.6,1.6))*26.)*.8)*g;}
+ vec4 f=feathers(p,T*.9);c=mix(c,f.rgb*.85,f.a);
+ c=hole(c,p,vec2(-W*.48,.38),T-.82);c=hole(c,p,vec2(W*.52,.1),T-.97);c=hole(c,p,vec2(-W*.3,-.5),T-1.1);c=hole(c,p,vec2(W*.28,.62),T-1.21);c=hole(c,p,vec2(.02,-.1),T-1.36);
+ return c*S(-.02,.2,T)+vec3(.95,.9,1.)*S(1.42,1.62,T)*1.5;}
+vec3 after(vec2 p,float t){float W=R.x/R.y,tall=step(W,.85);float hs=mix(3.7,2.7,tall)*(1.+.02*t);vec2 hc=mix(vec2(W*.45,-.83),vec2(.02,-.28),tall);vec2 fc=hc+vec2(0.,.29*hs);vec3 c=shards(p,fc,t,vec3(.62,.2,.95),vec3(.07,.01,.17),vec3(.95,.75,1.));
+ // two long kicks of wind
+ for(int i=0;i<2;i++){float k=float(i);vec2 d=p-vec2(-W*.2+k*.5,.1-k*.7);float x=d.x*.94+d.y*.34,y=d.y*.94-d.x*.34+.22*x*x;float l=S(1.9,.2,abs(x))*S(0.,.35,t-.08*k);c=mix(c,vec3(1.,.95,1.),S(.035,.0,abs(y))*l*.85);c+=vec3(.75,.4,1.)*exp(-abs(y)*9.)*l*.55;}
+ c=mix(c,vec3(.04,.0,.1),mix(S(W*.2,-W*.62,p.x+p.y*.25),S(.05,-.75,p.y),tall)*.82);vec2 cc=hc+vec2(0.,-.8*exp(-t*8.)+.01*sin(t*2.));c=who(c,uvA(p,cc,hs),vec3(.85,.6,1.),.45);vec4 f=feathers(p*.8+3.,t+2.);c=mix(c,f.rgb,f.a*.95);return c+vec3(1.,.95,1.)*exp(-t*6.);}
+vec4 pose(vec2 p,float t){float W=R.x/R.y,tall=step(W,.85);float hs=mix(4.7,3.4,tall)*(1.+.07*t);vec2 hc=vec2(mix(W*.36,0.,tall)-.05*t,mix(-1.2,-.7,tall));vec3 c=shards(p,hc+vec2(0.,.29*hs),t*4.,vec3(.55,.16,.9),vec3(.05,.0,.14),vec3(.95,.75,1.));c=who(c,uvA(p,hc+vec2(-.6*exp(-t*11.),0.),hs),vec3(.9,.65,1.),.5);float g=S(.35,.84,t);vec2 o2=vec2(mix(-W*.25,0.,tall),-.35);for(int i=0;i<2;i++){vec2 d=p-o2-vec2(0.,(float(i)-.5)*.34);c+=vec3(.9,.7,1.)*exp(-length(d)*(7.-5.*g))*g*1.5+vec3(1.)*S(.1*g,.0,length(d))*g;}return vec4(c,S(0.,.12,t));}
+vec3 big(vec2 p,float t){return six(p,t,vec3(.6,.25,.95),vec3(.05,.0,.13),vec3(.88,.7,1.));}
+void main(){vec2 p=(gl_FragCoord.xy-.5*R)/R.y*2.;vec4 c=vec4(0.,0.,0.,1.);
+#if ACT==0
+ c.rgb=T<1.62?before(p):after(p,T-1.62);
+#elif ACT==1
+ c.rgb=after(p,T-1.62);
+#elif ACT==2
+ c=pose(p,T);
+#else
+ c.rgb=big(p,T-.84);
+#endif
+ c.rgb*=1.-.18*dot(p*.5,p*.5);c.rgb+=(h1(gl_FragCoord.xy+fract(T)*91.)-.5)*.02;c.rgb=clamp(c.rgb,0.,1.);o=vec4(c.rgb*c.a,c.a);}`
+const LEOPARD = LAW + `
+const float EA=.4918;vec4 was(vec2 p,vec2 c,float s){vec2 q=(p-c)/s;vec2 u=vec2(q.x/EA+.5,.5-q.y);if(u.x<0.||u.x>1.||u.y<0.||u.y>1.)return vec4(0.);return textureLod(B,u,0.);}
+// leopard rosettes
+float ros(vec2 p){vec2 b=floor(p),f=p-b;float d=9.;vec2 w=vec2(0.);for(int j=-1;j<2;j++)for(int i=-1;i<2;i++){vec2 g=vec2(float(i),float(j));vec2 o=vec2(h1(b+g+.3),h1(b+g+5.7))*.6+.2;vec2 e=g+o-f;float l=length(e);if(l<d){d=l;w=e;}}float a=atan(w.y,w.x);float th=d+.09*sin(a*3.+b.x)+.1*(vn(p*3.)-.5);return S(.4,.36,th)*S(.17,.22,th)*step(.16,fract(a*.48+.2));}
+float claw(vec2 p,vec2 o,float a,float k){vec2 d=mat2(cos(a),-sin(a),sin(a),cos(a))*(p-o);float m=0.;for(int i=0;i<4;i++){float y=d.y-(float(i)-1.5)*.26-.07*d.x*d.x+.012*(vn(vec2(d.x*14.,float(i)))-.5);float l=1.-pow(abs(d.x)/1.75,2.);m=max(m,S(.055*l,.02*l,abs(y))*step(0.,l)*step(d.x,-1.8+3.7*k));}return m;}
+vec3 before(vec2 p){float W=R.x/R.y,tall=step(W,.85),g=S(.3,1.35,T);p+=vec2(h1(vec2(floor(T*40.),1.))-.5,h1(vec2(floor(T*40.),2.))-.5)*.045*g;vec3 c=night(p,T,.3+g*.6);vec2 mo=vec2(0.,.3);float r=length(p-mo);c+=mix(vec3(.6,.45,1.),vec3(1.,.5,.1),g)*exp(-max(r-.62,0.)*2.2)*.7;c=mix(c,mix(vec3(.95,.9,1.),vec3(1.,.72,.25),g)*(.76+.3*fb3(p*4.)),S(.63,.62,r));c=roofs(c,p,T);
+ // the shadow gets bigger first
+ float gs=1.+1.1*ez((T-.35)*.8);vec4 sh=was(p+vec2(.0,.0),vec2(0.,-.55+.38*(gs-1.)),2.5*gs);c=mix(c,vec3(.015,.0,.04),sh.a*.62*S(.3,.6,T));
+ float hs=2.5*(1.+.22*g);vec4 m=was(p,vec2(0.,-.62-.06*g),hs);vec3 b=m.rgb/max(m.a,.01);float sw=S(.0,.25,g*1.25-.1-(p.y+1.)*.42+.25*(fb3(p*4.)-.5));vec2 q=p*vec2(6.5,6.);vec3 fur=mix(vec3(.95,.62,.16),vec3(1.,.85,.5),vn(p*5.))*(.35+.9*dot(b,vec3(.33)));fur=mix(fur,vec3(.1,.04,.03),ros(q)*.95);b=mix(b*.75,fur,sw);b+=vec3(1.,.75,.3)*S(.12,.0,abs(sw-.5))*.5;c=mix(c,b,m.a);
+ vec2 ey=vec2((.452-.5)*EA,.293)*hs+vec2(0.,-.62-.06*g);for(int i=0;i<2;i++){vec2 d=p-ey-vec2((float(i)-.5)*.1,0.);c+=vec3(1.,.8,.2)*(S(.016,.0,abs(d.y)*2.+abs(d.x)*.45)*1.8+exp(-length(d*vec2(.6,1.6))*20.))*g;}
+ float k=claw(p,vec2(0.),-.75,S(1.22,1.42,T));c=mix(c,vec3(1.,.97,.88),k);float k2=claw(p,vec2(0.),.75,S(1.36,1.54,T));c=mix(c,vec3(1.,.97,.88),k2);return c*S(-.02,.12,T)+vec3(1.,.95,.85)*S(1.48,1.62,T)*1.6;}
+vec3 den(vec2 p,vec2 o,float t,float W){vec3 c=shards(p,o,t,vec3(.98,.55,.1),vec3(.2,.03,.22),vec3(1.,.86,.5));float r=length(p-o);c=mix(c,c*.35,ros(p*2.1+vec2(t*.06,0.))*S(.5,1.3,r)*.7);float k=claw(p,vec2(-W*.28,.1),.8,1.);c=mix(c,vec3(.14,.02,.2),k*.85);c+=vec3(1.,.8,.4)*claw(p+vec2(.018,-.012),vec2(-W*.28,.1),.8,1.)*(1.-k)*.9;return c;}
+vec3 after(vec2 p,float t){float W=R.x/R.y,tall=step(W,.85);vec2 hc=mix(vec2(W*.42,-.1),vec2(.0,.16),tall);float hs=mix(2.5,1.7,tall)*(1.+.022*t);vec3 c=den(p,hc+vec2(.1,.1),t,W);c=mix(c,vec3(.09,.0,.12),mix(S(W*.2,-W*.62,p.x+p.y*.25),S(-.1,-.8,p.y),tall)*.8);float z=1.+1.2*exp(-t*9.);c=who(c,uvA(p,hc,hs*z),vec3(1.,.8,.4),.45);
+ vec2 g=vec2(p.x*4.-t*2.,p.y*4.-t*1.4);vec2 id=floor(g),e=fract(g)-.5-(vec2(h1(id),h1(id+4.))-.5)*.7;c+=vec3(1.,.75,.3)*S(.05,.0,length(e))*step(.78,h1(id+9.));return c+vec3(1.,.95,.85)*exp(-t*6.);}
+vec4 pose(vec2 p,float t){float W=R.x/R.y,tall=step(W,.85);vec2 hc=vec2(mix(W*.3,0.,tall),mix(-.22,.08,tall));float hs=mix(3.1,2.1,tall)*(1.+.12*t);vec3 c=den(p,hc,t*3.,W);c=who(c,uvA(p,hc+vec2(.0,-.6*exp(-t*11.)),hs),vec3(1.,.8,.4),.5);float g=S(.4,.84,t);vec2 o2=hc+vec2(-.1*hs,-.14*hs);c+=vec3(1.,.8,.4)*exp(-length(p-o2)*(5.-4.*g))*g*1.8;return vec4(c,S(0.,.12,t));}
+vec3 big(vec2 p,float t){vec3 c=six(p,t,vec3(1.,.5,.1),vec3(.13,.01,.16),vec3(1.,.82,.45));float a=t-.5;if(a>0.){float f=1.-S(.28,.5,a);float k=claw(p*.8,vec2(0.),-.7,S(0.,.16,a)),e=claw(p*.8+vec2(.02,.02),vec2(0.),-.7,S(0.,.16,a));c=mix(c,vec3(1.,.95,.8),e*f);c=mix(c,vec3(.16,.02,.2),k*f);}return c;}
+void main(){vec2 p=(gl_FragCoord.xy-.5*R)/R.y*2.;vec4 c=vec4(0.,0.,0.,1.);
+#if ACT==0
+ c.rgb=T<1.62?before(p):after(p,T-1.62);
+#elif ACT==1
+ c.rgb=after(p,T-1.62);
+#elif ACT==2
+ c=pose(p,T);
+#else
+ c.rgb=big(p,T-.84);
+#endif
+ c.rgb*=1.-.18*dot(p*.5,p*.5);c.rgb+=(h1(gl_FragCoord.xy+fract(T)*91.)-.5)*.02;c.rgb=clamp(c.rgb,0.,1.);o=vec4(c.rgb*c.a,c.a);}`
+const SCENES = { lucci1: LUCCI, leopard1: LEOPARD, mihawk1: MIHAWK, ace1: ACE, luffy2: LUFFY2, enel1: ENEL, amaru1: AMARU }
 let gl, cv, par, vs, cost = {}, P = {}, tex = {}, ready = {}
 const img = s => new Promise((r, x) => { const i = new Image(); i.onload = () => r(i); i.onerror = x; i.src = s })
 const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); return x }
@@ -278,7 +351,7 @@ async function built(k) { for (const x of make(k)) { if (x.U) continue; while (p
 function up(i, pre) { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, pre); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, i); gl.generateMipmap(gl.TEXTURE_2D); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return t }
 export const has = k => k in WHO
 // warm everything up early so the first frame never stutters
-export const load = k => ready[k] ||= (async () => { if (!boot()) throw Error('no webgl'); make(k); const [a, b] = await Promise.all([img(`cards/f_${k}.webp?v=6b1e1959`), img(WHO[k].hand ? `cards/${WHO[k].hand}.webp?v=6b1e1959` : WHO[k].was ? `cards/f_${WHO[k].was}.webp?v=6b1e1959` : `cards/f_${k}.webp?v=6b1e1959`)]); tex[k] = { a: up(a, true), b: up(b, true), asp: a.width / a.height }; await built(k); cost[k] = [0, 0, 0, 0]; cv.width = 32; cv.height = 18; for (const [m, t] of [[0, .5], [0, 2.6], [1, .3], [1, 1.3]]) draw(k, m, t); const px = new Uint8Array(4), ms = (m, t) => { draw(k, m, t); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); const a = performance.now(); draw(k, m, t); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return performance.now() - a }; cv.width = 640; cv.height = 360; for (const [n, m, t] of [[0, 0, 1], [1, 0, 2.8], [2, 1, .4], [3, 1, 1.2]]) cost[k][n] = ms(m, t) / 230400 })().catch(e => { console.warn('legend', e.message); delete ready[k]; throw e })
+export const load = k => ready[k] ||= (async () => { if (!boot()) throw Error('no webgl'); make(k); const [a, b] = await Promise.all([img(`cards/f_${k}.webp?v=6b1e1eda`), img(WHO[k].hand ? `cards/${WHO[k].hand}.webp?v=6b1e1eda` : WHO[k].was ? `cards/f_${WHO[k].was}.webp?v=6b1e1eda` : `cards/f_${k}.webp?v=6b1e1eda`)]); tex[k] = { a: up(a, true), b: up(b, true), asp: a.width / a.height }; await built(k); cost[k] = [0, 0, 0, 0]; cv.width = 32; cv.height = 18; for (const [m, t] of [[0, .5], [0, 2.6], [1, .3], [1, 1.3]]) draw(k, m, t); const px = new Uint8Array(4), ms = (m, t) => { draw(k, m, t); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); const a = performance.now(); draw(k, m, t); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return performance.now() - a }; cv.width = 640; cv.height = 360; for (const [n, m, t] of [[0, 0, 1], [1, 0, 2.8], [2, 1, .4], [3, 1, 1.2]]) cost[k][n] = ms(m, t) / 230400 })().catch(e => { console.warn('legend', e.message); delete ready[k]; throw e })
 const act = (m, t) => m ? t < .84 ? 2 : 3 : t < 2.3 ? 0 : 1
 function draw(k, m, t) { const x = tex[k], { p, U } = P[k][act(m, t)]; gl.useProgram(p); gl.viewport(0, 0, cv.width, cv.height); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, x.a); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, x.b); gl.uniform2f(U.R, cv.width, cv.height); gl.uniform1f(U.T, t); gl.uniform1f(U.asp, x.asp); gl.drawArrays(gl.TRIANGLES, 0, 3) }
 // plays one scene in a full screen box; cues are [time, class] switched on as it runs. Tap or any key skips.
@@ -290,7 +363,7 @@ const soon = (k, ms = 3500) => Promise.race([load(k), new Promise((_, x) => setT
 const halves = t => `<i>${t}</i><i aria-hidden="true">${t}</i>`
 // to = where the card should land on screen { x, y, w } (centre x, top y), or nothing to just fade out
 export async function intro(k, to, speed = 1) { await soon(k); const w = WHO[k], { o, full } = await play(k, 0, 4.3, `<div class="lg-t"><em>${w.first}</em><strong>${halves(w.name)}</strong><p>${w.line}</p><span>${w.tag}</span></div><b class="lg-don" aria-hidden="true">ドン!!</b>`, [[1.95, 'nm'], [2.25, 'ep'], [2.1, 'don']], speed)
-  if (full && to) { const c = new Image(); c.src = `cards/${k}.webp?v=6b1e1959`; c.className = 'lg-c'; c.alt = ''; await c.decode().catch(() => { }); document.body.append(c); const z = Math.min(innerHeight * .82 / 1.42, innerWidth * .8), x = innerWidth / 2 - z / 2, y = innerHeight * .08; c.style.width = z + 'px'; o.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420 / speed, fill: 'forwards', easing: 'ease-in' })
+  if (full && to) { const c = new Image(); c.src = `cards/${k}.webp?v=6b1e1eda`; c.className = 'lg-c'; c.alt = ''; await c.decode().catch(() => { }); document.body.append(c); const z = Math.min(innerHeight * .82 / 1.42, innerWidth * .8), x = innerWidth / 2 - z / 2, y = innerHeight * .08; c.style.width = z + 'px'; o.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420 / speed, fill: 'forwards', easing: 'ease-in' })
     await c.animate([{ transform: `translate(${x}px,${y}px) scale(1.25) rotate(-5deg)`, opacity: 0, filter: 'brightness(3)' }, { transform: `translate(${x}px,${y}px) scale(1) rotate(0)`, opacity: 1, filter: 'brightness(1.1)', offset: .42 }, { transform: `translate(${to.x - z / 2}px,${to.y + to.w * .71 - z * .71}px) scale(${to.w / z})`, opacity: 1, filter: 'brightness(1)' }], { duration: 720 / speed, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'forwards' }).finished.catch(() => { }); c.remove() }
   else await o.animate([{ opacity: 1 }, { opacity: 0 }], { duration: full ? 300 : 120, fill: 'forwards' }).finished.catch(() => { }); o.remove() }
 export async function ult(k, speed = 1) { await soon(k); const w = WHO[k], { o, full } = await play(k, 1, 2, `<div class="lg-u"><em>${w.ult[0]}</em><strong>${halves(w.ult[1])}</strong></div>`, [[.08, 'nm'], [.62, 'off']], speed); o.animate([{ opacity: 1 }, { opacity: 0 }], { duration: full ? 160 : 80, fill: 'forwards' }).finished.then(() => o.remove(), () => o.remove()) }

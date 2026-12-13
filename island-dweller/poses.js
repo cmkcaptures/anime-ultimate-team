@@ -23,5 +23,11 @@ export const POSE = {
   amaru1: { face: [.5, .34, .3], focus: [.5, .45, .7], dir: 'l' },
   luffy2: { face: [.5, .28, .24], focus: [.45, .35, .6], dir: 'l' },
   sogeking1: { face: [.5, .22, .2], focus: [.55, .45, .5], dir: 'l' },
+  lucci1: { face: [.45, .21, .34], focus: [.5, .42, .9], dir: 'r' },
+  leopard1: { face: [.71, .345, .28], focus: [.5, .5, .85], dir: 'l' },
+  robin2: { face: [.47, .25, .38], focus: [.5, .45, .85], dir: 'r' },
+  franky1: { face: [.5, .42, .34], focus: [.5, .55, .85], dir: 'r' },
+  aokiji1: { face: [.485, .3, .17], focus: [.5, .36, .6], dir: 'l' },
+  kaku1: { face: [.52, .17, .3], focus: [.5, .42, .75], dir: 'r' },
   usopp1: { face: [.4, .27, .62], focus: [.64, .55, .5], dir: 'l', w: 650, top: 96, cx: .5 }
 }

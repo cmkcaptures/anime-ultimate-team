@@ -1,4 +1,4 @@
-import { person } from './roster.js?v=6b1e1959'
+import { person } from './roster.js?v=6b1e1eda'
 // Team-ups: the right people in one crew, fighting or on the bench, give your whole crew something extra. Only your side gets them.
 // must = has to be one of them. in = who counts, steps = [how many are needed, stats as multipliers, what it says, st = Stamina at the start, sh = shield for the first fighter, weak = enemy Defence lost]
 export const LINKS = [
@@ -9,7 +9,10 @@ export const LINKS = [
   { id: 'brothers', n: 'Sworn brothers', in: ['luffy1', 'ace1'], steps: [[2, { pow: .05, spd: .03 }, '5% more Power and 3% more Speed']] },
   { id: 'baroque', n: 'Baroque Works', in: ['crocodile1', 'robin1'], steps: [[2, { tec: .05, weak: .05 }, '5% more Technique, and enemies start with 5% less Defence']] },
   { id: 'desert', n: 'Friends of Alabasta', must: 'vivi1', in: ['vivi1', 'luffy1', 'zoro1', 'sanji1', 'nami1', 'usopp1', 'chopper1', 'robin1'], steps: [[4, { def: .06, sh: .1 }, '6% more Defence, and your first fighter starts with a shield']] },
-  { id: 'nature', n: 'Forces of nature', in: ['enel1', 'ace1', 'crocodile1', 'smoker1'], steps: [[2, { pow: .04 }, '4% more Power'], [3, { pow: .07, spd: .03 }, '7% more Power and 3% more Speed']] },
+  { id: 'cp9', n: 'CP9', in: ['lucci1', 'kaku1'], steps: [[2, { pow: .05, spd: .04 }, '5% more Power and 4% more Speed']] },
+  { id: 'rescue', n: 'Enies Lobby rescue', must: 'franky1', in: ['franky1', 'luffy1', 'robin1', 'usopp1', 'zoro1', 'sanji1', 'nami1', 'chopper1'], steps: [[3, { pow: .04 }, '4% more Power'], [5, { pow: .07, sh: .1 }, '7% more Power, and your first fighter starts with a shield']] },
+  { id: 'lesson', n: 'The Admiral and the child', in: ['aokiji1', 'robin1'], steps: [[2, { def: .05, tec: .05 }, '5% more Defence and Technique']] },
+  { id: 'nature', n: 'Forces of nature', in: ['enel1', 'ace1', 'crocodile1', 'smoker1', 'aokiji1'], steps: [[2, { pow: .04 }, '4% more Power'], [3, { pow: .07, spd: .03 }, '7% more Power and 3% more Speed']] },
   { id: 'swords', n: 'The promise', in: ['mihawk1', 'zoro1'], steps: [[2, { tec: .08, pow: .03 }, '8% more Technique and 3% more Power']] },
   { id: 'pupil', n: 'Teacher and pupil', in: ['garp1', 'koby1'], steps: [[2, { spd: .06 }, '6% more Speed']] },
   { id: 'friends', n: 'First friends', in: ['luffy1', 'koby1'], steps: [[2, { spd: .03, def: .03 }, '3% more Speed and Defence']] },
