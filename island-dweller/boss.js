@@ -1,8 +1,8 @@
-import { card } from './roster.js?v=6b1e23ff'
+import { card } from './roster.js?v=6b1eb12e'
 // The Daily Boss: one boss a day, three tries, and the damage you do stays until midnight.
 // boost = strength, hp = health multiplier, both set by old/sim/boss.mjs. rule = how engine.js bends the fight for this boss.
-import { state, load, save, glory } from './purse.js?v=6b1e23ff'
-import { open } from './fame.js?v=6b1e23ff'
+import { state, load, save, glory } from './purse.js?v=6b1eb12e'
+import { open } from './fame.js?v=6b1eb12e'
 export const BOSSES = [
   { k: 'garp1', boost: 1.1, hp: 8.2, title: 'The Fist', rule: 'Iron fist', d: 'He has 20% more Power.', say: 'Bwahaha! Three tries? You will need the doughnuts after one.' },
   { k: 'luffy1', boost: 1.1, hp: 6.8, title: 'The Bottomless Stomach', rule: 'Meat break', d: 'He heals 2% of his health every turn.', say: 'I just ate! Come on, hit me!' },
@@ -19,16 +19,22 @@ export const BOSSES = [
   { k: 'enel1', boost: 1.1, hp: 16.2, title: 'God', rule: 'Thunder drums', d: 'Every 3 turns he shocks your waiting fighters.', say: 'Yahahaha! You came up here to fight a god? Say your prayers. I will hear them.' },
   { k: 'luffy2', boost: 1.1, hp: 9.1, title: 'Gear Second', rule: 'Second wind', d: 'Gear Second does not cost him any health.', say: 'I am way faster than before. Do not blink!' },
   { k: 'lucci1', boost: 1.1, hp: 8.4, title: 'Dark Justice', rule: 'Taste for blood', d: 'He gets 12% more Power every time he knocks someone out.', say: 'Coo. He says you should not have come, coo.' },
-  { k: 'aokiji1', boost: 1.1, hp: 7, title: 'The Admiral', rule: 'Deep freeze', d: 'Every 4 turns your fighter freezes for a turn.', say: 'Ah... sorry. Forgot what I was going to say. Never mind. Lie down.' }]
+  { k: 'aokiji1', boost: 1.1, hp: 7, title: 'The Admiral', rule: 'Deep freeze', d: 'Every 4 turns your fighter freezes for a turn.', say: 'Ah... sorry. Forgot what I was going to say. Never mind. Lie down.' },
+  { k: 'moria1', boost: 1.1, hp: 7.9, title: 'Master of Shadows', rule: 'Lights out', d: 'Every 4 turns he steals another shadow: 8% more Power.', say: 'Kishishishi! Stand still. You will not miss it until the sun comes up.' },
+  { k: 'kizaru1', boost: 1.1, hp: 6.3, title: 'The Admiral of Light', rule: 'So scary', d: 'He gets 1 extra Stamina every turn.', say: 'Oooh, how frightening. Are you all here for little old me?' },
+  { k: 'hancock1', boost: 1.1, hp: 8.9, title: 'The Pirate Empress', rule: 'Forgive me', d: 'Every 4 turns your fighter turns to stone, unless it is Luffy.', say: 'Whatever I do to you, I will be forgiven. Do you know why? Because I am beautiful.' },
+  { k: 'law1', boost: 1.1, hp: 4.8, title: 'The Surgeon of Death', rule: 'Room', d: 'Every 4 turns he swaps your fighter for another one.', say: 'Hold still. I hate it when they move during the operation.' },
+  { k: 'hawkins1', boost: 1.1, hp: 7.3, title: 'The Magician', rule: 'Bad omens', d: 'He gets a new straw doll every 4 turns.', say: 'The cards say your chance of leaving here is 14%. I have seen worse. Not often.' },
+  { k: 'blackbeard1', boost: 1.1, hp: 8.2, title: 'The Darkness', rule: 'Nothing gets out', d: 'Every 4 turns he shuts off your Devil Fruit.', say: 'Zehahaha! Dreams never end, right? Come on, come closer!' }]
 // the five new bosses join from this day, so nobody's boss changes halfway through a day
-const FROM = '2026-12-13', FROM2 = '2026-12-15', FROM3 = '2026-12-16' // Enel and Gear 2 Luffy, then Lucci and Aokiji
+const FROM = '2026-12-13', FROM2 = '2026-12-15', FROM3 = '2026-12-16', FROM4 = '2026-12-18' // Enel and Gear 2 Luffy, then Lucci and Aokiji
 const NAME = k => card(k).name
 export const TRIES = 3, MEAT = 2 // tries a day, and how many more meat can buy
 // reached when the boss is down to this share of their health
 export const STEPS = [{ at: .75, gems: 10, coins: 3000 }, { at: .5, gems: 15, coins: 5000 }, { at: .25, gems: 20, coins: 8000 }, { at: 0, gems: 55, coins: 20000 }]
 const p2 = n => String(n).padStart(2, '0')
 export const today = (d = new Date()) => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`
-export const bossOn = day => { const n = day < FROM ? 7 : day < FROM2 ? 12 : day < FROM3 ? 14 : BOSSES.length; return BOSSES[Math.round(Date.parse(day + 'T00:00:00Z') / 864e5) % n] }
+export const bossOn = day => { const n = day < FROM ? 7 : day < FROM2 ? 12 : day < FROM3 ? 14 : day < FROM4 ? 16 : BOSSES.length; return BOSSES[Math.round(Date.parse(day + 'T00:00:00Z') / 864e5) % n] }
 const read = () => { try { const s = JSON.parse(localStorage.getItem('id_boss')); if (s?.day) return s } catch { } return null }
 const write = s => localStorage.setItem('id_boss', JSON.stringify(s))
 export const status = () => { const s = read(), day = today(); return s?.day === day ? s : { day, left: 1, used: 0, meat: 0, paid: 0 } }

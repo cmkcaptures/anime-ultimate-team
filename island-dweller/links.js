@@ -1,4 +1,4 @@
-import { person } from './roster.js?v=6b1e23ff'
+import { person } from './roster.js?v=6b1eb12e'
 // Team-ups: the right people in one crew, fighting or on the bench, give your whole crew something extra. Only your side gets them.
 // must = has to be one of them. in = who counts, steps = [how many are needed, stats as multipliers, what it says, st = Stamina at the start, sh = shield for the first fighter, weak = enemy Defence lost]
 export const LINKS = [
@@ -12,7 +12,13 @@ export const LINKS = [
   { id: 'cp9', n: 'CP9', in: ['lucci1', 'kaku1'], steps: [[2, { pow: .05, spd: .04 }, '5% more Power and 4% more Speed']] },
   { id: 'rescue', n: 'Enies Lobby rescue', must: 'franky1', in: ['franky1', 'luffy1', 'robin1', 'usopp1', 'zoro1', 'sanji1', 'nami1', 'chopper1'], steps: [[3, { pow: .04 }, '4% more Power'], [5, { pow: .07, sh: .1 }, '7% more Power, and your first fighter starts with a shield']] },
   { id: 'lesson', n: 'The Admiral and the child', in: ['aokiji1', 'robin1'], steps: [[2, { def: .05, tec: .05 }, '5% more Defence and Technique']] },
-  { id: 'nature', n: 'Forces of nature', in: ['enel1', 'ace1', 'crocodile1', 'smoker1', 'aokiji1'], steps: [[2, { pow: .04 }, '4% more Power'], [3, { pow: .07, spd: .03 }, '7% more Power and 3% more Speed']] },
+  { id: 'worst', n: 'The Worst Generation', in: ['law1', 'hawkins1', 'killer1', 'luffy1', 'zoro1'], steps: [[3, { pow: .05 }, '5% more Power'], [4, { pow: .07, spd: .04 }, '7% more Power and 4% more Speed']] },
+  { id: 'warlords', n: 'Warlords of the Sea', in: ['moria1', 'hancock1', 'kuma1', 'mihawk1', 'crocodile1', 'blackbeard1'], steps: [[2, { pow: .03, def: .03 }, '3% more Power and Defence'], [3, { pow: .06, def: .05 }, '6% more Power and 5% more Defence']] },
+  { id: 'admirals', n: 'Absolute Justice', in: ['kizaru1', 'aokiji1'], steps: [[2, { spd: .05, def: .04 }, '5% more Speed and 4% more Defence']] },
+  { id: 'smitten', n: 'Love is a hurricane', in: ['hancock1', 'luffy1'], steps: [[2, { pow: .05, tec: .04 }, '5% more Power and 4% more Technique']] },
+  { id: 'encore', n: 'One more song', must: 'brook1', in: ['brook1', 'luffy1', 'zoro1', 'nami1', 'usopp1', 'sanji1', 'chopper1', 'robin1', 'franky1'], steps: [[3, { spd: .04 }, '4% more Speed'], [5, { spd: .06, pow: .05 }, '6% more Speed and 5% more Power']] },
+  { id: 'teach', n: 'An old grudge', in: ['ace1', 'blackbeard1'], steps: [[2, { pow: .06 }, '6% more Power. They are not enjoying this']] },
+  { id: 'nature', n: 'Forces of nature', in: ['enel1', 'ace1', 'crocodile1', 'smoker1', 'aokiji1', 'kizaru1'], steps: [[2, { pow: .04 }, '4% more Power'], [3, { pow: .07, spd: .03 }, '7% more Power and 3% more Speed']] },
   { id: 'swords', n: 'The promise', in: ['mihawk1', 'zoro1'], steps: [[2, { tec: .08, pow: .03 }, '8% more Technique and 3% more Power']] },
   { id: 'pupil', n: 'Teacher and pupil', in: ['garp1', 'koby1'], steps: [[2, { spd: .06 }, '6% more Speed']] },
   { id: 'friends', n: 'First friends', in: ['luffy1', 'koby1'], steps: [[2, { spd: .03, def: .03 }, '3% more Speed and Defence']] },

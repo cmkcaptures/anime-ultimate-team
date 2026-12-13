@@ -1,18 +1,19 @@
 // Three sheets about you: your wanted poster and rank, the treasure map you piece together, and the morning newspaper.
-import { fame, RANKS, rankOf, beli, promote, set, solved, PIECES, day } from './fame.js?v=6b1e23ff'
-import { state, save, load } from './purse.js?v=6b1e23ff'
-import { openIsle, chartIsle, HIDDEN } from './bag.js?v=6b1e23ff'
-import { bossOn, today } from './boss.js?v=6b1e23ff'
-import { active } from './crew.js?v=6b1e23ff'
-import { CARDS, card } from './roster.js?v=6b1e23ff'
-import { has } from './owned.js?v=6b1e23ff'
-import { POSE } from './poses.js?v=6b1e23ff'
-import { BATCH } from './show.js?v=6b1e23ff'
-import { ISLANDS, cleared } from './story.js?v=6b1e23ff'
+import { fame, RANKS, rankOf, beli, promote, set, solved, PIECES, day } from './fame.js?v=6b1eb12e'
+import { state, save, load } from './purse.js?v=6b1eb12e'
+import { openIsle, chartIsle, HIDDEN } from './bag.js?v=6b1eb12e'
+import { bossOn, today } from './boss.js?v=6b1eb12e'
+import { active } from './crew.js?v=6b1eb12e'
+import { CARDS, card } from './roster.js?v=6b1eb12e'
+import { has } from './owned.js?v=6b1eb12e'
+import { POSE } from './poses.js?v=6b1eb12e'
+import { BATCH } from './show.js?v=6b1eb12e'
+import { ISLANDS, settled } from './story.js?v=6b1eb12e'
+import { moments, standing, flags, FLAG } from './world.js?v=6b1eb12e'
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches
 const mine = () => { const s = fame(); return has(s.p) ? s.p : active().find(Boolean) || 'luffy1' }
 // a card's cutout, framed on the face. z = how much room around the head
-const shot = (k, z = 2.1) => { const [x, y, w] = POSE[k].face, q = 100 / (w * z); return `<i class="dw-shot"><img src="cards/f_${k}.webp?v=6b1e23ff" alt="" style="width:${q}%;left:${50 - x * q}%" onload="this.style.top=46-${y * q}*this.naturalHeight/this.naturalWidth*this.parentNode.clientWidth/this.parentNode.clientHeight+'%'"></i>` }
+const shot = (k, z = 2.1) => { const [x, y, w] = POSE[k].face, q = 100 / (w * z); return `<i class="dw-shot"><img src="cards/f_${k}.webp?v=6b1eb12e" alt="" style="width:${q}%;left:${50 - x * q}%" onload="this.style.top=46-${y * q}*this.naturalHeight/this.naturalWidth*this.parentNode.clientWidth/this.parentNode.clientHeight+'%'"></i>` }
 let up = null
 function sheet(cls, label, html, done) { up?.(); const back = document.activeElement, o = document.createElement('div'); o.className = 'dw ' + cls; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', label); o.innerHTML = html; document.body.append(o)
   const key = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); shut() } if (e.key === 'Tab') { const b = [...o.querySelectorAll('button:not([disabled]),a')]; if (!b.length) return; e.preventDefault(); b[(b.indexOf(document.activeElement) + (e.shiftKey ? b.length - 1 : 1)) % b.length].focus() } }
@@ -28,6 +29,12 @@ export function bounty({ purse, done } = {}) { const up = promote(), s = fame(),
     <ol>${RANKS.map(([n, b, g], i) => `<li class="${i === r ? 'me' : i < r ? 'ok' : ''}"><b>${n}</b><span>${i ? beli(b) : ''}</span><em>${g ? `<i class="gem"></i>${g}` : ''}</em></li>`).reverse().join('')}</ol><p class="dw-how">Win fights to raise it. New story fights, harder difficulties and the Daily Boss raise it most.</p><button class="go" data-x>Close</button></div></div>`, done)
   setTimeout(() => count($('.wp em'), from, s.b, 1300), still ? 0 : 450)
   let i = Math.max(0, have.indexOf(mine())); $('.wp-p').onclick = () => { i = (i + 1) % have.length; set({ p: have[i] }); $('.wp-p').innerHTML = shot(have[i]) } }
+
+// ---- what the world remembers
+const MOOD = ['Want you dead', 'Hate you', 'Do not trust you', 'Do not know you', 'Like you', 'Love you', 'Would die for you']
+export function tale({ done } = {}) { const M = moments(), n = flags(); let c = ''
+  sheet('dw-s', 'Your story', `<div class="dw-in"><div class="st-l"><h2>Your story</h2><ol>${M.map(m => { const h = m.c === c ? '' : `<li class="ch">${c = m.c}</li>`; return h + `<li class="${m.on ? 'on' : ''}"><b>${m.on ? m.n : m.pick ? 'A choice' : 'Not written yet'}</b>${m.on ? `<p>${m.t}</p>` : ''}${m.on && m.pick ? '<small>You chose this</small>' : ''}</li>` }).join('')}</ol></div>
+    <div class="dw-r"><h2>The world</h2>${standing().map(([a, v]) => `<div class="st-s"><b>${a}</b><span class="${v < 0 ? 'bad' : v ? 'ok' : ''}">${MOOD[3 + Math.sign(v) * Math.ceil(Math.abs(v) / 1.700)]}</span><i>${v ? `<u class="${v < 0 ? 'bad' : ''}" style="width:${Math.abs(v) * 10}%;${v < 0 ? 'right' : 'left'}:50%"></u>` : ''}</i></div>`).join('')}<p class="dw-how">${n ? `${n} island${n > 1 ? 's fly' : ' flies'} your flag and send${n > 1 ? '' : 's'} you ${(n * FLAG).toLocaleString('en-GB')} coins a day. Open the Voyage map to collect.` : 'Every island you clear will fly your flag and send you coins each day.'} Win on the other side of a choice to change your story.</p><button class="go" data-x>Close</button></div></div>`, done) }
 
 // ---- treasure map
 const rnd = n => { const s = Math.sin(n * 127.1 + 3.7) * 43758.5; return s - Math.floor(s) }
@@ -56,7 +63,7 @@ const QUIET = [['Sea is calm, Navy suspicious', 'Nothing happened yesterday. Mar
 const SMALL = [['Weather', 'Sun in the morning, snow by noon, and a sea king after tea. Nami of the Straw Hats says to bring a coat.'], ['Lost and found', 'Found: one left hand, very talkative. Owner with a red nose may collect it at the docks.'], ['Help wanted', 'Baratie seeks waiter. Must enjoy shouting. The last one left through the window.'], ['Letters', '"My pigeon has started wearing a tie. Should I be worried?" Yes. Change the locks.'], ['For sale', 'Sword, barely used, cursed. Buyer collects. Seller would prefer today.'], ['Recipe', 'Sanji\'s sea soup: whatever is left, one lemon, no complaining. Feeds five, or one captain.'], ['Navy notice', 'Vice Admiral Garp asks whoever took his rice crackers to come forward. He is not angry. He is behind you.'], ['Horoscope', 'You will meet a tall, dark stranger. Ask about the three swords at your own risk.']]
 export const newPaper = () => { try { return localStorage.getItem('id_paper') !== today() } catch { return false } }
 export function paper({ go = () => { }, done } = {}) { const f = fame(), d = new Date(), no = Math.round(Date.parse(today() + 'T00:00:00Z') / 864e5); let last = ''; try { last = localStorage.getItem('id_paper_prev') || ''; if (newPaper()) { last = localStorage.getItem('id_paper') || ''; localStorage.setItem('id_paper_prev', last); localStorage.setItem('id_paper', today()) } } catch { }
-  const fresh = f.log.filter(x => x.d >= last), top = [...fresh].sort((a, b) => b.b - a.b)[0], sum = fresh.reduce((a, x) => a + x.b, 0), k = mine(), boss = bossOn(today()), b = card(boss.k), isle = ISLANDS.find((_, i) => !cleared(i, 0)), q = QUIET[no % QUIET.length], sm = [0, 3, 5].map(i => SMALL[(no * 3 + i) % SMALL.length]), star = BATCH.acts.at(-1).k, r = RANKS[rankOf(f.b)][0]
+  const fresh = f.log.filter(x => x.d >= last), top = [...fresh].sort((a, b) => b.b - a.b)[0], sum = fresh.reduce((a, x) => a + x.b, 0), k = mine(), boss = bossOn(today()), b = card(boss.k), isle = ISLANDS.find((_, i) => !settled(i, 0)), q = QUIET[no % QUIET.length], sm = [0, 3, 5].map(i => SMALL[(no * 3 + i) % SMALL.length]), star = BATCH.acts.at(-1).k, r = RANKS[rankOf(f.b)][0]
   const head = top ? top.t : q[0], body = top ? `The pirate known only as Island Dweller has struck again. ${fresh.length > 1 ? `Marines count ${fresh.length} separate attacks since our last edition` : 'It is the only attack Marines will confirm'}, and have raised the bounty by ${beli(sum)}.` : q[1], more = top ? [`"We had them surrounded," said one Marine captain, from inside a barrel. "Then they noticed."`, `"I do not read the papers," said one Marine captain. "I am in them quite enough this week."`, `"They were polite about it," said one witness. "That was the worst part."`][no % 3] : `Anyone who sees Island Dweller is asked not to wave. It only encourages them.`
   const { o } = sheet('dw-n', 'The morning paper', `<article class="np"><header><span>No. ${no.toLocaleString('en-GB')}</span><span>${d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</span><span>Price: 100 beli</span></header><h1>World Economy News</h1>
     <section class="np-a"><h2>${head}</h2><div class="np-c"><figure class="np-f">${shot(k, 3)}<figcaption>${card(k).name}, seen sailing with Island Dweller.</figcaption></figure><div><p class="np-l">${body}</p><p>${more}</p><button class="np-w" data-o="fame"><small>Current bounty</small><b>${beli(f.b)}</b><em>${r}</em></button></div></div></section>

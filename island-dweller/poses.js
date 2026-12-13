@@ -29,5 +29,15 @@ export const POSE = {
   franky1: { face: [.5, .42, .34], focus: [.5, .55, .85], dir: 'r' },
   aokiji1: { face: [.485, .3, .17], focus: [.5, .36, .6], dir: 'l' },
   kaku1: { face: [.52, .17, .3], focus: [.5, .42, .75], dir: 'r' },
+  zoro2: { face: [.49, .19, .3, 1.49], focus: [.49, .48, .9], dir: 'r' },
+  blackbeard1: { face: [.57, .27, .34], focus: [.5, .4, .85], dir: 'r' },
+  kizaru1: { face: [.6, .19, .24], focus: [.42, .38, .62], dir: 'l' },
+  law1: { face: [.43, .235, .3], focus: [.42, .7, .72], dir: 'l' },
+  hancock1: { face: [.54, .17, .28], focus: [.55, .38, .7], dir: 'l' },
+  moria1: { face: [.5, .25, .22], focus: [.5, .4, .9], dir: 'l' },
+  hawkins1: { face: [.44, .2, .24, 0.855], focus: [.42, .4, .7], dir: 'l' },
+  kuma1: { face: [.5, .73, .24, 1.5], focus: [.5, .32, .85], dir: 'r' },
+  brook1: { face: [.49, .25, .3], focus: [.58, .42, .72], dir: 'r' },
+  killer1: { face: [.49, .47, .24, 0.8125], focus: [.49, .4, .85], dir: 'r' },
   usopp1: { face: [.4, .27, .62], focus: [.64, .55, .5], dir: 'l', w: 650, top: 96, cx: .5 }
 }

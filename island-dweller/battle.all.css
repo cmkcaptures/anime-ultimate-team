@@ -44,6 +44,8 @@
 .talk{position:fixed;inset:0;z-index:10;background:linear-gradient(#04080d33 40%,#04080de6);cursor:pointer}.talk img{position:absolute;height:min(64vh,118vw);width:auto;bottom:max(150px,20vh);filter:drop-shadow(0 14px 30px #000c);animation:talkin .18s both}.talk .a{left:max(4vw,calc(50vw - 560px))}.talk .b{right:max(4vw,calc(50vw - 560px))}.talk .line{position:absolute;left:50%;transform:translateX(-50%);bottom:max(20px,4vh);width:min(1040px,94vw);min-height:128px;text-align:left;background:#0a1622f2;border-top:4px solid #e01f25;padding:18px 24px 34px;font-size:clamp(18px,2.1vw,25px);line-height:1.4}.talk .line:focus-visible{outline:2px solid #ffc21c}.talk b{display:block;font:400 1.05em/1.2 'Dela Gothic One';color:#ffc21c;margin-bottom:6px}.talk .nar{border-color:#e6dcc4;color:#f0e6cf}.talk em{position:absolute;right:20px;bottom:9px;font:700 15px/1 'Saira Semi Condensed';color:#ffd98a}.talk .skip{position:absolute;right:20px;top:20px;min-height:44px;padding:0 20px;background:#0a1622e0;border:2px solid #ffffff40;z-index:2;font-weight:700}@keyframes talkin{from{opacity:0;translate:0 14px}}
 .sheet .two{flex-wrap:wrap}
 @media(max-aspect-ratio:4/5){.where{top:78px}}
+/* stolen shadows: a friend's shape with the light taken out */
+body.shades .ft.r>*{filter:brightness(.5) saturate(.45) hue-rotate(40deg) drop-shadow(0 0 18px #7a4dff)}
 
 /* "Get ready to fight": your crew against theirs */
 .pick{--line:#120c1c;--d:'Dela Gothic One',sans-serif;background:linear-gradient(100deg,#0a3a78d9,#0a1c3ae6 47%,#3a0c1ee6 53%,#8a0f1fd9),url(art/grandline.jpg) 50% 40%/cover;padding:22px max(24px,calc(50vw - 860px)) 130px;font-weight:600}
@@ -118,6 +120,10 @@
 
 .lg.law strong i{color:#fff;text-shadow:0 .035em 0 #9a4dff,0 .07em 0 #2b0a5e,0 .12em .2em #000a}.lg.law .lg-t em{text-shadow:0 3px 18px #1d0548}.lg.law .lg-t span{color:#d9b8ff}.lg.law .lg-u em{color:#eadbff;text-shadow:0 2px 14px #1d0548}.lg.law .lg-don{color:#c99bff}.lg-burst.law i{background:radial-gradient(closest-side,#fff,#eadbff 22%,#a45cffcc 48%,#4a12a855 70%,#0000)}
 .lg.law .lg-t strong{font-size:clamp(50px,9.4vw,180px)}.lg.cat .lg-t strong{font-size:clamp(56px,10.4vw,200px)}@media(max-aspect-ratio:17/20){.lg.law .lg-t strong{font-size:12vw}.lg.law .lg-t em{font-size:5vw}.lg.cat .lg-t strong{font-size:14vw}}
+
+/* Thriller Bark and Sabaody: each brings its own colours, --t0 light to --t2 dark, --t3 for the big letters */
+.lg.tint strong i{color:#fff;text-shadow:0 .035em 0 var(--t1),0 .07em 0 var(--t2),0 .12em .2em #000a}.lg.tint .lg-t em{text-shadow:0 3px 18px var(--t2)}.lg.tint .lg-t span{color:var(--t0);text-shadow:0 1px 8px var(--t2)}.lg.tint .lg-u em{color:var(--t0);text-shadow:0 2px 14px var(--t2)}.lg.tint .lg-don{color:var(--t3)}.lg.tint .lg-t p{color:var(--t2)}.lg.tint .lg-t strong{font-size:calc(clamp(80px,13vw,250px)*var(--fit))}.lg-burst.tint i{background:radial-gradient(closest-side,#fff,var(--t0) 22%,var(--t1) 48%,#0000 70%)}.lg-burst.tint i:nth-child(3){background:none;border-color:var(--t0)}
+@media(max-aspect-ratio:17/20){.lg.tint .lg-t:before{background:linear-gradient(#0000,#000000b0 45%,#000000d8)}.lg.tint .lg-t strong{font-size:calc(25vw*var(--fit))}.lg.tint .lg-t em{font-size:5.6vw}}
 
 /* Bounty levels (bounty.js) and team-ups (links.js) */
 .pst{position:relative;display:block;container-type:inline-size;width:100%}.pst img{display:block;width:100%;height:auto}

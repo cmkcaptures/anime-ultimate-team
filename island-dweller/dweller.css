@@ -29,3 +29,11 @@
 /* first screen while the 3D sea gets ready */
 .hm{background:linear-gradient(#2b9fe0,#c9f1ee 58%,#2bb3c9 58.500%,#0a7fa6)}.hm>canvas{opacity:0;transition:opacity .35s}.hm.live>canvas{opacity:1}.hm:not(.live):not(.flat) .hm-spots{visibility:hidden}
 @media(prefers-reduced-motion:reduce){.dw,.np,.pulls button,.rise .wp,.dw-bar i,.mp.done:after,.mp.done .mx path,.pulls .up:before,.chest.flash:after{animation:none}.chest.flash:after{display:none}.pulls button{transform:rotate(var(--r))}}
+
+/* your story */
+.vy-tale{margin-top:12px;font:inherit;font-size:16px;font-weight:700;color:#3a1d08;background:linear-gradient(#ffe9b8,#e9bd6a);border:0;border-radius:4px;padding:10px 18px;box-shadow:0 3px 0 #8a5a22,0 6px 14px #0006;cursor:pointer;pointer-events:auto}.vy-fork{background:#3a2408!important;color:#ffe9c2!important;box-shadow:inset 3px 0 #ffc21c}
+.st-l ol{list-style:none;margin:10px 0 0;padding:0 10px 0 0;max-height:min(58vh,520px);overflow:auto}.st-l li{padding:11px 14px;margin:0 0 8px;border-radius:4px;background:#0000001f;opacity:.62}.st-l li.on{opacity:1;background:#fff4d81f;box-shadow:inset 3px 0 #ffc21c}.st-l li.ch{background:none;box-shadow:none;opacity:1;padding:8px 0 2px;margin:0;font-weight:800;color:#ffc21c}.st-l li b{display:block;font-size:18px}.st-l li p{margin:4px 0 0;line-height:1.4;font-size:16px}.st-l li small{display:inline-block;margin-top:6px;font-size:14px;color:#ffd98a}
+.st-s{display:grid;grid-template-columns:1fr auto;gap:4px 10px;margin:12px 0}.st-s span.ok{color:#8ff0a4}.st-s span.bad{color:#ff9c86}.st-s i{grid-column:1/-1;position:relative;height:8px;border-radius:4px;background:#0006}.st-s i:after{content:'';position:absolute;left:50%;top:-2px;width:2px;height:12px;background:#fff8}.st-s u{position:absolute;top:0;bottom:0;background:#4ad06c;border-radius:4px}.st-s u.bad{background:#e2492f}
+.dw-s .dw-in{background:linear-gradient(#12355a,#0a1c33);border:2px solid #e9bd6a;border-radius:6px;padding:22px 26px;box-shadow:0 20px 60px #000a}
+.vy-ch{flex-wrap:wrap}@media(min-width:761px){.vy-ch{max-width:calc(100vw - 480px)}}
+.st-l li{display:block!important}.st-l li.on p{color:#e6eef5}

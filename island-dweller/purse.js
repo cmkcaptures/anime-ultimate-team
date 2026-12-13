@@ -1,8 +1,9 @@
-import { PRIZE, BIG, fromMap, closeIsle } from './bag.js?v=6b1e23ff'
-import { mark, cleared, LOOT, ISLANDS } from './story.js?v=6b1e23ff'
-import { gain } from './owned.js?v=6b1e23ff'
-import { open, earn, worth, piece, beli, PIECES } from './fame.js?v=6b1e23ff'
-import { card } from './roster.js?v=6b1e23ff'
+import { PRIZE, BIG, fromMap, closeIsle } from './bag.js?v=6b1eb12e'
+import { mark, cleared, LOOT, ISLANDS } from './story.js?v=6b1eb12e'
+import { gain } from './owned.js?v=6b1eb12e'
+import { open, earn, worth, piece, beli, PIECES } from './fame.js?v=6b1eb12e'
+import { card } from './roster.js?v=6b1eb12e'
+import { remember } from './world.js?v=6b1eb12e'
 // Coins and gems, saved on this device, plus what a fight pays. Every page shares this.
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem('id_' + k)) ?? d } catch { return d } }, write = (k, v) => { try { localStorage.setItem('id_' + k, JSON.stringify(v)) } catch { } }
 const num = (v, d) => Number.isFinite(v) && v >= 0 ? Math.floor(v) : d
@@ -23,7 +24,7 @@ export function pay(foe, lvl, won) { load(); open(); const out = []; if (!won) o
   for (const [, c, g] of out) { state.coins += c; state.gems += g } save(); return out }
 // a voyage fight: i island, f fight, l difficulty
 const firstClear = (i, l) => [0, 1, 2].every(q => q === l || !cleared(i, q))
-export function payVoyage(i, f, l, won) { load(); open(); const out = []; if (!won) out.push(['For trying', PAY.lose, 0]); else if (mark(i, f, l)) { const I0 = ISLANDS[i]; out.push(['First win', LOOT.coins[l], 0], ['First win bonus', 0, LOOT.gems[l]]); if (cleared(i, l)) { out.push(['Island cleared', 0, LOOT.island[l]]); const I = ISLANDS[i]; if (firstClear(i, l)) { if (I.bonus) out.push([`${I.n} is saved`, 0, I.bonus]); if (I.gift) { const g = gain([I.gift])[0]; out.push([`${card(I.gift).name} ${g.fresh ? 'joins you' : 'again, a spare copy'}`, g.coins, 0]) } } } out.push(...glory(cleared(i, l) ? `${I0.n} falls to Island Dweller` : `Uproar at ${I0.n}`, worth(i, l), .6)) } else out.push(['Win', LOOT.again[l], 0], ...glory('', [.2, .4, .8][l] * M, .2))
+export function payVoyage(i, f, l, won) { load(); open(); const out = [], turn = won && f === ISLANDS[i].fights.length - 1 && remember(i); if (!won) out.push(['For trying', PAY.lose, 0]); else if (mark(i, f, l)) { const I0 = ISLANDS[i]; out.push(['First win', LOOT.coins[l], 0], ['First win bonus', 0, LOOT.gems[l]]); if (cleared(i, l)) { out.push(['Island cleared', 0, LOOT.island[l]]); const I = ISLANDS[i]; if (firstClear(i, l)) { if (I.bonus) out.push([`${I.n} is saved`, 0, I.bonus]); if (I.gift) { const g = gain([I.gift])[0]; out.push([`${card(I.gift).name} ${g.fresh ? 'joins you' : 'again, a spare copy'}`, g.coins, 0]) } } } out.push(...glory(cleared(i, l) ? I0.news || `${I0.n} falls to Island Dweller` : `Uproar at ${I0.n}`, worth(i, l), .6)) } else out.push(['Win', LOOT.again[l], 0], ...glory(turn ? ISLANDS[i].news : '', [.2, .4, .8][l] * M, .2)); if (turn) out.push(['The world will remember this', 0, 0, ''])
   for (const [, c, g] of out) { state.coins += c; state.gems += g } save(); return out }
 // a hidden island pays once, then it is gone
 export function payHidden(won) { load(); open(); const P = fromMap() ? BIG : PRIZE, out = won ? [['Treasure', P.coins, P.gems]] : [['For trying', PAY.lose, 0]]; if (won) { closeIsle(); out.push(...glory('Treasure vanishes from secret island', 15 * M, 0)) } for (const [, c, g] of out) { state.coins += c; state.gems += g } save(); return out }

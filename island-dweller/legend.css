@@ -24,3 +24,7 @@
 
 .lg.law strong i{color:#fff;text-shadow:0 .035em 0 #9a4dff,0 .07em 0 #2b0a5e,0 .12em .2em #000a}.lg.law .lg-t em{text-shadow:0 3px 18px #1d0548}.lg.law .lg-t span{color:#d9b8ff}.lg.law .lg-u em{color:#eadbff;text-shadow:0 2px 14px #1d0548}.lg.law .lg-don{color:#c99bff}.lg-burst.law i{background:radial-gradient(closest-side,#fff,#eadbff 22%,#a45cffcc 48%,#4a12a855 70%,#0000)}
 .lg.law .lg-t strong{font-size:clamp(50px,9.4vw,180px)}.lg.cat .lg-t strong{font-size:clamp(56px,10.4vw,200px)}@media(max-aspect-ratio:17/20){.lg.law .lg-t strong{font-size:12vw}.lg.law .lg-t em{font-size:5vw}.lg.cat .lg-t strong{font-size:14vw}}
+
+/* Thriller Bark and Sabaody: each brings its own colours, --t0 light to --t2 dark, --t3 for the big letters */
+.lg.tint strong i{color:#fff;text-shadow:0 .035em 0 var(--t1),0 .07em 0 var(--t2),0 .12em .2em #000a}.lg.tint .lg-t em{text-shadow:0 3px 18px var(--t2)}.lg.tint .lg-t span{color:var(--t0);text-shadow:0 1px 8px var(--t2)}.lg.tint .lg-u em{color:var(--t0);text-shadow:0 2px 14px var(--t2)}.lg.tint .lg-don{color:var(--t3)}.lg.tint .lg-t p{color:var(--t2)}.lg.tint .lg-t strong{font-size:calc(clamp(80px,13vw,250px)*var(--fit))}.lg-burst.tint i{background:radial-gradient(closest-side,#fff,var(--t0) 22%,var(--t1) 48%,#0000 70%)}.lg-burst.tint i:nth-child(3){background:none;border-color:var(--t0)}
+@media(max-aspect-ratio:17/20){.lg.tint .lg-t:before{background:linear-gradient(#0000,#000000b0 45%,#000000d8)}.lg.tint .lg-t strong{font-size:calc(25vw*var(--fit))}.lg.tint .lg-t em{font-size:5.6vw}}
