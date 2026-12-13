@@ -1,5 +1,5 @@
 // What Nami's shelf sells: meat, Rumble Balls, the Log Pose and gear crates, plus the hidden islands the Log Pose leads to.
-import { today } from './boss.js?v=6b1e1eda'
+import { today } from './boss.js?v=6b1e23ff'
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem('id_' + k)) ?? d } catch { return d } }, write = (k, v) => localStorage.setItem('id_' + k, JSON.stringify(v))
 export const count = k => Math.max(0, read('bag', {})[k] | 0)
 export const add = (k, n) => { const b = read('bag', {}); b[k] = Math.max(0, (b[k] | 0) + n); write('bag', b) }
@@ -17,10 +17,15 @@ export const GICON = { pow: '<path d="M44 8L52 12L26 44L19 38Z" fill="#dfe9f2" s
 export const HIDDEN = [
   { n: 'Island of Rare Animals', isle: 'Island of Rare Animals', f: ['luffy1', 'usopp1'], s: 1.3, pre: [['', 'The needle pulls you to an island that is on no chart. Something in the trees has the body of a pig and the mane of a lion.'], ['usopp1', 'Luffy, the treasure is on top of that cliff! I will guard the bottom. From inside this bush.'], ['luffy1', 'Hey, it\'s you! We were here first!'], ['you', 'The Log Pose says it is mine.'], ['luffy1', 'Shishishi! Then whoever wins carries it down!']], post: [['luffy1', 'Aah, I lost! What\'s in it? Is it meat?'], ['you', 'It\'s coins.'], ['luffy1', 'Boring! You can have it!']] },
   { n: 'The sandbank', isle: 'The sandbank', f: ['nami1', 'zoro1'], s: 1.22, pre: [['', 'At low tide a sandbank rises out of the sea. Somebody has already dug forty holes in it.'], ['nami1', 'Deeper, Zoro. Your debt goes down one berry a hole.'], ['zoro1', 'This is a swindle.'], ['nami1', 'Oh, hello! You have not seen any of this. There is no treasure here.'], ['you', 'You are standing on the lid.']], post: [['nami1', 'Half? A third? I did find it first.'], ['zoro1', 'They won. Let it go, witch.'], ['nami1', 'Two more berries on your debt.']] },
-  { n: 'The wrecked warship', isle: 'The wrecked warship', f: ['smoker1', 'koby1'], s: 1.06, pre: [['', 'A Marine warship lies broken on the rocks. Two Marines are guarding what is left of it.'], ['koby1', 'Captain, a ship! I think it\'s... oh. Hello again!'], ['smoker1', 'That chest is evidence. Turn your boat around.'], ['you', 'There\'s a pirate flag painted on it.'], ['smoker1', 'Like I said. Evidence.']], post: [['koby1', 'Should I write down that we lost it, sir?'], ['smoker1', 'Write down that the sea took it.']] }]
-export const PRIZE = { coins: 12000, gems: 25 }
+  { n: 'The wrecked warship', isle: 'The wrecked warship', f: ['smoker1', 'koby1'], s: 1.06, pre: [['', 'A Marine warship lies broken on the rocks. Two Marines are guarding what is left of it.'], ['koby1', 'Captain, a ship! I think it\'s... oh. Hello again!'], ['smoker1', 'That chest is evidence. Turn your boat around.'], ['you', 'There\'s a pirate flag painted on it.'], ['smoker1', 'Like I said. Evidence.']], post: [['koby1', 'Should I write down that we lost it, sir?'], ['smoker1', 'Write down that the sea took it.']] },
+  { n: 'The scrap island', isle: 'The scrap island', f: ['franky1', 'chopper1'], s: 1.09, pre: [['', 'The whole island is made of broken ships. Somebody has built a hospital out of one, and a very loud workshop out of another.'], ['franky1', 'OW! Visitors! Mind the cannon, it is only mostly finished!'], ['chopper1', 'Is anyone hurt? Does anyone want to be?'], ['you', 'I came for the chest.'], ['franky1', 'That is holding the roof up. You want it, you go through the architect!']], post: [['franky1', 'Super! Take it. I will use a piano.'], ['chopper1', 'Where are we going to get a piano?']] },
+  { n: 'Island of the stone door', isle: 'Island of the stone door', f: ['robin2', 'sogeking1'], s: 1.2, pre: [['', 'There is one door on the island, and no building around it. A woman is reading the writing on it with her fingertips.'], ['robin2', 'It says that whoever opens it will be disappointed. I find that very promising.'], ['sogeking1', 'Halt! This door is under the protection of Sniper Island!'], ['you', 'The map says there is treasure behind it.'], ['robin2', 'Then we both want it open. Shall we see who gets to?']], post: [['robin2', 'Only gold. How sad. I was hoping for a name.'], ['sogeking1', 'My work here is done! Where did I leave the ship?']] }]
+export const PRIZE = { coins: 12000, gems: 25 }, BIG = { coins: 20000, gems: 40 } // Log Pose island, treasure map island
 const hid = () => read('hidden', {})
 export const boughtPose = () => hid().day === today()
 export const openIsle = () => { const h = hid(); return h.open && HIDDEN[h.n] ? h.n : -1 }
 export const usePose = () => { const h = hid(); write('hidden', { day: today(), n: Number.isInteger(h.n) ? (h.n + 1) % HIDDEN.length : 0, open: true }) }
-export const closeIsle = () => write('hidden', { ...hid(), open: false })
+export const closeIsle = () => write('hidden', { ...hid(), open: false, map: 0 })
+// a finished treasure map opens an island without using up the day's Log Pose
+export const chartIsle = () => { const h = hid(); write('hidden', { ...h, n: Number.isInteger(h.n) ? (h.n + 1) % HIDDEN.length : 0, open: true, map: 1 }) }
+export const fromMap = () => !!hid().map

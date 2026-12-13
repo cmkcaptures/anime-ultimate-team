@@ -1,6 +1,8 @@
+import { card } from './roster.js?v=6b1e23ff'
 // The Daily Boss: one boss a day, three tries, and the damage you do stays until midnight.
 // boost = strength, hp = health multiplier, both set by old/sim/boss.mjs. rule = how engine.js bends the fight for this boss.
-import { state, load, save } from './purse.js?v=6b1e1eda'
+import { state, load, save, glory } from './purse.js?v=6b1e23ff'
+import { open } from './fame.js?v=6b1e23ff'
 export const BOSSES = [
   { k: 'garp1', boost: 1.1, hp: 8.2, title: 'The Fist', rule: 'Iron fist', d: 'He has 20% more Power.', say: 'Bwahaha! Three tries? You will need the doughnuts after one.' },
   { k: 'luffy1', boost: 1.1, hp: 6.8, title: 'The Bottomless Stomach', rule: 'Meat break', d: 'He heals 2% of his health every turn.', say: 'I just ate! Come on, hit me!' },
@@ -20,6 +22,7 @@ export const BOSSES = [
   { k: 'aokiji1', boost: 1.1, hp: 7, title: 'The Admiral', rule: 'Deep freeze', d: 'Every 4 turns your fighter freezes for a turn.', say: 'Ah... sorry. Forgot what I was going to say. Never mind. Lie down.' }]
 // the five new bosses join from this day, so nobody's boss changes halfway through a day
 const FROM = '2026-12-13', FROM2 = '2026-12-15', FROM3 = '2026-12-16' // Enel and Gear 2 Luffy, then Lucci and Aokiji
+const NAME = k => card(k).name
 export const TRIES = 3, MEAT = 2 // tries a day, and how many more meat can buy
 // reached when the boss is down to this share of their health
 export const STEPS = [{ at: .75, gems: 10, coins: 3000 }, { at: .5, gems: 15, coins: 5000 }, { at: .25, gems: 20, coins: 8000 }, { at: 0, gems: 55, coins: 20000 }]
@@ -36,5 +39,5 @@ export const eat = () => { settle(); const s = status(); if (s.meat >= MEAT || s
 export const hit = (day, left) => { const s = status(), old = read(), t = old?.day === day ? old : s.day === day ? s : null; if (t && left < t.left) { t.left = Math.max(0, left); write(t) } }
 // pays every step reached but not paid yet, returns result lines
 export function settle() { const s = read(); if (!s) return []; const out = []; load()
-  STEPS.forEach((x, i) => { if (i >= s.paid && s.left <= x.at) { out.push([x.at ? `Down to ${x.at * 100}%` : 'Boss beaten', x.coins, x.gems]); state.coins += x.coins; state.gems += x.gems; s.paid = i + 1 } })
+  STEPS.forEach((x, i) => { if (i >= s.paid && s.left <= x.at) { out.push([x.at ? `Down to ${x.at * 100}%` : 'Boss beaten', x.coins, x.gems]); state.coins += x.coins; state.gems += x.gems; s.paid = i + 1; if (!x.at) { open(); out.push(...glory(`${NAME(bossOn(s.day).k)} beaten at sea`, 20e6, 1)) } } })
   if (out.length) { write(s); save() } return out }

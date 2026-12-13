@@ -1,12 +1,12 @@
 // 3D voyage: low-poly East Blue you can drag around and sail. Every island is open; the fights and progress live in story.js.
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js'
-import { BOSSES } from './boss.js?v=6b1e1eda'
-import { ISLANDS, CHAPTERS, RULES, chapterOf, spotOf, won, cleared, at as docked, dockAt, LOOT } from './story.js?v=6b1e1eda'
-import { active } from './crew.js?v=6b1e1eda'
-import { card as who } from './roster.js?v=6b1e1eda'
-import { has } from './owned.js?v=6b1e1eda'
-import { face, ICON } from './ui.js?v=6b1e1eda'
-import { openIsle, HIDDEN } from './bag.js?v=6b1e1eda'
+import { BOSSES } from './boss.js?v=6b1e23ff'
+import { ISLANDS, CHAPTERS, RULES, chapterOf, spotOf, won, cleared, at as docked, dockAt, LOOT } from './story.js?v=6b1e23ff'
+import { active } from './crew.js?v=6b1e23ff'
+import { card as who } from './roster.js?v=6b1e23ff'
+import { has } from './owned.js?v=6b1e23ff'
+import { face, ICON } from './ui.js?v=6b1e23ff'
+import { openIsle, HIDDEN } from './bag.js?v=6b1e23ff'
 // four maps, Enies Lobby is chapter 5. the White Sea above the clouds is chapter 4. East Blue (chapters 1 and 2) and the Grand Line (chapter 3). Only one is built at a time
 const MAPS = [{ n: 'East Blue', king: [18, -17], high: [5.4, 7, 5.4, 5.4, 5.4, 8, 6.6], max: 61, names: i => ISLANDS[i], isl: [[-34, 10, 4.6], [-20, -4, 4.4], [-4, 8, 4.6], [11, -6, 4.8], [25, 7, 3.4], [40, -5, 5], [55, 8, 5]] },
   { n: 'The Grand Line', king: [-22, -20], high: [7.4, 10.6, 6.4, 7.6, 10], max: 50, names: i => ISLANDS[11 + i], isl: [[-32, 8, 4.8], [-13, -5, 5.2], [8, 7, 5], [25, -5, 5], [44, 6, 6]], far: [[30, -27, 17], [52, -24, 12]] },
@@ -32,10 +32,10 @@ function map(el, { toast, still, go: goTo }, rebuild, then) { reg = CHAPTERS[ch]
   const root = el.firstElementChild, cv = root.querySelector('canvas'), labs = root.querySelector('.vy-lab'), card = root.querySelector('.vy-card')
   let R
   try { R = new T.WebGLRenderer({ canvas: cv, antialias: true }) } catch { root.insertAdjacentHTML('beforeend', '<p class="vy-err">The 3D sea needs WebGL. Turn on hardware acceleration in your browser settings.</p>'); return () => {} }
-  R.shadowMap.enabled = true; R.setPixelRatio(Math.min(devicePixelRatio, 1.75))
+  R.shadowMap.enabled = true; R.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 760 ? 1.5 : 1.75)); let fr = 0
   const sc = new T.Scene(), cam = new T.PerspectiveCamera(36, 1, .5, 220); sc.background = new T.Color(); sc.fog = new T.Fog('#fff', 38, 96)
   const sun = new T.DirectionalLight('#fff', 2), amb = new T.HemisphereLight('#dff3ff', '#5b4a35', 1); sc.add(sun, sun.target, amb)
-  sun.castShadow = true; sun.shadow.mapSize.set(1536, 1536); Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 22, bottom: -22, near: 1, far: 80 }); sun.shadow.bias = -.0015; sun.shadow.normalBias = .04
+  sun.castShadow = true; sun.shadow.autoUpdate = false; sun.shadow.mapSize.setScalar(innerWidth < 760 ? 1024 : 1536); Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 22, bottom: -22, near: 1, far: 80 }); sun.shadow.bias = -.0015; sun.shadow.normalBias = .04
   const M = {}, mat = c => M[c] ||= new T.MeshStandardMaterial({ color: c, flatShading: true, roughness: .95 })
   const glow = new T.MeshStandardMaterial({ color: '#ffd98a', emissive: '#ffae3d', emissiveIntensity: 0 })
   const glow2 = new T.MeshStandardMaterial({ color: '#d8f6ff', emissive: '#5fd0ff', emissiveIntensity: 1.6 })
@@ -143,7 +143,7 @@ function map(el, { toast, still, go: goTo }, rebuild, then) { reg = CHAPTERS[ch]
   let sel = -1, here = then ? next() : spotOf(docked()), u = uAt(here), goal = u, dir = 1, dist = 25, dT = 25
   const tgt = at(u).clone(), want = tgt.clone(); tgt.z = want.z -= 4
   const open = i => { const n = id(i); if (n < 0) return toast('Nothing is happening here in this chapter'); const I = ISLANDS[n], w = won(n, lvl), done = cleared(n, lvl), ready = active().every(Boolean), cap = active()[0]; sel = i
-    card.innerHTML = `<button class="x" aria-label="Close">Close</button><i style="background-image:url(art/${I.art}.webp?v=6b1e1eda);background-position:${I.pos}"></i><div><h3>${I.n}</h3><p>${I.tx}</p><div class="vy-lv">${LV.map((n, k) => `<button data-l="${k}" aria-pressed="${k === lvl}">${n}</button>`).join('')}</div>
+    card.innerHTML = `<button class="x" aria-label="Close">Close</button><i style="background-image:url(art/${I.art}.webp?v=6b1e23ff);background-position:${I.pos}"></i><div><h3>${I.n}</h3><p>${I.tx}</p><div class="vy-lv">${LV.map((n, k) => `<button data-l="${k}" aria-pressed="${k === lvl}">${n}</button>`).join('')}</div>
       <ol>${I.fights.map((x, k) => `<li class="${k < w ? 'done' : k === w ? 'now' : ''}">${k < w ? `<button data-f="${k}"><span class="fs">${x.f.map(face).join('')}</span><b>${x.n}</b><em>Replay</em></button>` : `<span class="fs">${x.f.map(face).join('')}</span><b>${x.n}</b><em>${k === w ? 'Next' : ICON.lock}</em>`}</li>`).join('')}</ol>${I.fights.filter(x => x.r).map(x => { const b = RULES[x.r] || BOSSES.find(q => q.k === x.r); return `<p class="vy-rule"><b>${x.n}: ${b.rule}</b>${b.d}</p>` }).join('')}
       <div class="vy-pay">${done ? `<p><b>Cleared on ${LV[lvl]}</b></p><p>Replays<span><i class="coin"></i>${LOOT.again[lvl].toLocaleString()}</span></p>` : `<p>First wins<span><i class="gem"></i>${LOOT.gems[lvl]}</span><span><i class="coin"></i>${LOOT.coins[lvl].toLocaleString()}</span></p><p>Clear the island<span><i class="gem"></i>${LOOT.island[lvl]}</span></p>${[0, 1, 2].some(l => cleared(n, l)) ? '' : `${I.gift ? `<p>First time<span>${who(I.gift).name}${has(I.gift) ? ', a spare copy' : ' joins you'}</span></p>` : ''}${I.bonus ? `<p>First time<span><i class="gem"></i>${I.bonus}</span></p>` : ''}`}`}</div>
       ${!ready ? '<button class="go" data-crew>Finish your crew first</button>' : done ? '' : `<button class="go" data-f="${w}">Fight</button>`}<button class="vy-crew" data-crew>${cap ? `<span class="fs">${active().filter(Boolean).map(face).join('')}</span>` : 'Pick your crew'}<em>Change crew</em></button></div>`; card.classList.add('on')
@@ -168,8 +168,8 @@ function map(el, { toast, still, go: goTo }, rebuild, then) { reg = CHAPTERS[ch]
   const sb = root.querySelector('[data-a=sky]'), setSky = () => sb.textContent = 'Sky: ' + SKY[sky].n; setSky(); sb.onclick = () => { sky = (sky + 1) % 3; setSky() }; root.querySelector('[data-a=ship]').onclick = () => { want.copy(ship.position); want.z -= 4; dT = 20 }
   const size = () => { const w = root.clientWidth, h = root.clientHeight; R.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 52 : 36; cam.updateProjectionMatrix() }; addEventListener('resize', size); size(); refresh()
   const cA = new T.Color(), lp = new T.Vector3(), v3 = new T.Vector3(), K = { i: -1 }, t0 = performance.now(); let last = t0, raf
-  let slow = 0, ratio = Math.min(devicePixelRatio, 1.75) // sharpness drops a step when a device can't keep up
-  const tick = now => { if (dead) return; raf = requestAnimationFrame(tick); const real = Math.min(.4, (now - last) / 1000), dt = Math.min(.05, real); slow = real > .03 && real < .2 ? slow + 1 : Math.max(0, slow - 2); if (slow > 45 && ratio > .8) { slow = 0; ratio = Math.max(.8, ratio - .35); R.setPixelRatio(ratio) } const t = still ? 0 : (now - t0) / 1000; last = now; const e = 1 - Math.exp(-dt * 3.2), S = MAP.sea ? { ...SKY[sky], deep: MAP.sea[sky][0], shal: MAP.sea[sky][1], fog: MAP.sky[sky] } : SKY[sky], f = K.i < 0 ? 1 : e * .6; K.i = sky
+  let slow = 0, ratio = Math.min(devicePixelRatio, innerWidth < 760 ? 1.5 : 1.75) // sharpness drops a step when a device can't keep up
+  const tick = now => { if (dead) return; raf = requestAnimationFrame(tick); const real = Math.min(.4, (now - last) / 1000), dt = Math.min(.05, real); if (fr++ % 2 === 0) sun.shadow.needsUpdate = true; slow = real > .024 && real < .2 ? slow + 1 : Math.max(0, slow - 2); if (slow > 45 && ratio > .8) { slow = 0; ratio = Math.max(.8, ratio - .35); R.setPixelRatio(ratio) } const t = still ? 0 : (now - t0) / 1000; last = now; const e = 1 - Math.exp(-dt * 3.2), S = MAP.sea ? { ...SKY[sky], deep: MAP.sea[sky][0], shal: MAP.sea[sky][1], fog: MAP.sky[sky] } : SKY[sky], f = K.i < 0 ? 1 : e * .6; K.i = sky
     sc.background.lerp(cA.set(S.fog), f); sc.fog.color.lerp(cA.set(S.fog), f); U.fogC.value.copy(sc.fog.color); U.deep.value.lerp(cA.set(S.deep), f); U.shal.value.lerp(cA.set(S.shal), f); sun.color.lerp(cA.set(S.sun), f); U.sunC.value.copy(sun.color); sun.intensity += (S.si - sun.intensity) * f; amb.intensity += (S.amb - amb.intensity) * f; glow.emissiveIntensity += (S.lamp - glow.emissiveIntensity) * f; lp.lerp(v3.set(...S.pos), f); U.L.value.copy(lp); U.t.value = t
     // ship
     if (Math.abs(goal - u) > .0015) { dir = Math.sign(goal - u); const near = Math.min(1, Math.abs(goal - u) * 14 + .25); u += dir * Math.min(Math.abs(goal - u), real * Math.max(.13, Math.min(.5, Math.abs(goal - u))) * near * (still ? 99 : 1)); if (Math.abs(goal - u) <= .0015) { u = goal; arrive() } if ((wt += dt) > .07) { wt = 0; const w = wake[wk++ % 44]; w.position.copy(ship.position); w.position.y = .22; w.userData.l = 1 } }
@@ -185,7 +185,7 @@ function map(el, { toast, still, go: goTo }, rebuild, then) { reg = CHAPTERS[ch]
     bits.forEach(b => { if (!b.visible) return; b.userData.v.y -= 16 * dt; b.position.addScaledVector(b.userData.v, dt); b.rotation.x += dt * 8; b.rotation.y += dt * 6; if (b.position.y < 0) b.visible = false })
     R.render(sc, cam)
     const w = root.clientWidth, h = root.clientHeight; lb.forEach((b, i) => { v3.copy(isles[i].position); v3.y = MAP.high[i]; v3.project(cam); const on = Math.abs(v3.x) < 1.15 && v3.z < 1 && i !== sel && (1 - v3.y) / 2 * h > (w > 760 ? 150 : 124) && !((v3.x + 1) / 2 * w < 300 && (1 - v3.y) / 2 * h < 270); b.style.opacity = on ? 1 : 0; b.style.pointerEvents = on ? '' : 'none'; b.style.transform = `translate(${(v3.x + 1) / 2 * w}px,${(1 - v3.y) / 2 * h}px) translate(-50%,-100%)` }) }
-  raf = requestAnimationFrame(tick)
+  cv.style.cssText += 'opacity:0;transition:opacity .3s'; const begin = () => { if (!dead) raf = requestAnimationFrame(n => { tick(n); cv.style.opacity = 1 }) }; R.compileAsync(sc, cam).then(begin, begin)
   if (then) arrive(); else if (sessionStorage.id_back) { sessionStorage.removeItem('id_back'); arrive() }
   window.__vy = { sail, get here() { return [u, goal] }, info: R.info }
   return () => { dead = true; cancelAnimationFrame(raf); removeEventListener('resize', size); sc.traverse(o => { o.geometry?.dispose(); [].concat(o.material || []).forEach(m => m.dispose()) }); puff.dispose(); R.dispose(); R.forceContextLoss() }
