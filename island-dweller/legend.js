@@ -1,10 +1,10 @@
 // Legendary moments: an intro the first time they show up, and their own Ultimate. One WebGL canvas, only alive while a scene plays.
 // To add a Legendary: give them an entry in WHO and their own scenes in SCENES (four acts: 0 intro, 1 intro held, 2 Ultimate pose, 3 Ultimate hit).
-import { SCENES2, WHO2 } from './scenes2.js?v=6b1f0922'
-import { SCENES3, WHO3 } from './scenes3.js?v=6b1f0922'
-import { SCENES4, WHO4 } from './scenes4.js?v=6b1f0922'
-import { SCENES5, WHO5 } from './scenes5.js?v=6b1f0922'
-import { SCENES6, WHO6 } from './scenes6.js?v=6b1f0922'
+import { SCENES2, WHO2 } from './scenes2.js?v=6b1f123c'
+import { SCENES3, WHO3 } from './scenes3.js?v=6b1f123c'
+import { SCENES4, WHO4 } from './scenes4.js?v=6b1f123c'
+import { SCENES5, WHO5 } from './scenes5.js?v=6b1f123c'
+import { SCENES6, WHO6 } from './scenes6.js?v=6b1f123c'
 export const WHO = { ...Object.fromEntries(Object.entries({ ...WHO2, ...WHO3, ...WHO4, ...WHO5, ...WHO6 }).map(([k, w]) => [k, { ...w, look: 'fire tint' }])),
   mihawk1: { first: 'Dracule', name: 'MIHAWK', line: 'Greatest swordsman in the world', tag: 'Warlord of the Sea', ult: ['World\'s', 'Strongest Slash'] },
   ace1: { first: 'Portgas D.', name: 'ACE', line: 'Commander of the Second Division', tag: 'Whitebeard Pirates', ult: ['Great Flame Commandment', 'Flame Emperor'], look: 'fire' },
@@ -352,17 +352,19 @@ const make = (k, n) => (P[k] ||= [])[n] ||= (() => { const p = gl.createProgram(
 function boot() { if (gl) return gl; cv = document.createElement('canvas'); cv.className = 'lg-cv'; gl = cv.getContext('webgl2', { alpha: true, antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' }); if (!gl) return null
   par = gl.getExtension('KHR_parallel_shader_compile'); vs = sh(gl.VERTEX_SHADER, V)
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0)
-  cv.addEventListener('webglcontextlost', () => { gl = null; ready = {}; tex = {}; P = {} }); return gl }
+  cv.addEventListener('webglcontextlost', () => { gl = null; ready = {}; tex = {}; P = {}; for (const k in built1) delete built1[k] }); return gl }
 async function built(k) { for (let n = 0; n < 4; n++) { const x = make(k, n); if (x.U) continue; while (par && gl && !gl.getProgramParameter(x.p, par.COMPLETION_STATUS_KHR)) await new Promise(r => setTimeout(r, 40)); if (!gl) throw Error('context lost'); if (!gl.getProgramParameter(x.p, gl.LINK_STATUS)) throw Error(gl.getShaderInfoLog(x.f) || gl.getProgramInfoLog(x.p)); gl.useProgram(x.p); x.U = Object.fromEntries(['R', 'T', 'A', 'B', 'asp'].map(n => [n, gl.getUniformLocation(x.p, n)])); gl.uniform1i(x.U.A, 0); gl.uniform1i(x.U.B, 1); await new Promise(r => setTimeout(r, 16)) } }
 function up(i, pre) { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, pre); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, i); gl.generateMipmap(gl.TEXTURE_2D); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return t }
 export const has = k => k in WHO
+// can = fully built, so it plays at once. halt = build nothing more while a fight is on
+const built1 = {}; export const can = k => !!built1[k] && !!gl, halt = () => { line.length = 0 }
 // warm everything up early so the first frame never stutters
 // everyone waits in one line. first = go to the front of it, because they are about to walk on
 const line = []; let busy = false
 const turn = (k, first) => new Promise(r => { line[first ? 'unshift' : 'push']({ k, r }); if (!busy) next() })
 const next = () => { const x = line.shift(); busy = !!x; x?.r() }
-export const load = (k, first) => { if (first) { const i = line.findIndex(x => x.k === k); if (i > 0) line.unshift(...line.splice(i, 1)) } return ready[k] ||= turn(k, first).then(() => prepare(k)).catch(e => { console.warn('legend', e.message); delete ready[k]; throw e }).finally(next) }
-const prepare = async k => { if (!boot()) throw Error('no webgl'); const [a, b] = await Promise.all([img(`cards/f_${k}.webp?v=6b1f0922`), img(WHO[k].hand ? `cards/${WHO[k].hand}.webp?v=6b1f0922` : WHO[k].was ? `cards/f_${WHO[k].was}.webp?v=6b1f0922` : `cards/f_${k}.webp?v=6b1f0922`)]); tex[k] = { a: up(a, true), b: up(b, true), asp: a.width / a.height }; await built(k); cost[k] = [0, 0, 0, 0]; cv.width = 32; cv.height = 18; const q = time(k), at = [[0, 0, q.intro[0] * .5], [1, 0, q.intro[0] + .5], [2, 1, q.ult[0] * .5], [3, 1, q.ult[0] + .4]]; for (const [, m, t] of at) draw(k, m, t); const px = new Uint8Array(4), ms = (m, t) => { draw(k, m, t); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); const a = performance.now(); draw(k, m, t); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return performance.now() - a }; cv.width = 640; cv.height = 360; for (const [n, m, t] of at) cost[k][n] = ms(m, t) / 230400 }
+export const load = (k, first) => { if (first) { const i = line.findIndex(x => x.k === k); if (i > 0) line.unshift(...line.splice(i, 1)) } return ready[k] ||= turn(k, first).then(() => prepare(k)).then(() => { built1[k] = 1 }).catch(e => { console.warn('legend', e.message); delete ready[k]; throw e }).finally(next) }
+const prepare = async k => { if (!boot()) throw Error('no webgl'); const [a, b] = await Promise.all([img(`cards/f_${k}.webp?v=6b1f123c`), img(WHO[k].hand ? `cards/${WHO[k].hand}.webp?v=6b1f123c` : WHO[k].was ? `cards/f_${WHO[k].was}.webp?v=6b1f123c` : `cards/f_${k}.webp?v=6b1f123c`)]); const ta = up(a, true); tex[k] = { a: ta, b: a.src === b.src ? ta : up(b, true), asp: a.width / a.height }; await built(k); cost[k] = [0, 0, 0, 0]; cv.width = 32; cv.height = 18; const q = time(k), at = [[0, 0, q.intro[0] * .5], [1, 0, q.intro[0] + .5], [2, 1, q.ult[0] * .5], [3, 1, q.ult[0] + .4]]; for (const [, m, t] of at) draw(k, m, t); const px = new Uint8Array(4), ms = (m, t) => { draw(k, m, t); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); const a = performance.now(); draw(k, m, t); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return performance.now() - a }; cv.width = 640; cv.height = 360; for (const [n, m, t] of at) cost[k][n] = ms(m, t) / 230400 }
 // Supremes bring their own timing: they run about twice as long
 const TIME = { intro: [2.3, 4.3], cue: [1.95, 2.25, 2.1], ult: [.84, 2], out: .62 }, time = k => WHO[k].time || TIME
 const act = (k, m, t) => { const q = time(k); return m ? t < q.ult[0] ? 2 : 3 : t < q.intro[0] ? 0 : 1 }
@@ -378,7 +380,7 @@ const tint = (o, k) => WHO[k].tone?.forEach((c, i) => o.style.setProperty('--t' 
 const halves = t => `<i>${t}</i><i aria-hidden="true">${t}</i>`
 // to = where the card should land on screen { x, y, w } (centre x, top y), or nothing to just fade out
 export async function intro(k, to, speed = 1) { await soon(k); const w = WHO[k], { o, full } = await play(k, 0, time(k).intro[1], `<div class="lg-t" style="--fit:${fit(k)}"><em>${w.first}</em><strong>${halves(w.name)}</strong><p>${w.line}</p><span>${w.tag}</span></div><b class="lg-don" aria-hidden="true">ドン!!</b>`, [[time(k).cue[0], 'nm'], [time(k).cue[1], 'ep'], [time(k).cue[2], 'don']], speed)
-  if (full && to) { const c = new Image(); c.src = `cards/${k}.webp?v=6b1f0922`; c.className = 'lg-c'; c.alt = ''; await c.decode().catch(() => { }); document.body.append(c); const z = Math.min(innerHeight * .82 / 1.42, innerWidth * .8), x = innerWidth / 2 - z / 2, y = innerHeight * .08; c.style.width = z + 'px'; o.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420 / speed, fill: 'forwards', easing: 'ease-in' })
+  if (full && to) { const c = new Image(); c.src = `cards/${k}.webp?v=6b1f123c`; c.className = 'lg-c'; c.alt = ''; await c.decode().catch(() => { }); document.body.append(c); const z = Math.min(innerHeight * .82 / 1.42, innerWidth * .8), x = innerWidth / 2 - z / 2, y = innerHeight * .08; c.style.width = z + 'px'; o.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420 / speed, fill: 'forwards', easing: 'ease-in' })
     await c.animate([{ transform: `translate(${x}px,${y}px) scale(1.25) rotate(-5deg)`, opacity: 0, filter: 'brightness(3)' }, { transform: `translate(${x}px,${y}px) scale(1) rotate(0)`, opacity: 1, filter: 'brightness(1.1)', offset: .42 }, { transform: `translate(${to.x - z / 2}px,${to.y + to.w * .71 - z * .71}px) scale(${to.w / z})`, opacity: 1, filter: 'brightness(1)' }], { duration: 720 / speed, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'forwards' }).finished.catch(() => { }); c.remove() }
   else await o.animate([{ opacity: 1 }, { opacity: 0 }], { duration: full ? 300 : 120, fill: 'forwards' }).finished.catch(() => { }); o.remove() }
 export async function ult(k, speed = 1) { await soon(k); const w = WHO[k], { o, full } = await play(k, 1, time(k).ult[1], `<div class="lg-u"><em>${w.ult[0]}</em><strong>${halves(w.ult[1])}</strong></div>`, [[.08, 'nm'], [time(k).out, 'off']], speed); o.animate([{ opacity: 1 }, { opacity: 0 }], { duration: full ? 160 : 80, fill: 'forwards' }).finished.then(() => o.remove(), () => o.remove()) }

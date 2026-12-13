@@ -1,20 +1,20 @@
 // Three sheets about you: your wanted poster and rank, the treasure map you piece together, and the morning newspaper.
-import { scenes, setScenes } from './ui.js?v=6b1f0922'
-import { fame, RANKS, rankOf, beli, promote, set, solved, PIECES, day } from './fame.js?v=6b1f0922'
-import { state, save, load } from './purse.js?v=6b1f0922'
-import { openIsle, chartIsle, HIDDEN } from './bag.js?v=6b1f0922'
-import { bossOn, today } from './boss.js?v=6b1f0922'
-import { active } from './crew.js?v=6b1f0922'
-import { CARDS, card } from './roster.js?v=6b1f0922'
-import { has } from './owned.js?v=6b1f0922'
-import { POSE } from './poses.js?v=6b1f0922'
-import { BATCH } from './show.js?v=6b1f0922'
-import { ISLANDS, settled } from './story.js?v=6b1f0922'
-import { moments, standing, flags, FLAG, did } from './world.js?v=6b1f0922'
+import { scenes, setScenes } from './ui.js?v=6b1f123c'
+import { fame, RANKS, rankOf, beli, promote, set, solved, PIECES, day } from './fame.js?v=6b1f123c'
+import { state, save, load } from './purse.js?v=6b1f123c'
+import { openIsle, chartIsle, HIDDEN } from './bag.js?v=6b1f123c'
+import { bossOn, today } from './boss.js?v=6b1f123c'
+import { active } from './crew.js?v=6b1f123c'
+import { CARDS, card } from './roster.js?v=6b1f123c'
+import { has } from './owned.js?v=6b1f123c'
+import { POSE } from './poses.js?v=6b1f123c'
+import { BATCH } from './show.js?v=6b1f123c'
+import { ISLANDS, settled } from './story.js?v=6b1f123c'
+import { moments, standing, flags, FLAG, did } from './world.js?v=6b1f123c'
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches
 const mine = () => { const s = fame(); return has(s.p) ? s.p : active().find(Boolean) || 'luffy1' }
 // a card's cutout, framed on the face. z = how much room around the head
-const shot = (k, z = 2.1) => { const [x, y, w] = POSE[k].face, q = 100 / (w * z); return `<i class="dw-shot"><img src="cards/f_${k}.webp?v=6b1f0922" alt="" style="width:${q}%;left:${50 - x * q}%" onload="this.style.top=46-${y * q}*this.naturalHeight/this.naturalWidth*this.parentNode.clientWidth/this.parentNode.clientHeight+'%'"></i>` }
+const shot = (k, z = 2.1) => { const [x, y, w] = POSE[k].face, q = 100 / (w * z); return `<i class="dw-shot"><img src="cards/f_${k}.webp?v=6b1f123c" alt="" style="width:${q}%;left:${50 - x * q}%" onload="this.style.top=46-${y * q}*this.naturalHeight/this.naturalWidth*this.parentNode.clientWidth/this.parentNode.clientHeight+'%'"></i>` }
 let up = null
 function sheet(cls, label, html, done) { up?.(); const back = document.activeElement, o = document.createElement('div'); o.className = 'dw ' + cls; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', label); o.innerHTML = html; document.body.append(o)
   const key = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); shut() } if (e.key === 'Tab') { const b = [...o.querySelectorAll('button:not([disabled]),a')]; if (!b.length) return; e.preventDefault(); b[(b.indexOf(document.activeElement) + (e.shiftKey ? b.length - 1 : 1)) % b.length].focus() } }
