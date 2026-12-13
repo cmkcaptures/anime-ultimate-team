@@ -1,7 +1,8 @@
 // Every card in the game. Cards, Crew and Shop all read this one list.
 // { k: 'luffy1', name: 'Luffy', side: 'Pirates' | 'Marines' | 'Revolutionaries', rarity: 'Common' | 'Rare' | 'Epic' | 'Legendary' | 'Supreme' }
-// The images are cards/<k>.webp?v=6b1eb1a4 and cards/s_<k>.webp?v=6b1eb1a4, made by bake.html. The old 23 are in old/.
+// The images are cards/<k>.webp?v=6b1ebb44 and cards/s_<k>.webp?v=6b1ebb44, made by bake.html. The old 23 are in old/.
 export const CARDS = [
+  { k: 'ace2', name: 'Ace, Fire Fist', side: 'Pirates', rarity: 'Supreme', color: 'red' },
   { k: 'ace1', name: 'Ace', side: 'Pirates', rarity: 'Legendary', color: 'red' },
   { k: 'enel1', name: 'Enel', side: 'Pirates', rarity: 'Legendary', color: 'yellow' },
   { k: 'luffy2', name: 'Luffy, Gear 2', side: 'Pirates', rarity: 'Legendary', color: 'blue' },
@@ -13,6 +14,8 @@ export const CARDS = [
   { k: 'hancock1', name: 'Boa Hancock', side: 'Pirates', rarity: 'Legendary', color: 'red' },
   { k: 'moria1', name: 'Gecko Moria', side: 'Pirates', rarity: 'Legendary', color: 'purple' },
   { k: 'hawkins1', name: 'Basil Hawkins', side: 'Pirates', rarity: 'Legendary', color: 'yellow' },
+  { k: 'luffy3', name: 'Luffy, Not Yet', side: 'Pirates', rarity: 'Legendary', color: 'yellow' },
+  { k: 'magellan1', name: 'Magellan', side: 'Marines', rarity: 'Legendary', color: 'purple' },
   { k: 'mihawk1', name: 'Mihawk', side: 'Pirates', rarity: 'Legendary', color: 'green' },
   { k: 'robin1', name: 'Robin', side: 'Pirates', rarity: 'Epic', color: 'purple' },
   { k: 'crocodile1', name: 'Crocodile', side: 'Pirates', rarity: 'Epic', color: 'yellow' },
@@ -22,6 +25,9 @@ export const CARDS = [
   { k: 'aokiji1', name: 'Aokiji', side: 'Marines', rarity: 'Epic', color: 'blue' },
   { k: 'kuma1', name: 'Kuma', side: 'Pirates', rarity: 'Epic', color: 'blue' },
   { k: 'brook1', name: 'Brook', side: 'Pirates', rarity: 'Epic', color: 'blue' },
+  { k: 'shiryu1', name: 'Shiryu', side: 'Marines', rarity: 'Epic', color: 'red' },
+  { k: 'bonclay1', name: 'Bon Clay', side: 'Pirates', rarity: 'Epic', color: 'blue' },
+  { k: 'buggy2', name: 'Buggy, Jailbreak', side: 'Pirates', rarity: 'Epic', color: 'green' },
   { k: 'garp1', name: 'Garp', side: 'Marines', rarity: 'Epic', color: 'red' },
   { k: 'luffy1', name: 'Luffy', side: 'Pirates', rarity: 'Epic', color: 'red' },
   { k: 'chopper1', name: 'Chopper', side: 'Pirates', rarity: 'Rare', color: 'green' },
@@ -41,7 +47,10 @@ export const CARDS = [
   { k: 'usopp1', name: 'Usopp', side: 'Pirates', rarity: 'Common', color: 'green' }]
 // { top: 'luffy', art: 'luffy', title: '', text: '', color: '#e0452f', pos: '50% 30%', say: '' }
 // leave top out for a general banner where nobody is featured
-export const BANNERS = [{ top: 'moria1', art: 'moria1', title: 'Thriller Bark', text: 'At least half of the Legendaries in here are Gecko Moria.', color: '#b06bff', pos: '50% 32%', say: 'Count your shadow on the way out. Count it twice.' },
+export const BANNERS = [{ top: 'ace2', art: 'ace2', title: 'Fire Fist', text: 'The first Supreme. Half of the Supremes in here are Ace, and one is guaranteed within 100 recruits.', color: '#ff6a1c', pos: '50% 42%', say: 'Mind the awnings. Mind the rug. Mind ME!' },
+  { top: 'magellan1', art: 'magellan1', title: 'Impel Down', text: 'At least half of the Legendaries in here are Magellan.', color: '#c04dff', pos: '50% 14%', say: 'He asked for the bathroom. That was four hours ago.' },
+  { top: 'luffy3', art: 'luffy3', title: 'Not Yet', text: 'At least half of the Legendaries in here are this Luffy.', color: '#ffb02a', pos: '50% 24%', say: 'I watched him get knocked out twice. He paid both times.' },
+  { top: 'moria1', art: 'moria1', title: 'Thriller Bark', text: 'At least half of the Legendaries in here are Gecko Moria.', color: '#b06bff', pos: '50% 32%', say: 'Count your shadow on the way out. Count it twice.' },
   { top: 'zoro2', art: 'zoro2', title: 'Nothing Happened', text: 'At least half of the Legendaries in here are this Zoro.', color: '#4dff9a', pos: '50% 40%', say: 'He says he is fine. He is standing in a puddle.' },
   { top: 'law1', art: 'law1', title: 'The Worst Generation', text: 'At least half of the Legendaries in here are Trafalgar Law.', color: '#ffd34a', pos: '50% 14%', say: 'He asked for my heart. I thought it was a chat-up line.' },
   { top: 'hawkins1', art: 'hawkins1', title: 'The Magician', text: 'At least half of the Legendaries in here are Basil Hawkins.', color: '#d76bff', pos: '50% 76%', say: 'He read my cards. I am closing early today.' },
@@ -54,7 +63,7 @@ export const BANNERS = [{ top: 'moria1', art: 'moria1', title: 'Thriller Bark', 
   { art: 'grandline.jpg', title: 'Set sail', text: 'Every card in the game is in here.', color: '#f0b95a', pos: '50% 60%', say: 'Everyone is in there somewhere.' }]
 export const RANKS = ['Supreme', 'Legendary', 'Epic', 'Rare', 'Common']
 // cards that are the same person: a crew can only hold one of them, and either one counts for team-ups
-const SAME = { luffy2: 'luffy1', sogeking1: 'usopp1', robin2: 'robin1', zoro2: 'zoro1' }
+const SAME = { luffy2: 'luffy1', sogeking1: 'usopp1', robin2: 'robin1', zoro2: 'zoro1', ace2: 'ace1', luffy3: 'luffy1', buggy2: 'buggy1' }
 export const person = k => SAME[k] || k
 // a transformation is not a card of its own: it borrows everything else from the card it belongs to
 export const FORM = { amaru1: { k: 'amaru1', of: 'enel1', name: 'Amaru' }, leopard1: { k: 'leopard1', of: 'lucci1', name: 'Lucci, Leopard' } }

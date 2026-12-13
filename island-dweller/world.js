@@ -1,6 +1,6 @@
 // What the world remembers about you: the choices you made on your voyage, who likes you, and the islands that fly your flag. Saved as id_world. No drawing in here: dweller.js shows it.
-import { ISLANDS, cleared } from './story.js?v=6b1eb1a4'
-import { day } from './fame.js?v=6b1eb1a4'
+import { ISLANDS, cleared } from './story.js?v=6b1ebb44'
+import { day } from './fame.js?v=6b1ebb44'
 const raw = () => { try { const s = JSON.parse(localStorage.getItem('id_world')); return s && typeof s === 'object' ? s : {} } catch { return {} } }
 const write = s => { try { localStorage.setItem('id_world', JSON.stringify(s)) } catch { } }
 export const did = flag => !!raw().f?.[flag]
@@ -8,7 +8,9 @@ const any = i => [0, 1, 2].some(l => cleared(i, l))
 // the story fight as it happens for you: alt = { flag: { pre, post, boost } } replaces parts of it when you made that choice
 export function live(x) { if (!x?.alt) return x; let o = x; for (const [k, a] of Object.entries(x.alt)) if (did(k)) { const { boost = 1, ...r } = a; o = { ...o, ...r, s: o.s.map(v => Math.round(v * boost * 100) / 100) } } return o }
 // call after winning an island's last fight. Choosing one side of a fork forgets the other. Returns true when the story changed
-export function remember(i) { const I = ISLANDS[i]; if (!I.flag || did(I.flag)) return false; const s = raw(), f = { ...s.f }; if (I.fork != null) delete f[ISLANDS[I.fork].flag]; f[I.flag] = day(); write({ ...s, f }); return true }
+// lost = the ending you get by losing, on the islands that have one
+export function remember(i, lost) { const I = ISLANDS[i], now = lost ? I.lost : I.flag; if (!now || did(now)) return false; const s = raw(), f = { ...s.f }; if (I.fork != null) delete f[ISLANDS[I.fork].flag]; if (I.lost) delete f[lost ? I.flag : I.lost]; f[now] = day(); write({ ...s, f }); return true }
+export const note = flag => { if (did(flag)) return false; const s = raw(); write({ ...s, f: { ...s.f, [flag]: day() } }); return true }
 // at = the island that has to be cleared, flag = the choice that has to be yours. st = how each side feels about it
 export const SIDES = { people: 'The people', marines: 'Marines', rev: 'Revolutionaries', warlords: 'Warlords', emperors: 'Emperors' }
 export const MOMENTS = [
@@ -20,10 +22,15 @@ export const MOMENTS = [
   { c: 'Thriller Bark', at: 28, n: 'Nothing happened', t: 'Kuma came for one head and left without it. Nobody on the ship will say why. Zoro says nothing happened.', st: { warlords: -2, rev: 1 } },
   { c: 'Sabaody', flag: 'punch', or: 'quiet', n: 'The punch', t: 'You hit a Celestial Dragon in front of everyone. The whole Navy is looking for you. Camie is free, and so is everyone else they were selling.', st: { marines: -3, people: 3, rev: 2 } },
   { c: 'Sabaody', flag: 'quiet', or: 'punch', n: 'The quiet way out', t: 'You slipped away from the auction. The Navy stayed half asleep. Camie was sold that night, and somebody will remember that you were there.', st: { marines: 1, people: -2 } },
-  { c: 'Sabaody', at: 33, n: 'The day they disappeared', t: 'A whole crew, gone one by one, in the time it takes to say their names. The paper gave it four lines.', st: { emperors: 1, rev: 1 } }]
+  { c: 'Sabaody', at: 33, n: 'The day they disappeared', t: 'A whole crew, gone one by one, in the time it takes to say their names. The paper gave it four lines.', st: { emperors: 1, rev: 1 } },
+  { c: 'Fire and Darkness', flag: 'sunrise', or: 'nightfall', n: 'The fire won', t: 'Ace burned the darkness off Banaro Island, then held off six ships so you could get away. Blackbeard is out there with one good arm, and he remembers.', st: { emperors: 3, marines: -1 } },
+  { c: 'Fire and Darkness', flag: 'nightfall', or: 'sunrise', n: 'The dark won', t: 'You saw the fire go out. Blackbeard bought a seat with the Seven Warlords, and paid for it with Ace.', st: { emperors: -1, warlords: 1 } },
+  { c: 'Impel Down', flag: 'clown', n: 'Captain Buggy\'s great escape', t: 'The clown is on your side. Nobody is sure if that is good news. Two hundred prisoners think he is a genius.', st: { emperors: 1 } },
+  { c: 'Impel Down', flag: 'croc', n: 'Your only door', t: 'Crocodile walked out of hell at your side. He did not do it for you, and he said so twice.', st: { warlords: 1, people: -1 } },
+  { c: 'Impel Down', at: 43, n: 'A swan leaves the stage', t: 'The gates only open for the Warden. So somebody stayed behind and wore his face. You could hear him on the speaker all the way out to sea.', st: { marines: -3, people: 2, rev: 1 } }]
 const known = m => m.flag ? did(m.flag) : any(m.at)
 // a choice you have not reached is one hidden entry. Once you have chosen, only your side shows
-export const moments = () => MOMENTS.filter((m, i) => !m.flag || known(m) || !did(m.or) && MOMENTS.findIndex(q => q.flag === m.or) > i).map(m => ({ ...m, on: known(m), pick: !!m.flag }))
+export const moments = () => MOMENTS.filter((m, i) => !m.flag || known(m) || m.or && !did(m.or) && MOMENTS.findIndex(q => q.flag === m.or) > i).map(m => ({ ...m, on: known(m), pick: !!m.flag }))
 export const standing = () => Object.keys(SIDES).map(k => [SIDES[k], Math.max(-5, Math.min(5, MOMENTS.filter(known).reduce((a, m) => a + (m.st[k] || 0), 0)))])
 // every island you have cleared flies your flag and pays a little once a day
 export const FLAG = 250

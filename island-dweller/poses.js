@@ -38,6 +38,12 @@ export const POSE = {
   hawkins1: { face: [.44, .2, .24, 0.855], focus: [.42, .4, .7], dir: 'l' },
   kuma1: { face: [.5, .73, .24, 1.5], focus: [.5, .32, .85], dir: 'r' },
   brook1: { face: [.49, .25, .3], focus: [.58, .42, .72], dir: 'r' },
+  ace2: { face: [.62, .39, .26], focus: [.55, .45, .9], dir: 'l' },
+  luffy3: { face: [.68, .16, .26], focus: [.4, .33, .85], dir: 'r' },
+  magellan1: { face: [.5, .19, .16], focus: [.45, .34, .9], dir: 'r' },
+  shiryu1: { face: [.37, .31, .26], focus: [.62, .52, .8], dir: 'r' },
+  bonclay1: { face: [.36, .17, .5], focus: [.5, .55, .85], dir: 'r' },
+  buggy2: { face: [.4, .46, .46], focus: [.4, .45, .8], dir: 'l' },
   killer1: { face: [.49, .47, .24, 0.8125], focus: [.49, .4, .85], dir: 'r' },
   usopp1: { face: [.4, .27, .62], focus: [.64, .55, .5], dir: 'l', w: 650, top: 96, cx: .5 }
 }

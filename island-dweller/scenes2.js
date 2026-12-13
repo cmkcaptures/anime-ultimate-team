@@ -16,7 +16,7 @@ vec3 shade(vec3 c,vec2 u,vec3 body,vec3 rim){vec4 m=cut(u,0.);float e=max(0.,m.a
 float motes(vec2 p,float t,float n,vec2 v){vec2 g=p*n-v*t;vec2 id=floor(g),e=fract(g)-.5-(vec2(h1(id),h1(id+4.))-.5)*.7;return S(.07,.0,length(e))*step(.7,h1(id+9.));}
 `
 // at: [x share of width, y, size] wide, then tall. rim: light on their edge. dk: the dark side behind the name
-const n = v => v.toFixed(3), body = (S, at, tl, rim, dk) => KIT + S + `
+const n = v => v.toFixed(3); export const body = (S, at, tl, rim, dk) => KIT + S + `
 vec3 after(vec2 p,float t){float W=R.x/R.y,tall=step(W,.85);vec2 hc=mix(vec2(W*${at[0]},${at[1]}),vec2(${tl[0]},${tl[1]}),tall);float hs=mix(${n(at[2])},${n(tl[2])},tall)*(1.+.02*t);vec3 c=env(p,t,hc,1.);c=mix(c,vec3(${dk}),mix(S(W*.22,-W*.66,p.x+p.y*.25),S(.0,-.75,p.y),tall)*.82);vec2 cc=hc+vec2(0.,-.7*exp(-t*8.)+.008*sin(t*2.));c=hero(c,uvA(p,cc,hs*(1.+.25*exp(-t*8.))),vec3(${rim}),.45);c=fg(c,p,t);return c+vec3(${rim})*exp(-t*6.)*1.2;}
 vec4 pose(vec2 p,float t){float W=R.x/R.y,tall=step(W,.85);vec2 hc=mix(vec2(W*${(at[0] * .7).toFixed(3)},${at[1]}),vec2(${tl[0]},${tl[1]}),tall);float hs=mix(${n(at[2])},${n(tl[2])},tall)*(1.18+.1*t);vec3 c=env(p,t*3.,hc,1.6);c=hero(c,uvA(p,hc+vec2(-.6*exp(-t*11.),0.),hs),vec3(${rim}),.55);c=fg(c,p,t*2.);float g=S(.45,.84,t);c+=vec3(${rim})*exp(-length(p-hc)*(4.-3.*g))*g*1.7;return vec4(c,S(0.,.12,t));}
 void main(){vec2 p=(gl_FragCoord.xy-.5*R)/R.y*2.;vec4 c=vec4(0.,0.,0.,1.);
