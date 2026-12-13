@@ -1,10 +1,10 @@
 // Hold any card, or right-click it, and that character's profile pops up. Works on every page, the fight screen included. Loads itself once.
-import { card, person } from './roster.js?v=6b1eb12e'
-import { KITS, ASSIST, HAKI } from './kits.js?v=6b1eb12e'
-import { LINKS } from './links.js?v=6b1eb12e'
-import { level, stars, stat, poster } from './bounty.js?v=6b1eb12e'
-import { copies } from './owned.js?v=6b1eb12e'
-import { RC, HUE, face } from './ui.js?v=6b1eb12e'
+import { card, person } from './roster.js?v=6b1eb1a4'
+import { KITS, ASSIST, HAKI } from './kits.js?v=6b1eb1a4'
+import { LINKS } from './links.js?v=6b1eb1a4'
+import { level, stars, stat, poster } from './bounty.js?v=6b1eb1a4'
+import { copies } from './owned.js?v=6b1eb1a4'
+import { RC, HUE, face } from './ui.js?v=6b1eb1a4'
 const BEATS = { red: 'yellow', yellow: 'purple', purple: 'green', green: 'blue', blue: 'red' }, LOSES = Object.fromEntries(Object.entries(BEATS).map(([a, b]) => [b, a])), HOLD = 420
 const known = k => k && KITS[k] && card(k) ? k : null, fromSrc = s => known(/cards\/(?:s_|f_)?([a-z]+\d)\.w/.exec(s || '')?.[1])
 // which card is under the finger: a card button, or any picture of a card
@@ -12,7 +12,7 @@ const at = t => { if (!t?.closest || t.closest('.pf,.sw,.lg,.cut')) return null;
 let open = null
 export function close() { if (!open) return; const { o, back } = open; open = null; o.classList.add('out'); setTimeout(() => o.remove(), 150); if (back?.isConnected) back.focus?.({ preventScroll: true }) }
 export function profile(k) { close(); const c = card(k), K = KITS[k], s = stat(k), n = copies(k), inFight = !!document.querySelector('.f'), o = document.createElement('div'); o.className = 'pf'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', c.name); o.style.cssText = `--r:${RC[c.rarity]};--h:${HUE[c.color]}`
-  const bar = (t, v, max) => `<li><span>${t}</span><u><i style="width:${Math.min(100, v / max * 100)}%"></i></u><b>${v.toLocaleString()}</b></li>`, row = (t, d) => `<dt>${t}</dt><dd>${d}</dd>`, mv = (a, t, d) => `<li><img src="cards/p_${k}_${a}.webp?v=6b1eb12e" alt="${t}: ${K[a].n}"><p>${d}</p></li>`, dot = h => `<i style="--q:${HUE[h]}"></i>${h[0].toUpperCase() + h.slice(1)}`
+  const bar = (t, v, max) => `<li><span>${t}</span><u><i style="width:${Math.min(100, v / max * 100)}%"></i></u><b>${v.toLocaleString()}</b></li>`, row = (t, d) => `<dt>${t}</dt><dd>${d}</dd>`, mv = (a, t, d) => `<li><img src="cards/p_${k}_${a}.webp?v=6b1eb1a4" alt="${t}: ${K[a].n}"><p>${d}</p></li>`, dot = h => `<i style="--q:${HUE[h]}"></i>${h[0].toUpperCase() + h.slice(1)}`
   const team = LINKS.filter(L => L.in.includes(person(k)))
   o.innerHTML = `<div class="pf-b"><button class="pf-x">Close</button><div class="pf-l">${poster(k)}<p class="pf-c"><span>Strong against <b>${dot(BEATS[c.color])}</b></span><span>Weak against <b>${dot(LOSES[c.color])}</b></span></p></div>
     <div class="pf-m"><header><h2>${c.name}</h2><p><b>${c.rarity}</b><span>${c.side}</span><span>${n ? n > 1 ? `${n} copies` : 'Recruited' : 'Not recruited yet'}</span></p>${n ? stars(level(k)) : ''}</header>
@@ -22,7 +22,7 @@ export function profile(k) { close(); const c = card(k), K = KITS[k], s = stat(k
     ${team.length ? `<h3>Team-ups</h3><ul class="pf-t">${team.map(L => `<li><b>${L.n}</b><div>${L.in.filter(q => q !== person(k)).map(face).join('')}</div></li>`).join('')}</ul>` : ''}
     ${inFight ? '' : '<div class="pf-w"><button class="ult" data-w="ult">Watch their Ultimate</button><button data-w="in" hidden>Watch their entrance</button></div>'}</div></div>`
   document.body.append(o); open = { o, back: document.activeElement }; o.querySelector('.pf-x').focus({ preventScroll: true })
-  if (!inFight) import('./theatre.js?v=6b1eb12e').then(T => { if (T.hasIntro(k)) { const b = o.querySelector('[data-w=in]'); b.hidden = false; b.onclick = () => { close(); T.playIntro(k).catch(() => { }) } } })
+  if (!inFight) import('./theatre.js?v=6b1eb1a4').then(T => { if (T.hasIntro(k)) { const b = o.querySelector('[data-w=in]'); b.hidden = false; b.onclick = () => { close(); T.playIntro(k).catch(() => { }) } } })
   o.onclick = e => { if (e.target === o || e.target.closest('.pf-x')) close(); else if (e.target.closest('[data-w=ult]')) location.href = `battle.html?watch=${k}` } }
 let timer = 0, held = 0, x0 = 0, y0 = 0
 const stop = () => { clearTimeout(timer); timer = 0 }

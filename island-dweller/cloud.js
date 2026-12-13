@@ -1,7 +1,7 @@
 // Accounts: the same sign-in as the other games on the site. Progress is saved in users/{uid}.island.
 // That document also holds the other games' saves, so every write here MUST merge.
-import { sync, dirty, wipe, snap, meta, gifted } from './sync.js?v=6b1eb12e'
-import * as G from './grants.js?v=6b1eb12e'
+import { sync, dirty, wipe, snap, meta, gifted } from './sync.js?v=6b1eb1a4'
+import * as G from './grants.js?v=6b1eb1a4'
 const CFG = { apiKey: 'AIzaSyD2OippaOLK4UXtVO_1c3iTG4UERRBE8Yk', authDomain: 'animetcg-533c0.firebaseapp.com', projectId: 'animetcg-533c0', storageBucket: 'animetcg-533c0.firebasestorage.app', messagingSenderId: '937728200329', appId: '1:937728200329:web:41d901793aca433bec8058' } // public web config, same as the site's config.js
 const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/', $ = s => document.querySelector(s)
 let A, F, auth, db, user = null, name = '', state = 'off', opt = {}, running = null, boot = null, box = null
