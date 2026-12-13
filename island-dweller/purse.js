@@ -1,10 +1,10 @@
-import { PRIZE, BIG, fromMap, closeIsle } from './bag.js?v=6b1f123c'
-import { mark, cleared, won as wonAt, LOOT, ISLANDS } from './story.js?v=6b1f123c'
-import { gain } from './owned.js?v=6b1f123c'
-import { open, earn, worth, piece, beli, PIECES } from './fame.js?v=6b1f123c'
-import { card } from './roster.js?v=6b1f123c'
-import { drop } from './gear.js?v=6b1f123c'
-import { remember } from './world.js?v=6b1f123c'
+import { PRIZE, BIG, fromMap, closeIsle } from './bag.js?v=6b1f135d'
+import { mark, cleared, won as wonAt, LOOT, ISLANDS } from './story.js?v=6b1f135d'
+import { gain } from './owned.js?v=6b1f135d'
+import { open, earn, worth, piece, beli, PIECES } from './fame.js?v=6b1f135d'
+import { card } from './roster.js?v=6b1f135d'
+import { drop } from './gear.js?v=6b1f135d'
+import { remember } from './world.js?v=6b1f135d'
 // Coins and gems, saved on this device, plus what a fight pays. Every page shares this.
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem('id_' + k)) ?? d } catch { return d } }, write = (k, v) => { try { localStorage.setItem('id_' + k, JSON.stringify(v)) } catch { } }
 const num = (v, d) => Number.isFinite(v) && v >= 0 ? Math.floor(v) : d
