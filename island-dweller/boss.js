@@ -1,8 +1,9 @@
-import { card } from './roster.js?v=6b1ebb44'
+import { card } from './roster.js?v=6b1eea12'
 // The Daily Boss: one boss a day, three tries, and the damage you do stays until midnight.
 // boost = strength, hp = health multiplier, both set by old/sim/boss.mjs. rule = how engine.js bends the fight for this boss.
-import { state, load, save, glory } from './purse.js?v=6b1ebb44'
-import { open } from './fame.js?v=6b1ebb44'
+import { state, load, save, glory } from './purse.js?v=6b1eea12'
+import { drop } from './gear.js?v=6b1eea12'
+import { open } from './fame.js?v=6b1eea12'
 export const BOSSES = [
   { k: 'garp1', boost: 1.1, hp: 8.2, title: 'The Fist', rule: 'Iron fist', d: 'He has 20% more Power.', say: 'Bwahaha! Three tries? You will need the doughnuts after one.' },
   { k: 'luffy1', boost: 1.1, hp: 6.8, title: 'The Bottomless Stomach', rule: 'Meat break', d: 'He heals 2% of his health every turn.', say: 'I just ate! Come on, hit me!' },
@@ -48,5 +49,5 @@ export const eat = () => { settle(); const s = status(); if (s.meat >= MEAT || s
 export const hit = (day, left) => { const s = status(), old = read(), t = old?.day === day ? old : s.day === day ? s : null; if (t && left < t.left) { t.left = Math.max(0, left); write(t) } }
 // pays every step reached but not paid yet, returns result lines
 export function settle() { const s = read(); if (!s) return []; const out = []; load()
-  STEPS.forEach((x, i) => { if (i >= s.paid && s.left <= x.at) { out.push([x.at ? `Down to ${x.at * 100}%` : 'Boss beaten', x.coins, x.gems]); state.coins += x.coins; state.gems += x.gems; s.paid = i + 1; if (!x.at) { open(); out.push(...glory(`${NAME(bossOn(s.day).k)} beaten at sea`, 20e6, 1)) } } })
+  STEPS.forEach((x, i) => { if (i >= s.paid && s.left <= x.at) { out.push([x.at ? `Down to ${x.at * 100}%` : 'Boss beaten', x.coins, x.gems]); state.coins += x.coins; state.gems += x.gems; s.paid = i + 1; if (!x.at) { open(); out.push(...glory(`${NAME(bossOn(s.day).k)} beaten at sea`, 20e6, 1), ...drop({ G: 75, E: 15, U: 10 })) } } })
   if (out.length) { write(s); save() } return out }

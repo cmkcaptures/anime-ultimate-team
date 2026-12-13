@@ -1,4 +1,4 @@
-import { person } from './roster.js?v=6b1ebb44'
+import { person } from './roster.js?v=6b1eea12'
 // Team-ups: the right people in one crew, fighting or on the bench, give your whole crew something extra. Only your side gets them.
 // must = has to be one of them. in = who counts, steps = [how many are needed, stats as multipliers, what it says, st = Stamina at the start, sh = shield for the first fighter, weak = enemy Defence lost]
 export const LINKS = [
