@@ -1,6 +1,6 @@
 // What the world remembers about you: the choices you made on your voyage, who likes you, and the islands that fly your flag. Saved as id_world. No drawing in here: dweller.js shows it.
-import { ISLANDS, cleared } from './story.js?v=6b1f0192'
-import { day } from './fame.js?v=6b1f0192'
+import { ISLANDS, cleared } from './story.js?v=6b1f0922'
+import { day } from './fame.js?v=6b1f0922'
 const raw = () => { try { const s = JSON.parse(localStorage.getItem('id_world')); return s && typeof s === 'object' ? s : {} } catch { return {} } }
 const write = s => { try { localStorage.setItem('id_world', JSON.stringify(s)) } catch { } }
 export const did = flag => !!raw().f?.[flag]
@@ -11,6 +11,8 @@ export function live(x) { if (!x?.alt) return x; let o = x; for (const [k, a] of
 // lost = the ending you get by losing, on the islands that have one
 export function remember(i, lost) { const I = ISLANDS[i], now = lost ? I.lost : I.flag; if (!now || did(now)) return false; const s = raw(), f = { ...s.f }; if (I.fork != null) delete f[ISLANDS[I.fork].flag]; if (I.lost) delete f[lost ? I.flag : I.lost]; f[now] = day(); write({ ...s, f }); return true }
 // everyone you helped on the way to Marineford who turns up for you. Each one is a turn more when Ace needs it
+// who runs in during the finale: everyone your choices kept on your side
+export const helpers = () => [did('saved') ? 'ace' : 'marco', ...['crowd', 'oars', 'croc', 'clown', 'brook'].filter(did), 'law']
 export const ALLIES = [['crowd', 'the people from the cages'], ['brook', "Brook's song"], ['sunrise', 'Ace at full strength'], ['clown', 'Captain Buggy and his fans'], ['croc', 'Crocodile'], ['oars', 'Little Oars Jr.']]
 export const allies = () => ALLIES.filter(a => did(a[0]))
 export const note = flag => { if (did(flag)) return false; const s = raw(); write({ ...s, f: { ...s.f, [flag]: day() } }); return true }
@@ -39,7 +41,11 @@ export const MOMENTS = [
   { c: 'Fire Fist', at: 56, n: 'The key made of wax', t: 'The scaffold fell. Three people walked out of the fire. One of them had been dead since breakfast, as far as the Navy was concerned.', st: { marines: -2, people: 1 } },
   { c: 'Fire Fist', flag: 'saved', or: 'ash', n: 'Ace lives', t: 'You were one second early. Portgas D. Ace went home on a ship full of people who love him, with three broken ribs. The ribs were you.', st: { emperors: 3, people: 2, marines: -3 } },
   { c: 'Fire Fist', flag: 'ash', or: 'saved', n: 'Ace is gone', t: 'You were one second late. He died smiling, with his brother holding him. His hat is still on your ship. Nobody has moved it.', st: { emperors: 2, people: 1, marines: 1 } },
-  { c: 'Fire Fist', at: 60, n: 'The island that broke', t: 'Whitebeard cut Marineford in half, and stayed on the far side so that everybody else could leave.', st: { emperors: 2, marines: -1 } }]
+  { c: 'Fire Fist', at: 60, n: 'The island that broke', t: 'Whitebeard cut Marineford in half, and stayed on the far side so that everybody else could leave.', st: { emperors: 2, marines: -1 } },
+  { c: 'The End of an Era', at: 63, n: 'The doctor on the submarine', t: 'You handed Luffy to a man with a sword and a yellow submarine, because he said he was a doctor. Then you turned round and went back.', st: { people: 1, marines: -1 } },
+  { c: 'The End of an Era', at: 64, n: 'Survivor of Marineford', t: 'Whitebeard died on his feet. You stood in front of him until he did, and after that you stood in front of everybody else.', st: { emperors: 3, people: 2 } },
+  { c: 'The End of an Era', at: 65, n: 'A slice of pizza', t: 'Eleven captains left Sabaody on the same tide. One of them gave you a slice of pizza first. Nobody who saw it can explain it.', st: { people: 1 } },
+  { c: 'The End of an Era', at: 66, n: '3D, 2Y', t: 'A message for one crew, in front of the whole world. You have two years. There is an old man, an island, and a very good tree.', st: { rev: 1, emperors: 1 } }]
 const known = m => m.flag ? did(m.flag) : any(m.at)
 // a choice you have not reached is one hidden entry. Once you have chosen, only your side shows
 export const moments = () => MOMENTS.filter((m, i) => !m.flag || known(m) || m.or && !did(m.or) && MOMENTS.findIndex(q => q.flag === m.or) > i).map(m => ({ ...m, on: known(m), pick: !!m.flag }))

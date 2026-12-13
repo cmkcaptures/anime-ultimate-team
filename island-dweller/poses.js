@@ -52,6 +52,15 @@ export const POSE = {
   sengoku1: { face: [.46, .18, .14], focus: [.5, .4, .8], dir: 'l' },
   garp2: { face: [.4, .22, .16], focus: [.55, .45, .75], dir: 'r' },
   ivankov1: { face: [.53, .67, .42], focus: [.5, .65, .95], dir: 'r' },
+  blackbeard2: { face: [.55, .12, .2], focus: [.5, .45, .9], dir: 'r' },
+  shanks1: { face: [.5, .22, .34], focus: [.45, .4, .9], dir: 'l' },
+  rayleigh1: { face: [.62, .43, .24], focus: [.5, .45, .9], dir: 'r' },
+  kid1: { face: [.47, .32, .24], focus: [.5, .5, .9], dir: 'r' },
+  bonney1: { face: [.42, .22, .18], focus: [.55, .4, .85], dir: 'l' },
+  drake1: { face: [.45, .27, .2], focus: [.5, .42, .85], dir: 'r' },
+  apoo1: { face: [.3, .22, .22], focus: [.45, .45, .85], dir: 'r' },
+  urouge1: { face: [.53, .34, .14], focus: [.45, .5, .85], dir: 'r' },
+  bege1: { face: [.45, .26, .28], focus: [.5, .42, .85], dir: 'l' },
   killer1: { face: [.49, .47, .24, 0.8125], focus: [.49, .4, .85], dir: 'r' },
   usopp1: { face: [.4, .27, .62], focus: [.64, .55, .5], dir: 'l', w: 650, top: 96, cx: .5 }
 }

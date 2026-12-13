@@ -1,20 +1,20 @@
 // Three sheets about you: your wanted poster and rank, the treasure map you piece together, and the morning newspaper.
-import { scenes, setScenes } from './ui.js?v=6b1f0192'
-import { fame, RANKS, rankOf, beli, promote, set, solved, PIECES, day } from './fame.js?v=6b1f0192'
-import { state, save, load } from './purse.js?v=6b1f0192'
-import { openIsle, chartIsle, HIDDEN } from './bag.js?v=6b1f0192'
-import { bossOn, today } from './boss.js?v=6b1f0192'
-import { active } from './crew.js?v=6b1f0192'
-import { CARDS, card } from './roster.js?v=6b1f0192'
-import { has } from './owned.js?v=6b1f0192'
-import { POSE } from './poses.js?v=6b1f0192'
-import { BATCH } from './show.js?v=6b1f0192'
-import { ISLANDS, settled } from './story.js?v=6b1f0192'
-import { moments, standing, flags, FLAG, did } from './world.js?v=6b1f0192'
+import { scenes, setScenes } from './ui.js?v=6b1f0922'
+import { fame, RANKS, rankOf, beli, promote, set, solved, PIECES, day } from './fame.js?v=6b1f0922'
+import { state, save, load } from './purse.js?v=6b1f0922'
+import { openIsle, chartIsle, HIDDEN } from './bag.js?v=6b1f0922'
+import { bossOn, today } from './boss.js?v=6b1f0922'
+import { active } from './crew.js?v=6b1f0922'
+import { CARDS, card } from './roster.js?v=6b1f0922'
+import { has } from './owned.js?v=6b1f0922'
+import { POSE } from './poses.js?v=6b1f0922'
+import { BATCH } from './show.js?v=6b1f0922'
+import { ISLANDS, settled } from './story.js?v=6b1f0922'
+import { moments, standing, flags, FLAG, did } from './world.js?v=6b1f0922'
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches
 const mine = () => { const s = fame(); return has(s.p) ? s.p : active().find(Boolean) || 'luffy1' }
 // a card's cutout, framed on the face. z = how much room around the head
-const shot = (k, z = 2.1) => { const [x, y, w] = POSE[k].face, q = 100 / (w * z); return `<i class="dw-shot"><img src="cards/f_${k}.webp?v=6b1f0192" alt="" style="width:${q}%;left:${50 - x * q}%" onload="this.style.top=46-${y * q}*this.naturalHeight/this.naturalWidth*this.parentNode.clientWidth/this.parentNode.clientHeight+'%'"></i>` }
+const shot = (k, z = 2.1) => { const [x, y, w] = POSE[k].face, q = 100 / (w * z); return `<i class="dw-shot"><img src="cards/f_${k}.webp?v=6b1f0922" alt="" style="width:${q}%;left:${50 - x * q}%" onload="this.style.top=46-${y * q}*this.naturalHeight/this.naturalWidth*this.parentNode.clientWidth/this.parentNode.clientHeight+'%'"></i>` }
 let up = null
 function sheet(cls, label, html, done) { up?.(); const back = document.activeElement, o = document.createElement('div'); o.className = 'dw ' + cls; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', label); o.innerHTML = html; document.body.append(o)
   const key = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); shut() } if (e.key === 'Tab') { const b = [...o.querySelectorAll('button:not([disabled]),a')]; if (!b.length) return; e.preventDefault(); b[(b.indexOf(document.activeElement) + (e.shiftKey ? b.length - 1 : 1)) % b.length].focus() } }
@@ -25,7 +25,7 @@ const count = (el, a, b, ms) => { if (still || a === b) return el.textContent = 
 // ---- your bounty
 export function bounty({ purse, done } = {}) { const up = promote(), s = fame(), r = rankOf(s.b), next = RANKS[r + 1], from = Math.min(s.b, s.seen || 0); if (up) { load(); state.gems += up.gems; purse ? purse() : save() } set({ seen: s.b })
   const have = CARDS.filter(c => has(c.k)).map(c => c.k)
-  const { $, o } = sheet('dw-b' + (up ? ' rise' : ''), 'Your bounty', `<div class="dw-in"><div class="wp"><b class="wp-w">WANTED</b><button class="wp-p" aria-label="Change the picture">${shot(mine())}</button><small>DEAD OR ALIVE</small><strong>Island Dweller</strong><em>${beli(from)}</em><u>MARINE</u></div>
+  const { $, o } = sheet('dw-b' + (up ? ' rise' : ''), 'Your bounty', `<div class="dw-in"><div class="wp${did('survivor') ? ` sv ${did('saved') ? 'lit' : 'ash'}` : ''}">${did('survivor') ? '<span class="wp-s">Survivor of Marineford</span>' : ''}<b class="wp-w">WANTED</b><button class="wp-p" aria-label="Change the picture">${shot(mine())}</button><small>DEAD OR ALIVE</small><strong>Island Dweller</strong><em>${beli(from)}</em><u>MARINE</u></div>
     <div class="dw-r">${up ? `<p class="dw-up">New rank${up.gems ? `<b><i class="gem"></i>+${up.gems}</b>` : ''}</p>` : '<p class="dw-up off">Your rank</p>'}<h2>${RANKS[r][0]}</h2>${next ? `<div class="dw-bar"><i style="width:${Math.max(2, (s.b - RANKS[r][1]) / (next[1] - RANKS[r][1]) * 100)}%"></i></div><p>${beli(next[1] - s.b)} more to become <b>${next[0]}</b></p>` : '<p>There is nobody above you.</p>'}
     <ol>${RANKS.map(([n, b, g], i) => `<li class="${i === r ? 'me' : i < r ? 'ok' : ''}"><b>${n}</b><span>${i ? beli(b) : ''}</span><em>${g ? `<i class="gem"></i>${g}` : ''}</em></li>`).reverse().join('')}</ol><p class="dw-how">Win fights to raise it. New story fights, harder difficulties and the Daily Boss raise it most.</p><button class="go" data-x>Close</button></div></div>`, done)
   setTimeout(() => count($('.wp em'), from, s.b, 1300), still ? 0 : 450)

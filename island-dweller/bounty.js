@@ -1,9 +1,9 @@
 // Bounty levels: a spare copy and some coins raise a card's price. Each level adds Health and Power, and pastes the new number on the poster.
-import { card } from './roster.js?v=6b1f0192'
-import { KITS, BASE } from './kits.js?v=6b1f0192'
-import { copies, has } from './owned.js?v=6b1f0192'
-import { state, save, load } from './purse.js?v=6b1f0192'
-import { RC, HUE } from './ui.js?v=6b1f0192'
+import { card } from './roster.js?v=6b1f0922'
+import { KITS, BASE } from './kits.js?v=6b1f0922'
+import { copies, has } from './owned.js?v=6b1f0922'
+import { state, save, load } from './purse.js?v=6b1f0922'
+import { RC, HUE } from './ui.js?v=6b1f0922'
 export const TOP = 5, STEP = .04
 const M = 1e6, B = 1e9
 const PRICE = { luffy1: [100 * M, 300 * M, 500 * M, 1.5 * B, 3 * B], zoro1: [77 * M, 120 * M, 320 * M, 700 * M, 1.111 * B], sanji1: [120 * M, 177 * M, 330 * M, 700 * M, 1.032 * B], nami1: [24 * M, 45 * M, 66 * M, 180 * M, 366 * M], usopp1: [50 * M, 100 * M, 200 * M, 350 * M, 500 * M],
@@ -11,6 +11,7 @@ const PRICE = { luffy1: [100 * M, 300 * M, 500 * M, 1.5 * B, 3 * B], zoro1: [77 
   enel1: [500 * M, 800 * M, 1.3 * B, 2 * B, 3 * B], luffy2: [100 * M, 300 * M, 500 * M, 1.5 * B, 3 * B], sogeking1: [30 * M, 60 * M, 120 * M, 200 * M, 500 * M],
   lucci1: [200 * M, 500 * M, 1 * B, 1.8 * B, 2.8 * B], robin2: [80 * M, 250 * M, 500 * M, 800 * M, 930 * M], aokiji1: [500 * M, 1 * B, 1.6 * B, 2.3 * B, 3 * B], franky1: [44 * M, 94 * M, 200 * M, 300 * M, 394 * M], kaku1: [60 * M, 150 * M, 320 * M, 560 * M, 900 * M],
   akainu1: [800 * M, 1.5 * B, 2.4 * B, 3.2 * B, 4 * B], brothers1: [850 * M, 1.2 * B, 1.8 * B, 2.6 * B, 3.6 * B], sengoku1: [600 * M, 1.2 * B, 1.9 * B, 2.6 * B, 3.2 * B], garp2: [800 * M, 1.3 * B, 1.9 * B, 2.6 * B, 3 * B], ivankov1: [60 * M, 140 * M, 260 * M, 400 * M, 600 * M],
+  blackbeard2: [900 * M, 1.6 * B, 2.247 * B, 3.2 * B, 3.996 * B], shanks1: [1.2 * B, 2 * B, 2.8 * B, 3.4 * B, 4.048 * B], rayleigh1: [900 * M, 1.5 * B, 2.2 * B, 3 * B, 3.8 * B], kid1: [315 * M, 470 * M, 900 * M, 1.8 * B, 3 * B], bonney1: [140 * M, 220 * M, 320 * M, 600 * M, 1 * B], drake1: [222 * M, 350 * M, 600 * M, 1 * B, 1.5 * B], apoo1: [198 * M, 260 * M, 350 * M, 600 * M, 900 * M], urouge1: [108 * M, 180 * M, 300 * M, 500 * M, 800 * M], bege1: [138 * M, 200 * M, 300 * M, 350 * M, 700 * M],
   whitebeard1: [1.5 * B, 2.4 * B, 3.4 * B, 4.2 * B, 5.046 * B], marco1: [300 * M, 600 * M, 900 * M, 1.1 * B, 1.374 * B], jinbe1: [250 * M, 350 * M, 438 * M, 800 * M, 1.1 * B],
   ace2: [1 * B, 1.8 * B, 2.6 * B, 3.6 * B, 5 * B], luffy3: [300 * M, 400 * M, 500 * M, 1.5 * B, 3 * B], magellan1: [500 * M, 900 * M, 1.4 * B, 2 * B, 2.6 * B], shiryu1: [200 * M, 500 * M, 900 * M, 1.4 * B, 2 * B], bonclay1: [32 * M, 80 * M, 200 * M, 400 * M, 700 * M], buggy2: [60 * M, 250 * M, 800 * M, 1.9 * B, 3.189 * B],
   zoro2: [120 * M, 320 * M, 700 * M, 1.111 * B, 1.6 * B], blackbeard1: [300 * M, 900 * M, 2.247 * B, 3.2 * B, 3.996 * B], kizaru1: [600 * M, 1.2 * B, 1.9 * B, 2.6 * B, 3 * B], law1: [200 * M, 440 * M, 500 * M, 1.5 * B, 3 * B], hancock1: [80 * M, 400 * M, 900 * M, 1.3 * B, 1.659 * B], moria1: [320 * M, 600 * M, 900 * M, 1.4 * B, 2 * B], hawkins1: [249 * M, 320 * M, 600 * M, 1 * B, 1.6 * B],
@@ -28,7 +29,7 @@ export const price = (k, n = level(k)) => (PRICE[k] || [100 * M, 200 * M, 400 * 
 const beli = v => '฿ ' + Math.round(v).toLocaleString('en-GB')
 export const strip = (k, n = level(k)) => n ? `<b class="bty">${beli(price(k, n))}</b>` : ''
 export const stars = n => `<span class="stars" role="img" aria-label="Bounty level ${n} of ${TOP}">${[...Array(TOP)].map((_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`
-export const poster = (k, small = '') => `<em class="pst"><img src="cards/${small ? 's_' : ''}${k}.webp?v=6b1f0192" width="396" height="528" alt="" draggable="false" loading="lazy" decoding="async">${strip(k)}</em>`
+export const poster = (k, small = '') => `<em class="pst"><img src="cards/${small ? 's_' : ''}${k}.webp?v=6b1f0922" width="396" height="528" alt="" draggable="false" loading="lazy" decoding="async">${strip(k)}</em>`
 export const stat = (k, n = level(k)) => { const q = KITS[k], [h, p] = BASE[card(k).rarity], b = 1 + STEP * n; return { hp: Math.round(h * q.s.hp * b), pow: Math.round(p * q.s.pow * b) } }
 function buy(k) { load(); if (!ready(k)) return false; const c = cost(k), s = read(); s[k] = level(k) + 1; localStorage.setItem('id_lvls', JSON.stringify(s)); state.coins -= c; save(); return true }
 

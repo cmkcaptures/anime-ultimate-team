@@ -46,6 +46,9 @@
 @media(max-aspect-ratio:4/5){.where{top:78px}}
 /* stolen shadows: a friend's shape with the light taken out */
 body.shades .ft.r>*{filter:brightness(.5) saturate(.45) hue-rotate(40deg) drop-shadow(0 0 18px #7a4dff)}
+.ally{position:absolute;z-index:3;left:50%;translate:-50% 0;top:calc(206*var(--u));display:flex;align-items:center;gap:calc(10*var(--u));font:800 max(12px,calc(21*var(--u)))/1.1 'Saira Semi Condensed',sans-serif;color:#fff;text-shadow:0 2px 5px #000}.ally img{width:max(30px,calc(58*var(--u)));border-radius:4px;box-shadow:0 0 0 2px #ffd25a,0 4px 10px #000a}.ally small{display:block;font-size:.8em;font-weight:600;color:#ffd98a}
+@media(max-aspect-ratio:4/5){.ally{translate:none;left:calc(16*var(--u));top:calc(420*var(--u))}}
+.fl-s b{display:block;font:400 1.25em/1.2 'Dela Gothic One',sans-serif;color:#ffd98a}
 
 /* "Get ready to fight": your crew against theirs */
 .pick{--line:#120c1c;--d:'Dela Gothic One',sans-serif;background:linear-gradient(100deg,#0a3a78d9,#0a1c3ae6 47%,#3a0c1ee6 53%,#8a0f1fd9),url(art/grandline.jpg) 50% 40%/cover;padding:22px max(24px,calc(50vw - 860px)) 130px;font-weight:600}
