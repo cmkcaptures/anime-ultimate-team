@@ -1,5 +1,5 @@
 // Your own bounty, your rank, and the treasure map pieces you have picked up. Saved as id_fame. No drawing in here: dweller.js shows it.
-import { ISLANDS, won } from './story.js?v=6b23fa75'
+import { ISLANDS, won } from './story.js?v=6b23fb20'
 const M = 1e6, B = 1e9
 // name, bounty needed, gems the first time you reach it
 export const RANKS = [['Nobody', 0, 0], ['Rookie', 5 * M, 25], ['Pirate', 30 * M, 50], ['Supernova', 100 * M, 100], ['Warlord', 400 * M, 200], ['Right hand of an Emperor', 1 * B, 300], ['Emperor of the Sea', 3 * B, 500], ['King of the Pirates', 5.5648 * B, 1000]]
