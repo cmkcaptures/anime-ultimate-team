@@ -1,8 +1,9 @@
 // Dokkan-style Ultimates: three strong pictures cut together hard, with flashes, shake and speed lines doing the moving.
 // Each entry: a = wind-up picture, b = the hit, c = the close-up (a cutout, cropped to the face by POSE), plus where to push the camera
-import { WHO } from './legend.js?v=6b2413d4'
-import { POSE } from './poses.js?v=6b2413d4'
-export const SET = { akainu1: { a: 'art/akainu.webp?v=6b2413d4', b: 'art/akainu1.webp?v=6b2413d4', c: 'cards/f_akainu1.webp?v=6b2413d4', at: '22% 18%', glow: '#ff5a14', deep: '#2a0400' } }
+import { WHO } from './legend.js?v=6b2418f4'
+import { POSE } from './poses.js?v=6b2418f4'
+import { DKSET } from './hero.js?v=6b2418f4'
+export const SET = { akainu1: { a: 'art/akainu.webp?v=6b2418f4', b: 'art/akainu1.webp?v=6b2418f4', c: 'cards/f_akainu1.webp?v=6b2418f4', at: '22% 18%', glow: '#ff5a14', deep: '#2a0400' }, ...DKSET }
 export const has = k => k in SET
 export const pics = k => SET[k] ? [SET[k].a, SET[k].b, SET[k].c] : []
 const CSS = `.dk{position:fixed;inset:0;z-index:90;overflow:hidden;background:#070102;cursor:pointer;border:0;padding:0;margin:0;width:100%;display:block;color:#fff;font-family:'Dela Gothic One',sans-serif;text-align:left}body.dk-on .world{visibility:hidden}
@@ -16,8 +17,8 @@ const CSS = `.dk{position:fixed;inset:0;z-index:90;overflow:hidden;background:#0
 @media(max-aspect-ratio:17/20){.dk .s1 b{right:-30vw}.dk .t2{font-size:11vw;white-space:normal}}`
 let styled = false
 export function ult(k, speed = 1) { const P = SET[k]; if (!P) return Promise.reject(Error('none')); if (!styled) { styled = true; const s = document.createElement('style'); s.textContent = CSS; document.head.append(s) }
-  const [fx, fy, fw] = POSE[k].face, z = .55 / fw, o = document.createElement('button'); o.className = 'dk'; o.setAttribute('aria-label', 'Skip')
-  o.style.cssText = `--a:url(${P.a});--b:url(${P.b});--c:url(${P.c});--g:${P.glow};--d:${P.deep};--at:${P.at};--cz:${z * 100}vh;--cp:calc(62vw - ${fx * z * 100}vh) calc(48vh - ${fy * z * 100}vh)`
+  const [fx, fy, fw] = POSE[k].face, im = new Image(); im.src = P.c; const hr = P.hx ? (im.naturalWidth ? im.naturalHeight / im.naturalWidth : 1.5) : 1, z = P.hx ? Math.min(2.4, .42 / fw) : .55 / fw, o = document.createElement('button'); o.className = 'dk'; o.setAttribute('aria-label', 'Skip')
+  o.style.cssText = `--a:url(${P.a});--b:url(${P.b});--c:url(${P.c});--g:${P.glow};--d:${P.deep};--at:${P.at};--cz:${z * 100}vh;--cp:calc(62vw - ${fx * z * 100}vh) calc(48vh - ${fy * hr * z * 100}vh)`
   o.innerHTML = `<i class="s1"><b></b></i><i class="s2"></i><i class="s3"><b></b></i><i class="em"></i><i class="ln"></i><i class="fl"></i><i class="bar t"></i><i class="bar b"></i><p class="t1">${WHO[k]?.ult[0] || ''}</p><p class="t2">${(WHO[k]?.ult[1] || '').toUpperCase()}</p>`
   document.body.append(o); document.body.classList.add('dk-on'); const $ = s => o.querySelector(s), ms = t => t * 1000 / speed, all = []
   const T = [], hide = (el, at) => T.push(setTimeout(() => { $(el).style.visibility = 'hidden' }, ms(at))), A = (el, kf, at, len, opt = {}) => all.push($(el).animate(kf, { delay: ms(at), duration: ms(len), fill: 'forwards', easing: 'linear', ...opt }))

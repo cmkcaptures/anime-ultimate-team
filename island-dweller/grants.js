@@ -1,8 +1,8 @@
 // Player grants: only the Aspext account can send them. They use the same playerGrants queue and security rules as Seven Stars.
 // The rules only allow known reward types, so ours go in as type 'item' with a key of their own: island:gems:500, island:card:ace1, island:bag:meat.
 // Seven Stars and the old game skip keys they do not know, so each game only ever collects its own.
-import { CARDS, card } from './roster.js?v=6b2413d4'
-import { START } from './owned.js?v=6b2413d4'
+import { CARDS, card } from './roster.js?v=6b2418f4'
+import { START } from './owned.js?v=6b2418f4'
 export const BAG = { meat: 'Meat on the bone', ball: 'Rumble Ball', pose: 'Log Pose' }
 const MAX = { gems: 1000000, coins: 100000000, card: 100, bag: 100 }, whole = (n, max) => Number.isSafeInteger(n) && n > 0 && n <= max
 // { what, key, n } -> the stored reward, or null when it makes no sense
