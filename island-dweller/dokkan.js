@@ -1,8 +1,8 @@
 // Dokkan-style Ultimates: three strong pictures cut together hard, with flashes, shake and speed lines doing the moving.
 // Each entry: a = wind-up picture, b = the hit, c = the close-up (a cutout, cropped to the face by POSE), plus where to push the camera
-import { WHO } from './legend.js?v=6b2409d9'
-import { POSE } from './poses.js?v=6b2409d9'
-export const SET = { akainu1: { a: 'art/akainu.webp?v=6b2409d9', b: 'art/akainu1.webp?v=6b2409d9', c: 'cards/f_akainu1.webp?v=6b2409d9', at: '22% 18%', glow: '#ff5a14', deep: '#2a0400' } }
+import { WHO } from './legend.js?v=6b2413d4'
+import { POSE } from './poses.js?v=6b2413d4'
+export const SET = { akainu1: { a: 'art/akainu.webp?v=6b2413d4', b: 'art/akainu1.webp?v=6b2413d4', c: 'cards/f_akainu1.webp?v=6b2413d4', at: '22% 18%', glow: '#ff5a14', deep: '#2a0400' } }
 export const has = k => k in SET
 export const pics = k => SET[k] ? [SET[k].a, SET[k].b, SET[k].c] : []
 const CSS = `.dk{position:fixed;inset:0;z-index:90;overflow:hidden;background:#070102;cursor:pointer;border:0;padding:0;margin:0;width:100%;display:block;color:#fff;font-family:'Dela Gothic One',sans-serif;text-align:left}body.dk-on .world{visibility:hidden}
