@@ -1,6 +1,6 @@
 // Pick Your Side: the Marineford event. Five fights for Whitebeard, or five for the Marines. Who you face, what they say and how hard it is come from your own story (world.js)
-import { did, allies } from './world.js?v=6b2418f4'
-import { cleared } from './story.js?v=6b2418f4'
+import { did, allies } from './world.js?v=6b241f28'
+import { cleared } from './story.js?v=6b241f28'
 export const SIDE = { w: { n: 'Whitebeard', say: 'Save Ace.', art: 'whitebeard1', pos: '58% 34%', c: '#8a5cf0', side: 'Pirates' }, m: { n: 'The Marines', say: 'Stop them.', art: 'akainu1', pos: '50% 14%', c: '#e2451a', side: 'Marines' } }
 // open once you have fought your way on to the ice in the story
 export const sideOpen = () => [0, 1, 2].some(l => cleared(48, l))

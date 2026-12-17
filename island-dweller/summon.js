@@ -1,6 +1,6 @@
 // The recruit scene: a light wakes up under a night sea, changes colour as the luck gets better, then tears the sky open.
 // prep() gets it ready while the shop is open, play(box, level) runs it once. level: 0 Common, 1 Rare, 2 Epic, 3 Legendary, 4 Supreme
-import { HEAD } from './legend.js?v=6b2418f4'
+import { HEAD } from './legend.js?v=6b241f28'
 const END = 2.5, SCENE = HEAD + `
 uniform float lv;
 float bolt(vec2 p,float x,float s){float n=(fb3(vec2(p.y*2.6+s*7.,s))-.5)*.7+(vn(vec2(p.y*15.,s*3.))-.5)*.13;return abs(p.x-x-n);}
