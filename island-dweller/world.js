@@ -1,6 +1,6 @@
 // What the world remembers about you: the choices you made on your voyage, who likes you, and the islands that fly your flag. Saved as id_world. No drawing in here: dweller.js shows it.
-import { ISLANDS, cleared } from './story.js?v=6b23fb20'
-import { day } from './fame.js?v=6b23fb20'
+import { ISLANDS, cleared } from './story.js?v=6b23fc93'
+import { day } from './fame.js?v=6b23fc93'
 const raw = () => { try { const s = JSON.parse(localStorage.getItem('id_world')); return s && typeof s === 'object' ? s : {} } catch { return {} } }
 const write = s => { try { localStorage.setItem('id_world', JSON.stringify(s)) } catch { } }
 export const did = flag => !!raw().f?.[flag]

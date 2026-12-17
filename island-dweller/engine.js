@@ -1,7 +1,7 @@
 // The rules of a fight, with no drawing in it. Each action returns a list of events the screen plays back one at a time.
-import { CARDS, card } from './roster.js?v=6b23fb20'
-import { KITS, BASE } from './kits.js?v=6b23fb20'
-import { linked } from './links.js?v=6b23fb20'
+import { CARDS, card } from './roster.js?v=6b23fc93'
+import { KITS, BASE } from './kits.js?v=6b23fc93'
+import { linked } from './links.js?v=6b23fc93'
 const BEATS = { red: 'yellow', yellow: 'purple', purple: 'green', green: 'blue', blue: 'red' }
 export const edge = (a, b) => BEATS[a] === b ? 1.2 : BEATS[b] === a ? .85 : 1
 const CREW = { Pirates: 'pow', Marines: 'def', Revolutionaries: 'tec' } // 2 / 4 / 6 from one side
@@ -66,11 +66,12 @@ export function bonus(S, i, u, v = act(S, 1 - i), mv = {}, kind = '') { let b = 
   if (S.rule === 'garp2' && i === 1 && S.t[1].turns % 4 === 0) b += .3
   if (S.rule === 'dark' && i === 1) b += .25
   if (i === 0 && T.dmg) b += T.dmg
+  if (i === 1 && S.dzHit) b += S.dzHit
   if (i === 0 && S.weak && (S.weak.c && u.color === S.weak.c || S.weak.h && KITS[u.k].haki?.includes(S.weak.h))) b += S.weak.v
   if (S.rule === 'line' && i === 1) b += .08 * (S.t[1].u.filter(q => q.hp > 0).length - 1)
   if (S.rule === 'whitebeard1' && i === 1 && S.t[1].turns % 4 === 0) b += .3
   return b }
-export function cut(S, j, v, u = act(S, 1 - j)) { const T = S.t[j]; let c = (v.g?.cut || 0) + (T.cut || 0)
+export function cut(S, j, v, u = act(S, 1 - j)) { const T = S.t[j]; let c = (v.g?.cut || 0) + (T.cut || 0) + (j === 1 && S.dzCut || 0)
   if (v.k === 'whitebeard1') c += .18
   if (T.cap === 'whitebeard1' && WBP.test(v.k)) c += .1
   if (v.k === 'jinbe1') c += fruity(u.k) ? .4 : .25

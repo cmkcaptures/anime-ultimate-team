@@ -1,28 +1,32 @@
 // Dead Zone and Endless Grand Line. Both read your story: who you saved, who you met, what you did.
-import { did } from './world.js?v=6b23fb20'
-import { sideOpen } from './side.js?v=6b23fb20'
-import { ISLANDS, won as wonAt } from './story.js?v=6b23fb20'
+import { did } from './world.js?v=6b23fc93'
+import { sideOpen } from './side.js?v=6b23fc93'
+import { ISLANDS, won as wonAt } from './story.js?v=6b23fc93'
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem('id_' + k)) ?? d } catch { return d } }, write = (k, v) => { try { localStorage.setItem('id_' + k, JSON.stringify(v)) } catch { } }
 
 // ---- Dead Zone: one boss at full strength. Every one has a rule that hurts and one thing that hurts them
 // weak: c = a colour, h = a Haki. s = boss strength. story(): how your own story changes the fight
 export const DZ = [
-  { k: 'akainu1', n: 'Absolute Justice', bg: 'molten', r: 'akainu1', s: 1.25, open: () => sideOpen(), lock: 'Finish A Straw Hat Falls at Marineford',
+  { k: 'akainu1', n: 'Absolute Justice', bg: 'molten', r: 'akainu1', s: 1.39, open: () => sideOpen(), lock: 'Finish A Straw Hat Falls at Marineford',
     rule: 'Every four turns his magma eats into your fighter, and it never cools.', weak: { c: 'blue', v: .3, t: 'Blue fighters do 30% more. Water hardens magma.' },
     story: () => did('saved') ? { boost: 1.06, t: 'You took Ace off that scaffold. He has not forgotten, and he hits 6% harder.' } : { perk: { dmg: .1 }, t: 'He killed Ace in front of you. Your crew hits 10% harder.' },
     pre: [['akainu1', 'You again. Pirates never learn. They only burn.'], ['akainu1', 'There is one justice in this world, and it is standing in front of you.']], post: [['akainu1', '...Hmph. Next time I will not hold back.'], ['', 'The ground stays hot for three days.']] },
-  { k: 'whitebeard1', n: "The world's strongest", bg: 'bay', r: 'whitebeard1', s: 1.06, open: () => sideOpen(), lock: 'Finish A Straw Hat Falls at Marineford',
+  { k: 'whitebeard1', n: "The world's strongest", bg: 'bay', r: 'whitebeard1', s: 1.17, open: () => sideOpen(), lock: 'Finish A Straw Hat Falls at Marineford',
     rule: 'Every four turns the air cracks and his blow lands 30% harder.', weak: { h: 'conq', v: .25, t: "Fighters with Conqueror's Haki do 25% more. Kings do not flinch." },
     story: () => did('oars') ? { gauge: 50, t: 'You stood in front of him once. He remembers: your captain starts with half an Ultimate.' } : { t: 'He has never seen you before. He will learn your name.' },
     pre: [['whitebeard1', 'Gurarara! In my prime, brat. No illness, no sake. Just this.'], ['whitebeard1', 'Show me the sea is in good hands.']], post: [['whitebeard1', 'Gurarara! The sea is in good hands after all.']] },
-  { k: 'magellan1', n: 'The gates of hell', bg: 'jail', s: 1.02, open: () => sideOpen(), lock: 'Finish A Straw Hat Falls at Marineford',
+  { k: 'magellan1', n: 'The gates of hell', bg: 'jail', s: .92, open: () => sideOpen(), lock: 'Finish A Straw Hat Falls at Marineford',
     rule: 'His poison builds every hit and jumps to whoever you bring in.', weak: { c: 'red', v: .25, t: 'Red fighters do 25% more. Fire burns the poison off.' },
     story: () => did('clown') ? { hp: .85, t: 'You broke a clown out of his prison. He has not slept since, and starts at 85% health.' } : { t: 'Nobody has ever left his prison. He means to keep it that way.' },
     pre: [['magellan1', 'Impel Down has one rule. Nobody leaves.'], ['magellan1', '...Excuse me. My stomach. Then we begin.']], post: [['magellan1', 'Ugh. Go. Go before I change my mind.']] },
-  { k: 'blackbeard2', n: 'Two powers', bg: 'ruin', r: 'blackbeard2', s: 1.4, open: () => did('survivor'), lock: 'Finish the Marineford story as the one who survived',
+  { k: 'blackbeard2', n: 'Two powers', bg: 'ruin', r: 'blackbeard2', s: 1.15, open: () => did('survivor'), lock: 'Finish the Marineford story as the one who survived',
     rule: 'Every three turns he shuts off a Devil Fruit, and the darkness hurts your whole crew.', weak: { h: 'arm', v: .25, t: 'Fighters with Armament Haki do 25% more. Haki hits the man, not the dark.' },
     story: () => did('saved') ? { perk: { dmg: .1 }, t: 'He wanted Ace dead. You stopped it. Your crew hits 10% harder.' } : { boost: 1.05, t: 'He thinks the world is his now, and hits 5% harder.' },
     pre: [['blackbeard2', 'Zehahaha! Dark AND quakes! Bring your best, I have room for all of it!']], post: [['blackbeard2', 'Ow! OW! Fine! Dreams never end, but this one is on pause!']] }]
+// Dead Zone roles: a boss hits 35% harder and takes 20% less for every role your six are missing
+export const ROLES = { heal: { n: 'Healer', k: ['chopper1', 'marco1', 'ivankov1', 'brook1', 'bonney1', 'jinbe1'] }, dis: { n: 'Disrupter', k: ['smoker1', 'sengoku1', 'hawkins1', 'bonclay1', 'usopp1', 'sogeking1', 'apoo1', 'robin1', 'buggy1', 'garp2', 'kuma1'] }, sup: { n: 'Support', k: ['nami1', 'vivi1', 'law1', 'dragon1', 'rayleigh1', 'shanks1', 'buggy2', 'bege1', 'robin2'] } }
+export const NEED = { akainu1: ['heal', 'sup'], whitebeard1: ['dis', 'sup'], magellan1: ['heal', 'sup'], blackbeard2: ['heal', 'dis', 'sup'] }
+export const missing = (k, crew) => (NEED[k] || []).filter(r => !crew.some(c => ROLES[r].k.includes(c)))
 export const DZPAY = { coins: 100000, gems: 1500, clean: 300, again: 15000 }
 export const dz = () => read('dz', {}) // { akainu1: 1 beaten, akainu1c: 1 beaten with nobody down }
 export const dzMark = (k, clean) => { const s = dz(), first = !s[k], tidy = clean && !s[k + 'c']; s[k] = 1; if (clean) s[k + 'c'] = 1; write('dz', s); return { first, tidy } }
