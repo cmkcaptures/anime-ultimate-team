@@ -1,7 +1,7 @@
 // Act banners for the shop. Each act is themed on a part of the story, opens when your voyage gets there,
 // and features that act's cards: they take most of their rarity's share, with a per-banner pity.
-import { cleared } from './story.js?v=6b241f28'
-import { card } from './roster.js?v=6b241f28'
+import { cleared } from './story.js?v=6b247644'
+import { card } from './roster.js?v=6b247644'
 export const ACTS = [
   { id: 'std', act: 'Always open', n: 'Grand Line Recruit', sub: 'Every card in the game', art: 'luffy1', pos: '50% 26%', col: '#f0b95a', feat: [], at: 0, say: 'The classic. Everyone in one barrel.' },
   { id: 'a1', act: 'Act I', n: 'Romance Dawn', sub: 'East Blue · Where every legend starts', art: 'luffy2', pos: '50% 24%', col: '#ff6a3a', feat: ['luffy2', 'mihawk1', 'arlong1', 'garp1', 'luffy1', 'kuro1', 'krieg1', 'buggy1'], at: 0, say: 'Fresh from the East Blue. Smells like the sea and bad decisions.' },
@@ -15,7 +15,7 @@ export const ACTS = [
   { id: 'a9', act: 'Act IX', n: 'Fire & Ice', sub: 'Punk Hazard', art: 'law2', pos: '50% 22%', col: '#5affa0', feat: ['law2', 'caesar1', 'vergo1', 'monet1', 'smoker2', 'tashigi1'], at: 76, say: 'Half of it is on fire and the other half bit me.' }]
 // rates on an act banner; the standard banner keeps the old ones
 export const RATE = [['Supreme', 3], ['Legendary', 10], ['Epic', 19], ['Rare', 32], ['Common', 36]], FEAT = .6, PITY = 80
-export const open = a => a.at === 0 || [0, 1, 2].some(l => cleared(a.at - 1, l))
+export const open = () => true // every banner is open from the start; story only decides the order
 export const top = a => ['Supreme', 'Legendary', 'Epic'].find(q => a.feat.some(k => card(k)?.rarity === q))
 const read = () => { try { return JSON.parse(localStorage.getItem('id_apity')) || {} } catch { return {} } }
 export const pityLeft = a => PITY - (read()[a.id] | 0)

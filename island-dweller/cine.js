@@ -1,10 +1,10 @@
 // Cinematics: studio-style cutscenes made of shots. Layered parallax camera, depth of field, rim light, eye close-ups,
 // title slams, versus splits, impact frames, film grain, lens flares, letterbox. Tap = next shot, Skip / Esc = leave.
 // Shot: { t: 'place'|'hero'|'eyes'|'title'|'vs'|'hit', k, c (light colour), cam, fx, say: [who, line], len, ... }
-import * as PZ from './poses.js?v=6b241f28'
-import { card } from './roster.js?v=6b241f28'
-import { did } from './world.js?v=6b241f28'
-import { active } from './crew.js?v=6b241f28'
+import * as PZ from './poses.js?v=6b247644'
+import { card } from './roster.js?v=6b247644'
+import { did } from './world.js?v=6b247644'
+import { active } from './crew.js?v=6b247644'
 const nm = k => card(k)?.name || k, cap = () => nm(active().filter(Boolean)[0]) || 'Captain'
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 const M = (r, m, d) => ({ r, m, d })
@@ -95,7 +95,7 @@ export const CINE = {
 export const has = id => id in CINE
 
 // ---- images
-const SRC = k => ({ a: `art/${k}.webp?v=6b241f28`, m: `art/m_${k}.webp?v=6b241f28` }), cache = {}
+const SRC = k => ({ a: `art/${k}.webp?v=6b247644`, m: `art/m_${k}.webp?v=6b247644` }), cache = {}
 const img = s => cache[s] ??= new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = s })
 const keysOf = shots => [...new Set(shots.flatMap(s => [s.k].flat()).filter(k => typeof k === 'string'))]
 export const prep = async id => { const S = CINE[id]?.(); if (!S) return; await Promise.all(keysOf(S).flatMap(k => [img(SRC(k).a), img(SRC(k).m)])) }

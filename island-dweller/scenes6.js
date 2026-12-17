@@ -1,5 +1,5 @@
 // Marineford, part four: two-power Blackbeard, Shanks, Rayleigh and Kid, and the last places of the war
-import { FIRE } from './scenes3.js?v=6b241f28'
+import { FIRE } from './scenes3.js?v=6b247644'
 const HERO = FIRE + `
 vec3 hero(vec3 c,vec2 u,vec3 rim,float lo){float e=S(1.,.93,u.x)*S(.0,.05,u.x)*S(1.,.93,u.y)*S(.0,.02,u.y);c*=1.-.55*cut(u+vec2(.03,-.022),4.4).a*e;vec4 m=cut(u,0.)*e;vec3 b=m.rgb/max(m.a,.01);b=(b-.5)*1.12+.51;float r=max(0.,m.a-cut(u+vec2(-.011,.005),2.3).a);b+=rim*r*.9+rim*.3*S(.55,1.,u.y)*lo;return mix(c,b,m.a);}
 vec3 shade(vec3 c,vec2 u,vec3 rim,float k){float e=S(1.,.92,u.x)*S(.0,.06,u.x)*S(1.,.9,u.y)*S(.01,.06,u.y);vec4 m=cut(u,0.);float a=m.a*e,r=max(0.,a-cut(u+vec2(0.,-.012),2.6).a);vec3 b=m.rgb/max(m.a,.01);return mix(c,vec3(.012,.008,.02)+b*b*k+rim*r,a);}
@@ -92,3 +92,4 @@ vec3 sc(vec2 p,float t,float W,float tall){vec3 c=clouds(p,t*.6,vec3(.95,.95,.7)
 vec3 fr(vec3 c,vec2 p,float t){for(int i=0;i<3;i++){float z=float(i);vec2 g=vec2(p.x*(3.+z)+.4*sin(t+z),p.y*(3.+z)-t*.2);vec2 id=floor(g),f=fract(g)-.5;c+=vec3(1.,1.,.6)*S(.05,.0,length(f))*step(.8,h1(id+z*7.))*.7;}return c;}` }
 const L = ['-W*.34,-.1', 2.2, '.0,.14', 1.6, -1, '.04,.04,.0,.08'], G = ['W*.34,-.1', 2.2, '.0,.14', 1.6, 1, '.04,.04,.0,.08']
 export const PLACE6 = { ruin: G, dawn: G, jungle: L }
+export { HERO, END }

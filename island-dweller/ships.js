@@ -1,8 +1,8 @@
 // Ships: which ones you've earned, how you dressed them, and the Shipyard where you do it. Looks only, no power.
 // Unlocks follow your own story: islands you've cleared, Dead Zones you've beaten, coins in the shop.
-import { cleared } from './story.js?v=6b241f28'
-import { dz } from './modes.js?v=6b241f28'
-import { state as bank, load as loadBank, save as saveBank } from './purse.js?v=6b241f28'
+import { cleared } from './story.js?v=6b247644'
+import { dz } from './modes.js?v=6b247644'
+import { state as bank, load as loadBank, save as saveBank } from './purse.js?v=6b247644'
 
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem('id_' + k)) ?? d } catch { return d } }, write = (k, v) => localStorage.setItem('id_' + k, JSON.stringify(v))
 const isle = i => () => { try { return cleared(i) } catch { return false } }, beat = k => () => !!dz()[k]
