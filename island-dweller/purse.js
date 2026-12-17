@@ -1,10 +1,11 @@
-import { PRIZE, BIG, fromMap, closeIsle } from './bag.js?v=6b1f135d'
-import { mark, cleared, won as wonAt, LOOT, ISLANDS } from './story.js?v=6b1f135d'
-import { gain } from './owned.js?v=6b1f135d'
-import { open, earn, worth, piece, beli, PIECES } from './fame.js?v=6b1f135d'
-import { card } from './roster.js?v=6b1f135d'
-import { drop } from './gear.js?v=6b1f135d'
-import { remember } from './world.js?v=6b1f135d'
+import { PRIZE, BIG, fromMap, closeIsle } from './bag.js?v=6b23fa75'
+import { mark, cleared, won as wonAt, LOOT, ISLANDS } from './story.js?v=6b23fa75'
+import { gain } from './owned.js?v=6b23fa75'
+import { open, earn, worth, piece, beli, PIECES } from './fame.js?v=6b23fa75'
+import { card } from './roster.js?v=6b23fa75'
+import { drop } from './gear.js?v=6b23fa75'
+import { remember } from './world.js?v=6b23fa75'
+import { dzMark, DZPAY, perks, offer, saveRun, finish } from './modes.js?v=6b23fa75'
 // Coins and gems, saved on this device, plus what a fight pays. Every page shares this.
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem('id_' + k)) ?? d } catch { return d } }, write = (k, v) => { try { localStorage.setItem('id_' + k, JSON.stringify(v)) } catch { } }
 const num = (v, d) => Number.isFinite(v) && v >= 0 ? Math.floor(v) : d
@@ -35,6 +36,8 @@ export function payDuel(l, won) { load(); open(); const s = duels(), out = []; i
 // Whitebeard at full strength, the Marineford event fight. Kept in the same save as w0, w1, w2
 // two-power Blackbeard, after the finale. First win on each difficulty pays big
 export function payTeach(l, won) { load(); open(); const s = duels(), out = []; if (!won) out.push(['For trying', PAY.lose, 0]); else if (!s['t' + l]) { s['t' + l] = 1; write('duel', s); out.push(['Two powers beaten', DUEL.coins[l], DUEL.gems[l]], ...drop([{ G: 100 }, { E: 100 }, { U: 100 }][l]), ...glory('Blackbeard runs from Island Dweller', [60, 120, 240][l] * M, 1)) } else out.push(['Win', DUEL.again[l], 0], ...drop([{ S: 20 }, { S: 25, G: 3 }, { S: 20, G: 8, E: 1 }][l]), ...glory('', [.4, .8, 1.6][l] * M, .2)); for (const [, c, g] of out) { state.coins += c; state.gems += g } save(); return out }
+export function payDZ(k, won, clean) { load(); open(); const out = []; if (!won) out.push(['For trying', PAY.lose, 0]); else { const { first, tidy } = dzMark(k, clean); if (first) out.push(['Dead Zone cleared', DZPAY.coins, DZPAY.gems], ...drop({ U: 100 }), ...glory(`Island Dweller walks out of the Dead Zone alive`, 300 * M, 1)); else out.push(['Win', DZPAY.again, 0]); if (tidy) out.push(['Nobody went down', 0, DZPAY.clean, ' + gold frame']) } for (const [, c, g] of out) { state.coins += c; state.gems += g } save(); return out }
+export function payRun(r, won, hp) { load(); open(); const out = []; if (won) { const P = perks(r); r.f++; for (const k in hp) hp[k] = Math.min(1, hp[k] + (P.mend || 0)); r.hp = hp; r.wait = 'power'; r.offer = offer(r); delete r.at; saveRun(r); out.push([`Fight ${r.f - 1} won`, 0, 0, ' Keep going']) } else { const f = finish(r.f); out.push([`You reached fight ${r.f}`, f.coins, f.gems]); if (f.miles) out.push(['New best', 0, f.miles]); state.coins += f.coins; state.gems += f.gems + f.miles; save() } return out }
 export function payKing(l, won) { load(); open(); const s = duels(), out = []; if (!won) out.push(['For trying', PAY.lose, 0]); else if (!s['w' + l]) { s['w' + l] = 1; write('duel', s); out.push(['Whitebeard beaten', DUEL.coins[l], DUEL.gems[l]], ...drop([{ G: 100 }, { E: 100 }, { U: 100 }][l]), ...glory('Island Dweller trades blows with Whitebeard', [60, 120, 240][l] * M, 1)) } else out.push(['Win', DUEL.again[l], 0], ...drop([{ S: 20 }, { S: 25, G: 3 }, { S: 20, G: 8, E: 1 }][l]), ...glory('', [.4, .8, 1.6][l] * M, .2)); for (const [, c, g] of out) { state.coins += c; state.gems += g } save(); return out }
 // ---- the war bar: every Marineford fight you win, on every difficulty, pushes Whitebeard's side forward once
 // Pick Your Side: sw and sm = how far you are on each side

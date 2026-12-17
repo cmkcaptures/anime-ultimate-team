@@ -1,5 +1,5 @@
 // Marineford: Whitebeard's scenes, and the places the war is fought in. FIRE holds the shared noise, shake and spark helpers.
-import { FIRE } from './scenes3.js?v=6b1f135d'
+import { FIRE } from './scenes3.js?v=6b23fa75'
 // cracks in the air: crooked spokes out of one point with straight pieces between them. g = how far they have spread
 const CRACK = `
 vec2 crk(vec2 p,vec2 o,float g){vec2 d=p-o;float r=length(d),a=atan(d.y,d.x)/6.28318*13.;a+=(vn(vec2(r*4.2,3.))-.5)*1.1*S(.05,.5,r);float id=mod(floor(a),13.),f=fract(a)-.5;float sp=(.5-abs(f))*r*.48;float q=r*cos(f*.48)*2.6+h1(vec2(id,4.))*1.3;float ri=floor(q);float rg=(.5-abs(fract(q)-.5))/2.6;float ok=S(g,g-.25,r+.25*h1(vec2(id,9.)));float w=.005+.012*S(1.6,.0,r);return vec2(max(S(w,w*.15,sp),S(w*.8,w*.1,rg)*step(.35,h1(vec2(id,ri))))*ok,id+ri*13.);}
