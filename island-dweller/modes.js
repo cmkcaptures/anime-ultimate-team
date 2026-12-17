@@ -1,7 +1,7 @@
 // Dead Zone and Endless Grand Line. Both read your story: who you saved, who you met, what you did.
-import { did } from './world.js?v=6b23feda'
-import { sideOpen } from './side.js?v=6b23feda'
-import { ISLANDS, won as wonAt } from './story.js?v=6b23feda'
+import { did } from './world.js?v=6b2409d9'
+import { sideOpen } from './side.js?v=6b2409d9'
+import { ISLANDS, won as wonAt } from './story.js?v=6b2409d9'
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem('id_' + k)) ?? d } catch { return d } }, write = (k, v) => { try { localStorage.setItem('id_' + k, JSON.stringify(v)) } catch { } }
 
 // ---- Dead Zone: one boss at full strength. Every one has a rule that hurts and one thing that hurts them
@@ -24,9 +24,18 @@ export const DZ = [
     story: () => did('saved') ? { perk: { dmg: .1 }, t: 'He wanted Ace dead. You stopped it. Your crew hits 10% harder.' } : { boost: 1.05, t: 'He thinks the world is his now, and hits 5% harder.' },
     pre: [['blackbeard2', 'Zehahaha! Dark AND quakes! Bring your best, I have room for all of it!']], post: [['blackbeard2', 'Ow! OW! Fine! Dreams never end, but this one is on pause!']] }]
 // Dead Zone roles: a boss hits 35% harder and takes 20% less for every role your six are missing
-export const ROLES = { heal: { n: 'Healer', k: ['chopper1', 'marco1', 'ivankov1', 'brook1', 'bonney1', 'jinbe1'] }, dis: { n: 'Disrupter', k: ['smoker1', 'sengoku1', 'hawkins1', 'bonclay1', 'usopp1', 'sogeking1', 'apoo1', 'robin1', 'buggy1', 'garp2', 'kuma1'] }, sup: { n: 'Support', k: ['nami1', 'vivi1', 'law1', 'dragon1', 'rayleigh1', 'shanks1', 'buggy2', 'bege1', 'robin2'] } }
-export const NEED = { akainu1: ['heal', 'sup'], whitebeard1: ['dis', 'sup'], magellan1: ['heal', 'sup'], blackbeard2: ['heal', 'dis', 'sup'] }
+export const ROLES = { heal: { n: 'Healer', k: ['chopper2', 'chopper1', 'marco1', 'ivankov1', 'brook1', 'bonney1', 'jinbe1'] }, dis: { n: 'Disrupter', k: ['monet1', 'robin3', 'usopp2', 'jinbe2', 'law2', 'smoker1', 'sengoku1', 'hawkins1', 'bonclay1', 'usopp1', 'sogeking1', 'apoo1', 'robin1', 'buggy1', 'garp2', 'kuma1'] }, sup: { n: 'Support', k: ['caesar1', 'shirahoshi1', 'law2', 'nami2', 'nami1', 'vivi1', 'law1', 'dragon1', 'rayleigh1', 'shanks1', 'buggy2', 'bege1', 'robin2'] } }
+export const NEED = { hody1: ['heal', 'dis', 'sup'], caesar1: ['heal', 'dis', 'sup'], akainu1: ['heal', 'sup'], whitebeard1: ['dis', 'sup'], magellan1: ['heal', 'sup'], blackbeard2: ['heal', 'dis', 'sup'] }
 export const missing = (k, crew) => (NEED[k] || []).filter(r => !crew.some(c => ROLES[r].k.includes(c)))
+DZ.push(
+  { k: 'hody1', n: 'Every pill in the bottle', bg: 'deep', r: 'hody1', s: 2.13, pen: .5, open: () => [0, 1, 2].some(l => wonAt(75, l)), lock: 'Finish The Ark Noah on Fish-Man Island',
+    rule: 'Every 3 turns he swallows another steroid: 15% more damage each, up to 4.', weak: { c: 'yellow', v: .3, t: 'Yellow fighters do 30% more. Kill him before the pills do.' },
+    story: () => did('mentor_r') ? { gauge: 50, t: 'Rayleigh taught you to see it coming. Your captain starts with half an Ultimate.' } : did('mentor_m') ? { perk: { dmg: .1 }, t: 'Two years with Mihawk. Your crew hits 10% harder.' } : { boost: 1.05, t: 'The Navy followed you down here because of Dragon. Hody heard. He hits 5% harder.' },
+    pre: [['hody1', 'Every pill. EVERY pill. I do not care what is left of me after.']], post: [['', 'He goes down for the last time, and the sea goes quiet.']] },
+  { k: 'caesar1', n: 'The air itself', bg: 'dark', r: 'caesar1', s: 2.68, pen: .5, open: () => [0, 1, 2].some(l => wonAt(79, l)), lock: 'Finish Shinokuni on Punk Hazard',
+    rule: 'Every 3 turns his gas hits your whole crew for 7%.', weak: { h: 'arm', v: .3, t: 'Fighters with Armament Haki do 30% more. You cannot punch gas without it.' },
+    story: () => did('defy') ? { boost: 1.08, t: 'You kept him in a sack. He has not forgiven you. He hits 8% harder.' } : did('mom') || did('kaido') ? { perk: { dmg: .1 }, t: 'You sold him once already. Your crew knows how this ends: 10% more damage.' } : { t: 'He has never been beaten in his own lab. Yet.' },
+    pre: [['caesar1', 'Shurororo! You came back! Into MY gas! Again!']], post: [['caesar1', 'Shuro... ro... not... again...']] })
 export const DZPAY = { coins: 100000, gems: 1500, clean: 300, again: 15000 }
 export const dz = () => read('dz', {}) // { akainu1: 1 beaten, akainu1c: 1 beaten with nobody down }
 export const dzMark = (k, clean) => { const s = dz(), first = !s[k], tidy = clean && !s[k + 'c']; s[k] = 1; if (clean) s[k + 'c'] = 1; write('dz', s); return { first, tidy } }

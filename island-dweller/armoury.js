@@ -1,10 +1,10 @@
 // The Armoury tab: pick a card, fill its three slots, level pieces up with coins and change their lines with Scrap.
-import { CARDS, RANKS, card } from './roster.js?v=6b23feda'
-import { has } from './owned.js?v=6b23feda'
-import { active, ROLE } from './crew.js?v=6b23feda'
-import { RC, face } from './ui.js?v=6b23feda'
-import { poster, stat } from './bounty.js?v=6b23feda'
-import { GEAR, TIER, STATS, TOP, store, save, worn, refuse, holder, equip, best, worth, mainOf, lineOf, fxText, upCost, scrapOf, scrap, reroll, kind, gearPic } from './gear.js?v=6b23feda'
+import { CARDS, RANKS, card } from './roster.js?v=6b2409d9'
+import { has } from './owned.js?v=6b2409d9'
+import { active, ROLE } from './crew.js?v=6b2409d9'
+import { RC, face } from './ui.js?v=6b2409d9'
+import { poster, stat } from './bounty.js?v=6b2409d9'
+import { GEAR, TIER, STATS, TOP, store, save, worn, refuse, holder, equip, best, worth, mainOf, lineOf, fxText, upCost, scrapOf, scrap, reroll, kind, gearPic } from './gear.js?v=6b2409d9'
 const SORT = ['All', 'Gold', 'Silver', 'Bronze'], LET = { Gold: 'G', Silver: 'S', Bronze: 'B' }
 const FIND = { B: "Any fight, and Nami's gear crates", S: 'Story islands, harder fights and gear crates', G: "Islands on Hard, the Daily Boss, Blackbeard's event and gear crates" }
 export const tile = (b, it) => { const g = GEAR[b]; return `<span class="gt t${g.t} ${g.elite ? 'el' : ''} ${g.sig ? 'sg' : ''}">${gearPic(b)}${it?.l ? `<b>+${it.l}</b>` : ''}</span>` }

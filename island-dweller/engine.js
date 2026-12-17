@@ -1,7 +1,7 @@
 // The rules of a fight, with no drawing in it. Each action returns a list of events the screen plays back one at a time.
-import { CARDS, card } from './roster.js?v=6b23feda'
-import { KITS, BASE } from './kits.js?v=6b23feda'
-import { linked } from './links.js?v=6b23feda'
+import { CARDS, card } from './roster.js?v=6b2409d9'
+import { KITS, BASE } from './kits.js?v=6b2409d9'
+import { linked } from './links.js?v=6b2409d9'
 const BEATS = { red: 'yellow', yellow: 'purple', purple: 'green', green: 'blue', blue: 'red' }
 export const edge = (a, b) => BEATS[a] === b ? 1.2 : BEATS[b] === a ? .85 : 1
 const CREW = { Pirates: 'pow', Marines: 'def', Revolutionaries: 'tec' } // 2 / 4 / 6 from one side
@@ -24,7 +24,7 @@ function team(ks, boost, hp, lv = {}, mine = false) { const up = k => boost * (1
   t.links = mine ? linked(ks) : []; for (const L of t.links) give(L.now[1], `${L.n}: ${L.now[2]}`)
   for (const u of t.u) for (const s in u.m) u.m[s] = Math.min(.25, u.m[s]); t.bonus = bonus; return t }
 export function start(mine, foes, { rng = Math.random, boost = 1, hp = 1, smart = 1, quiet = false, rule = '', gear = {}, ball = 0, lv = {}, pal = '', help = 3, ally = '', who = [] } = {}) { const S = { help, ally: ally ? unit(ally, 1) : null, who, t: [team(mine, 1, 1, lv, true), team(foes, boost, hp)], n: 1, over: null, need: null, rng, smart, quiet, rule, pal, ev: [] }; S.t[0].ball = ball; for (const u of [...S.t[0].u, ...S.t[0].b]) { const g = gear[u.k]; if (!g) continue; u.g = g; for (const s in u.m) u.m[s] += g[s] || 0; if (g.hp) u.hp = u.max = Math.round(u.max * (1 + g.hp)); if (g.shield) u.shield += Math.round(u.max * g.shield); if (g.gauge) u.gauge = Math.min(60, Math.round(g.gauge * 100)); if (g.st && S.t[0].u.includes(u)) S.t[0].st = Math.min(6, S.t[0].st + g.st) } if (rule === 'garp1') S.t[1].u[0].m.pow += .2
-  for (const i of [0, 1]) { const T = S.t[i], O = S.t[1 - i]; if (T.b.some(u => u.k === 'nami1')) T.st++; if (T.u[0].k === 'buggy1') T.st++; if (T.b.some(u => u.k === 'buggy2')) T.st++; T.cap = T.u[0].k; T.sure = T.b.some(u => u.k === 'mihawk1'); T.read = T.b.some(u => u.k === 'kuro1'); const z = i ? hp : 1; T.u.forEach(u => { if (u.k === 'krieg1') u.shield = Math.round(u.max / z * .2) }); if (T.b.some(u => u.k === 'krieg1')) T.u[0].shield += Math.round(T.u[0].max / z * .08); if (T.b.some(u => u.k === 'usopp1')) O.u.forEach(u => u.m.def -= .05); if (T.b.some(u => u.k === 'sogeking1')) O.u.forEach(u => u.m.spd -= .05); if (T.b.some(u => u.k === 'aokiji1')) O.u.forEach(u => u.m.spd -= .08); if (T.b.some(u => u.k === 'law1')) O.st = Math.max(1, O.st - 1); if (T.b.some(u => u.k === 'hancock1')) O.u.forEach(u => u.m.def -= .06); if (T.b.some(u => u.k === 'moria1')) O.u.forEach(u => u.m.pow -= .05); T.u.forEach(u => { if (u.k === 'enel1') u.mantra = 1; if (u.k === 'moria1') u.sh = 1; if (u.k === 'hawkins1') u.dolls = 2; if (rule === 'shadow' && i) u.name += "'s shadow" }); T.u.forEach(u => { if (u.k === 'ace2') u.heat = 0; if (u.k === 'kid1') u.scrap = 1 }); if (T.b.some(u => u.k === 'rayleigh1')) T.u.forEach(u => u.haki = Math.min(3, u.haki + 1)); if (T.b.some(u => u.k === 'apoo1')) O.u.forEach(u => u.m.spd -= .05); const mg = T.b.find(u => u.k === 'magellan1'); if (mg) O.u.forEach(u => dose(S, 1 - i, u, 1, mg.pow, 1)); const f = T.b.find(u => u.k === 'ace1' || u.k === 'ace2'); if (f) O.u.forEach(u => { u.burn = { t: 2, d: Math.round(f.pow * .2), n: 'Burning' } }) }
+  for (const i of [0, 1]) { const T = S.t[i], O = S.t[1 - i]; T.st += Math.min(2, [...T.u, ...T.b].reduce((a, q) => a + (KITS[q.k].p?.st || 0), 0)); for (const q of T.b) { const f = KITS[q.k].foeM; if (f) for (const z of O.u) for (const s in f) z.m[s] += f[s] } if (T.b.some(u => u.k === 'nami1')) T.st++; if (T.u[0].k === 'buggy1') T.st++; if (T.b.some(u => u.k === 'buggy2')) T.st++; T.cap = T.u[0].k; T.sure = T.b.some(u => u.k === 'mihawk1'); T.read = T.b.some(u => u.k === 'kuro1'); const z = i ? hp : 1; T.u.forEach(u => { if (u.k === 'krieg1') u.shield = Math.round(u.max / z * .2) }); if (T.b.some(u => u.k === 'krieg1')) T.u[0].shield += Math.round(T.u[0].max / z * .08); if (T.b.some(u => u.k === 'usopp1')) O.u.forEach(u => u.m.def -= .05); if (T.b.some(u => u.k === 'sogeking1')) O.u.forEach(u => u.m.spd -= .05); if (T.b.some(u => u.k === 'aokiji1')) O.u.forEach(u => u.m.spd -= .08); if (T.b.some(u => u.k === 'law1')) O.st = Math.max(1, O.st - 1); if (T.b.some(u => u.k === 'hancock1')) O.u.forEach(u => u.m.def -= .06); if (T.b.some(u => u.k === 'moria1')) O.u.forEach(u => u.m.pow -= .05); T.u.forEach(u => { if (u.k === 'enel1') u.mantra = 1; if (u.k === 'moria1') u.sh = 1; if (u.k === 'hawkins1') u.dolls = 2; if (rule === 'shadow' && i) u.name += "'s shadow" }); T.u.forEach(u => { if (u.k === 'ace2') u.heat = 0; if (u.k === 'kid1') u.scrap = 1 }); if (T.b.some(u => u.k === 'rayleigh1')) T.u.forEach(u => u.haki = Math.min(3, u.haki + 1)); if (T.b.some(u => u.k === 'apoo1')) O.u.forEach(u => u.m.spd -= .05); const mg = T.b.find(u => u.k === 'magellan1'); if (mg) O.u.forEach(u => dose(S, 1 - i, u, 1, mg.pow, 1)); const f = T.b.find(u => u.k === 'ace1' || u.k === 'ace2'); if (f) O.u.forEach(u => { u.burn = { t: 2, d: Math.round(f.pow * .2), n: 'Burning' } }) }
   for (const L of S.t[0].links) { const m = L.now[1]; if (m.st) S.t[0].st += m.st; if (m.sh) S.t[0].u[0].shield += Math.round(S.t[0].u[0].max * m.sh); if (m.weak) S.t[1].u.forEach(u => u.m.def -= m.weak); for (const s of ['dmg', 'cut']) if (m[s]) S.t[0][s] = (S.t[0][s] || 0) + m[s] }
   // Mihawk always lets you move first. knife: and holds back until half health
   const ray = [0, 1].filter(i => act(S, i).k === 'kizaru1'); S.turn = rule === 'knife' || rule === 'mihawk1' ? 0 : ray.length === 1 ? ray[0] : stat(S, 0, act(S, 0), 'spd') >= stat(S, 1, act(S, 1), 'spd') ? 0 : 1; S.t[1 - S.turn].st += 2; firm(S); return S }
@@ -65,13 +65,15 @@ export function bonus(S, i, u, v = act(S, 1 - i), mv = {}, kind = '') { let b = 
   if (i === 0 && (S.rule === 'sidew' && u.side === 'Pirates' || S.rule === 'sidem' && u.side === 'Marines')) b += .1
   if (S.rule === 'garp2' && i === 1 && S.t[1].turns % 4 === 0) b += .3
   if (S.rule === 'dark' && i === 1) b += .25
+  if (i === 1 && u.roid) b += .15 * u.roid
   if (i === 0 && T.dmg) b += T.dmg
+  if (KITS[u.k].p?.dmg) b += KITS[u.k].p.dmg
   if (i === 1 && S.dzHit) b += S.dzHit
   if (i === 0 && S.weak && (S.weak.c && u.color === S.weak.c || S.weak.h && KITS[u.k].haki?.includes(S.weak.h))) b += S.weak.v
   if (S.rule === 'line' && i === 1) b += .08 * (S.t[1].u.filter(q => q.hp > 0).length - 1)
   if (S.rule === 'whitebeard1' && i === 1 && S.t[1].turns % 4 === 0) b += .3
   return b }
-export function cut(S, j, v, u = act(S, 1 - j)) { const T = S.t[j]; let c = (v.g?.cut || 0) + (T.cut || 0) + (j === 1 && S.dzCut || 0)
+export function cut(S, j, v, u = act(S, 1 - j)) { const T = S.t[j]; let c = (v.g?.cut || 0) + (T.cut || 0) + (KITS[v.k].p?.tough || 0) + (j === 1 && S.dzCut || 0)
   if (v.k === 'whitebeard1') c += .18
   if (T.cap === 'whitebeard1' && WBP.test(v.k)) c += .1
   if (v.k === 'jinbe1') c += fruity(u.k) ? .4 : .25
@@ -184,6 +186,7 @@ export function begin(S) { const i = S.turn, T = S.t[i], u = act(S, i); T.turns+
   if (u.k === 'whitebeard1' && !u.wbd && u.hp > 0 && u.hp < u.max * .4) { u.wbd = 1; u.wb = 3; u.room = 1; u.sealed = u.stun = 0; say(S, 'sig', { i, k: u.k, text: 'I am Whitebeard!' }) }
   if (u.k === 'brothers1' && !u.broke && u.hp > 0 && u.hp < u.max * .4) { u.broke = 1; u.bro = 3; for (const v of S.t[1 - i].u) if (v.hp > 0) v.buffs.push({ pow: -.15, def: -.15, t: 2, bad: 1 }); say(S, 'sig', { i, k: u.k, text: "Don't touch my brother!" }); say(S, 'haki', { i, h: 'conq' }) }
   if (u.k === 'sengoku1' && !u.gold && u.fought >= 4) { u.gold = 1; say(S, 'sig', { i, k: u.k, text: 'Great Buddha!' }) }
+  { const P = KITS[u.k].p; if (P?.regen) mend(S, i, u, P.regen / EXT(u), 'Recovering'); if (P?.team) for (const q of T.u) if (q !== u) mend(S, i, q, P.team, ''); if (P?.pain && u.hp > 1) u.hp = Math.max(1, u.hp - Math.round(u.max * P.pain)); if (T.b.some(q => q.k === 'chopper2')) mend(S, i, u, .05, 'Doctor Chopper') }
   if (u.k === 'ivankov1' && S.rule !== 'ivankov1') mend(S, i, u, .04 / EXT(u), 'Emporio Hormones')
   if (u.k === 'marco1' && S.rule !== 'marco1') mend(S, i, u, .06 / EXT(u), 'Blue flames'); if (T.b.some(q => q.k === 'marco1')) mend(S, i, u, .03, 'Marco is watching')
   const ill = u.burn?.n === 'Poisoned'; if (T.b.some(q => q.k === 'sanji1')) mend(S, i, u, .03, 'Sanji cooked'); if (T.b.some(q => q.k === 'chopper1')) mend(S, i, u, .04, 'Chopper patched them up'); if (T.u.some(q => q.k === 'chopper1' && q.hp > 0)) for (const q of T.u) if (q !== u) mend(S, i, q, .03)
@@ -202,6 +205,8 @@ export function begin(S) { const i = S.turn, T = S.t[i], u = act(S, i); T.turns+
     if (S.rule === 'jinbe1' && four && me.hp > 0) pullIn(S, 0, me, 'Thrown')
     if (S.rule === 'pacifist' && T.turns % 3 === 0 && u.hp > 0) { strikeAt(S, 1, u, 1, { n: 'Laser', fx: 'light' }, 'ball'); fallen(S, 0); if (S.need !== null || S.over !== null) return }
     if ((S.rule === 'buddha' || S.rule === 'sengoku1') && !u.gold && u.k === 'sengoku1') { u.gold = 1; say(S, 'sig', { i, k: u.k, text: 'Great Buddha!' }) }
+    if ((S.rule === 'hody1' || S.rule === 'noah') && T.turns % 3 === 0 && u.hp > 0 && (u.roid | 0) < 4) { u.roid = (u.roid | 0) + 1; say(S, 'note', { i, good: 1, text: `Steroid ${u.roid}` }) }
+    if ((S.rule === 'caesar1' || S.rule === 'gas') && T.turns % 3 === 0) { let n = 0; for (const q of S.t[0].u) if (q.hp > 1 && !walled(S, 0, q)) { n++; q.hp = Math.max(1, q.hp - Math.round(q.max * .07)) } if (n) say(S, 'note', { i: 0, text: 'Shinokuni' }) }
     if ((S.rule === 'buddha' || S.rule === 'sengoku1') && T.turns % 3 === 0) { let n = 0; for (const q of S.t[0].u) if (q !== me && q.hp > 1 && !walled(S, 0, q)) { n++; q.hp = Math.max(1, q.hp - Math.round(q.max * .06)) } if (n) say(S, 'note', { i: 0, text: 'Shockwave' }) }
     if ((S.rule === 'taunt' && T.turns % 3 === 0 || S.rule === 'akainu1' && four) && me.hp > 0) { me.mag = Math.min(3, (me.mag || 0) + 1); me.magd = Math.round(u.pow * .13); say(S, 'note', { i: 0, text: `Magma ${me.mag} of 3` }) }
     if (S.rule === 'garp2' && T.turns % 4 === 3) say(S, 'note', { i, good: 1, text: 'Winding up' })

@@ -1,6 +1,6 @@
 // What the world remembers about you: the choices you made on your voyage, who likes you, and the islands that fly your flag. Saved as id_world. No drawing in here: dweller.js shows it.
-import { ISLANDS, cleared } from './story.js?v=6b23feda'
-import { day } from './fame.js?v=6b23feda'
+import { ISLANDS, cleared } from './story.js?v=6b2409d9'
+import { day } from './fame.js?v=6b2409d9'
 const raw = () => { try { const s = JSON.parse(localStorage.getItem('id_world')); return s && typeof s === 'object' ? s : {} } catch { return {} } }
 const write = s => { try { localStorage.setItem('id_world', JSON.stringify(s)) } catch { } }
 export const did = flag => !!raw().f?.[flag]
@@ -9,7 +9,7 @@ const any = i => [0, 1, 2].some(l => cleared(i, l))
 export function live(x) { if (!x?.alt) return x; let o = x; for (const [k, a] of Object.entries(x.alt)) if (did(k)) { const { boost = 1, ...r } = a; o = { ...o, ...r, s: o.s.map(v => Math.round(v * boost * 100) / 100) } } return o }
 // call after winning an island's last fight. Choosing one side of a fork forgets the other. Returns true when the story changed
 // lost = the ending you get by losing, on the islands that have one
-export function remember(i, lost) { const I = ISLANDS[i], now = lost ? I.lost : I.flag; if (!now || did(now)) return false; const s = raw(), f = { ...s.f }; if (I.fork != null) delete f[ISLANDS[I.fork].flag]; if (I.lost) delete f[lost ? I.flag : I.lost]; f[now] = day(); write({ ...s, f }); return true }
+export function remember(i, lost) { const I = ISLANDS[i], now = lost ? I.lost : I.flag; if (!now || did(now)) return false; const s = raw(), f = { ...s.f }; for (const o of [].concat(I.fork ?? [])) delete f[ISLANDS[o].flag]; if (I.lost) delete f[lost ? I.flag : I.lost]; f[now] = day(); write({ ...s, f }); return true }
 // everyone you helped on the way to Marineford who turns up for you. Each one is a turn more when Ace needs it
 // who runs in during the finale: everyone your choices kept on your side
 export const helpers = () => [did('saved') ? 'ace' : 'marco', ...['crowd', 'oars', 'croc', 'clown', 'brook'].filter(did), 'law']

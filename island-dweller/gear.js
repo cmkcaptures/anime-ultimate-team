@@ -1,8 +1,8 @@
-// Gear: what every piece is, what it does, and who wears it. Pictures are cards/gear/<id>.webp?v=6b23feda, the Armoury page is armoury.js.
+// Gear: what every piece is, what it does, and who wears it. Pictures are cards/gear/<id>.webp?v=6b2409d9, the Armoury page is armoury.js.
 // Up to three pieces a card, any piece in any slot. Saved as id_armoury { items: { id: { b, l, s } }, eq: { card: [id, id, id] }, scrap, n }
-import { card, people } from './roster.js?v=6b23feda'
-import { KITS } from './kits.js?v=6b23feda'
-import { has } from './owned.js?v=6b23feda'
+import { card, people, person } from './roster.js?v=6b2409d9'
+import { KITS } from './kits.js?v=6b2409d9'
+import { has } from './owned.js?v=6b2409d9'
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem('id_' + k)) ?? d } catch { return d } }
 export const STATS = { pow: 'Power', hp: 'Health', def: 'Defence', spd: 'Speed', tec: 'Technique' }
 // t: how many extra lines, the main stat, the price of one level, rerolling, and the Scrap you get back
@@ -141,4 +141,4 @@ const kindOf = b => { const g = GEAR[b]; return g.sig ? `Made for ${g.on.n}` : g
 export const kind = kindOf
 // a line for the result screen, or nothing
 export const drop = want => { const g = find(want); return g ? [['Gear: ' + GEAR[g.b].n, 0, 0, kindOf(g.b)]] : [] }
-export const gearPic = b => `<img class="gp" src="cards/gear/${b}.webp?v=6b23feda" width="240" height="240" alt="" draggable="false" loading="lazy" decoding="async">`
+export const gearPic = b => `<img class="gp" src="cards/gear/${b}.webp?v=6b2409d9" width="240" height="240" alt="" draggable="false" loading="lazy" decoding="async">`
