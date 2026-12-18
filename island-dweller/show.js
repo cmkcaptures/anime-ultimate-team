@@ -1,15 +1,15 @@
 // New character showcase: plays once when a batch of characters arrives, and again from the news button on Home.
 // For the next batch: change BATCH. Each act names a scene in SCENE below (sand, bloom, snow, rain). Legendaries use their own intro from legend.js, so list them last.
-import { HEAD, WHO, intro, load as warm } from './legend.js?v=6b24797b'
-import { PLACES, PLACE } from './scenes3.js?v=6b24797b'
-import { PLACES4, PLACE4 } from './scenes4.js?v=6b24797b'
-import { PLACES5, PLACE5 } from './scenes5.js?v=6b24797b'
-import { PLACES6, PLACE6 } from './scenes6.js?v=6b24797b'
-import { did } from './world.js?v=6b24797b'
-import * as CN from './cine.js?v=6b24797b'
-import { active } from './crew.js?v=6b24797b'
-import { card } from './roster.js?v=6b24797b'
-import { RC, scenes } from './ui.js?v=6b24797b'
+import { HEAD, WHO, intro, load as warm } from './legend.js?v=6b247ac5'
+import { PLACES, PLACE } from './scenes3.js?v=6b247ac5'
+import { PLACES4, PLACE4 } from './scenes4.js?v=6b247ac5'
+import { PLACES5, PLACE5 } from './scenes5.js?v=6b247ac5'
+import { PLACES6, PLACE6 } from './scenes6.js?v=6b247ac5'
+import { did } from './world.js?v=6b247ac5'
+import * as CN from './cine.js?v=6b247ac5'
+import { active } from './crew.js?v=6b247ac5'
+import { card } from './roster.js?v=6b247ac5'
+import { RC, scenes } from './ui.js?v=6b247ac5'
 export const BATCH = { id: 'marineford4', small: 'Marineford, part four', title: 'A New Age', acts: [
   { k: 'bege1' }, { k: 'urouge1' }, { k: 'apoo1' }, { k: 'drake1' }, { k: 'bonney1' }, // below Legendary: on the board, no entrance
   { k: 'kid1' }, { k: 'rayleigh1' }, { k: 'shanks1' }, { k: 'blackbeard2' }] }
@@ -143,7 +143,7 @@ const img = s => new Promise((r, x) => { const i = new Image(); i.onload = () =>
 async function studio(acts, bare) { const cv = document.createElement('canvas'), gl = cv.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' }); if (!gl) return null; const par = gl.getExtension('KHR_parallel_shader_compile'), sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); return x }, vs = sh(gl.VERTEX_SHADER, `#version 300 es
 in vec2 a;void main(){gl_Position=vec4(a,0.,1.);}`)
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0)
-  const X = acts.map(a => { const p = gl.createProgram(), f = sh(gl.FRAGMENT_SHADER, build(a.scene, bare || a.bare, a.len || 2.9)); gl.attachShader(p, vs); gl.attachShader(p, f); gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p); return { p, f, a } }), pics = await Promise.all(acts.map(a => img(`cards/f_${a.k}.webp?v=6b24797b`)))
+  const X = acts.map(a => { const p = gl.createProgram(), f = sh(gl.FRAGMENT_SHADER, build(a.scene, bare || a.bare, a.len || 2.9)); gl.attachShader(p, vs); gl.attachShader(p, f); gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p); return { p, f, a } }), pics = await Promise.all(acts.map(a => img(`cards/f_${a.k}.webp?v=6b247ac5`)))
   for (const [i, x] of X.entries()) { while (par && !gl.getProgramParameter(x.p, par.COMPLETION_STATUS_KHR)) await new Promise(r => setTimeout(r, 30)); if (!gl.getProgramParameter(x.p, gl.LINK_STATUS)) throw Error(x.a.scene + ': ' + gl.getShaderInfoLog(x.f)); gl.useProgram(x.p); x.u = Object.fromEntries(['R', 'T', 'A', 'C', 'asp'].map(n => [n, gl.getUniformLocation(x.p, n)])); x.t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, x.t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, pics[i]); gl.generateMipmap(gl.TEXTURE_2D); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); x.asp = pics[i].width / pics[i].height; const h = parseInt(x.a.c.slice(1), 16); x.c = [h >> 16, h >> 8 & 255, h & 255].map(v => v / 255) }
   const draw = (i, t) => { const x = X[i]; gl.useProgram(x.p); gl.viewport(0, 0, cv.width, cv.height); gl.bindTexture(gl.TEXTURE_2D, x.t); gl.uniform2f(x.u.R, cv.width, cv.height); gl.uniform1f(x.u.T, t); gl.uniform1f(x.u.asp, x.asp); gl.uniform3f(x.u.C, ...x.c); gl.uniform1i(x.u.A, 0); gl.drawArrays(gl.TRIANGLES, 0, 3) }
   // first frames are the slow ones, so get them out of the way. Then time a small one to pick a size this machine can keep up with
@@ -240,7 +240,7 @@ export async function showcase({ shop = () => { }, still = false, only } = {}) {
     for (const [i, a] of moving.entries()) { if (gone) break; const c = card(a.k), n = $('.sw-n'); n.className = 'sw-n ' + (PUT[a.scene][4] > 0 ? 'l' : 'r'); n.style.setProperty('--c', a.c); n.style.setProperty('--fit', Math.min(1, 6.4 / c.name.length)); n.innerHTML = `<em>${a.role}</em><strong>${c.name}</strong><p>${a.say}</p><span style="--r:${RC[c.rarity]}">${c.rarity}</span>`; let cut = false, t1 = 0, last = 0, slow = 0; await new Promise(done => { next = () => { cut = true; done() }; const tick = now => { if (cut) return; t1 ||= now; if (last && now - last > 34 && ++slow === 10) st.lower(); last = now; const t = (now - t1) / 1000; if (t >= A) return done(); st.size(); st.draw(i, t); raf = requestAnimationFrame(tick) }; raf = requestAnimationFrame(tick) }); cancelAnimationFrame(raf) }
     $('.sw-n').innerHTML = ''; st.end(); next = null; for (const k of stars) if (!gone) { o.classList.add('dark'); await intro(k).catch(() => { }) } } catch (e) { console.warn('showcase', e.message) }
   // the whole batch goes up on the board
-  if (only) return close(); mark(); next = null; o.classList.add('end'); o.classList.remove('dark'); o.innerHTML = `<div class="sw-b"><h2><small>${BATCH.small}</small>${BATCH.title}</h2><div class="sw-p">${[...BATCH.acts].reverse().sort((a, b) => !!WHO[b.k] - !!WHO[a.k]).map((a, i) => `<figure style="--i:${i};--a:${[-2.2, 1.6, -1.2, 2.3, -1.7][i % 5]}deg"><img src="cards/${a.k}.webp?v=6b24797b" alt="${card(a.k).name}, ${card(a.k).rarity}" draggable="false"></figure>`).join('')}</div><div class="sw-go"><button class="go" data-shop>Find them in the Shop</button><button class="sw-x" data-x>Close</button>${still ? '' : '<button class="sw-x" data-re>Watch again</button>'}</div></div>`
+  if (only) return close(); mark(); next = null; o.classList.add('end'); o.classList.remove('dark'); o.innerHTML = `<div class="sw-b"><h2><small>${BATCH.small}</small>${BATCH.title}</h2><div class="sw-p">${[...BATCH.acts].reverse().sort((a, b) => !!WHO[b.k] - !!WHO[a.k]).map((a, i) => `<figure style="--i:${i};--a:${[-2.2, 1.6, -1.2, 2.3, -1.7][i % 5]}deg"><img src="cards/${a.k}.webp?v=6b247ac5" alt="${card(a.k).name}, ${card(a.k).rarity}" draggable="false"></figure>`).join('')}</div><div class="sw-go"><button class="go" data-shop>Find them in the Shop</button><button class="sw-x" data-x>Close</button>${still ? '' : '<button class="sw-x" data-re>Watch again</button>'}</div></div>`
   if (still) o.classList.add('still'); o.querySelector('[data-shop]').focus(); o.onclick = e => { const b = e.target.closest('button'); if (!b) return; if ('shop' in b.dataset) { close(); shop() } else if ('x' in b.dataset) close(); else { removeEventListener('keydown', key, true); o.remove(); running = false; showcase({ shop, still }) } } }
 // one frozen frame of one scene, for design checks. scene = its name
 export async function peek(scene, t, w, h, bare) { const a = SOLO.find(a => a.scene === scene) || { k: 'enel1', scene, c: '#6fd8ff' }, s = await (peek[scene + !!bare] ||= studio([a], bare)); s.cv.width = w; s.cv.height = h; s.draw(0, t); const d = document.createElement('canvas'); d.width = w; d.height = h; d.getContext('2d').drawImage(s.cv, 0, 0); return d }

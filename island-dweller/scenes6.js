@@ -1,5 +1,5 @@
 // Marineford, part four: two-power Blackbeard, Shanks, Rayleigh and Kid, and the last places of the war
-import { FIRE } from './scenes3.js?v=6b24797b'
+import { FIRE } from './scenes3.js?v=6b247ac5'
 const HERO = FIRE + `
 vec3 hero(vec3 c,vec2 u,vec3 rim,float lo){float e=S(1.,.93,u.x)*S(.0,.05,u.x)*S(1.,.93,u.y)*S(.0,.02,u.y);c*=1.-.55*cut(u+vec2(.03,-.022),4.4).a*e;vec4 m=cut(u,0.)*e;vec3 b=m.rgb/max(m.a,.01);b=(b-.5)*1.12+.51;float r=max(0.,m.a-cut(u+vec2(-.011,.005),2.3).a);b+=rim*r*.9+rim*.3*S(.55,1.,u.y)*lo;return mix(c,b,m.a);}
 vec3 shade(vec3 c,vec2 u,vec3 rim,float k){float e=S(1.,.92,u.x)*S(.0,.06,u.x)*S(1.,.9,u.y)*S(.01,.06,u.y);vec4 m=cut(u,0.);float a=m.a*e,r=max(0.,a-cut(u+vec2(0.,-.012),2.6).a);vec3 b=m.rgb/max(m.a,.01);return mix(c,vec3(.012,.008,.02)+b*b*k+rim*r,a);}

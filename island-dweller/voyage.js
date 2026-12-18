@@ -1,15 +1,15 @@
 // 3D voyage: low-poly East Blue you can drag around and sail. Every island is open; the fights and progress live in story.js.
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js'
-import { BOSSES } from './boss.js?v=6b24797b'
-import { state as bank, load as loadBank, save as saveBank } from './purse.js?v=6b24797b'
-import { tribute, allies, did } from './world.js?v=6b24797b'
-import { ISLANDS, CHAPTERS, RULES, chapterOf, spotOf, won, cleared, settled, at as docked, dockAt, LOOT } from './story.js?v=6b24797b'
-import { active } from './crew.js?v=6b24797b'
-import { card as who } from './roster.js?v=6b24797b'
-import { has } from './owned.js?v=6b24797b'
-import { face, ICON, scenes } from './ui.js?v=6b24797b'
-import { openIsle, HIDDEN } from './bag.js?v=6b24797b'
-import * as SY from './ships.js?v=6b24797b'
+import { BOSSES } from './boss.js?v=6b247ac5'
+import { state as bank, load as loadBank, save as saveBank } from './purse.js?v=6b247ac5'
+import { tribute, allies, did } from './world.js?v=6b247ac5'
+import { ISLANDS, CHAPTERS, RULES, chapterOf, spotOf, won, cleared, settled, at as docked, dockAt, LOOT } from './story.js?v=6b247ac5'
+import { active } from './crew.js?v=6b247ac5'
+import { card as who } from './roster.js?v=6b247ac5'
+import { has } from './owned.js?v=6b247ac5'
+import { face, ICON, scenes } from './ui.js?v=6b247ac5'
+import { openIsle, HIDDEN } from './bag.js?v=6b247ac5'
+import * as SY from './ships.js?v=6b247ac5'
 // four maps, Enies Lobby is chapter 5. the White Sea above the clouds is chapter 4. East Blue (chapters 1 and 2) and the Grand Line (chapter 3). Only one is built at a time
 const MAPS = [{ n: 'East Blue', king: [18, -17], high: [5.4, 7, 5.4, 5.4, 5.4, 8, 6.6], max: 61, names: i => ISLANDS[i], isl: [[-34, 10, 4.6], [-20, -4, 4.4], [-4, 8, 4.6], [11, -6, 4.8], [25, 7, 3.4], [40, -5, 5], [55, 8, 5]] },
   { n: 'The Grand Line', king: [-22, -20], high: [7.4, 10.6, 6.4, 7.6, 10], max: 50, names: i => ISLANDS[11 + i], isl: [[-32, 8, 4.8], [-13, -5, 5.2], [8, 7, 5], [25, -5, 5], [44, 6, 6]], far: [[30, -27, 17], [52, -24, 12]] },
@@ -235,11 +235,11 @@ function map(el, { toast, still, go: goTo }, rebuild, then) { reg = CHAPTERS[ch]
   let sel = -1, here = then ? next() : spotOf(docked()), u = uAt(here), goal = u, dir = 1, dist = 25, dT = 25
   const tgt = at(u).clone(), want = tgt.clone(); tgt.z = want.z -= 4
   const open = i => { const n = id(i); if (n < 0) return toast('Nothing is happening here in this chapter'); const I = ISLANDS[n], w = won(n, lvl), done = cleared(n, lvl), ready = active().every(Boolean), cap = active()[0]; sel = i
-    card.innerHTML = `<button class="x" aria-label="Close">Close</button><i style="background-image:url(art/${I.art}.webp?v=6b24797b);background-position:${I.pos}"></i><div><h3>${I.n}</h3><p>${I.tx}</p>${I.fork != null ? `<p class="vy-rule vy-fork"><b>The world will remember</b>${(o => done ? `You have walked this path. Win again at ${o.map(f => ISLANDS[f].n).join(' or ')} to change the story.` : o.some(f => cleared(f, lvl)) ? `You chose ${ISLANDS[o.find(f => cleared(f, lvl))].n}. Win here to change the story.` : `This island or ${o.map(f => ISLANDS[f].n).join(' or ')}. Winning one settles ${o.length > 1 ? 'all of them' : 'both'}.`)([].concat(I.fork))}</p>` : ''}<div class="vy-lv">${LV.map((n, k) => `<button data-l="${k}" aria-pressed="${k === lvl}">${n}</button>`).join('')}</div>
+    card.innerHTML = `<button class="x" aria-label="Close">Close</button><i style="background-image:url(art/${I.art}.webp?v=6b247ac5);background-position:${I.pos}"></i><div><h3>${I.n}</h3><p>${I.tx}</p>${I.fork != null ? `<p class="vy-rule vy-fork"><b>The world will remember</b>${(o => done ? `You have walked this path. Win again at ${o.map(f => ISLANDS[f].n).join(' or ')} to change the story.` : o.some(f => cleared(f, lvl)) ? `You chose ${ISLANDS[o.find(f => cleared(f, lvl))].n}. Win here to change the story.` : `This island or ${o.map(f => ISLANDS[f].n).join(' or ')}. Winning one settles ${o.length > 1 ? 'all of them' : 'both'}.`)([].concat(I.fork))}</p>` : ''}<div class="vy-lv">${LV.map((n, k) => `<button data-l="${k}" aria-pressed="${k === lvl}">${n}</button>`).join('')}</div>
       <ol>${I.fights.map((x, k) => `<li class="${k < w ? 'done' : k === w ? 'now' : ''}">${k < w ? `<button data-f="${k}"><span class="fs">${x.f.map(face).join('')}</span><b>${x.n}</b><em>Replay</em></button>` : `<span class="fs">${x.f.map(face).join('')}</span><b>${x.n}</b><em>${k === w ? 'Next' : ICON.lock}</em>`}</li>`).join('')}</ol>${I.fights.filter(x => x.r).map(x => { const b = RULES[x.r] || BOSSES.find(q => q.k === x.r); return `<p class="vy-rule"><b>${x.n}: ${b.rule}</b>${b.d}</p>${x.r === 'fate' ? (a => `<p class="vy-rule vy-fork"><b>${4 + a.length} turns to reach Ace</b>${a.length ? `Coming for you: ${a.map(q => q[1]).join(', ').replace(/\.$/, '')}.` : 'Nobody is coming for you yet. Help people on your voyage and they will.'}${did('saved') ? ' Ace lives in your story.' : did('ash') ? ' Ace died in your story. Win here to save him.' : ''}</p>`)(allies()) : ''}` }).join('')}
       <div class="vy-pay">${done ? `<p><b>Cleared on ${LV[lvl]}</b></p><p>Replays<span><i class="coin"></i>${LOOT.again[lvl].toLocaleString()}</span></p>` : `<p>First wins<span><i class="gem"></i>${LOOT.gems[lvl]}</span><span><i class="coin"></i>${LOOT.coins[lvl].toLocaleString()}</span></p><p>Clear the island<span><i class="gem"></i>${LOOT.island[lvl]}</span></p>${[0, 1, 2].some(l => cleared(n, l)) ? '' : `${I.gift ? `<p>First time<span>${who(I.gift).name}${has(I.gift) ? ', a spare copy' : ' joins you'}</span></p>` : ''}${I.bonus ? `<p>First time<span><i class="gem"></i>${I.bonus}</span></p>` : ''}`}`}</div>
       ${I.film && scenes().intro ? '<button class="vy-crew" data-film>Watch the opening<em>Play</em></button>' : ''}${!ready ? '<button class="go" data-crew>Finish your crew first</button>' : done ? '' : `<button class="go" data-f="${w}">Fight</button>`}<button class="vy-crew" data-crew>${cap ? `<span class="fs">${active().filter(Boolean).map(face).join('')}</span>` : 'Pick your crew'}<em>Change crew</em></button></div>`; card.classList.add('on')
-    card.onclick = e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if (b.className === 'x') return shut(); if (d.l) { lvl = +d.l; try { localStorage.setItem('id_lvl', lvl) } catch { } refresh(); const y = card.scrollTop; open(i); card.scrollTop = y; return } if ('film' in d) return void import('./show.js?v=6b24797b').then(m => m.film(I.film)); if ('crew' in d) return goTo('crew'); if (d.f) { e.stopPropagation(); if (!ready) return goTo('crew'); dockAt(n); location.href = `battle.html?v=${n}.${d.f}.${lvl}` } } }
+    card.onclick = e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if (b.className === 'x') return shut(); if (d.l) { lvl = +d.l; try { localStorage.setItem('id_lvl', lvl) } catch { } refresh(); const y = card.scrollTop; open(i); card.scrollTop = y; return } if ('film' in d) return void import('./show.js?v=6b247ac5').then(m => m.film(I.film)); if ('crew' in d) return goTo('crew'); if (d.f) { e.stopPropagation(); if (!ready) return goTo('crew'); dockAt(n); location.href = `battle.html?v=${n}.${d.f}.${lvl}` } } }
   const shut = () => { card.classList.remove('on'); sel = -1 }
   const focus = i => { want.copy(isles[i].position); if (innerWidth > 760) want.x += 3.4; else want.z += 5; dT = 20 }
   const sail = i => { shut(); here = i; goal = uAt(i); follow = true; if (Math.abs(goal - u) < .002) arrive() }
