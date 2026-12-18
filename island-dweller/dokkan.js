@@ -1,9 +1,10 @@
 // Dokkan-style Ultimates: three strong pictures cut together hard, with flashes, shake and speed lines doing the moving.
 // Each entry: a = wind-up picture, b = the hit, c = the close-up (a cutout, cropped to the face by POSE), plus where to push the camera
-import { WHO } from './legend.js?v=6b247644'
-import { POSE } from './poses.js?v=6b247644'
+import * as SND from './sound.js?v=6b24797b'
+import { WHO } from './legend.js?v=6b24797b'
+import { POSE } from './poses.js?v=6b24797b'
 
-export const SET = { akainu1: { a: 'art/akainu.webp?v=6b247644', b: 'art/akainu1.webp?v=6b247644', c: 'cards/f_akainu1.webp?v=6b247644', at: '22% 18%', glow: '#ff5a14', deep: '#2a0400' } }
+export const SET = { akainu1: { a: 'art/akainu.webp?v=6b24797b', b: 'art/akainu1.webp?v=6b24797b', c: 'cards/f_akainu1.webp?v=6b24797b', at: '22% 18%', glow: '#ff5a14', deep: '#2a0400' } }
 export const has = k => k in SET
 export const pics = k => SET[k] ? [SET[k].a, SET[k].b, SET[k].c] : []
 const CSS = `.dk{position:fixed;inset:0;z-index:90;overflow:hidden;background:#070102;cursor:pointer;border:0;padding:0;margin:0;width:100%;display:block;color:#fff;font-family:'Dela Gothic One',sans-serif;text-align:left}body.dk-on .world{visibility:hidden}
@@ -16,7 +17,7 @@ const CSS = `.dk{position:fixed;inset:0;z-index:90;overflow:hidden;background:#0
 .dk .t2{position:absolute;left:4vw;bottom:15vh;z-index:4;font-size:min(7.6vw,15vh);line-height:.95;opacity:0;transform:skewX(-9deg);color:#fff4dc;text-shadow:0 .04em 0 var(--g),0 .09em 0 #3a0700,0 .15em .25em #000c;white-space:nowrap}
 @media(max-aspect-ratio:17/20){.dk .s1 b{right:-30vw}.dk .t2{font-size:11vw;white-space:normal}}`
 let styled = false
-export function ult(k, speed = 1) { const P = SET[k]; if (!P) return Promise.reject(Error('none')); if (!styled) { styled = true; const s = document.createElement('style'); s.textContent = CSS; document.head.append(s) }
+export function ult(k, speed = 1) { SND.sfx('riser'); SND.sfx('boom', 1.2 / speed); SND.duck(4.6 / speed); const P = SET[k]; if (!P) return Promise.reject(Error('none')); if (!styled) { styled = true; const s = document.createElement('style'); s.textContent = CSS; document.head.append(s) }
   const [fx, fy, fw] = POSE[k].face, z = .55 / fw, o = document.createElement('button'); o.className = 'dk'; o.setAttribute('aria-label', 'Skip')
   o.style.cssText = `--a:url(${P.a});--b:url(${P.b});--c:url(${P.c});--g:${P.glow};--d:${P.deep};--at:${P.at};--cz:${z * 100}vh;--cp:calc(62vw - ${fx * z * 100}vh) calc(48vh - ${fy * z * 100}vh)`
   o.innerHTML = `<i class="s1"><b></b></i><i class="s2"></i><i class="s3"><b></b></i><i class="em"></i><i class="ln"></i><i class="fl"></i><i class="bar t"></i><i class="bar b"></i><p class="t1">${WHO[k]?.ult[0] || ''}</p><p class="t2">${(WHO[k]?.ult[1] || '').toUpperCase()}</p>`

@@ -1,7 +1,7 @@
 // Dead Zone and Endless Grand Line. Both read your story: who you saved, who you met, what you did.
-import { did } from './world.js?v=6b247644'
-import { sideOpen } from './side.js?v=6b247644'
-import { ISLANDS, won as wonAt } from './story.js?v=6b247644'
+import { did } from './world.js?v=6b24797b'
+import { sideOpen } from './side.js?v=6b24797b'
+import { ISLANDS, won as wonAt } from './story.js?v=6b24797b'
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem('id_' + k)) ?? d } catch { return d } }, write = (k, v) => { try { localStorage.setItem('id_' + k, JSON.stringify(v)) } catch { } }
 
 // ---- Dead Zone: one boss at full strength. Every one has a rule that hurts and one thing that hurts them

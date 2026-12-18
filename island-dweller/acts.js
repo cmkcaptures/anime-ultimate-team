@@ -1,7 +1,7 @@
 // Act banners for the shop. Each act is themed on a part of the story, opens when your voyage gets there,
 // and features that act's cards: they take most of their rarity's share, with a per-banner pity.
-import { cleared } from './story.js?v=6b247644'
-import { card } from './roster.js?v=6b247644'
+import { cleared } from './story.js?v=6b24797b'
+import { card } from './roster.js?v=6b24797b'
 export const ACTS = [
   { id: 'std', act: 'Always open', n: 'Grand Line Recruit', sub: 'Every card in the game', art: 'luffy1', pos: '50% 26%', col: '#f0b95a', feat: [], at: 0, say: 'The classic. Everyone in one barrel.' },
   { id: 'a1', act: 'Act I', n: 'Romance Dawn', sub: 'East Blue · Where every legend starts', art: 'luffy2', pos: '50% 24%', col: '#ff6a3a', feat: ['luffy2', 'mihawk1', 'arlong1', 'garp1', 'luffy1', 'kuro1', 'krieg1', 'buggy1'], at: 0, say: 'Fresh from the East Blue. Smells like the sea and bad decisions.' },

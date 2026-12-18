@@ -1,7 +1,7 @@
 // Intros for the timeskip Legendaries and Supreme, built from their art (no shader needed).
 // Slit open on the eyes, hard flash, the cut-out slams in over speed lines with a giant name behind it, then the name plate.
 // Ultimates for the same cards go through dokkan.js (SET is filled from here).
-import { POSE } from './poses.js?v=6b247644'
+import { POSE } from './poses.js?v=6b24797b'
 export const HX = {
   luffy4: { first: 'Monkey D.', name: 'LUFFY', line: 'I\'m gonna be King of the Pirates', tag: 'Two years later · All three Hakis', ult: ['Every fist he has', 'Elephant Gatling'], tone: ['#fff2d0', '#ff3a1c', '#1a0302', '#ffcf3a'], sup: 1, fx: 'haki' },
   zoro3: { first: 'Roronoa', name: 'ZORO', line: 'Nothing happened', tag: 'Three swords · Two years of Mihawk', ult: ['Nine swords', 'Ashura: Ichibugin'], tone: ['#e8ffe8', '#2ad86a', '#021a0a', '#aaffc0'], fx: 'slash' },
@@ -12,7 +12,7 @@ export const HX = {
   caesar1: { first: 'Master', name: 'CAESAR', line: 'Shurororo! Breathe in', tag: 'Gas-Gas Fruit · Punk Hazard', ult: ['The land of the dead', 'Shinokuni'], tone: ['#f4e8ff', '#b04aff', '#12041e', '#d8ff7a'], fx: 'gas' } }
 export const has = k => k in HX
 // Dokkan Ultimate pictures: wind-up = the cut-out, hit = the full art pushed in, close-up = the cut-out on the face
-export const DKSET = Object.fromEntries(Object.entries(HX).map(([k, w]) => [k, { a: `cards/f_${k}.webp?v=6b247644`, b: `art/${k}.webp?v=6b247644`, c: `cards/f_${k}.webp?v=6b247644`, at: `${(POSE[k]?.focus?.[0] ?? .5) * 100}% ${(POSE[k]?.face?.[1] ?? .25) * 100}%`, glow: w.tone[1], deep: w.tone[2], hx: 1 }]))
+export const DKSET = Object.fromEntries(Object.entries(HX).map(([k, w]) => [k, { a: `cards/f_${k}.webp?v=6b24797b`, b: `art/${k}.webp?v=6b24797b`, c: `cards/f_${k}.webp?v=6b24797b`, at: `${(POSE[k]?.focus?.[0] ?? .5) * 100}% ${(POSE[k]?.face?.[1] ?? .25) * 100}%`, glow: w.tone[1], deep: w.tone[2], hx: 1 }]))
 
 let styled = false
 const CSS = `.hx{position:fixed;inset:0;z-index:92;overflow:hidden;background:#000;border:0;padding:0;margin:0;width:100%;cursor:pointer;color:#fff;text-align:left;font-family:'Dela Gothic One','Alfa Slab One',Impact,sans-serif;--g:#fff;--d:#000;--l:#fff}
@@ -35,14 +35,14 @@ const CSS = `.hx{position:fixed;inset:0;z-index:92;overflow:hidden;background:#0
 .hx-c{position:fixed;left:0;top:0;z-index:93;pointer-events:none;transform-origin:0 0}
 @media(max-aspect-ratio:17/20){.hx .ch{right:-18vw;height:92vh}.hx .pl strong{font-size:16vw}.hx .big{font-size:24vh}}`
 const img = s => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = s })
-export const load = k => Promise.all([img(`cards/f_${k}.webp?v=6b247644`), img(`art/${k}.webp?v=6b247644`), img(`cards/${k}.webp?v=6b247644`)])
+export const load = k => Promise.all([img(`cards/f_${k}.webp?v=6b24797b`), img(`art/${k}.webp?v=6b24797b`), img(`cards/${k}.webp?v=6b24797b`)])
 
 // to = where the card should land { x, y, w }, like legend.js
 export async function intro(k, to, speed = 1) { const w = HX[k]; if (!w) return; const [F, A] = await load(k); if (!styled) { styled = true; const s = document.createElement('style'); s.textContent = CSS; document.head.append(s) }
   const [fx, fy, fw] = POSE[k]?.face || [.5, .25, .25], r = F ? F.naturalWidth / F.naturalHeight : .67, L = (w.sup ? 1.35 : 1) / speed, ms = t => t * 1000 * L
   const o = document.createElement('button'); o.className = 'hx'; o.setAttribute('aria-label', 'Skip')
   const sw = innerWidth / Math.max(.12, fw) * .7, sh = sw / r
-  o.style.cssText = `--a:url(art/${k}.webp?v=6b247644);--f:url(cards/f_${k}.webp?v=6b247644);--g:${w.tone[1]};--d:${w.tone[2]};--l:${w.tone[3]};--r:${r}`
+  o.style.cssText = `--a:url(art/${k}.webp?v=6b24797b);--f:url(cards/f_${k}.webp?v=6b24797b);--g:${w.tone[1]};--d:${w.tone[2]};--l:${w.tone[3]};--r:${r}`
   o.innerHTML = `<i class="bg"></i><i class="gr"></i><i class="em"></i><i class="ln"></i><b class="big">${w.name} ${w.name}</b><i class="ring"></i><i class="ch"></i><div class="sl"><b style="width:${sw}px;height:${sh}px;left:${innerWidth / 2 - fx * sw}px;top:${-(fy - fw * .12) * sh + innerHeight * .1}px"></b></div><i class="fl"></i><i class="bar t"></i><i class="bar b"></i><span class="tg">${w.tag}</span><span class="rk">${w.sup ? 'SUPREME' : 'LEGENDARY'}</span><div class="pl"><em>${w.first}</em><strong>${w.name}</strong><p>“${w.line}”</p></div>`
   document.body.append(o); document.body.classList.add('lg-on'); const $ = s => o.querySelector(s), A2 = [], T = []
   const an = (s, kf, at, len, opt = {}) => { const e = typeof s === 'string' ? $(s) : s; if (e) A2.push(e.animate(kf, { delay: ms(at), duration: ms(len), fill: 'both', easing: 'cubic-bezier(.2,.7,.2,1)', ...opt })) }
@@ -69,7 +69,7 @@ export async function intro(k, to, speed = 1) { const w = HX[k]; if (!w) return;
   const end = 4.1
   const full = await new Promise(done => { let over = false; const stop = f => { if (over) return; over = true; clearTimeout(t); removeEventListener('keydown', key, true); done(f) }, key = e => { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); stop(false) } }, t = setTimeout(() => stop(true), ms(end)); o.onclick = e => { e.stopPropagation(); stop(false) }; addEventListener('keydown', key, true) })
   document.body.classList.remove('lg-on')
-  if (full && to) { const c = new Image(); c.src = `cards/${k}.webp?v=6b247644`; c.className = 'hx-c'; c.alt = ''; await c.decode().catch(() => { }); document.body.append(c); const z = Math.min(innerHeight * .82 / 1.42, innerWidth * .8), x = innerWidth / 2 - z / 2, y = innerHeight * .08; c.style.width = z + 'px'; o.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420 / speed, fill: 'forwards', easing: 'ease-in' })
+  if (full && to) { const c = new Image(); c.src = `cards/${k}.webp?v=6b24797b`; c.className = 'hx-c'; c.alt = ''; await c.decode().catch(() => { }); document.body.append(c); const z = Math.min(innerHeight * .82 / 1.42, innerWidth * .8), x = innerWidth / 2 - z / 2, y = innerHeight * .08; c.style.width = z + 'px'; o.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420 / speed, fill: 'forwards', easing: 'ease-in' })
     await c.animate([{ transform: `translate(${x}px,${y}px) scale(1.25) rotate(-5deg)`, opacity: 0, filter: 'brightness(3)' }, { transform: `translate(${x}px,${y}px) scale(1) rotate(0)`, opacity: 1, filter: 'brightness(1.1)', offset: .42 }, { transform: `translate(${to.x - z / 2}px,${to.y + to.w * .71 - z * .71}px) scale(${to.w / z})`, opacity: 1, filter: 'brightness(1)' }], { duration: 720 / speed, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'forwards' }).finished.catch(() => { }); c.remove() }
   else await o.animate([{ opacity: 1 }, { opacity: 0 }], { duration: full ? 300 : 120, fill: 'forwards' }).finished.catch(() => { })
   A2.forEach(a => a.cancel()); o.remove() }

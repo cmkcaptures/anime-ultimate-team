@@ -1,20 +1,21 @@
 // Three sheets about you: your wanted poster and rank, the treasure map you piece together, and the morning newspaper.
-import { scenes, setScenes } from './ui.js?v=6b247644'
-import { fame, RANKS, rankOf, beli, promote, set, solved, PIECES, day } from './fame.js?v=6b247644'
-import { state, save, load } from './purse.js?v=6b247644'
-import { openIsle, chartIsle, HIDDEN } from './bag.js?v=6b247644'
-import { bossOn, today } from './boss.js?v=6b247644'
-import { active } from './crew.js?v=6b247644'
-import { CARDS, card } from './roster.js?v=6b247644'
-import { has } from './owned.js?v=6b247644'
-import { POSE } from './poses.js?v=6b247644'
-import { BATCH } from './show.js?v=6b247644'
-import { ISLANDS, settled } from './story.js?v=6b247644'
-import { moments, standing, flags, FLAG, did } from './world.js?v=6b247644'
+import * as SND from './sound.js?v=6b24797b'
+import { scenes, setScenes } from './ui.js?v=6b24797b'
+import { fame, RANKS, rankOf, beli, promote, set, solved, PIECES, day } from './fame.js?v=6b24797b'
+import { state, save, load } from './purse.js?v=6b24797b'
+import { openIsle, chartIsle, HIDDEN } from './bag.js?v=6b24797b'
+import { bossOn, today } from './boss.js?v=6b24797b'
+import { active } from './crew.js?v=6b24797b'
+import { CARDS, card } from './roster.js?v=6b24797b'
+import { has } from './owned.js?v=6b24797b'
+import { POSE } from './poses.js?v=6b24797b'
+import { BATCH } from './show.js?v=6b24797b'
+import { ISLANDS, settled } from './story.js?v=6b24797b'
+import { moments, standing, flags, FLAG, did } from './world.js?v=6b24797b'
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches
 const mine = () => { const s = fame(); return has(s.p) ? s.p : active().find(Boolean) || 'luffy1' }
 // a card's cutout, framed on the face. z = how much room around the head
-const shot = (k, z = 2.1) => { const [x, y, w] = POSE[k].face, q = 100 / (w * z); return `<i class="dw-shot"><img src="cards/f_${k}.webp?v=6b247644" alt="" style="width:${q}%;left:${50 - x * q}%" onload="this.style.top=46-${y * q}*this.naturalHeight/this.naturalWidth*this.parentNode.clientWidth/this.parentNode.clientHeight+'%'"></i>` }
+const shot = (k, z = 2.1) => { const [x, y, w] = POSE[k].face, q = 100 / (w * z); return `<i class="dw-shot"><img src="cards/f_${k}.webp?v=6b24797b" alt="" style="width:${q}%;left:${50 - x * q}%" onload="this.style.top=46-${y * q}*this.naturalHeight/this.naturalWidth*this.parentNode.clientWidth/this.parentNode.clientHeight+'%'"></i>` }
 let up = null
 function sheet(cls, label, html, done) { up?.(); const back = document.activeElement, o = document.createElement('div'); o.className = 'dw ' + cls; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', label); o.innerHTML = html; document.body.append(o)
   const key = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); shut() } if (e.key === 'Tab') { const b = [...o.querySelectorAll('button:not([disabled]),a')]; if (!b.length) return; e.preventDefault(); b[(b.indexOf(document.activeElement) + (e.shiftKey ? b.length - 1 : 1)) % b.length].focus() } }
@@ -39,8 +40,8 @@ export function tale({ done } = {}) { const M = moments(), n = flags(); let c = 
 
 // ---- settings
 export function options({ done } = {}) { const s = scenes(), row = (k, t, d) => `<button class="op-r" role="switch" aria-checked="${!!s[k]}" data-k2="${k}"><span><b>${t}</b><small>${d}</small></span><i></i></button>`
-  const { o } = sheet('dw-s dw-op', 'Settings', `<div class="dw-in"><div><h2>Settings</h2>${row('intro', 'Character intros', 'The entrance a Legendary makes in fights and crates.')}${row('ult', 'Ultimate scenes', 'The big scene before an Ultimate lands.')}<p class="dw-how">Turned off, fights go straight to the action. You can still watch any scene in the Theatre.</p><button class="go" data-x>Close</button></div></div>`, done)
-  o.addEventListener('click', e => { const b = e.target.closest('[data-k2]'); if (!b) return; const on = b.getAttribute('aria-checked') !== 'true'; b.setAttribute('aria-checked', on); setScenes({ [b.dataset.k2]: on ? 1 : 0 }) }) }
+  const { o } = sheet('dw-s dw-op', 'Settings', `<div class="dw-in"><div><h2>Settings</h2>${row('intro', 'Character intros', 'The entrance a Legendary makes in fights and crates.')}${row('ult', 'Ultimate scenes', 'The big scene before an Ultimate lands.')}${row('music', 'Music', 'Songs on the menus, the map and in fights.')}${row('sfx', 'Sound effects', 'Hits, Ultimates, packs and buttons.')}<p class="dw-how">Turned off, fights go straight to the action. You can still watch any scene in the Theatre.</p><button class="go" data-x>Close</button></div></div>`, done)
+  o.addEventListener('click', e => { const b = e.target.closest('[data-k2]'); if (!b) return; const on = b.getAttribute('aria-checked') !== 'true'; b.setAttribute('aria-checked', on); setScenes({ [b.dataset.k2]: on ? 1 : 0 }); SND.refresh() }) }
 
 // ---- treasure map
 const rnd = n => { const s = Math.sin(n * 127.1 + 3.7) * 43758.5; return s - Math.floor(s) }

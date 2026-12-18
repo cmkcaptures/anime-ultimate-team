@@ -1,5 +1,5 @@
 // Two Years Later: their own scenes. Same four acts as the others: 0 build-up, 1 the stand, 2 the Ultimate wind-up, 3 the hit.
-import { HERO, END } from './scenes6.js?v=6b247644'
+import { HERO, END } from './scenes6.js?v=6b24797b'
 // bg = the place, fx = what their power does to it (g = how strong), hit = the Ultimate landing
 const mk = (rim, dark, flash, bg, fx, hit) => HERO + bg + fx + `
 vec3 aa(vec2 p,float t){float g=S(0.,2.,t);p+=shk(t,.02*g);vec3 c=bg(p,t)*(.3+.7*g);c=fx(c,p,t,g*.7);vec2 u=uvA(p,vec2(0.,-.14),1.65+.08*t);return shade(c,u,${rim},.03+.6*S(1.2,2.,t));}
