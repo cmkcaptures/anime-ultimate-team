@@ -1,10 +1,10 @@
 // Cinematics: studio-style cutscenes made of shots. Layered parallax camera, depth of field, rim light, eye close-ups,
 // title slams, versus splits, impact frames, film grain, lens flares, letterbox. Tap = next shot, Skip / Esc = leave.
 // Shot: { t: 'place'|'hero'|'eyes'|'title'|'vs'|'hit', k, c (light colour), cam, fx, say: [who, line], len, ... }
-import * as PZ from './poses.js?v=6b247ac5'
-import { card } from './roster.js?v=6b247ac5'
-import { did } from './world.js?v=6b247ac5'
-import { active } from './crew.js?v=6b247ac5'
+import * as PZ from './poses.js?v=6b247c08'
+import { card } from './roster.js?v=6b247c08'
+import { did } from './world.js?v=6b247c08'
+import { active } from './crew.js?v=6b247c08'
 const nm = k => card(k)?.name || k, cap = () => nm(active().filter(Boolean)[0]) || 'Captain'
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 const M = (r, m, d) => ({ r, m, d })
@@ -95,7 +95,7 @@ export const CINE = {
 export const has = id => id in CINE
 
 // ---- images
-const SRC = k => ({ a: `art/${k}.webp?v=6b247ac5`, m: `art/m_${k}.webp?v=6b247ac5` }), cache = {}
+const SRC = k => ({ a: `art/${k}.webp?v=6b247c08`, m: `art/m_${k}.webp?v=6b247c08` }), cache = {}
 const img = s => cache[s] ??= new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = s })
 const keysOf = shots => [...new Set(shots.flatMap(s => [s.k].flat()).filter(k => typeof k === 'string'))]
 export const prep = async id => { const S = CINE[id]?.(); if (!S) return; await Promise.all(keysOf(S).flatMap(k => [img(SRC(k).a), img(SRC(k).m)])) }
@@ -209,6 +209,7 @@ export async function play(id) { const S = CINE[id]?.(); if (!S?.length) return;
   const o = document.createElement('div'); o.className = 'cn'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Cutscene')
   o.innerHTML = '<div class="st"></div><canvas class="fx"></canvas><canvas class="gr"></canvas><div class="vig"></div><div class="bar t"></div><div class="bar b"></div><p class="sub" aria-live="polite"></p><div class="flash"></div><button class="skip">Skip</button><span class="tap">Tap to continue</span>'
   document.body.append(o); const $ = q => o.querySelector(q), W = innerWidth, H = innerHeight, cv = $('canvas.fx'), gr = $('canvas.gr'); cv.width = W; cv.height = H; gr.width = W / 3 | 0; gr.height = H / 3 | 0
+  const fit = () => { const st = $('.st'); st.style.cssText = `position:absolute;left:0;top:0;right:auto;bottom:auto;width:${W}px;height:${H}px;transform-origin:0 0;transform:translate(${(innerWidth - W * Math.max(innerWidth / W, innerHeight / H)) / 2}px,${(innerHeight - H * Math.max(innerWidth / W, innerHeight / H)) / 2}px) scale(${Math.max(innerWidth / W, innerHeight / H)})` }; fit(); addEventListener('resize', fit)
   let gone = false, next = null, raf, sim = null, t0 = performance.now(); const quit = () => { gone = true; next?.() }
   const key = e => { if (e.key === 'Escape') { e.preventDefault(); quit() } else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); next?.() } }
   addEventListener('keydown', key, true); $('.skip').onclick = e => { e.stopPropagation(); quit() }; o.onclick = () => next?.(); $('.skip').focus()
@@ -225,4 +226,4 @@ export async function play(id) { const S = CINE[id]?.(); if (!S?.length) return;
       const A = direct(d, s, s.len, calm)
       await new Promise(r => { const tm = setTimeout(r, s.len * 1000 * (window.__cnSlow || 1)); next = () => { clearTimeout(tm); r() } }); A.forEach(a => a.finish?.()) }
     if (!gone) { $('.sub').innerHTML = ''; await o.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, fill: 'forwards' }).finished.catch(() => { }) } } catch (e) { console.warn('cine', e.message) }
-  cancelAnimationFrame(raf); removeEventListener('keydown', key, true); o.remove() }
+  cancelAnimationFrame(raf); removeEventListener('keydown', key, true); removeEventListener('resize', fit); o.remove() }

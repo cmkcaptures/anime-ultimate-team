@@ -1,6 +1,6 @@
 // All the game's sound, made live in the browser: no audio files. Music loops per page, effects for fights and menus.
 // Turned on and off in Settings (scenes().music / scenes().sfx). Nothing plays until the player has touched the page.
-import { scenes } from './ui.js?v=6b247ac5'
+import { scenes } from './ui.js?v=6b247c08'
 
 let X = null, out, musBus, sfxBus, verb, noiseBuf
 const on = k => scenes()[k] !== 0

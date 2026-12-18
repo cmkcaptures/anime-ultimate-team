@@ -1,5 +1,5 @@
 // Scenes for Fire and Darkness and Impel Down. Supremes get a longer intro and Ultimate than everyone else: time = when each part ends and when the lettering lands.
-import { body } from './scenes2.js?v=6b247ac5'
+import { body } from './scenes2.js?v=6b247c08'
 export const FIRE = `
 vec3 ramp(float x){x=clamp(x,0.,1.25);return vec3(min(1.,x*2.1),min(1.,pow(x,1.75)*1.12),min(1.,pow(x,4.2)*.72));}
 float fir(vec2 p,float t){p.x+=.34*(fb3(vec2(p.x*1.4,p.y*1.1-t*1.3))-.5);return fbm(vec2(p.x*2.3,p.y*1.35-t*2.3));}
