@@ -1,11 +1,11 @@
-import { PRIZE, BIG, fromMap, closeIsle } from './bag.js?v=6b247c08'
-import { mark, cleared, won as wonAt, LOOT, ISLANDS } from './story.js?v=6b247c08'
-import { gain } from './owned.js?v=6b247c08'
-import { open, earn, worth, piece, beli, PIECES } from './fame.js?v=6b247c08'
-import { card } from './roster.js?v=6b247c08'
-import { drop } from './gear.js?v=6b247c08'
-import { remember } from './world.js?v=6b247c08'
-import { dzMark, DZPAY, perks, offer, saveRun, finish } from './modes.js?v=6b247c08'
+import { PRIZE, BIG, fromMap, closeIsle } from './bag.js?v=6b248126'
+import { mark, cleared, won as wonAt, LOOT, ISLANDS } from './story.js?v=6b248126'
+import { gain } from './owned.js?v=6b248126'
+import { open, earn, worth, piece, beli, PIECES } from './fame.js?v=6b248126'
+import { card } from './roster.js?v=6b248126'
+import { drop } from './gear.js?v=6b248126'
+import { remember } from './world.js?v=6b248126'
+import { dzMark, DZPAY, perks, offer, saveRun, finish } from './modes.js?v=6b248126'
 // Coins and gems, saved on this device, plus what a fight pays. Every page shares this.
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem('id_' + k)) ?? d } catch { return d } }, write = (k, v) => { try { localStorage.setItem('id_' + k, JSON.stringify(v)) } catch { } }
 const num = (v, d) => Number.isFinite(v) && v >= 0 ? Math.floor(v) : d

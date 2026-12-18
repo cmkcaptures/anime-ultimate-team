@@ -1,7 +1,7 @@
 // Act banners for the shop. Each act is themed on a part of the story, opens when your voyage gets there,
 // and features that act's cards: they take most of their rarity's share, with a per-banner pity.
-import { cleared } from './story.js?v=6b247c08'
-import { card } from './roster.js?v=6b247c08'
+import { cleared } from './story.js?v=6b248126'
+import { card } from './roster.js?v=6b248126'
 export const ACTS = [
   { id: 'std', act: 'Always open', n: 'Grand Line Recruit', sub: 'Every card in the game', art: 'luffy1', pos: '50% 26%', col: '#f0b95a', feat: [], at: 0, say: 'The classic. Everyone in one barrel.' },
   { id: 'a1', act: 'Act I', n: 'Romance Dawn', sub: 'East Blue · Where every legend starts', art: 'luffy2', pos: '50% 24%', col: '#ff6a3a', feat: ['luffy2', 'mihawk1', 'arlong1', 'garp1', 'luffy1', 'kuro1', 'krieg1', 'buggy1'], at: 0, say: 'Fresh from the East Blue. Smells like the sea and bad decisions.' },
@@ -12,7 +12,8 @@ export const ACTS = [
   { id: 'a6', act: 'Act VI', n: 'Summit War', sub: 'Marineford · The end of an era', art: 'whitebeard1', pos: '50% 30%', col: '#a76bff', feat: ['whitebeard1', 'ace2', 'akainu1', 'brothers1', 'luffy3', 'shanks1', 'blackbeard2', 'marco1', 'jinbe1', 'sengoku1', 'garp2', 'shiryu1'], at: 44, say: 'The whole war, in one banner. Two Supremes in here.' },
   { id: 'a7', act: 'Act VII', n: 'Two Years Later', sub: 'The Straw Hats return', art: 'luffy4', pos: '50% 22%', col: '#ffcf3a', feat: ['luffy4', 'zoro3', 'sanji2', 'robin3', 'nami2', 'usopp2', 'caribou1'], at: 67, say: 'Two years. He came back with three Hakis and the same appetite.' },
   { id: 'a8', act: 'Act VIII', n: 'Ten Thousand Metres', sub: 'Fish-Man Island', art: 'jinbe2', pos: '50% 20%', col: '#3ad8e0', feat: ['jinbe2', 'hody1', 'shirahoshi1', 'chopper2'], at: 71, say: 'Wet money. I take it anyway.' },
-  { id: 'a9', act: 'Act IX', n: 'Fire & Ice', sub: 'Punk Hazard', art: 'law2', pos: '50% 22%', col: '#5affa0', feat: ['law2', 'caesar1', 'vergo1', 'monet1', 'smoker2', 'tashigi1'], at: 76, say: 'Half of it is on fire and the other half bit me.' }]
+  { id: 'a9', act: 'Act IX', n: 'Fire & Ice', sub: 'Punk Hazard', art: 'law2', pos: '50% 22%', col: '#5affa0', feat: ['law2', 'caesar1', 'vergo1', 'monet1', 'smoker2', 'tashigi1'], at: 76, say: 'Half of it is on fire and the other half bit me.' },
+  { id: 'a10', act: 'Act X', n: 'Birdcage', sub: 'Dressrosa', art: 'luffy5', pos: '50% 20%', col: '#ff5aa8', feat: ['luffy5', 'doflamingo1', 'sabo1', 'fujitora1', 'trebol1', 'rebecca1', 'sugar1'], at: 83, say: 'The whole island is a toy box, and somebody is holding the lid.' }]
 // rates on an act banner; the standard banner keeps the old ones
 export const RATE = [['Supreme', 3], ['Legendary', 10], ['Epic', 19], ['Rare', 32], ['Common', 36]], FEAT = .6, PITY = 80
 export const open = () => true // every banner is open from the start; story only decides the order

@@ -1,5 +1,5 @@
 // Two Years Later: their own scenes. Same four acts as the others: 0 build-up, 1 the stand, 2 the Ultimate wind-up, 3 the hit.
-import { HERO, END } from './scenes6.js?v=6b247c08'
+import { HERO, END } from './scenes6.js?v=6b248126'
 // bg = the place, fx = what their power does to it (g = how strong), hit = the Ultimate landing
 const mk = (rim, dark, flash, bg, fx, hit) => HERO + bg + fx + `
 vec3 aa(vec2 p,float t){float g=S(0.,2.,t);p+=shk(t,.02*g);vec3 c=bg(p,t)*(.3+.7*g);c=fx(c,p,t,g*.7);vec2 u=uvA(p,vec2(0.,-.14),1.65+.08*t);return shade(c,u,${rim},.03+.6*S(1.2,2.,t));}
@@ -66,4 +66,39 @@ vec3 hit(vec2 p,float t){float a=max(0.,t-.35);p+=shk(t,.02+.1*exp(-a*3.)*step(.
  float l=length(p),an=atan(p.y,p.x)+t*1.5+1./(l+.3);float m=fbm(vec2(cos(an),sin(an))*(1.5+l)+vec2(0.,l*2.-t));float r=ez(t*1.2)*2.6;c=mix(c,mix(vec3(.4,.1,.6),vec3(.8,1.,.45),S(.5,.8,m)),S(r,r*.4,l)*S(.35,.65,m));
  c+=vec3(.8,1.,.5)*exp(-abs(l-r)*5.)*.6;return c+vec3(.9,.8,1.)*exp(-a*8.)*step(.35,t)*1.3;}`)
 
-export const SCENES7 = { luffy4: LUFFY, zoro3: ZORO, sanji2: SANJI, jinbe2: JINBE, hody1: HODY, law2: LAW, caesar1: CAESAR }
+// Gear Fourth Luffy: black and red Haki steam, then one fist the size of a house
+const LUFFY5 = mk('vec3(1.,.25,.2)', 'vec3(.1,.0,.02)', 'vec3(1.,.75,.6)', `
+vec3 bg(vec2 p,float t){vec3 c=clouds(p,t*1.2,vec3(.9,.35,.2),vec3(.25,.03,.05),vec3(.12,.01,.03),vec3(1.,.6,.35));float m=fbm(vec2(p.x*1.6+t*.2,p.y*2.-t*.35));c=mix(c,vec3(.85,.85,.9),S(.55,.9,m)*.35);return c;}`, `
+vec3 fx(vec3 c,vec2 p,float t,float g){float m=fbm(vec2(p.x*2.4,p.y*1.6-t*.9));c=mix(c,vec3(.9,.9,.95),S(.5,.85,m)*g*.45);for(int i=0;i<3;i++){float s=float(i);float z=zap(ro(s*2.1)*p-vec2((s-1.)*.5,0.),t,s*7.);float on=step(.5,h1(vec2(floor(t*7.),s)));c=mix(c,vec3(.02,0.,.01),S(.2,.7,z)*g*on);c+=vec3(1.,.1,.1)*z*g*on*.7;}return c;}`, `
+vec3 hit(vec2 p,float t){float a=max(0.,t-.45);p+=shk(t,.03+.16*exp(-a*2.5)*step(.45,t));vec3 c=bg(p,t*3.)*.5;
+ float k=ez(min(1.,t*1.6));vec2 o=vec2(1.8-2.1*k,.05);vec2 q=p-o;float r=.55+.25*k;float d=length(q*vec2(.9,1.1))-r;
+ vec3 f=mix(vec3(.05,.0,.02),vec3(.55,.04,.06),S(r,-.1,length(q-vec2(-.1,.12))));f+=vec3(1.,.2,.15)*exp(-abs(d+.04)*30.)*.6;c=mix(c,f,S(.01,-.01,d));
+ c+=vec3(1.,.35,.2)*S(.06,0.,abs(q.y))*step(r*.8,q.x)*S(2.,0.,q.x)*.5;c+=vec3(1.,.5,.3)*exp(-abs(d)*25.)*.9;
+ float l=length(p);c+=vec3(1.,.4,.2)*exp(-abs(l-ez(a)*2.6)*5.)*S(1.3,.2,a);return c+vec3(1.,.9,.8)*exp(-a*6.)*step(.45,t)*1.6;}`)
+
+// Doflamingo: a pink sky full of string, then the Birdcage cuts through everything
+const DOFLA = mk('vec3(1.,.4,.7)', 'vec3(.08,.01,.05)', 'vec3(1.,.85,.95)', `
+vec3 bg(vec2 p,float t){vec3 c=clouds(p,t,vec3(1.,.55,.75),vec3(.35,.08,.25),vec3(.18,.03,.14),vec3(1.,.8,.9));return c;}`, `
+vec3 fx(vec3 c,vec2 p,float t,float g){for(int i=0;i<14;i++){float s=float(i);float x=h1(vec2(s,4.))*3.4-1.7;float an=(h1(vec2(s,5.))-.5)*.5;vec2 q=ro(an)*(p-vec2(x,0.));float on=S(0.,.5,g*1.4-h1(vec2(s,6.))*.6);c+=vec3(1.,.95,1.)*S(.004,0.,abs(q.x))*on*.8;c+=vec3(1.,.5,.8)*exp(-abs(q.x)*90.)*on*.3;}return c;}`, `
+vec3 hit(vec2 p,float t){float a=max(0.,t-.3);p+=shk(t,.02+.08*exp(-a*3.)*step(.3,t));vec3 c=bg(p,t*2.)*.45;c=fx(c,p,t,1.);
+ for(int i=0;i<10;i++){float s=float(i);float k=S(0.,.4,t-s*.04);float an=s*.314+.2;vec2 q=ro(an)*p;float y=q.y-(h1(vec2(s,9.))-.5)*1.2;c+=vec3(1.,.9,1.)*S(.01,0.,abs(y))*step(q.x,-2.+k*4.)*1.2;c+=vec3(1.,.3,.7)*exp(-abs(y)*30.)*step(q.x,-2.+k*4.)*.4;}
+ return c+vec3(1.,.85,.95)*exp(-a*7.)*step(.3,t)*1.3;}`)
+
+// Sabo: a burning arena, then a fist of fire the shape of his brother's
+const SABO = mk('vec3(1.,.55,.2)', 'vec3(.1,.03,.01)', 'vec3(1.,.85,.55)', `
+vec3 bg(vec2 p,float t){vec3 c=clouds(p,t*1.3,vec3(1.,.5,.2),vec3(.3,.07,.04),vec3(.12,.03,.03),vec3(1.,.8,.4));return c;}`, `
+vec3 fx(vec3 c,vec2 p,float t,float g){float m=fbm(vec2(p.x*2.,p.y*1.5-t*1.6));float f=S(.45,.9,m)*S(.9,-1.,p.y);c+=mix(vec3(1.,.3,.05),vec3(1.,.85,.4),m)*f*g*.9;for(int i=0;i<2;i++){float z=float(i);vec2 q=vec2(p.x*(6.+z*5.)+sin(p.y*4.+t),p.y*(6.+z*5.)-t*(2.+z));vec2 e=fract(q)-.5;c+=vec3(1.,.6,.2)*S(.05,.0,length(e))*step(.85,h1(floor(q)+z))*g;}return c;}`, `
+vec3 hit(vec2 p,float t){float a=max(0.,t-.35);p+=shk(t,.02+.12*exp(-a*3.)*step(.35,t));vec3 c=bg(p,t*3.)*.4;
+ float k=ez(min(1.,t*1.5));float x=p.x-(2.-3.2*k);float w=.35+.3*S(0.,-1.5,x);float m=fbm(vec2(p.x*2.5-t*4.,p.y*3.));float body=S(w,w*.3,abs(p.y)+m*.25)*step(x,.0);c+=mix(vec3(1.,.25,.05),vec3(1.,.9,.5),S(.2,-.3,abs(p.y)-w*.4))*body*1.3;
+ float l=length(p);c+=vec3(1.,.5,.15)*exp(-abs(l-ez(a)*2.4)*5.)*S(1.2,.2,a);return c+vec3(1.,.9,.6)*exp(-a*7.)*step(.35,t)*1.5;}`)
+
+// Fujitora: a purple night, gravity bends the ground, then a meteor out of space
+const FUJI = mk('vec3(.75,.55,1.)', 'vec3(.04,.01,.08)', 'vec3(.95,.85,1.)', `
+vec3 bg(vec2 p,float t){vec3 c=mix(vec3(.03,.01,.07),vec3(.35,.15,.5),S(-1.,1.2,p.y));for(int i=0;i<2;i++){float z=float(i);vec2 q=p*(8.+z*6.)+vec2(t*.05,0.);vec2 e=fract(q)-.5;c+=vec3(1.)*S(.04,0.,length(e))*step(.88,h1(floor(q)+z*3.));}return c;}`, `
+vec3 fx(vec3 c,vec2 p,float t,float g){float l=length(p-vec2(0.,-.9));float rings=S(.02,0.,abs(fract(l*4.-t*.8)-.5)-.47);c+=vec3(.7,.5,1.)*rings*S(1.6,.2,l)*g*.5;c*=1.-.25*g*S(.2,1.4,l);return c;}`, `
+vec3 hit(vec2 p,float t){float a=max(0.,t-.55);p+=shk(t,.02+.18*exp(-a*2.5)*step(.55,t));vec3 c=bg(p,t)*.6;
+ float k=ez(min(1.,t*1.4));vec2 o=mix(vec2(-1.6,1.6),vec2(.1,-.2),k);vec2 q=p-o;float r=.45;float d=length(q)-r;float m=fbm(q*4.);
+ c=mix(c,mix(vec3(.12,.07,.06),vec3(.45,.3,.25),m),S(.01,-.01,d)*step(t,.6));vec2 tr=ro(.785)*q;c+=vec3(1.,.55,.25)*S(r,0.,abs(tr.y))*step(0.,-tr.x)*S(-2.5,0.,tr.x)*.9*step(t,.6);c+=vec3(1.,.7,.3)*exp(-abs(d)*20.)*step(t,.6);
+ float l=length(p-vec2(.1,-.2));c+=vec3(1.,.6,.3)*exp(-abs(l-ez(a)*2.8)*4.)*S(1.4,.2,a);c+=vec3(.8,.6,1.)*exp(-l*2.)*S(1.,0.,a)*step(.55,t);return c+vec3(1.,.9,.8)*exp(-a*6.)*step(.55,t)*1.6;}`)
+
+export const SCENES7 = { luffy4: LUFFY, zoro3: ZORO, sanji2: SANJI, jinbe2: JINBE, hody1: HODY, law2: LAW, caesar1: CAESAR, luffy5: LUFFY5, doflamingo1: DOFLA, sabo1: SABO, fujitora1: FUJI }

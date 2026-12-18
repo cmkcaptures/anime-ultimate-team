@@ -1,6 +1,6 @@
 // Every card in the game. Cards, Crew and Shop all read this one list.
 // { k: 'luffy1', name: 'Luffy', side: 'Pirates' | 'Marines' | 'Revolutionaries', rarity: 'Common' | 'Rare' | 'Epic' | 'Legendary' | 'Supreme' }
-// The images are cards/<k>.webp?v=6b247c08 and cards/s_<k>.webp?v=6b247c08, made by bake.html. The old 23 are in old/.
+// The images are cards/<k>.webp?v=6b248126 and cards/s_<k>.webp?v=6b248126, made by bake.html. The old 23 are in old/.
 export const CARDS = [
   { k: 'whitebeard1', name: 'Whitebeard', side: 'Pirates', rarity: 'Supreme', color: 'purple' },
   { k: 'ace2', name: 'Ace, Fire Fist', side: 'Pirates', rarity: 'Supreme', color: 'red' },
@@ -78,7 +78,14 @@ export const CARDS = [
   { k: 'usopp2', name: 'Usopp', side: 'Pirates', rarity: 'Rare', color: 'green' },
   { k: 'shirahoshi1', name: 'Shirahoshi', side: 'Pirates', rarity: 'Rare', color: 'yellow' },
   { k: 'caribou1', name: 'Caribou', side: 'Pirates', rarity: 'Rare', color: 'purple' },
-  { k: 'tashigi1', name: 'Tashigi', side: 'Marines', rarity: 'Rare', color: 'yellow' }]
+  { k: 'tashigi1', name: 'Tashigi', side: 'Marines', rarity: 'Rare', color: 'yellow' },
+  { k: 'luffy5', name: 'Luffy, Gear Fourth', side: 'Pirates', rarity: 'Supreme', color: 'red' },
+  { k: 'doflamingo1', name: 'Doflamingo', side: 'Pirates', rarity: 'Legendary', color: 'purple' },
+  { k: 'sabo1', name: 'Sabo', side: 'Revolutionaries', rarity: 'Legendary', color: 'red' },
+  { k: 'fujitora1', name: 'Fujitora', side: 'Marines', rarity: 'Legendary', color: 'yellow' },
+  { k: 'trebol1', name: 'Trebol', side: 'Pirates', rarity: 'Epic', color: 'blue' },
+  { k: 'rebecca1', name: 'Rebecca', side: 'Pirates', rarity: 'Epic', color: 'green' },
+  { k: 'sugar1', name: 'Sugar', side: 'Pirates', rarity: 'Epic', color: 'green' }]
 // { top: 'luffy', art: 'luffy', title: '', text: '', color: '#e0452f', pos: '50% 30%', say: '' }
 // leave top out for a general banner where nobody is featured
 export const BANNERS = [{ top: 'blackbeard2', art: 'blackbeard2', title: 'Two Powers', text: 'At least half of the Legendaries in here are two-power Blackbeard.', color: '#a24dff', pos: '50% 50%', say: 'He ate the pies. He ate the counter. He is looking at me.' },
@@ -104,7 +111,7 @@ export const BANNERS = [{ top: 'blackbeard2', art: 'blackbeard2', title: 'Two Po
   { art: 'grandline.jpg', title: 'Set sail', text: 'Every card in the game is in here.', color: '#f0b95a', pos: '50% 60%', say: 'Everyone is in there somewhere.' }]
 export const RANKS = ['Supreme', 'Legendary', 'Epic', 'Rare', 'Common']
 // cards that are the same person: a crew can only hold one of them, and either one counts for team-ups
-const SAME = { luffy2: 'luffy1', sogeking1: 'usopp1', robin2: 'robin1', zoro2: 'zoro1', ace2: 'ace1', luffy3: 'luffy1', buggy2: 'buggy1', garp2: 'garp1', blackbeard2: 'blackbeard1', sanji2: 'sanji1', jinbe2: 'jinbe1', law2: 'law1', nami2: 'nami1', smoker2: 'smoker1', chopper2: 'chopper1', usopp2: 'usopp1', luffy4: 'luffy1', zoro3: 'zoro1', robin3: 'robin1' }
+const SAME = { luffy5: 'luffy1', luffy2: 'luffy1', sogeking1: 'usopp1', robin2: 'robin1', zoro2: 'zoro1', ace2: 'ace1', luffy3: 'luffy1', buggy2: 'buggy1', garp2: 'garp1', blackbeard2: 'blackbeard1', sanji2: 'sanji1', jinbe2: 'jinbe1', law2: 'law1', nami2: 'nami1', smoker2: 'smoker1', chopper2: 'chopper1', usopp2: 'usopp1', luffy4: 'luffy1', zoro3: 'zoro1', robin3: 'robin1' }
 // the brothers are two people on one card: they block both, and count as both
 export const person = k => SAME[k] || k, people = k => k === 'brothers1' ? ['ace1', 'luffy1'] : [person(k)], same = (a, b) => people(a).some(p => people(b).includes(p))
 // a transformation is not a card of its own: it borrows everything else from the card it belongs to

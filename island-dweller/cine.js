@@ -1,10 +1,10 @@
 // Cinematics: studio-style cutscenes made of shots. Layered parallax camera, depth of field, rim light, eye close-ups,
 // title slams, versus splits, impact frames, film grain, lens flares, letterbox. Tap = next shot, Skip / Esc = leave.
 // Shot: { t: 'place'|'hero'|'eyes'|'title'|'vs'|'hit', k, c (light colour), cam, fx, say: [who, line], len, ... }
-import * as PZ from './poses.js?v=6b247c08'
-import { card } from './roster.js?v=6b247c08'
-import { did } from './world.js?v=6b247c08'
-import { active } from './crew.js?v=6b247c08'
+import * as PZ from './poses.js?v=6b248126'
+import { card } from './roster.js?v=6b248126'
+import { did } from './world.js?v=6b248126'
+import { active } from './crew.js?v=6b248126'
 const nm = k => card(k)?.name || k, cap = () => nm(active().filter(Boolean)[0]) || 'Captain'
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 const M = (r, m, d) => ({ r, m, d })
@@ -86,6 +86,28 @@ export const CINE = {
     { t: 'sil', e: 'mom', c: '#ff5aa8', say: ['', 'On Whole Cake Island, somebody tells Big Mom where her weapon went. Nobody tells her twice.'], len: 4.8 },
     { t: 'hero', k: ment(), c: '#ffe2b0', cam: 'in', fx: 'dust', say: [ment(), M('Kaido. He tried to join Roger as a boy. Never forgave any of us.', 'Kaido. I would not have.', 'Kaido wants war. Prove him wrong.')[ment() === 'rayleigh1' ? 'r' : ment() === 'mihawk1' ? 'm' : 'd']], len: 5.4 },
     { t: 'title', a: 'BIG MOM IS COMING', b: 'Part 2', c: '#ff5aa8', len: 4 }],
+  ts_dress: () => [
+    { t: 'place', k: 'rebecca1', a: 'DRESSROSA', b: 'Flowers · Toys · A king who smiles too much', fx: 'dust', c: '#ff8ac8', len: 4.4 },
+    { t: 'hero', k: 'rebecca1', c: '#9fffd0', cam: 'right', fx: 'wind', say: ['rebecca1', 'I have never lost a fight. I have never hurt anyone either.'], len: 4.8 },
+    { t: 'eyes', k: 'doflamingo1', c: '#ff5aa8', say: ['doflamingo1', 'Fufufu. Welcome to my country. Do not touch the toys.'], len: 4.2 },
+    { t: 'title', a: 'THE COLOSSEUM', b: 'The prize is a Devil Fruit · The fruit was Ace\'s', c: '#ffcf5a', len: 3.8 }],
+  ts_cage: () => [
+    { t: 'hero', k: 'doflamingo1', c: '#ff5aa8', cam: 'up', fx: 'slash', say: ['doflamingo1', 'Fufufufu! Nobody leaves. Nobody hides. Birdcage!'], len: 5 },
+    { t: 'place', k: 'doflamingo1', a: 'THE BIRDCAGE', b: 'Strings from the sky · Closing in', fx: 'rain', c: '#ffffff', len: 4.2 },
+    { t: 'hit', k: 'doflamingo1', c: '#ff3a8a', word: 'GAME ON', len: 2.6 }],
+  ts_sabo: () => [
+    { t: 'eyes', k: 'sabo1', c: '#ffb04a', say: ['sabo1', 'This was my brother\'s. Nobody else is eating it.'], len: 4 },
+    { t: 'hero', k: 'sabo1', c: '#ff8a3a', cam: 'in', fx: 'embers', say: ['sabo1', 'Flame Emperor!'], len: 4.8 },
+    { t: 'hit', k: 'sabo1', c: '#ff6a1a', word: 'FIRE FIST', len: 2.6 }],
+  ts_gear4: () => [
+    { t: 'vs', k: ['luffy5', 'doflamingo1'], c: '#ff3a3a', say: ['', 'The top of the mountain. Ten minutes until the cage closes.'], len: 4.6 },
+    { t: 'hero', k: 'luffy5', c: '#ff4a4a', cam: 'up', fx: 'haki', say: ['luffy5', 'Gear... FOURTH!'], len: 4.8 },
+    { t: 'hit', k: 'luffy5', c: '#ff2a2a', word: 'BOUNDMAN', len: 2.6 }],
+  ts_fleet: () => [
+    { t: 'place', k: 'luffy5', a: 'THE GRAND FLEET', b: 'Seven crews · One drink · No bosses', fx: 'wind', c: '#ffcf5a', len: 4.4 },
+    { t: 'hero', k: active().filter(Boolean)[0] || 'luffy5', c: '#ffcf5a', cam: 'out', fx: 'embers', say: ['', `Seven captains raise their cups to ${cap()}.`], len: 4.8 },
+    { t: 'hero', k: 'fujitora1', c: '#d0b0ff', cam: 'in', fx: 'dust', say: ['fujitora1', 'The dice said go. Do not make me roll them twice.'], len: 4.6 },
+    { t: 'title', a: 'DRESSROSA IS FREE', b: 'The Emperors are watching', c: '#ff5aa8', len: 4 }],
   ts_defy: () => [
     { t: 'vs', k: [{ e: 'mom' }, { e: 'kaido' }], c: '#ff3a3a', say: ['', 'Two Emperors read the same newspaper that morning.'], len: 4.6 },
     { t: 'hero', k: active().filter(Boolean)[0] || 'luffy4', c: '#ffcf5a', cam: 'up', fx: 'embers', say: ['', `${cap()} said no to both of them. On the same night. In front of witnesses.`], len: 5.2 },
@@ -95,7 +117,7 @@ export const CINE = {
 export const has = id => id in CINE
 
 // ---- images
-const SRC = k => ({ a: `art/${k}.webp?v=6b247c08`, m: `art/m_${k}.webp?v=6b247c08` }), cache = {}
+const SRC = k => ({ a: `art/${k}.webp?v=6b248126`, m: `art/m_${k}.webp?v=6b248126` }), cache = {}
 const img = s => cache[s] ??= new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = s })
 const keysOf = shots => [...new Set(shots.flatMap(s => [s.k].flat()).filter(k => typeof k === 'string'))]
 export const prep = async id => { const S = CINE[id]?.(); if (!S) return; await Promise.all(keysOf(S).flatMap(k => [img(SRC(k).a), img(SRC(k).m)])) }

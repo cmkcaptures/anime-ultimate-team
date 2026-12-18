@@ -80,5 +80,12 @@ export const POSE = {
   usopp2: { face: [.27, .12, .15], focus: [.45, .45, .85], dir: 'l' },
   shirahoshi1: { face: [.35, .32, .3], focus: [.45, .45, .9], dir: 'l' },
   caribou1: { face: [.48, .26, .16], focus: [.5, .45, .8], dir: 'l' },
+  luffy5: { face: [.4, .2, .18], focus: [.5, .45, .85], dir: 'r' },
+  doflamingo1: { face: [.45, .2, .16], focus: [.5, .45, .85], dir: 'l' },
+  sabo1: { face: [.52, .3, .14], focus: [.5, .45, .85], dir: 'l' },
+  fujitora1: { face: [.4, .35, .16], focus: [.5, .45, .85], dir: 'l' },
+  trebol1: { face: [.42, .2, .14], focus: [.5, .45, .85], dir: 'r' },
+  rebecca1: { face: [.72, .17, .16], focus: [.6, .45, .85], dir: 'l' },
+  sugar1: { face: [.5, .3, .25], focus: [.5, .5, .85], dir: 'l' },
   tashigi1: { face: [.54, .18, .15], focus: [.5, .45, .8], dir: 'l' },
 }

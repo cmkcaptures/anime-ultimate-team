@@ -1,7 +1,7 @@
 // The rules of a fight, with no drawing in it. Each action returns a list of events the screen plays back one at a time.
-import { CARDS, card } from './roster.js?v=6b247c08'
-import { KITS, BASE } from './kits.js?v=6b247c08'
-import { linked } from './links.js?v=6b247c08'
+import { CARDS, card } from './roster.js?v=6b248126'
+import { KITS, BASE } from './kits.js?v=6b248126'
+import { linked } from './links.js?v=6b248126'
 const BEATS = { red: 'yellow', yellow: 'purple', purple: 'green', green: 'blue', blue: 'red' }
 export const edge = (a, b) => BEATS[a] === b ? 1.2 : BEATS[b] === a ? .85 : 1
 const CREW = { Pirates: 'pow', Marines: 'def', Revolutionaries: 'tec' } // 2 / 4 / 6 from one side
@@ -206,6 +206,10 @@ export function begin(S) { const i = S.turn, T = S.t[i], u = act(S, i); T.turns+
     if (S.rule === 'pacifist' && T.turns % 3 === 0 && u.hp > 0) { strikeAt(S, 1, u, 1, { n: 'Laser', fx: 'light' }, 'ball'); fallen(S, 0); if (S.need !== null || S.over !== null) return }
     if ((S.rule === 'buddha' || S.rule === 'sengoku1') && !u.gold && u.k === 'sengoku1') { u.gold = 1; say(S, 'sig', { i, k: u.k, text: 'Great Buddha!' }) }
     if ((S.rule === 'hody1' || S.rule === 'noah') && T.turns % 3 === 0 && u.hp > 0 && (u.roid | 0) < 4) { u.roid = (u.roid | 0) + 1; say(S, 'note', { i, good: 1, text: `Steroid ${u.roid}` }) }
+    if (S.rule === 'toy' && four && me.hp > 0) { me.stun = 1; say(S, 'note', { i: 0, text: 'Turned into a toy' }) }
+    if (S.rule === 'doflamingo1' && four && me.hp > 0) { me.stun = 1; say(S, 'note', { i: 0, text: 'Parasite' }) }
+    if ((S.rule === 'cage' || S.rule === 'doflamingo1') && T.turns % 3 === 0) { let n = 0; for (const q of S.t[0].u) if (q.hp > 1 && !walled(S, 0, q)) { n++; q.hp = Math.max(1, q.hp - Math.round(q.max * .06)) } if (n) say(S, 'note', { i: 0, text: 'The cage closes in' }) }
+    if (S.rule === 'meteor' && four) { let n = 0; for (const q of S.t[0].u) if (q.hp > 1 && !walled(S, 0, q)) { n++; q.hp = Math.max(1, q.hp - Math.round(q.max * .08)) } if (n) say(S, 'note', { i: 0, text: 'Meteor' }) }
     if ((S.rule === 'caesar1' || S.rule === 'gas') && T.turns % 3 === 0) { let n = 0; for (const q of S.t[0].u) if (q.hp > 1 && !walled(S, 0, q)) { n++; q.hp = Math.max(1, q.hp - Math.round(q.max * .07)) } if (n) say(S, 'note', { i: 0, text: 'Shinokuni' }) }
     if ((S.rule === 'buddha' || S.rule === 'sengoku1') && T.turns % 3 === 0) { let n = 0; for (const q of S.t[0].u) if (q !== me && q.hp > 1 && !walled(S, 0, q)) { n++; q.hp = Math.max(1, q.hp - Math.round(q.max * .06)) } if (n) say(S, 'note', { i: 0, text: 'Shockwave' }) }
     if ((S.rule === 'taunt' && T.turns % 3 === 0 || S.rule === 'akainu1' && four) && me.hp > 0) { me.mag = Math.min(3, (me.mag || 0) + 1); me.magd = Math.round(u.pow * .13); say(S, 'note', { i: 0, text: `Magma ${me.mag} of 3` }) }
@@ -217,7 +221,7 @@ export function begin(S) { const i = S.turn, T = S.t[i], u = act(S, i); T.turns+
     if (S.rule === 'shanks1' && four && me.hp > 0) { me.buffs.push({ pow: -.15, t: 2, bad: 1 }); say(S, 'haki', { i, h: 'conq' }) }
     if (S.rule === 'rayleigh1' && T.turns % 3 === 0) { u.dodge = 1; say(S, 'note', { i, good: 1, text: 'Ready to dodge' }) }
     if (S.rule === 'kid1' && T.turns % 3 === 0) { u.scrap = Math.min(5, (u.scrap || 0) + 2); u.shield = Math.max(u.shield, Math.round(u.pow)); say(S, 'note', { i, good: 1, text: 'More scrap' }) }
-    { const last = { stall: 7, taunt: 7, plaza: 12, stand: 8, chase: 7, sub: 6, enough: 5 }[S.rule]; if (last && T.turns > last) { S.over = 0; say(S, 'note', { i: 0, good: 1, text: 'You held!' }); say(S, 'over', { win: 0 }); return } const late = S.rule === 'walls' ? 10 : S.rule === 'fate' ? 4 + S.help : 0; if (late && T.turns > late) { S.over = 1; say(S, 'note', { i: 0, text: S.rule === 'fate' ? 'Too late' : 'The ice is gone' }); say(S, 'over', { win: 1 }); return } if (late && T.turns > late - 3) say(S, 'note', { i: 0, text: T.turns === late ? 'Last turn' : `${late - T.turns + 1} turns left` }) }
+    { const last = { stall: 7, meteor: 8, taunt: 7, plaza: 12, stand: 8, chase: 7, sub: 6, enough: 5 }[S.rule]; if (last && T.turns > last) { S.over = 0; say(S, 'note', { i: 0, good: 1, text: 'You held!' }); say(S, 'over', { win: 0 }); return } const late = S.rule === 'walls' ? 10 : S.rule === 'fate' ? 4 + S.help : 0; if (late && T.turns > late) { S.over = 1; say(S, 'note', { i: 0, text: S.rule === 'fate' ? 'Too late' : 'The ice is gone' }); say(S, 'over', { win: 1 }); return } if (late && T.turns > late - 3) say(S, 'note', { i: 0, text: T.turns === late ? 'Last turn' : `${late - T.turns + 1} turns left` }) }
     if (S.rule === 'bay' && T.turns > 11) { S.over = 0; say(S, 'note', { i: 0, good: 1, text: 'The ships are here!' }); say(S, 'over', { win: 0 }); return }
     if (S.rule === 'kizaru1') T.st = Math.min(10, T.st + 1)
     if (S.rule === 'hancock1' && four && !rub(me.k) && me.hp > 0) { me.stone = me.stun = 1; say(S, 'note', { i: 0, text: 'Turned to stone' }) }

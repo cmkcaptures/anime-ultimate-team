@@ -1,7 +1,7 @@
 // Dead Zone and Endless Grand Line. Both read your story: who you saved, who you met, what you did.
-import { did } from './world.js?v=6b247c08'
-import { sideOpen } from './side.js?v=6b247c08'
-import { ISLANDS, won as wonAt } from './story.js?v=6b247c08'
+import { did } from './world.js?v=6b248126'
+import { sideOpen } from './side.js?v=6b248126'
+import { ISLANDS, won as wonAt } from './story.js?v=6b248126'
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem('id_' + k)) ?? d } catch { return d } }, write = (k, v) => { try { localStorage.setItem('id_' + k, JSON.stringify(v)) } catch { } }
 
 // ---- Dead Zone: one boss at full strength. Every one has a rule that hurts and one thing that hurts them
@@ -22,10 +22,14 @@ export const DZ = [
   { k: 'blackbeard2', n: 'Two powers', bg: 'ruin', r: 'blackbeard2', s: 1.15, open: () => did('survivor'), lock: 'Finish the Marineford story as the one who survived',
     rule: 'Every three turns he shuts off a Devil Fruit, and the darkness hurts your whole crew.', weak: { h: 'arm', v: .25, t: 'Fighters with Armament Haki do 25% more. Haki hits the man, not the dark.' },
     story: () => did('saved') ? { perk: { dmg: .1 }, t: 'He wanted Ace dead. You stopped it. Your crew hits 10% harder.' } : { boost: 1.05, t: 'He thinks the world is his now, and hits 5% harder.' },
-    pre: [['blackbeard2', 'Zehahaha! Dark AND quakes! Bring your best, I have room for all of it!']], post: [['blackbeard2', 'Ow! OW! Fine! Dreams never end, but this one is on pause!']] }]
+    pre: [['blackbeard2', 'Zehahaha! Dark AND quakes! Bring your best, I have room for all of it!']], post: [['blackbeard2', 'Ow! OW! Fine! Dreams never end, but this one is on pause!']] },
+  { k: 'doflamingo1', n: 'The Heavenly Demon', bg: 'high', r: 'doflamingo1', s: 1.2, open: () => sideOpen(), lock: 'Finish A Straw Hat Falls at Marineford',
+    rule: 'Every three turns the Birdcage cuts your whole crew, and every four his strings take over your fighter for a turn.', weak: { c: 'red', v: .25, t: 'Red fighters do 25% more. Fire burns through string.' },
+    story: () => did('kaido') ? { boost: 1.05, t: 'You sold Caesar to Kaido. Doflamingo got paid twice for that, and hits 5% harder.' } : did('mom') ? { perk: { dmg: .08 }, t: 'You gave his scientist to Big Mom. He lost his best customer. Your crew hits 8% harder.' } : { gauge: 30, t: 'You told two Emperors no. Saying no to a king is easy now: your captain starts with some of an Ultimate.' },
+    pre: [['doflamingo1', 'Fufufu! Justice? Piracy? Whoever wins decides. So let us decide.']], post: [['doflamingo1', 'Fufu... fufufu. Enjoy it. The world is about to get much worse.']] }]
 // Dead Zone roles: a boss hits 35% harder and takes 20% less for every role your six are missing
-export const ROLES = { heal: { n: 'Healer', k: ['chopper2', 'chopper1', 'marco1', 'ivankov1', 'brook1', 'bonney1', 'jinbe1'] }, dis: { n: 'Disrupter', k: ['monet1', 'robin3', 'usopp2', 'jinbe2', 'law2', 'smoker1', 'sengoku1', 'hawkins1', 'bonclay1', 'usopp1', 'sogeking1', 'apoo1', 'robin1', 'buggy1', 'garp2', 'kuma1'] }, sup: { n: 'Support', k: ['caesar1', 'shirahoshi1', 'law2', 'nami2', 'nami1', 'vivi1', 'law1', 'dragon1', 'rayleigh1', 'shanks1', 'buggy2', 'bege1', 'robin2'] } }
-export const NEED = { hody1: ['heal', 'dis', 'sup'], caesar1: ['heal', 'dis', 'sup'], akainu1: ['heal', 'sup'], whitebeard1: ['dis', 'sup'], magellan1: ['heal', 'sup'], blackbeard2: ['heal', 'dis', 'sup'] }
+export const ROLES = { heal: { n: 'Healer', k: ['chopper2', 'chopper1', 'marco1', 'ivankov1', 'brook1', 'bonney1', 'jinbe1'] }, dis: { n: 'Disrupter', k: ['sugar1', 'trebol1', 'doflamingo1', 'monet1', 'robin3', 'usopp2', 'jinbe2', 'law2', 'smoker1', 'sengoku1', 'hawkins1', 'bonclay1', 'usopp1', 'sogeking1', 'apoo1', 'robin1', 'buggy1', 'garp2', 'kuma1'] }, sup: { n: 'Support', k: ['fujitora1', 'caesar1', 'shirahoshi1', 'law2', 'nami2', 'nami1', 'vivi1', 'law1', 'dragon1', 'rayleigh1', 'shanks1', 'buggy2', 'bege1', 'robin2'] } }
+export const NEED = { doflamingo1: ['heal', 'sup'], hody1: ['heal', 'dis', 'sup'], caesar1: ['heal', 'dis', 'sup'], akainu1: ['heal', 'sup'], whitebeard1: ['dis', 'sup'], magellan1: ['heal', 'sup'], blackbeard2: ['heal', 'dis', 'sup'] }
 export const missing = (k, crew) => (NEED[k] || []).filter(r => !crew.some(c => ROLES[r].k.includes(c)))
 DZ.push(
   { k: 'hody1', n: 'Every pill in the bottle', bg: 'deep', r: 'hody1', s: 2.13, pen: .5, open: () => [0, 1, 2].some(l => wonAt(75, l)), lock: 'Finish The Ark Noah on Fish-Man Island',
