@@ -1,115 +1,107 @@
-@import url('https://fonts.googleapis.com/css2?family=Bangers&display=swap');
-.sm { --ink: #0b0b10; --paper: #f3e9cf; --cf: 'Bangers', Impact, 'Arial Black', sans-serif; position: fixed; inset: 0; z-index: 900; background: var(--ink); overflow: hidden; font-family: var(--cf); color: #fff; user-select: none }
-.sm .ht { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle, rgba(0,0,0,.38) 1.3px, transparent 1.8px) 0 0/9px 9px; mix-blend-mode: multiply }
-.sm .ht.dk { background: radial-gradient(circle, rgba(255,255,255,.12) 1.3px, transparent 1.8px) 0 0/9px 9px; mix-blend-mode: screen }
-.sm .ht.lt { opacity: .35 }
-.sm-hint { position: absolute; right: 24px; bottom: 18px; font: 800 .7rem var(--ui, sans-serif); letter-spacing: .2em; color: rgba(255,255,255,.45); z-index: 5 }
-.sm.done .sm-hint { display: none }
+.cs { --gold: #e8c46a; position: fixed; inset: 0; z-index: 900; background: radial-gradient(ellipse at 50% 60%, #14111c, #050407 70%); overflow: hidden; color: #fff; font-family: var(--disp); user-select: none }
+.cs[data-r="SR"] { background: radial-gradient(ellipse at 50% 60%, #1c1030, #050407 70%) }
+.cs[data-r="SSR"] { background: radial-gradient(ellipse at 50% 60%, #2a1f08, #050407 70%) }
+.cs[data-r="LR"] { background: radial-gradient(ellipse at 50% 60%, #2a0f24, #050407 70%) }
+.cs-hint { position: absolute; right: 26px; bottom: 20px; font: 600 .68rem var(--ui); letter-spacing: .3em; color: rgba(255,255,255,.35) }
+.cs.done .cs-hint { display: none }
+.cs-stage { position: absolute; inset: 0; transition: transform 2.4s cubic-bezier(.2,.6,.2,1) }
+.cs.s2 .cs-stage { transform: scale(1.12) }
+.cs-dust i { position: absolute; left: var(--x); bottom: -10px; width: var(--s); height: var(--s); border-radius: 50%; background: var(--gold); box-shadow: 0 0 6px var(--gold); opacity: .7; animation: rise var(--d) linear var(--dl) infinite }
+@keyframes rise { to { transform: translateY(-110vh) translateX(30px); opacity: 0 } }
+.cs-beam { position: absolute; left: 50%; top: -10%; width: 340px; height: 120%; transform: translateX(-50%) scaleX(0); background: linear-gradient(90deg, transparent, rgba(255,240,200,.08) 30%, rgba(255,245,220,.22) 50%, rgba(255,240,200,.08) 70%, transparent); filter: blur(4px); transition: transform .8s cubic-bezier(.2,.8,.2,1) }
+.cs.s1 .cs-beam { transform: translateX(-50%) scaleX(1) }
+.cs-floor { position: absolute; left: 50%; bottom: 8%; width: 60vw; height: 90px; transform: translateX(-50%); background: radial-gradient(ellipse, color-mix(in srgb, var(--gc, #e8c46a) 40%, transparent), transparent 70%); opacity: .7 }
+.cs-lic { --gc: #7fb4ff; position: absolute; left: 50%; top: 50%; width: 230px; aspect-ratio: 5 / 7; transform: translate(-50%, -160%) rotateY(0); opacity: 0; transition: transform 1.3s cubic-bezier(.15,.85,.25,1), opacity .5s; perspective: 800px }
+.cs.s1 .cs-lic { transform: translate(-50%, -54%); opacity: 1 }
+.cs-lic .face { position: absolute; inset: 0; border-radius: 6px; background: linear-gradient(155deg, #23202c, #0c0b10 55%, #1a1720); border: 1px solid rgba(232,196,106,.55); display: grid; place-content: center; text-align: center; gap: 6px; overflow: hidden; animation: hover 3s ease-in-out infinite }
+.cs-lic .face::before { content: ''; position: absolute; inset: 10px; border: 1px solid rgba(232,196,106,.25); border-radius: 3px }
+.cs-lic .emb, .csc .emb { width: 92px; height: 104px; margin: 0 auto 8px; background: url(art/you.webp) center/170% no-repeat; clip-path: polygon(50% 0, 100% 14%, 100% 58%, 50% 100%, 0 58%, 0 14%); filter: drop-shadow(0 0 10px rgba(232,196,106,.6)) }
+.cs-lic b { font-size: 1.1rem; letter-spacing: .18em; color: var(--gold) }
+.cs-lic small { font: 600 .55rem var(--ui); letter-spacing: .28em; color: rgba(255,255,255,.45) }
+@keyframes hover { 50% { transform: translateY(-8px) } }
+.cs-lic .edge { position: absolute; inset: -2px; border-radius: 8px; box-shadow: 0 0 0 2px var(--gc), 0 0 30px 4px var(--gc), 0 0 120px 10px color-mix(in srgb, var(--gc) 50%, transparent); opacity: 0; transition: opacity .3s, box-shadow .3s; animation: hover 3s ease-in-out infinite; pointer-events: none }
+.cs.s2 .cs-lic .edge { opacity: 1 }
+.cs[data-r="LR"] .cs-lic .edge { box-shadow: 0 0 0 2px #fff, 0 0 40px 8px #ff5fd2, 0 0 140px 30px #5fc8ff; animation: hover 3s ease-in-out infinite, hue 1.2s linear infinite }
+@keyframes hue { to { filter: hue-rotate(360deg) } }
+.cs-lic.pulse .face { animation: hover 3s ease-in-out infinite, flashf .45s }
+@keyframes flashf { 0% { filter: brightness(2.6) } 100% { filter: none } }
+.cs-lic .cracks { position: absolute; inset: 0; pointer-events: none; opacity: 0; background:
+  linear-gradient(62deg, transparent 49.4%, var(--gc) 49.6% 50.2%, transparent 50.4%) 0 0/100% 60% no-repeat,
+  linear-gradient(-48deg, transparent 49.4%, var(--gc) 49.6% 50.2%, transparent 50.4%) 0 100%/70% 55% no-repeat,
+  linear-gradient(15deg, transparent 49.5%, #fff 49.7% 50.1%, transparent 50.3%) 100% 40%/60% 40% no-repeat; filter: drop-shadow(0 0 4px var(--gc)); transition: opacity .2s }
+.cs-lic[data-lv="1"] .cracks { opacity: .5 } .cs-lic[data-lv="2"] .cracks, .cs-lic[data-lv="3"] .cracks { opacity: 1 }
+.cs-lic .sweep, .csc .sweep { position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.35) 50%, transparent 65%); transform: translateX(-120%); animation: sweep 2.6s ease-in-out infinite; pointer-events: none; mix-blend-mode: overlay }
+@keyframes sweep { 60%, 100% { transform: translateX(120%) } }
+.cs-lic.break { animation: brk .5s forwards }
+@keyframes brk { 30% { transform: translate(-50%, -54%) scale(1.08) } 100% { transform: translate(-50%, -54%) scale(1.5); opacity: 0; filter: brightness(4) } }
+.cs-cap { position: absolute; left: 0; right: 0; bottom: 11%; text-align: center; opacity: 0; transition: opacity .6s .9s }
+.cs.s1 .cs-cap { opacity: 1 }
+.cs-cap small { display: block; font: 700 .7rem var(--ui); letter-spacing: .5em; color: var(--gc, var(--gold)); margin-bottom: 6px }
+.cs-cap b { font-size: 1.6rem; letter-spacing: .32em; font-style: italic; text-shadow: 0 0 20px rgba(0,0,0,.8) }
+.cs-cap.on { animation: capIn .5s cubic-bezier(.2,.8,.2,1) }
+@keyframes capIn { from { opacity: 0; letter-spacing: .7em } }
+.cs-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 5 }
+.cs-flash.on { animation: fl .6s forwards }
+@keyframes fl { 0% { opacity: 0 } 15% { opacity: 1 } 100% { opacity: 0 } }
 
-/* 1. comic page */
-.sm-page { position: absolute; inset: 0; background: var(--paper); display: grid; grid-template: 46% 54% / 58% 42%; gap: 14px; padding: 14px; transition: transform .55s cubic-bezier(.6,0,.4,1), filter .55s; transform-origin: 50% 78% }
-.sm-page::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle, rgba(200,60,40,.18) 1.4px, transparent 2px) 0 0/11px 11px }
-.sm-page.zoom { transform: scale(3.2); filter: brightness(.6) }
-.pn { position: relative; border: 5px solid var(--ink); overflow: hidden; background: #222; opacity: 0; box-shadow: 6px 6px 0 var(--ink) }
-.pn.in { animation: pnIn .42s cubic-bezier(.2,1.5,.4,1) forwards }
-.p1 { clip-path: polygon(0 0, 100% 0, 96% 100%, 0 100%); --fx: -120px }
-.p2 { clip-path: polygon(4% 0, 100% 0, 100% 100%, 0 100%); --fx: 120px }
-.p3 { grid-column: 1 / -1; background: #08060c; --fx: 0px; --fy: 140px }
-@keyframes pnIn { from { opacity: 0; transform: translate(var(--fx, 0), var(--fy, 0)) rotate(-3deg) scale(1.15) } to { opacity: 1; transform: none } }
-.pn .img { position: absolute; inset: 0; background-size: cover; background-position: center 25%; filter: grayscale(1) contrast(1.5) sepia(.5) hue-rotate(-20deg) saturate(2.2) }
-.p1 .img { animation: pan 6s linear forwards }
-.pn .img.you { filter: none; background-size: contain; background-repeat: no-repeat; background-color: #f6c21c; background-position: 30% 50% }
-@keyframes pan { to { transform: scale(1.12) translateX(-3%) } }
-.pn .cap { position: absolute; left: 14px; top: 14px; background: #fff8dc; color: var(--ink); border: 3px solid var(--ink); padding: 6px 14px; font-size: 1.4rem; letter-spacing: .04em; box-shadow: 4px 4px 0 var(--ink); transform: rotate(-1.5deg) }
-.pn .cap.y { background: #ffd23f; top: auto; bottom: 14px; left: 50%; transform: translateX(-50%) rotate(-1deg) }
-.bub { position: absolute; right: 18px; top: 22px; max-width: 62%; background: #fff; color: var(--ink); border: 4px solid var(--ink); border-radius: 50% / 42%; padding: 22px 26px; font-size: 1.45rem; line-height: 1.05; text-align: center }
-.bub::after { content: ''; position: absolute; left: 22%; bottom: -26px; border: 14px solid transparent; border-top: 20px solid var(--ink); transform: skewX(-25deg) }
-.p3 .door { position: absolute; top: 8%; bottom: 0; width: 18%; background: linear-gradient(90deg, #2a2230, #15111b); border: 4px solid var(--ink) }
-.p3 .door.l { right: 50% } .p3 .door.r { left: 50% }
-.p3 .crack, .sm-ch .crack { position: absolute; left: 50%; top: 8%; bottom: 0; width: 4px; transform: translateX(-50%); background: var(--dc); box-shadow: 0 0 18px 6px var(--dc), 0 0 60px 20px var(--dc) }
-
-/* 2. charge */
-.sm-ch { --gap: 6px; position: absolute; inset: 0; background: #07050b; animation: fadeIn .25s }
-.sm-ch .lines { position: absolute; inset: -40%; background: repeating-conic-gradient(from 0deg, var(--dc) 0 1.2deg, transparent 1.2deg 7deg); -webkit-mask: radial-gradient(circle, transparent 18%, #000 60%); mask: radial-gradient(circle, transparent 18%, #000 60%); opacity: .55; animation: spin 14s linear infinite }
-.sm-ch .glow { position: absolute; inset: 0; background: radial-gradient(ellipse 30% 60% at 50% 55%, var(--dc), transparent 70%); opacity: .55; transition: background .2s }
-.sm-ch .door { position: absolute; top: 4%; bottom: -2%; width: 36%; border: 8px solid #000; background: linear-gradient(90deg, #2b2233, #120e18); transition: transform .25s cubic-bezier(.3,1.6,.5,1) }
-.sm-ch .door::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle, rgba(255,255,255,.08) 1.4px, transparent 2px) 0 0/10px 10px }
-.sm-ch .door.l { right: 50%; transform: translateX(calc(var(--gap) / -2)) }
-.sm-ch .door.r { left: 50%; transform: translateX(calc(var(--gap) / 2)) }
-.sm-ch .crack { top: 4%; bottom: 0; width: var(--gap); transition: width .25s cubic-bezier(.3,1.6,.5,1) }
-.sm-ch[data-r="LR"] { --dc: #fff }
-.sm-ch[data-r="LR"] .crack { background: linear-gradient(180deg, #ff4d6d, #ffd23f, #4dff88, #4dc3ff, #c77dff); box-shadow: 0 0 30px 10px #fff, 0 0 120px 40px #ff9cf0 }
-.sm-ch[data-r="LR"] .lines { background: repeating-conic-gradient(from 0deg, #ff4d6d 0 1.2deg, transparent 1.2deg 4deg, #4dc3ff 4deg 5.2deg, transparent 5.2deg 8deg, #ffd23f 8deg 9.2deg, transparent 9.2deg 12deg); opacity: .8; animation-duration: 4s }
-.sm-ch.kick { animation: kick .35s }
-@keyframes kick { 0% { filter: brightness(3) } 100% { filter: none } }
-.sm-ch.open .door.l { transform: translateX(-120%) rotate(-8deg); transition: transform .4s cubic-bezier(.6,0,.9,.4) }
-.sm-ch.open .door.r { transform: translateX(120%) rotate(8deg); transition: transform .4s cubic-bezier(.6,0,.9,.4) }
-.sm-ch.open .crack { width: 140%; transition: width .35s ease-in }
-.bubs { position: absolute; inset: 0; pointer-events: none }
-.ono { position: absolute; font-size: clamp(3rem, 8vw, 7rem); letter-spacing: .03em; color: var(--wc); -webkit-text-stroke: 4px #000; paint-order: stroke fill; text-shadow: 6px 6px 0 #000; transform: rotate(var(--rot)); animation: ono .35s cubic-bezier(.2,1.8,.4,1) both }
-.ono.o0 { left: 8%; top: 12% } .ono.o1 { right: 7%; top: 20% } .ono.o2 { left: 6%; bottom: 18% } .ono.o3 { right: 5%; bottom: 14%; background: linear-gradient(90deg, #ff4d6d, #ffd23f, #4dff88, #4dc3ff, #c77dff); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(6px 6px 0 #000) }
-@keyframes ono { from { transform: rotate(var(--rot)) scale(3); opacity: 0 } to { transform: rotate(var(--rot)) scale(1); opacity: 1 } }
-.say { position: absolute; left: 50%; top: 6%; transform: translateX(-50%) rotate(-1deg); background: #fff8dc; color: #000; border: 4px solid #000; box-shadow: 5px 5px 0 #000; padding: 8px 18px; font-size: 1.6rem; white-space: nowrap; animation: fadeIn .3s }
-.sm-imp { position: absolute; inset: 0; background: #fff; animation: imp .42s forwards; z-index: 4 }
-@keyframes imp { 0% { background: #fff } 30% { background: #000; } 31% { background: #fff } 100% { opacity: 0 } }
-@keyframes spin { to { transform: rotate(360deg) } }
+/* results */
+.cs-res { position: absolute; inset: 0; animation: fadeIn .4s }
+.cs-res::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 60%, rgba(232,196,106,.06)), repeating-linear-gradient(90deg, rgba(255,255,255,.015) 0 1px, transparent 1px 80px) }
 @keyframes fadeIn { from { opacity: 0 } }
+.cs-grid { position: absolute; inset: 0; display: grid; place-content: center; grid-template-columns: repeat(5, minmax(0, 150px)); gap: 26px 20px; padding: 30px 40px 110px }
+.cs-grid.n1 { grid-template-columns: minmax(0, 250px) }
+.csc { position: relative; aspect-ratio: 5 / 7; perspective: 1000px; animation: cIn .5s calc(var(--i) * 55ms) cubic-bezier(.2,.8,.2,1) both }
+@keyframes cIn { from { opacity: 0; transform: translateY(30px) scale(.92) } }
+.csc .in { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .55s cubic-bezier(.3,1.25,.5,1) }
+.csc.flip .in { transform: rotateY(180deg) }
+.csc .bk, .csc .fr { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 5px; overflow: hidden }
+.csc .bk { background: linear-gradient(155deg, #24212d, #0b0a0f 60%); border: 1px solid rgba(232,196,106,.4); display: grid; place-content: center; box-shadow: 0 10px 30px rgba(0,0,0,.6) }
+.csc .bk .emb { width: 60px; height: 68px; margin: 0 }
+.csc.tease .bk { box-shadow: 0 0 0 2px var(--rc), 0 0 40px 6px var(--rc); animation: shk .5s }
+.csc.r-LR.tease .bk { animation: shk .5s, hue 1s linear infinite }
+@keyframes shk { 25% { transform: translateX(-3px) } 50% { transform: translateX(3px) } 75% { transform: translateX(-2px) } }
+.csc .fr { transform: rotateY(180deg); background: #15131b; box-shadow: 0 0 0 1px var(--rc), 0 12px 30px rgba(0,0,0,.6) }
+.csc.r-SSR .fr { box-shadow: 0 0 0 2px var(--rc), 0 0 26px color-mix(in srgb, var(--rc) 60%, transparent), 0 12px 30px rgba(0,0,0,.6) }
+.csc.r-LR .fr { box-shadow: 0 0 0 2px #fff, 0 0 30px #ff5fd2, 0 0 50px #5fc8ff }
+.csc .pic { position: absolute; inset: 0; background-size: cover; background-position: center 20% }
+.csc .itm { position: absolute; inset: 0; display: grid; place-items: center; font-size: 2.8rem; color: var(--rc); background: radial-gradient(circle, #24212f, #0e0d13); text-shadow: 0 0 20px var(--rc) }
+.csc .vig { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 50%, rgba(0,0,0,.92)) }
+.csc .rr { position: absolute; left: 0; top: 10px; padding: 3px 10px 3px 8px; font: 900 .72rem var(--disp); font-style: italic; letter-spacing: .08em; color: #000; background: var(--rc); clip-path: polygon(0 0, 100% 0, 88% 100%, 0 100%) }
+.csc.r-LR .rr { background: linear-gradient(90deg, #ff7ab6, #ffd76a, #7affc1, #6ad0ff) }
+.csc .tg { position: absolute; right: 8px; top: 10px; font: 800 .62rem var(--ui); letter-spacing: .1em; padding: 2px 6px; background: rgba(0,0,0,.7); border: 1px solid var(--gold); color: var(--gold) }
+.csc .tg.new { background: #d6243a; border-color: #ff6a7c; color: #fff }
+.csc .nm { position: absolute; left: 10px; right: 10px; bottom: 9px; line-height: 1.05 }
+.csc .nm b { display: block; font-size: .95rem; font-style: italic; letter-spacing: .03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.csc .nm small { font: 600 .6rem var(--ui); color: rgba(255,255,255,.55) }
+.csc .pillar { position: absolute; left: 50%; bottom: 40%; width: 120%; height: 200vh; transform: translateX(-50%) scaleX(0); transform-origin: bottom; background: linear-gradient(0deg, color-mix(in srgb, var(--rc) 55%, transparent), transparent 70%); filter: blur(10px); pointer-events: none; z-index: -1; transition: transform .5s }
+.csc.r-SSR.flip .pillar, .csc.r-LR.flip .pillar, .csc.tease .pillar { transform: translateX(-50%) scaleX(1) }
+.csc.r-LR .pillar { animation: hue 2s linear infinite }
+.cs-bar { position: absolute; left: 0; right: 0; bottom: 30px; display: flex; justify-content: center; opacity: 0; pointer-events: none; transition: opacity .4s }
+.cs.done .cs-bar { opacity: 1; pointer-events: auto }
+.cs-done { font: 900 1rem var(--disp); font-style: italic; letter-spacing: .25em; color: #120e06; background: linear-gradient(180deg, #f6dc96, #c99a3a); padding: 13px 64px; clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%); cursor: pointer; transition: filter .15s }
+.cs-done:hover { filter: brightness(1.15) }
 
-/* 3. cards */
-.sm-grid { position: absolute; inset: 0; display: grid; place-content: center; gap: 22px 18px; padding: 40px 40px 110px; background: var(--paper); grid-template-columns: repeat(5, minmax(0, 150px)) }
-.sm-grid::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle, rgba(30,30,80,.14) 1.4px, transparent 2px) 0 0/11px 11px; pointer-events: none }
-.sm-grid.n1 { grid-template-columns: minmax(0, 260px) }
-.smc { position: relative; aspect-ratio: 5 / 7; perspective: 900px; transform: rotate(var(--tilt)); animation: drop .4s calc(var(--i) * 60ms) cubic-bezier(.2,1.5,.4,1) both }
-@keyframes drop { from { opacity: 0; transform: translateY(-80px) rotate(calc(var(--tilt) * 4)) } }
-.smc .in { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .45s cubic-bezier(.3,1.4,.5,1) }
-.smc.flip .in { transform: rotateY(180deg) }
-.smc .bk, .smc .fr { position: absolute; inset: 0; backface-visibility: hidden; border: 5px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); overflow: hidden }
-.smc .bk { background: radial-gradient(circle at 50% 40%, var(--rc), #111 75%); display: grid; place-content: center; text-align: center }
-.smc .bk b { font-size: 2rem; line-height: .9; color: #ffd23f; -webkit-text-stroke: 2px #000; paint-order: stroke fill; text-shadow: 3px 3px 0 #000; transform: rotate(-6deg) }
-.smc .bk small { position: absolute; left: 8px; top: 6px; background: #fff; color: #000; padding: 0 6px; font-size: .9rem; border: 2px solid #000 }
-.smc .fr { transform: rotateY(180deg); background: #1a1622 }
-.smc .pic { position: absolute; inset: 0; background-size: cover; background-position: center 20% }
-.smc .itm { position: absolute; inset: 0; display: grid; place-items: center; font-size: 3.4rem; color: var(--rc); text-shadow: 3px 3px 0 #000; background: radial-gradient(circle, #2c2a3c, #121018) }
-.smc .rr { position: absolute; left: -4px; top: 8px; background: var(--rc); color: #000; padding: 2px 10px 0; font-size: 1.1rem; border: 3px solid var(--ink); transform: rotate(-4deg) }
-.smc.r-LR .rr { background: linear-gradient(90deg, #ff4d6d, #ffd23f, #4dff88, #4dc3ff, #c77dff) }
-.smc .tg { position: absolute; right: -6px; top: 6px; padding: 2px 8px 0; font-size: 1rem; border: 3px solid #000; transform: rotate(6deg) }
-.smc .tg.new { background: #ff2e4d; color: #fff } .smc .tg.st { background: #ffd23f; color: #000 }
-.smc .nm { position: absolute; left: 0; right: 0; bottom: 0; background: #fff8dc; color: #000; border-top: 4px solid var(--ink); padding: 4px 8px 3px; line-height: 1 }
-.smc .nm b { display: block; font-size: 1.25rem; letter-spacing: .03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
-.smc .nm small { font: 700 .62rem var(--ui, sans-serif); opacity: .7 }
-.smc .pow { position: absolute; left: 50%; top: 50%; z-index: 3; font-size: 2.6rem; color: #ffd23f; -webkit-text-stroke: 3px #000; paint-order: stroke fill; text-shadow: 4px 4px 0 #000; pointer-events: none; opacity: 0; transform: translate(-50%, -50%) rotate(-12deg) scale(3) }
-.smc.flip .pow { animation: pow .7s .2s cubic-bezier(.2,1.8,.4,1) forwards }
-@keyframes pow { 0% { opacity: 0 } 25% { opacity: 1; transform: translate(-50%, -50%) rotate(-12deg) scale(1) } 75% { opacity: 1 } 100% { opacity: 0; transform: translate(-50%, -90%) rotate(-12deg) scale(1.1) } }
-.smc.r-SSR::before, .smc.r-LR::before { content: ''; position: absolute; inset: -34%; z-index: -1; background: var(--rc); clip-path: polygon(50% 0, 60% 30%, 95% 12%, 72% 42%, 100% 55%, 70% 62%, 85% 95%, 55% 72%, 40% 100%, 36% 70%, 5% 88%, 26% 58%, 0 42%, 30% 36%, 14% 6%, 42% 28%); opacity: 0; transition: opacity .3s .2s; animation: spin 12s linear infinite }
-.smc.r-LR::before { background: conic-gradient(#ff4d6d, #ffd23f, #4dff88, #4dc3ff, #c77dff, #ff4d6d) }
-.smc.flip.r-SSR::before, .smc.flip.r-LR::before { opacity: 1 }
-.sm-bar { position: absolute; left: 0; right: 0; bottom: 26px; display: flex; justify-content: center; opacity: 0; pointer-events: none; transition: opacity .3s }
-.sm.done .sm-bar { opacity: 1; pointer-events: auto }
-.sm-done { font: 2rem var(--cf); letter-spacing: .08em; color: #000; background: #ffd23f; border: 5px solid #000; box-shadow: 6px 6px 0 #000; padding: 6px 54px 2px; transform: rotate(-1.5deg); cursor: pointer }
-.sm-done:hover { background: #fff; transform: rotate(-1.5deg) translate(-2px,-2px); box-shadow: 8px 8px 0 #000 }
-
-/* 4. splash page */
-.sm-sp { position: absolute; inset: 0; z-index: 6; background: #0b0b10; overflow: hidden }
-.sm-sp .rays { position: absolute; inset: -50%; background: repeating-conic-gradient(from 0deg, var(--rc) 0 5deg, #120e18 5deg 10deg); animation: spin 20s linear infinite }
-.sm-sp.lr .rays { background: repeating-conic-gradient(#ff4d6d 0 5deg, #120e18 5deg 10deg, #ffd23f 10deg 15deg, #120e18 15deg 20deg, #4dc3ff 20deg 25deg, #120e18 25deg 30deg, #c77dff 30deg 35deg, #120e18 35deg 40deg) }
-.sm-sp > .ht { mix-blend-mode: multiply; background-size: 12px 12px }
-.big-ono { position: absolute; right: 2%; top: 2%; font-size: 11vw; line-height: .9; color: #ffd23f; -webkit-text-stroke: 6px #000; paint-order: stroke fill; text-shadow: 10px 10px 0 #000; transform: rotate(8deg); animation: ono .5s .15s cubic-bezier(.2,1.8,.4,1) both; --rot: 8deg }
-.spn { position: absolute; border: 7px solid #000; background: #fff; box-shadow: 10px 10px 0 #000; overflow: hidden }
-.spn .img { position: absolute; inset: 0; background-size: cover; background-position: center 18% }
-.spn.main { left: 4%; top: 6%; width: 44%; height: 88%; clip-path: polygon(0 0, 100% 3%, 92% 100%, 0 97%); animation: spL .5s cubic-bezier(.2,1.4,.4,1) both }
-.spn.main .img { animation: pan 4s linear forwards }
-.spn.main .lines { position: absolute; inset: -30%; background: repeating-conic-gradient(from 0deg at 50% 35%, rgba(255,255,255,.55) 0 .6deg, transparent .6deg 5deg); -webkit-mask: radial-gradient(circle at 50% 35%, transparent 30%, #000 70%); mask: radial-gradient(circle at 50% 35%, transparent 30%, #000 70%) }
-.spn.face { left: 49%; top: 34%; width: 24%; height: 34%; transform: rotate(-3deg); animation: spR .45s .25s cubic-bezier(.2,1.4,.4,1) both }
-.spn.face .img { background-size: 260%; background-position: 50% 14% }
-.spn.eye { left: 74%; top: 38%; width: 22%; height: 14%; transform: rotate(2deg); animation: spR .45s .4s cubic-bezier(.2,1.4,.4,1) both }
-.spn.eye .img { background-size: 480%; background-position: 50% 12%; filter: contrast(1.3) }
-@keyframes spL { from { transform: translateX(-120%) rotate(-6deg) } }
-@keyframes spR { from { transform: translateX(140%) rotate(10deg); opacity: 0 } }
-.sp-txt { position: absolute; left: 49%; right: 3%; bottom: 7%; animation: ono .45s .6s cubic-bezier(.2,1.8,.4,1) both; --rot: -3deg; transform: rotate(-3deg) }
-.sp-txt .cap { display: inline-block; background: #ffd23f; color: #000; border: 4px solid #000; box-shadow: 5px 5px 0 #000; padding: 4px 14px 1px; font-size: 1.5rem; letter-spacing: .05em }
-.sp-txt .nm { display: block; font-size: clamp(3rem, 7vw, 6.4rem); line-height: .95; margin: 8px 0 4px; color: #fff; -webkit-text-stroke: 5px #000; paint-order: stroke fill; text-shadow: 8px 8px 0 var(--rc), 12px 12px 0 #000 }
-.sm-sp.lr .sp-txt .nm { text-shadow: 6px 6px 0 #ff4d6d, 10px 10px 0 #4dc3ff, 14px 14px 0 #000 }
-.sp-txt .sub { display: inline-block; background: #fff8dc; color: #000; border: 3px solid #000; padding: 3px 12px 0; font-size: 1.15rem }
-.sm-sp.out { animation: spOut .32s forwards }
-@keyframes spOut { to { opacity: 0; transform: scale(1.08) } }
-.sm.out { animation: spOut .26s forwards }
+/* splash */
+.cs-sp { position: absolute; inset: 0; z-index: 6; background: #060508; overflow: hidden; animation: fadeIn .2s }
+.cs-sp .sp-bg { position: absolute; inset: -40px; background-size: cover; background-position: center 25%; filter: blur(26px) brightness(.2) saturate(1.2) }
+.cs-sp .sp-streaks { position: absolute; inset: 0; background: repeating-linear-gradient(-62deg, transparent 0 60px, color-mix(in srgb, var(--rc) 22%, transparent) 60px 62px, transparent 62px 140px); animation: streak 1.2s linear infinite; mix-blend-mode: screen }
+@keyframes streak { to { background-position: 300px 0 } }
+.cs-sp.lr .sp-streaks { background: repeating-linear-gradient(-62deg, transparent 0 60px, rgba(255,110,200,.25) 60px 62px, transparent 62px 120px, rgba(110,200,255,.25) 120px 122px, transparent 122px 180px) }
+.cs-sp .sp-ghost { position: absolute; left: -2%; bottom: -4%; font-size: 24vw; line-height: .8; font-style: italic; color: transparent; -webkit-text-stroke: 2px color-mix(in srgb, var(--rc) 35%, transparent); animation: ghost 4s linear forwards }
+@keyframes ghost { from { transform: translateX(6%) } to { transform: translateX(-2%) } }
+.cs-sp .sp-art { position: absolute; right: 0; top: 0; bottom: 0; width: 62%; clip-path: polygon(22% 0, 100% 0, 100% 100%, 0 100%); animation: artIn .7s cubic-bezier(.15,.85,.25,1) both }
+.cs-sp .sp-art .sp-img { position: absolute; inset: 0; background-size: cover; background-position: center 18%; animation: push 4s linear forwards }
+.cs-sp .sp-art .sp-edge { position: absolute; inset: 0; background: linear-gradient(90deg, #060508 0%, transparent 30%), linear-gradient(0deg, rgba(6,5,8,.8), transparent 35%) }
+@keyframes artIn { from { clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%); filter: brightness(3) } }
+@keyframes push { from { transform: scale(1.12) } to { transform: scale(1.02) } }
+.cs-sp .sp-txt { position: absolute; left: 6%; bottom: 16%; max-width: 48% }
+.cs-sp .sp-kick { display: block; font: 800 .8rem var(--ui); letter-spacing: .45em; color: var(--rc); animation: tIn .5s .5s both }
+.cs-sp.lr .sp-kick { background: linear-gradient(90deg, #ff7ab6, #ffd76a, #7affc1, #6ad0ff); -webkit-background-clip: text; background-clip: text; color: transparent }
+.cs-sp .sp-nm { display: block; font-size: clamp(2.8rem, 6.4vw, 6rem); line-height: .95; font-style: italic; letter-spacing: -.01em; margin: 10px 0 14px; text-shadow: 0 6px 30px rgba(0,0,0,.8); animation: tIn .6s .65s cubic-bezier(.15,.85,.25,1) both }
+.cs-sp .sp-bar { display: block; height: 3px; width: 70%; background: linear-gradient(90deg, var(--rc), transparent); transform-origin: left; animation: bar .6s .85s both }
+.cs-sp.lr .sp-bar { background: linear-gradient(90deg, #ff7ab6, #ffd76a, #7affc1, #6ad0ff, transparent) }
+.cs-sp .sp-sub { display: block; margin-top: 12px; font: 600 1rem var(--ui); letter-spacing: .12em; color: rgba(255,255,255,.75); animation: tIn .5s 1s both }
+@keyframes tIn { from { opacity: 0; transform: translateX(-40px) } }
+@keyframes bar { from { transform: scaleX(0) } }
+.cs-sp.out, .cs.out { animation: out .32s forwards }
+@keyframes out { to { opacity: 0 } }
