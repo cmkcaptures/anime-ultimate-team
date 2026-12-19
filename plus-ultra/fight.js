@@ -94,15 +94,15 @@ export function fight(app, { mine, foes, boss, mods = {}, title = 'FIGHT', sub =
       return `<button class="cm c-${a} ${sel === a ? 'sel' : ''}" data-a="${a}" ${okk ? '' : 'disabled'}><kbd>${key}</kbd><span class="ic">${IC[a]}</span><span class="tx"><b>${m.n}</b><small>${m.d || ''}</small></span><span class="cs">${cst}</span></button>` }
     const um = move(u, 'ult'), uok = can(S, u, 'ult'), pok = can(S, u, 'plus'), g = Math.round(u.gauge)
     const tile = a => { const m = a === 'rest' ? { n: 'Rest', d: 'Guard up · −40 Strain · +2 Energy' } : move(u, a), okk = can(S, u, a), key = { attack: 1, skill: 2, special: 3, team: 5, rest: 'R' }[a]
-      const cst = u.pu ? 'FREE' : a === 'team' ? '3 + 3 EN' : COST[a] ? COST[a] + ' EN' : '+2 EN'
-      return `<button class="bx-c c-${a} ${sel === a ? 'sel' : ''}" data-a="${a}" ${okk ? '' : 'disabled'}><span class="k">${key}</span><span class="i">${IC[a]}</span><b>${m.n}</b><small>${m.d || ''}</small><span class="cost">${cst}</span></button>` }
+      const cst = u.pu ? '<em>FREE</em>' : a === 'team' ? '<span class="pp">' + '<i></i>'.repeat(3) + '</span>' : COST[a] ? '<span class="pp">' + '<i></i>'.repeat(Math.max(1, COST[a] / 2)) + '</span>' : '<em>+2 EN</em>'
+      return `<button class="cl c-${a} ${sel === a ? 'sel' : ''}" data-a="${a}" data-d="${(m.d || '').replace(/"/g, '&quot;')}" ${okk ? '' : 'disabled'}><span class="g">${key}</span><b>${m.n}</b>${cst}</button>` }
     hud.innerHTML = `<div class="bx"><div class="bx-hero" style="--c:${K.c}"><span class="bx-por" style="background-image:url(${ART(u.k)})"></span>
         <div class="bx-inf"><div class="bx-nm"><b>${K.name}</b><span class="tp t-${u.type}">${TYPE_NAME[u.type]} › ${TYPE_NAME[TYPES[u.type]]}</span></div>
           <div class="bx-bar hp"><i style="width:${pct(u.hp / u.max)}%"></i><em>HP</em><em class="r">${u.hp.toLocaleString()} / ${u.max.toLocaleString()}</em></div>
           <div class="bx-bar sn ${u.strain >= 100 ? 'max' : ''}"><i style="width:${u.pu ? 100 : u.strain}%"></i><em>STRAIN</em><em class="r">${u.pu ? 'PLUS ULTRA' : u.strain + ' / 100'}</em></div>
           <div class="bx-en"><span>ENERGY</span>${Array.from({ length: 6 }, (_, j) => `<i class="${j < u.energy ? 'on' : ''}"></i>`).join('')}</div>
           <div class="bx-ln">${L.up ? `<i class="up">DMG +${Math.round(L.up * 100)}%</i>` : ''}${L.down ? `<i class="dn">DMG TAKEN −${Math.round(L.down * 100)}%</i>` : ''}</div></div></div>
-      <div class="bx-cmds">${tile('attack')}${tile('skill')}${tile('special')}${p ? tile('team') : ''}${tile('rest')}</div>
+      <div class="bx-cmds"><p class="bx-desc"></p>${tile('attack')}${tile('skill')}${tile('special')}${p ? tile('team') : ''}${tile('rest')}</div>
       <div class="ults"><button class="pu2 ${pok ? 'ready' : ''}" data-a="plus" ${pok ? '' : 'disabled'}><kbd>P</kbd><b>PLUS ULTRA</b><small>${u.pu ? `${u.pu} turns left` : u.st.crash ? 'Crashed' : pok ? 'Go beyond!' : `Strain ${u.strain}/100`}</small></button>
         <button class="ub ${uok ? 'ready' : ''} ${sel === 'ult' ? 'sel' : ''}" data-a="ult" ${uok ? '' : 'disabled'} style="--g:${g}"><span class="ring"></span><span class="core"><kbd>4</kbd><b>${uok ? 'ULT' : g + '%'}</b><small>${um.n}</small></span></button></div></div>
       <p class="bx-hint">${sel ? (needsTarget(move(u, sel)) ? '▼ Pick a villain to hit · ESC to cancel' : '') : ''}</p>`
@@ -122,7 +122,8 @@ export function fight(app, { mine, foes, boss, mods = {}, title = 'FIGHT', sub =
     const k = t.dataset.id.split('-')[1], v = S.t[1].u.find(x => x.k === k), d = preview(S, S.cur, v, sel); if (d == null) return
     const weak = TYPES[S.cur.type] === v.type, res = TYPES[v.type] === S.cur.type
     t.insertAdjacentHTML('beforeend', `<div class="f-prev">~<b>${d.toLocaleString()}</b>${weak ? '<em class="w">WEAK! +30%</em>' : res ? '<em class="r">RESIST −20%</em>' : ''}${d >= v.hp ? '<em class="ko">KO</em>' : ''}</div>`); sfx('hover') })
-  root.addEventListener('mouseover', e => { if (e.target.closest('.bx-c:not(:disabled), .pu2.ready, .ub.ready')) sfx('hover') })
+  root.addEventListener('mouseover', e => { const c = e.target.closest('.cl'), h = $('.bx-desc', root); if (h) h.textContent = c ? c.dataset.d : '' })
+  root.addEventListener('mouseover', e => { if (e.target.closest('.cl:not(:disabled), .pu2.ready, .ub.ready')) sfx('hover') })
   const keys = e => { const kk = e.key.toLowerCase(); if (e.key === 'Escape' && (paused || !sel) && !S.over) return setPause(!paused); if (paused) return; if (kk === 'a' && !e.repeat) return toggleAuto(); if (kk === 's' && !e.repeat) return cycleSpd()
     if (busy || S.over || !S.cur || S.cur.side) return; const m = { 1: 'attack', 2: 'skill', 3: 'special', 4: 'ult', 5: 'team', r: 'rest', p: 'plus' }[e.key.toLowerCase()]; if (m && can(S, S.cur, m)) choose(m); if (e.key === 'Escape') { sel = null; drawHud() } }
   addEventListener('keydown', keys)
