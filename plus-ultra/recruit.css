@@ -55,3 +55,20 @@
 .sp-t b { display: block; font: italic 900 clamp(3.4rem, 7vw, 6.4rem)/0.9 var(--disp); text-shadow: 6px 6px 0 #000, 0 0 50px #ff4ad8; animation: fuNm .6s cubic-bezier(.2,1.8,.4,1) .2s backwards } .sp-t p { font: 600 1.1rem var(--ui); color: rgba(255,255,255,.8); animation: fiT .4s .6s backwards }
 .rc-p { display: flex !important; flex-direction: row !important; align-items: center; justify-content: space-between } .rc-p b, .rc-p span { position: static !important; display: block }
 .rc-p.free { box-shadow: 0 0 0 2px #6aff9a, 0 0 24px rgba(106,255,154,.35) } .rc-p.free span { color: #6aff9a } .rc-p em { position: absolute; top: -10px; left: 14px; font: 800 .6rem var(--ui); font-style: normal; letter-spacing: .12em; padding: 2px 8px; background: #6aff9a; color: #062 }
+
+/* ===== premium banner: featured card showcase ===== */
+.rc-art { filter: blur(3px) brightness(.55) saturate(1.2) }
+.rc-show { position: absolute; z-index: 2; right: 28%; top: 50%; translate: 0 -50%; display: flex; align-items: center; gap: 26px; pointer-events: auto; perspective: 1400px }
+.rc-hero { width: min(22vw, 40vh); animation: rcHero .9s cubic-bezier(.16,1,.3,1) both }
+.rc-hero .pc-aura { opacity: .9; width: 180cqw; height: 180cqw; margin: -90cqw 0 0 -90cqw }
+@keyframes rcHero { from { opacity: 0; transform: translateY(30px) rotateY(-30deg) scale(.9) } }
+.rc-also { display: flex; flex-direction: column; gap: 14px }
+.rc-mini { width: min(7vw, 13vh); animation: rcHero .7s calc(.2s + var(--i, 0) * .1s) cubic-bezier(.16,1,.3,1) both; opacity: .9 }
+.rc-mini .pc-aura { display: none }
+.rc-chrome { background: linear-gradient(180deg, #fff 30%, color-mix(in srgb, var(--ac) 40%, #fff) 52%, var(--ac) 70%, color-mix(in srgb, var(--ac) 40%, #000)); -webkit-background-clip: text; background-clip: text; color: transparent !important; filter: drop-shadow(0 4px 0 #000) drop-shadow(0 0 24px color-mix(in srgb, var(--ac) 60%, transparent)); text-shadow: none !important }
+.rc-btns .rc-p { position: relative; overflow: hidden }
+.rc-btns .rc-p::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,.35) 50%, transparent 60%); transform: translateX(-120%); animation: pcSw 3.2s ease-in-out infinite; pointer-events: none }
+.rc-btns .rc-p.ten { box-shadow: 0 0 0 1px var(--ac), 0 0 30px color-mix(in srgb, var(--ac) 45%, transparent) }
+body.lite .rc-btns .rc-p::after { display: none }
+.rc-show { right: 23%; gap: 20px } .rc-hero { width: min(17vw, 34vh) } .rc-mini { width: min(6vw, 11vh) }
+.rc-info { position: relative; z-index: 3; max-width: 440px }

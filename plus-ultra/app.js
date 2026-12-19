@@ -10,6 +10,8 @@ import { team as myTeam, mods, award, addGems } from './team.js'
 import { fight } from './fight.js'
 import { opening, firstFight, SAVE, store } from './opening.js'
 import { initGfx } from './gfx.js'
+import { climb as climbChart, track } from './progress.js'
+import { billboard, missions, milePop } from './hq.js'
 initGfx()
 
 const $ = (q, el = document) => el.querySelector(q)
@@ -22,7 +24,7 @@ function stage(grade) {
   world.querySelector('.grade').className = 'grade ' + (grade || '')
 }
 // each win moves you up the chart by one
-const climb = () => store({ rank: Math.max(1, (SAVE().rank || 99) - 1) })
+const win = R => { track('win'); if (R.g === 'S') track('s'); return climbChart(R.g) }
 
 function story() { stage('red'); let stop
   const after = (n, R) => debutAfter(app, { name: n, R, done: () => go('team') })
@@ -31,11 +33,11 @@ function story() { stage('red'); let stop
 function fightTest() { stage('red'); let stop; const n = SAVE().name || 'ROOKIE'; const f = () => { stop = firstFight(app, n, (win, R) => win ? debutAfter(app, { name: n, R, done: () => go('team') }) : f()) }; f(); off.push(() => stop && stop()) }
 function patrol() { stage('red'); let stop; const T = myTeam(), mine = T.slice(0, 3)
   const f = () => { stop = fight(app, { mine, foes: ['thug1', 'nomu', 'thug2'], mods: mods(T), title: 'NIGHT PATROL', sub: 'Your team', bg: 'amcity', onQuit: () => go('battle'),
-    onEnd: async (win, R) => { if (!win) return f(); climb(); const ups = award(T, 90 + Math.round(R.pts / 4)); addGems(100); await xpScreen(app, ups, { title: 'PATROL CLEARED', btn: 'BACK TO AGENCY', note: '+100 Gems · Rank +1' }); go('team') } }) }
+    onEnd: async (win, R) => { if (!win) return f(); const C = win(R); const ups = award(T, 90 + Math.round(R.pts / 4)); addGems(100); await xpScreen(app, ups, { title: 'PATROL CLEARED', btn: 'CONTINUE', note: `+100 Gems · Billboard #${C.from} → #${C.to}` }); await milePop(app, C.hit); go('battle') } }) }
   f(); off.push(() => stop && stop()) }
 function versus() { stage('blue'); let stop; const T = myTeam(), mine = T.slice(0, 3), pros = ['mirko', 'hawks', 'endeavor'].sort(() => Math.random() - .5)
   const f = () => { stop = fight(app, { mine, foes: pros, mods: mods(T), title: 'EXHIBITION', sub: 'vs Rival Agency', bg: 'kamino', onQuit: () => go('battle'),
-    onEnd: async (win, R) => { if (!win) return f(); climb(); const ups = award(T, 60 + Math.round(R.pts / 6)); addGems(50); await xpScreen(app, ups, { title: 'EXHIBITION WON', btn: 'BACK', note: '+50 Gems · Rank +1' }); go('battle') } }) }
+    onEnd: async (win, R) => { if (!win) return f(); const C = win(R); const ups = award(T, 60 + Math.round(R.pts / 6)); addGems(50); await xpScreen(app, ups, { title: 'EXHIBITION WON', btn: 'CONTINUE', note: `+50 Gems · Billboard #${C.from} → #${C.to}` }); await milePop(app, C.hit); go('battle') } }) }
   f(); off.push(() => stop && stop()) }
 
 const SCREENS = {
@@ -44,6 +46,8 @@ const SCREENS = {
   team: () => { stage('blue'); off.push(agency(app, { go, save: SAVE() })) },
   recruit: () => { stage('gold'); off.push(recruit(app, { go })) },
   settings: () => { stage(''); off.push(settings(app, { go })) },
+  billboard: () => { stage('gold'); off.push(billboard(app, { go })) },
+  missions: () => { stage('blue'); off.push(missions(app, { go })) },
   patrol, versus, story, fight: fightTest,
   debut: () => { stage('red'); debutAfter(app, { name: SAVE().name, R: { g: 'S', pts: 400 }, done: () => go('team') }) } }
 const TRACK = { patrol: 'fight', versus: 'fight', fight: 'fight', story: 'epic', debut: 'epic' }

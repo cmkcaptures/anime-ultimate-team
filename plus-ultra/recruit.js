@@ -1,5 +1,6 @@
 // Recruit: banner select, pity, x1 / x10 pulls, then the reveal: orb charge (colour = best rarity) → cards flip → Legend splash → summary.
 import { KITS } from './kits.js'
+import { pcard, tilt } from './card.js'
 import { sfx, burst, shake } from './fx.js'
 import { BANNERS, RAR, pull, pity, COST1, COST10, freeReady } from './pull.js'
 import { gems } from './team.js'
@@ -12,10 +13,12 @@ export function recruit(app, { go }) {
   const draw = () => { const B = BANNERS[b], p = pity(B.id), U = KITS[B.up]
     app.innerHTML = `<div class="rc live" style="--ac:${B.ac}">
       <div class="rc-art" style="background-image:url(${ART(B.art)})"></div><div class="rc-shade"></div><div class="rc-rays"></div>
+      <div class="rc-show"><div class="rc-hero">${pcard(B.up).replace('class="pc ', 'class="pc live ')}</div>
+        <div class="rc-also">${[...new Set(Object.values(B.pool).flat().map(x => x.k).filter(k => k && k !== B.up))].map(k => `<div class="rc-mini">${pcard(k)}</div>`).join('')}</div></div>
       <header class="h2-top rc-top"><button class="s2-back"><kbd>ESC</kbd>BACK</button><div class="s2-ttl"><b>RECRUIT</b><small>Banners</small></div><span class="sp"></span>
         <span class="rc-gem"><i>◆</i><b>${gems().toLocaleString()}</b><small>GEMS</small></span></header>
       <nav class="rc-tabs">${BANNERS.map((x, i) => `<button class="${i === b ? 'on' : ''}" data-b="${i}" style="--ac:${x.ac}"><span style="background-image:url(${ART(x.art)})"></span><b>${x.n}</b><small>${x.ends}</small></button>`).join('')}</nav>
-      <section class="rc-info"><small>FEATURED BANNER</small><h1>${B.n}</h1><p>${B.s}</p>
+      <section class="rc-info"><small>FEATURED BANNER · ENDS ${B.ends}</small><h1 class="rc-chrome">${B.n}</h1><p>${B.s}</p>
         <div class="rc-up"><span class="rb" style="--c:${RAR[B.up === 'allmight' ? 'LR' : 'SSR'].c}">${B.up === 'allmight' ? 'LEGEND' : 'SSR'} RATE UP</span><b>${U.name}</b><small>${U.hero}</small></div>
         <div class="rc-pity"><div class="pl"><span>LEGEND PITY</span><b>${p} / 80</b></div><i><i style="width:${p / 80 * 100}%"></i></i><small>A guaranteed Legend at 80 pulls. 10-pulls always include an SR or better.</small></div>
         <div class="rc-rates">${ORDER.slice().reverse().map(r => `<span style="--c:${RAR[r].c}"><b>${RAR[r].n}</b>${{ LR: (B.rate?.LR || .015) * 100, SSR: 6.5, SR: 22, R: 100 - 28.5 - (B.rate?.LR || .015) * 100 }[r].toFixed(1)}%</span>`).join('')}</div></section>
@@ -27,7 +30,7 @@ export function recruit(app, { go }) {
   const say = m => { const el = $('.s2-toast', app); el.textContent = m; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on') }
   async function doPull(n) { if (busy) return; const out = pull(BANNERS[b], n, n === 1); if (!out) { sfx('sting'); return say('Not enough Gems') }
     busy = true; await reveal(app, out); busy = false; if (alive) draw() }
-  app.onclick = e => { if (busy) return; if (e.target.closest('.s2-back')) return go('home'); const t = e.target.closest('[data-b]'); if (t) { b = +t.dataset.b; sfx('ui'); draw() }
+  tilt(app); app.onclick = e => { if (busy) return; if (e.target.closest('.s2-back')) return go('home'); const t = e.target.closest('[data-b]'); if (t) { b = +t.dataset.b; sfx('ui'); draw() }
     const p = e.target.closest('.rc-p'); if (p && !p.disabled) doPull(+p.dataset.n) }
   const key = e => { if (busy || !alive) return; if (e.key === 'Escape') go('home'); if (e.key === 'q' || e.key === 'e') { b = (b + 1) % BANNERS.length; draw() } if (e.key === '1') doPull(1); if (e.key === '0') doPull(10) }
   addEventListener('keydown', key); draw()

@@ -6,12 +6,14 @@ const NEWS = [['BILLBOARD', 'New chart drops in 2 days. Endeavor holds #1.'], ['
 let titled = false
 import { sfx } from './fx.js'
 import { freeReady, BANNERS } from './pull.js'
+import { MILES, claimable, daily } from './progress.js'
 import { team as myTeam, owned, need } from './team.js'
 const snd = f => sfx(f >= 1000 ? 'hover' : f >= 600 ? 'ui' : f >= 450 ? 'start' : f >= 300 ? 'back' : f >= 200 ? 'select' : 'deny')
 
 export function home2(app, { go, save }) {
   const name = (save.name || 'ROOKIE').toUpperCase(), rank = save.rank || 99, done1 = !!save.ch1done, free = freeReady(), tn = myTeam().filter(Boolean).length,
     O = owned(), alv = Math.max(1, Object.values(O).reduce((n, c) => n + (c.lv || 1), 0) - Object.keys(O).length + 1), apc = Math.round(Object.values(O).reduce((n, c) => n + (c.xp || 0) / need(c.lv || 1), 0) / Math.max(1, Object.keys(O).length) * 100),
+    next = MILES.find(m => rank > m.r), cl = claimable(), done = daily().c.length,
     ptitle = rank <= 10 ? 'Top Ten Hero' : rank <= 50 ? 'Rising Pro' : 'Rookie Pro'
   const OPTS = [
     { go: 'story', l: 'STORY', s: 'Road to Number One', ac: '#ffd60a', art: 'hawks', tag: done1 ? '' : 'START HERE',
@@ -22,6 +24,10 @@ export function home2(app, { go, save }) {
       t: 'YOUR AGENCY', d: 'Pick 3 fighters, a leader and 3 supports. Bonds and leader skills power up the whole team.', p: tn / 6, pl: `${tn} / 6 SLOTS` },
     { go: 'recruit', l: 'RECRUIT', s: 'Banners', ac: '#ff6a10', art: 'allmight', tag: free ? 'FREE PULL' : '',
       t: 'NEW ERA BANNER', d: free ? 'Your daily free recruit is ready. Endeavor is rate up.' : 'Endeavor is rate up. Your next free recruit comes tomorrow.', p: .2, pl: 'ENDS ' + BANNERS[0].ends },
+    { go: 'billboard', l: 'BILLBOARD', s: 'The Hero Chart', ac: '#ffd60a', art: 'endeavor', tag: '',
+      t: `RANK #${rank}`, d: next ? `${rank - next.r} places to ${next.n}. Win battles to climb: S rank jumps 3 places.` : 'You are the Number One hero.', p: (99 - rank) / 98, pl: next ? `NEXT · #${next.r}` : 'NUMBER ONE' },
+    { go: 'missions', l: 'MISSIONS', s: 'Daily', ac: '#2ad8ff', art: 'hawks', tag: cl ? `${cl} READY` : '',
+      t: 'DAILY MISSIONS', d: cl ? `${cl} reward${cl > 1 ? 's' : ''} waiting. Missions reset at midnight.` : 'Win battles, recruit and level up cards for daily Gems.', p: done / 5, pl: `${done} / 5 DONE` },
     { l: 'WORKSHOP', s: 'Coming soon', ac: '#8a5aff', art: 'deku', tag: 'SOON', soon: 1,
       t: 'SUPPORT GEAR', d: 'Gear that boosts Quirks and cuts Strain. This part of the game is still being built.', p: 0, pl: 'IN DEVELOPMENT' }]
   let f = 0, n = 0, alive = true

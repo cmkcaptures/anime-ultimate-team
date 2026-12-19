@@ -118,3 +118,11 @@
 .csc .fr.pcf .tg { z-index: 9 }
 .csc .fr.pcf .pc { width: 100%; height: 100%; aspect-ratio: auto }
 .csc:has(.pcf) { aspect-ratio: 2 / 3 }
+
+/* splash: the new v3 card spins in on the right */
+.cs-sp .sp-card { position: absolute; right: 9%; top: 50%; width: min(30vw, 46vh); translate: 0 -50%; perspective: 1400px; animation: spCard 1.1s cubic-bezier(.16,1,.3,1) both }
+.cs-sp .sp-card .pc { animation: spFloat 4s 1.1s ease-in-out infinite }
+.cs-sp .sp-card .pc-aura { opacity: .95; width: 190cqw; height: 190cqw; margin: -95cqw 0 0 -95cqw }
+@keyframes spCard { 0% { opacity: 0; transform: rotateY(-540deg) scale(.4) } 60% { opacity: 1 } 100% { transform: none } }
+@keyframes spFloat { 50% { transform: translateY(-1.2vh) rotateY(6deg) } }
+.cs-sp.lr .sp-card { width: min(33vw, 52vh) }

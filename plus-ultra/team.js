@@ -2,6 +2,7 @@
 // mods: hp, atk, def, spd, guard (multipliers, +.1 = +10%), en (starting Energy), gauge (starting ult %)
 import { KITS } from './kits.js'
 import { SAVE, store } from './opening.js'
+import { track } from './progress.js'
 
 export const MAXLV = 50
 // fixed card rarity (chosen by Mickel). Higher rarity = higher level cap + base stat boost
@@ -53,4 +54,4 @@ export function award(t, xp) { const o = structuredClone(owned()), out = []
   t.forEach((k, i) => { if (!k || !o[k]) return; const c = o[k], from = c.lv, g = Math.round(xp * (i < 3 ? 1 : .5)); c.xp += g
     while (c.lv < maxLv(k) && c.xp >= need(c.lv)) { c.xp -= need(c.lv); c.lv++ }
     if (c.lv >= maxLv(k)) c.xp = 0; out.push({ k, g, from, to: c.lv, xp: c.xp, need: need(c.lv), max: maxLv(k) }) })
-  store({ owned: o }); return out }
+  store({ owned: o }); if (out.some(u => u.to > u.from)) track('lvl'); return out }

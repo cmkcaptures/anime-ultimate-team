@@ -1,0 +1,49 @@
+/* Billboard + Missions + milestone pop-up */
+.hq { position: fixed; inset: 0; display: grid; grid-template-rows: 76px 1fr 40px; padding: 0 40px; color: #fff; overflow: hidden }
+.hq::before { content: ''; position: fixed; inset: 0; z-index: -1; background: url(art/amcity.webp) center/cover; filter: blur(16px) brightness(.25) saturate(1.3); transform: scale(1.1) }
+.hq::after { content: ''; position: fixed; inset: 0; z-index: -1; background: radial-gradient(ellipse at 20% 100%, rgba(255,196,0,.14), transparent 55%), radial-gradient(ellipse at 50% 50%, transparent 40%, rgba(0,0,0,.75)) }
+.hq .h2-keys { grid-row: 3 }
+/* billboard */
+.bb2 { grid-template-columns: 300px 1fr 420px; column-gap: 34px }
+.bb2 > .h2-top, .bb2 > .h2-keys { grid-column: 1 / -1 }
+.bb2-me { align-self: center }
+.bb2-me small, .bb2-miles h4 { font: 800 .72rem var(--ui); letter-spacing: .35em; color: #ffd60a }
+.bb2-me b { display: block; font: italic 900 clamp(5rem, 10vw, 8rem)/.9 var(--disp); background: linear-gradient(180deg, #fff 30%, #fff3a0 50%, #ffc400 66%, #7a4a00); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 5px 0 #000) drop-shadow(0 0 30px rgba(255,196,0,.4)) }
+.bb2-me em { display: block; margin-top: 10px; font: 800 1rem var(--ui); font-style: normal } .bb2-me em i { font-style: normal; color: #ffd60a }
+.bb2-me p { font: 500 .8rem/1.5 var(--ui); color: rgba(255,255,255,.6) }
+.bb2-chart { align-self: center; display: flex; flex-direction: column; gap: 5px }
+.bb2-r { display: flex; align-items: center; gap: 16px; height: 42px; padding: 0 18px; background: linear-gradient(90deg, rgba(255,255,255,.07), rgba(255,255,255,.015)); border-left: 3px solid transparent; animation: bbIn .4s calc(var(--i) * 40ms) cubic-bezier(.2,.8,.2,1) both }
+@keyframes bbIn { from { opacity: 0; transform: translateX(-24px) } }
+.bb2-r em { width: 52px; font: italic 900 1rem var(--disp); color: rgba(255,255,255,.55); font-style: italic } .bb2-r b { flex: 1; font: italic 900 1.05rem var(--disp) }
+.bb2-r span { font: 900 .6rem var(--ui); letter-spacing: .2em; padding: 3px 10px; background: #ffd60a; color: #111 } .bb2-r span.bb2-rv { background: #2fd15a }
+.bb2-r.t10 em { color: #ffd60a }
+.bb2-r.me { height: 54px; background: linear-gradient(90deg, rgba(255,196,0,.4), rgba(255,196,0,.05)); border-left-color: #ffd60a; box-shadow: 0 0 30px rgba(255,196,0,.18) } .bb2-r.me b { font-size: 1.4rem } .bb2-r.me em { color: #fff }
+.bb2-r.dk { border-left-color: #2fd15a; background: linear-gradient(90deg, rgba(47,209,90,.22), rgba(47,209,90,.02)) }
+.bb2-miles { align-self: center; display: flex; flex-direction: column; gap: 8px; padding: 20px; background: linear-gradient(180deg, rgba(14,12,24,.88), rgba(8,7,16,.78)); border: 1px solid rgba(255,255,255,.08); border-top: 2px solid #ffd60a }
+.bb2-m { display: flex; align-items: center; gap: 14px; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,.06) }
+.bb2-m .rk { width: 52px; font: italic 900 1.3rem var(--disp); color: #ffd60a } .bb2-m > div { flex: 1; min-width: 0 }
+.bb2-m b { display: block; font: italic 900 .95rem var(--disp) } .bb2-m small { font: 500 .7rem var(--ui); color: rgba(255,255,255,.55) }
+.bb2-m .bar { display: block; height: 3px; margin-top: 6px; background: rgba(255,255,255,.1) } .bb2-m .bar i { display: block; height: 100%; background: linear-gradient(90deg, #ffc400, #fff3a0) }
+.bb2-m .rw { font: 800 .8rem var(--ui); color: #5ad8ff; white-space: nowrap } .bb2-m.done { opacity: .55 } .bb2-m.done .rw { color: #2fd15a; font-size: 1.1rem }
+/* missions */
+.ms { grid-template-columns: 1fr } .ms-list { align-self: center; justify-self: center; width: min(760px, 100%); display: flex; flex-direction: column; gap: 10px }
+.ms-r { display: flex; align-items: center; gap: 20px; padding: 16px 20px; background: linear-gradient(90deg, rgba(14,12,24,.9), rgba(8,7,16,.75)); border: 1px solid rgba(255,255,255,.08); border-left: 3px solid rgba(255,255,255,.2); animation: bbIn .4s calc(var(--i, 4) * 60ms) cubic-bezier(.2,.8,.2,1) both }
+.ms-r .tx { flex: 1 } .ms-r b { font: italic 900 1.1rem var(--disp) } .ms-r small { font: 700 .7rem var(--ui); color: rgba(255,255,255,.55) }
+.ms-r .bar { display: block; height: 4px; margin: 8px 0 4px; background: rgba(255,255,255,.1) } .ms-r .bar i { display: block; height: 100%; background: linear-gradient(90deg, #2a8aff, #5ad8ff) }
+.ms-r .rw { font: 900 1rem var(--disp); color: #5ad8ff }
+.ms-r button { min-width: 140px; padding: 12px; font: italic 900 .8rem var(--disp); letter-spacing: .14em; color: rgba(255,255,255,.5); background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); cursor: default }
+.ms-r.ok { border-left-color: #ffd60a; box-shadow: 0 0 24px rgba(255,196,0,.12) }
+.ms-r.ok button { color: #111; background: linear-gradient(180deg, #fff3a0, #ffc400); border-color: transparent; cursor: pointer; animation: msP 1.4s ease-in-out infinite } @keyframes msP { 50% { box-shadow: 0 0 18px rgba(255,196,0,.6) } }
+.ms-r.done { opacity: .5 } .ms-r.done .bar i { background: #2fd15a }
+.ms-r.all { margin-top: 8px; border-left-color: #ff4ad8 }
+/* milestone pop-up */
+.mp { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; background: radial-gradient(circle, rgba(60,40,0,.75), rgba(0,0,0,.92)); animation: fadeIn .3s }
+.mp-in { text-align: center; animation: mpIn .7s cubic-bezier(.16,1,.3,1) both } @keyframes mpIn { from { opacity: 0; transform: scale(.7) } }
+.mp small { font: 800 .8rem var(--ui); letter-spacing: .45em; color: #ffd60a }
+.mp b { display: block; font: italic 900 9rem/.9 var(--disp); background: linear-gradient(180deg, #fff 30%, #fff3a0 50%, #ffc400 66%, #7a4a00); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 6px 0 #000) drop-shadow(0 0 40px rgba(255,196,0,.5)) }
+.mp h3 { margin: 6px 0; font: italic 900 2.2rem var(--disp) } .mp p { font: 500 1rem var(--ui); color: rgba(255,255,255,.7) }
+.mp em { display: inline-block; margin: 14px 0 24px; padding: 6px 18px; font: 900 1.1rem var(--disp); font-style: normal; color: #5ad8ff; border: 1px solid rgba(90,216,255,.4) }
+.mp button { display: block; margin: 0 auto; padding: 14px 40px; font: italic 900 1rem var(--disp); letter-spacing: .2em; color: #111; background: linear-gradient(180deg, #fff3a0, #ffc400); border: 0; cursor: pointer }
+.mp button kbd { margin-left: 10px; font: 800 .6rem var(--ui); padding: 2px 6px; background: rgba(0,0,0,.2) }
+.hq > section { grid-row: 2; min-height: 0 } .hq > .h2-top { grid-row: 1 }
+.ms-r .tx small { display: block }
