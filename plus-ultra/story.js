@@ -6,9 +6,9 @@ import { SAVE, store } from './opening.js'
 const ART = k => `art/${k}.webp`
 const wait = ms => new Promise(r => setTimeout(r, ms))
 
-function stageEl(app) { app.innerHTML = '<div class="sty"><div class="sty-in"></div><button class="sty-skip"><kbd>ESC</kbd>SKIP</button></div>'; return app.querySelector('.sty') }
+export function stageEl(app) { app.innerHTML = '<div class="sty"><div class="sty-in"></div><button class="sty-skip"><kbd>ESC</kbd>SKIP</button></div>'; return app.querySelector('.sty') }
 // resolves on click / Enter / Space, or after ms if given; skip flag ends everything
-function tapper(root) { let res = null, skip = false
+export function tapper(root) { let res = null, skip = false
   const go = () => { const r = res; res = null; r?.() }
   const k = e => { if (e.key === 'Escape') { skip = true; go() } else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go() } }
   root.addEventListener('click', e => { if (e.target.closest('.sty-skip')) { skip = true } go() }); addEventListener('keydown', k)

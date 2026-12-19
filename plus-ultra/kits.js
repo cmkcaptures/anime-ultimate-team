@@ -55,5 +55,29 @@ export const KITS = {
     drawback: { t: 'self', v: .1, n: 'Misfire!' },
     moves: { attack: M('Spark Shot'), skill: M('Arc Burst', { mult: 1.8, gd: 1.5, eff: [{ t: 'stun', ch: .25 }] }), special: M('Overcharge', { mult: 2.4, gd: 2 }), ult: M('Lightning Lance', { mult: 3.6 }) },
     pass: { n: 'Cheap Shot', text: 'Hits hard against heroes who are already hurt.', lines: [{ up: .3, when: { foeLow: .5 } }] } },
+  // ---- UA Sports Festival flashback (first-year versions; story only, not recruitable) ----
+  deku: { name: 'DEKU', hero: 'UA 1-A · Sports Festival', type: 'transform', c: '#2fd15a', fx: 'ofa', tags: ['UA Student', 'Class 1-A', 'One For All'],
+    stats: { hp: 5600, atk: 400, def: 34, spd: 112, guard: 44 },
+    drawback: { t: 'self', v: .14, n: 'Broken finger! The power wrecks his own body' },
+    moves: { attack: M('Desperate Tackle'), skill: M('Delaware Smash', { mult: 2.2, gd: 2.4, d: 'A finger flick at 100%. Breaks guards, and his finger.' }),
+      special: M('Double Flick', { mult: 3, gd: 3, hits: 2, d: 'Two broken fingers, two shockwaves.' }), ult: M('Smash at 100%', { mult: 4.6, gd: 4, d: 'Everything he has, in one arm.' }) },
+    lead: { n: 'Never Give Up', t: 'All fighters +10% Attack', m: { atk: .1 } }, sup: { n: 'Analysis Notes', t: 'All fighters +8% Guard', m: { guard: .08 } },
+    pass: { n: 'Plus Ultra', text: 'Gets stronger the more hurt he is. He doesn\u2019t know how to quit.', lines: [{ up: .3, when: { hpBelow: .5 } }, { up: .1 }] } },
+
+  todoroki: { name: 'TODOROKI', hero: 'UA 1-A · Half-Cold Half-Hot', type: 'emitter', c: '#7ac8ff', fx: 'ice', tags: ['UA Student', 'Class 1-A', 'Recommended'],
+    stats: { hp: 5000, atk: 300, def: 44, spd: 104, guard: 55 },
+    drawback: { t: 'weak', v: .2, n: 'Frostbite! His right side freezes up' },
+    moves: { attack: M('Ice Path'), skill: M('Glacier Wall', { mult: 1.3, gd: 1.2, tgt: 'all', d: 'A wall of ice that hits everyone.' }),
+      special: M('Heaven-Piercing Ice Wall', { mult: 2.8, gd: 2.4, d: 'The ice that ended his first match in one move.' }), ult: M('Flashfire', { mult: 4.2, gd: 3.5, fx: 'fire', d: 'The left side, at last.' }) },
+    lead: { n: 'Recommended Entry', t: 'All fighters +8% HP', m: { hp: .08 } }, sup: { n: 'Cold Front', t: 'All fighters +6% Defence', m: { def: .06 } },
+    pass: { n: 'Only the Right Side', text: 'Refuses his fire. Tough, but slows down as the frost builds.', lines: [{ down: .2, when: { hpAbove: .5 } }, { up: .25, when: { hpBelow: .35 } }] } },
+
+  bakugo: { name: 'BAKUGO', hero: 'UA 1-A · Explosion', type: 'emitter', c: '#ff8a1a', fx: 'blast', tags: ['UA Student', 'Class 1-A'],
+    stats: { hp: 4000, atk: 250, def: 36, spd: 108, guard: 48 },
+    drawback: { t: 'self', v: .08, n: 'Overheated palms! The blast kicks back' },
+    moves: { attack: M('AP Shot'), skill: M('Stun Grenade', { mult: 1.6, gd: 1.6, eff: [{ t: 'stun', ch: .3 }], d: 'A flash bang. May stun.' }),
+      special: M('Explosive Barrage', { mult: 2.7, gd: 2.2, hits: 3, d: 'Blast after blast after blast.' }), ult: M('Howitzer Impact', { mult: 4.8, gd: 4, d: 'A spinning human missile.' }) },
+    lead: { n: 'Winning Is Everything', t: 'All fighters +12% Attack', m: { atk: .12 } }, sup: { n: 'Rival Fire', t: 'All fighters +6% Speed', m: { spd: .06 } },
+    pass: { n: 'Sweat Glands', text: 'The longer he fights, the bigger the blasts.', lines: [{ up: .05, per: 'hit', max: .4 }] } },
 }
 export const BOSS1 = { nomu: { layers: 2, hp: 1 } }

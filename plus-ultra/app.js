@@ -12,6 +12,7 @@ import { opening, firstFight, SAVE, store } from './opening.js'
 import { initGfx } from './gfx.js'
 import { climb as climbChart, track } from './progress.js'
 import { billboard, missions, milePop } from './hq.js'
+import { festival, storyHub } from './festival.js'
 initGfx()
 
 const $ = (q, el = document) => el.querySelector(q)
@@ -48,9 +49,11 @@ const SCREENS = {
   settings: () => { stage(''); off.push(settings(app, { go })) },
   billboard: () => { stage('gold'); off.push(billboard(app, { go })) },
   missions: () => { stage('blue'); off.push(missions(app, { go })) },
-  patrol, versus, story, fight: fightTest,
+  story: () => SAVE().ch1done ? (stage('gold'), off.push(storyHub(app, { go, playMain: () => { off.forEach(f => f()); off = []; story(); music('epic') } }))) : story(),
+  festival: () => { stage('red'); off.push(festival(app, { go })) },
+  patrol, versus, fight: fightTest,
   debut: () => { stage('red'); debutAfter(app, { name: SAVE().name, R: { g: 'S', pts: 400 }, done: () => go('team') }) } }
-const TRACK = { patrol: 'fight', versus: 'fight', fight: 'fight', story: 'epic', debut: 'epic' }
+const TRACK = { festival: 'epic', patrol: 'fight', versus: 'fight', fight: 'fight', story: 'epic', debut: 'epic' }
 let off = []
 function go(p, now) {
   if (!SCREENS[p]) p = 'home'
@@ -61,7 +64,7 @@ function go(p, now) {
 addEventListener('hashchange', () => { const p = location.hash.slice(1); if (SCREENS[p]) go(p, true) })
 
 // ---------- boot: preload every card / backdrop image so nothing pops in ----------
-const ART = ['you', 'mirko', 'hawks', 'endeavor', 'allmight', 'deku', 'nomu', 'thug1', 'thug2', 'shigaraki', 'afo', 'afo2', 'amcity', 'amdeku', 'amface', 'kamino', 'ruins']
+const ART = ['you', 'mirko', 'hawks', 'endeavor', 'allmight', 'deku', 'nomu', 'thug1', 'thug2', 'shigaraki', 'afo', 'afo2', 'amcity', 'amdeku', 'amface', 'kamino', 'ruins', 'deku', 'todoroki', 'bakugo']
 async function boot() {
   const b = $('#boot'), bar = b?.querySelector('i'), pc = b?.querySelector('em'); let done = 0
   const tick = () => { done++; const v = Math.round(done / ART.length * 100); if (bar) bar.style.width = v + '%'; if (pc) pc.textContent = v + '%' }
