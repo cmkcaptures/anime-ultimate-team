@@ -83,7 +83,7 @@ async function warp(o, lr, stopped) {
   const P = Array.from({ length: 420 }, () => ({ a: Math.random() * 6.283, d: Math.random() * R, v: .4 + Math.random(), w: .4 + Math.random() * 1.6, c: pal[Math.random() * pal.length | 0] }))
   const T = lr ? 7000 : 4200, t0 = performance.now(); let lastT = t0
   // the "constellation": past holders' lights, flown past one by one
-  const NS = lr ? 8 : 4, SC = ['#ffffff', '#9fe8ff', '#c9a6ff', '#ffb3ec', '#a6ffd9', '#ffe7a6', '#b3c4ff', '#ff9fb3']
+  const NS = lr ? 8 : 4, SC = ['#ff2a2a', '#2a6bff', '#ffd400']
   const STARS = Array.from({ length: NS }, (_, i) => ({ a: i * 2.39996 + .5, t0: T * (.08 + .62 * i / NS), dur: T * .2, c: SC[i % SC.length], hit: 0 }))
   sfx('charge'); setTimeout(() => sfx('charge', .8), T * .45)
   await new Promise(res => { const f = now => {
