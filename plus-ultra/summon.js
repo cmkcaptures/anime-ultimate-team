@@ -81,7 +81,10 @@ async function warp(o, lr, stopped) {
   const cx = W / 2, cy = H / 2, R = Math.hypot(W, H) / 2
   const pal = lr ? PAL : PAL.filter((_, i) => i !== 6)
   const P = Array.from({ length: 420 }, () => ({ a: Math.random() * 6.283, d: Math.random() * R, v: .4 + Math.random(), w: .4 + Math.random() * 1.6, c: pal[Math.random() * pal.length | 0] }))
-  const T = lr ? 5200 : 3400, t0 = performance.now(); let lastT = t0
+  const T = lr ? 7000 : 4200, t0 = performance.now(); let lastT = t0
+  // the "constellation": past holders' lights, flown past one by one
+  const NS = lr ? 8 : 4, SC = ['#ffffff', '#9fe8ff', '#c9a6ff', '#ffb3ec', '#a6ffd9', '#ffe7a6', '#b3c4ff', '#ff9fb3']
+  const STARS = Array.from({ length: NS }, (_, i) => ({ a: i * 2.39996 + .5, t0: T * (.08 + .62 * i / NS), dur: T * .2, c: SC[i % SC.length], hit: 0 }))
   sfx('charge'); setTimeout(() => sfx('charge', .8), T * .45)
   await new Promise(res => { const f = now => {
     const t = Math.min(1, (now - t0) / T), dt = Math.min(50, now - lastT) / 16.7; lastT = now
@@ -94,6 +97,17 @@ async function warp(o, lr, stopped) {
       const len = Math.min(R, 8 + p.d * (.05 + t * .9) * p.v), a = p.a + rot, x1 = cx + Math.cos(a) * p.d, y1 = cy + Math.sin(a) * p.d, x2 = cx + Math.cos(a) * (p.d + len), y2 = cy + Math.sin(a) * (p.d + len)
       const al = Math.min(1, p.d / 120) * (.35 + .65 * t)
       c.strokeStyle = p.c; c.globalAlpha = al; c.lineWidth = p.w * (.6 + p.d / R * 3.5) * (.7 + t); c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke() }
+    c.globalAlpha = 1
+    for (const st of STARS) { const u = (now - t0 - st.t0) / st.dur; if (u <= 0 || u >= 1) continue
+      const z = Math.pow(u, 2.4), a = st.a + rot * .5, dist = 30 + z * R * 1.25, x = cx + Math.cos(a) * dist, y = cy + Math.sin(a) * dist, sz = 3 + z * 150
+      const fade = Math.min(1, u * 5) * (u > .85 ? (1 - u) / .15 : 1)
+      c.globalAlpha = fade
+      const gl = c.createRadialGradient(x, y, 0, x, y, sz * 2.2); gl.addColorStop(0, '#fff'); gl.addColorStop(.18, st.c); gl.addColorStop(1, 'rgba(0,0,0,0)')
+      c.fillStyle = gl; c.beginPath(); c.arc(x, y, sz * 2.2, 0, 6.283); c.fill()
+      for (const r of [0, 1.5708, .785, -.785]) { c.save(); c.translate(x, y); c.rotate(r + now / 2000); const L = sz * (r % 1.5708 ? 2.2 : 4.5), lg = c.createLinearGradient(-L, 0, L, 0)
+        lg.addColorStop(0, 'rgba(255,255,255,0)'); lg.addColorStop(.5, '#fff'); lg.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = lg; c.beginPath(); c.ellipse(0, 0, L, Math.max(1, sz * .07), 0, 0, 6.283); c.fill(); c.restore() }
+      c.strokeStyle = st.c; c.lineWidth = 1 + z * 3; c.globalAlpha = fade * .5; c.beginPath(); c.arc(x, y, sz * (1.2 + u), 0, 6.283); c.stroke()
+      if (u > .8 && !st.hit) { st.hit = 1; sfx('whoosh', .5); cv.animate([{ filter: 'brightness(1.8)' }, { filter: 'none' }], 260) } }
     c.globalAlpha = 1
     // X flare at the core
     const fl = Math.pow(t, 3.2), pulse = 1 + .08 * Math.sin(now / 60)
