@@ -9,7 +9,7 @@ const pct = v => Math.max(0, Math.min(100, v * 100))
 const SIL = '<svg class="sil" viewBox="0 0 100 160" aria-hidden="true"><path d="M50 6c9 0 15 7 15 16s-6 17-15 17-15-8-15-17S41 6 50 6zM30 44c6-3 13-4 20-4s14 1 20 4l12 6 14 30-9 5-13-22-2 30 6 60H70l-8-48h-4l-8 48H38l6-60-2-30-13 22-9-5 14-30z"/></svg>'
 const ART = k => `art/${k}.webp`
 
-export function fight(app, { mine, foes, boss, mods = {}, title = 'FIGHT', sub = '', tips = [], onEnd = () => { } }) {
+export function fight(app, { mine, foes, boss, mods = {}, title = 'FIGHT', sub = '', tips = [], bg = 'amcity', onEnd = () => { }, onQuit = () => { location.hash = '#home' } }) {
   const S = start(mine, foes, { boss, mods })
   let busy = false, sel = null, tipI = 0, lastHero = null
   const disp = new Map(), id = (side, k) => `${side}-${k}`
@@ -17,12 +17,13 @@ export function fight(app, { mine, foes, boss, mods = {}, title = 'FIGHT', sub =
   const grade = $('.world .grade'); if (grade) grade.className = 'grade red'
 
   app.innerHTML = `<div class="fight in">
-    <div class="f-top"><div class="f-title"><b>${title}</b><span>${sub}</span></div><div class="f-order" aria-label="Turn order"></div>
+    <div class="f-scene" aria-hidden="true"><span class="bgart" style="background-image:url(${ART(bg)})"></span><span class="tint"></span><span class="beams"></span><span class="floor"></span><span class="embers">${Array.from({ length: 26 }, (_, i) => `<i style="--x:${(i * 37) % 100}%;--d:${5 + (i * 7) % 7}s;--dl:-${(i * 11) % 9}s;--s:${2 + (i % 3)}px"></i>`).join('')}</span><span class="vig"></span></div>
+    <div class="f-top"><button class="f-pause" aria-label="Pause"><i></i><i></i></button><div class="f-title"><b>${title}</b><span>${sub}</span></div><div class="f-order" aria-label="Turn order"></div>
       <button class="f-auto ${localStorage.pu_auto === '1' ? 'on' : ''}" aria-label="Auto battle"><kbd>A</kbd>AUTO</button><button class="f-spd" aria-label="Battle speed"><kbd>S</kbd><b>${pace.v}x</b></button>
       <button class="f-mute ib" aria-label="Sound on or off">${muted.v ? '🔇' : '🔊'}</button></div>
     <div class="f-stage">
       <div class="f-side hero">${S.t[0].u.map((u, i) => fighter(u, i)).join('')}</div>
-      <div class="f-vs">VS</div>
+      <div class="f-vs"><span class="seam"></span><b>VS</b></div>
       <div class="f-side foe">${S.t[1].u.map((u, i) => fighter(u, i)).join('')}</div>
     </div>
     <div class="f-hud"></div>
@@ -37,6 +38,18 @@ export function fight(app, { mine, foes, boss, mods = {}, title = 'FIGHT', sub =
   const cycleSpd = () => { pace.v = pace.v >= 3 ? 1 : pace.v + 1; localStorage.pu_speed = pace.v; $('.f-spd b', root).textContent = pace.v + 'x'; sfx('ui') }
   $('.f-auto', root).onclick = toggleAuto; $('.f-spd', root).onclick = cycleSpd
   const speedT = setInterval(() => { if (!root.isConnected) return clearInterval(speedT); if (pace.v > 1) document.getAnimations().forEach(a => { if (a.playbackRate !== pace.v) a.playbackRate = pace.v }) }, 120)
+  let paused = false
+  const pauseBox = document.createElement('div'); pauseBox.className = 'f-pz'; pauseBox.hidden = true; root.append(pauseBox)
+  const drawPause = (armed = false) => { pauseBox.innerHTML = `<div class="pz-in"><small>${title}</small><b>PAUSED</b>
+      <button data-p="resume" class="pri">RESUME<kbd>ESC</kbd></button>
+      <button data-p="auto">AUTO BATTLE<em>${autoOn ? 'ON' : 'OFF'}</em></button>
+      <button data-p="spd">SPEED<em>${pace.v}x</em></button>
+      <button data-p="quit" class="${armed ? 'armed' : 'dng'}">${armed ? 'CONFIRM RETREAT · NO REWARDS' : 'RETREAT'}</button></div>`
+    pauseBox.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { const p = b.dataset.p; sfx('ui')
+      if (p === 'resume') setPause(false); if (p === 'auto') { toggleAuto(); drawPause() } if (p === 'spd') { cycleSpd(); drawPause() }
+      if (p === 'quit') { if (!armed) return drawPause(true); removeEventListener('keydown', keys); S.over = 'quit'; root.remove(); onQuit() } }) }
+  const setPause = on => { paused = on; pauseBox.hidden = !on; if (on) { drawPause(); sfx('back') } else { sfx('select'); if (!busy) drawHud() } }
+  $('.f-pause', root).onclick = () => setPause(!paused)
   $('.f-mute', root).onclick = e => { muted.v = !muted.v; localStorage.pu_mute = muted.v ? '1' : '0'; e.currentTarget.textContent = muted.v ? '🔇' : '🔊' }
 
   function fighter(u, i) { const K = kit(u)
@@ -71,7 +84,7 @@ export function fight(app, { mine, foes, boss, mods = {}, title = 'FIGHT', sub =
   function drawHud() { const u = S.cur
     root.classList.toggle('mine', !!(u && !u.side && !busy && !S.over))
     $$('.f-u', root).forEach(x => x.classList.remove('turn', 'tgt')); if (u) el(u.side, u.k).classList.add('turn')
-    if (autoOn && u && !u.side && !busy && !S.over) { hud.innerHTML = '<div class="f-wait">AUTO</div>'; setTimeout(() => { if (autoOn && !busy && S.cur === u && !S.over) { busy = true; auto(S); play() } else drawHud() }, 350 / pace.v); return }
+    if (autoOn && u && !u.side && !busy && !S.over) { if (paused) { setTimeout(drawHud, 200); return } hud.innerHTML = '<div class="f-wait">AUTO</div>'; setTimeout(() => { if (autoOn && !busy && S.cur === u && !S.over) { busy = true; auto(S); play() } else drawHud() }, 350 / pace.v); return }
     if (!u || u.side || busy || S.over) { hud.innerHTML = `<div class="f-wait">${S.over ? '' : busy ? '' : 'ENEMY TURN'}</div>`; return }
     const K = kit(u), L = lines(S, u, null), p = partner(S, u)
     const card = (a, key) => { const m = move(u, a), okk = can(S, u, a); const cost = a === 'ult' ? `${Math.round(u.gauge)}%` : a === 'team' ? '3+3' : u.pu ? 'FREE' : COST[a] ? COST[a] : '+2'
@@ -102,7 +115,7 @@ export function fight(app, { mine, foes, boss, mods = {}, title = 'FIGHT', sub =
   $('.f-tip button', root).onclick = () => { tipI++; tip(); sfx('ui') }
 
   // ---------- input ----------
-  root.addEventListener('click', e => { if (busy || S.over || !S.cur || S.cur.side) return
+  root.addEventListener('click', e => { if (paused || busy || S.over || !S.cur || S.cur.side) return
     const b = e.target.closest('[data-a]'); if (b && !b.disabled) return choose(b.dataset.a)
     const t = e.target.closest('.f-u.foe.tgt'); if (t && sel) { const k = t.dataset.id.split('-')[1]; go(sel, S.t[1].u.findIndex(x => x.k === k)) } })
   root.addEventListener('mouseover', e => { const t = e.target.closest('.f-u.foe.tgt'); $$('.f-prev', root).forEach(x => x.remove()); if (!t || !sel) return
@@ -110,7 +123,7 @@ export function fight(app, { mine, foes, boss, mods = {}, title = 'FIGHT', sub =
     const weak = TYPES[S.cur.type] === v.type, res = TYPES[v.type] === S.cur.type
     t.insertAdjacentHTML('beforeend', `<div class="f-prev">~<b>${d.toLocaleString()}</b>${weak ? '<em class="w">WEAK! +30%</em>' : res ? '<em class="r">RESIST −20%</em>' : ''}${d >= v.hp ? '<em class="ko">KO</em>' : ''}</div>`); sfx('hover') })
   root.addEventListener('mouseover', e => { if (e.target.closest('.bx-c:not(:disabled), .pu2.ready, .ub.ready')) sfx('hover') })
-  const keys = e => { const kk = e.key.toLowerCase(); if (kk === 'a' && !e.repeat) return toggleAuto(); if (kk === 's' && !e.repeat) return cycleSpd()
+  const keys = e => { const kk = e.key.toLowerCase(); if (e.key === 'Escape' && (paused || !sel) && !S.over) return setPause(!paused); if (paused) return; if (kk === 'a' && !e.repeat) return toggleAuto(); if (kk === 's' && !e.repeat) return cycleSpd()
     if (busy || S.over || !S.cur || S.cur.side) return; const m = { 1: 'attack', 2: 'skill', 3: 'special', 4: 'ult', 5: 'team', r: 'rest', p: 'plus' }[e.key.toLowerCase()]; if (m && can(S, S.cur, m)) choose(m); if (e.key === 'Escape') { sel = null; drawHud() } }
   addEventListener('keydown', keys)
   function choose(a) { sfx('select')

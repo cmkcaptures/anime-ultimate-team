@@ -179,10 +179,10 @@ function story() { stage('red'); let stop
   stop = opening(app, n => fightNow(n)); off.push(() => stop && stop()) }
 function fightTest() { stage('red'); let stop; const n = SAVE().name || 'ROOKIE'; const f = () => { stop = firstFight(app, n, (win, R) => win ? debutAfter(app, { name: n, R, done: () => go('team') }) : f()) }; f(); off.push(() => stop && stop()) }
 function patrol() { stage('red'); let stop; const T = myTeam(), mine = T.slice(0, 3)
-  const f = () => { stop = fight(app, { mine, foes: ['thug1', 'nomu', 'thug2'], mods: mods(T), title: 'NIGHT PATROL', sub: 'Your team', onEnd: async (win, R) => { if (!win) return f(); const ups = award(T, 90 + Math.round(R.pts / 4)); addGems(100); await xpScreen(app, ups, { title: 'PATROL CLEARED', btn: 'BACK TO AGENCY', note: '+100 Gems' }); go('team') } }) }
+  const f = () => { stop = fight(app, { mine, foes: ['thug1', 'nomu', 'thug2'], mods: mods(T), title: 'NIGHT PATROL', sub: 'Your team', bg: 'amcity', onQuit: () => go('battle'), onEnd: async (win, R) => { if (!win) return f(); const ups = award(T, 90 + Math.round(R.pts / 4)); addGems(100); await xpScreen(app, ups, { title: 'PATROL CLEARED', btn: 'BACK TO AGENCY', note: '+100 Gems' }); go('team') } }) }
   f(); off.push(() => stop && stop()) }
 function versus() { stage('blue'); let stop; const T = myTeam(), mine = T.slice(0, 3), pros = ['mirko', 'hawks', 'endeavor'].sort(() => Math.random() - .5)
-  const f = () => { stop = fight(app, { mine, foes: pros, mods: mods(T), title: 'EXHIBITION', sub: 'vs Rival Agency', onEnd: async (win, R) => { if (!win) return go('battle'); const ups = award(T, 60 + Math.round(R.pts / 6)); addGems(50); await xpScreen(app, ups, { title: 'EXHIBITION WON', btn: 'BACK', note: '+50 Gems' }); go('battle') } }) }
+  const f = () => { stop = fight(app, { mine, foes: pros, mods: mods(T), title: 'EXHIBITION', sub: 'vs Rival Agency', bg: 'kamino', onQuit: () => go('battle'), onEnd: async (win, R) => { if (!win) return go('battle'); const ups = award(T, 60 + Math.round(R.pts / 6)); addGems(50); await xpScreen(app, ups, { title: 'EXHIBITION WON', btn: 'BACK', note: '+50 Gems' }); go('battle') } }) }
   f(); off.push(() => stop && stop()) }
 function homeNew() { stage(''); off.push(home2(app, { go, save: SAVE() })) }
 const scr2 = (fn, g) => () => { stage(g); off.push(fn(app, { go, save: SAVE() })) }
