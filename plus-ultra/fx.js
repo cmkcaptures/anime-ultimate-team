@@ -1,6 +1,6 @@
 // Effects: one full-screen canvas of particles drawn per Quirk style, hit-stop, camera shake, and synth sounds.
 const cv = document.createElement('canvas'); cv.className = 'fxc'; document.body.append(cv)
-const g = cv.getContext('2d'); let P = [], raf = 0, W = 0, H = 0, dpr = Math.min(2, devicePixelRatio || 1)
+const g = cv.getContext('2d'); let P = [], raf = 0, W = 0, H = 0, dpr = 1
 const fit = () => { W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0) }; fit(); addEventListener('resize', fit)
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
 const R = (a, b) => a + Math.random() * (b - a)
@@ -16,7 +16,7 @@ function loop() { g.clearRect(0, 0, W, H); P = P.filter(p => p.life > 0)
     else { const gr = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r); gr.addColorStop(0, p.c); gr.addColorStop(1, 'transparent'); g.fillStyle = gr; g.beginPath(); g.arc(p.x, p.y, p.r, 0, 7); g.fill() } }
   g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'
   raf = P.length ? requestAnimationFrame(loop) : 0 }
-const add = o => { P.push({ x: 0, y: 0, vx: 0, vy: 0, r: 6, gs: 0, life: 1, dec: .03, dr: .92, gr: 0, c: '#fff', add: true, w: 3, len: 4, rot: 0, vr: 0, ...o }); if (!raf) raf = requestAnimationFrame(loop) }
+const add = o => { if (P.length > 260) return; P.push({ x: 0, y: 0, vx: 0, vy: 0, r: 6, gs: 0, life: 1, dec: .03, dr: .92, gr: 0, c: '#fff', add: true, w: 3, len: 4, rot: 0, vr: 0, ...o }); if (!raf) raf = requestAnimationFrame(loop) }
 
 // one burst per Quirk style. power scales it (1 = normal hit, 2.5 = ultimate)
 const STYLE = {

@@ -513,3 +513,15 @@
 .cl:hover:not(:disabled), .cl.sel { background: linear-gradient(90deg, color-mix(in srgb, var(--mc) 45%, transparent), transparent); border-left-color: var(--mc); transform: translateX(4px) }
 .cl.sel .g { background: var(--mc); color: #000 }
 .cl:disabled { opacity: .35; cursor: not-allowed }
+
+/* ===== perf: keep battle effects on the compositor ===== */
+.fight .bx-hero, .fight .hp2, .fight .f-top, .fight .f-info, .fight .f-int, .fight .f-feed { backdrop-filter: none !important; -webkit-backdrop-filter: none !important }
+.f-scene .bgart { animation: none; will-change: auto }
+.f-scene .floor { animation: none }
+.f-scene .embers i { box-shadow: none; will-change: transform }
+.f-scene .embers i:nth-child(n+15) { display: none }
+.f-scene .beams { animation: none }
+.f-u.turn .f-pl { animation: bob 4s ease-in-out infinite !important }
+.f-u.turn::before { animation: none }
+.f-u .f-pl { will-change: transform }
+.f-u::after { filter: none }

@@ -52,7 +52,7 @@ export function city(host) {
   let mx = 0, my = 0, raf, t0 = performance.now()
   const mv = e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5 }
   const fit = () => { const w = host.clientWidth, h = host.clientHeight; r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix() }
-  const loop = now => { raf = requestAnimationFrame(loop); if (document.hidden) return; const t = (now - t0) / 1000, dt = Math.min(.05, t - (loop.t || t)); loop.t = t
+  const loop = now => { raf = requestAnimationFrame(loop); if (document.hidden || document.querySelector(".fight, .h2, .rc, .st2, .ag, .sty, .cs")) return; const t = (now - t0) / 1000, dt = Math.min(.05, t - (loop.t || t)); loop.t = t
     if (!calm) { cam.position.x += ((Math.sin(t * .07) * 6 + mx * 8) - cam.position.x) * .03; cam.position.y += ((13 + Math.sin(t * .11) * 2 - my * 5) - cam.position.y) * .03; const k = Math.min(1, t / 2.6), e = 1 - Math.pow(1 - k, 3); cam.position.z = 60 + Math.sin(t * .05) * 6 - (1 - e) * -90; cam.position.y += (1 - e) * 30 * .03
       clouds.forEach(c => { c.position.x += c.userData.v * dt; if (c.position.x > 200) c.position.x = -200 })
       const hp = (t % 14) / 3; hero.visible = hp < 1; if (hero.visible) { hero.position.set(-140 + hp * 280, 60 + Math.sin(hp * 3) * 6, -180); hero.rotation.z = Math.cos(hp * 3) * .06 }
