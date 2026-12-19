@@ -1,4 +1,5 @@
 import { battle2, shop2, team2, items2 } from './screens2.js'
+import { settings } from './settings.js'
 import { home2 } from './home2.js'
 import { agency } from './teamui.js'
 import { recruit } from './recruit.js'
@@ -179,15 +180,18 @@ function fightTest() { stage('red'); let stop; const n = SAVE().name || 'ROOKIE'
 function patrol() { stage('red'); let stop; const T = myTeam(), mine = T.slice(0, 3)
   const f = () => { stop = fight(app, { mine, foes: ['thug1', 'nomu', 'thug2'], mods: mods(T), title: 'NIGHT PATROL', sub: 'Your team', onEnd: async (win, R) => { if (!win) return f(); const ups = award(T, 90 + Math.round(R.pts / 4)); addGems(100); await xpScreen(app, ups, { title: 'PATROL CLEARED', btn: 'BACK TO AGENCY', note: '+100 Gems' }); go('team') } }) }
   f(); off.push(() => stop && stop()) }
+function versus() { stage('blue'); let stop; const T = myTeam(), mine = T.slice(0, 3), pros = ['mirko', 'hawks', 'endeavor'].sort(() => Math.random() - .5)
+  const f = () => { stop = fight(app, { mine, foes: pros, mods: mods(T), title: 'EXHIBITION', sub: 'vs Rival Agency', onEnd: async (win, R) => { if (!win) return go('battle'); const ups = award(T, 60 + Math.round(R.pts / 6)); addGems(50); await xpScreen(app, ups, { title: 'EXHIBITION WON', btn: 'BACK', note: '+50 Gems' }); go('battle') } }) }
+  f(); off.push(() => stop && stop()) }
 function homeNew() { stage(''); off.push(home2(app, { go, save: SAVE() })) }
 const scr2 = (fn, g) => () => { stage(g); off.push(fn(app, { go, save: SAVE() })) }
-const SCREENS = { home: homeNew, old: home, battle: scr2(battle2, 'red'), shop: scr2(shop2, 'gold'), team: () => { stage('blue'); off.push(agency(app, { go, save: SAVE() })) }, patrol, recruit: () => { stage('gold'); off.push(recruit(app, { go })) }, items: scr2(items2, 'vio'), oldbattle: battle, story, fight: fightTest, debut: () => { stage('red'); debutAfter(app, { name: SAVE().name, R: { g: 'S', pts: 400 }, done: () => go('team') }) } }
+const SCREENS = { home: homeNew, versus, settings: () => { stage(''); off.push(settings(app, { go })) }, old: home, battle: scr2(battle2, 'red'), shop: scr2(shop2, 'gold'), team: () => { stage('blue'); off.push(agency(app, { go, save: SAVE() })) }, patrol, recruit: () => { stage('gold'); off.push(recruit(app, { go })) }, items: scr2(items2, 'vio'), oldbattle: battle, story, fight: fightTest, debut: () => { stage('red'); debutAfter(app, { name: SAVE().name, R: { g: 'S', pts: 400 }, done: () => go('team') }) } }
 let off = []
-const wire = () => $$('[data-go]').forEach(b => b.onclick = e => { boom(['POW!', 'BAM!', 'WHAM!', 'GO!'][Math.random() * 4 | 0], e.clientX || innerWidth / 2, e.clientY || innerHeight / 2); go(b.dataset.go) })
+const wire = () => $$('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go))
 function go(p, now) {
   const run = () => { off.forEach(f => f()); off = []; app.classList.remove('in'); void app.offsetWidth; app.classList.add('in'); (SCREENS[p] || home)(); wire(); if (location.hash.slice(1) !== p) history.replaceState(null, '', '#' + p) }
   if (now || matchMedia('(prefers-reduced-motion: reduce)').matches) return run()
-  const w = $('.wipe'); w.querySelector('span').textContent = { home: 'HOME!', battle: 'FIGHT!', shop: 'SHOP!', team: 'TEAM!', items: 'GEAR!' }[p] || 'GO!'; w.classList.remove('go'); void w.offsetWidth; w.classList.add('go'); setTimeout(run, 280)
+  const w = $('.wipe'); w.querySelector('span').textContent = ''; w.classList.remove('go'); void w.offsetWidth; w.classList.add('go'); setTimeout(run, 280)
 }
 go(location.hash.slice(1) || 'home', true)
 addEventListener('hashchange', () => { const p = location.hash.slice(1); if (SCREENS[p]) go(p, true) })

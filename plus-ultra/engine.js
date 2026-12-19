@@ -138,7 +138,7 @@ function hit(S, u, v, M) {
     if (!v.st.broken) { v.guard -= (M.gd || 1) * 10 / n * (weak ? 1.7 : 1); if (v.guard <= 0) brk(S, u, v) }
     u.hits++; u.gauge = Math.min(100, u.gauge + 9 / n * (M.mult > 2 ? 1.4 : 1))
     hurt(S, v, d, { weak, big: d > v.max * .16, from: u.k, g: Math.max(0, v.guard) / v.gmax, h, n })
-    if (u.side === 0) S.dmg += d
+    if (u.side === 0) { S.dmg += d; u.dealt = (u.dealt || 0) + d }
   }
 }
 function brk(S, u, v) { S.breaks++

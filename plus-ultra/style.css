@@ -244,3 +244,12 @@ svg { display: block }
 .tick::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, transparent, rgba(255,214,10,.08) 50%, transparent); background-size: 40% 100%; background-repeat: no-repeat; animation: sheen 5s linear infinite } @keyframes sheen { from { background-position: -40% 0 } to { background-position: 140% 0 } }
 /* film grain over everything for that printed comic look */
 #app::after { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 70; opacity: .06; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E") }
+
+/* cinematic screen wipe (replaces the comic POW wipe) */
+.wipe { background: #07060c !important; clip-path: none !important; opacity: 0 }
+.wipe::before { background: linear-gradient(105deg, transparent 42%, rgba(255,214,10,.9) 49%, #fff 50%, rgba(255,214,10,.9) 51%, transparent 58%) !important; background-size: 260% 100% !important; opacity: 1 !important; animation: none }
+.wipe span { display: none }
+.wipe.go { animation: wipeB .62s cubic-bezier(.7,0,.3,1) !important }
+.wipe.go::before { animation: wipeL .62s cubic-bezier(.7,0,.3,1) }
+@keyframes wipeB { 0% { opacity: 0 } 40%, 55% { opacity: 1 } 100% { opacity: 0 } }
+@keyframes wipeL { from { background-position: 100% 0 } to { background-position: 0 0 } }

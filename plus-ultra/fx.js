@@ -48,25 +48,31 @@ export const stop = ms => new Promise(r => setTimeout(r, calm ? 0 : ms / pace.v)
 export function shake(el, power = 1) { if (calm) return; el.animate([{ transform: 'translate(0,0)' }, { transform: `translate(${-10 * power}px,${6 * power}px)` }, { transform: `translate(${8 * power}px,${-7 * power}px)` }, { transform: `translate(${-5 * power}px,${4 * power}px)` }, { transform: 'translate(0,0)' }], { duration: 320 + 80 * power, easing: 'ease-out' }) }
 
 // ---------- sound: small synth, no files ----------
-let ac, master
-const ctx = () => { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = .5; master.connect(ac.destination) } if (ac.state === 'suspended') ac.resume(); return ac }
+let ac, master, verb
+const mkVerb = a => { const len = a.sampleRate * 1.6, b = a.createBuffer(2, len, a.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3) } const cv = a.createConvolver(); cv.buffer = b; const g = a.createGain(); g.gain.value = .22; cv.connect(g); const inp = a.createGain(); inp.connect(cv); inp.out = g; return Object.assign(inp, { connect: n => g.connect(n) }) }
+export function setVol(v) { localStorage.pu_vol = v; if (master) master.gain.value = v / 100 }
+const ctx = () => { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = (+(localStorage.pu_vol ?? 60)) / 100; const comp = ac.createDynamicsCompressor(); master.connect(comp).connect(ac.destination); verb = mkVerb(ac); verb.connect(comp) } if (ac.state === 'suspended') ac.resume(); return ac }
 const noise = d => { const a = ctx(), b = a.createBuffer(1, a.sampleRate * d, a.sampleRate), x = b.getChannelData(0); for (let i = 0; i < x.length; i++) x[i] = Math.random() * 2 - 1; const s = a.createBufferSource(); s.buffer = b; return s }
 export const muted = { v: localStorage.pu_mute === '1' }
 export function sfx(kind, power = 1) { if (muted.v) return; try { const a = ctx(), t = a.currentTime, gn = a.createGain(); gn.connect(master)
-  const tone = (f1, f2, d, type = 'square', v = .15) => { const o = a.createOscillator(), q = a.createGain(); o.type = type; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + d); q.gain.setValueAtTime(v, t); q.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(q).connect(master); o.start(t); o.stop(t + d) }
-  const boom = (d, f, v) => { const n = noise(d), fl = a.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.setValueAtTime(f, t); fl.frequency.exponentialRampToValueAtTime(60, t + d); const q = a.createGain(); q.gain.setValueAtTime(v, t); q.gain.exponentialRampToValueAtTime(.0001, t + d); n.connect(fl).connect(q).connect(master); n.start(t) }
-  if (kind === 'hit') { boom(.18 * power, 2400, .5 * power); tone(180, 50, .15, 'sine', .4 * power) }
-  if (kind === 'big') { boom(.6, 3000, .9); tone(120, 30, .5, 'sine', .7) }
+  const tone = (f1, f2, d, type = 'square', v = .15, dl = 0, wet = 0) => { const o = a.createOscillator(), q = a.createGain(); o.type = type; o.frequency.setValueAtTime(f1, t + dl); o.frequency.exponentialRampToValueAtTime(f2, t + dl + d); q.gain.setValueAtTime(.0001, t + dl); q.gain.linearRampToValueAtTime(v, t + dl + .004); q.gain.exponentialRampToValueAtTime(.0001, t + dl + d); o.connect(q); q.connect(master); if (wet) q.connect(verb); o.start(t + dl); o.stop(t + dl + d) }
+  const boom = (d, f, v) => { const n = noise(d), fl = a.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.setValueAtTime(f, t); fl.frequency.exponentialRampToValueAtTime(60, t + d); const q = a.createGain(); q.gain.setValueAtTime(v, t); q.gain.exponentialRampToValueAtTime(.0001, t + d); n.connect(fl).connect(q); q.connect(master); q.connect(verb); n.start(t) }
+  const click = (f, v) => { const n = noise(.02), fl = a.createBiquadFilter(); fl.type = 'highpass'; fl.frequency.value = f; const q = a.createGain(); q.gain.setValueAtTime(v, t); q.gain.exponentialRampToValueAtTime(.0001, t + .02); n.connect(fl).connect(q).connect(master); n.start(t) }
+  if (kind === 'hit') { click(1500, .5 * power); boom(.22 * power, 2600, .55 * power); tone(150, 45, .18, 'sine', .5 * power) }
+  if (kind === 'big') { click(1200, .7); boom(.8, 3200, .9); tone(110, 28, .7, 'sine', .8); tone(55, 30, .9, 'sine', .4) }
   if (kind === 'break') { boom(.3, 6000, .6); tone(1400, 300, .25, 'sawtooth', .12); tone(900, 200, .3, 'square', .08) }
-  if (kind === 'ui') tone(900, 600, .05, 'triangle', .06)
-  if (kind === 'hover') tone(1400, 1200, .03, 'triangle', .025)
-  if (kind === 'select') { tone(500, 900, .08, 'square', .06); tone(750, 1300, .1, 'triangle', .05) }
+  if (kind === 'ui') { tone(1320, 1320, .07, 'sine', .07); tone(1980, 1980, .05, 'sine', .025, .015) }
+  if (kind === 'hover') { tone(2400, 2400, .025, 'sine', .022); click(6000, .04) }
+  if (kind === 'select') { click(3000, .12); tone(660, 660, .09, 'triangle', .08); tone(990, 990, .14, 'sine', .07, .05, 1) }
+  if (kind === 'back') { tone(700, 520, .09, 'sine', .07); click(2500, .05) }
+  if (kind === 'deny') { tone(180, 160, .14, 'square', .05); tone(170, 150, .14, 'square', .04, .09) }
+  if (kind === 'start') { tone(220, 220, 1.2, 'sawtooth', .04, 0, 1); [440, 554, 659, 880].forEach((f, i) => tone(f, f, .9, 'triangle', .06, i * .07, 1)); boom(1, 800, .25) }
   if (kind === 'charge') { tone(200, 1200, .5, 'sawtooth', .07) }
   if (kind === 'ult') { tone(80, 400, 1, 'sawtooth', .12); boom(1.2, 1500, .5) }
   if (kind === 'plus') { tone(110, 880, .9, 'sawtooth', .14); tone(220, 1760, .9, 'square', .06); boom(.8, 4000, .5) }
   if (kind === 'ko') { tone(400, 60, .7, 'sawtooth', .12); boom(.5, 1200, .5) }
   if (kind === 'heal') { tone(600, 1200, .25, 'sine', .08) }
   if (kind === 'whoosh') { const n = noise(.25), fl = a.createBiquadFilter(); fl.type = 'bandpass'; fl.frequency.setValueAtTime(400, t); fl.frequency.exponentialRampToValueAtTime(3000, t + .2); const q = a.createGain(); q.gain.setValueAtTime(.25, t); q.gain.exponentialRampToValueAtTime(.0001, t + .25); n.connect(fl).connect(q).connect(master); n.start(t) }
-  if (kind === 'win') [523, 659, 784, 1047].forEach((f, i) => { const o = a.createOscillator(), q = a.createGain(); o.type = 'square'; o.frequency.value = f; q.gain.setValueAtTime(0, t + i * .12); q.gain.linearRampToValueAtTime(.08, t + i * .12 + .02); q.gain.exponentialRampToValueAtTime(.0001, t + i * .12 + .5); o.connect(q).connect(master); o.start(t + i * .12); o.stop(t + i * .12 + .6) })
-  if (kind === 'sting') { tone(220, 110, .6, 'sawtooth', .1); tone(233, 116, .6, 'sawtooth', .08) }
+  if (kind === 'win') { [523, 659, 784, 1047, 1319].forEach((f, i) => { tone(f, f, .7, 'triangle', .07, i * .09, 1); tone(f / 2, f / 2, .7, 'sine', .04, i * .09) }); tone(262, 262, 1.6, 'sawtooth', .025, .45, 1) }
+  if (kind === 'sting') { tone(220, 196, .9, 'sawtooth', .06, 0, 1); tone(262, 233, .9, 'sawtooth', .05, 0, 1); tone(110, 98, 1.1, 'sine', .12) }
 } catch { } }

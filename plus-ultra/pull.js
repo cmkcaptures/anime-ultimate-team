@@ -14,8 +14,10 @@ export const pity = id => SAVE().pity?.[id] || 0
 const pickW = a => { const s = a.reduce((n, x) => n + (x.w || 1), 0); let r = Math.random() * s; return a.find(x => (r -= x.w || 1) < 0) || a[0] }
 function roll(B, floor) { const R = { ...RATE, ...B.rate }, x = Math.random(); let r = x < R.LR ? 'LR' : x < R.LR + R.SSR ? 'SSR' : x < R.LR + R.SSR + R.SR ? 'SR' : 'R'
   if (floor === 'SR' && r === 'R') r = 'SR'; if (floor === 'LR') r = 'LR'; return { r, ...pickW(B.pool[r]) } }
-export function pull(B, n) { const cost = n === 10 ? COST10 : COST1; if (gems() < cost) return null
-  addGems(-cost); const out = [], P = { ...(SAVE().pity || {}) }; let p = P[B.id] || 0
+export const today = () => new Date().toISOString().slice(0, 10)
+export const freeReady = () => SAVE().freeDay !== today()
+export function pull(B, n, free) { if (free && !freeReady()) free = false; const cost = free ? 0 : n === 10 ? COST10 : COST1; if (gems() < cost) return null
+  if (free) store({ freeDay: today() }); else addGems(-cost); const out = [], P = { ...(SAVE().pity || {}) }; let p = P[B.id] || 0
   for (let i = 0; i < n; i++) { p++; const g = roll(B, p >= PITY ? 'LR' : n === 10 && i === 9 && !out.some(o => o.r !== 'R') ? 'SR' : null); if (g.r === 'LR') p = 0; out.push(g) }
   P[B.id] = p; store({ pity: P })
   // apply

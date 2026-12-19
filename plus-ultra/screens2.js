@@ -1,7 +1,7 @@
 // Console-style sub screens: one shared frame (tabs, focus grid, detail panel, key prompts)
 const $ = (q, el = document) => el.querySelector(q), $$ = (q, el = document) => [...el.querySelectorAll(q)]
-let ac
-const snd = (f, d = .05, type = 'triangle', v = .03) => { try { ac ||= new AudioContext(); const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, ac.currentTime); o.frequency.exponentialRampToValueAtTime(f * .5, ac.currentTime + d); g.gain.setValueAtTime(v, ac.currentTime); g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + d); o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + d) } catch { } }
+import { sfx } from './fx.js'
+const snd = f => sfx(f >= 1000 ? 'hover' : f >= 600 ? 'ui' : f >= 450 ? 'start' : f >= 300 ? 'back' : f >= 200 ? 'select' : 'deny')
 
 // item: { t, s, k (art key), ac, tag, lock, big, stats:[[label,value]], bars:[[label,0-100]], d, btn, go }
 function frame(app, { title, sub, ac: accent, tabs, cols = 3, go, save, toast }) {
@@ -12,7 +12,7 @@ function frame(app, { title, sub, ac: accent, tabs, cols = 3, go, save, toast })
     <header class="h2-top"><button class="s2-back" aria-label="Back"><kbd>ESC</kbd>BACK</button>
       <div class="s2-ttl"><b>${title}</b><small>${sub}</small></div><span class="sp"></span>
       <div class="pp"><span class="rk"><small>RANK</small><b>#${rank}</b></span><span class="who"><b>${name}</b><small>Rookie Pro</small></span></div>
-      <span class="cy"><i class="g">¥</i><b>24,500</b></span><span class="cy"><i class="s">◆</i><b>${(save.gems ?? 3000).toLocaleString()}</b></span></header>
+      <span class="cy"><i class="s">◆</i><b>${(save.gems ?? 3000).toLocaleString()}</b></span></header>
     <nav class="s2-tabs"><kbd>Q</kbd>${tabs.map((x, i) => `<button data-t="${i}">${x.n}</button>`).join('')}<kbd>E</kbd><span class="ul"></span></nav>
     <section class="s2-grid" style="--cols:${cols}"></section>
     <aside class="s2-det"></aside>
@@ -64,20 +64,14 @@ function frame(app, { title, sub, ac: accent, tabs, cols = 3, go, save, toast })
 const G = '#33d158', R = '#ec1f2e', Y = '#ffd60a', C = '#29d3ff', O = '#ff6a10', V = '#8a5aff'
 
 export const battle2 = (app, o) => frame(app, { ...o, title: 'BATTLE', sub: 'Choose your fight', ac: R, cols: 3, tabs: [
-  { n: 'STORY', k: 'hawks', items: [
-    { t: 'DEBUT NIGHT', s: 'Chapter 1', k: 'hawks', ac: Y, tag: 'NEW', big: true, go: 'story', btn: 'PLAY', stats: [['STAGES', '1 / 3'], ['BEST', '—'], ['STAMINA', '10']], d: 'Your first night on the chart. A villain attack hits the broadcast hall and Mirko and Hawks need a hand.' },
-    { t: 'WORK STUDY', s: 'Chapter 2', k: 'mirko', lock: 'Clear Chapter 1 to open', d: 'Mirko takes you on patrol. She does not slow down for rookies.' },
-    { t: 'THE NOMU NIGHT', s: 'Chapter 3', k: 'nomu', lock: 'Clear Chapter 2 to open', d: 'High-end Nomu appear across the city at once.' },
-    { t: 'DEKU', s: 'Side story', k: 'deku', lock: 'Reach rank #80 to open', d: 'Cutaway: what the rival is doing while you climb.' }] },
   { n: 'EVENTS', k: 'nomu', items: [
-    { t: 'NIGHT PATROL', s: 'Uses your team', k: 'endeavor', ac: G, tag: 'XP', big: true, go: 'patrol', btn: 'FIGHT', stats: [['TEAM', 'YOURS'], ['REWARD', 'XP'], ['REPEAT', 'ANY TIME']], d: 'Street villains and a Nomu. Fight with the team you built in the Agency and level your cards.' },
-    { t: 'NOMU SURGE', s: 'Dead Zone', k: 'nomu', ac: R, tag: '2X REWARDS', stats: [['LEVEL', 'HARD'], ['ENDS', '2D 4H'], ['STAGE', '4 / 12']], d: 'Waves of Nomu with regenerating guard layers. Break them before they heal.' },
-    { t: 'TOP 10 RUSH', s: 'Ranking event', k: 'endeavor', lock: 'Clear Chapter 4 to open', d: 'Fight through the current top ten heroes in one run.' },
+    { t: 'NIGHT PATROL', s: 'Uses your team', k: 'endeavor', ac: G, tag: 'OPEN', big: true, go: 'patrol', btn: 'FIGHT', stats: [['FOES', '3'], ['GEMS', '+100'], ['XP', 'YES']], d: 'Street villains and a Nomu. Fight with the team you built in the Agency and level your cards.' },
+    { t: 'NOMU SURGE', s: 'Dead Zone', k: 'nomu', lock: 'Coming soon', d: 'Waves of Nomu with regenerating guard layers.' },
+    { t: 'TOP 10 RUSH', s: 'Ranking event', k: 'endeavor', lock: 'Coming soon', d: 'Fight through the current top ten heroes in one run.' },
     { t: 'LEAGUE RAID', s: 'Boss event', k: 'shigaraki', lock: 'Coming soon', d: 'The League of Villains moves on the city.' }] },
   { n: 'VERSUS', k: 'endeavor', items: [
-    { t: 'RANKED', s: 'Season 1 · Silver II', k: 'endeavor', ac: C, big: true, stats: [['RECORD', '14-6'], ['TO GOLD', '+120'], ['RANK', 'SILVER II']], d: 'Fight other agencies. Every win moves you on the live chart.' },
-    { t: 'FRIENDLY', s: 'No rank change', k: 'mirko', ac: G, d: 'Spar with friends. Nothing on the line.' },
-    { t: 'TRAINING', s: 'No stamina', k: 'allmight', ac: Y, d: 'Test teams and kits against a dummy squad.' }] }] })
+    { t: 'EXHIBITION', s: 'vs a rival agency', k: 'hawks', ac: C, tag: 'OPEN', big: true, go: 'versus', btn: 'FIGHT', stats: [['FOES', '3 PROS'], ['GEMS', '+50'], ['XP', 'YES']], d: 'Your team against three pro heroes from a rival agency. No villains, no mercy.' },
+    { t: 'RANKED', s: 'Season 1', k: 'endeavor', lock: 'Coming soon', d: 'Fight other agencies and climb the live chart.' }] }] })
 
 export const shop2 = (app, o) => frame(app, { ...o, title: 'RECRUIT', sub: 'Banners · Shop', ac: O, cols: 3, tabs: [
   { n: 'BANNERS', k: 'allmight', items: [

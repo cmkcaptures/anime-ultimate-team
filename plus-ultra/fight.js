@@ -65,7 +65,7 @@ export function fight(app, { mine, foes, boss, mods = {}, title = 'FIGHT', sub =
     if (u.side) { const it = $('.f-int', e), [ic, nm] = INTENT[u.intent] || INTENT.attack; it.innerHTML = u.ko ? '' : `<span>${ic}</span><em>${nm}</em>`; it.className = `f-int i-${u.intent}` } }
   const updAll = live => [...S.t[0].u, ...S.t[1].u].forEach(u => upd(u, live))
 
-  function drawOrder() { $('.f-order', root).innerHTML = order(S, 10).map((u, i) => `<i class="${u.side ? 'foe' : 'hero'} ${i ? '' : 'now'}" style="--c:${kit(u).c}"><b>${kit(u).name[0]}</b></i>`).join('') }
+  function drawOrder() { $('.f-order', root).innerHTML = order(S, 8).map((u, i) => `<i class="${u.side ? 'foe' : 'hero'} ${i ? '' : 'now'}" style="--c:${kit(u).c};background-image:url(${ART(u.k)})" title="${kit(u).name}"></i>`).join('') + '<span class="ord-l">NEXT</span>' }
 
   // ---------- the action bar for the hero whose turn it is ----------
   function drawHud() { const u = S.cur
@@ -80,16 +80,19 @@ export function fight(app, { mine, foes, boss, mods = {}, title = 'FIGHT', sub =
     const cmd = (a, key) => { const m = a === 'rest' ? { n: 'Rest', d: 'Guard up, −40 Strain, +2 Energy' } : move(u, a), okk = can(S, u, a), cst = u.pu ? 'FREE' : a === 'team' ? '3+3' : COST[a] ? '◆'.repeat(COST[a] / 2) : '+2'
       return `<button class="cm c-${a} ${sel === a ? 'sel' : ''}" data-a="${a}" ${okk ? '' : 'disabled'}><kbd>${key}</kbd><span class="ic">${IC[a]}</span><span class="tx"><b>${m.n}</b><small>${m.d || ''}</small></span><span class="cs">${cst}</span></button>` }
     const um = move(u, 'ult'), uok = can(S, u, 'ult'), pok = can(S, u, 'plus'), g = Math.round(u.gauge)
-    hud.innerHTML = `<div class="hp2" style="--c:${K.c}"><div class="por"><span style="background-image:url(${ART(u.k)})"></span></div>
-        <div class="inf"><div class="nm"><b>${K.name}</b><span class="tp t-${u.type}">${TYPE_NAME[u.type]} › ${TYPE_NAME[TYPES[u.type]]}</span></div>
-        <div class="g hp"><i style="width:${pct(u.hp / u.max)}%"></i><em>${u.hp.toLocaleString()} / ${u.max.toLocaleString()}</em></div>
-        <div class="g sn ${u.strain >= 100 ? 'max' : ''}"><i style="width:${u.pu ? 100 : u.strain}%"></i><em>STRAIN ${u.pu ? 'PLUS ULTRA' : u.strain}</em></div>
-        <div class="en">${Array.from({ length: 6 }, (_, j) => `<i class="${j < u.energy ? 'on' : ''}"></i>`).join('')}<span>ENERGY</span></div>
-        <div class="ln">${L.up ? `<i class="up">DMG +${Math.round(L.up * 100)}%</i>` : ''}${L.down ? `<i class="dn">RED ${Math.round(L.down * 100)}%</i>` : ''}</div></div></div>
-      <div class="cmds">${cmd('attack', 1)}${cmd('skill', 2)}${cmd('special', 3)}${p ? cmd('team', 5) : ''}${cmd('rest', 'R')}</div>
+    const tile = a => { const m = a === 'rest' ? { n: 'Rest', d: 'Guard up · −40 Strain · +2 Energy' } : move(u, a), okk = can(S, u, a), key = { attack: 1, skill: 2, special: 3, team: 5, rest: 'R' }[a]
+      const cst = u.pu ? 'FREE' : a === 'team' ? '3 + 3 EN' : COST[a] ? COST[a] + ' EN' : '+2 EN'
+      return `<button class="bx-c c-${a} ${sel === a ? 'sel' : ''}" data-a="${a}" ${okk ? '' : 'disabled'}><span class="k">${key}</span><span class="i">${IC[a]}</span><b>${m.n}</b><small>${m.d || ''}</small><span class="cost">${cst}</span></button>` }
+    hud.innerHTML = `<div class="bx"><div class="bx-hero" style="--c:${K.c}"><span class="bx-por" style="background-image:url(${ART(u.k)})"></span>
+        <div class="bx-inf"><div class="bx-nm"><b>${K.name}</b><span class="tp t-${u.type}">${TYPE_NAME[u.type]} › ${TYPE_NAME[TYPES[u.type]]}</span></div>
+          <div class="bx-bar hp"><i style="width:${pct(u.hp / u.max)}%"></i><em>HP</em><em class="r">${u.hp.toLocaleString()} / ${u.max.toLocaleString()}</em></div>
+          <div class="bx-bar sn ${u.strain >= 100 ? 'max' : ''}"><i style="width:${u.pu ? 100 : u.strain}%"></i><em>STRAIN</em><em class="r">${u.pu ? 'PLUS ULTRA' : u.strain + ' / 100'}</em></div>
+          <div class="bx-en"><span>ENERGY</span>${Array.from({ length: 6 }, (_, j) => `<i class="${j < u.energy ? 'on' : ''}"></i>`).join('')}</div>
+          <div class="bx-ln">${L.up ? `<i class="up">DMG +${Math.round(L.up * 100)}%</i>` : ''}${L.down ? `<i class="dn">DMG TAKEN −${Math.round(L.down * 100)}%</i>` : ''}</div></div></div>
+      <div class="bx-cmds">${tile('attack')}${tile('skill')}${tile('special')}${p ? tile('team') : ''}${tile('rest')}</div>
       <div class="ults"><button class="pu2 ${pok ? 'ready' : ''}" data-a="plus" ${pok ? '' : 'disabled'}><kbd>P</kbd><b>PLUS ULTRA</b><small>${u.pu ? `${u.pu} turns left` : u.st.crash ? 'Crashed' : pok ? 'Go beyond!' : `Strain ${u.strain}/100`}</small></button>
-        <button class="ub ${uok ? 'ready' : ''} ${sel === 'ult' ? 'sel' : ''}" data-a="ult" ${uok ? '' : 'disabled'} style="--g:${g}"><span class="ring"></span><span class="core"><kbd>4</kbd><b>${uok ? 'ULT' : g + '%'}</b><small>${um.n}</small></span></button></div>
-      <p class="hint">${sel ? (needsTarget(move(u, sel)) ? 'Pick a villain to hit' : '') : 'Choose a command'}</p>`
+        <button class="ub ${uok ? 'ready' : ''} ${sel === 'ult' ? 'sel' : ''}" data-a="ult" ${uok ? '' : 'disabled'} style="--g:${g}"><span class="ring"></span><span class="core"><kbd>4</kbd><b>${uok ? 'ULT' : g + '%'}</b><small>${um.n}</small></span></button></div></div>
+      <p class="bx-hint">${sel ? (needsTarget(move(u, sel)) ? '▼ Pick a villain to hit · ESC to cancel' : '') : ''}</p>`
     if (sel && needsTarget(move(u, sel))) $$('.f-u.foe', root).forEach(x => { if (!x.classList.contains('ko')) x.classList.add('tgt') })
     if (u !== lastHero) { lastHero = u; banner(`<b>${K.name}</b>'S TURN`) }
     tip() }
@@ -106,7 +109,7 @@ export function fight(app, { mine, foes, boss, mods = {}, title = 'FIGHT', sub =
     const k = t.dataset.id.split('-')[1], v = S.t[1].u.find(x => x.k === k), d = preview(S, S.cur, v, sel); if (d == null) return
     const weak = TYPES[S.cur.type] === v.type, res = TYPES[v.type] === S.cur.type
     t.insertAdjacentHTML('beforeend', `<div class="f-prev">~<b>${d.toLocaleString()}</b>${weak ? '<em class="w">WEAK! +30%</em>' : res ? '<em class="r">RESIST −20%</em>' : ''}${d >= v.hp ? '<em class="ko">KO</em>' : ''}</div>`); sfx('hover') })
-  root.addEventListener('mouseover', e => { if (e.target.closest('.cm:not(:disabled), .pu2.ready, .ub.ready')) sfx('hover') })
+  root.addEventListener('mouseover', e => { if (e.target.closest('.bx-c:not(:disabled), .pu2.ready, .ub.ready')) sfx('hover') })
   const keys = e => { const kk = e.key.toLowerCase(); if (kk === 'a' && !e.repeat) return toggleAuto(); if (kk === 's' && !e.repeat) return cycleSpd()
     if (busy || S.over || !S.cur || S.cur.side) return; const m = { 1: 'attack', 2: 'skill', 3: 'special', 4: 'ult', 5: 'team', r: 'rest', p: 'plus' }[e.key.toLowerCase()]; if (m && can(S, S.cur, m)) choose(m); if (e.key === 'Escape') { sel = null; drawHud() } }
   addEventListener('keydown', keys)
@@ -171,16 +174,20 @@ export function fight(app, { mine, foes, boss, mods = {}, title = 'FIGHT', sub =
 
   function finish() { root.classList.remove('mine'); hud.innerHTML = ''; const R = rating(S), win = S.over === 'win'
     sfx(win ? 'win' : 'sting')
-    const box = document.createElement('div'); box.className = `f-end ${win ? 'win' : 'lose'}`
-    box.innerHTML = `<div class="card"><div class="big">${win ? 'VICTORY' : 'DEFEAT'}</div>
-      ${win ? `<div class="grade g-${R.g}"><small>HERO RATING</small><b>${R.g}</b></div>` : ''}
-      <ul>${R.parts.map(([k, v]) => `<li><span>${k}</span><b>${v === true ? '✓' : v === false ? '✗' : v}</b></li>`).join('')}</ul>
-      ${win ? `<div class="rp">+${R.pts} RANK POINTS</div>` : ''}
-      <div class="btns"><button class="btn" data-end="next"><span>${win ? 'CONTINUE' : 'TRY AGAIN'}</span></button></div></div>`
+    const hs = S.t[0].u, M = hs.filter(x => !x.ko).sort((x, y) => (y.dealt || 0) - (x.dealt || 0))[0] || hs[0]
+    const box = document.createElement('div'); box.className = `f-end2 ${win ? 'win' : 'lose'}`
+    box.innerHTML = `<span class="fe-bg"></span><span class="fe-mvp" style="background-image:url(${ART(M.k)})"></span><span class="fe-sh"></span>
+      <div class="fe-ban"><small>${title}</small><b>${win ? 'VICTORY' : 'DEFEAT'}</b>${win ? `<em>MVP · ${kit(M).name}</em>` : '<em>Regroup and try again</em>'}</div>
+      <div class="fe-pn">${win ? `<div class="fe-gr g-${R.g}"><small>HERO RATING</small><b>${R.g}</b></div>` : ''}
+        <ul>${R.parts.map(([k, v], i) => `<li style="--i:${i}"><span>${k}</span><b>${v === true ? '✓' : v === false ? '✗' : v}</b></li>`).join('')}</ul>
+        ${win ? `<div class="fe-rp"><small>RANK POINTS</small><b data-n="${R.pts}">+0</b></div>` : ''}
+        <button class="fe-go" data-end="next">${win ? 'CONTINUE' : 'TRY AGAIN'}<kbd>ENTER</kbd></button></div>`
+    const rp = box.querySelector('.fe-rp b'); if (rp) { const n = +rp.dataset.n, t0 = performance.now() + 900; const tick = now => { const k = Math.max(0, Math.min(1, (now - t0) / 900)); rp.textContent = '+' + Math.round(n * k); if (k < 1) requestAnimationFrame(tick) }; requestAnimationFrame(tick) }
+    const ek = e => { if (e.key === 'Enter') { removeEventListener('keydown', ek); box.querySelector('[data-end]').click() } }; setTimeout(() => addEventListener('keydown', ek), 900)
     root.append(box)
     $('[data-end]', box).onclick = () => { removeEventListener('keydown', keys); onEnd(win, R) } }
 
   updAll(1); drawOrder(); root.classList.add('intro')
-  ;(async () => { await intros(root, S, KITS); root.classList.remove('intro'); setTimeout(() => root.classList.remove('in'), 1400); banner(`<b>${title}</b>`); sfx('charge'); setTimeout(() => play(), 700) })()
+  ;(async () => { if (localStorage.pu_nointro !== '1') await intros(root, S, KITS); root.classList.remove('intro'); setTimeout(() => root.classList.remove('in'), 1400); banner(`<b>${title}</b>`); sfx('charge'); setTimeout(() => play(), 700) })()
   return () => removeEventListener('keydown', keys)
 }

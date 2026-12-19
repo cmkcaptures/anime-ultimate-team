@@ -1,7 +1,7 @@
 // Recruit: banner select, pity, x1 / x10 pulls, then the reveal: orb charge (colour = best rarity) → cards flip → Legend splash → summary.
 import { KITS } from './kits.js'
 import { sfx, burst, shake } from './fx.js'
-import { BANNERS, RAR, pull, pity, COST1, COST10 } from './pull.js'
+import { BANNERS, RAR, pull, pity, COST1, COST10, freeReady } from './pull.js'
 import { gems } from './team.js'
 const $ = (q, el = document) => el.querySelector(q), $$ = (q, el = document) => [...el.querySelectorAll(q)]
 const ART = k => `art/${k}.webp`, wait = ms => new Promise(r => setTimeout(r, ms))
@@ -19,13 +19,13 @@ export function recruit(app, { go }) {
         <div class="rc-up"><span class="rb" style="--c:${RAR[B.up === 'allmight' ? 'LR' : 'SSR'].c}">${B.up === 'allmight' ? 'LEGEND' : 'SSR'} RATE UP</span><b>${U.name}</b><small>${U.hero}</small></div>
         <div class="rc-pity"><div class="pl"><span>LEGEND PITY</span><b>${p} / 80</b></div><i><i style="width:${p / 80 * 100}%"></i></i><small>A guaranteed Legend at 80 pulls. 10-pulls always include an SR or better.</small></div>
         <div class="rc-rates">${ORDER.slice().reverse().map(r => `<span style="--c:${RAR[r].c}"><b>${RAR[r].n}</b>${{ LR: (B.rate?.LR || .015) * 100, SSR: 6.5, SR: 22, R: 100 - 28.5 - (B.rate?.LR || .015) * 100 }[r].toFixed(1)}%</span>`).join('')}</div></section>
-      <section class="rc-btns"><button class="rc-p one" data-n="1"><b>RECRUIT ×1</b><span><i>◆</i>${COST1}</span></button>
+      <section class="rc-btns"><button class="rc-p one ${freeReady() ? 'free' : ''}" data-n="1">${freeReady() ? '<em>DAILY FREE</em>' : ''}<b>RECRUIT ×1</b><span>${freeReady() ? 'FREE' : `<i>◆</i>${COST1}`}</span></button>
         <button class="rc-p ten" data-n="10"><em>SR+ GUARANTEED</em><b>RECRUIT ×10</b><span><i>◆</i>${COST10.toLocaleString()}</span></button></section>
       <footer class="h2-keys"><span><kbd>Q</kbd><kbd>E</kbd>Banner</span><span><kbd>1</kbd>×1</span><span><kbd>0</kbd>×10</span><span><kbd>ESC</kbd>Back</span></footer>
       <div class="s2-toast"></div></div>`
-    $$('.rc-p', app).forEach(x => x.disabled = gems() < (x.dataset.n === '10' ? COST10 : COST1)) }
+    $$('.rc-p', app).forEach(x => x.disabled = x.dataset.n === '1' && freeReady() ? false : gems() < (x.dataset.n === '10' ? COST10 : COST1)) }
   const say = m => { const el = $('.s2-toast', app); el.textContent = m; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on') }
-  async function doPull(n) { if (busy) return; const out = pull(BANNERS[b], n); if (!out) { sfx('sting'); return say('Not enough Gems') }
+  async function doPull(n) { if (busy) return; const out = pull(BANNERS[b], n, n === 1); if (!out) { sfx('sting'); return say('Not enough Gems') }
     busy = true; await reveal(app, out); busy = false; if (alive) draw() }
   app.onclick = e => { if (busy) return; if (e.target.closest('.s2-back')) return go('home'); const t = e.target.closest('[data-b]'); if (t) { b = +t.dataset.b; sfx('ui'); draw() }
     const p = e.target.closest('.rc-p'); if (p && !p.disabled) doPull(+p.dataset.n) }
