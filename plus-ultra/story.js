@@ -72,7 +72,7 @@ export function xpScreen(app, ups, { title = 'RESULTS', btn = 'CONTINUE', note =
     app.innerHTML = `<div class="sty xp"><div class="xp-h"><small>XP EARNED</small><b>${title}</b></div>
       <div class="xp-l">${ups.map((u, i) => `<div class="xu" style="--c:${KITS[u.k].c};--i:${i}"><span class="pic" style="background-image:url(${ART(u.k)})"></span>
         <div class="xi"><b>${KITS[u.k].name}</b><span class="lv">Lv <em>${u.from}</em>${u.to > u.from ? ` → <em class="new">${u.to}</em>` : ''}</span>
-        <i class="bar"><i style="--w:${u.to >= MAXLV ? 100 : u.xp / u.need * 100}%"></i></i><small>+${u.g} XP</small></div>${u.to > u.from ? '<span class="lup">LEVEL UP!</span>' : ''}</div>`).join('')}</div>
+        <i class="bar"><i style="--w:${u.to >= (u.max || MAXLV) ? 100 : u.xp / u.need * 100}%"></i></i><small>+${u.g} XP</small></div>${u.to > u.from ? '<span class="lup">LEVEL UP!</span>' : ''}</div>`).join('')}</div>
       ${note ? `<p class="xp-n">${note}</p>` : ''}<button class="btn xp-go"><span>${btn}</span></button></div>`
     sfx('win'); const b = app.querySelector('.xp-go'), k = e => { if (e.key === 'Enter') b.click() }
     addEventListener('keydown', k); b.onclick = () => { removeEventListener('keydown', k); res() } })

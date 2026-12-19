@@ -58,3 +58,18 @@
 .ag .ag-c { transition: transform .18s, box-shadow .18s }
 .ag .ag-c:hover { transform: translateY(-4px); box-shadow: 0 14px 30px rgba(0,0,0,.6), 0 0 0 1px rgba(255,214,10,.35), 0 0 24px rgba(255,214,10,.15) }
 .ag .ag-lab { letter-spacing: .28em }
+
+/* ===== rarity frames + badges (agency, roster, battle) ===== */
+.rbd { position: absolute; z-index: 6; right: 8px; bottom: 8px; padding: 2px 8px; font: italic 900 .62rem var(--disp, 'Arial Black'); letter-spacing: .12em; color: #0a0910; border-radius: 2px; box-shadow: 0 2px 8px rgba(0,0,0,.6); pointer-events: none }
+.rbd.r-SR { background: linear-gradient(135deg, #e3c2ff, #a65cff) }
+.rbd.r-SSR { background: linear-gradient(135deg, #fff3a8, #ffc400 55%, #ff9a00) }
+.rbd.r-LR { color: #fff; background: linear-gradient(120deg, #ff4ad8, #7a5cff, #2ad8ff, #ff4ad8); background-size: 300% 100%; animation: rbdSh 3s linear infinite; text-shadow: 0 1px 2px rgba(0,0,0,.5) }
+@keyframes rbdSh { to { background-position: 300% 0 } }
+.ag-c .rbd { top: 8px; right: 8px; bottom: auto } .ag-r .rbd { top: 6px; right: 6px; bottom: auto; font-size: .5rem; padding: 1px 6px }
+.f-pl .rbd { top: 34px; right: 9px; bottom: auto; font-size: .52rem }
+[data-r="SR"].ag-c, [data-r="SR"].ag-r, .f-pl[data-r="SR"] { border-color: #b77aff !important; box-shadow: 0 0 0 1px #b77aff, 0 10px 26px rgba(0,0,0,.5), 0 0 18px rgba(166,92,255,.3) }
+[data-r="SSR"].ag-c, [data-r="SSR"].ag-r, .f-pl[data-r="SSR"] { border-color: #ffcc1a !important; box-shadow: 0 0 0 1px #ffcc1a, 0 10px 26px rgba(0,0,0,.5), 0 0 22px rgba(255,196,0,.35) }
+[data-r="LR"].ag-c, [data-r="LR"].ag-r, .f-pl[data-r="LR"] { border-color: transparent !important; background-clip: padding-box; box-shadow: 0 0 0 2px #ff4ad8, 0 0 0 3px #2ad8ff, 0 10px 26px rgba(0,0,0,.5), 0 0 28px rgba(255,74,216,.4) }
+.ag-c .lv small { opacity: .55; font-size: .75em }
+.ag-c .rbd { top: 36px !important } .ag-c.big .rbd { top: 40px !important }
+[data-r="LR"].ag-c, [data-r="LR"].ag-r { outline: 2px solid #2ad8ff; outline-offset: 1px; border-color: #ff4ad8 !important }

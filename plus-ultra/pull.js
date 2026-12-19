@@ -10,9 +10,9 @@ const monthEnd = () => { const d = new Date(); return new Date(d.getFullYear(), 
 export const left = t => { const m = Math.max(0, t - Date.now()) / 6e4 | 0, d = m / 1440 | 0, h = (m % 1440) / 60 | 0; return d ? `${d}D ${h}H` : `${h}H ${m % 60}M` }
 export const BANNERS = [
   { id: 'era', n: 'NEW ERA', s: 'The first chart after the Symbol retired', art: 'endeavor', ac: '#ff6a10', up: 'endeavor', get ends() { return left(nextMonday()) },
-    pool: { LR: [{ k: 'allmight' }], SSR: [{ k: 'endeavor', w: 3 }, { k: 'hawks' }], SR: [{ k: 'mirko' }, { k: 'hawks' }], R: [{ i: 'weights', n: 'Training Weights', d: '+300 XP to your team' }, { i: 'gems', n: 'Gem Pouch', d: '+50 Gems' }] } },
+    pool: { LR: [{ k: 'allmight' }], SSR: [{ k: 'endeavor', w: 3 }, { k: 'hawks' }], SR: [{ k: 'mirko' }], R: [{ i: 'weights', n: 'Training Weights', d: '+300 XP to your team' }, { i: 'gems', n: 'Gem Pouch', d: '+50 Gems' }] } },
   { id: 'peace', n: 'SYMBOL OF PEACE', s: 'Legend banner · All Might rate up', art: 'allmight', ac: '#ffd60a', up: 'allmight', get ends() { return left(monthEnd()) }, rate: { LR: .03 },
-    pool: { LR: [{ k: 'allmight' }], SSR: [{ k: 'endeavor' }, { k: 'hawks' }], SR: [{ k: 'mirko' }, { k: 'hawks' }], R: [{ i: 'weights', n: 'Training Weights', d: '+300 XP to your team' }, { i: 'gems', n: 'Gem Pouch', d: '+50 Gems' }] } }]
+    pool: { LR: [{ k: 'allmight' }], SSR: [{ k: 'endeavor' }, { k: 'hawks' }], SR: [{ k: 'mirko' }], R: [{ i: 'weights', n: 'Training Weights', d: '+300 XP to your team' }, { i: 'gems', n: 'Gem Pouch', d: '+50 Gems' }] } }]
 const RATE = { LR: .015, SSR: .065, SR: .22 }, PITY = 80
 export const pity = id => SAVE().pity?.[id] || 0
 const pickW = a => { const s = a.reduce((n, x) => n + (x.w || 1), 0); let r = Math.random() * s; return a.find(x => (r -= x.w || 1) < 0) || a[0] }

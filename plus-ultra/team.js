@@ -3,7 +3,13 @@
 import { KITS } from './kits.js'
 import { SAVE, store } from './opening.js'
 
-export const MAXLV = 30
+export const MAXLV = 50
+// fixed card rarity (chosen by Mickel). Higher rarity = higher level cap + base stat boost
+export const RARITY = { allmight: 'LR', endeavor: 'SSR', hawks: 'SSR', mirko: 'SR' }
+export const RLAB = { SR: 'SR', SSR: 'SSR', LR: 'LEGEND' }
+const CAPS = { SR: 30, SSR: 40, LR: 50 }, BOOST = { SR: 0, SSR: .05, LR: .1 }
+export const rar = k => RARITY[k] || ''
+export const maxLv = k => CAPS[rar(k)] || 40
 export const need = lv => 80 + lv * 40
 const DEF = { owned: { you: { lv: 1, xp: 0 }, mirko: { lv: 1, xp: 0 }, hawks: { lv: 1, xp: 0 } }, team: ['you', 'mirko', 'hawks', null, null, null] }
 export const owned = () => SAVE().owned || DEF.owned
@@ -32,7 +38,7 @@ export function spread(t) { const ty = t.slice(0, 3).filter(Boolean).map(k => KI
   const n = new Set(ty).size; return n === 3 ? { n: 'Balanced Squad', m: { def: .08 }, t: 'Three different types: +8% Defence' } : n === 1 ? { n: 'All In', m: { atk: .15, def: -.1 }, t: 'One type only: +15% Attack, −10% Defence' } : null }
 
 const add = (a, b) => { for (const k in b) a[k] = (a[k] || 0) + b[k]; return a }
-export function mods(t) { const F = t.slice(0, 3).filter(Boolean), all = {}, per = Object.fromEntries(F.map(k => [k, { atk: .03 * (lvl(k) - 1) + .05 * stars(k), hp: .03 * (lvl(k) - 1) + .05 * stars(k), def: .02 * (lvl(k) - 1) }]))
+export function mods(t) { const F = t.slice(0, 3).filter(Boolean), all = {}, per = Object.fromEntries(F.map(k => [k, { atk: .03 * (lvl(k) - 1) + .05 * stars(k) + (BOOST[rar(k)] || 0), hp: .03 * (lvl(k) - 1) + .05 * stars(k) + (BOOST[rar(k)] || 0), def: .02 * (lvl(k) - 1) }]))
   for (const B of bonds(t)) if (B.now) add(all, B.now[1])
   const sp = spread(t); if (sp) add(all, sp.m)
   const L = t[0] && KITS[t[0]].lead; if (L) add(all, L.m)
@@ -45,6 +51,6 @@ export function power(t) { const M = mods(t); return Math.round(t.slice(0, 3).fi
 // XP after a fight: fighters full, supports half. Returns the level-ups for the results screen
 export function award(t, xp) { const o = structuredClone(owned()), out = []
   t.forEach((k, i) => { if (!k || !o[k]) return; const c = o[k], from = c.lv, g = Math.round(xp * (i < 3 ? 1 : .5)); c.xp += g
-    while (c.lv < MAXLV && c.xp >= need(c.lv)) { c.xp -= need(c.lv); c.lv++ }
-    out.push({ k, g, from, to: c.lv, xp: c.xp, need: need(c.lv) }) })
+    while (c.lv < maxLv(k) && c.xp >= need(c.lv)) { c.xp -= need(c.lv); c.lv++ }
+    if (c.lv >= maxLv(k)) c.xp = 0; out.push({ k, g, from, to: c.lv, xp: c.xp, need: need(c.lv), max: maxLv(k) }) })
   store({ owned: o }); return out }

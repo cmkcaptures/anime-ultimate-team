@@ -1,7 +1,7 @@
 // Agency: build your team. 3 fighters (slot 1 leads) + 3 support. Live team power, Leader skill, Bonds, type spread, support effects.
 import { KITS } from './kits.js'
 import { TYPE_NAME } from './engine.js'
-import { owned, team, setTeam, bonds, spread, power, lvl, need, canFight, BONDS, stars } from './team.js'
+import { owned, team, setTeam, bonds, spread, power, lvl, need, canFight, BONDS, stars, rar, RLAB, maxLv } from './team.js'
 const $ = (q, el = document) => el.querySelector(q), $$ = (q, el = document) => [...el.querySelectorAll(q)]
 const ART = k => `art/${k}.webp`
 let ac; const snd = (f, d = .05) => { try { ac ||= new AudioContext(); const o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.03, ac.currentTime); g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + d * 3); o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + d * 3) } catch { } }
@@ -25,8 +25,8 @@ export function agency(app, { go, save }) {
   const say = m => { const el = $('.s2-toast', root); el.textContent = m; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on') }
   const O = owned()
   const card = (k, i, big) => { if (!k) return `<button class="ag-c empty ${sel === i ? 'sel' : ''}" data-i="${i}"><span class="plus">+</span><small>${i < 3 ? 'FIGHTER' : 'SUPPORT'}</small></button>`
-    const K = KITS[k]; return `<button class="ag-c ${big ? 'big' : ''} ${sel === i ? 'sel' : ''}" data-i="${i}" style="--c:${K.c}"><span class="pic" style="background-image:url(${ART(k)})"></span><span class="sh"></span>
-      ${i === 0 ? '<span class="lead">LEADER</span>' : ''}<span class="lv">Lv <b>${lvl(k)}</b>${stars(k) ? `<i class="stz">${"★".repeat(stars(k))}</i>` : ""}</span><span class="tp t-${K.type}">${TYPE_NAME[K.type]}</span>
+    const K = KITS[k]; return `<button class="ag-c ${big ? 'big' : ''} ${sel === i ? 'sel' : ''}" data-i="${i}" data-r="${rar(k)}" style="--c:${K.c}">${rar(k) ? `<span class="rbd r-${rar(k)}">${RLAB[rar(k)]}</span>` : ''}<span class="pic" style="background-image:url(${ART(k)})"></span><span class="sh"></span>
+      ${i === 0 ? '<span class="lead">LEADER</span>' : ''}<span class="lv">Lv <b>${lvl(k)}</b><small>/${maxLv(k)}</small>${stars(k) ? `<i class="stz">${"★".repeat(stars(k))}</i>` : ""}</span><span class="tp t-${K.type}">${TYPE_NAME[K.type]}</span>
       <span class="nm"><b>${K.name}</b><small>${i >= 3 ? (K.sup?.n || 'Support') : K.hero}</small></span></button>` }
 
   function draw(flash) {
@@ -48,8 +48,8 @@ export function agency(app, { go, save }) {
       <div class="ag-box"><h4>SUPPORT EFFECTS</h4>${T.slice(3).filter(Boolean).map(k => `<p><b>${KITS[k].sup.n}</b> ${KITS[k].sup.t}</p>`).join('') || '<p class="mute">Empty. Every support card adds a bonus.</p>'}</div>`
     const list = Object.keys(O).filter(k => KITS[k])
     $('.ag-list', root).innerHTML = list.map(k => { const K = KITS[k], c = O[k], inT = T.indexOf(k), bad = sel < 3 && !canFight(k)
-      return `<button class="ag-r ${inT >= 0 ? 'in' : ''} ${bad ? 'bad' : ''}" data-k="${k}" style="--c:${K.c}"><span class="pic" style="background-image:url(${ART(k)})"></span>
-        <span class="nm"><b>${K.name}</b><small>Lv ${c.lv}${c.st ? ' ' + '★'.repeat(c.st) : ''} · ${K.supOnly ? 'Support only' : TYPE_NAME[K.type]}</small><i class="xp"><i style="width:${c.lv >= 30 ? 100 : c.xp / need(c.lv) * 100}%"></i></i></span>${inT >= 0 ? `<span class="tag">${inT === 0 ? 'LEADER' : inT < 3 ? 'FIGHTER' : 'SUPPORT'}</span>` : ''}
+      return `<button class="ag-r ${inT >= 0 ? 'in' : ''} ${bad ? 'bad' : ''}" data-k="${k}" data-r="${rar(k)}" style="--c:${K.c}">${rar(k) ? `<span class="rbd r-${rar(k)}">${RLAB[rar(k)]}</span>` : ''}<span class="pic" style="background-image:url(${ART(k)})"></span>
+        <span class="nm"><b>${K.name}</b><small>Lv ${c.lv}/${maxLv(k)}${c.st ? ' ' + '★'.repeat(c.st) : ''} · ${K.supOnly ? 'Support only' : TYPE_NAME[K.type]}</small><i class="xp"><i style="width:${c.lv >= maxLv(k) ? 100 : c.xp / need(c.lv) * 100}%"></i></i></span>${inT >= 0 ? `<span class="tag">${inT === 0 ? 'LEADER' : inT < 3 ? 'FIGHTER' : 'SUPPORT'}</span>` : ''}
         <span class="dl"></span></button>` }).join('')
     // power preview on hover
     $$('.ag-r', root).forEach(b => { b.onmouseenter = () => { const t2 = place([...T], b.dataset.k); if (!t2) return; const d = power(t2) - power(T); $('.dl', b).textContent = d ? (d > 0 ? '+' : '') + d : ''; $('.dl', b).className = 'dl ' + (d > 0 ? 'up' : d < 0 ? 'dn' : '') } })
