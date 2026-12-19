@@ -2,6 +2,7 @@
 import { KITS } from './kits.js'
 import { sfx, shake } from './fx.js'
 import { RAR } from './pull.js'
+import { music } from './music.js'
 const $ = (q, el = document) => el.querySelector(q), $$ = (q, el = document) => [...el.querySelectorAll(q)]
 const ART = k => `art/${k}.webp`, wait = ms => new Promise(r => setTimeout(r, ms))
 const ORDER = ['R', 'SR', 'SSR', 'LR']
@@ -33,7 +34,7 @@ export async function reveal(app, out) {
     if (i) { sfx('big', .6 + i * .2); shake(st, .4 + i * .4) } await w(i === steps.length - 1 ? 1000 : 700) }
 
   // 3. top pulls: One For All hyperspace before the break
-  if (!skip && (best === 'SSR' || best === 'LR')) { lic.classList.add('break'); await warp(o, best === 'LR', () => skip); lic.style.visibility = 'hidden' }
+  if (!skip && (best === 'SSR' || best === 'LR')) { music('epic'); lic.classList.add('break'); await warp(o, best === 'LR', () => skip); lic.style.visibility = 'hidden' }
   // shatter → flash
   lic.classList.add('break'); sfx(best === 'SSR' || best === 'LR' ? 'ult' : 'big'); shake(o, 1.6)
   $('.cs-flash', o).classList.add('on'); await w(520); st.remove()
@@ -57,7 +58,7 @@ export async function reveal(app, out) {
     else { sfx(g.r === 'SR' ? 'hit' : 'whoosh', .5); await w(g.r === 'SR' ? 300 : 130) } }
   o.classList.add('done'); o.removeEventListener('pointerdown', sk); removeEventListener('keydown', ky)
   await new Promise(r => { const d = $('.cs-done', o), k = e => { if (e.key === 'Enter' || e.key === 'Escape') d.click() }; addEventListener('keydown', k); d.onclick = () => { removeEventListener('keydown', k); r() } })
-  o.classList.add('out'); await wait(300); o.remove()
+  o.classList.add('out'); await wait(300); o.remove(); music('menu')
 }
 
 async function splash(o, g, stopped) { const K = KITS[g.k], lr = g.r === 'LR', s = document.createElement('div')

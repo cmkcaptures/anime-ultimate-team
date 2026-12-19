@@ -1,5 +1,6 @@
 import { battle2, shop2, team2, items2 } from './screens2.js'
 import { settings } from './settings.js'
+import { music } from './music.js'
 import { home2 } from './home2.js'
 import { agency } from './teamui.js'
 import { recruit } from './recruit.js'
@@ -189,7 +190,7 @@ const SCREENS = { home: homeNew, versus, settings: () => { stage(''); off.push(s
 let off = []
 const wire = () => $$('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go))
 function go(p, now) {
-  const run = () => { off.forEach(f => f()); off = []; app.classList.remove('in'); void app.offsetWidth; app.classList.add('in'); (SCREENS[p] || home)(); wire(); if (location.hash.slice(1) !== p) history.replaceState(null, '', '#' + p) }
+  const run = () => { off.forEach(f => f()); off = []; app.classList.remove('in'); void app.offsetWidth; app.classList.add('in'); (SCREENS[p] || home)(); wire(); music({ patrol: 'fight', versus: 'fight', fight: 'fight', story: 'epic', debut: 'epic' }[p] || 'menu'); if (location.hash.slice(1) !== p) history.replaceState(null, '', '#' + p) }
   if (now || matchMedia('(prefers-reduced-motion: reduce)').matches) return run()
   const w = $('.wipe'); w.querySelector('span').textContent = ''; w.classList.remove('go'); void w.offsetWidth; w.classList.add('go'); setTimeout(run, 280)
 }
