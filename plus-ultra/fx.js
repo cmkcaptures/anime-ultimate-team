@@ -16,7 +16,7 @@ function loop() { g.clearRect(0, 0, W, H); P = P.filter(p => p.life > 0)
     else { const gr = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r); gr.addColorStop(0, p.c); gr.addColorStop(1, 'transparent'); g.fillStyle = gr; g.beginPath(); g.arc(p.x, p.y, p.r, 0, 7); g.fill() } }
   g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'
   raf = P.length ? requestAnimationFrame(loop) : 0 }
-const add = o => { if (P.length > 260) return; P.push({ x: 0, y: 0, vx: 0, vy: 0, r: 6, gs: 0, life: 1, dec: .03, dr: .92, gr: 0, c: '#fff', add: true, w: 3, len: 4, rot: 0, vr: 0, ...o }); if (!raf) raf = requestAnimationFrame(loop) }
+const add = o => { if (P.length > (document.body.classList.contains("lite") ? 70 : 260)) return; P.push({ x: 0, y: 0, vx: 0, vy: 0, r: 6, gs: 0, life: 1, dec: .03, dr: .92, gr: 0, c: '#fff', add: true, w: 3, len: 4, rot: 0, vr: 0, ...o }); if (!raf) raf = requestAnimationFrame(loop) }
 
 // one burst per Quirk style. power scales it (1 = normal hit, 2.5 = ultimate)
 const STYLE = {

@@ -21,7 +21,7 @@ export async function debutAfter(app, { name, R, done }) {
   const to = Math.min(SAVE().rank || 88, 92), deku = Math.min(to + 3, 92)
   const show = (cls, html) => { box.className = 'sty-in ' + cls; box.innerHTML = html; void box.offsetWidth; box.classList.add('on') }
   const talk = async (k, who, lines, side = 'L') => { for (const l of lines) { if (T.skip) return
-      show(`talk ${side}`, `<div class="tk-bg" style="background-image:url(${ART(k)})"></div><div class="tk-fig"><img src="${ART(k)}" alt=""></div>
+      show(`talk ${side}`, `<div class="tk-bg" style="background-image:url(art/bg_${k}.webp)"></div><div class="tk-fig"><img src="${ART(k)}" alt=""></div>
         <div class="tk-box" style="--c:${KITS[k]?.c || '#ffd60a'}"><b>${who}</b><p>${l.replace(/\{n\}/g, me)}</p><span class="nx"><kbd>ENTER</kbd></span></div>`)
       sfx('ui'); await T.tap() } }
   const reward = async (k, top, sub) => { if (T.skip) return

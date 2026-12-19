@@ -1,0 +1,24 @@
+/* ===== PERFORMANCE (loaded last). Nothing here should change how a screen looks at a glance. =====
+   1. no frosted glass anywhere: backdrop blur re-renders everything behind the panel every frame */
+*, *::before, *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important }
+/* 2. backgrounds use pre-blurred, pre-darkened pictures (art/bg_*.webp) instead of live CSS blur */
+.f-scene .bgart { filter: none !important; inset: 0 !important; animation: none !important }
+.ag::before { background-image: url(art/bg_amcity.webp) !important; filter: brightness(.45) !important; transform: none !important }
+.hq::before { background-image: url(art/bg_amcity.webp) !important; filter: brightness(.5) !important; transform: none !important }
+.st2-bg { background-image: url(art/bg_kamino.webp) !important; filter: none !important }
+.talk .tk-bg, .cs-sp .sp-bg, .sp-bg { filter: brightness(.6) !important; inset: 0 !important; animation: none !important }
+.fi-shot .blur, .fi-shot.vs .half .blur, .fi-shot.vs .half.l .blur, .fi-shot.vs .half.r .blur { filter: brightness(.45) !important }
+.rc-art { filter: brightness(.55) !important }
+/* 3. battle: no looping filter / box-shadow / background animations (each one repaints a whole card every frame) */
+.f-u.turn .f-pl, .f-u .f-pl { animation: none !important }
+.f-u.turn::before { animation: none !important; display: none }
+.plus.ready, .ub.ready, .pu2.ready, .f-int.i-ult { animation: none !important }
+.f-scene .floor, .f-scene .beams { animation: none !important }
+.f-scene .embers i { animation-duration: 9s !important }
+.f-scene .embers i:nth-child(n+9) { display: none }
+/* 4. flat stage: the 3D tilt of each team made every card a 3D layer */
+.f-side.hero, .f-side.foe { transform: none !important }
+.f-stage { perspective: none !important }
+/* 5. menu loops */
+.ms-r.ok button { animation: none !important }
+.rc-btns .rc-p::after { animation-duration: 6s }

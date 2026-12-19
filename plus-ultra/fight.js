@@ -20,7 +20,7 @@ export function fight(app, { mine, foes, boss, mods = {}, title = 'FIGHT', sub =
   const grade = $('.world .grade'); if (grade) grade.className = 'grade red'
 
   app.innerHTML = `<div class="fight in">
-    <div class="f-scene" aria-hidden="true"><span class="bgart" style="background-image:url(${ART(bg)})"></span><span class="tint"></span><span class="beams"></span><span class="floor"></span><span class="embers">${Array.from({ length: 26 }, (_, i) => `<i style="--x:${(i * 37) % 100}%;--d:${5 + (i * 7) % 7}s;--dl:-${(i * 11) % 9}s;--s:${2 + (i % 3)}px"></i>`).join('')}</span><span class="vig"></span></div>
+    <div class="f-scene" aria-hidden="true"><span class="bgart" style="background-image:url(art/bg_${bg}.webp)"></span><span class="tint"></span><span class="beams"></span><span class="floor"></span><span class="embers">${Array.from({ length: 26 }, (_, i) => `<i style="--x:${(i * 37) % 100}%;--d:${5 + (i * 7) % 7}s;--dl:-${(i * 11) % 9}s;--s:${2 + (i % 3)}px"></i>`).join('')}</span><span class="vig"></span></div>
     <div class="f-top"><button class="f-pause" aria-label="Pause"><i></i><i></i></button><div class="f-title"><b>${title}</b><span>${sub}</span></div><div class="f-order" aria-label="Turn order"></div>
       <button class="f-auto ${localStorage.pu_auto === '1' ? 'on' : ''}" aria-label="Auto battle"><kbd>A</kbd>AUTO</button><button class="f-spd" aria-label="Battle speed"><kbd>S</kbd><b>${pace.v}x</b></button>
       <button class="f-mute ib" aria-label="Sound on or off">${muted.v ? '🔇' : '🔊'}</button></div>

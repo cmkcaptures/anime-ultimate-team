@@ -64,7 +64,7 @@ export async function reveal(app, out) {
 
 async function splash(o, g, stopped) { const K = KITS[g.k], lr = g.r === 'LR', s = document.createElement('div')
   s.className = `cs-sp ${lr ? 'lr' : ''}`; s.style.setProperty('--rc', RAR[g.r].c)
-  s.innerHTML = `<span class="sp-bg" style="background-image:url(${ART(g.k)})"></span><span class="sp-streaks"></span><b class="sp-ghost">${lr ? 'LEGEND' : 'SSR'}</b>
+  s.innerHTML = `<span class="sp-bg" style="background-image:url(art/bg_${g.k}.webp)"></span><span class="sp-streaks"></span><b class="sp-ghost">${lr ? 'LEGEND' : 'SSR'}</b>
     <div class="sp-card">${pcard(g.k).replace('class="pc ', 'class="pc live ')}</div>
     <div class="sp-txt"><span class="sp-kick">${lr ? 'LEGEND RECRUITED' : 'NEW HERO RECRUITED'}</span><b class="sp-nm">${K.name}</b><span class="sp-bar"></span><span class="sp-sub">${K.hero}</span></div>`
   o.append(s); sfx('ult'); setTimeout(() => sfx('win'), 800)
