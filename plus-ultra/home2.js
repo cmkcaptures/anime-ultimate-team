@@ -14,10 +14,8 @@ export function home2(app, { go, save }) {
   const OPTS = [
     { go: 'story', l: 'STORY', s: 'Road to Number One', ac: '#ffd60a', art: 'hawks', tag: done1 ? '' : 'START HERE',
       t: done1 ? 'CHAPTER 2 · THE RIVAL' : 'CHAPTER 1 · DEBUT NIGHT', d: done1 ? 'Chapter 1 is cleared. Chapter 2 is in the works. Replay Debut Night any time.' : 'The new Billboard Chart is live. You debut at #99. A villain attack is about to make your name.', p: done1 ? .1 : 0, pl: done1 ? 'CH 1 CLEARED' : 'CH 1 / 10' },
-    { go: 'battle', l: 'BATTLE', s: 'Patrol · Events', ac: '#ec1f2e', art: 'nomu',
-      t: 'NIGHT PATROL', d: 'Take your Agency team out on patrol. Win XP and Gems and level up your cards.', p: 1, pl: 'ALWAYS OPEN' },
-    { go: 'versus', l: 'VERSUS', s: 'Exhibition match', ac: '#29d3ff', art: 'endeavor',
-      t: 'EXHIBITION', d: 'Your team against a rival agency of pro heroes. Good practice with small rewards.', p: 1, pl: 'ANY TIME' },
+    { go: 'battle', l: 'BATTLE', s: 'Patrol · Exhibition', ac: '#ec1f2e', art: 'nomu',
+      t: 'BATTLE', d: 'Night Patrol against villains, or an Exhibition match against a rival agency. Win XP and Gems and level up your cards.', p: 1, pl: '2 MODES OPEN' },
     { go: 'team', l: 'AGENCY', s: 'Team · Bonds', ac: '#33d158', art: 'mirko',
       t: 'YOUR AGENCY', d: 'Pick 3 fighters, a leader and 3 supports. Bonds and leader skills power up the whole team.', p: tn / 6, pl: `${tn} / 6 SLOTS` },
     { go: 'recruit', l: 'RECRUIT', s: 'Banners', ac: '#ff6a10', art: 'allmight', tag: free ? 'FREE PULL' : '',
