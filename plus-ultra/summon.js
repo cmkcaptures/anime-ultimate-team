@@ -32,7 +32,9 @@ export async function reveal(app, out) {
     cap.innerHTML = `<small>${RAR[r].n}</small><b>${CAP[r]}</b>`; cap.classList.remove('on'); void cap.offsetWidth; cap.classList.add('on')
     if (i) { sfx('big', .6 + i * .2); shake(st, .4 + i * .4) } await w(i === steps.length - 1 ? 1000 : 700) }
 
-  // 3. shatter → flash
+  // 3. top pulls: One For All hyperspace before the break
+  if (!skip && (best === 'SSR' || best === 'LR')) { lic.classList.add('break'); await warp(o, best === 'LR', () => skip) }
+  // shatter → flash
   lic.classList.add('break'); sfx(best === 'SSR' || best === 'LR' ? 'ult' : 'big'); shake(o, 1.6)
   $('.cs-flash', o).classList.add('on'); await w(520); st.remove()
 
@@ -66,3 +68,44 @@ async function splash(o, g, stopped) { const K = KITS[g.k], lr = g.r === 'LR', s
   o.append(s); sfx('ult'); setTimeout(() => sfx('win'), 800)
   const t = Date.now(); while (Date.now() - t < (lr ? 3600 : 2800) && !stopped()) await wait(30)
   s.classList.add('out'); await wait(350); s.remove() }
+
+// One For All-style warp: colour streaks rush out of a star, speed builds, an X flare blooms, a quiet line, then white-out.
+const PAL = ['#5ff0ff', '#3dffb0', '#7a6bff', '#c86bff', '#ff4fd8', '#4f9dff', '#ff3a5c']
+async function warp(o, lr, stopped) {
+  const W = innerWidth, H = innerHeight, cv = document.createElement('canvas'), dpr = Math.min(2, devicePixelRatio || 1)
+  cv.className = 'cs-warp'; cv.width = W * dpr; cv.height = H * dpr; o.append(cv)
+  const line = document.createElement('div'); line.className = 'cs-line'
+  line.innerHTML = lr ? '<span>This power was passed on to me…</span><span>…and now, I pass it on to you.</span>' : '<span>A hero heard your call.</span>'
+  o.append(line)
+  const c = cv.getContext('2d'); c.scale(dpr, dpr)
+  const cx = W / 2, cy = H / 2, R = Math.hypot(W, H) / 2
+  const pal = lr ? PAL : PAL.filter((_, i) => i !== 6)
+  const P = Array.from({ length: 420 }, () => ({ a: Math.random() * 6.283, d: Math.random() * R, v: .4 + Math.random(), w: .4 + Math.random() * 1.6, c: pal[Math.random() * pal.length | 0] }))
+  const T = lr ? 5200 : 3400, t0 = performance.now(); let lastT = t0
+  sfx('charge'); setTimeout(() => sfx('charge', .8), T * .45)
+  await new Promise(res => { const f = now => {
+    const t = Math.min(1, (now - t0) / T), dt = Math.min(50, now - lastT) / 16.7; lastT = now
+    const sp = 1.2 + 40 * t * t * t, rot = t * .6
+    c.globalCompositeOperation = 'source-over'; c.fillStyle = `rgba(4,2,14,${.28 + .25 * (1 - t)})`; c.fillRect(0, 0, W, H)
+    // nebula glow
+    const g = c.createRadialGradient(cx, cy, 0, cx, cy, R); g.addColorStop(0, `rgba(120,80,255,${.08 + .25 * t})`); g.addColorStop(.5, `rgba(40,20,120,${.06 * t})`); g.addColorStop(1, 'rgba(0,0,0,0)')
+    c.globalCompositeOperation = 'lighter'; c.fillStyle = g; c.fillRect(0, 0, W, H)
+    for (const p of P) { p.d += p.v * sp * dt * (.3 + p.d / R); if (p.d > R * 1.1) { p.d = Math.random() * 40; p.a = Math.random() * 6.283 }
+      const len = Math.min(R, 8 + p.d * (.05 + t * .9) * p.v), a = p.a + rot, x1 = cx + Math.cos(a) * p.d, y1 = cy + Math.sin(a) * p.d, x2 = cx + Math.cos(a) * (p.d + len), y2 = cy + Math.sin(a) * (p.d + len)
+      const al = Math.min(1, p.d / 120) * (.35 + .65 * t)
+      c.strokeStyle = p.c; c.globalAlpha = al; c.lineWidth = p.w * (.6 + p.d / R * 3.5) * (.7 + t); c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke() }
+    c.globalAlpha = 1
+    // X flare at the core
+    const fl = Math.pow(t, 3.2), pulse = 1 + .08 * Math.sin(now / 60)
+    const core = c.createRadialGradient(cx, cy, 0, cx, cy, 30 + 260 * fl); core.addColorStop(0, 'rgba(255,255,255,1)'); core.addColorStop(.25, lr ? 'rgba(255,120,230,.8)' : 'rgba(180,140,255,.8)'); core.addColorStop(1, 'rgba(0,0,0,0)')
+    c.fillStyle = core; c.beginPath(); c.arc(cx, cy, 30 + 260 * fl, 0, 6.283); c.fill()
+    for (const [ang, L, Wd] of [[.72, 1, 1], [-.72, 1, 1], [0, .55, .6], [1.5708, .35, .5]]) { c.save(); c.translate(cx, cy); c.rotate(ang + Math.sin(now / 900) * .03)
+      const len = (60 + R * 1.3 * fl) * L * pulse, wd = (3 + 26 * fl) * Wd, lg = c.createLinearGradient(-len, 0, len, 0)
+      lg.addColorStop(0, 'rgba(255,255,255,0)'); lg.addColorStop(.5, 'rgba(255,255,255,1)'); lg.addColorStop(1, 'rgba(255,255,255,0)')
+      c.fillStyle = lg; c.beginPath(); c.ellipse(0, 0, len, wd, 0, 0, 6.283); c.fill(); c.restore() }
+    // white-out at the end
+    if (t > .86) { c.globalCompositeOperation = 'source-over'; c.fillStyle = `rgba(255,255,255,${(t - .86) / .14})`; c.fillRect(0, 0, W, H) }
+    if (t >= .25) line.classList.add('on'); if (t >= .55) line.classList.add('two')
+    if (t < 1 && !stopped()) requestAnimationFrame(f); else res() }; requestAnimationFrame(f) })
+  sfx('ult'); line.remove(); cv.classList.add('out'); setTimeout(() => cv.remove(), 700)
+}
