@@ -525,3 +525,29 @@
 .f-u.turn::before { animation: none }
 .f-u .f-pl { will-change: transform }
 .f-u::after { filter: none }
+
+/* ===== v8 polish: intent tags, card plate, hit numbers, defeat ===== */
+.f-int { top: -30px; gap: 7px; padding: 4px 12px 4px 4px; background: linear-gradient(90deg, rgba(10,8,18,.92), rgba(10,8,18,.78)); color: #fff; clip-path: none; border: 1px solid rgba(255,255,255,.14); border-left: 2px solid #ff5a4a; border-radius: 2px; filter: none; box-shadow: 0 6px 16px rgba(0,0,0,.5) }
+.f-int span { display: grid; place-items: center; width: 20px; height: 20px; font-size: .78rem; background: rgba(255,90,74,.18); border-radius: 2px }
+.f-int em { font: 800 .58rem var(--ui); letter-spacing: .16em; text-transform: uppercase; color: rgba(255,255,255,.85) }
+.f-int.i-special { background: linear-gradient(90deg, rgba(10,8,18,.92), rgba(10,8,18,.78)); border-left-color: #ffd23f } .f-int.i-special span { background: rgba(255,210,63,.2) }
+.f-int.i-ult { background: linear-gradient(90deg, rgba(90,8,12,.95), rgba(30,6,10,.85)); border-left-color: #ff2a2a; color: #fff; animation: intUlt 1.2s ease-in-out infinite } .f-int.i-ult span { background: rgba(255,42,42,.35) }
+.f-int.i-rest { background: linear-gradient(90deg, rgba(10,8,18,.92), rgba(10,8,18,.78)); border-left-color: #2ee88a } .f-int.i-rest span { background: rgba(46,232,138,.18) }
+@keyframes intUlt { 50% { box-shadow: 0 0 18px rgba(255,42,42,.55) } }
+/* one clean plate under each card */
+.f-info { margin-top: 8px; padding: 7px 9px 8px; gap: 5px; background: linear-gradient(180deg, rgba(10,8,18,.88), rgba(10,8,18,.7)); border: 1px solid rgba(255,255,255,.08); border-top: 2px solid var(--c, rgba(255,255,255,.3)); border-radius: 2px }
+.f-side.foe .f-info { border-top-color: #ff4a3a }
+.f-info .bar { transform: none; height: 9px; border-radius: 1px; border: 0; background: rgba(255,255,255,.07) }
+.f-info .bar + .bar { height: 4px }
+.f-pl .orb { width: 12px; height: 12px; right: 10px; top: 12px; box-shadow: 0 0 8px currentColor }
+.f-pl .tp { font-size: .55rem !important; padding: 2px 7px !important; letter-spacing: .14em; background: rgba(0,0,0,.6) !important; color: #fff !important; border: 1px solid rgba(255,255,255,.18) }
+.chips i { border-radius: 2px; background: rgba(0,0,0,.55); border: 1px solid rgba(255,255,255,.12) }
+/* hit numbers: clean, heavy, outlined */
+.f-pop { font: italic 900 2.1rem var(--disp); -webkit-text-stroke: 0; paint-order: normal; text-shadow: 0 2px 0 #000, 0 0 2px #000, 0 0 18px rgba(0,0,0,.8); letter-spacing: -.01em }
+.f-pop small { font: 800 .62rem var(--ui); letter-spacing: .24em; color: #ffd23f; text-shadow: 0 1px 3px #000; margin-bottom: 2px }
+.f-pop.big { font-size: 3rem; color: #ffe066; text-shadow: 0 3px 0 #7a3a00, 0 0 24px rgba(255,170,0,.6) }
+.f-pop.weak { font-size: 2.7rem; color: #ff9a3d; text-shadow: 0 3px 0 #5a1800, 0 0 22px rgba(255,100,20,.55) }
+.f-pop.heal { color: #6dffa0; text-shadow: 0 2px 0 #003a18, 0 0 16px rgba(46,232,138,.5) }
+.f-pop.good, .f-pop.bad { font: 800 .8rem var(--ui); letter-spacing: .14em; text-transform: uppercase; padding: 3px 10px; background: rgba(8,7,16,.85); border-left: 2px solid currentColor; text-shadow: none }
+/* defeat: two buttons side by side */
+.fe-go.alt { background: rgba(255,255,255,.08); color: #fff; border: 1px solid rgba(255,255,255,.2) }

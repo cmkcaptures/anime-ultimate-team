@@ -5,12 +5,14 @@ const NEWS = [['BILLBOARD', 'New chart drops in 2 days. Endeavor holds #1.'], ['
 
 let titled = false
 import { sfx } from './fx.js'
-import { freeReady } from './pull.js'
-import { team as myTeam } from './team.js'
+import { freeReady, BANNERS } from './pull.js'
+import { team as myTeam, owned, need } from './team.js'
 const snd = f => sfx(f >= 1000 ? 'hover' : f >= 600 ? 'ui' : f >= 450 ? 'start' : f >= 300 ? 'back' : f >= 200 ? 'select' : 'deny')
 
 export function home2(app, { go, save }) {
-  const name = (save.name || 'ROOKIE').toUpperCase(), rank = save.rank || 99, done1 = !!save.ch1done, free = freeReady(), tn = myTeam().filter(Boolean).length
+  const name = (save.name || 'ROOKIE').toUpperCase(), rank = save.rank || 99, done1 = !!save.ch1done, free = freeReady(), tn = myTeam().filter(Boolean).length,
+    O = owned(), alv = Math.max(1, Object.values(O).reduce((n, c) => n + (c.lv || 1), 0) - Object.keys(O).length + 1), apc = Math.round(Object.values(O).reduce((n, c) => n + (c.xp || 0) / need(c.lv || 1), 0) / Math.max(1, Object.keys(O).length) * 100),
+    ptitle = rank <= 10 ? 'Top Ten Hero' : rank <= 50 ? 'Rising Pro' : 'Rookie Pro'
   const OPTS = [
     { go: 'story', l: 'STORY', s: 'Road to Number One', ac: '#ffd60a', art: 'hawks', tag: done1 ? '' : 'START HERE',
       t: done1 ? 'CHAPTER 2 · THE RIVAL' : 'CHAPTER 1 · DEBUT NIGHT', d: done1 ? 'Chapter 1 is cleared. Chapter 2 is in the works. Replay Debut Night any time.' : 'The new Billboard Chart is live. You debut at #99. A villain attack is about to make your name.', p: done1 ? .1 : 0, pl: done1 ? 'CH 1 CLEARED' : 'CH 1 / 10' },
@@ -19,7 +21,7 @@ export function home2(app, { go, save }) {
     { go: 'team', l: 'AGENCY', s: 'Team · Bonds', ac: '#33d158', art: 'mirko',
       t: 'YOUR AGENCY', d: 'Pick 3 fighters, a leader and 3 supports. Bonds and leader skills power up the whole team.', p: tn / 6, pl: `${tn} / 6 SLOTS` },
     { go: 'recruit', l: 'RECRUIT', s: 'Banners', ac: '#ff6a10', art: 'allmight', tag: free ? 'FREE PULL' : '',
-      t: 'NEW ERA BANNER', d: free ? 'Your daily free recruit is ready. Endeavor is rate up.' : 'Endeavor is rate up. Your next free recruit comes tomorrow.', p: .2, pl: 'ENDS 6D' },
+      t: 'NEW ERA BANNER', d: free ? 'Your daily free recruit is ready. Endeavor is rate up.' : 'Endeavor is rate up. Your next free recruit comes tomorrow.', p: .2, pl: 'ENDS ' + BANNERS[0].ends },
     { l: 'WORKSHOP', s: 'Coming soon', ac: '#8a5aff', art: 'deku', tag: 'SOON', soon: 1,
       t: 'SUPPORT GEAR', d: 'Gear that boosts Quirks and cuts Strain. This part of the game is still being built.', p: 0, pl: 'IN DEVELOPMENT' }]
   let f = 0, n = 0, alive = true
@@ -27,7 +29,7 @@ export function home2(app, { go, save }) {
     <div class="h2-art"><div class="a0"></div><div class="a1"></div><span class="h2-sweep"></span></div>
     <div class="h2-shade"></div>
     <header class="h2-top">
-      <div class="pp"><span class="rk"><small>RANK</small><b>#${rank}</b></span><span class="who"><b>${name}</b><small>Rookie Pro · Agency LV 1</small><i><em style="width:34%"></em></i></span></div>
+      <div class="pp"><span class="rk"><small>RANK</small><b>#${rank}</b></span><span class="who"><b>${name}</b><small>${ptitle} · Agency LV ${alv}</small><i><em style="width:${apc}%"></em></i></span></div>
       <span class="sp"></span>
       <button class="h2-set" aria-label="Settings">⚙</button><span class="cy"><i class="s">◆</i><b>${(save.gems ?? 3000).toLocaleString()}</b></span>
       <span class="clk"></span>

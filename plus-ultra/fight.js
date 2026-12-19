@@ -195,11 +195,12 @@ export function fight(app, { mine, foes, boss, mods = {}, title = 'FIGHT', sub =
       <div class="fe-pn">${win ? `<div class="fe-gr g-${R.g}"><small>HERO RATING</small><b>${R.g}</b></div>` : ''}
         <ul>${R.parts.map(([k, v], i) => `<li style="--i:${i}"><span>${k}</span><b>${v === true ? '✓' : v === false ? '✗' : v}</b></li>`).join('')}</ul>
         ${win ? `<div class="fe-rp"><small>RANK POINTS</small><b data-n="${R.pts}">+0</b></div>` : ''}
-        <button class="fe-go" data-end="next">${win ? 'CONTINUE' : 'TRY AGAIN'}<kbd>ENTER</kbd></button></div>`
+        ${win ? '' : '<button class="fe-go alt" data-end="back">BACK<kbd>ESC</kbd></button>'}<button class="fe-go" data-end="next">${win ? 'CONTINUE' : 'TRY AGAIN'}<kbd>ENTER</kbd></button></div>`
     const rp = box.querySelector('.fe-rp b'); if (rp) { const n = +rp.dataset.n, t0 = performance.now() + 900; const tick = now => { const k = Math.max(0, Math.min(1, (now - t0) / 900)); rp.textContent = '+' + Math.round(n * k); if (k < 1) requestAnimationFrame(tick) }; requestAnimationFrame(tick) }
-    const ek = e => { if (e.key === 'Enter') { removeEventListener('keydown', ek); box.querySelector('[data-end]').click() } }; setTimeout(() => addEventListener('keydown', ek), 900)
+    const ek = e => { const b = e.key === 'Enter' ? '[data-end=next]' : e.key === 'Escape' && !win ? '[data-end=back]' : ''; if (b) { removeEventListener('keydown', ek); box.querySelector(b).click() } }; setTimeout(() => addEventListener('keydown', ek), 900)
     root.append(box)
-    $('[data-end]', box).onclick = () => { removeEventListener('keydown', keys); onEnd(win, R) } }
+    $('[data-end=next]', box).onclick = () => { removeEventListener('keydown', keys); onEnd(win, R) }
+    const bk = $('[data-end=back]', box); if (bk) bk.onclick = () => { removeEventListener('keydown', keys); S.over = 'quit'; root.remove(); onQuit() } }
 
   updAll(1); drawOrder(); root.classList.add('intro')
   ;(async () => { if (localStorage.pu_nointro !== '1') await intros(root, S, KITS); root.classList.remove('intro'); setTimeout(() => root.classList.remove('in'), 1400); banner(`<b>${title}</b>`); sfx('charge'); setTimeout(() => play(), 700) })()

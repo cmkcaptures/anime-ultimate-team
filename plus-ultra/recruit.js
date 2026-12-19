@@ -36,32 +36,6 @@ export function recruit(app, { go }) {
 
 import { reveal as comicReveal } from './summon.js'
 async function reveal(app, out) { return comicReveal(app, out, BANNERS.find(x => out.banner === x.id) || BANNERS[0]) }
-async function oldReveal(app, out) {
-  const best = out.reduce((m, g) => ORDER.indexOf(g.r) > ORDER.indexOf(m) ? g.r : m, 'R'), C = RAR[best].c
-  const o = document.createElement('div'); o.className = `rv b-${best}`; o.style.setProperty('--c', C); document.body.append(o)
-  let skip = false; const sk = () => { skip = true }; o.addEventListener('pointerdown', sk); const ky = e => { if (e.key === 'Escape' || e.key === ' ') sk() }; addEventListener('keydown', ky)
-  const w = async ms => { const t = Date.now(); while (Date.now() - t < ms && !skip) await wait(25) }
-  // 1. orb charge: starts blue, shifts up to the best colour
-  o.innerHTML = `<div class="rv-orb"><i></i></div><div class="rv-flash"></div>`; const orb = $('.rv-orb', o); sfx('charge')
-  const steps = ORDER.slice(0, ORDER.indexOf(best) + 1)
-  for (const r of steps) { orb.style.setProperty('--oc', RAR[r].c); orb.classList.remove('up'); void orb.offsetWidth; orb.classList.add('up'); if (r !== 'R') { sfx('hit'); shake(o, .8) } await w(520) }
-  $('.rv-flash', o).classList.add('on'); sfx(best === 'LR' || best === 'SSR' ? 'ult' : 'big'); burst(innerWidth / 2, innerHeight / 2, best === 'LR' ? 'light' : 'blast', 3); await w(350)
-  // 2. cards
-  o.innerHTML = `<div class="rv-grid n${out.length}">${out.map((g, i) => { const K = g.k && KITS[g.k]
-    return `<div class="rv-c r-${g.r}" style="--rc:${RAR[g.r].c};--i:${i}"><div class="in"><div class="bk"><span>PLUS<br>ULTRA</span></div>
-      <div class="fr">${K ? `<span class="pic" style="background-image:url(${ART(g.k)})"></span>` : `<span class="itm">${g.i === 'gems' ? '◆' : '▣'}</span>`}<span class="sh"></span>
-        <span class="rr">${RAR[g.r].n}</span>${g.isNew ? '<span class="tg new">NEW</span>' : g.star ? `<span class="tg st">★${g.star}</span>` : g.max ? '<span class="tg st">+100◆</span>' : ''}
-        <span class="nm"><b>${K ? K.name : g.n}</b><small>${K ? K.hero : g.d}</small></span></div></div></div>` }).join('')}</div>
-    <div class="rv-bar"><button class="btn rv-done"><span>DONE</span></button></div><div class="rv-hint">CLICK TO SKIP</div>`
-  await w(300)
-  const cs = $$('.rv-c', o)
-  for (let i = 0; i < cs.length; i++) { const g = out[i], c = cs[i]; c.classList.add('flip')
-    if (!skip) { if (g.r === 'LR') { await w(300); await splash(o, g, () => skip) } else if (g.r === 'SSR') { sfx('big'); shake(o, 1.2); const r = c.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, 'blast', 1.6); await w(650) } else { sfx(g.r === 'SR' ? 'hit' : 'whoosh', .6); await w(150) } } }
-  o.classList.add('done'); $('.rv-hint', o).remove(); o.removeEventListener('pointerdown', sk); removeEventListener('keydown', ky)
-  await new Promise(r => { const d = $('.rv-done', o), k = e => { if (e.key === 'Enter' || e.key === 'Escape') d.click() }; addEventListener('keydown', k); d.onclick = () => { removeEventListener('keydown', k); r() } })
-  o.classList.add('out'); await wait(250); o.remove()
-}
-
 async function splash(o, g, stopped) { const K = KITS[g.k], s = document.createElement('div'); s.className = 'rv-sp'
   s.innerHTML = `<div class="sp-bg" style="background-image:url(${ART(g.k)})"></div><div class="sp-rays"></div><div class="sp-fig"><img src="${ART(g.k)}" alt=""></div>
     <div class="sp-t"><small>LEGEND</small><b>${K.name}</b><p>${K.hero}</p></div>`

@@ -9,10 +9,23 @@
 <link rel="stylesheet" href="opening.css">
 <link rel="stylesheet" href="home2.css"><link rel="stylesheet" href="team.css"><link rel="stylesheet" href="recruit.css">
   <link rel="stylesheet" href="summon.css"><link rel="stylesheet" href="story.css">
+<style>
+#boot { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; background: radial-gradient(ellipse at 50% 60%, #1a1426, #050407 70%); transition: opacity .6s }
+#boot.out { opacity: 0; pointer-events: none }
+#boot .bt-in { display: flex; flex-direction: column; align-items: center; gap: 22px }
+#boot .bt-logo { text-align: center; font-family: 'Arial Black', Impact, sans-serif; animation: btIn .8s cubic-bezier(.2,.8,.2,1) both }
+#boot .bt-logo b { display: block; font-size: clamp(3rem, 7vw, 5.6rem); font-style: italic; color: #fff; letter-spacing: -.01em; text-shadow: 5px 5px 0 #e0182b, 0 0 40px rgba(224,24,43,.4) }
+#boot .bt-logo span { display: inline-block; margin-top: 6px; padding: 2px 12px; background: #ffd60a; color: #111; font-size: .8rem; letter-spacing: .3em; font-style: italic }
+#boot .bt-bar { width: min(360px, 60vw); height: 3px; background: rgba(255,255,255,.1); overflow: hidden }
+#boot .bt-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ffd60a, #fff); box-shadow: 0 0 12px #ffd60a; transition: width .25s }
+#boot small { font: 700 .68rem 'Segoe UI', sans-serif; letter-spacing: .4em; color: rgba(255,255,255,.5) } #boot em { font-style: normal; color: #ffd60a }
+@keyframes btIn { from { opacity: 0; transform: translateY(16px) scale(.96) } }
+</style>
 </head>
 <body>
+<div id="boot"><div class="bt-in"><div class="bt-logo"><b>PLUS ULTRA</b><span>ROAD TO NUMBER ONE</span></div><div class="bt-bar"><i></i></div><small>LOADING HEROES <em>0%</em></small></div></div>
 <div id="app"></div>
-<div class="wipe" aria-hidden="true"><span>GO!</span></div>
+<div class="wipe" aria-hidden="true"><span></span></div>
 <script type="module" src="app.js"></script>
 </body>
 </html>
