@@ -1,0 +1,115 @@
+@import url('https://fonts.googleapis.com/css2?family=Bangers&display=swap');
+.sm { --ink: #0b0b10; --paper: #f3e9cf; --cf: 'Bangers', Impact, 'Arial Black', sans-serif; position: fixed; inset: 0; z-index: 900; background: var(--ink); overflow: hidden; font-family: var(--cf); color: #fff; user-select: none }
+.sm .ht { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle, rgba(0,0,0,.38) 1.3px, transparent 1.8px) 0 0/9px 9px; mix-blend-mode: multiply }
+.sm .ht.dk { background: radial-gradient(circle, rgba(255,255,255,.12) 1.3px, transparent 1.8px) 0 0/9px 9px; mix-blend-mode: screen }
+.sm .ht.lt { opacity: .35 }
+.sm-hint { position: absolute; right: 24px; bottom: 18px; font: 800 .7rem var(--ui, sans-serif); letter-spacing: .2em; color: rgba(255,255,255,.45); z-index: 5 }
+.sm.done .sm-hint { display: none }
+
+/* 1. comic page */
+.sm-page { position: absolute; inset: 0; background: var(--paper); display: grid; grid-template: 46% 54% / 58% 42%; gap: 14px; padding: 14px; transition: transform .55s cubic-bezier(.6,0,.4,1), filter .55s; transform-origin: 50% 78% }
+.sm-page::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle, rgba(200,60,40,.18) 1.4px, transparent 2px) 0 0/11px 11px }
+.sm-page.zoom { transform: scale(3.2); filter: brightness(.6) }
+.pn { position: relative; border: 5px solid var(--ink); overflow: hidden; background: #222; opacity: 0; box-shadow: 6px 6px 0 var(--ink) }
+.pn.in { animation: pnIn .42s cubic-bezier(.2,1.5,.4,1) forwards }
+.p1 { clip-path: polygon(0 0, 100% 0, 96% 100%, 0 100%); --fx: -120px }
+.p2 { clip-path: polygon(4% 0, 100% 0, 100% 100%, 0 100%); --fx: 120px }
+.p3 { grid-column: 1 / -1; background: #08060c; --fx: 0px; --fy: 140px }
+@keyframes pnIn { from { opacity: 0; transform: translate(var(--fx, 0), var(--fy, 0)) rotate(-3deg) scale(1.15) } to { opacity: 1; transform: none } }
+.pn .img { position: absolute; inset: 0; background-size: cover; background-position: center 25%; filter: grayscale(1) contrast(1.5) sepia(.5) hue-rotate(-20deg) saturate(2.2) }
+.p1 .img { animation: pan 6s linear forwards }
+.pn .img.you { filter: none; background-size: contain; background-repeat: no-repeat; background-color: #f6c21c; background-position: 30% 50% }
+@keyframes pan { to { transform: scale(1.12) translateX(-3%) } }
+.pn .cap { position: absolute; left: 14px; top: 14px; background: #fff8dc; color: var(--ink); border: 3px solid var(--ink); padding: 6px 14px; font-size: 1.4rem; letter-spacing: .04em; box-shadow: 4px 4px 0 var(--ink); transform: rotate(-1.5deg) }
+.pn .cap.y { background: #ffd23f; top: auto; bottom: 14px; left: 50%; transform: translateX(-50%) rotate(-1deg) }
+.bub { position: absolute; right: 18px; top: 22px; max-width: 62%; background: #fff; color: var(--ink); border: 4px solid var(--ink); border-radius: 50% / 42%; padding: 22px 26px; font-size: 1.45rem; line-height: 1.05; text-align: center }
+.bub::after { content: ''; position: absolute; left: 22%; bottom: -26px; border: 14px solid transparent; border-top: 20px solid var(--ink); transform: skewX(-25deg) }
+.p3 .door { position: absolute; top: 8%; bottom: 0; width: 18%; background: linear-gradient(90deg, #2a2230, #15111b); border: 4px solid var(--ink) }
+.p3 .door.l { right: 50% } .p3 .door.r { left: 50% }
+.p3 .crack, .sm-ch .crack { position: absolute; left: 50%; top: 8%; bottom: 0; width: 4px; transform: translateX(-50%); background: var(--dc); box-shadow: 0 0 18px 6px var(--dc), 0 0 60px 20px var(--dc) }
+
+/* 2. charge */
+.sm-ch { --gap: 6px; position: absolute; inset: 0; background: #07050b; animation: fadeIn .25s }
+.sm-ch .lines { position: absolute; inset: -40%; background: repeating-conic-gradient(from 0deg, var(--dc) 0 1.2deg, transparent 1.2deg 7deg); -webkit-mask: radial-gradient(circle, transparent 18%, #000 60%); mask: radial-gradient(circle, transparent 18%, #000 60%); opacity: .55; animation: spin 14s linear infinite }
+.sm-ch .glow { position: absolute; inset: 0; background: radial-gradient(ellipse 30% 60% at 50% 55%, var(--dc), transparent 70%); opacity: .55; transition: background .2s }
+.sm-ch .door { position: absolute; top: 4%; bottom: -2%; width: 36%; border: 8px solid #000; background: linear-gradient(90deg, #2b2233, #120e18); transition: transform .25s cubic-bezier(.3,1.6,.5,1) }
+.sm-ch .door::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle, rgba(255,255,255,.08) 1.4px, transparent 2px) 0 0/10px 10px }
+.sm-ch .door.l { right: 50%; transform: translateX(calc(var(--gap) / -2)) }
+.sm-ch .door.r { left: 50%; transform: translateX(calc(var(--gap) / 2)) }
+.sm-ch .crack { top: 4%; bottom: 0; width: var(--gap); transition: width .25s cubic-bezier(.3,1.6,.5,1) }
+.sm-ch[data-r="LR"] { --dc: #fff }
+.sm-ch[data-r="LR"] .crack { background: linear-gradient(180deg, #ff4d6d, #ffd23f, #4dff88, #4dc3ff, #c77dff); box-shadow: 0 0 30px 10px #fff, 0 0 120px 40px #ff9cf0 }
+.sm-ch[data-r="LR"] .lines { background: repeating-conic-gradient(from 0deg, #ff4d6d 0 1.2deg, transparent 1.2deg 4deg, #4dc3ff 4deg 5.2deg, transparent 5.2deg 8deg, #ffd23f 8deg 9.2deg, transparent 9.2deg 12deg); opacity: .8; animation-duration: 4s }
+.sm-ch.kick { animation: kick .35s }
+@keyframes kick { 0% { filter: brightness(3) } 100% { filter: none } }
+.sm-ch.open .door.l { transform: translateX(-120%) rotate(-8deg); transition: transform .4s cubic-bezier(.6,0,.9,.4) }
+.sm-ch.open .door.r { transform: translateX(120%) rotate(8deg); transition: transform .4s cubic-bezier(.6,0,.9,.4) }
+.sm-ch.open .crack { width: 140%; transition: width .35s ease-in }
+.bubs { position: absolute; inset: 0; pointer-events: none }
+.ono { position: absolute; font-size: clamp(3rem, 8vw, 7rem); letter-spacing: .03em; color: var(--wc); -webkit-text-stroke: 4px #000; paint-order: stroke fill; text-shadow: 6px 6px 0 #000; transform: rotate(var(--rot)); animation: ono .35s cubic-bezier(.2,1.8,.4,1) both }
+.ono.o0 { left: 8%; top: 12% } .ono.o1 { right: 7%; top: 20% } .ono.o2 { left: 6%; bottom: 18% } .ono.o3 { right: 5%; bottom: 14%; background: linear-gradient(90deg, #ff4d6d, #ffd23f, #4dff88, #4dc3ff, #c77dff); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(6px 6px 0 #000) }
+@keyframes ono { from { transform: rotate(var(--rot)) scale(3); opacity: 0 } to { transform: rotate(var(--rot)) scale(1); opacity: 1 } }
+.say { position: absolute; left: 50%; top: 6%; transform: translateX(-50%) rotate(-1deg); background: #fff8dc; color: #000; border: 4px solid #000; box-shadow: 5px 5px 0 #000; padding: 8px 18px; font-size: 1.6rem; white-space: nowrap; animation: fadeIn .3s }
+.sm-imp { position: absolute; inset: 0; background: #fff; animation: imp .42s forwards; z-index: 4 }
+@keyframes imp { 0% { background: #fff } 30% { background: #000; } 31% { background: #fff } 100% { opacity: 0 } }
+@keyframes spin { to { transform: rotate(360deg) } }
+@keyframes fadeIn { from { opacity: 0 } }
+
+/* 3. cards */
+.sm-grid { position: absolute; inset: 0; display: grid; place-content: center; gap: 22px 18px; padding: 40px 40px 110px; background: var(--paper); grid-template-columns: repeat(5, minmax(0, 150px)) }
+.sm-grid::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle, rgba(30,30,80,.14) 1.4px, transparent 2px) 0 0/11px 11px; pointer-events: none }
+.sm-grid.n1 { grid-template-columns: minmax(0, 260px) }
+.smc { position: relative; aspect-ratio: 5 / 7; perspective: 900px; transform: rotate(var(--tilt)); animation: drop .4s calc(var(--i) * 60ms) cubic-bezier(.2,1.5,.4,1) both }
+@keyframes drop { from { opacity: 0; transform: translateY(-80px) rotate(calc(var(--tilt) * 4)) } }
+.smc .in { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .45s cubic-bezier(.3,1.4,.5,1) }
+.smc.flip .in { transform: rotateY(180deg) }
+.smc .bk, .smc .fr { position: absolute; inset: 0; backface-visibility: hidden; border: 5px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); overflow: hidden }
+.smc .bk { background: radial-gradient(circle at 50% 40%, var(--rc), #111 75%); display: grid; place-content: center; text-align: center }
+.smc .bk b { font-size: 2rem; line-height: .9; color: #ffd23f; -webkit-text-stroke: 2px #000; paint-order: stroke fill; text-shadow: 3px 3px 0 #000; transform: rotate(-6deg) }
+.smc .bk small { position: absolute; left: 8px; top: 6px; background: #fff; color: #000; padding: 0 6px; font-size: .9rem; border: 2px solid #000 }
+.smc .fr { transform: rotateY(180deg); background: #1a1622 }
+.smc .pic { position: absolute; inset: 0; background-size: cover; background-position: center 20% }
+.smc .itm { position: absolute; inset: 0; display: grid; place-items: center; font-size: 3.4rem; color: var(--rc); text-shadow: 3px 3px 0 #000; background: radial-gradient(circle, #2c2a3c, #121018) }
+.smc .rr { position: absolute; left: -4px; top: 8px; background: var(--rc); color: #000; padding: 2px 10px 0; font-size: 1.1rem; border: 3px solid var(--ink); transform: rotate(-4deg) }
+.smc.r-LR .rr { background: linear-gradient(90deg, #ff4d6d, #ffd23f, #4dff88, #4dc3ff, #c77dff) }
+.smc .tg { position: absolute; right: -6px; top: 6px; padding: 2px 8px 0; font-size: 1rem; border: 3px solid #000; transform: rotate(6deg) }
+.smc .tg.new { background: #ff2e4d; color: #fff } .smc .tg.st { background: #ffd23f; color: #000 }
+.smc .nm { position: absolute; left: 0; right: 0; bottom: 0; background: #fff8dc; color: #000; border-top: 4px solid var(--ink); padding: 4px 8px 3px; line-height: 1 }
+.smc .nm b { display: block; font-size: 1.25rem; letter-spacing: .03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.smc .nm small { font: 700 .62rem var(--ui, sans-serif); opacity: .7 }
+.smc .pow { position: absolute; left: 50%; top: 50%; z-index: 3; font-size: 2.6rem; color: #ffd23f; -webkit-text-stroke: 3px #000; paint-order: stroke fill; text-shadow: 4px 4px 0 #000; pointer-events: none; opacity: 0; transform: translate(-50%, -50%) rotate(-12deg) scale(3) }
+.smc.flip .pow { animation: pow .7s .2s cubic-bezier(.2,1.8,.4,1) forwards }
+@keyframes pow { 0% { opacity: 0 } 25% { opacity: 1; transform: translate(-50%, -50%) rotate(-12deg) scale(1) } 75% { opacity: 1 } 100% { opacity: 0; transform: translate(-50%, -90%) rotate(-12deg) scale(1.1) } }
+.smc.r-SSR::before, .smc.r-LR::before { content: ''; position: absolute; inset: -34%; z-index: -1; background: var(--rc); clip-path: polygon(50% 0, 60% 30%, 95% 12%, 72% 42%, 100% 55%, 70% 62%, 85% 95%, 55% 72%, 40% 100%, 36% 70%, 5% 88%, 26% 58%, 0 42%, 30% 36%, 14% 6%, 42% 28%); opacity: 0; transition: opacity .3s .2s; animation: spin 12s linear infinite }
+.smc.r-LR::before { background: conic-gradient(#ff4d6d, #ffd23f, #4dff88, #4dc3ff, #c77dff, #ff4d6d) }
+.smc.flip.r-SSR::before, .smc.flip.r-LR::before { opacity: 1 }
+.sm-bar { position: absolute; left: 0; right: 0; bottom: 26px; display: flex; justify-content: center; opacity: 0; pointer-events: none; transition: opacity .3s }
+.sm.done .sm-bar { opacity: 1; pointer-events: auto }
+.sm-done { font: 2rem var(--cf); letter-spacing: .08em; color: #000; background: #ffd23f; border: 5px solid #000; box-shadow: 6px 6px 0 #000; padding: 6px 54px 2px; transform: rotate(-1.5deg); cursor: pointer }
+.sm-done:hover { background: #fff; transform: rotate(-1.5deg) translate(-2px,-2px); box-shadow: 8px 8px 0 #000 }
+
+/* 4. splash page */
+.sm-sp { position: absolute; inset: 0; z-index: 6; background: #0b0b10; overflow: hidden }
+.sm-sp .rays { position: absolute; inset: -50%; background: repeating-conic-gradient(from 0deg, var(--rc) 0 5deg, #120e18 5deg 10deg); animation: spin 20s linear infinite }
+.sm-sp.lr .rays { background: repeating-conic-gradient(#ff4d6d 0 5deg, #120e18 5deg 10deg, #ffd23f 10deg 15deg, #120e18 15deg 20deg, #4dc3ff 20deg 25deg, #120e18 25deg 30deg, #c77dff 30deg 35deg, #120e18 35deg 40deg) }
+.sm-sp > .ht { mix-blend-mode: multiply; background-size: 12px 12px }
+.big-ono { position: absolute; right: 2%; top: 2%; font-size: 11vw; line-height: .9; color: #ffd23f; -webkit-text-stroke: 6px #000; paint-order: stroke fill; text-shadow: 10px 10px 0 #000; transform: rotate(8deg); animation: ono .5s .15s cubic-bezier(.2,1.8,.4,1) both; --rot: 8deg }
+.spn { position: absolute; border: 7px solid #000; background: #fff; box-shadow: 10px 10px 0 #000; overflow: hidden }
+.spn .img { position: absolute; inset: 0; background-size: cover; background-position: center 18% }
+.spn.main { left: 4%; top: 6%; width: 44%; height: 88%; clip-path: polygon(0 0, 100% 3%, 92% 100%, 0 97%); animation: spL .5s cubic-bezier(.2,1.4,.4,1) both }
+.spn.main .img { animation: pan 4s linear forwards }
+.spn.main .lines { position: absolute; inset: -30%; background: repeating-conic-gradient(from 0deg at 50% 35%, rgba(255,255,255,.55) 0 .6deg, transparent .6deg 5deg); -webkit-mask: radial-gradient(circle at 50% 35%, transparent 30%, #000 70%); mask: radial-gradient(circle at 50% 35%, transparent 30%, #000 70%) }
+.spn.face { left: 49%; top: 34%; width: 24%; height: 34%; transform: rotate(-3deg); animation: spR .45s .25s cubic-bezier(.2,1.4,.4,1) both }
+.spn.face .img { background-size: 260%; background-position: 50% 14% }
+.spn.eye { left: 74%; top: 38%; width: 22%; height: 14%; transform: rotate(2deg); animation: spR .45s .4s cubic-bezier(.2,1.4,.4,1) both }
+.spn.eye .img { background-size: 480%; background-position: 50% 12%; filter: contrast(1.3) }
+@keyframes spL { from { transform: translateX(-120%) rotate(-6deg) } }
+@keyframes spR { from { transform: translateX(140%) rotate(10deg); opacity: 0 } }
+.sp-txt { position: absolute; left: 49%; right: 3%; bottom: 7%; animation: ono .45s .6s cubic-bezier(.2,1.8,.4,1) both; --rot: -3deg; transform: rotate(-3deg) }
+.sp-txt .cap { display: inline-block; background: #ffd23f; color: #000; border: 4px solid #000; box-shadow: 5px 5px 0 #000; padding: 4px 14px 1px; font-size: 1.5rem; letter-spacing: .05em }
+.sp-txt .nm { display: block; font-size: clamp(3rem, 7vw, 6.4rem); line-height: .95; margin: 8px 0 4px; color: #fff; -webkit-text-stroke: 5px #000; paint-order: stroke fill; text-shadow: 8px 8px 0 var(--rc), 12px 12px 0 #000 }
+.sm-sp.lr .sp-txt .nm { text-shadow: 6px 6px 0 #ff4d6d, 10px 10px 0 #4dc3ff, 14px 14px 0 #000 }
+.sp-txt .sub { display: inline-block; background: #fff8dc; color: #000; border: 3px solid #000; padding: 3px 12px 0; font-size: 1.15rem }
+.sm-sp.out { animation: spOut .32s forwards }
+@keyframes spOut { to { opacity: 0; transform: scale(1.08) } }
+.sm.out { animation: spOut .26s forwards }

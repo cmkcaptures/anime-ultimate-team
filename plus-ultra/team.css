@@ -1,0 +1,52 @@
+/* Agency team builder */
+.ag { position: fixed; inset: 0; display: grid; grid-template-columns: minmax(0,1fr) 380px; grid-template-rows: 76px minmax(0,1fr) 178px 40px; gap: 0 22px; padding: 0 28px; color: #fff; background: radial-gradient(90% 80% at 30% 20%, #1c1830, #07060c 70%) }
+.ag-bg { position: absolute; inset: 0; background: repeating-linear-gradient(115deg, transparent 0 60px, rgba(255,255,255,.015) 60px 61px); pointer-events: none }
+.ag .h2-top { grid-column: 1 / -1; position: relative }
+.ag-pow { display: flex; flex-direction: column; align-items: flex-end; position: relative; padding: 6px 18px; background: rgba(8,7,16,.8); border: 1px solid rgba(255,214,10,.3); transform: skew(-8deg) }
+.ag-pow > * { transform: skew(8deg) } .ag-pow small { font: 800 .58rem var(--ui); letter-spacing: .25em; color: rgba(255,255,255,.55) } .ag-pow b { font-size: 1.7rem; font-style: italic; color: var(--yel); line-height: 1 }
+.ag-pow em { position: absolute; right: 100%; top: 50%; margin-right: 14px; translate: 0 -50%; font: italic 900 1.2rem var(--disp); opacity: 0 } .ag-pow em.on { animation: agD 1.2s ease-out } .ag-pow em.up { color: #6aff9a } .ag-pow em.dn { color: #ff6a6a }
+@keyframes agD { 0% { opacity: 0; transform: translateY(10px) } 15%, 70% { opacity: 1; transform: none } 100% { opacity: 0; transform: translateY(-10px) } }
+.ag-lab { font: 900 .85rem var(--disp); font-style: italic; letter-spacing: .12em; margin: 10px 0 8px; display: flex; align-items: baseline; gap: 12px } .ag-lab small { font: 600 .66rem var(--ui); font-style: normal; letter-spacing: .04em; color: rgba(255,255,255,.5) }
+.ag-main { display: flex; flex-direction: column; min-height: 0 }
+.ag-f { display: grid; grid-template-columns: repeat(3, minmax(0, 210px)); gap: 16px; flex: 1; min-height: 0; max-height: 330px }
+.ag-s { display: grid; grid-template-columns: repeat(3, minmax(0, 210px)); gap: 16px; height: 96px }
+.ag-c { position: relative; overflow: hidden; border-radius: 10px; background: linear-gradient(160deg, color-mix(in srgb, var(--c) 45%, #111), #0a0910); border: 2px solid rgba(255,255,255,.14); box-shadow: 0 12px 30px rgba(0,0,0,.5); transition: transform .18s cubic-bezier(.3,1.5,.5,1), border-color .15s, box-shadow .15s; color: #fff; text-align: left; animation: agIn .35s cubic-bezier(.2,1.2,.4,1) backwards }
+@keyframes agIn { from { opacity: 0; transform: translateY(16px) } }
+.ag-c:hover { transform: translateY(-4px); border-color: rgba(255,255,255,.4) }
+.ag-c.sel { border-color: var(--yel); box-shadow: 0 0 0 2px var(--yel), 0 0 30px rgba(255,214,10,.35); transform: translateY(-6px) }
+.ag-c .pic { position: absolute; inset: 0; background: center 18%/cover } .ag-s .ag-c .pic { background-position: center 22% }
+.ag-c .sh { position: absolute; inset: 0; background: linear-gradient(transparent 45%, rgba(0,0,0,.92)) }
+.ag-c .nm { position: absolute; left: 12px; right: 12px; bottom: 10px; display: flex; flex-direction: column } .ag-c .nm b { font-size: 1.15rem; font-style: italic; line-height: 1 } .ag-c .nm small { font: 600 .62rem var(--ui); color: rgba(255,255,255,.7); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.ag-s .ag-c .nm b { font-size: .9rem }
+.ag-c .lead { position: absolute; top: 10px; left: 0; padding: 3px 12px 3px 10px; background: var(--yel); color: #050409; font: 900 .62rem var(--disp); letter-spacing: .12em; clip-path: polygon(0 0, 100% 0, 88% 100%, 0 100%) }
+.ag-c .lv { position: absolute; top: 9px; right: 10px; font: 800 .62rem var(--ui); padding: 2px 7px; background: rgba(0,0,0,.7); border-radius: 4px } .ag-c .lv b { font: italic 900 .85rem var(--disp); color: var(--yel) }
+.ag-c .tp { position: absolute; top: 36px; right: 10px; font-size: .52rem } .ag-s .ag-c .tp { display: none }
+.ag-c.empty { display: grid; place-items: center; align-content: center; gap: 4px; background: rgba(255,255,255,.03); border-style: dashed; box-shadow: none } .ag-c.empty .plus { font-size: 2rem; color: rgba(255,255,255,.35); line-height: 1 } .ag-c.empty small { font: 800 .6rem var(--ui); letter-spacing: .2em; color: rgba(255,255,255,.4) }
+.ag-side { grid-row: 2 / 4; display: flex; flex-direction: column; gap: 10px; overflow: auto; padding: 10px 2px 10px 0; min-height: 0 }
+.ag-box { background: rgba(8,7,16,.82); border: 1px solid rgba(255,255,255,.1); border-left: 3px solid var(--cyan); padding: 12px 14px }
+.ag-box.lead { border-left-color: var(--yel) }
+.ag-box h4 { margin: 0 0 6px; font: 900 .7rem var(--disp); letter-spacing: .2em; color: rgba(255,255,255,.6); display: flex; justify-content: space-between } .ag-box h4 small { color: #6aff9a; letter-spacing: .05em }
+.ag-box b { font-size: .95rem; font-style: italic } .ag-box b.warn { color: #ffa070 } .ag-box p { margin: 3px 0 0; font: 500 .74rem/1.35 var(--ui); color: rgba(255,255,255,.78) } .ag-box p b { font-size: .74rem; color: var(--yel); margin-right: 4px }
+.ag-box .mute { color: rgba(255,255,255,.4) } .ag-box .hintb { margin-top: 8px; font-size: .64rem; color: rgba(255,255,255,.45) }
+.bd { padding: 7px 0; border-top: 1px solid rgba(255,255,255,.06); opacity: .55 } .bd.on { opacity: 1 } .bd:first-of-type { border-top: 0 }
+.bh { display: flex; align-items: center; justify-content: space-between } .bh b { font-size: .85rem } .bd.on .bh b { color: #6aff9a }
+.bh span { display: flex; gap: 3px } .bh i { width: 22px; height: 22px; border-radius: 50%; background: center 20%/cover; filter: grayscale(1) brightness(.4); border: 1px solid rgba(255,255,255,.2) } .bh i.got { filter: none; border-color: #6aff9a }
+.bd p em { color: rgba(255,255,255,.4); font-style: normal }
+.tys { display: flex; gap: 4px; margin-top: 6px } .tys .tp { font-size: .52rem }
+.ag-ros { min-width: 0 }
+.ag-list { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px }
+.ag-r { position: relative; flex: none; width: 190px; height: 120px; overflow: hidden; border-radius: 8px; border: 1px solid rgba(255,255,255,.14); background: #0e0c16; color: #fff; text-align: left; transition: transform .15s, border-color .15s }
+.ag-r:hover { transform: translateY(-3px); border-color: var(--c) } .ag-r.bad { opacity: .35 } .ag-r.in { border-color: rgba(106,255,154,.5) }
+.ag-r .pic { position: absolute; inset: 0; background: center 18%/cover; mask: linear-gradient(90deg, #000 30%, transparent 90%); opacity: .8 }
+.ag-r .nm { position: absolute; left: 10px; right: 10px; bottom: 9px; display: flex; flex-direction: column; text-shadow: 0 1px 4px #000 } .ag-r .nm b { font-size: 1rem; font-style: italic } .ag-r .nm small { font: 600 .6rem var(--ui); color: rgba(255,255,255,.75) }
+.ag-r .xp { display: block; height: 3px; margin-top: 5px; background: rgba(255,255,255,.15) } .ag-r .xp i { display: block; height: 100%; background: var(--cyan) }
+.ag-r .tag { position: absolute; top: 8px; right: 8px; padding: 2px 7px; font: 900 .52rem var(--disp); letter-spacing: .1em; background: #1a8a4a; border-radius: 3px }
+.ag-r .dl { position: absolute; top: 8px; left: 10px; font: italic 900 .9rem var(--disp); text-shadow: 0 1px 4px #000 } .ag-r .dl.up { color: #6aff9a } .ag-r .dl.dn { color: #ff6a6a }
+.ag .h2-keys { grid-column: 1 / -1 }
+.ag.h2 { display: grid !important; grid-template-columns: minmax(0,1fr) 380px; grid-template-rows: 76px minmax(0,1fr) 178px 40px }
+.ag > .h2-top { grid-column: 1 / -1; grid-row: 1; position: relative; inset: auto }
+.ag > .ag-main { grid-column: 1; grid-row: 2; position: relative } .ag > .ag-side { grid-column: 2; grid-row: 2 / 4; position: relative } .ag > .ag-ros { grid-column: 1; grid-row: 3; position: relative } .ag > .h2-keys { grid-column: 1 / -1; grid-row: 4; position: relative; inset: auto }
+.ag > .ag-bg { grid-area: 1 / 1 / -1 / -1 }
+.ag-c .tp { display: none }
+.ag-side, .ag-list { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.2) transparent }
+.ag-c .lv .stz { margin-left: 5px; color: var(--yel); font-style: normal; letter-spacing: -1px }
