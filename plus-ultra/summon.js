@@ -33,7 +33,7 @@ export async function reveal(app, out) {
     if (i) { sfx('big', .6 + i * .2); shake(st, .4 + i * .4) } await w(i === steps.length - 1 ? 1000 : 700) }
 
   // 3. top pulls: One For All hyperspace before the break
-  if (!skip && (best === 'SSR' || best === 'LR')) { lic.classList.add('break'); await warp(o, best === 'LR', () => skip) }
+  if (!skip && (best === 'SSR' || best === 'LR')) { lic.classList.add('break'); await warp(o, best === 'LR', () => skip); lic.style.visibility = 'hidden' }
   // shatter → flash
   lic.classList.add('break'); sfx(best === 'SSR' || best === 'LR' ? 'ult' : 'big'); shake(o, 1.6)
   $('.cs-flash', o).classList.add('on'); await w(520); st.remove()
