@@ -73,3 +73,30 @@
 .ag-c .lv small { opacity: .55; font-size: .75em }
 .ag-c .rbd { top: 36px !important } .ag-c.big .rbd { top: 40px !important }
 [data-r="LR"].ag-c, [data-r="LR"].ag-r { outline: 2px solid #2ad8ff; outline-offset: 1px; border-color: #ff4ad8 !important }
+
+/* ===== v3 premium cards in the Agency ===== */
+.ag-c.pcw, .ag-r.pcw { background: none !important; border: 0 !important; outline: 0 !important; box-shadow: none !important; overflow: visible; padding: 0; border-radius: 0; display: flex; justify-content: center; align-items: flex-start; animation: agIn .35s cubic-bezier(.2,1.2,.4,1) backwards }
+.ag-c.pcw:hover, .ag-r.pcw:hover { transform: translateY(-6px) }
+.ag-f { max-height: none; grid-template-columns: repeat(3, 220px); flex: none }
+.ag-f .pc { width: 220px }
+.ag-s { height: auto; grid-template-columns: repeat(3, 120px) }
+.ag-s .ag-c.pcw .pc { width: 120px }
+.ag-s .ag-c.empty { height: 180px }
+.ag-list { padding: 30px 30px 10px; margin: -20px -30px 0; gap: 18px }
+.ag-r.pcw { width: 130px; height: auto }
+.ag-r.pcw .pc { width: 130px }
+.ag-r.pcw.in { opacity: .55 } .ag-r.pcw.bad { opacity: .3; filter: grayscale(1) }
+.ag-r.pcw .tag { top: auto; bottom: -8px; left: 50%; right: auto; translate: -50% 0; z-index: 9 }
+.ag-r.pcw .dl { z-index: 9; top: -18px; left: 50%; translate: -50% 0 }
+.ag-c.pcw.sel .pc { filter: drop-shadow(0 0 14px #fff) }
+.ag-c.pcw .lead { position: absolute; z-index: 9; top: -10px; left: 50%; translate: -50% 0; padding: 3px 14px; font: italic 900 .62rem var(--disp); letter-spacing: .2em; color: #111; background: linear-gradient(180deg, #fff3a0, #ffc400); clip-path: polygon(8% 0, 92% 0, 100% 100%, 0 100%) }
+.ag-c.pcw .pc-aura, .ag-r.pcw .pc-aura { opacity: .35 }
+.ag-r.pcw .pc-sp, .ag-s .pc-sp { display: none }
+.ag-f { grid-template-columns: repeat(3, 186px); gap: 22px } .ag-f .pc { width: 186px }
+.ag-s { grid-template-columns: repeat(3, 96px); gap: 14px } .ag-s .ag-c.pcw .pc { width: 96px } .ag-s .ag-c.empty { height: 144px; width: 96px }
+.ag-r.pcw, .ag-r.pcw .pc { width: 108px }
+.ag-list { padding-top: 24px }
+.ag-c.pcw .lead { top: -12px; line-height: 1.2; white-space: nowrap }
+.ag.h2 { grid-template-rows: 76px minmax(0,1fr) 226px 40px !important }
+.ag-list { padding: 22px 30px 0; overflow-y: visible }
+.ag-s .ag-c.empty small { font-size: .5rem; letter-spacing: .1em }

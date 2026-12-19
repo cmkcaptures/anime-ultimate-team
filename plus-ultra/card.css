@@ -1,0 +1,80 @@
+.pc{--a:#ffc400;--a2:#fff3a0;--d:#6a3a00;--g:#ff6a00;--g2:#ffd000;position:relative;container-type:inline-size;width:100%;aspect-ratio:2/3;font-family:'Arial Black',Impact,sans-serif;color:#fff;transform-style:preserve-3d;transition:transform .14s;text-align:left}
+.pc-sr{--a:#c08aff;--a2:#f4e8ff;--d:#2a0c5a;--g:#8a3aff;--g2:#d0a0ff}
+.pc-lr{--a:#ff6ae0;--a2:#fff;--d:#1a0a4a;--g:#ff2a2a;--g2:#ffd400}
+.pc-x{--a:#7ab8ff;--a2:#e6f2ff;--d:#0a1a40;--g:#2a6bff;--g2:#ffd60a}
+.pc *{box-sizing:border-box}
+.pc-aura{position:absolute;left:50%;top:50%;width:140cqw;height:140cqw;margin:-70cqw 0 0 -70cqw;border-radius:50%;background:conic-gradient(transparent,var(--g) 10%,transparent 22%,var(--g2) 35%,transparent 48%,var(--g) 62%,transparent 75%,var(--g2) 88%,transparent);filter:blur(34px);opacity:.55;pointer-events:none}
+.pc-lr .pc-aura{background:conic-gradient(#ff2a2a,#ffd400,#2aff8a,#2ad8ff,#7a5cff,#ff2ad8,#ff2a2a);opacity:.75}
+@keyframes pcSpin{to{transform:rotate(360deg)}}
+.pc-f1,.pc-f2,.pc-f3,.pc-in{position:absolute;clip-path:polygon(14% 0,86% 0,100% 7%,100% 93%,86% 100%,14% 100%,0 93%,0 7%)}
+.pc-f1{inset:0;background:linear-gradient(160deg,var(--a2),var(--a) 15%,var(--d) 35%,var(--a) 52%,var(--a2) 62%,var(--d) 85%,var(--a));background-size:200% 200%;animation:pcMetal 5s ease-in-out infinite alternate}
+@keyframes pcMetal{to{background-position:100% 100%}}
+.pc-lr .pc-f1{background:conic-gradient(#ff2a2a,#ffd400,#2aff8a,#2ad8ff,#7a5cff,#ff2ad8,#ff2a2a);animation:none}
+.pc-f1::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.2) 0 0.667cqw,transparent 0.667cqw 2cqw);mix-blend-mode:overlay}
+.pc-f2{inset:3cqw;background:#000}
+.pc-f3{inset:3.667cqw;background:linear-gradient(180deg,var(--a2),var(--a),var(--d))}
+.pc-in{inset:4.333cqw;background:#07040b;overflow:hidden}
+.pc-burst{position:absolute;inset:-60%;background:repeating-conic-gradient(color-mix(in srgb,var(--g2) 60%,transparent) 0 3deg,transparent 3deg 11deg);animation:pcSpin 40s linear infinite}
+.pc-glow{position:absolute;inset:0;background:radial-gradient(circle at 50% 38%,#fff,var(--g2) 12%,var(--g) 32%,color-mix(in srgb,var(--d) 85%,#000) 75%);opacity:.9;mix-blend-mode:screen}
+.pc-art{position:absolute;inset:0 -12% 16% -12%;background:center 15%/cover;filter:saturate(1.4) contrast(1.15);-webkit-mask:linear-gradient(#000 68%,transparent);mask:linear-gradient(#000 68%,transparent)}
+.pc-kj{position:absolute;right:-2cqw;top:23.333cqw;font-size:43.333cqw;line-height:1;color:transparent;-webkit-text-stroke:0.5cqw color-mix(in srgb,var(--a2) 55%,transparent);writing-mode:vertical-rl;opacity:.55}
+.pc-foil{position:absolute;inset:-50%;background:linear-gradient(115deg,transparent 35%,rgba(255,60,200,.5) 42%,rgba(255,230,60,.5) 46%,rgba(60,255,190,.5) 50%,rgba(60,150,255,.5) 54%,transparent 62%);mix-blend-mode:color-dodge;transform:translate(var(--fx,0),var(--fy,0));opacity:.6}
+.pc-dots{position:absolute;inset:0;background:radial-gradient(rgba(255,255,255,.22) 0.333cqw,transparent 0.467cqw) 0 0/2cqw 2cqw;mix-blend-mode:overlay;opacity:.5}
+.pc-sweep{position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.75) 50%,transparent 60%);transform:translateX(-120%);animation:pcSw 3.6s ease-in-out infinite;mix-blend-mode:overlay}
+@keyframes pcSw{0%,55%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+.pc-base{position:absolute;left:0;right:0;bottom:0;height:38%;background:linear-gradient(0deg,#06030a 42%,color-mix(in srgb,var(--d) 75%,#06030a) 72%,transparent)}
+.pc-sp{position:absolute;bottom:-3.333cqw;width:1cqw;height:1cqw;border-radius:50%;background:#fff;box-shadow:0 0 3.333cqw 1cqw var(--g2);animation:pcUp linear infinite}
+@keyframes pcUp{to{transform:translateY(-160cqw);opacity:0}}
+.pc-orn{position:absolute;width:18cqw;height:18cqw;z-index:6;fill:var(--a);filter:drop-shadow(0 0.667cqw 1cqw #000)}
+.pc-orn circle{fill:#fff}
+.pc-o1{left:-1.333cqw;top:-1.333cqw}.pc-o2{right:-1.333cqw;top:-1.333cqw;transform:scaleX(-1)}.pc-o3{left:-1.333cqw;bottom:-1.333cqw;transform:scaleY(-1)}.pc-o4{right:-1.333cqw;bottom:-1.333cqw;transform:scale(-1)}
+.pc-sh{position:absolute;left:6.667cqw;top:10cqw;z-index:7;width:23.333cqw;height:27.333cqw;clip-path:polygon(0 0,100% 0,100% 70%,50% 100%,0 70%);background:linear-gradient(180deg,var(--a2),var(--a) 40%,var(--d));display:flex;flex-direction:column;align-items:center;padding-top:1.333cqw}
+.pc-sh::before{content:'';position:absolute;inset:1cqw;clip-path:polygon(0 0,100% 0,100% 70%,50% 100%,0 70%);background:linear-gradient(180deg,#1a0f2a,#06030a)}
+.pc-sh b{position:relative;font-size:12.667cqw;font-style:italic;line-height:1;background:linear-gradient(180deg,#fff,var(--a2) 45%,var(--a) 60%,var(--d));-webkit-background-clip:text;background-clip:text;color:transparent}
+.pc-sh small{position:relative;font:900 2.667cqw 'Segoe UI',sans-serif;letter-spacing:.25em;color:var(--a2)}
+.pc-ty{position:absolute;right:7.333cqw;top:11.333cqw;z-index:7;width:14.667cqw;height:14.667cqw;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(160deg,var(--a2),var(--a) 40%,var(--d));display:grid;place-items:center;font-size:6.667cqw;color:#1a0b00;font-weight:900}
+.pc-st{position:absolute;left:0;right:0;bottom:48.667cqw;z-index:7;display:flex;justify-content:center;gap:2cqw}
+.pc-st i{width:5.333cqw;height:5.333cqw;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);background:linear-gradient(180deg,#fff,var(--a2),var(--a));filter:drop-shadow(0 0 2cqw var(--g2))}
+.pc-nm{position:absolute;left:0;right:0;bottom:30cqw;z-index:7;text-align:center}
+.pc-nm b{display:block;font-size:13.333cqw;font-style:italic;letter-spacing:-.02em;line-height:.9;white-space:nowrap;background:linear-gradient(180deg,#fff 25%,var(--a2) 48%,var(--a) 62%,var(--d) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1cqw 0 #000) drop-shadow(0 0 5.333cqw color-mix(in srgb,var(--g2) 80%,transparent))}
+.pc-nm small{display:inline-block;margin-top:2.333cqw;padding:1cqw 6cqw;font:900 3.333cqw 'Segoe UI',sans-serif;letter-spacing:.25em;text-transform:uppercase;color:#fff;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--a) 60%,transparent),transparent);border-top:0.333cqw solid color-mix(in srgb,var(--a2) 50%,transparent);border-bottom:0.333cqw solid color-mix(in srgb,var(--a2) 50%,transparent)}
+.pc-stats{position:absolute;left:8cqw;right:8cqw;bottom:10cqw;z-index:7;display:grid;grid-template-columns:repeat(4,1fr);gap:1.333cqw}
+.pc-stats span{padding:1.667cqw 0 1.333cqw;text-align:center;color:#fff;font-size:5.667cqw;font-style:italic;background:linear-gradient(180deg,color-mix(in srgb,var(--a) 22%,transparent),rgba(255,255,255,.02));clip-path:polygon(10% 0,100% 0,90% 100%,0 100%)}
+.pc-stats span.pc-wide{grid-column:1/-1;font-size:5cqw}
+.pc-stats small{display:block;font:900 2.667cqw 'Segoe UI',sans-serif;letter-spacing:.2em;color:var(--a2);font-style:normal}
+.pc-no{position:absolute;left:0;right:0;bottom:5cqw;z-index:7;text-align:center;font:800 2.667cqw 'Segoe UI',sans-serif;letter-spacing:.35em;color:color-mix(in srgb,var(--a2) 65%,transparent)}
+
+/* ---- performance: cards sit still until touched (like Island Dweller). Only a hovered or .live card animates ---- */
+.pc-aura{filter:none;background:radial-gradient(closest-side,color-mix(in srgb,var(--g) 55%,transparent),color-mix(in srgb,var(--g2) 25%,transparent) 55%,transparent);opacity:.7}
+.pc-lr .pc-aura{background:radial-gradient(closest-side,rgba(255,74,216,.55),rgba(42,216,255,.28) 55%,transparent)}
+.pc .pc-aura,.pc .pc-burst,.pc .pc-sweep,.pc .pc-f1{animation-play-state:paused}
+.pc .pc-sp{display:none}
+.pc:hover .pc-burst,.pc:hover .pc-sweep,.pc:hover .pc-f1,.pc.live .pc-burst,.pc.live .pc-sweep,.pc.live .pc-f1{animation-play-state:running}
+.pc:hover .pc-sp,.pc.live .pc-sp{display:block}
+.pc-in,.pc{contain:layout paint style}
+.pc{contain:layout style}
+
+/* villain palette */
+.pc-foe{--a:#ff4a3a;--a2:#ffd0c8;--d:#3a0606;--g:#c8102a;--g2:#ff6a3a}
+/* battle: the v3 card replaces the old flat card face */
+.f-pl.pcb{background:none!important;border:0!important;box-shadow:none!important;overflow:visible!important;border-radius:0!important;display:flex;justify-content:center}
+.f-pl.pcb>:not(.pc):not(.fl){display:none!important}
+.f-pl.pcb>.pc{height:100%;width:auto;aspect-ratio:2/3;flex:none}
+.f-pl.pcb .pc-stats,.f-pl.pcb .pc-no{display:none}
+.f-pl.pcb .pc-nm{bottom:40cqw}.f-pl.pcb .pc-st{bottom:58cqw}
+.f-pl.pcb .pc-art{inset:0 -12% 4% -12%}
+.f-pl.pcb .pc-base{height:30%}
+.f-u.turn .f-pl.pcb .pc{filter:drop-shadow(0 0 18px var(--g2))}
+.f-u.turn .f-pl.pcb .pc .pc-sweep,.f-u.turn .f-pl.pcb .pc .pc-f1{animation-play-state:running}
+.f-u.dead .f-pl.pcb .pc,.f-u.ko .f-pl.pcb .pc{filter:grayscale(1) brightness(.5)}
+.f-pl.pcb .pc-nm{bottom:9cqw}.f-pl.pcb .pc-st{bottom:30cqw}.f-pl.pcb .pc-art{inset:0 -12% 12% -12%}.f-pl.pcb .pc-base{height:36%}
+/* battle cards move and flash every hit, so they skip the blend layers (frame, glow and art stay) */
+.f-pl.pcb .pc-foil,.f-pl.pcb .pc-dots,.f-pl.pcb .pc-sweep,.f-pl.pcb .pc-sp,.f-pl.pcb .pc-aura{display:none!important}
+.f-pl.pcb .pc-glow{mix-blend-mode:normal;opacity:.55}
+.f-pl.pcb .pc-burst{animation:none!important;opacity:.6}
+.f-pl.pcb .pc-f1{animation:none!important}
+.f-pl.pcb .pc-f1::after{display:none}
+.f-pl.pcb .pc-nm b{filter:drop-shadow(0 2px 0 #000)}
+.f-pl.pcb .pc-st i{filter:none}
+.f-pl.pcb .pc-orn{filter:none}
+.f-pl.pcb .pc,.f-pl.pcb .pc-in{will-change:auto}

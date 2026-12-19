@@ -1,4 +1,5 @@
 // Dark cinematic summon: hero licence descends in a light beam → charge (edge glow teases rarity) → shatter → result cards → full-art splash for new SSR / Legends.
+import { pcard } from './card.js'
 import { KITS } from './kits.js'
 import { sfx, shake } from './fx.js'
 import { RAR } from './pull.js'
@@ -43,7 +44,7 @@ export async function reveal(app, out) {
   o.insertAdjacentHTML('beforeend', `<div class="cs-res"><div class="cs-grid n${out.length}">${out.map((g, i) => { const K = g.k && KITS[g.k]
     return `<div class="csc r-${g.r}" style="--rc:${RAR[g.r].c};--i:${i}"><span class="pillar"></span><div class="in">
       <div class="bk"><span class="emb"></span></div>
-      <div class="fr">${K ? `<span class="pic" style="background-image:url(${ART(g.k)})"></span>` : `<span class="itm">${g.i === 'gems' ? '◆' : '▣'}</span>`}<span class="vig"></span><span class="sweep"></span>
+      <div class="fr ${K ? 'pcf' : ''}">${K ? pcard(g.k) : `<span class="itm">${g.i === 'gems' ? '◆' : '▣'}</span>`}<span class="vig"></span><span class="sweep"></span>
         <span class="rr">${RAR[g.r].n}</span>${g.isNew ? '<span class="tg new">NEW</span>' : g.star ? `<span class="tg">★${g.star}</span>` : g.max ? '<span class="tg">+100◆</span>' : ''}
         <span class="nm"><b>${K ? K.name : g.n}</b><small>${K ? K.hero : g.d}</small></span></div></div></div>` }).join('')}</div>
     <div class="cs-bar"><button class="cs-done"><span>CONTINUE</span></button></div></div>`)

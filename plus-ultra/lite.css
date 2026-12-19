@@ -1,0 +1,12 @@
+/* Low graphics: same look, far less work for the GPU */
+body.lite *, body.lite *::before, body.lite *::after { mix-blend-mode: normal !important; backdrop-filter: none !important }
+body.lite .pc-foil, body.lite .pc-dots, body.lite .pc-sweep, body.lite .pc-sp, body.lite .pc-burst, body.lite .pc-rays { display: none !important }
+body.lite .pc-aura { opacity: .35 } body.lite .pc-f1 { animation: none !important }
+body.lite .pc-nm b { filter: drop-shadow(0 2px 0 #000) }
+body.lite .f-scene .embers, body.lite .f-scene .beams, body.lite .f-scene .floor { display: none !important }
+body.lite .f-scene .bgart { filter: brightness(.35) !important }
+body.lite .f-u .f-pl, body.lite .f-u.turn .f-pl { animation: none !important }
+body.lite .f-u::before, body.lite .f-u::after { display: none !important }
+body.lite .ag::before { filter: brightness(.22) !important }
+body.lite .sty .tk-bg { filter: brightness(.3) !important; animation: none !important }
+body.lite .h2 .hl, body.lite .h2-bg { animation: none !important }

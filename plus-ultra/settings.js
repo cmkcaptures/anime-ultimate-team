@@ -1,5 +1,6 @@
 // Settings: sound, battle defaults, intros, replay opening, reset save.
 import { sfx, muted, setVol, pace } from './fx.js'
+import { gfxMode, cycleGfx } from './gfx.js'
 import { musicOn, setMusicVol } from './music.js'
 const $ = (q, el = document) => el.querySelector(q), $$ = (q, el = document) => [...el.querySelectorAll(q)]
 
@@ -11,6 +12,7 @@ export function settings(app, { go }) {
     { k: 'vol', l: 'Volume', d: 'Master volume for all sound.', vol: +(L.pu_vol ?? 60) },
     { k: 'mus', l: 'Music', d: 'Plays tracks from your local music folder.', v: L.pu_music === '0' ? 'OFF' : 'ON', tog: () => musicOn(L.pu_music === '0') },
     { k: 'mvol', l: 'Music volume', d: 'Background music level.', vol: +(L.pu_mvol ?? 45), set: v => setMusicVol(v) },
+    { k: 'gfx', l: 'Graphics', d: 'Auto drops to Low if the game runs slow. Low turns off glow, shine and particle effects.', v: { auto: 'AUTO', high: 'HIGH', low: 'LOW' }[gfxMode()], tog: () => cycleGfx() },
     { k: 'spd', l: 'Battle speed', d: 'Default speed when a fight starts. S changes it mid-fight.', v: (+L.pu_speed || 1) + 'x', tog: () => { const v = (+L.pu_speed || 1) % 3 + 1; L.pu_speed = v; pace.v = v } },
     { k: 'auto', l: 'Auto battle', d: 'Fights start on auto. A toggles it mid-fight.', v: L.pu_auto === '1' ? 'ON' : 'OFF', tog: () => { L.pu_auto = L.pu_auto === '1' ? '0' : '1' } },
     { k: 'intro', l: 'Fighter intros', d: 'The character intro shots before each fight.', v: L.pu_nointro === '1' ? 'OFF' : 'ON', tog: () => { L.pu_nointro = L.pu_nointro === '1' ? '0' : '1' } },

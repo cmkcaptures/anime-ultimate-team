@@ -2,6 +2,8 @@
 import { auto, foeGo, start, act, can, move, needsTarget, preview, order, lines, kit, alive, INTENT, TYPE_NAME, TYPES, COST, partner, rating } from './engine.js'
 import { KITS } from './kits.js'
 import { rar, RLAB } from './team.js'
+import { pcard } from './card.js'
+import { watch as gfxWatch } from './gfx.js'
 import { burst, trail, aura, shatter, heal, stop, shake, sfx, muted, pace } from './fx.js'
 import { intros, cam, impact, ring, ultScene, timing } from './fightfx.js'
 
@@ -11,7 +13,7 @@ const SIL = '<svg class="sil" viewBox="0 0 100 160" aria-hidden="true"><path d="
 const ART = k => `art/${k}.webp`
 
 export function fight(app, { mine, foes, boss, mods = {}, title = 'FIGHT', sub = '', tips = [], bg = 'amcity', onEnd = () => { }, onQuit = () => { location.hash = '#home' } }) {
-  const S = start(mine, foes, { boss, mods })
+  setTimeout(gfxWatch, 4000); const S = start(mine, foes, { boss, mods })
   let busy = false, sel = null, tipI = 0, lastHero = null
   const disp = new Map(), id = (side, k) => `${side}-${k}`
   for (const u of [...S.t[0].u, ...S.t[1].u]) disp.set(id(u.side, u.k), { hp: u.hp, g: 1 })
@@ -56,7 +58,7 @@ export function fight(app, { mine, foes, boss, mods = {}, title = 'FIGHT', sub =
   function fighter(u, i) { const K = kit(u)
     return `<div class="f-u ${u.side ? 'foe' : 'hero'}" data-id="${id(u.side, u.k)}" style="--c:${K.c};--i:${i}">
       ${u.side ? `<div class="f-int" title=""></div>` : ''}
-      <button class="f-pl" data-r="${u.side ? '' : rar(u.k)}" aria-label="${K.name}"><span class="bgx"></span>${!u.side && rar(u.k) ? `<span class="rbd r-${rar(u.k)}">${RLAB[rar(u.k)]}</span>` : ''}<span class="art" data-k="${u.k}"></span>${SIL}<span class="ini">${K.name[0]}</span><span class="sh"></span><span class="cn"><b>${K.name}</b><small>${K.hero}</small></span><span class="fl"></span><span class="tp t-${u.type}">${TYPE_NAME[u.type]}</span><span class="orb"></span></button>
+      <button class="f-pl pcb" aria-label="${K.name}">${pcard(u.k, { foe: !!u.side, foot: u.side ? 'VILLAIN' : '' })}<span class="bgx"></span><span class="art" data-k="${u.k}"></span>${SIL}<span class="ini">${K.name[0]}</span><span class="sh"></span><span class="cn"><b>${K.name}</b><small>${K.hero}</small></span><span class="fl"></span><span class="tp t-${u.type}">${TYPE_NAME[u.type]}</span><span class="orb"></span></button>
       <div class="f-info"><div class="f-nm"><b>${K.name}</b><span>${K.hero}</span></div>
         <div class="bar hp"><i class="lag"></i><i class="v"></i><em></em></div>
         <div class="bar gd">${'<s></s>'.repeat(u.layers)}<i class="v"></i></div>

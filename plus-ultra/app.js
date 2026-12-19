@@ -9,6 +9,8 @@ import { debutAfter, xpScreen } from './story.js'
 import { team as myTeam, mods, award, addGems } from './team.js'
 import { fight } from './fight.js'
 import { opening, firstFight, SAVE, store } from './opening.js'
+import { initGfx } from './gfx.js'
+initGfx()
 
 const $ = (q, el = document) => el.querySelector(q)
 const app = $('#app')
