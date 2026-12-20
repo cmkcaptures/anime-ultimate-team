@@ -519,7 +519,7 @@ function squadFx(el, team) {
 }
 function squad(el) {
   const P = X.P(), team = squadCards(), lead = team[0], presets = (X.presets && X.presets()) || []
-  el.classList.add('ss-page', 'ss-squad-page')
+  el.classList.add('ss-page', 'ss-squad-page', 'rv')
   const LI = X.leaderInfo(team.slice(0, 3).filter(Boolean)), power = X.teamPower(team.filter(Boolean))
   const owned = X.owned().map(c => X.eff(c))
   // the strip scrolls, so show everything - best first, and the rarity tabs narrow it

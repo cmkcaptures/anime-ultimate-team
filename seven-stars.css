@@ -2915,3 +2915,48 @@ body.s7 .pve-lineup-actions .btn.dark { background: rgba(255,255,255,.08) !impor
 .sm4-fan.n3 .sm4-fc[style*="--i:0;"] { width: 25vh }
 .ss-classic { color: #ffd76b !important; letter-spacing: .12em }
 .s7-classic-nav span { color: #ffd76b }
+
+/* ===== My Team revamp (2026-12-20): calmer backdrop, bigger cards, one clean info column ===== */
+body .ss-squad-page.rv .ss-amb, body .ss-squad-page.rv .ss-tick, body .ss-squad-page.rv .sq-embers, body .ss-squad-page.rv .ss-mote, body .ss-squad-page.rv .ss-grid, body .ss-squad-page.rv .ss-pool { display: none !important }
+body .ss-squad-page.rv .ss-scene { filter: brightness(.38) saturate(.75) blur(4px); transform: scale(1.04) }
+body .ss-squad-page.rv .ss-vig { background: radial-gradient(110% 90% at 38% 45%, #0000 40%, #02060fd9 100%) }
+body .ss-squad-page.rv .ss-kick { font: 700 1.7vh/1 'Barlow Condensed', Inter, sans-serif; letter-spacing: .22em; color: #c9d6ea; text-shadow: none; display: flex; align-items: center; gap: 1.2vh; justify-content: center }
+body .ss-squad-page.rv .sq-wipe { font-size: 1.1vh; padding: .5vh 1vh; background: transparent; border: 1px solid #ff5a6a66; color: #ff8a96; border-radius: 3px }
+/* fighters */
+body.s7 .ss-squad-page.rv .ss-front { left: 2vw; right: calc(24vw + 3vw); top: 9vh; display: flex; flex-direction: column; align-items: center }
+body .ss-squad-page.rv .ss-front > .ss-kick { margin-bottom: 1.6vh !important }
+body .ss-squad-page.rv .ss-row3 { gap: 2.4vh; margin-top: 0 }
+body .ss-squad-page.rv .ss-row3 > *, body .ss-squad-page.rv .ss-row3 > .s7slot { width: 21vh }
+body .ss-squad-page.rv .ss-row3 > .big, body .ss-squad-page.rv .ss-row3 > .s7slot:has(.sc.big) { width: 27vh }
+body .ss-squad-page.rv .s7slot { display: flex; flex-direction: column; align-items: center; gap: .9vh }
+body .ss-squad-page.rv .s7slot > .sc { width: 100% }
+body .ss-squad-page.rv .ss-front .s7g { gap: .8vh; padding: .7vh .9vh; background: #070d1cb3; border: 1px solid #ffffff14; border-radius: 6px }
+body .ss-squad-page.rv .ss-front .s7g-s { width: 5vh; height: 5vh }
+body .ss-squad-page.rv .sq-plate { justify-content: center; background: none; border: 0; padding: 0 }
+body .ss-squad-page.rv .sq-plate b { margin-left: 0; font-size: 2vh }
+body .ss-squad-page.rv .sc.lead { box-shadow: 0 1.6vh 3.4vh #000a, 0 0 0 .3vh #e8b64a, 0 0 2.6vh -.6vh #e8b64a !important }
+/* bench */
+body.s7 .ss-squad-page.rv .ss-bench { left: 2vw; right: calc(24vw + 3vw); top: 69vh; display: flex; flex-direction: column; align-items: center }
+body.s7 .ss-squad-page.rv .ss-bench .ss-rowb { gap: 1.8vh; margin-top: 1vh; padding: 1.2vh 2vh; background: #070d1c99; border: 1px solid #ffffff12; border-radius: 8px }
+body.s7 .ss-squad-page.rv .ss-bench .ss-rowb > * { width: 9.5vh }
+body .ss-squad-page.rv .ss-bench .sq-plate { display: none }
+/* squad tabs as pills */
+body.s7 .ss-squad-page.rv .ss-teams { left: auto; right: 3vw; transform: none; top: 1.6vh; gap: .6vh }
+body .ss-squad-page.rv .ss-teams button { width: auto; min-width: 4.6vh; height: 3.6vh; padding: 0 1.4vh; border-radius: 999px; font: 700 1.5vh Inter, sans-serif; font-style: normal; background: #0b1426cc; border: 1px solid #ffffff22; color: #c9d6ea; clip-path: none }
+body .ss-squad-page.rv .ss-teams button.on { background: #e8b64a; border-color: #f3d48a; color: #1d1404 }
+/* info column */
+body .ss-squad-page.rv .sq-tools { display: flex !important; flex-direction: column; gap: 1vh; top: 9vh; right: 3vw; width: 24vw; min-width: 260px; max-height: calc(100vh - 12vh); overflow-y: auto; scrollbar-width: none }
+body .ss-squad-page.rv .sq-tools > * { width: 100% !important; margin: 0 !important; grid-column: auto !important; border-radius: 6px !important; clip-path: none !important; background: #0a1226e6 !important; border: 1px solid #ffffff17 !important; box-shadow: 0 .6vh 1.8vh #0006 !important; transform: none }
+body .ss-squad-page.rv .sq-pow { text-align: left; padding: 1.2vh 1.6vh }
+body .ss-squad-page.rv .sq-pow small, body .ss-squad-page.rv .sq-lead small, body .ss-squad-page.rv .sq-syn span small { font-size: 1.2vh; letter-spacing: .18em; color: #8ea3c4 }
+body .ss-squad-page.rv .sq-pow b { font-size: 4.2vh; color: #f0c45a; text-shadow: none }
+body .ss-squad-page.rv .sq-lead b, body .ss-squad-page.rv .sq-syn span b { font-size: 2vh }
+body .ss-squad-page.rv .sq-gearall { background: linear-gradient(180deg, #f0c45a, #c8962e) !important; color: #1d1404; border-color: #f6d88e !important }
+body .ss-squad-page.rv .sq-mini { width: calc(50% - .5vh) !important; display: inline-block; text-align: center; color: #e2ebf8 }
+body .ss-squad-page.rv .sq-tools:has(.sq-mini) { flex-flow: row wrap }
+body .ss-squad-page.rv .sq-tools > :not(.sq-mini) { flex: 0 0 100% }
+body .ss-squad-page.rv .sq-tools .sq-mini { flex: 1 1 40% }
+body:has(.ss-squad-page.rv) #fxLayer { display: none !important }
+body .ss-squad-page.rv .sq-tools > .sq-go { background: linear-gradient(180deg, #ff4a5a, #c8182c) !important; border-color: #ff8a96 !important; padding: 1.4vh 0 !important }
+body .ss-squad-page.rv .sq-tools > .sq-go:hover { filter: brightness(1.1) }
+body.s7 .ss-squad-page.rv .ss-bench { top: 67vh }
