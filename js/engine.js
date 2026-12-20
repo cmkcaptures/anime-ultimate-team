@@ -1074,6 +1074,28 @@ const S7_DEADZONES = [{ id: 's7dz1', name: 'Nightmare Sagas', sub: 'Dead Zone ·
   { n: 3, name: 'Demon King Gomah', boss: 'nx_gomah', final: true, enemy: ['nx_gomah'], hp: 5.5, atk: 2.05,
     rules: [['Demon King', 'Enemies take 25% less damage', { dr: 25 }], ['Rising Fury', 'Enemies get +10% damage every turn (up to +60%)', { ramp: 10, rampMax: 60 }], ['Third Eye Awakened', 'Enemies survive their first KO', { endure: 1 }]],
     weak: ['Daima', 'Saiyans', 'Son Family'], weakB: 65, resist: 35, tip: 'He gets stronger every turn and gets back up once. SSJ4 Goku was made for this fight.', reward: { coins: 160000 } },
+] }, { id: 's7fz3', name: 'Wrath of the Legendary', sub: 'Festival Dead Zone · Part 3', opens: '2026-12-20T00:00:00Z', stages: [
+  // Festival Part 3. Broly every stage and he only gets angrier. Big burst feeds his rage.
+  { n: 1, name: 'The Glacier', boss: 'nx_broly_ssj', enemy: ['nx_broly_ssj'], hp: 12.5, atk: 2,
+    rules: [['Saiyan Instinct', 'Enemies take 15% less damage', { dr: 15 }]],
+    weak: ['Movie Heroes', 'Fused Fighters'], weakB: 60, resist: 35, tip: 'He learns fast. Kill him before the rage stacks pile up.', reward: { coins: 100000 } },
+  { n: 2, name: 'Wrathful', boss: 'nx_broly_fp', enemy: ['nx_broly_fp'], hp: 6, atk: 2.05,
+    rules: [['Wrath', 'Enemies take 25% less damage', { dr: 25 }], ['Rage', 'Enemies get +8% damage every turn (up to +48%)', { ramp: 8, rampMax: 48 }]],
+    weak: ['Movie Heroes', 'Fused Fighters'], weakB: 60, resist: 35, tip: 'Every hit you land makes him angrier. Fewer, bigger hits beat lots of small ones.', reward: { coins: 130000 } },
+  { n: 3, name: 'Full Power Broly', boss: 'nx_broly_fp', final: true, enemy: ['nx_broly_fp'], hp: 6, atk: 2.1,
+    rules: [['Legendary Super Saiyan', 'Enemies take 30% less damage', { dr: 30 }], ['Endless Rage', 'Enemies get +10% damage every turn (up to +60%)', { ramp: 10, rampMax: 60 }], ['Unstoppable', 'Enemies survive their first KO', { endure: 1 }]],
+    weak: ['Movie Heroes', 'Fused Fighters', 'Son Family'], weakB: 65, resist: 35, tip: 'Only a fusion stopped him in the movie. Gogeta Blue was made for this.', reward: { coins: 180000 } },
+] }, { id: 's7fz4', name: 'Red Ribbon Returns', sub: 'Festival Dead Zone · Part 3', opens: '2026-12-20T00:00:00Z', stages: [
+  // Festival Part 3. The Gammas guard the lab, then Cell Max wakes up.
+  { n: 1, name: 'Gamma Guard', boss: 'nx_gamma', enemy: ['nx_gamma'], hp: 16, atk: 1.9,
+    rules: [['Red Ribbon Armour', 'Enemies take 20% less damage', { dr: 20 }], ['Superhero Reflexes', 'Enemies dodge 10% of attacks', { dodge: 10 }]],
+    weak: ['Movie Heroes', 'Namekians'], weakB: 60, resist: 35, tip: 'They are hard to hit and harder to hurt. Specials ignore dodge.', reward: { coins: 90000 } },
+  { n: 2, name: "Dr. Hedo's Lab", boss: 'nx_gamma', enemy: ['nx_gamma'], hp: 12, atk: 2,
+    rules: [['Lab Defences', 'Enemies take 30% less damage', { dr: 30 }], ['Overclock', 'Enemies get +8% damage every turn (up to +40%)', { ramp: 8, rampMax: 40 }]],
+    weak: ['Movie Heroes', 'Namekians'], weakB: 60, resist: 35, tip: 'The longer it goes the harder they hit. Bring damage.', reward: { coins: 120000 } },
+  { n: 3, name: 'Cell Max', boss: 'nx_cell_max', final: true, enemy: ['nx_cell_max'], hp: 11, atk: 2.1,
+    rules: [['Giant', 'Enemies take 25% less damage', { dr: 25 }], ['Rampage', 'Enemies get +10% damage every turn (up to +60%)', { ramp: 10, rampMax: 60 }], ['Unfinished', 'Enemies survive their first KO', { endure: 1 }]],
+    weak: ['Movie Heroes', 'Namekians', 'Son Family'], weakB: 65, resist: 35, tip: 'Specials hit his weak point for extra damage. Beast Gohan and Orange Piccolo were made for this.', reward: { coins: 170000 } },
 ] }, { id: 's7dz7', name: 'The Final Three', sub: 'Dead Zone · Seven Stars', after: 's7dz6', stages: [
   // Part 2 of the Tournament of Power: the fused warrior, a God of Destruction and Jiren past his limit.
   { n: 1, name: 'Kefla', boss: 'nx_kefla', enemy: ['nx_kefla'], hp: 5.2, atk: 1.65,

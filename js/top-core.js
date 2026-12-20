@@ -2,7 +2,7 @@
 // 4 universes on one stage, each with 1 active fighter + bench. Last universe standing wins;
 // if the round limit runs out, most fighters left wins (ties: total HP%).
 
-export const TOP_EVENT = { id: 'top1', ends: '2026-12-24T18:00:00Z', rounds: 20 }
+export const TOP_EVENT = { id: 'top1', ends: '2027-01-01T18:00:00Z', rounds: 20 }
 const WHEEL = ['red', 'yellow', 'purple', 'green', 'blue'] // each colour beats the next one
 
 // Rival universes. Each run picks one lineup and one personality per universe.

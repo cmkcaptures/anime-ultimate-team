@@ -1,5 +1,5 @@
 // Tournament of Power - screens. Logic lives in top-core.js.
-import * as T from './top-core.js?v=tp2'
+import * as T from './top-core.js?v=tp3'
 
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 const KIND = { strike: 'STRIKE', blast: 'BLAST', special: 'SPECIAL' }

@@ -283,6 +283,8 @@ function s7kOff(att, A, kind) {
   let m = s7buf(att, 'dmg') + s7sup(att, A, 'dmg') + (s7team(att, A)?.dmg || 0) + (att.s7ramp || 0)
   if (att.s7dodgeBonus) { m += att.s7dodgeBonus; att.s7dodgeBonus = 0 }
   m += att.s7dgStack || 0
+  if (k.partner && A && A.team.some(g => g !== att && g.card.id === k.partner.id)) m += k.partner.dmg || 0
+  if (k.gauge) m += Math.min(100, att.s7g || 0) * (k.gauge.per || .5)
   if (k.rot && A) { const ph = (A.pveTurns || 0) % 3; if (ph === 0 && kind === 'strike') m += k.rot; if (ph === 1 && kind === 'blast') m += k.rot }
   if (k.x10 && kind === 'special' && !att.s7x10Done && (att.s7hits || 0) >= (k.x10.at || 10)) { att.s7x10Done = 1; m += 100; pasNote(att, k.x10.name || '10X') }
   const sk = k.onHit?.stack ? k.onHit : k.onLand?.stack ? k.onLand : null
@@ -296,10 +298,11 @@ function s7kDef(def, D, att, kind, baseDR = 0) {
   const bl = (k.blastDR && kind === 'blast' ? k.blastDR : 0) + (k.strikeDR && kind === 'strike' ? k.strikeDR : 0)
   const kitDR = s7buf(def, 'dr') + (PE(def).s7k ? (s7team(def, D)?.dr || 0) + (k.vsPO && (att.card.cat || []).includes('Powerful Opponent') ? k.vsPO : 0) : 0)
   const rd = k.rot && D && (D.pveTurns || 0) % 3 === 2 ? k.rot : 0
-  const sup = s7buf(def, 'taken')
+  const sup = s7buf(def, 'taken') + (k.spWeak && kind === 'special' ? k.spWeak : 0)
+  const pr = (k.partner && D && D.team.some(g => g !== def && g.card.id === k.partner.id) ? k.partner.dr || 0 : 0) + (k.drRamp ? Math.min(k.drRamp.max || 40, (k.drRamp.per || 4) * (def.s7on || 0)) : 0)
   const sp = s7sup(def, D, 'dr')
   const X = def.card?.r === 'X'
-  let tot = baseDR + kitDR + sp + bl + rd - sup
+  let tot = baseDR + kitDR + sp + bl + rd + pr - sup
   if (tot > 0 && (att.card?.cat || []).includes('Powerful Opponent')) tot *= X ? .9 : .75
   return 1 - Math.min((X ? 60 : 50) + (def.card?.p2 ? 5 : 0), Math.max(-50, tot)) / 100
 }
@@ -310,6 +313,7 @@ function s7capKi(f, side, key, cap, n) {
 }
 function s7kAfterHit(att, def, A, D, r, kind) {
   const ka = PE(att).s7k
+  if (ka?.gauge && ka.gauge[kind] && !att.ko) { const was = att.s7g || 0; att.s7g = Math.min(100, was + ka.gauge[kind]); if (was < 100 && att.s7g >= 100) pasNote(att, (ka.gauge.name || 'GAUGE') + ' MAXED') }
   if (ka && r.dmg > 0 && !att.ko) { // attacker-side: heal on landing a hit, Special life-steal
     const l = ka.onLand; if (l && (!l.kind || l.kind === kind)) { if (l.stack) att.s7hits = (att.s7hits || 0) + 1; if (l.heal) att.hp = Math.min(att.max, att.hp + Math.round(att.max * l.heal / 100)); if (A && l.ki) s7capKi(att, A, 's7lk', l.kiCap || 1, l.ki) }
     if (ka.spLeech && kind === 'special') att.hp = Math.min(att.max, att.hp + Math.round(r.dmg * ka.spLeech / 100))
@@ -484,6 +488,7 @@ function legacyHit(att, def, base, stat, pierce, A, D, kind, ranged = rangedHit(
   const pa = A ? passives(A) : {}, pd = D ? passives(D) : {}, ea = PE(att), ed = ea.antiKit || mod.sever ? {} : PE(def) // Toji: enemy defensive kit is cancelled
   const offensive = ['strike', 'blast', 'special', 'ult'].includes(kind)
   if (S7 && kind === 'special' && ea.s7k) mod = { ...mod, noDodge: mod.noDodge || ea.s7k.spNoDodge || (ea.s7k.x10 && !att.s7x10Done && (att.s7hits || 0) >= (ea.s7k.x10.at || 10)), halfDR: ea.s7k.spHalfDR }
+  if (S7 && ea.s7k?.gauge && (att.s7g || 0) >= 100) mod = { ...mod, noDodge: 1 }
   const gtAction = A?.reworkAction
   if (offensive && ea.gtForm === 5 && gtAction != null) {
     if (att.gtPierceTurn !== turnClock(A)) {
@@ -3860,6 +3865,10 @@ export function startBattle(stage) {
       el.classList.remove('in'); void el.offsetWidth; el.classList.add('in')
       el.querySelector('.gh').style.width = el.querySelector('.fg').style.width = pct + '%'
     }
+    { const g = PE(f).s7k?.gauge; let ug = el.querySelector('.ugauge')
+      if (g && !ug) { ug = h('div', 'ugauge'); ug.innerHTML = `<i class="ug-sp"></i><i class="ug-ring"></i><b class="ug-ic">${g.icon || '⚡'}</b><em></em>`; ug.title = (g.name || 'GAUGE') + ': fills when he uses a card, +' + Math.round(100 * (g.per || .5)) + '% damage at max'; el.append(ug) }
+      if (!g && ug) ug.remove()
+      if (g && ug) { const v = Math.min(100, Math.round(f.s7g || 0)); ug.style.setProperty('--v', v); ug.classList.toggle('full', v >= 100); ug.querySelector('em').textContent = v } }
     let status = el.querySelector('.battle-status')
     if (!status) { status = h('div', 'battle-status'); el.querySelector('.bi').append(status) }
     const statuses = fighterStatuses(f, PE(f), !stage.storyTeam && nextTransformation(f, s, B.turn), s, B.turn, (side === "you" ? B.ai : B.you).waveBasic)

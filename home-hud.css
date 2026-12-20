@@ -553,3 +553,13 @@ button.mt-cell { cursor: pointer; transition: box-shadow .18s, background .18s }
 .pf-mu { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center } .pf-mu span { display: flex; align-items: center; justify-content: center; gap: 7px; padding: 8px; background: rgba(255,255,255,.04) } .pf-mu small { font: 700 10.5px 'Barlow Condensed', sans-serif; letter-spacing: .16em; color: #8a93b0 } .pf-mu b { font: 400 16px Anton, sans-serif; letter-spacing: .08em } .pf-mu .g { box-shadow: inset 0 -2px 0 #5dff9c } .pf-mu .bd { box-shadow: inset 0 -2px 0 #ff5a6a } .pf-mu .me { padding: 8px 16px; box-shadow: inset 0 0 0 1px var(--k) }
 .pf .kitr { margin: 0 }
 @media (max-width: 800px) { .pf { grid-template-columns: 1fr; overflow-y: auto } .pf-art { height: 42vh } }
+.tr-sc.blue { --tc: #2fb8ff } .tr-sc.purple { --tc: #b07cff } .tr-sc.green { --tc: #4fe08a }
+/* ===== Unique gauge (Beast Gohan) ===== */
+.ugauge { --v: 0; position: absolute; right: -58px; top: 50%; translate: 0 -50%; width: 54px; height: 54px; display: grid; place-items: center; z-index: 3; pointer-events: auto }
+.ug-sp { position: absolute; inset: -6px; background: #1a1026; clip-path: polygon(50% 0, 58% 12%, 72% 4%, 74% 18%, 89% 14%, 84% 28%, 98% 32%, 88% 43%, 100% 52%, 88% 59%, 96% 72%, 82% 74%, 84% 89%, 70% 84%, 64% 98%, 54% 88%, 44% 100%, 38% 86%, 24% 94%, 24% 80%, 8% 82%, 14% 68%, 0 62%, 10% 52%, 0 40%, 14% 34%, 8% 20%, 22% 20%, 24% 6%, 38% 12%); filter: drop-shadow(0 0 4px rgba(176,124,255,.5)) }
+.ug-ring { position: absolute; inset: 3px; border-radius: 50%; background: conic-gradient(#fff calc(var(--v) * 1%), #e3c7ff calc(var(--v) * 1%), rgba(255,255,255,.12) 0); mask: radial-gradient(circle, transparent 58%, #000 60%); transition: background .3s }
+.ug-ic { position: relative; font: 400 20px Anton, sans-serif; color: #c99bff; text-shadow: 0 0 8px #b07cff }
+.ugauge em { position: absolute; bottom: -18px; left: 50%; translate: -50% 0; font: 400 15px Anton, sans-serif; font-style: normal; color: #fff; text-shadow: 0 2px 0 #000, 0 0 6px #b07cff }
+.ugauge.full .ug-sp { background: #4a1f7a; animation: ugPulse 1s ease-in-out infinite } .ugauge.full .ug-ic { color: #fff }
+@keyframes ugPulse { 50% { filter: drop-shadow(0 0 12px #d9a8ff) } }
+.bct-s.ai .ugauge { right: auto; left: -58px }
