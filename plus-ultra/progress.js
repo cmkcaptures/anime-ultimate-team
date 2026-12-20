@@ -12,9 +12,12 @@ export const MILES = [
   { r: 1, n: 'Number One', t: 'The Symbol the public has been waiting for.', g: 10000 }]
 export const rank = () => SAVE().rank || 99
 // S rank wins jump 3 places, A jumps 2, anything else 1. Returns milestones reached this time.
-export function climb(grade) { const from = rank(), to = Math.max(1, from - ({ S: 3, A: 2 }[grade] || 1)), got = SAVE().miles || []
+// rival agencies guard these ranks (modes.js GATES): you can't pass one until you beat them
+export const GATE_R = [90, 75, 50, 25, 10, 1]
+export const capAt = from => { const b = SAVE().gates || [], g = GATE_R.find(r => from > r && !b.includes(r)); return g ? g + 1 : 1 }
+export function climb(grade) { const from = rank(), cap = capAt(from), to = Math.min(from, Math.max(cap, from - ({ S: 3, A: 2 }[grade] || 1))), got = SAVE().miles || []
   const hit = MILES.filter(m => to <= m.r && !got.includes(m.r)); hit.forEach(m => addGems(m.g))
-  store({ rank: to, miles: [...got, ...hit.map(m => m.r)] }); return { from, to, hit } }
+  store({ rank: to, miles: [...got, ...hit.map(m => m.r)] }); return { from, to, hit, blocked: to === cap && cap > 1 } }
 // who sits around you on the chart
 const TOP = { 1: 'ENDEAVOR', 2: 'HAWKS', 3: 'BEST JEANIST', 4: 'EDGESHOT', 5: 'MIRKO', 6: 'CRUST', 7: 'KAMUI WOODS', 8: 'WASH', 9: 'RYUKYU', 10: 'YOROI MUSHA' }
 const NEAR = ['GANG ORCA', 'FAT GUM', 'NIGHTEYE AGENCY', 'MT. LADY', 'DEATH ARMS', 'BACKDRAFT', 'GUNHEAD', 'SNIPE', 'UWABAMI', 'NATIVE', 'MANUAL', 'POPSTEP', 'CAPTAIN CELEBRITY', 'SHISHIDO', 'RAGDOLL', 'TIGER', 'PIXIE-BOB', 'MANDALAY', 'SELKIE', 'SIRIUS', 'CEMENTOSS', 'MIDNIGHT', 'PRESENT MIC', 'ERASERHEAD']

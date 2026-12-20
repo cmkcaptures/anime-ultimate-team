@@ -61,12 +61,13 @@ function frame(app, { title, sub, ac: accent, tabs, cols = 3, go, save, toast })
   return () => { alive = false; removeEventListener('keydown', key); removeEventListener('pointermove', par) }
 }
 
+import { patToday, patLeft, PAT_RUNS, DZ, dzDone } from './modes.js'
 const G = '#33d158', R = '#ec1f2e', Y = '#ffd60a', C = '#29d3ff', O = '#ff6a10', V = '#8a5aff'
 
 export const battle2 = (app, o) => frame(app, { ...o, title: 'BATTLE', sub: 'Choose your fight', ac: R, cols: 3, tabs: [
   { n: 'EVENTS', k: 'nomu', items: [
-    { t: 'NIGHT PATROL', s: 'Uses your team', k: 'endeavor', ac: G, tag: 'OPEN', big: true, go: 'patrol', btn: 'FIGHT', stats: [['FOES', '3'], ['GEMS', '+100'], ['XP', 'YES']], d: 'Street villains and a Nomu. Fight with the team you built in the Agency and level your cards.' },
-    { t: 'NOMU SURGE', s: 'Dead Zone', k: 'nomu', lock: 'Coming soon', d: 'Waves of Nomu with regenerating guard layers.' },
+    { t: 'DAILY PATROL', s: patToday().n, k: 'endeavor', ac: G, tag: patLeft() ? patLeft() + ' LEFT TODAY' : 'PRACTICE', big: true, go: 'patrol', btn: 'FIGHT', stats: [['RUNS', patLeft() + ' / ' + PAT_RUNS], ['GEMS', '+100'], ['1ST RUN', '+200']], d: 'The villains change every day. Three paid runs a day climb the Billboard and pay gems; after that it\u2019s XP practice.' },
+    { t: 'DEAD ZONE', s: 'Brutal bosses', k: 'nomu', ac: R, tag: dzDone().length + ' / ' + DZ.length + ' CLEARED', go: 'deadzone', btn: 'ENTER', stats: [['STAGES', String(DZ.length)], ['TOP PRIZE', '5,000']], d: 'Four nightmare bosses built to break teams. Read their weakness and build a team to counter it.' },
     { t: 'TOP 10 RUSH', s: 'Ranking event', k: 'endeavor', lock: 'Coming soon', d: 'Fight through the current top ten heroes in one run.' },
     { t: 'LEAGUE RAID', s: 'Boss event', k: 'shigaraki', lock: 'Coming soon', d: 'The League of Villains moves on the city.' }] },
   { n: 'VERSUS', k: 'endeavor', items: [

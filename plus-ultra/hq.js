@@ -1,6 +1,8 @@
 // Billboard chart screen, daily missions screen, and the milestone pop-up after a win.
 import { sfx } from './fx.js'
 import { SAVE } from './opening.js'
+import { gateAt } from './modes.js'
+import { KITS } from './kits.js'
 import { MILES, rank, heroAt, dekuAt, MISSIONS, ALL_BONUS, daily, claim, allDone, resetIn } from './progress.js'
 import { gems } from './team.js'
 const $ = (q, el = document) => el.querySelector(q)
@@ -14,11 +16,15 @@ export function billboard(app, { go }) {
   const prog = m => Math.max(0, Math.min(1, (99 - r) / (99 - m.r)))
   app.innerHTML = `<div class="hq bb2">${top('BILLBOARD', 'The Hero Chart')}
     <section class="bb2-me"><small>YOUR RANK</small><b>#${r}</b><em>${next ? `${r - next.r} places to <i>${next.n}</i>` : 'You are the Number One hero.'}</em>
-      <p>Win battles to climb. S rank = 3 places, A rank = 2, any win = 1.</p></section>
+      <p>Win battles to climb. S rank = 3 places, A rank = 2, any win = 1. Rival agencies guard every milestone.</p></section>
+    ${(() => { const g = gateAt(r); if (!g) return ''; const atGate = r === g.r + 1; return `<section class="bb2-gate ${atGate ? 'hot' : ''}"><small>${atGate ? 'BLOCKED · RANK BATTLE' : 'NEXT RIVAL AGENCY'}</small><b>${g.n}</b><em>${g.s}</em>
+      <span class="pics">${g.foes.map(f => `<i style="background-image:url(art/${f}.webp);--c:${KITS[f].c}"></i>`).join('')}</span><p>Guards <b>#${g.r}</b> · ◆ ${g.g.toLocaleString()} first win</p>
+      <button class="bb2-go" ${atGate ? '' : 'disabled'}>${atGate ? 'CHALLENGE' : `Reach #${g.r + 1} to challenge`}</button></section>` })()}
     <section class="bb2-chart">${rows.map((i, n) => `<div class="bb2-r ${i === r ? 'me' : ''} ${i === dk && i !== r ? 'dk' : ''} ${i <= 10 ? 't10' : ''}" style="--i:${n}"><em>#${i}</em><b>${i === r ? me : i === dk ? 'DEKU' : heroAt(i)}</b>${i === r ? '<span>YOU</span>' : i === dk ? '<span class="bb2-rv">RIVAL</span>' : ''}</div>`).join('')}</section>
     <section class="bb2-miles"><h4>MILESTONES</h4>${MILES.map(m => { const done = got.includes(m.r); return `<div class="bb2-m ${done ? 'done' : ''}">
       <span class="rk">#${m.r}</span><div><b>${m.n}</b><small>${m.t}</small><i class="bar"><i style="width:${done ? 100 : prog(m) * 100}%"></i></i></div><span class="rw">${done ? '✓' : `◆ ${m.g.toLocaleString()}`}</span></div>` }).join('')}</section>
     <footer class="h2-keys"><span><kbd>ESC</kbd>Back</span></footer></div>`
+  const gb = app.querySelector('.bb2-go'); if (gb) gb.onclick = () => { sfx('start'); go('gate') }
   return esc(app, go)
 }
 
