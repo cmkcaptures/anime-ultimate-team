@@ -312,19 +312,51 @@ function newsItems() {
 function hub(el) {
   const team = squadCards(), lead = team[0], nx = nextFight()
   const ms = pool().filter(c => c.r === 'M'), feat = ms[Math.floor(Date.now() / 864e5) % Math.max(1, ms.length)]
-  const art = c => c ? "--a:url('" + c.url + "')" : ''
   const NEWS = newsItems(), tick = [...NEWS.map(n => n.tag + ': ' + n.title + ' · ' + n.sub), nx ? 'NEXT FIGHT: ' + nx.st.name.toUpperCase() : 'ALL SAGAS CLEARED', pool().length + ' FIGHTERS', ...TIPS.slice(0, 3)]
-  el.classList.add('s7-hub')
-  el.innerHTML = `<div class="hb-tick"><b>LIVE</b><div><p>${[...tick, ...tick].map(t => '<span>' + esc(t) + '</span>').join('')}</p></div></div>
-    <div class="hb-news"><b class="hb-nl">NEWS &amp; EVENTS</b><div class="hb-nrow">${NEWS.map((n, i) => `<button class="hb-n" data-news="${i}" style="--c:${n.col || '#5ad1ff'};${n.art ? "--a:url('" + turl(n.art.url) + "')" : ''}"><small>${esc(n.tag)}</small><b>${esc(n.title)}</b><em>${esc(n.sub)}</em></button>`).join('')}</div></div>
-    <div class="hb-grid">
-      <button class="hb-t hb-hero" data-go="summon" style="${art(feat)};--c:#ffcf3a"><span class="hb-tag">FEATURED</span><div class="hb-in"><div class="hb-balls">${'<i></i>'.repeat(7)}</div><small>FEATURED LEGENDARY · 召喚</small><b>${esc(feat ? feat.name : 'SUMMON')}</b><em>${esc(feat ? feat.ver || '' : '')} · Shenron Summon</em></div></button>
-      <button class="hb-t hb-big" data-go="battle" style="${art(nx && nx.foes[0] || lead)};--c:#ff7a1a"><span class="hb-tag">${nx && nx.st.boss ? 'BOSS NEXT' : 'STORY'}</span><div class="hb-in"><small>バトル</small><b>BATTLE</b><em>Story · Daily Boss · Dead Zone · Chronicle Break</em></div>
-        ${nx ? `<div class="hb-next"><small>NEXT FIGHT</small><b>${esc(nx.st.name)}</b><em>${esc(nx.saga.name)} · STAGE ${nx.st.n}</em></div>` : ''}</button>
-      <button class="hb-t" data-go="team" style="${art(lead)};--c:#2f7bff"><div class="hb-in"><small>チーム</small><b>SQUAD</b><em>${team.slice(0, 3).filter(Boolean).length} / 3 · rating ${Math.round(team.slice(0, 3).filter(Boolean).reduce((n, f) => n + (f.ovr || 0), 0) / Math.max(1, team.slice(0, 3).filter(Boolean).length))}</em></div></button>
-      <button class="hb-t" data-go="cards" style="${art(team[1] || lead)};--c:#3ad07a"><div class="hb-in"><small>コレクション</small><b>FIGHTERS</b><em>Collection · training</em></div></button>
-    </div>`
-  el.querySelectorAll('[data-go]').forEach(b => b.onclick = () => X.go(b.dataset.go))
+  const sq = team.slice(0, 3).filter(Boolean), rating = Math.round(sq.reduce((n, f) => n + (f.ovr || 0), 0) / Math.max(1, sq.length))
+  let sp = {}, stTot = 0, stDone = 0; try { sp = storyProgress(); for (const sg of S7_SAGAS) for (const st of sg.stages) { stTot++; if (sp[stageId(sg, st)]) stDone++ } } catch { }
+  const fr = (() => { try { return freeReady() } catch { return false } })(), cl = (() => { try { return claimable() } catch { return 0 } })()
+  const M = [
+    { go: 'battle', b: 'BATTLE', jp: 'バトル', sub: 'Story · Daily Boss · Dead Zone · Chronicle Break', ac: '#ff7a1a', art: nx && nx.foes[0] || lead, tag: nx && nx.st.boss ? 'BOSS' : '',
+      k: nx ? 'NEXT FIGHT · ' + nx.saga.name : 'ALL SAGAS CLEARED', t: nx ? nx.st.name : 'Replay any stage', d: nx ? 'Stage ' + nx.st.n + ' of ' + nx.saga.name + '. Bring a team whose colours beat theirs.' : 'Every saga is cleared. Dead Zone and Chronicle Break are waiting.', pr: stTot ? [stDone, stTot, 'STAGES'] : null },
+    { go: 'summon', b: 'SUMMON', jp: '召喚', sub: 'Shenron Summon · banners', ac: '#ffcf3a', art: feat, tag: fr ? 'FREE' : '',
+      k: 'FEATURED LEGENDARY', t: feat ? feat.name : 'Summon', d: (feat && feat.ver ? feat.ver + '. ' : '') + 'Pull on the live banners for new fighters.' },
+    { go: 'team', b: 'SQUAD', jp: 'チーム', sub: sq.length + ' / 3 fighters · rating ' + rating, ac: '#2f9bff', art: lead,
+      k: 'YOUR SQUAD', t: sq.map(f => f.name).join(' · ') || 'Build your team', d: 'Average rating ' + rating + '. Set your leader, gear and battle order.' },
+    { go: 'cards', b: 'FIGHTERS', jp: 'コレクション', sub: 'Collection · training', ac: '#3ad07a', art: team[1] || lead,
+      k: 'COLLECTION', t: pool().length + ' fighters', d: 'Browse every card you own, train them and check their kits.' },
+    { go: 'missions', b: 'MISSIONS', jp: 'ミッション', sub: cl ? cl + ' ready to claim' : 'Daily · weekly', ac: '#c56bff', art: team[2] || lead, tag: cl ? String(cl) : '',
+      k: 'MISSIONS', t: cl ? cl + ' rewards ready' : 'Daily and weekly goals', d: 'Clear missions for coins, Pack Points and fighters.' },
+    { go: 'shop', b: 'SHOP', jp: 'ショップ', sub: 'Daily fighters · packs', ac: '#29d3ff', art: feat || lead,
+      k: 'SHOP', t: 'Daily fighters', d: 'Fresh fighters and packs, refreshed every day.' }
+  ]
+  el.classList.add('s7-hub', 'hb2')
+  el.innerHTML = `<div class="h7-art">${M.map((m, i) => `<div data-i="${i}" style="${m.art ? "background-image:url('" + m.art.url + "')" : ''}"></div>`).join('')}</div><div class="h7-shade"></div><i class="h7-sweep"></i>
+    <div class="hb-tick"><b>LIVE</b><div><p>${[...tick, ...tick].map(t => '<span>' + esc(t) + '</span>').join('')}</p></div></div>
+    <div class="h7-menu"><i class="h7-hl"></i>${M.map((m, i) => `<button class="h7-op" data-i="${i}" style="--i:${i};--oa:${m.ac}"><span class="n">${String(i + 1).padStart(2, '0')}</span><span class="tx"><small class="jp">${m.jp}</small><b>${m.b}</b><small>${esc(m.sub)}</small></span>${m.tag ? `<em class="tg">${esc(m.tag)}</em>` : ''}</button>`).join('')}</div>
+    <div class="h7-info"><div class="k"></div><div class="t"></div><div class="d"></div><div class="pr"><i><em></em></i><span></span></div><button class="go"><b>GO</b><em>▶</em></button></div>
+    <div class="h7-news"><b class="hb-nl">NEWS &amp; EVENTS</b><div class="hb-nrow">${NEWS.map((n, i) => `<button class="hb-n" data-news="${i}" style="--c:${n.col || '#5ad1ff'};${n.art ? "--a:url('" + turl(n.art.url) + "')" : ''}"><small>${esc(n.tag)}</small><b>${esc(n.title)}</b><em>${esc(n.sub)}</em></button>`).join('')}</div></div>`
+  const ops = [...el.querySelectorAll('.h7-op')], arts = [...el.querySelectorAll('.h7-art > div')], hl = el.querySelector('.h7-hl'), info = el.querySelector('.h7-info'), sw = el.querySelector('.h7-sweep')
+  let cur = -1
+  const focus = i => {
+    if (i === cur) return; cur = i; const m = M[i]
+    el.style.setProperty('--ac', m.ac)
+    ops.forEach((o, j) => o.classList.toggle('on', j === i)); arts.forEach((a, j) => a.classList.toggle('on', j === i))
+    requestAnimationFrame(() => { const o = ops[i]; hl.style.transform = 'translateY(' + o.offsetTop + 'px)'; hl.style.height = o.offsetHeight + 'px' })
+    info.querySelector('.k').textContent = m.k; info.querySelector('.t').textContent = m.t; info.querySelector('.d').textContent = m.d
+    const pr = info.querySelector('.pr'); pr.hidden = !m.pr; if (m.pr) { pr.querySelector('em').style.width = (m.pr[0] / m.pr[1] * 100) + '%'; pr.querySelector('span').textContent = m.pr[0] + ' / ' + m.pr[1] + ' ' + m.pr[2] }
+    info.classList.remove('in'); void info.offsetWidth; info.classList.add('in')
+    sw.classList.remove('go'); void sw.offsetWidth; sw.classList.add('go')
+  }
+  const open = i => { ops[i].classList.add('press'); setTimeout(() => X.go(M[i].go), 140) }
+  ops.forEach((o, i) => { o.onmouseenter = () => focus(i); o.onfocus = () => focus(i); o.onclick = () => open(i) })
+  info.querySelector('.go').onclick = () => open(cur)
+  if (window.__h7key) removeEventListener('keydown', window.__h7key)
+  window.__h7key = e => { if (!el.isConnected) return removeEventListener('keydown', window.__h7key); if (document.querySelector('#modal:not([hidden]), .lg, .s7-acc')) return
+    if (e.key === 'ArrowDown' || e.key === 's') { focus((cur + 1) % M.length); e.preventDefault() } else if (e.key === 'ArrowUp' || e.key === 'w') { focus((cur + M.length - 1) % M.length); e.preventDefault() } else if (e.key === 'Enter') open(cur) }
+  addEventListener('keydown', window.__h7key)
+  if (!window.__h7par) { window.__h7par = 1; addEventListener('mousemove', e => { const h = document.querySelector('.hb2'); if (h) { h.style.setProperty('--px', (e.clientX / innerWidth - .5).toFixed(3)); h.style.setProperty('--py', (e.clientY / innerHeight - .5).toFixed(3)) } }, { passive: true }) }
+  focus(0)
   el.querySelectorAll('[data-news]').forEach(b => b.onclick = () => { const n = NEWS[+b.dataset.news]; if (n.login) return openLogin(true); if (n.arc) ARC = n.arc; if (n.ban != null) SBAN = n.ban; X.go(n.go) })
 }
 

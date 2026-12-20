@@ -1,0 +1,103 @@
+/* ===== Seven Stars home + sidebar, console style (Plus Ultra look) ===== */
+:root { --h7-ink: #07060c; --h7-pan: rgba(10,9,20,.78); --h7-line: rgba(255,255,255,.1); --h7-y: #ffcf3a }
+
+/* ---------- sidebar ---------- */
+html body.s7 #nav#nav { background: linear-gradient(180deg, rgba(12,11,22,.97), rgba(6,5,11,.98)) !important; border-right: 1px solid var(--h7-line) !important; box-shadow: 8px 0 30px rgba(0,0,0,.45) !important; background-image: none }
+html body.s7 #nav#nav::before, html body.s7 #nav#nav::after { display: none !important }
+html body.s7 #nav#nav .s7-brand { padding: 22px 22px 24px !important; margin-bottom: 8px; border-bottom: 1px solid var(--h7-line) }
+html body.s7 #nav#nav .s7-brand span { font: 400 26px/.86 Anton, sans-serif !important; letter-spacing: .02em; font-style: normal !important; transform: skew(-8deg); text-shadow: 3px 3px 0 #d0200c }
+html body.s7 #nav#nav .pill { display: block !important; background: linear-gradient(90deg, rgba(255,207,58,.32), rgba(255,207,58,.06) 70%, transparent) !important; border: 0 !important; border-left: 4px solid var(--h7-y) !important; border-radius: 0 !important; box-shadow: -8px 0 26px -10px var(--h7-y) !important; clip-path: none !important; transform-origin: left }
+html body.s7 #nav#nav button { background: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; clip-path: none !important; transform: none !important; color: rgba(255,255,255,.5) !important; transition: color .15s, padding .2s !important }
+html body.s7 #nav#nav button > span { font: 400 17px/1 Anton, sans-serif !important; letter-spacing: .08em !important; font-style: normal; color: inherit !important }
+html body.s7 #nav#nav button svg { width: 20px !important; height: 20px !important; color: inherit !important; opacity: .8; filter: none !important }
+html body.s7 #nav#nav button:hover { color: #fff !important; padding-left: 6px !important }
+html body.s7 #nav#nav button.on { color: #fff !important }
+html body.s7 #nav#nav button.on svg { color: var(--h7-y) !important; opacity: 1 }
+html body.s7 #nav#nav button.on > span { text-shadow: 2px 2px 0 rgba(0,0,0,.5) }
+html body.s7 #nav#nav button.s7-classic-nav { color: rgba(255,207,58,.6) !important }
+/* player plate */
+html body.s7 #sideProfile#sideProfile { background: var(--h7-pan) !important; border: 1px solid var(--h7-line) !important; border-left: 3px solid var(--h7-y) !important; border-radius: 0 !important; box-shadow: 0 10px 24px rgba(0,0,0,.5) !important; backdrop-filter: blur(10px) }
+html body.s7 #sideProfile#sideProfile .spl { background: var(--h7-y) !important; color: #050409 !important; border-radius: 0 !important; box-shadow: none !important; font-family: Anton, sans-serif !important }
+html body.s7 #sideProfile#sideProfile .bar { height: 3px !important; border-radius: 0 !important; background: rgba(255,255,255,.12) !important }
+html body.s7 #sideProfile#sideProfile .bar i { background: var(--h7-y) !important; box-shadow: none !important; border-radius: 0 !important }
+/* missions button */
+html body.s7 #fab#fab { background: var(--h7-pan) !important; color: #fff !important; border: 1px solid var(--h7-line) !important; border-left: 3px solid #c56bff !important; border-radius: 0 !important; box-shadow: 0 10px 24px rgba(0,0,0,.5) !important; font: 400 17px Anton, sans-serif !important; letter-spacing: .1em !important; transition: background .15s }
+html body.s7 #fab#fab svg { stroke: #c56bff !important }
+html body.s7 #fab#fab:hover { background: rgba(197,107,255,.18) !important }
+/* top bar */
+html body.s7 #top#top { background: linear-gradient(180deg, rgba(6,5,11,.92), rgba(6,5,11,0)) !important; border-bottom: 0 !important; box-shadow: none !important; backdrop-filter: none !important }
+html body.s7 #top#top::before, html body.s7 #top#top::after { display: none !important }
+html body.s7 #top#top .cur, html body.s7 #top#top button:not(.lvl) { background: var(--h7-pan) !important; border: 1px solid var(--h7-line) !important; border-radius: 0 !important; backdrop-filter: blur(10px); box-shadow: none !important; clip-path: none !important }
+html body.s7 #top#top .cur { font: 400 16px Anton, sans-serif !important; letter-spacing: .04em }
+
+/* ---------- console home ---------- */
+html body .page.s7-hub.hb2 { padding: 0 !important; display: block !important; background: radial-gradient(80% 90% at 75% 40%, #1a1030, var(--h7-ink) 70%) !important; --ac: var(--h7-y); --px: 0; --py: 0 }
+.hb2 > .hb-tick { position: absolute; left: 0; right: 0; top: 0; z-index: 6; border: 0 !important; border-bottom: 1px solid var(--h7-line) !important; background: rgba(6,5,11,.7) !important; backdrop-filter: blur(8px) }
+.hb2 > .hb-tick > b { background: #ff2a4a !important; color: #fff !important; font: 400 11px Anton, sans-serif !important; letter-spacing: .16em; border-radius: 0 !important; transform: skew(-10deg) }
+.hb2 > .hb-tick p { color: rgba(255,255,255,.72) !important }
+.h7-art { position: absolute; top: 0; bottom: 0; right: 0; width: 66%; transform: translate(calc(var(--px) * -18px), calc(var(--py) * -10px)) scale(1.04); transition: transform .3s ease-out }
+.h7-art > div { position: absolute; inset: 0; background: center 18% / cover no-repeat; opacity: 0; transform: scale(1.06) translateX(30px); transition: opacity .55s ease, transform .9s cubic-bezier(.2,.8,.2,1);
+  -webkit-mask: linear-gradient(90deg, transparent 0%, #000 30%, #000 88%, transparent 100%); mask: linear-gradient(90deg, transparent 0%, #000 30%, #000 88%, transparent 100%) }
+.h7-art > div.on { opacity: 1; transform: none }
+.h7-shade { position: absolute; inset: 0; pointer-events: none; background:
+  linear-gradient(90deg, rgba(5,4,9,.97) 0%, rgba(5,4,9,.86) 30%, rgba(5,4,9,.2) 54%, transparent 70%),
+  linear-gradient(to top, rgba(5,4,9,.96) 0%, transparent 30%), linear-gradient(to bottom, rgba(5,4,9,.8), transparent 16%),
+  radial-gradient(60% 70% at 72% 50%, color-mix(in srgb, var(--ac) 20%, transparent), transparent 70%); transition: background .5s }
+.h7-sweep { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.16) 48%, transparent 60%); transform: translateX(-100%) }
+.h7-sweep.go { animation: h7sw .9s ease-out }
+@keyframes h7sw { to { transform: translateX(100%) } }
+
+.h7-menu { position: absolute; left: 4.2%; top: 13%; width: min(460px, 38%); z-index: 4; display: flex; flex-direction: column }
+.h7-hl { position: absolute; left: 0; top: 0; width: 100%; z-index: -1; pointer-events: none; transition: transform .28s cubic-bezier(.3,1.3,.5,1), height .28s;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--ac) 40%, transparent), color-mix(in srgb, var(--ac) 8%, transparent) 70%, transparent); border-left: 4px solid var(--ac); box-shadow: -8px 0 30px -10px var(--ac); overflow: hidden }
+.h7-hl::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,.16), transparent); transform: translateX(-100%); animation: h7hl 2.6s ease-in-out infinite }
+@keyframes h7hl { 60%, 100% { transform: translateX(100%) } }
+.h7-op { position: relative; display: flex; align-items: center; gap: 18px; height: clamp(50px, 8.4vh, 70px); padding: 0 20px; border: 0; background: none; color: #fff; text-align: left; cursor: pointer;
+  opacity: .5; animation: h7opIn .45s cubic-bezier(.2,1.2,.4,1) backwards; animation-delay: calc(.08s + var(--i) * .05s); transition: opacity .2s, height .25s }
+@keyframes h7opIn { from { opacity: 0; transform: translateX(-40px) } }
+.h7-op.on { opacity: 1; height: clamp(66px, 11vh, 92px) }
+.h7-op .n { width: 24px; font: 700 13px 'Barlow Condensed', sans-serif; letter-spacing: .1em; color: rgba(255,255,255,.4) }
+.h7-op.on .n { color: var(--oa) }
+.h7-op .tx { display: flex; flex-direction: column; line-height: 1; min-width: 0 }
+.h7-op .tx b { font: 400 clamp(26px, 4.2vh, 36px)/1 Anton, sans-serif; letter-spacing: .02em; transform: skew(-8deg); transform-origin: left; transition: font-size .25s }
+.h7-op.on .tx b { font-size: clamp(36px, 6vh, 52px); text-shadow: 3px 3px 0 rgba(0,0,0,.5) }
+.h7-op .tx small { font: 600 13px 'Barlow Condensed', sans-serif; letter-spacing: .1em; color: rgba(255,255,255,.6); max-height: 0; overflow: hidden; transition: max-height .25s; white-space: nowrap; text-overflow: ellipsis }
+.h7-op .tx small.jp { font: 800 10px 'M PLUS 1p', sans-serif; letter-spacing: .3em; color: var(--oa); margin-bottom: 3px }
+.h7-op.on .tx small { max-height: 20px }
+.h7-op .tg { margin-left: auto; padding: 3px 9px; background: #ff2a4a; font: 400 11px Anton, sans-serif; letter-spacing: .1em; font-style: normal; transform: skew(-10deg); animation: h7blink 1.4s steps(2) infinite }
+@keyframes h7blink { 50% { opacity: .55 } }
+.h7-op.press { animation: h7pr .26s }
+@keyframes h7pr { 40% { transform: translateX(14px) scale(.97) } }
+
+.h7-info { position: absolute; right: 3.6%; bottom: 200px; width: min(400px, 32%); z-index: 4; padding: 20px 22px 18px; background: rgba(8,7,16,.8); backdrop-filter: blur(14px); border: 1px solid var(--h7-line); border-top: 3px solid var(--ac); display: flex; flex-direction: column; gap: 8px; box-shadow: 0 20px 40px rgba(0,0,0,.5) }
+.h7-info.in { animation: h7in .45s cubic-bezier(.2,1.1,.4,1) }
+@keyframes h7in { from { opacity: 0; transform: translateY(16px) } }
+.h7-info .k { font: 700 11px 'Barlow Condensed', sans-serif; letter-spacing: .24em; color: var(--ac); text-transform: uppercase }
+.h7-info .t { font: 400 26px/1.05 Anton, sans-serif; letter-spacing: .01em; color: #fff; transform: skew(-6deg); transform-origin: left; text-transform: uppercase }
+.h7-info .d { font: 500 14px/1.45 Inter, sans-serif; color: rgba(255,255,255,.72) }
+.h7-info .pr { display: flex; align-items: center; gap: 12px; margin-top: 4px } .h7-info .pr[hidden] { display: none }
+.h7-info .pr i { flex: 1; height: 4px; background: rgba(255,255,255,.12) } .h7-info .pr em { display: block; height: 100%; background: var(--ac); transition: width .6s cubic-bezier(.2,.8,.2,1) }
+.h7-info .pr span { font: 700 12px 'Barlow Condensed', sans-serif; color: rgba(255,255,255,.7); letter-spacing: .1em }
+.h7-info .go { align-self: flex-end; margin-top: 6px; display: flex; align-items: center; gap: 10px; padding: 9px 20px; border: 0; background: var(--ac); color: #050409; cursor: pointer; transform: skew(-10deg); transition: filter .15s, transform .15s }
+.h7-info .go b { font: 400 18px Anton, sans-serif; letter-spacing: .12em } .h7-info .go em { font-style: normal; font-size: 11px }
+.h7-info .go:hover { filter: brightness(1.15); transform: skew(-10deg) translateX(3px) }
+
+.h7-news { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; padding: 12px 3.6% 16px; display: flex !important; flex-direction: column; gap: 8px; background: linear-gradient(to top, rgba(5,4,9,.95), rgba(5,4,9,.6) 70%, transparent) }
+.h7-news .hb-nl { font: 700 11px 'Barlow Condensed', sans-serif !important; letter-spacing: .26em !important; color: var(--h7-y) !important; background: none !important; padding: 0 !important }
+.h7-news .hb-nrow { display: flex !important; gap: 10px !important; overflow-x: auto; scrollbar-width: none }
+.h7-news .hb-n { flex: 0 0 auto !important; width: 250px !important; height: 92px !important; position: relative; padding: 12px 14px !important; display: flex !important; flex-direction: column; justify-content: flex-end; text-align: left; cursor: pointer; overflow: hidden;
+  border: 1px solid var(--h7-line) !important; border-top: 2px solid var(--c) !important; border-radius: 0 !important; clip-path: none !important; transform: none !important; box-shadow: 0 10px 20px rgba(0,0,0,.4) !important;
+  background: linear-gradient(90deg, rgba(8,7,16,.96) 35%, rgba(8,7,16,.55)), var(--a, none) right 22% / 60% auto no-repeat, #0b0a14 !important; transition: translate .15s, border-color .15s }
+.h7-news .hb-n::before, .h7-news .hb-n::after { display: none !important }
+.h7-news .hb-n:hover { translate: 0 -3px; border-color: rgba(255,255,255,.3) !important }
+.h7-news .hb-n small { font: 700 10px 'Barlow Condensed', sans-serif !important; letter-spacing: .2em !important; color: var(--c) !important }
+.h7-news .hb-n b { font: 400 17px/1.05 Anton, sans-serif !important; letter-spacing: .02em; color: #fff !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.h7-news .hb-n em { font: 600 12px 'Barlow Condensed', sans-serif !important; font-style: normal !important; color: rgba(255,255,255,.6) !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: .04em }
+@media (max-height: 760px) { .h7-info { bottom: 150px } .h7-news .hb-n { height: 74px !important } .h7-menu { top: 10% } }
+html.s7-lite .h7-hl::after, html.s7-lite .h7-sweep { display: none }
+html body.s7 #app#app { background: var(--h7-ink) !important }
+html body.s7 #fab#fab span, html body.s7 #fab#fab * { color: #fff !important }
+html body.s7 #nav#nav button.on > span, html body.s7 #nav#nav button.on { color: #fff !important; -webkit-text-fill-color: #fff !important }
+html body.s7 #nav#nav button svg { display: none !important }
+html body.s7 #nav#nav button { padding-left: 26px !important; gap: 0 !important }
+html body.s7 #nav#nav button:hover { padding-left: 32px !important }
