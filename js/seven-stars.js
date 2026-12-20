@@ -425,6 +425,11 @@ function swapPicker(slot) {
 const KIT_IC = [[/^ASCENSION/, '⬆', 'zk'], [/survive|KO once|revive/i, '♥', 'sv'], [/below \d+% HP|low HP/i, '⚠', 'lo'], [/allies|bench|team|on entry|while (she|he|they) (is|are) alive/i, '👥', 'tm'], [/heal|regen/i, '✚', 'hl'], [/dodge|evade/i, '💨', 'dg'], [/twice|first hit|follow|extra hit/i, '✦', 'mh'], [/\bKi\b/i, '⚡', 'ki'], [/damage taken|less damage|take \d+% less|reduc/i, '🛡', 'df'], [/damage|DMG|ATK/i, '⚔', 'at']]
 function kitHTML(kit) {
   if (!kit) return ''
+  if (/ · (ALWAYS|ON ENTRY|EACH HIT|ONCE PER FIGHT|SUPREME): /.test(kit)) { // reworked kits: fixed labelled slots
+    const [nm, ...segs] = kit.split(' · '), SL = { 'ALWAYS': ['∞', 'al'], 'ON ENTRY': ['⇥', 'en'], 'EACH HIT': ['✦', 'eh'], 'ONCE PER FIGHT': ['①', 'op'], 'SUPREME': ['★', 'sp'] }
+    return `<div class="kitr kit2"><b class="kitr-n">${esc(nm)}</b>${segs.map(sg => { const i = sg.indexOf(': '), lab = sg.slice(0, i), body = sg.slice(i + 2), [ic, cl] = SL[lab] || ['•', 'ot']
+      return `<div class="k2 k2-${cl}"><span class="k2-l"><i>${ic}</i>${esc(lab)}</span><ul>${body.split(/[,;] (?![^()]*\))/).map(x => `<li>${esc(x.trim())}</li>`).join('')}</ul></div>` }).join('')}</div>`
+  }
   const [nm, ...rest] = kit.split(' · '), body = rest.length ? rest.join(' · ') : nm, name = rest.length ? nm : ''
   const sents = body.split(/(?<=[.!])\s+(?=[A-Z0-9+(-])/).map(x => x.trim().replace(/\.$/, '')).filter(Boolean)
   let chips = []

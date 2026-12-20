@@ -288,12 +288,19 @@ function s7kOff(att, A, kind) {
   if (sk) { const st = Math.min(sk.stackMax || 30, sk.stack * (att.s7hits || 0)); m += kind === 'special' && sk === k.onHit ? st * 2 : st }
   return m
 }
-function s7kDef(def, D, att, kind) {
-  const k = PE(def).s7k; if (!k) { const sd = s7sup(def, D, 'dr'); return sd ? Math.max(.55, 1 - sd / 100) : 1 }
+// Seven Stars: ALL damage reduction (card, kit buffs, team, bench, low-HP) adds into one total, capped at 50% (Supreme 60%).
+// Powerful Opponents punch through a quarter of it (a Supreme only loses a tenth).
+function s7kDef(def, D, att, kind, baseDR = 0) {
+  const k = PE(def).s7k || {}
   const bl = (k.blastDR && kind === 'blast' ? k.blastDR : 0) + (k.strikeDR && kind === 'strike' ? k.strikeDR : 0)
-  const dr = s7buf(def, 'dr') + s7sup(def, D, 'dr') + (s7team(def, D)?.dr || 0) + (k.vsPO && (att.card.cat || []).includes('Powerful Opponent') ? k.vsPO : 0)
+  const kitDR = s7buf(def, 'dr') + (PE(def).s7k ? (s7team(def, D)?.dr || 0) + (k.vsPO && (att.card.cat || []).includes('Powerful Opponent') ? k.vsPO : 0) : 0)
   const rd = k.rot && D && (D.pveTurns || 0) % 3 === 2 ? k.rot : 0
-  return Math.max(.5, 1 - (dr + bl + rd) / 100) * (1 + s7buf(def, 'taken') / 100)
+  const sup = s7buf(def, 'taken')
+  const sp = s7sup(def, D, 'dr')
+  const X = def.card?.r === 'X'
+  let tot = baseDR + kitDR + sp + bl + rd - sup
+  if (tot > 0 && (att.card?.cat || []).includes('Powerful Opponent')) tot *= X ? .9 : .75
+  return 1 - Math.min(X ? 60 : 50, Math.max(-50, tot)) / 100
 }
 const s7dg = (def, D) => PE(def).s7k ? (s7team(def, D)?.dodge || 0) + s7buf(def, 'dodge') : 0
 function s7capKi(f, side, key, cap, n) {
@@ -601,7 +608,7 @@ function legacyHit(att, def, base, stat, pierce, A, D, kind, ranged = rangedHit(
     if (def.firstNull > 0 && !ea.antiKit) { def.firstNull--; pasNote(def, 'NULLIFIED'); return { dmg: 0, crit: false, mu: 1, miss: 'NULLIFIED' } }
     if (kind === 'ult' && !ea.antiKit && !mod.noDodge && def.ultDodge > 0) { def.ultDodge--; pasNote(def, 'ERASED'); return { dmg: 0, crit: false, mu: 1, miss: 'ERASED' } }
     if (S7 && offensive && !mod.noDodge && def.s7dodgeNext > 0) { def.s7dodgeNext--; pasNote(def, 'DODGED'); return { dmg: 0, crit: false, mu: 1, miss: 'DODGED' } }
-    const s7dv = (ed.dodge || 0) + (S7 ? s7dg(def, D) : (def.spdDodge || 0))
+    const s7dv = S7 ? Math.min(def.card?.r === 'X' ? 30 : 25, (ed.dodge || 0) + s7dg(def, D)) : (ed.dodge || 0) + (def.spdDodge || 0) // Seven Stars: dodge cap 25% (Supreme 30%)
     if (!mod.noDodge && s7dv && rnd(A || D) * 100 < s7dv) {
       if (D && ed.uiEnergy && def.uiEnergyTurn !== clock) {
         def.uiEnergyTurn = clock
@@ -700,6 +707,7 @@ function legacyHit(att, def, base, stat, pierce, A, D, kind, ranged = rangedHit(
     if (ea.s7k || att.s7b || A?.team?.some(g => PE(g).s7k?.support)) m += s7kOff(att, A, kind) / 100
     if (ea.s7k?.vs && (def.card.cat || []).some(c => ea.s7k.vs.cats.includes(c))) m += ea.s7k.vs.dmg / 100
     if (ea.s7golden && A) m += Math.max(5, 20 - 5 * Math.max(0, (A.pveTurns || 1) - 1)) / 100
+    m = Math.min(m, 1 + (att.card?.r === 'X' ? 1 : .8)) // all damage bonuses together cap at +80% (Supreme +100%)
   }
   dmg *= m * (att.embersSpent ? .75 : 1) * (A?.campaignDamage || 1) * (att.ngEnrage && att.hp < att.max * .5 ? (att.hp < att.max * .25 ? (att.ngEnrage === 2 ? 1.9 : 1.6) : (att.ngEnrage === 2 ? 1.45 : 1.3)) : 1) // late New Gen bosses enrage when low
   if (sharinganRead) dmg *= .6
@@ -707,12 +715,12 @@ function legacyHit(att, def, base, stat, pierce, A, D, kind, ranged = rangedHit(
   if (pa.dmg) dmg *= 1 + pa.dmg / 100
   if (pd.dr && !mod.sever) dmg *= 1 - pd.dr / 100
   if (ed.deadCalm && def.deadCalm) { def.deadCalm = false; def.sunCounter = true; dmg *= .5; pasNote(def, 'DEAD CALM · COUNTER READY') }
-  if (ed.dr && !ea.trueDmg && !mod.ignoreDR) { dmg *= 1 - ed.dr * (mod.halfDR && ed.dr > 0 ? .5 : 1) / 100; if (ed.dr >= 10) pasNote(def, '-' + ed.dr + '% DMG') }
+  if (!S7 && ed.dr && !ea.trueDmg && !mod.ignoreDR) { dmg *= 1 - ed.dr * (mod.halfDR && ed.dr > 0 ? .5 : 1) / 100; if (ed.dr >= 10) pasNote(def, '-' + ed.dr + '% DMG') }
   if (S7 && offensive && !ea.trueDmg) {
     if (ed.s7spDR && (kind === 'special' || kind === 'ult')) dmg *= 1 - ed.s7spDR / 100
     if (ed.s7hiKi && D && D.ki >= 6) dmg *= .9
     if (ed.s7avenge && D && D.team.some(f => f.ko && f !== def)) dmg *= .9
-    if (ed.s7k || D?.team?.some(g => PE(g).s7k?.support)) dmg *= s7kDef(def, D, att, kind)
+    dmg *= s7kDef(def, D, att, kind, ea.trueDmg || mod.ignoreDR ? 0 : (ed.dr || 0) * (mod.halfDR && ed.dr > 0 ? .5 : 1))
   }
   if (S7 && offensive && ed.s7store) def.s7store = (def.s7store || 0) + dmg * ed.s7store / 100
   if (S7 && kind === 'special' && ea.s7store && att.s7store) { dmg += att.s7store; pasNote(att, 'REVENGE · +' + Math.round(att.s7store)); att.s7store = 0 }

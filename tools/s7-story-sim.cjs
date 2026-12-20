@@ -40,13 +40,13 @@ const fs = require('fs'), path = require('path'), os = require('os')
         const me = B[who], foe = B[who === 'you' ? 'ai' : 'you']
         R.beginTurnSide(me); me.ki = me.ki + (me.pveTurns <= 1 ? 0 : 3); q.refill(me)
         q.planPveTurn(B, who)
-        if (q.act(foe).ko && !q.nextAlive(foe)) return { win: who === 'you', turns: turn }
+        if (q.act(foe).ko && !q.nextAlive(foe)) return { win: who === 'you', turns: turn, hp: Math.round(B.you.team.reduce((a, f) => a + Math.max(0, f.hp), 0) / B.you.team.reduce((a, f) => a + f.max, 0) * 100) }
         if (q.act(me).ko) q.nextAlive(me)
       }
     }
     return { win: false, turns: 60, timeout: true }
   }
-  const SQUADS = {
+  const SQUADS = process.env.SQ ? { 'YOUR TEAM': ['nx_vegito_super', 'nx_gogeta_super', 'nx_gohan_ultimate'], 'MUI+UI+17': ['nx_goku_mui', 'nx_goku_ui_sign', 'nx_android17_top'], 'built M': ['nx_gohan_ssj2', 'nx_goku_ssj_rage', 'nx_great_ape_vegeta'] } : {
     'REAL starter': ['nx_gohan_wild', 'nx_krillin', 'nx_goten_trunks'],
     'starter alt': ['nx_cabba', 'nx_yamcha', 'nx_pan_gt'],
     'starter (3L)': ['nx_goku_saiyan', 'nx_vegeta_saiyan', 'nx_piccolo_saiyan'],
@@ -55,13 +55,13 @@ const fs = require('fs'), path = require('path'), os = require('os')
     'built M': ['nx_gohan_ssj2', 'nx_goku_ssj_rage', 'nx_great_ape_vegeta'],
   }
   const runs = +(process.argv[2] || 30)
-  const pct = (sq, st) => { let w = 0, t = 0; for (let i = 1; i <= runs; i++) { const r = battle(sq, st, i * 101); if (r.win) w++; t += r.turns } return [Math.round(w / runs * 100), +(t / runs).toFixed(0)] }
+  const pct = (sq, st) => { let w = 0, t = 0, h = 0; for (let i = 1; i <= runs; i++) { const r = battle(sq, st, i * 101); if (r.win) { w++; h += r.hp || 0 } t += r.turns } return [Math.round(w / runs * 100), +(t / runs).toFixed(0), w ? Math.round(h / w) : 0] }
   console.log('runs:', runs, '· win% (avg turns) per squad\n')
   console.log('STAGE'.padEnd(34) + Object.keys(SQUADS).map(k => k.padStart(13)).join(''))
   for (const saga of S.S7_SAGAS) {
     console.log('— ' + saga.name)
     for (const st of saga.stages) {
-      const row = Object.values(SQUADS).map(sq => { const [p, t] = pct(sq, st); return (p + '% (' + t + ')').padStart(13) })
+      const row = Object.values(SQUADS).map(sq => { const [p, t, h] = pct(sq, st); return (p + '% ' + t + 't hp' + h).padStart(17) })
       console.log(('  ' + st.n + '. ' + st.name + (st.boss ? ' ★' : '')).padEnd(34) + row.join(''))
     }
   }

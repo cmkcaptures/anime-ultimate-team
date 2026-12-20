@@ -210,3 +210,13 @@ html body .sm5p .sm3-btn.x10 { animation: sm5x10 2s ease-in-out infinite }
 @keyframes sm5x10 { 50% { box-shadow: 0 0 46px color-mix(in srgb, var(--bc) 70%, transparent) } }
 html.s7-lite .sm5-card, html.s7-lite .sm5-balls i.lit, html.s7-lite .sm3-btn.x10 { animation: none !important }
 .sm5-cardwrap { left: 54% !important } .sm5-info p { max-width: 400px }
+/* ===== reworked kit display ===== */
+.kit2 { display: flex; flex-direction: column; gap: 8px }
+.kit2 .kitr-n { font: 400 18px Anton, sans-serif !important; letter-spacing: .04em; color: #fff }
+.k2 { display: grid; grid-template-columns: 112px 1fr; gap: 10px; align-items: start; padding: 8px 10px; background: rgba(255,255,255,.04); border-left: 3px solid var(--kc, #8a8fa8) }
+.k2-l { display: flex; align-items: center; gap: 6px; font: 700 11px 'Barlow Condensed', sans-serif; letter-spacing: .16em; color: var(--kc) }
+.k2-l i { font-style: normal; font-size: 13px }
+.k2 ul { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 4px 6px }
+.k2 li { padding: 2px 8px; background: rgba(255,255,255,.07); font: 600 13px/1.35 'Barlow Condensed', sans-serif; letter-spacing: .03em; color: #e8e6f0 }
+.k2-al { --kc: #8fd3ff } .k2-en { --kc: #5dff9c } .k2-eh { --kc: #ff9a3d } .k2-op { --kc: #ff5a7a } .k2-sp { --kc: #ffd23f; background: linear-gradient(90deg, rgba(255,210,63,.14), transparent) }
+.k2-sp li { background: rgba(255,210,63,.16); color: #fff2c2 }
