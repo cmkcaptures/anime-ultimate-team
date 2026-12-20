@@ -555,11 +555,20 @@ button.mt-cell { cursor: pointer; transition: box-shadow .18s, background .18s }
 @media (max-width: 800px) { .pf { grid-template-columns: 1fr; overflow-y: auto } .pf-art { height: 42vh } }
 .tr-sc.blue { --tc: #2fb8ff } .tr-sc.purple { --tc: #b07cff } .tr-sc.green { --tc: #4fe08a }
 /* ===== Unique gauge (Beast Gohan) ===== */
-.ugauge { --v: 0; position: absolute; right: -58px; top: 50%; translate: 0 -50%; width: 54px; height: 54px; display: grid; place-items: center; z-index: 3; pointer-events: auto }
-.ug-sp { position: absolute; inset: -6px; background: #1a1026; clip-path: polygon(50% 0, 58% 12%, 72% 4%, 74% 18%, 89% 14%, 84% 28%, 98% 32%, 88% 43%, 100% 52%, 88% 59%, 96% 72%, 82% 74%, 84% 89%, 70% 84%, 64% 98%, 54% 88%, 44% 100%, 38% 86%, 24% 94%, 24% 80%, 8% 82%, 14% 68%, 0 62%, 10% 52%, 0 40%, 14% 34%, 8% 20%, 22% 20%, 24% 6%, 38% 12%); filter: drop-shadow(0 0 4px rgba(176,124,255,.5)) }
-.ug-ring { position: absolute; inset: 3px; border-radius: 50%; background: conic-gradient(#fff calc(var(--v) * 1%), #e3c7ff calc(var(--v) * 1%), rgba(255,255,255,.12) 0); mask: radial-gradient(circle, transparent 58%, #000 60%); transition: background .3s }
-.ug-ic { position: relative; font: 400 20px Anton, sans-serif; color: #c99bff; text-shadow: 0 0 8px #b07cff }
-.ugauge em { position: absolute; bottom: -18px; left: 50%; translate: -50% 0; font: 400 15px Anton, sans-serif; font-style: normal; color: #fff; text-shadow: 0 2px 0 #000, 0 0 6px #b07cff }
-.ugauge.full .ug-sp { background: #4a1f7a; animation: ugPulse 1s ease-in-out infinite } .ugauge.full .ug-ic { color: #fff }
-@keyframes ugPulse { 50% { filter: drop-shadow(0 0 12px #d9a8ff) } }
-.bct-s.ai .ugauge { right: auto; left: -58px }
+/* BEAST unique gauge (Legends-style): spiked crown, 20-segment ring that fills violet -> pink -> gold, glowing core, name plate */
+.ugauge { --v: 0; --c1: #9b5cff; --c2: #e2b8ff; position: absolute; right: -82px; top: 50%; translate: 0 -58%; width: 62px; height: 62px; display: grid; place-items: center; z-index: 40; pointer-events: auto; filter: drop-shadow(0 3px 6px #000c) }
+.ugauge.hi { --c1: #ff4fb8; --c2: #ffc2ea } .ugauge.full { --c1: #ffc83a; --c2: #fff3c4 }
+.ug-aura { position: absolute; inset: -14px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--c1) calc(var(--v) * .55%), transparent) 0, transparent 68%); transition: background .4s }
+.ug-sp { position: absolute; inset: -7px; background: conic-gradient(from 0deg, #241238, #0c0714, #241238, #0c0714, #241238); clip-path: polygon(50% 0,57% 13%,69% 3%,71% 17%,85% 11%,82% 25%,97% 25%,88% 37%,100% 46%,88% 54%,98% 66%,84% 69%,88% 84%,73% 81%,69% 96%,58% 86%,50% 100%,42% 86%,31% 96%,27% 81%,12% 84%,16% 69%,2% 66%,12% 54%,0 46%,12% 37%,3% 25%,18% 25%,15% 11%,29% 17%,31% 3%,43% 13%); transition: filter .3s }
+.ug-sp::after { content: ''; position: absolute; inset: 0; background: linear-gradient(160deg, color-mix(in srgb, var(--c1) 70%, transparent), transparent 55%); opacity: calc(var(--v) / 140) }
+.ug-track, .ug-ring { position: absolute; inset: 4px; border-radius: 50%; mask: repeating-conic-gradient(#000 0 15deg, transparent 15deg 18deg), radial-gradient(circle, transparent 60%, #000 62%, #000 99%, transparent 100%); mask-composite: intersect; -webkit-mask-composite: source-in }
+.ug-track { background: #ffffff1c }
+.ug-ring { background: conic-gradient(var(--c2), var(--c1) calc(var(--v) * 1%), transparent 0); transition: background .35s; filter: drop-shadow(0 0 3px var(--c1)) }
+.ug-core { position: absolute; inset: 15px; border-radius: 50%; background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--c2) 55%, #1a0d2a), #12091e 70%); box-shadow: inset 0 0 0 1px #ffffff30, inset 0 -4px 8px #0009, 0 0 calc(4px + var(--v) * .12px) var(--c1) }
+.ug-ic { position: relative; width: 16px; height: 16px; fill: var(--c2); filter: drop-shadow(0 0 4px var(--c1)); transition: transform .3s; transform: scale(calc(.85 + var(--v) * .0025)) }
+.ug-plate { position: absolute; top: calc(100% + 4px); left: 50%; translate: -50% 0; display: flex; flex-direction: column; align-items: center; line-height: 1 }
+.ug-plate small { font: 600 8px/1 'Barlow Condensed', sans-serif; letter-spacing: .22em; color: var(--c2); text-shadow: 0 1px 0 #000; padding-left: .22em }
+.ug-plate em { margin-top: 2px; min-width: 34px; text-align: center; padding: 2px 7px 1px; font: 400 15px/1 Anton, sans-serif; font-style: normal; color: #fff; background: linear-gradient(90deg, transparent, #000b 18%, #000b 82%, transparent); border-top: 1px solid color-mix(in srgb, var(--c1) 70%, transparent); text-shadow: 0 0 6px var(--c1) }
+.ugauge.full .ug-sp { filter: brightness(1.5); animation: ugPulse 1.1s ease-in-out infinite } .ugauge.full .ug-ic { fill: #fff }
+@keyframes ugPulse { 50% { scale: 1.07 } }
+.bct-s.ai .ugauge { right: auto; left: -82px }

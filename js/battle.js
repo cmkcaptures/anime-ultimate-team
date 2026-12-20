@@ -3905,9 +3905,9 @@ export function startBattle(stage) {
       el.querySelector('.gh').style.width = el.querySelector('.fg').style.width = pct + '%'
     }
     { const g = PE(f).s7k?.gauge; let ug = el.querySelector('.ugauge')
-      if (g && !ug) { ug = h('div', 'ugauge'); ug.innerHTML = `<i class="ug-sp"></i><i class="ug-ring"></i><b class="ug-ic">${g.icon || '⚡'}</b><em></em>`; ug.title = (g.name || 'GAUGE') + ': fills when he uses a card, +' + Math.round(100 * (g.per || .5)) + '% damage at max'; el.append(ug) }
+      if (g && !ug) { ug = h('div', 'ugauge'); ug.innerHTML = `<i class="ug-aura"></i><i class="ug-sp"></i><i class="ug-track"></i><i class="ug-ring"></i><i class="ug-core"></i><svg class="ug-ic" viewBox="0 0 24 24"><path d="M12 1.5l2.6 6.4 6.9.5-5.3 4.4 1.7 6.7L12 15.8l-5.9 3.7 1.7-6.7-5.3-4.4 6.9-.5z"/></svg><span class="ug-plate"><small>${g.name || 'GAUGE'}</small><em>0</em></span>`; ug.title = (g.name || 'GAUGE') + ': fills when he uses a card, +' + Math.round(100 * (g.per || .5)) + '% damage at max'; el.append(ug) }
       if (!g && ug) ug.remove()
-      if (g && ug) { const v = Math.min(100, Math.round(f.s7g || 0)); ug.style.setProperty('--v', v); ug.classList.toggle('full', v >= 100); ug.querySelector('em').textContent = v } }
+      if (g && ug) { const v = Math.min(100, Math.round(f.s7g || 0)); ug.style.setProperty('--v', v); ug.classList.toggle('full', v >= 100); ug.classList.toggle('hi', v >= 60 && v < 100); ug.querySelector('em').textContent = v } }
     let status = el.querySelector('.battle-status')
     if (!status) { status = h('div', 'battle-status'); el.querySelector('.bi').append(status) }
     const statuses = fighterStatuses(f, PE(f), !stage.storyTeam && nextTransformation(f, s, B.turn), s, B.turn, (side === "you" ? B.ai : B.you).waveBasic)

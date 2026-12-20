@@ -2970,3 +2970,4 @@ body.s7 .ss-squad-page.rv .ss-bench { top: 67vh }
 /* Dead Zone tabs: visible thin scrollbar so every zone is reachable */
 html body.s7 .dz-tabs { scrollbar-width: thin; scrollbar-color: #f6dc8e66 transparent; padding-bottom: 5px }
 html body.s7 .dz-tabs::-webkit-scrollbar { display: block; height: 4px } html body.s7 .dz-tabs::-webkit-scrollbar-thumb { background: #f6dc8e66; border-radius: 4px }
+.arc-card .ev-badge { font: 700 1.15vh/1 'Barlow Condensed', sans-serif !important; white-space: nowrap; left: auto; max-width: calc(100% - 2.4vh); overflow: hidden; text-overflow: ellipsis }
