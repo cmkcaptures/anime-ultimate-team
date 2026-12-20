@@ -101,3 +101,16 @@ html body.s7 #nav#nav button.on > span, html body.s7 #nav#nav button.on { color:
 html body.s7 #nav#nav button svg { display: none !important }
 html body.s7 #nav#nav button { padding-left: 26px !important; gap: 0 !important }
 html body.s7 #nav#nav button:hover { padding-left: 32px !important }
+/* v2: spotlight showcase instead of menu */
+.h7-art { width: 74% }
+.h7-spot { position: absolute; left: 4.2%; top: 22%; width: min(560px, 44%); z-index: 4; display: flex; flex-direction: column; gap: 12px }
+.h7-spot.in > * { animation: h7in .5s cubic-bezier(.2,1.1,.4,1) backwards } .h7-spot.in .t { animation-delay: .05s } .h7-spot.in .d { animation-delay: .1s } .h7-spot.in .go { animation-delay: .15s }
+.h7-spot .k { align-self: flex-start; padding: 4px 12px; background: var(--ac); color: #050409; font: 400 13px Anton, sans-serif; letter-spacing: .2em; transform: skew(-10deg) }
+.h7-spot .t { font: 400 clamp(48px, 9vh, 92px)/.9 Anton, sans-serif; color: #fff; text-transform: uppercase; transform: skew(-8deg); transform-origin: left; text-shadow: 4px 4px 0 color-mix(in srgb, var(--ac) 70%, #000), 0 0 40px rgba(0,0,0,.6) }
+.h7-spot .d { font: 600 18px/1.35 'Barlow Condensed', sans-serif; letter-spacing: .06em; color: rgba(255,255,255,.8); max-width: 460px }
+.h7-spot .go { align-self: flex-start; margin-top: 8px; display: flex; align-items: center; gap: 12px; padding: 12px 30px; border: 0; background: var(--ac); color: #050409; cursor: pointer; transform: skew(-10deg); box-shadow: 0 0 30px color-mix(in srgb, var(--ac) 50%, transparent); transition: filter .15s, transform .15s }
+.h7-spot .go b { font: 400 22px Anton, sans-serif; letter-spacing: .14em } .h7-spot .go em { font-style: normal; font-size: 12px }
+.h7-spot .go:hover { filter: brightness(1.15); transform: skew(-10deg) translateX(4px) }
+.h7-dots { display: flex; gap: 6px; margin-top: 22px } .h7-dots i { width: 34px; height: 3px; background: rgba(255,255,255,.18); cursor: pointer; overflow: hidden }
+.h7-dots i.on em { display: block; height: 100%; background: var(--ac); animation: h7bar 7s linear forwards } @keyframes h7bar { from { width: 0 } to { width: 100% } }
+.h7-news .hb-n.on { border-color: rgba(255,255,255,.35) !important; translate: 0 -4px; box-shadow: 0 0 0 1px var(--c), 0 10px 24px rgba(0,0,0,.5) !important }
