@@ -101,6 +101,20 @@ void main(){
       vec3 art=ink(u,p,.8);float rim=S(.0,.25,lum(textureLod(A,u,3.).rgb)-lum(textureLod(A,u+vec2(.014,-.01),3.).rgb));art+=C1*rim*1.8;
       col=mix(bg,art,m*.95);
       col+=quirk(p,t,.55)*(1.-m*.5);// quirk spills over the hero too
+      if(FX>2.5&&FX<3.5){ // Endeavor: Prominence Burn - a white-hot pillar erupts, heat haze, flame tornado
+        float px=p.x-W*.22;float tw=fbm(vec2(px*6.+sin(p.y*4.-t*6.)*.6,p.y*3.-t*5.));
+        float pil=S(.32+.12*tw,.0,abs(px+(tw-.5)*.18))*S(-.6,.2,p.y+ez(tt*3.)*1.2-1.)*ez(tt*4.);
+        col+=mix(C1,vec3(1.,.95,.8),S(.15,.0,abs(px)))*pil*2.2*(1.-m*.8);
+        float sw=fract(atan(p.y,px)*1.6/3.14159+t*1.8-length(p)*2.);col+=C2*S(.9,1.,sw)*S(.9,.1,length(p))*1.2*ez(tt*3.);
+        col+=vec3(1.,.6,.2)*step(.985,h1(floor(p*90.)+floor(t*20.)))*2.;// embers
+      }
+      if(FX>3.5){ // Hawks: Fierce Wings - a storm of feathers converges, wing silhouettes, crossing slashes
+        for(int i=0;i<22;i++){float fi=float(i);float sp=1.+h1(vec2(fi,7.))*2.;float a0=h1(vec2(fi,1.))*6.283;float r=mix(1.3,.05,fract(tt*sp*.6+h1(vec2(fi,3.))));
+          vec2 c0=vec2(cos(a0),sin(a0))*r;vec2 q=p-c0;q=mat2(cos(a0),-sin(a0),sin(a0),cos(a0))*q;
+          float f=S(.008,0.,abs(q.y)-.016*S(.11,0.,abs(q.x)))*S(.11,.0,abs(q.x));col+=C1*f*2.4+vec3(1.)*f*S(.006,0.,abs(q.y))*.8;}
+        for(int s=0;s<2;s++){float sg=s==0?-1.:1.;vec2 q=p-vec2(sg*.32,.1);float wing=S(.03,0.,abs(length(q*vec2(1.,1.6))-.45-.05*sin(atan(q.y,q.x)*14.)))*step(0.,q.x*sg)*step(-.1,q.y);col+=C1*wing*1.3*ez(tt*3.);}
+        for(int s=0;s<3;s++){float fs=float(s);float tk=tt-.12-fs*.14;if(tk>0.){float an=-.6+fs*.6;vec2 d=vec2(cos(an),sin(an));float dist=abs(dot(p,vec2(-d.y,d.x)));float L=S(1.5,.0,abs(dot(p,d))-tk*4.+1.5);col+=vec3(1.)*S(.012,.0,dist)*L*exp(-tk*3.)*3.+C1*S(.05,.0,dist)*L*exp(-tk*3.);}}
+      }
       col+=vec3(1.)*exp(-tt*9.)*.8;
       col*=S(1.75,1.35,tt);
     }
