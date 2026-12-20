@@ -518,3 +518,13 @@ button.mt-cell { cursor: pointer; transition: box-shadow .18s, background .18s }
 .mt-sbtn .mt-b { padding: 9px 14px; font-size: 13px !important; white-space: nowrap }
 .mt-ban .mt-role { right: 190px }
 .mt-art { object-fit: contain !important; object-position: center top !important; height: 70% !important; top: 14px !important; mask: none !important; filter: drop-shadow(0 10px 30px rgba(0,0,0,.6)) }
+.mt-grid { grid-template-columns: minmax(300px, 30vw) minmax(0, 1fr) !important }
+.mt-show { min-height: 0 !important; height: auto; aspect-ratio: 5 / 7.4 }
+.mt-art { inset: 0 0 0 34px !important; top: 0 !important; height: 100% !important; width: calc(100% - 34px) !important; object-fit: cover !important; object-position: center 15% !important; filter: none !important; mask: linear-gradient(#000 55%, rgba(0,0,0,.25) 100%) !important }
+.mt-info { background: linear-gradient(transparent, rgba(4,4,10,.85) 30%); margin: 0 -18px -16px -16px; padding: 40px 18px 16px 16px }
+.mt-bars { grid-template-columns: 1fr !important; gap: 4px !important }
+.mt-grid { grid-template-columns: minmax(280px, 25vw) minmax(0, 1fr) !important }
+.mt-show { aspect-ratio: auto !important; height: auto !important; align-self: stretch }
+.mt-bars { grid-template-columns: repeat(3, 1fr) !important; gap: 8px !important; margin: 8px 0 !important }
+.mt-info h2 { font-size: clamp(28px, 2.6vw, 42px) !important }
+.mt-sbtn { flex-wrap: wrap }
