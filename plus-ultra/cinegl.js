@@ -110,11 +110,11 @@ void main(){
       float ray=speed(p,vec2(0.),t*3.,30.);col=vec3(mix(1.,0.,max(s,ray*.8)));
     } else { // the attack: full figure, quirk at full blast, shockwave, speed lines, lettering hits
       float tt=t-hit;vec2 cen=vec2(-W*.12,-.05);float sc=1.3+tt*.1;vec2 u=uvAt(p,cen,sc,vec2(.5,.45));float m=inside(u)*soft(u);
-      vec3 bg=C1*.12+quirk(p,t,1.6);float r=length(p-cen*.3);float sw=S(.035,0.,abs(r-tt*1.4))*(1.-S(.3,1.2,tt));bg+=C2*sw*2.5;
-      bg+=speed(p,vec2(0.),t,70.)*.55*C2;
-      vec3 art=ink(u,p,.8);float rim=S(.0,.25,lum(textureLod(A,u,3.).rgb)-lum(textureLod(A,u+vec2(.014,-.01),3.).rgb));art+=C1*rim*1.8;
+      float qa=FX>6.5?.45:1.;vec3 bg=C1*.12+quirk(p,t,1.6*qa);float r=length(p-cen*.3);float sw=S(.035,0.,abs(r-tt*1.4))*(1.-S(.3,1.2,tt));bg+=C2*sw*2.5*qa;
+      bg+=speed(p,vec2(0.),t,70.)*.55*qa*C2;
+      vec3 art=ink(u,p,.8);float rim=S(.0,.25,lum(textureLod(A,u,3.).rgb)-lum(textureLod(A,u+vec2(.014,-.01),3.).rgb));art+=C1*rim*1.8*qa;
       col=mix(bg,art,m*.95);
-      col+=quirk(p,t,.55)*(1.-m*.5);// quirk spills over the hero too
+      col+=quirk(p,t,.55*qa*qa)*(1.-m*.5);// quirk spills over the hero too
       if(FX>2.5&&FX<3.5){ // Endeavor: Prominence Burn - a white-hot pillar erupts, heat haze, flame tornado
         float px=p.x-W*.22;float tw=fbm(vec2(px*6.+sin(p.y*4.-t*6.)*.6,p.y*3.-t*5.));
         float pil=S(.32+.12*tw,.0,abs(px+(tw-.5)*.18))*S(-.6,.2,p.y+ez(tt*3.)*1.2-1.)*ez(tt*4.);
