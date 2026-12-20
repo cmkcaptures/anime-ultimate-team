@@ -667,10 +667,10 @@ function squad(el) {
 }
 
 // ---------------- FIGHTERS ----------------
-let FOWN = 'OWNED', FSEL = null, FFIL = 'ALL', FRAR = 'ALL', FSORT = 'ovr', FQ = '', FCOL = 'ALL', FTYPE = 'ALL', FSRC = 'ALL', FCATX = false
+let FOWN = 'OWNED', FSEL = null, FFIL = 'ALL', FRAR = 'ALL', FSORT = 'ovr', FQ = '', FCOL = 'ALL', FTYPE = 'ALL', FSRC = 'ALL', FCATX = false, FHAVE = 'ALL'
 const SRCN = { ALL: 'ALL', banner: 'BANNER', deadzone: 'DEAD ZONE', chronicle: 'CHRONICLE', story: 'STORY' }
 const srcOf = c => c.src || 'banner'
-const SORTS = { ovr: 'OVR', tier: 'TIER', rar: 'RARITY', name: 'NAME' }
+const SORTS = { ovr: 'OVR', tier: 'TIER', rar: 'RARITY', name: 'NAME', new: 'NEWEST', old: 'OLDEST' }
 const RORDER = { X: -1, M: 0, L: 1, R: 2 }
 // COLLECTION BOOK: every banner's featured cards plus Story / Dead Zone / Chronicle rewards as sets.
 // Owned cards show, missing ones are dark silhouettes; a finished set pays coins once (s7set action).
@@ -714,8 +714,9 @@ function fighters(el) {
   if (FCOL !== 'ALL') list = list.filter(c => c.t === FCOL)
   if (FTYPE !== 'ALL') list = list.filter(c => (c.cls || '').toUpperCase() === FTYPE)
   if (FSRC !== 'ALL') list = list.filter(c => srcOf(c) === FSRC)
+  if (FHAVE !== 'ALL') list = list.filter(c => FHAVE === 'MISSING' ? c.unowned : !c.unowned)
   if (FQ) { const q = FQ.toLowerCase(); list = list.filter(c => (c.name + ' ' + (c.ver || '') + ' ' + (c.cat || []).join(' ')).toLowerCase().includes(q)) }
-  list = list.slice().sort((x, y) => FSORT === 'name' ? x.name.localeCompare(y.name)
+  list = list.slice().sort((x, y) => FSORT === 'new' ? (y.added || 0) - (x.added || 0) || (y.ovr || 0) - (x.ovr || 0) : FSORT === 'old' ? (x.added || 0) - (y.added || 0) || (y.ovr || 0) - (x.ovr || 0) : FSORT === 'name' ? x.name.localeCompare(y.name)
     : FSORT === 'tier' ? (x.tierRank || 999) - (y.tierRank || 999)
     : FSORT === 'rar' ? (RORDER[rOf(x)] - RORDER[rOf(y)]) || (y.ovr || 0) - (x.ovr || 0)
     : (y.ovr || 0) - (x.ovr || 0) || x.name.localeCompare(y.name))
@@ -735,9 +736,10 @@ function fighters(el) {
         <div class="cx-rar">${['ALL', 'X', 'M', 'L', 'R'].map(r => `<button class="r-${r} ${r === FRAR ? 'on' : ''} ${r !== 'ALL' && !rc[r] ? 'nil' : ''}" data-rar="${r}">${r === 'ALL' ? 'ALL' : S7_RARITY[r]}${r !== 'ALL' ? `<i>${rc[r]}</i>` : ''}</button>`).join('')}</div>
         <div class="cx-col">${['ALL', ...S7_WHEEL].map(k => `<button class="${k === FCOL ? 'on' : ''} ${k !== 'ALL' ? 'c-' + k : 'c-all'}" data-fcol="${k}" title="${k}"></button>`).join('')}</div>
         <label class="cx-sel"><small>TYPE</small><select data-stype>${['ALL', 'ATTACK', 'DEFENSE', 'SUPPORT', 'ALL AROUND'].map(k => `<option value="${k}" ${k === FTYPE ? 'selected' : ''}>${k === 'ALL' ? 'Any' : k[0] + k.slice(1).toLowerCase()}</option>`).join('')}</select></label>
+        <label class="cx-sel"><small>OWNED</small><select data-shave>${[['ALL', 'Any'], ['OWNED', 'Owned'], ['MISSING', "Don't own"]].map(([k, n]) => `<option value="${k}" ${k === FHAVE ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
         <label class="cx-sel"><small>SOURCE</small><select data-ssrc>${Object.keys(SRCN).map(k => `<option value="${k}" ${k === FSRC ? 'selected' : ''}>${k === 'ALL' ? 'Any' : SRCN[k]}</option>`).join('')}</select></label>
         <label class="cx-sel"><small>AURA</small><select data-saura>${cats.map(c => `<option value="${esc(c)}" ${c === FFIL ? 'selected' : ''}>${c === 'ALL' ? 'Any' : esc(c)}</option>`).join('')}</select></label>
-        ${FFIL !== 'ALL' || FRAR !== 'ALL' || FCOL !== 'ALL' || FTYPE !== 'ALL' || FSRC !== 'ALL' || FQ ? '<button class="cx-clear" data-clear>CLEAR ✕</button>' : ''}
+        ${FFIL !== 'ALL' || FRAR !== 'ALL' || FCOL !== 'ALL' || FTYPE !== 'ALL' || FSRC !== 'ALL' || FHAVE !== 'ALL' || FQ ? '<button class="cx-clear" data-clear>CLEAR ✕</button>' : ''}
       </div>
       <div class="ssf-grid ${FOWN === 'BOOK' || FOWN === 'TIERS' ? 'ssf-alt' : ''}">${FOWN === 'BOOK' ? bookHTML(P) : FOWN === 'TIERS' ? tiersHTML(P) : list.map((c, i) => sCard(c, { ovr: true, tag: c.unowned ? 'NOT OWNED' : inSq(c) ? 'IN SQUAD' : '', cls: (c.unowned ? 'unowned ' : '') + (cur && c.key === cur.key ? 'sel ' : '') }).replace('<div class="sc ', `<div style="--i:${Math.min(i, 24)}" class="sc `)).join('')}
         ${list.length ? '' : '<p class="ss-fnone">No fighters match that filter.</p>'}</div>
@@ -746,9 +748,10 @@ function fighters(el) {
   el.querySelector('[data-catx]')?.addEventListener('click', () => { FCATX = !FCATX; X.rerender() })
   el.querySelector('[data-ssort]').onchange = e => { FSORT = e.target.value; X.rerender() }
   el.querySelector('[data-stype]').onchange = e => { FTYPE = e.target.value; X.rerender() }
+  el.querySelector('[data-shave]').onchange = e => { FHAVE = e.target.value; if (FHAVE === 'MISSING') FOWN = 'ALL'; X.rerender() }
   el.querySelector('[data-ssrc]').onchange = e => { FSRC = e.target.value; if (FSRC !== 'ALL' && FSRC !== 'banner') FOWN = 'ALL'; X.rerender() }
   el.querySelector('[data-saura]').onchange = e => { FFIL = e.target.value; X.rerender() }
-  el.querySelector('[data-clear]')?.addEventListener('click', () => { FFIL = FRAR = FCOL = FTYPE = FSRC = 'ALL'; FQ = ''; X.rerender() })
+  el.querySelector('[data-clear]')?.addEventListener('click', () => { FFIL = FRAR = FCOL = FTYPE = FSRC = FHAVE = 'ALL'; FQ = ''; X.rerender() })
   el.querySelectorAll('[data-fil]').forEach(b => b.onclick = () => { FFIL = b.dataset.fil; X.rerender() })
   el.querySelectorAll('[data-rar]').forEach(b => b.onclick = () => { FRAR = b.dataset.rar; X.rerender() })
   el.querySelectorAll('[data-own]').forEach(b => b.onclick = () => { FOWN = b.dataset.own; X.rerender() })
