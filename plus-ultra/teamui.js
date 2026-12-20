@@ -23,6 +23,9 @@ export function agency(app, { go, save }) {
     <footer class="h2-keys"><span><kbd>CLICK</kbd>Slot, then card</span><span><kbd>←</kbd><kbd>→</kbd>Slot</span><span><kbd>DEL</kbd>Empty support</span><span><kbd>ESC</kbd>Back</span></footer>
     <div class="s2-toast"></div></div>`
   const root = $('.ag', app); tilt(root)
+  { const L = $('.ag-list', root); L.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { L.scrollLeft += e.deltaY * 2.2; e.preventDefault() } }, { passive: false })
+    root.querySelector('.ag-ros').insertAdjacentHTML('beforeend', '<button class="ag-arr l" aria-label="Scroll left">‹</button><button class="ag-arr r" aria-label="Scroll right">›</button>')
+    root.querySelectorAll('.ag-arr').forEach(b => b.onclick = () => L.scrollBy({ left: (b.classList.contains('l') ? -1 : 1) * L.clientWidth * .8, behavior: 'smooth' })) }
   const say = m => { const el = $('.s2-toast', root); el.textContent = m; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on') }
   const O = owned()
   const card = (k, i, big) => { if (!k) return `<button class="ag-c empty ${sel === i ? 'sel' : ''}" data-i="${i}"><span class="plus">+</span><small>${i < 3 ? 'FIGHTER' : 'SUPPORT'}</small></button>`

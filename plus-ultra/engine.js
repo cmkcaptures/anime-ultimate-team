@@ -13,7 +13,7 @@ const say = (S, t, o = {}) => S.ev.push({ t, ...o })
 function unit(k, side, slot, o = {}) {
   const K = KITS[k], s = K.stats
   const u = { k, side, slot, name: K.name, hero: K.hero, type: K.type, max: Math.round(s.hp * (o.hp || 1)), atk: s.atk, def: s.def, spd: s.spd,
-    gmax: s.guard * (o.guard || 1), layers: o.layers || 1, energy: 2, strain: 0, gauge: 0, pu: 0, st: {}, turns: 0, hits: 0, ko: false, av: 0 }
+    gmax: s.guard * (o.guard || 1), layers: o.layers || 1, energy: 2, strain: 0, gauge: 0, pu: 0, st: {}, turns: 0, hits: 0, ko: false, av: 0, rules: o.rules || null, ph: 0 }
   const m = o.m; if (m) { u.max = Math.round(u.max * (1 + (m.hp || 0))); u.atk *= 1 + (m.atk || 0); u.def *= 1 + (m.def || 0); u.spd *= 1 + (m.spd || 0); u.gmax *= 1 + (m.guard || 0); u.energy = Math.min(6, u.energy + (m.en || 0)); u.gauge = Math.min(100, m.gauge || 0) }
   u.hp = u.max; u.guard = u.gmax; return u
 }
@@ -58,10 +58,13 @@ function next(S) {
 function begin(S, u) {
   u.turns++; delete u.st.guard
   if (u.st.burn) { hurt(S, u, u.st.burn.d, { dot: 'Burn' }); if (--u.st.burn.t <= 0) delete u.st.burn; if (u.ko) return end(S, u, 1) }
-  const R = kit(u).pass.regen; if (R && u.hp > 0) { const h = Math.round(u.max * R); u.hp = Math.min(u.max, u.hp + h); say(S, 'heal', { u: u.k, side: u.side, v: h, hp: u.hp }) }
+  const R = u.rules?.regen ?? kit(u).pass.regen, blk = u.rules && (u.st.burn || u.st.broken)
+  if (blk && R) say(S, 'status', { u: u.k, side: u.side, text: 'REGEN BLOCKED', good: true })
+  if (R && !blk && u.hp > 0) { const h = Math.round(u.max * R); u.hp = Math.min(u.max, u.hp + h); say(S, 'heal', { u: u.k, side: u.side, v: h, hp: u.hp }) }
   // strain left at max: the drawback hits
   if (u.strain >= 100 && !u.pu) drawback(S, u)
   if (u.pu && --u.pu === 0) { u.st.crash = { t: 2 }; u.strain = 0; say(S, 'crash', { u: u.k, side: u.side }) }
+  if (u.rules?.ccRes && (u.st.stun || u.st.mind)) u.ccT = u.turns
   if (u.st.broken || u.st.stun) { say(S, 'skip', { u: u.k, side: u.side, why: u.st.broken ? 'Broken' : 'Stunned' }); delete u.st.broken; delete u.st.stun; if (u.guard <= 0) u.guard = u.gmax; return end(S, u, 1) }
   // brainwashed: hits one of its own teammates (itself if alone), then the turn ends
   if (u.st.mind) { delete u.st.mind; const A = alive(S, u.side).filter(q => q !== u), v = A.length ? A[Math.floor(S.rng() * A.length)] : u
@@ -91,6 +94,7 @@ function end(S, u, skipped) {
 // ---------- intents ----------
 export const INTENT = { attack: ['⚔', 'Attack'], skill: ['✦', 'Quirk Skill'], special: ['⚡', 'Charging a Special'], ult: ['☠', 'ULTIMATE incoming'], rest: ['🛡', 'Guarding'] }
 function plan(S, u) { let a = 'attack'
+  const ev = u.rules?.every; if (ev && u.turns % ev === ev - 1) u.gauge = 100
   if (u.gauge >= 100) a = 'ult'; else if (u.energy >= COST.special && S.rng() < .65) a = 'special'; else if (u.energy >= COST.skill && S.rng() < .6) a = 'skill'; else if (u.hp / u.max < .3 && S.rng() < .25) a = 'rest'
   u.intent = a }
 
@@ -134,6 +138,7 @@ function calc(S, u, v, M, mute) {
   const L = lines(S, u, v), D = lines(S, v, u)
   let d = u.atk * M.mult * (1 + L.up) * (1 - D.down) * edge(u.type, v.type) * (100 / (100 + v.def))
   if (v.st.broken) d *= 1.5
+  if (v.rules?.armor && !v.st.broken) d *= 1 - v.rules.armor
   d *= u.side === 0 ? S.q * (1 + .08 * S.combo) : S.dq
   return d
 }
@@ -152,11 +157,12 @@ function hit(S, u, v, M) {
 function brk(S, u, v) { S.breaks++
   if (v.layers > 1) { v.layers--; v.guard = v.gmax; say(S, 'break', { u: v.k, side: v.side, left: v.layers }); return }
   v.guard = 0; v.st.broken = 1; v.av += AV / spd(v) * .4
-  const lost = v.intent === 'special' || v.intent === 'ult'; if (v.side === 1) v.intent = 'attack'
+  const lost = v.intent === 'special' || v.intent === 'ult' || (v.rules?.every && v.gauge >= 100); if (v.side === 1) v.intent = 'attack'; if (lost && v.rules) v.gauge = 0
   say(S, 'break', { u: v.k, side: v.side, left: 0, stop: lost }) }
 function hurt(S, v, d, o = {}) {
   if (v.ko || d <= 0) return
   v.hp = Math.max(0, v.hp - d); v.gauge = Math.min(100, v.gauge + 5)
+  const P = v.rules?.phases; if (P && v.hp > 0) while (v.ph < P.length && v.hp / v.max <= P[v.ph]) { v.ph++; v.layers = v.rules.relayer || 3; v.guard = v.gmax; v.st.up = { v: (v.st.up?.v || 0) + (v.rules.rage || .2), t: 99 }; say(S, 'status', { u: v.k, side: v.side, text: 'EVOLVED · GUARD RESTORED', good: false }) }
   say(S, 'hit', { u: v.k, side: v.side, d, hp: v.hp, ...o })
   if (v.hp <= 0) { v.ko = true; say(S, 'ko', { u: v.k, side: v.side }) }
 }
@@ -164,6 +170,8 @@ function effect(S, u, v, f) { if (v.ko) return
   const t = f.t
   if (t === 'burn') v.st.burn = { t: f.d || 2, d: Math.round(u.atk * (f.v || .25)) }
   if (t === 'slow') v.st.slow = { t: f.d || 2 }
+  const imm = v.rules?.ccRes && v.ccT === v.turns
+  if (imm && (t === 'stun' || t === 'mind')) { say(S, 'status', { u: v.k, side: v.side, text: 'ADAPTED · IMMUNE', good: false }); return }
   if (t === 'stun' && (f.ch == null || S.rng() < f.ch)) v.st.stun = 1
   if (t === 'erase') v.st.erased = { t: f.d || 2 }
   if (t === 'push') v.av += AV / spd(v) * (f.v || .3)
