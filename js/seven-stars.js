@@ -6,7 +6,7 @@ import { gearFrameURL, GEAR_CLIP } from './gear-frame.js?v=claude-unique-1'
 import { playTrailer } from './trailer-p2.js?v=t2'
 import { playTrailer as playTrailer3 } from './trailer-p3.js?v=t1'
 import { topPage, topLive } from './top-mode.js?v=tp3'
-import { superCut } from './super-fx.js?v=s7sig15'
+import { superCut } from './super-fx.js?v=s7sig16'
 import { CHRONICLES, chronById, ENDING_COUNT, BOSS_AB } from './chronicle.js?v=s7ch4bbbb'
 import { S7_ARCS as S7_ARCS_ALL, arcProgress, clearChapter, evLive } from './s7-arcs.js?v=a3p3'
 import { S7_SAGAS, stageId, storyProgress, clearStage, sagaCleared, sagaOpen, stageOpen } from './s7-story.js?v=s7c4bbbb'
@@ -1109,6 +1109,8 @@ const pool = () => { const un = unreleased(); return [...new Map(Object.values(X
 // Rates per banner. 10x on Shenron guarantees at least one Legendary or better.
 const BANNERS = [
   { id: 'p2n', off: 1, starts: '2026-12-11T18:00:00Z', ends: '2026-12-18T18:00:00Z', pack: 'premium', name: 'SEVEN STARS FESTIVAL', tag: 'FESTIVAL · PART 1 · STEP-UP', sub: 'SUPREME Super Vegito (1%) · Legendary Super Buu (Gohan Absorbed) & Ultimate Gohan · 5th multi = Legendary, 10th = Super Vegito', cost: 7500, rates: { X: 1, R: 64, L: 30, M: 5 }, col: '#ffb020', guarantee: true, stepup: true, feat: ['nx_vegito_super', 'nx_super_buu_gohan', 'nx_gohan_ultimate'], featRate: 60 },
+  { id: 'g2a', starts: '2026-12-20T00:00:00Z', pack: 'premium', name: 'GODS OF SAIYAN', tag: 'PART 2 · NEW ERA', sub: 'SUPREME tag: SSG Goku & SSG Vegeta (1%) · swap between them mid-fight · 10th multi = the tag', cost: 7500, rates: { X: 1, R: 64, L: 30, M: 5 }, col: '#ff3a4a', guarantee: true, stepup: true, feat: ['nx_tag_ssg_gv'], featRate: 60 },
+  { id: 'g2b', starts: '2026-12-20T00:00:00Z', pack: 'premium', name: 'PRIMAL SAIYANS', tag: 'PART 2 · NEW ERA', sub: 'SUPREME tag: SSJ4 Goku & SSJ4 Vegeta (1%) · swap between them mid-fight · 10th multi = the tag', cost: 7500, rates: { X: 1, R: 64, L: 30, M: 5 }, col: '#ff2a5a', guarantee: true, stepup: true, feat: ['nx_tag_ssj4_gv'], featRate: 60 },
   { id: 'p2t', starts: '2026-12-20T00:00:00Z', ends: '2026-12-24T18:00:00Z', pack: 'premium', name: 'SEVEN STARS FESTIVAL', tag: 'FESTIVAL · PART 2 · STEP-UP', sub: 'SUPREME SSJ4 Goku (Daima) (1%) · Legendary Gomah & SSJ3 Vegeta (Daima) · Super Panzy · 5th multi = Legendary, 10th = SSJ4 Goku', cost: 7500, rates: { X: 1, R: 64, L: 30, M: 5 }, col: '#ff3b3b', guarantee: true, stepup: true, feat: ['nx_goku_ssj4_daima', 'nx_gomah', 'nx_vegeta_ssj3_daima', 'nx_panzy'], featRate: 60 },
   { id: 'p3a', starts: '2026-12-20T00:00:00Z', ends: '2027-01-01T18:00:00Z', pack: 'premium', name: 'SEVEN STARS FESTIVAL', tag: 'FESTIVAL · PART 3 · DUAL BANNER A', sub: 'SUPREME Gogeta Blue (1%) · Legendary Full Power Broly · Super Gamma 1 & 2 · 5th multi = Legendary, 10th = Gogeta Blue', cost: 7500, rates: { X: 1, R: 64, L: 30, M: 5 }, col: '#2fb8ff', guarantee: true, stepup: true, feat: ['nx_gogeta_blue', 'nx_broly_fp', 'nx_gamma'], featRate: 60, dual: 'p3b' },
   { id: 'p3b', starts: '2026-12-20T00:00:00Z', ends: '2027-01-01T18:00:00Z', pack: 'premium', name: 'SEVEN STARS FESTIVAL', tag: 'FESTIVAL · PART 3 · DUAL BANNER B', sub: 'SUPREME Beast Gohan (1%) · Legendary Orange Piccolo · Super Cell Max · 5th multi = Legendary, 10th = Beast Gohan', cost: 7500, rates: { X: 1, R: 64, L: 30, M: 5 }, col: '#b07cff', guarantee: true, stepup: true, feat: ['nx_gohan_beast', 'nx_piccolo_orange', 'nx_cell_max'], featRate: 60, dual: 'p3a' },

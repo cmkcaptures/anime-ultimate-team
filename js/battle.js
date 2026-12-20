@@ -1,7 +1,7 @@
 import { S7, isTurnPve, installTurnSide, canTurnSwitch, turnSwitchLeaving, beginTurnSide, damageTurnGauge, fixedTurnHand, s7PlayedCard, preserveRunHp, baselineTurnEnemies, choosePveLineup } from './pve-turns.js?v=ki13xbbbbbbb'
 import { batchTax, batchDefense, batchTag, batchSpecial, batchUltimate, rewriteLethalHit, batchSupportSpecial } from './first-batch.js?v=balance-pass-1'
 import { chroniclePage } from './chronicle-ui.js?v=s7ch3bb'
-import { superCut, hasSuper } from './super-fx.js?v=s7sig15'
+import { superCut, hasSuper } from './super-fx.js?v=s7sig16'
 import { ultraCut, victoryPose, teamCut } from './ult-fx.js?v=claude-ta-2'
 import { CRUCIBLE_STAGES, CRUCIBLE_ITEMS, crucibleReward, crucibleRewardText } from './crucible.js?v=claude-gshard'
 import { newGenBalance, newGenIntent, newGenFailed, newGenWarning } from './new-gen-zones.js?v=top1'
@@ -237,6 +237,9 @@ function tagPartner(f, turn, side) {
   if (side && f.pe.team7 && !f.partnerSide) side.ki = Math.min(KI_MAX, side.ki + 2)
   if (side && f.pe.gyro && f.partnerSide) side.gauge = Math.min(GAUGE_MAX, side.gauge + 15)
   pasNote(f, partnerNames(f)[Number(f.partnerSide)] + ' TAGS IN')
+  if (S7) { const k = PE(f).s7k, ti = k?.tagIn // Part 2 tag units: swapping in pays off
+    if (k?.gauge?.swap) f.s7g = Math.min(100, (f.s7g ?? (k.gauge.start || 0)) + k.gauge.swap)
+    if (ti) { if (ti.dmg) s7addBuff(f, { dmg: ti.dmg, t: 1 }); if (ti.heal) f.hp = Math.min(f.max, f.hp + Math.round(f.max * ti.heal / 100)); if (ti.ki && side) side.ki = Math.min(10, side.ki + ti.ki) } }
   return true
 }
 function tagFusionKid(f, turn) {
@@ -326,6 +329,7 @@ function s7kAfterHit(att, def, A, D, r, kind) {
     const fu = ka.followUp; if (fu && (!fu.kind || fu.kind === kind) && !def.ko) { const x = Math.round(r.dmg * fu.pct / 100); def.hp = Math.max(1, def.hp - x); att.dealt = (att.dealt || 0) + x; pasNote(att, (fu.name || 'FOLLOW-UP') + ' · ' + x.toLocaleString()) }
   }
   const kd = PE(def).s7k
+  if (kd?.gauge?.hit && r.dmg > 0 && !def.ko) def.s7g = Math.min(100, (def.s7g ?? (kd.gauge.start || 0)) + kd.gauge.hit)
   if (kd && r.dmg > 0 && !def.ko) {
     if (kd.onBlast && kind === 'blast' && D) s7capKi(def, D, 's7bk', kd.onBlast.kiCap || 1, kd.onBlast.ki || 1)
     const o = kd.onHit; if (o) { if (D && o.ki) s7capKi(def, D, 's7hk', o.kiCap || 1, o.ki); if (o.stack) def.s7hits = (def.s7hits || 0) + 1 }
@@ -1919,6 +1923,13 @@ function ultimate(B, who, choice) {
       if (ev.hits.some(x => x.t.ko)) { const nx = alive(foe).find(t => t !== d); if (nx) H(nx, base * .6, true, { area: true }); me.ki = Math.min(KI_MAX, me.ki + 3) }
       pasNote(a, 'PURIFIED'); return finish()
     }
+    if (sig === 'godlycombo' || sig === 'finalshine') {
+      // Part 2 tags: Goku & Vegeta together. Scales with the Tag Gauge; a full gauge is the combined finisher and resets it
+      const gz = Math.min(100, a.s7g || 0) / 100, full = gz >= 1, mult = (sig === 'finalshine' ? 1.7 : 1.6) + .7 * gz
+      H(d, base * mult, true, { noDodge: true }); if (sig === 'finalshine') foe.ki = Math.max(0, (foe.ki || 0) - 3)
+      if (full) { a.s7g = 0; pasNote(a, (sig === 'finalshine' ? 'FINAL SHINE KAMEHAMEHA' : 'GODLY COMBINATION') + ' · x' + mult.toFixed(2)) } else { a.s7g = Math.min(100, (a.s7g || 0) + 20); pasNote(a, 'TAG · x' + mult.toFixed(2)) }
+      return finish()
+    }
     if (sig === 'beastcannon') {
       // SPECIAL BEAM CANNON - Beast Gohan: hits harder the fuller his gauge (up to x2.3), can't be dodged, enemy -2 Ki
       const gz = Math.min(100, a.s7g || 0) / 100
@@ -2445,6 +2456,20 @@ function planTurn(B, level, who = 'ai') {
 // for an Ultimate, Special vs basic hits per Ki, lethal checks, and the target's resistances and dodge.
 const s7Old = who => typeof window !== 'undefined' && (window.__s7oldBrain === who || window.__s7oldBrain === 'both') // sim A/B testing only
 function s7KitOf(f) { return PE(f).s7k || {} }
+// Part 2 MAIN ABILITY: a timed button (from turn 5, then on a cooldown). Buff + a full Ultimate gauge ("draw an Ultimate").
+function s7MainFx(mb) { const c = mb.querySelector('canvas'), g = c && c.getContext('2d'); if (!g) return; const P = []
+  const loop = () => { if (!mb.isConnected) return; requestAnimationFrame(loop); if (document.hidden || mb.hidden) return
+    g.clearRect(0, 0, 150, 150); const on = mb.classList.contains('ready')
+    if (on && P.length < 18 && Math.random() < .35) { const an = Math.random() * 6.283; P.push({ x: 75 + Math.cos(an) * 30, y: 75 + Math.sin(an) * 30, vx: Math.cos(an) * .5, vy: -.6 - Math.random() * .8, l: 1 }) }
+    for (let i = P.length - 1; i >= 0; i--) { const p = P[i]; p.x += p.vx; p.y += p.vy; p.l -= .018; if (p.l <= 0) { P.splice(i, 1); continue }
+      g.fillStyle = `rgba(255,${235 + Math.round(20 * p.l)},${190 + Math.round(60 * p.l)},${p.l * .9})`; g.beginPath(); g.arc(p.x, p.y, 1.2 + p.l * 1.6, 0, 6.283); g.fill() } }
+  requestAnimationFrame(loop) }
+function s7MainState(side) { const f = act(side), k = f && !f.ko && PE(f).s7k?.main; if (!k) return null
+  const t = side.pveTurns || 0, left = Math.max((k.from || 5) - t, f.s7mainT != null ? f.s7mainT + (k.cd || 6) - t : 0); return { f, k, ready: left <= 0, left } }
+function s7Main(side) { const m = s7MainState(side); if (!m || !m.ready) return false; const { f, k } = m
+  f.s7mainT = side.pveTurns || 0; if (k.dmg || k.taken) s7addBuff(f, { dmg: k.dmg || 0, taken: k.taken || 0, t: k.t || 2 })
+  if (k.heal) f.hp = Math.min(f.max, f.hp + Math.round(f.max * k.heal / 100)); if (k.ki) side.ki = Math.min(10, side.ki + k.ki)
+  side.gauge = GAUGE_MAX; side.ki = Math.max(side.ki, typeof ULT_KI === "number" ? ULT_KI : 5); pasNote(f, "MAIN ABILITY · " + k.name); return true }
 function s7Tags(f) { return f.card.cat || [] }
 function s7Lethal(me, foe) { // can the fighter on the field finish the opponent with the Ki on hand?
   const opp = act(foe), at = act(me); let ki = me.ki, dmg = 0, n = 0
@@ -2559,7 +2584,7 @@ function s7Best(B, who) {
 }
 function planPveTurn(B, who) {
   const me = B[who], foe = B[who === 'you' ? 'ai' : 'you'], events = []
-  if (S7 && !me.pveChain) { me.pveChain = true; const all = []; try { const sw = s7Old(who) ? null : s7Switch(B, who); if (sw) all.push(...sw); for (let i = 0; i < 6; i++) { const ev = planPveTurn(B, who); if (!ev.length) break; all.push(...ev); if (act(foe).ko || act(me).ko || me.ki < 1) break } } finally { me.pveChain = false } return all }
+  if (S7 && !me.pveChain) { me.pveChain = true; s7Main(me); { const tf = act(me); if (tf.pe.partner && PE(tf).s7k?.tagIn && canTagPartner(tf, B.turn)) tagPartner(tf, B.turn, me) } const all = []; try { const sw = s7Old(who) ? null : s7Switch(B, who); if (sw) all.push(...sw); for (let i = 0; i < 6; i++) { const ev = planPveTurn(B, who); if (!ev.length) break; all.push(...ev); if (act(foe).ko || act(me).ko || me.ki < 1) break } } finally { me.pveChain = false } return all }
   if (me.pveActed || act(me).ko || act(foe).ko) return events
   if ((!S7 || s7Old(who)) && act(me).hp / act(me).max < .25) {
     const index = me.team.findIndex((f, i) => canTurnSwitch(me, i) && f.hp / f.max > .6)
@@ -3898,9 +3923,12 @@ export function startBattle(stage) {
   const battleName = f => stage.chapterRule === 'unrecorded' && unwritten(f) ? 'UNRECORDED' : f.card.name
   function bcHud(side, s) {
     const f = act(s), el = $a('.bct-s.' + side), pct = f.hp / f.max * 100
-    if (el.dataset.k !== f.card.id) {
-      el.dataset.k = f.card.id
-      el.innerHTML = `<div class="bp" style="background-image:url('${f.card.url}');background-position:${Math.round((f.card.fx ?? .5) * 100)}% ${Math.round((f.card.fy ?? .22) * 100)}%"></div><div class="bi"><div class="bn"><b>${battleName(f)}</b>${side === 'you' && mastL(f.key) > 0 ? `<em class="ml">M${mastL(f.key)}</em>` : ''}<small>${f.card.ver}</small></div><div class="bh"><i class="gh"></i><i class="fg"></i><span class="bnum"></span><span class="bpct"></span></div><div class="bm"><span class="be"></span><span class="battle-ult-readout"></span><span class="bk"></span></div></div>`
+    const tg = S7 && f.pe.tagFx, tgi = Number(!!f.partnerSide), hk = f.card.id + (tg ? ':' + tgi : '')
+    if (el.dataset.k !== hk) {
+      el.dataset.k = hk
+      el.classList.toggle('tagged', !!tg); el.style.setProperty('--tagc', tg ? (tgi ? '#3a8cff' : '#ffb21a') : '')
+      el.innerHTML = `<div class="bp" style="background-image:url('${f.card.url}');background-position:${Math.round((tg ? f.pe.tagFx[tgi] : f.card.fx ?? .5) * 100)}% ${Math.round((f.card.fy ?? .22) * 100)}%${tg ? ';background-size:260%' : ''}"></div><div class="bi"><div class="bn"><b>${tg ? partnerNames(f)[tgi] : battleName(f)}</b>${side === 'you' && mastL(f.key) > 0 ? `<em class="ml">M${mastL(f.key)}</em>` : ''}<small>${tg ? f.card.ver + ' · ' + partnerNames(f)[1 - tgi] + ' ON STANDBY' : f.card.ver}</small></div><div class="bh"><i class="gh"></i><i class="fg"></i><span class="bnum"></span><span class="bpct"></span></div><div class="bm"><span class="be"></span><span class="battle-ult-readout"></span><span class="bk"></span></div></div>`
+      if (tg) { const bp = el.querySelector('.bp'); bp.style.setProperty('background-size', '260% auto', 'important'); bp.style.setProperty('background-position', Math.round(f.pe.tagFx[tgi] * 100) + '% 22%', 'important') }
       el.classList.remove('in'); void el.offsetWidth; el.classList.add('in')
       el.querySelector('.gh').style.width = el.querySelector('.fg').style.width = pct + '%'
     }
@@ -3953,6 +3981,15 @@ export function startBattle(stage) {
     a.style.setProperty('--rc', X.tierCol(f.card.r)); a.classList.toggle('aura', !!f.aura); a.classList.toggle('formed', !!f.transformed && !f.aura)
     let hb = a.querySelector('.hpb'); if (!hb) { hb = document.createElement('div'); hb.className = 'hpb'; a.append(hb) }
     updateMarkup(hb, `<b>${f.hp.toLocaleString()}</b><i><s style="width:${f.hp / f.max * 100}%"></s></i>`)
+    if (S7) { // Part 2 tags: who is fighting right now
+      const tg = f.pe.tagFx, tgi = Number(!!f.partnerSide); let tc = a.querySelector('.tagwho')
+      if (tg && !tc) { tc = document.createElement('div'); tc.className = 'tagwho'; a.append(tc) }
+      if (tc) { tc.hidden = !tg; if (tg) { tc.style.setProperty('--tagc', tgi ? '#3a8cff' : '#ffb21a'); tc.innerHTML = `<i style="background-image:url('${f.card.url}');background-position:${tg[tgi] * 100}% 18%"></i><b>${partnerNames(f)[tgi]}</b><small>⇄ ${partnerNames(f)[1 - tgi]}</small>` } }
+      a.classList.toggle('tag-on', !!tg); if (tg) a.style.setProperty('--tagc', tgi ? '#3a8cff' : '#ffb21a')
+      const sd = a.parentElement, ms = s7MainState(s); let mb = sd.querySelector(':scope > .s7main')
+      if (ms && !mb) { mb = document.createElement('button'); mb.type = 'button'; mb.className = 's7main ' + side; mb.innerHTML = '<canvas width="150" height="150"></canvas><svg viewBox="0 0 100 100" aria-hidden="true"><path class="m1" d="M50 3 L60 36 L97 50 L60 64 L50 97 L40 64 L3 50 L40 36Z"/><path class="m2" d="M50 22 L55 45 L78 50 L55 55 L50 78 L45 55 L22 50 L45 45Z"/></svg><span><b></b><small></small></span>'; sd.append(mb); if (side === 'you') mb.onclick = () => playerMain(); s7MainFx(mb) }
+      if (mb) { mb.hidden = !ms; if (ms) { mb.classList.toggle('ready', ms.ready); mb.querySelector('b').textContent = ms.k.name; mb.querySelector('small').textContent = ms.ready ? (side === 'you' ? 'MAIN ABILITY · TAP' : 'MAIN ABILITY · READY') : 'MAIN ABILITY · ' + ms.left + (ms.left > 1 ? ' TURNS' : ' TURN'); mb.setAttribute('aria-label', 'Main ability ' + ms.k.name + (ms.ready ? ', ready' : ', ready in ' + ms.left + ' turns')) } }
+    }
     const foeF = act(side === 'you' ? B.ai : B.you), mu = foeF ? matchup(f, foeF) : 1
     let tg = a.querySelector('.mtag'); if (!tg) { tg = document.createElement('div'); a.append(tg) } tg.className = 'mtag ' + (mu > 1 ? 'adv' : mu < 1 ? 'weak' : 'none'); tg.textContent = mu > 1 ? 'ADVANTAGE' : mu < 1 ? 'WEAKNESS' : ''
     a.setAttribute('aria-label', (side === 'you' ? 'Your fighter: ' : 'Enemy fighter: ') + battleName(f))
@@ -4607,6 +4644,14 @@ export function startBattle(stage) {
       if (tagPartner(f, B.turn, B.you)) { lvSend({ t: 'partner' }); draw(); flushPas() }
     } else { await transform(B.you, 'you'); lvSend({ t: 'tr' }) }
      B.busy = false; if (!B.over) controls() }
+  async function playerMain() {
+    if (B.busy || B.over) return explainUnavailable('Main Ability', 'Wait for your turn.')
+    const m = s7MainState(B.you); if (!m) return
+    if (!m.ready) return explainUnavailable('Main Ability', 'Ready in ' + m.left + (m.left > 1 ? ' turns.' : ' turn.'))
+    s7Main(B.you); lvSend({ t: 'main' })
+    const mb = ov.querySelector('.ar-side.you > .s7main'); if (mb) { mb.classList.remove('fire'); void mb.offsetWidth; mb.classList.add('fire') }
+    draw(); flushPas(); controls()
+  }
   async function playerUltimate(choice) {
     if (B.busy || B.over) return
     B.busy = true; controls()
@@ -4869,6 +4914,7 @@ export function startBattle(stage) {
     if (sn.turn != null) B.turn = sn.turn }
   function lvSend(a) { if (!LV) return; lvN++; let sn = null; try { sn = lvSnap() } catch (e) { console.warn('snap', e) } X.ACC.pvpSend(LV.code, LV.role, lvN, { ...a, sn }).catch(e => console.warn('pvp send', e)) }
   if (LV) window.__LVB = B
+  try { if (S7 && localStorage.getItem('s7-dev') === 'on') window.__s7dev = { B, fighter, draw: () => draw() } } catch {}
   if (LV) { lvUnsub = X.ACC.pvpMoves(LV.code, m => { if (m.by === LV.me) return; LQ.push(m.a); lvLast = Date.now(); if (lvWake) lvWake() })
     lvTimer = setInterval(() => { if (B.over) return clearInterval(lvTimer); const el = ov.querySelector('.pvp-clock'); if (!el) return
       if (!B.busy && lvMyTurnAt) { const left = Math.max(0, 45 - Math.floor((Date.now() - lvMyTurnAt) / 1000)); el.textContent = '⏱ ' + left + 's'; el.classList.toggle('low', left <= 10); if (left === 0) { lvMyTurnAt = 0; endTurn() } }
@@ -4904,6 +4950,7 @@ export function startBattle(stage) {
       else if (a.t === 'ape-stomp') { const ev = apeStomp('ai'); lvApply(a.sn); if (ev) await show(ev) }
       else if (a.t === 'sw') await remoteSwitch(a.i, a.sn)
       else if (a.t === 'fusion-tag') { tagFusionKid(act(B.ai), B.turn); lvApply(a.sn); draw(); flushPas() }
+      else if (a.t === 'main') { s7Main(B.ai); lvApply(a.sn); draw(); flushPas() }
       else if (a.t === 'partner') { tagPartner(act(B.ai), B.turn, B.ai); lvApply(a.sn); draw(); flushPas() }
       else if (a.t === 'tr') {
         const fighter = act(B.ai)

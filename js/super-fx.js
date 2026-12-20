@@ -1280,6 +1280,36 @@ export const SIG = {
         for (let i = 0; i < 8; i++) { const an = R() * 6.283; E.add({ x: cx, y: cy, vx: Math.cos(an) * 26, vy: Math.sin(an) * 26, s: 3, d: .04, c: R() < .5 ? WHITE : GRN }) } }
       if (imp > 0) { const ie = ease.out(imp); E.orb(tx, ty, H * (.1 + .6 * ie), GRN, a * .6); E.orb(tx, ty, H * (.05 + .3 * ie), WHITE, a)
         if (imp > .6) { g.save(); g.fillStyle = rgba(LIME, (imp - .6) / .4 * .7 * a); g.fillRect(0, 0, W, H); g.restore() } } } },
+  // ===== Part 2 opener: tag units =====
+  nx_tag_ssg_gv: { col: '#ff3a4a', supreme: 1, long: 1, clearTitle: true, quote: '"God Kamehameha… God Galick Gun!"', timeline: { cut: 420, atk: 2300, hit: 5800, out: 7000, end: 7600 },
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // two red god auras flare side by side, a blue Kamehameha and a violet Galick Gun fire together and braid into one crimson beam
+      const g = E.g, RED = [255, 70, 80], GOLD = [255, 190, 90], BLU = [90, 170, 255], VIO = [190, 110, 255], pw = ease.out(seg(p, 0, .25)), ch = ease.out(seg(p, .2, .55)), fire = ease.out(seg(p, .55, .8)), imp = seg(p, .78, 1)
+      const ax = cx - H * .16, bx = cx + H * .16
+      if (p < .62) { E.aura(ax, cy, H * (.3 + .06 * pw), H * (.8 + .06 * pw), RED, t, a * pw); E.aura(bx, cy, H * (.3 + .06 * pw), H * (.8 + .06 * pw), GOLD, t + 300, a * pw)
+        for (let i = 0; i < 4; i++) E.add({ x: cx + (R() - .5) * H * .7, y: cy + H * .38, vx: (R() - .5) * 2, vy: -12 - R() * 8, s: 2.4, d: .03, c: R() < .4 ? WHITE : RED })
+        if (p > .2) { E.orb(ax, cy, H * .1 * ch, BLU, a); E.orb(bx, cy, H * .1 * ch, VIO, a)
+          E.text('GOD KAMEHAMEHA', W * .3, H * .17, 72 * ease.back(seg(p, .22, .32)), BLU, a * (1 - seg(p, .52, .56)), -.05)
+          E.text('GOD GALICK GUN', W * .7, H * .27, 72 * ease.back(seg(p, .3, .4)), VIO, a * (1 - seg(p, .52, .56)), .05) } }
+      if (fire > 0) { const len = (W + 60 - cx) * fire, bw = H * .2
+        E.beam(cx, cy - bw * .35, len, bw * .7, t, a, [[1.4, BLU, .3], [.6, WHITE, .9]]); E.beam(cx, cy + bw * .35, len, bw * .7, t, a, [[1.4, VIO, .3], [.6, WHITE, .9]])
+        E.beam(cx, cy, len, bw, t, a * fire, [[1.6, RED, .25], [1, GOLD, .45], [.4, WHITE, 1]])
+        if (p < .82) E.text('GODLY COMBINATION', W * .5, H * .16, 104 * ease.back(seg(p, .58, .66)), WHITE, a, -.04) }
+      if (imp > 0) { const ie = ease.out(imp); E.orb(tx, ty, H * (.1 + .55 * ie), RED, a * .7); E.orb(tx, ty, H * (.05 + .3 * ie), WHITE, a); for (let k = 0; k < 3; k++) E.ring(tx, ty, H * (1 - k * .22) * ie, 16, k ? GOLD : RED, 8, (1 - ie) * a) } } },
+  nx_tag_ssj4_gv: { col: '#ff2a5a', supreme: 1, long: 1, clearTitle: true, quote: '"Ten times… Final Shine… KAMEHAMEHA!"', timeline: { cut: 420, atk: 2300, hit: 5800, out: 7000, end: 7600 },
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // crimson primal auras crackle, the ground lifts, a 10x Kamehameha and Final Shine fire as one huge red-green-blue torrent
+      const g = E.g, CRIM = [255, 50, 80], GRN = [110, 255, 140], BLU = [80, 160, 255], pw = ease.out(seg(p, 0, .3)), fire = ease.out(seg(p, .52, .78)), imp = seg(p, .76, 1)
+      if (p < .6) { E.aura(cx, cy, H * (.4 + .1 * pw), H * (.92 + .08 * pw), CRIM, t, a * pw)
+        for (let q = 0; q < 3; q++) E.bolt(cx + (R() - .5) * H * .7, cy + (R() - .5) * H * .9, cx + (R() - .5) * H * .7, cy + (R() - .5) * H * .9, [255, 200, 220], a * pw, 5, 20)
+        for (let i = 0; i < 4; i++) E.add({ x: cx + (R() - .5) * W * .7, y: H, vx: (R() - .5) * 3, vy: -6 - R() * 9 * pw, s: 5 + R() * 5, d: .02, c: [90, 70, 70] })
+        if (p > .22) { E.orb(cx - H * .12, cy, H * .09 * pw, BLU, a); E.orb(cx + H * .12, cy, H * .09 * pw, GRN, a)
+          E.text('10X KAMEHAMEHA', W * .3, H * .18, 70 * ease.back(seg(p, .24, .34)), BLU, a * (1 - seg(p, .5, .54)), -.05)
+          E.text('FINAL SHINE', W * .7, H * .28, 76 * ease.back(seg(p, .32, .42)), GRN, a * (1 - seg(p, .5, .54)), .05) } }
+      if (fire > 0) { const len = (W + 60 - cx) * fire, bw = H * .3
+        E.beam(cx, cy, len, bw, t, a, [[1.6, CRIM, .25], [1.1, BLU, .5], [.75, GRN, .5], [.35, WHITE, 1]])
+        for (let q = 0; q < 2; q++) { const x0 = cx + R() * len; E.bolt(x0, cy - bw * .5, x0 + 120, cy + bw * .5, [255, 210, 230], a, 5, 26) }
+        if (p < .8) E.text('KAMEHAMEHA!', W * .55, H * .16, 128 * ease.back(seg(p, .54, .62)), WHITE, a, -.05) }
+      if (imp > 0) { const ie = ease.out(imp); E.orb(tx, ty, H * (.12 + .6 * ie), CRIM, a * .7); E.orb(tx, ty, H * (.05 + .32 * ie), WHITE, a)
+        if (imp > .6) { g.save(); g.fillStyle = rgba(CRIM, (imp - .6) / .4 * .6 * a); g.fillRect(0, 0, W, H); g.restore() } } } },
   nx_piccolo_orange: { col: '#ffa020', long: 1, clearTitle: true, quote: '"Hellzone… GRENADE!"',
     draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // a rapid volley of orange shells fired wide, they hang in a ring around the target, then he clenches his fist and they all slam in at once
       const g = E.g, OR = [255, 150, 30], YEL = [255, 230, 90], vol = seg(p, 0, .5), hang = seg(p, .45, .65), slam = ease.inout(seg(p, .65, .82)), imp = seg(p, .8, 1), N = 14

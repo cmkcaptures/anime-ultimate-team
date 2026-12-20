@@ -2971,3 +2971,32 @@ body.s7 .ss-squad-page.rv .ss-bench { top: 67vh }
 html body.s7 .dz-tabs { scrollbar-width: thin; scrollbar-color: #f6dc8e66 transparent; padding-bottom: 5px }
 html body.s7 .dz-tabs::-webkit-scrollbar { display: block; height: 4px } html body.s7 .dz-tabs::-webkit-scrollbar-thumb { background: #f6dc8e66; border-radius: 4px }
 .arc-card .ev-badge { font: 700 1.15vh/1 'Barlow Condensed', sans-serif !important; white-space: nowrap; left: auto; max-width: calc(100% - 2.4vh); overflow: hidden; text-overflow: ellipsis }
+
+/* ===== Part 2: tag units + Main Ability ===== */
+body.s7 #arena .ar-active.tag-on { box-shadow: 0 0 0 2px var(--tagc), 0 0 26px -6px var(--tagc); transition: box-shadow .25s }
+body.s7 #arena .ar-active .tagwho { position: absolute; left: 50%; bottom: -34px; transform: translateX(-50%); display: flex; align-items: center; gap: 7px; padding: 3px 10px 3px 3px; background: rgba(10,12,22,.9); border: 1px solid var(--tagc); border-radius: 4px; white-space: nowrap; z-index: 6; pointer-events: none; animation: tagIn .35s ease-out }
+body.s7 #arena .ar-active .tagwho i { width: 24px; height: 24px; border-radius: 3px; background-size: 260%; border: 1px solid var(--tagc) }
+body.s7 #arena .ar-active .tagwho b { font: 800 12px/1 var(--fd, inherit); letter-spacing: .08em; color: #fff }
+body.s7 #arena .ar-active .tagwho small { font-size: 9px; letter-spacing: .08em; color: rgba(255,255,255,.55) }
+@keyframes tagIn { from { opacity: 0; transform: translate(-50%, 6px) } }
+body.s7 #arena .bct-s.tagged { box-shadow: inset 3px 0 0 var(--tagc) }
+body.s7 #arena .ar-side { position: relative }
+body.s7 #arena .s7main { position: absolute; top: 4%; width: 118px; height: 118px; padding: 0; border: 0; background: none; cursor: pointer; z-index: 3; pointer-events: auto; opacity: .5; filter: grayscale(.8); transition: opacity .3s, filter .3s, transform .3s }
+body.s7 #arena .s7main.you { left: calc(50% - 260px) } body.s7 #arena .s7main.ai { right: calc(50% - 260px); cursor: default }
+body.s7 #arena .ar-side > .ar-active { z-index: 2 }
+body.s7 #arena .s7main canvas { position: absolute; inset: -16px; width: 150px; height: 150px; pointer-events: none }
+body.s7 #arena .s7main svg { position: absolute; inset: 14px; width: 90px; height: 90px; overflow: visible }
+body.s7 #arena .s7main .m1 { fill: rgba(255,255,255,.18); stroke: rgba(255,255,255,.7); stroke-width: 1.5 }
+body.s7 #arena .s7main .m2 { fill: rgba(255,255,255,.55) }
+body.s7 #arena .s7main span { position: absolute; left: 50%; bottom: -24px; transform: translateX(-50%); text-align: center; white-space: nowrap; line-height: 1.1 }
+body.s7 #arena .s7main b { display: block; font: 800 11px/1.1 var(--fd, inherit); letter-spacing: .1em; color: #fff }
+body.s7 #arena .s7main small { font-size: 8.5px; letter-spacing: .1em; color: rgba(255,255,255,.6) }
+body.s7 #arena .s7main.ready { opacity: 1; filter: none; animation: mainHover 2.6s ease-in-out infinite }
+body.s7 #arena .s7main.ready .m1 { fill: rgba(255,250,235,.85); stroke: #fff; filter: drop-shadow(0 0 6px #fff) drop-shadow(0 0 16px rgba(255,214,120,.9)) }
+body.s7 #arena .s7main.ready .m2 { fill: #fff8e0 }
+body.s7 #arena .s7main.ready svg { animation: mainSpin 9s linear infinite }
+body.s7 #arena .s7main.ready small { color: #ffd77a }
+body.s7 #arena .s7main.fire svg { animation: mainFire .6s ease-out }
+@keyframes mainHover { 50% { transform: translateY(-7px) } }
+@keyframes mainSpin { to { transform: rotate(360deg) } }
+@keyframes mainFire { 0% { transform: scale(1); filter: brightness(1) } 40% { transform: scale(1.5); filter: brightness(3) } 100% { transform: scale(1); filter: brightness(1) } }
