@@ -1,167 +1,144 @@
-/* Seven Stars battle HUD v4 (2026-12-20) — fighting-game style chrome: bevelled metal frames, glowing fills, slanted commands.
-   Scoped to #arena#arena#arena#arena#arena#arena.bx2 (Seven Stars battles only). Loaded after battle-s7.css so it wins. GPU-light: gradients and shadows, no backdrop blur. */
-#arena#arena#arena#arena#arena#arena.bx2 { --hud-gold: #f2c45a; --hud-gold2: #b9862a; --hud-ink: #060912; --hud-edge: rgba(255,255,255,.16); --hud-cyan: #39d8ff }
+/* Seven Stars battle HUD v5: clean flat panels (Plus Ultra language) */
+html body #arena#arena#arena#arena#arena#arena.bx2 { --pn: rgba(10,9,18,.9); --hl: rgba(255,255,255,.1); --ui: 'Barlow Condensed', 'Barlow', sans-serif; --gold: #e8b64a }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-stage { display: none !important }
 
-/* ---------- top: health bars that run in from each edge ---------- */
-#arena#arena#arena#arena#arena#arena.bx2 .bct-s.you { left: 1.2vw !important; right: auto !important; width: calc(50% - 66px - 1.2vw) !important }
-#arena#arena#arena#arena#arena#arena.bx2 .bct-s.ai { right: 1.2vw !important; left: auto !important; width: calc(50% - 66px - 1.2vw) !important }
-#arena#arena#arena#arena#arena#arena.bx2 .bct-vs { position: absolute !important; left: 50% !important; top: 22px !important; transform: translateX(-50%) !important; width: 112px !important; height: auto !important; display: flex !important; flex-direction: column; align-items: center; gap: 6px; z-index: 30 }
-#arena#arena#arena#arena#arena#arena.bx2 .bct-vs > b { display: grid !important; place-items: center; width: 84px; height: 84px; margin: 0 !important; font: 400 34px/1 Anton, sans-serif !important; color: #fff !important; letter-spacing: .02em;
-  background: radial-gradient(70% 70% at 50% 28%, #2a3a66 0%, #0c1328 62%, #05070f 100%) !important; border: 0 !important; transform: none !important;
-  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%) !important;
-  box-shadow: none !important; filter: drop-shadow(0 0 1px var(--hud-gold)) drop-shadow(0 0 1px var(--hud-gold)) drop-shadow(0 6px 14px #000c);
-  text-shadow: 0 2px 0 #000, 0 0 18px rgba(120,190,255,.55) }
-#arena#arena#arena#arena#arena#arena.bx2 .bct-vs > b::before { content: none !important }
-#arena#arena#arena#arena#arena#arena.bx2 .bct-vs .bct-t { position: static !important; transform: none !important; margin: 0 !important; padding: 4px 12px !important; white-space: nowrap; font: 800 12px/1 'Barlow Condensed', sans-serif !important; letter-spacing: .32em !important; color: #e9f4ff !important;
-  background: linear-gradient(90deg, transparent, rgba(57,216,255,.28) 20%, rgba(57,216,255,.28) 80%, transparent) !important; border: 0 !important; border-top: 1px solid rgba(57,216,255,.55) !important; border-bottom: 1px solid rgba(57,216,255,.55) !important; text-shadow: 0 0 10px rgba(57,216,255,.9) }
-#arena#arena#arena#arena#arena#arena.bx2.foe-turn .bct-vs .bct-t { background: linear-gradient(90deg, transparent, rgba(255,58,74,.3) 20%, rgba(255,58,74,.3) 80%, transparent) !important; border-color: rgba(255,90,100,.6) !important; text-shadow: 0 0 10px rgba(255,70,80,.9) }
-#arena#arena#arena#arena#arena#arena.bx2 .bct-vs .s7-mu { position: static !important; transform: none !important; width: auto !important; height: auto !important; display: flex !important; align-items: center; gap: 6px; padding: 4px 10px !important; border: 0 !important; background: none !important; box-shadow: none !important }
-#arena#arena#arena#arena#arena#arena.bx2 .bct-vs .s7-mu b { font: 400 14px/1 Anton, sans-serif !important; width: auto !important; height: auto !important; background: none !important }
-#arena#arena#arena#arena#arena#arena.bx2 .bct-vs .s7-mu small { font: 800 11px/1 'Barlow Condensed', sans-serif !important; letter-spacing: .22em }
-#arena#arena#arena#arena#arena#arena.bx2 .bct-vs .s7-mu.adv { color: #5dff9c !important } #arena#arena#arena#arena#arena#arena.bx2 .bct-vs .s7-mu.dis { color: #ff6a76 !important } #arena#arena#arena#arena#arena#arena.bx2 .bct-vs .s7-mu.even { color: #b9c6dc !important }
-#arena#arena#arena#arena#arena#arena.bx2 .ar-stage { display: none !important }
+/* ---------- top: fighter plates ---------- */
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s { position: absolute !important; top: 18px !important; width: calc(50% - 110px) !important; height: auto !important; display: grid !important; grid-template-columns: 68px minmax(0,1fr) !important; gap: 0 !important; padding: 0 !important; margin: 0 !important;
+  background: var(--pn) !important; border: 1px solid var(--hl) !important; border-radius: 2px !important; box-shadow: 0 8px 24px rgba(0,0,0,.45) !important; clip-path: none !important; transform: none !important; filter: none !important; backdrop-filter: none !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s.you { left: 20px !important; right: auto !important; border-left: 4px solid var(--cc) !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s.ai { right: 20px !important; left: auto !important; grid-template-columns: minmax(0,1fr) 68px !important; border-right: 4px solid var(--cc) !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s.ai .bp { order: 2 }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s::before, html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s::after { display: none !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s .bp { width: 68px !important; height: 100% !important; min-height: 84px; margin: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; clip-path: none !important; filter: none !important; transform: none !important; overflow: hidden !important; background-size: cover !important; background-position: center 18% !important;
+  -webkit-mask-image: linear-gradient(90deg, #000 65%, transparent); mask-image: linear-gradient(90deg, #000 65%, transparent) }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s.ai .bp { -webkit-mask-image: linear-gradient(270deg, #000 65%, transparent); mask-image: linear-gradient(270deg, #000 65%, transparent) }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s .bp img { width: 100% !important; height: 100% !important; object-fit: cover !important; object-position: center 18% !important; border: 0 !important; border-radius: 0 !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s .bi { position: relative !important; display: flex !important; flex-direction: column !important; gap: 6px !important; padding: 10px 14px 10px 8px !important; min-width: 0 !important; transform: none !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s.ai .bi { padding: 10px 8px 10px 14px !important; align-items: stretch }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s .bn { display: flex !important; align-items: baseline !important; gap: 8px !important; margin: 0 !important; font: 400 22px/1 Anton, sans-serif !important; letter-spacing: .02em !important; color: #fff !important; text-shadow: none !important; transform: none !important; white-space: nowrap; overflow: hidden }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s.ai .bn { justify-content: flex-end !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s .bn small, html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s .bn span { font: 700 10px/1 var(--ui) !important; letter-spacing: .18em !important; color: rgba(255,255,255,.5) !important; text-shadow: none !important }
 
-/* portrait: bevelled frame in the fighter's colour */
-#arena#arena#arena#arena#arena#arena.bx2 .bct-s .bp { border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 12% 100%, 0 88%) !important; filter: drop-shadow(0 0 0 var(--cc)) }
-#arena#arena#arena#arena#arena#arena.bx2 .bct-s.ai .bp { clip-path: polygon(0 0, 100% 0, 100% 88%, 88% 100%, 0 100%) !important }
-#arena#arena#arena#arena#arena#arena.bx2 .bct-s .bp::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 2px var(--cc), inset 0 0 0 3px #000a, inset 0 -30px 40px -10px #000c }
+/* HP bar: flat, 16px, numbers inside */
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s .bh { position: relative !important; height: 16px !important; margin: 0 !important; padding: 0 !important; background: rgba(255,255,255,.08) !important; border: 0 !important; border-radius: 2px !important; box-shadow: none !important; overflow: hidden !important; transform: none !important; clip-path: none !important; filter: none !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s .bh::before, html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s .bh::after { display: none !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s .bh i { position: absolute !important; inset: 0 auto 0 0 !important; height: 100% !important; border-radius: 0 !important; box-shadow: none !important; transform: none !important; clip-path: none !important; animation: none !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s.ai .bh i { inset: 0 0 0 auto !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s .bh i.fg { z-index: 2; background: linear-gradient(90deg, #17a848, #5ff08e) !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s[data-hp="mid"] .bh i.fg { background: linear-gradient(90deg, #c89a12, #ffd84a) !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s[data-hp="lo"] .bh i.fg { background: linear-gradient(90deg, #b8202c, #ff5a5a) !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s .bh i.gh { z-index: 1; background: #fff6c0 !important; opacity: .85 }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s .bh .bnum, html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s .bh .bpct { position: absolute !important; top: 50% !important; transform: translateY(-50%) !important; z-index: 3 !important; margin: 0 !important; font: 800 11px/1 var(--ui) !important; letter-spacing: .08em !important; color: #fff !important; text-shadow: 0 1px 2px #000 !important; -webkit-text-stroke: 0 !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s .bh .bnum { left: 8px !important; right: auto !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s .bh .bpct { right: 8px !important; left: auto !important }
 
-/* name line */
-#arena#arena#arena#arena#arena#arena.bx2 .bct-s .bn b { font: 400 34px/1 Anton, sans-serif !important; letter-spacing: .02em; color: #fff !important; text-shadow: 0 2px 0 #000, 0 0 16px color-mix(in srgb, var(--cc) 50%, transparent) !important }
-#arena#arena#arena#arena#arena#arena.bx2 .bct-s .bn small { font: 800 12px/1 'Barlow Condensed', sans-serif !important; letter-spacing: .3em !important; color: color-mix(in srgb, var(--cc) 55%, #fff) !important }
+/* ult % / ki readout row + status chips */
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s .bm { display: flex !important; align-items: center !important; gap: 6px !important; margin: 0 !important; transform: none !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s.ai .bm { justify-content: flex-end !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s .bm > * { font: 700 10px/1 var(--ui) !important; letter-spacing: .14em !important; color: rgba(255,255,255,.6) !important; padding: 3px 7px !important; background: rgba(0,0,0,.45) !important; border: 1px solid var(--hl) !important; border-radius: 2px !important; box-shadow: none !important; clip-path: none !important; transform: none !important; text-shadow: none !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s .battle-status { position: static !important; display: flex !important; flex-wrap: nowrap !important; gap: 4px !important; max-width: none !important; margin: 0 !important; overflow: hidden !important; -webkit-mask-image: none !important; mask-image: none !important; transform: none !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s.ai .battle-status { justify-content: flex-end !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s .battle-status-chip { height: 20px !important; padding: 0 7px !important; font: 700 10px/20px var(--ui) !important; letter-spacing: .06em !important; color: rgba(255,255,255,.85) !important; background: rgba(0,0,0,.5) !important; border: 1px solid var(--hl) !important; border-radius: 2px !important; clip-path: none !important; box-shadow: none !important; transform: none !important; white-space: nowrap }
 
-/* the bar: dark machined housing, skewed, glowing fill with a moving sheen */
-#arena#arena#arena#arena#arena#arena.bx2 .bct-s .bh { height: 38px !important; margin-top: 6px !important; border: 0 !important; border-radius: 0 !important; overflow: visible !important;
-  background: linear-gradient(180deg, #1c2236 0%, #070a14 55%, #0e1324 100%) !important; transform: skewX(-24deg) !important; transform-origin: left center;
-  box-shadow: 0 0 0 1px #000, 0 0 0 2px rgba(255,255,255,.14), 0 0 0 3px #000, inset 0 2px 0 rgba(255,255,255,.08), inset 0 -2px 6px #000, 0 8px 18px #000a !important }
-#arena#arena#arena#arena#arena#arena.bx2 .bct-s.ai .bh { transform: skewX(24deg) !important; transform-origin: right center }
-#arena#arena#arena#arena#arena#arena.bx2 .bct-s .bh::before { content: ""; position: absolute; inset: 4px; z-index: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 2px), #0009 calc(10% - 2px) 10%); pointer-events: none }
-#arena#arena#arena#arena#arena#arena.bx2 .bct-s .bh .gh, #arena#arena#arena#arena#arena#arena.bx2 .bct-s .bh .fg { top: 4px !important; bottom: 4px !important; height: auto !important; border-radius: 0 !important }
-#arena#arena#arena#arena#arena#arena.bx2 .bct-s.you .bh .gh, #arena#arena#arena#arena#arena#arena.bx2 .bct-s.you .bh .fg { left: 4px !important; max-width: calc(100% - 8px) }
-#arena#arena#arena#arena#arena#arena.bx2 .bct-s.ai .bh .gh, #arena#arena#arena#arena#arena#arena.bx2 .bct-s.ai .bh .fg { right: 4px !important; left: auto !important; max-width: calc(100% - 8px) }
-#arena#arena#arena#arena#arena#arena.bx2 .bct-s .bh .gh { background: linear-gradient(180deg, #ffe0a0, #ff7a3a 60%, #b8321a) !important; opacity: .9 }
-#arena#arena#arena#arena#arena#arena.bx2 .bct-s .bh .fg { z-index: 1; background:
-    linear-gradient(180deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,.12) 38%, transparent 40%, rgba(0,0,0,.25) 100%),
-    linear-gradient(90deg, #16b85a, #3ff08a 70%, #b8ffcf) !important;
-  box-shadow: 0 0 14px rgba(63,240,138,.55), inset 0 0 0 1px rgba(255,255,255,.25) !important }
-#arena#arena#arena#arena#arena#arena.bx2 .bct-s.ai .bh .fg { background: linear-gradient(180deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,.12) 38%, transparent 40%, rgba(0,0,0,.25) 100%), linear-gradient(270deg, #16b85a, #3ff08a 70%, #b8ffcf) !important }
-#arena#arena#arena#arena#arena#arena.bx2 .bct-s[data-hp="mid"] .bh .fg { background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.12) 38%, transparent 40%, rgba(0,0,0,.25)), linear-gradient(90deg, #d6a000, #ffd23f 70%, #fff0a8) !important; box-shadow: 0 0 14px rgba(255,210,63,.55) !important }
-#arena#arena#arena#arena#arena#arena.bx2 .bct-s[data-hp="lo"] .bh .fg { background: linear-gradient(180deg, rgba(255,255,255,.5), rgba(255,255,255,.1) 38%, transparent 40%, rgba(0,0,0,.25)), linear-gradient(90deg, #b3121f, #ff3a4a 70%, #ff9aa2) !important; box-shadow: 0 0 16px rgba(255,58,74,.65) !important; animation: hudLow 1s ease-in-out infinite }
-@keyframes hudLow { 50% { filter: brightness(1.35) } }
-#arena#arena#arena#arena#arena#arena.bx2 .bct-s .bh .fg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.55) 45%, transparent 60%); background-size: 260% 100%; animation: hudSheen 3.6s linear infinite; mix-blend-mode: overlay }
-@keyframes hudSheen { from { background-position: 160% 0 } to { background-position: -100% 0 } }
-#arena#arena#arena#arena#arena#arena.bx2 .bct-s .bh .bnum, #arena#arena#arena#arena#arena#arena.bx2 .bct-s .bh .bpct { z-index: 2; transform: skewX(24deg) !important; font: 400 21px/1 Anton, sans-serif !important; letter-spacing: .03em; color: #fff !important;
-  text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000, 0 3px 6px #000 !important }
-#arena#arena#arena#arena#arena#arena.bx2 .bct-s.ai .bh .bnum, #arena#arena#arena#arena#arena#arena.bx2 .bct-s.ai .bh .bpct { transform: skewX(-24deg) !important }
-#arena#arena#arena#arena#arena#arena.bx2 .bct-s .bh .bpct { font-size: 16px !important; opacity: .9 }
+/* centre: turn block */
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-vs { position: absolute !important; left: 50% !important; top: 18px !important; transform: translateX(-50%) !important; width: 180px !important; height: auto !important; margin: 0 !important; padding: 10px 0 9px !important; display: flex !important; flex-direction: column !important; align-items: center !important; gap: 5px !important;
+  background: var(--pn) !important; border: 1px solid var(--hl) !important; border-top: 3px solid #29d3ff !important; border-radius: 2px !important; box-shadow: 0 8px 24px rgba(0,0,0,.45) !important; clip-path: none !important; filter: none !important }
+html body #arena#arena#arena#arena#arena#arena.bx2.foe-turn .bct-vs, html body #arena#arena#arena#arena#arena#arena.bx2 .bct-vs.foe { border-top-color: #ff4a3a !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-vs::before, html body #arena#arena#arena#arena#arena#arena.bx2 .bct-vs::after { display: none !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-vs > b { width: auto !important; height: auto !important; margin: 0 !important; padding: 0 !important; background: none !important; clip-path: none !important; filter: none !important; box-shadow: none !important; font: 400 28px/1 Anton, sans-serif !important; color: #fff !important; text-shadow: none !important; transform: none !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-vs .bct-t { position: static !important; margin: 0 !important; padding: 0 !important; background: none !important; border: 0 !important; clip-path: none !important; box-shadow: none !important; font: 700 10px/1 var(--ui) !important; letter-spacing: .26em !important; color: #29d3ff !important; text-shadow: none !important; transform: none !important }
+html body #arena#arena#arena#arena#arena#arena.bx2.foe-turn .bct-vs .bct-t { color: #ff6a5a !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-vs .s7-mu { position: static !important; margin: 2px 0 0 !important; padding: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; transform: none !important; display: flex !important; gap: 5px; align-items: baseline }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-vs .s7-mu b, html body #arena#arena#arena#arena#arena#arena.bx2 .bct-vs .s7-mu small { font: 700 9px/1 var(--ui) !important; letter-spacing: .16em !important; color: rgba(255,255,255,.45) !important; text-shadow: none !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-vs .s7-mu.adv b { color: #6aff9a !important } html body #arena#arena#arena#arena#arena#arena.bx2 .bct-vs .s7-mu.dis b { color: #ff7a6a !important }
 
-/* ki / ult readout line under the bar */
-#arena#arena#arena#arena#arena#arena.bx2 .bct-s .bm { gap: 10px !important; margin-top: 8px !important }
-#arena#arena#arena#arena#arena#arena.bx2 .bct-s .bm > span { font: 800 12px/1 'Barlow Condensed', sans-serif !important; letter-spacing: .18em; padding: 4px 9px !important; color: #dce8ff !important; background: linear-gradient(180deg, #18203a, #0a0e1c) !important; border: 1px solid rgba(255,255,255,.12) !important; border-radius: 2px !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.08) }
-#arena#arena#arena#arena#arena#arena.bx2 .bct-s .bm .be b { color: var(--hud-cyan); font-size: 14px }
-#arena#arena#arena#arena#arena#arena.bx2 .bct-s .bm .battle-ult-readout { color: var(--hud-gold) !important; border-color: rgba(242,196,90,.35) !important }
+/* battle log: quiet line under the centre block */
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-log { position: fixed !important; top: 112px !important; bottom: auto !important; left: 0 !important; right: 0 !important; margin: 0 auto !important; width: max-content !important; max-width: 40vw; padding: 5px 12px !important; transform: none !important;
+  background: rgba(10,9,18,.82) !important; border: 1px solid var(--hl) !important; border-left: 2px solid var(--gold) !important; border-radius: 2px !important; box-shadow: none !important; clip-path: none !important;
+  font: 700 10px/1.2 var(--ui) !important; letter-spacing: .16em !important; color: rgba(255,255,255,.8) !important; text-shadow: none !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 
-/* buff chips: one tidy row under the bar, never over the card */
-#arena#arena#arena#arena#arena#arena.bx2 .bct-s .battle-status { position: static !important; flex-wrap: nowrap !important; overflow: hidden !important; gap: 4px !important; margin-top: 6px !important; max-width: 100% !important; mask-image: linear-gradient(90deg, #000 88%, transparent) }
-#arena#arena#arena#arena#arena#arena.bx2 .bct-s.ai .battle-status { justify-content: flex-end; mask-image: linear-gradient(270deg, #000 88%, transparent) }
-#arena#arena#arena#arena#arena#arena.bx2 .bct-s .battle-status-chip { flex: none; height: 22px !important; padding: 0 8px !important; font: 800 11px/22px 'Barlow Condensed', sans-serif !important; letter-spacing: .08em; color: #e6eefc !important;
-  background: linear-gradient(180deg, #1a2340, #0b1020) !important; border: 1px solid rgba(255,255,255,.14) !important; border-radius: 2px !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 2px 6px #0008 !important; clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%) !important }
+/* ---------- bottom deck: no box, soft fade ---------- */
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-ctrl::before, html body #arena#arena#arena#arena#arena#arena.bx2 .ar-ctrl::after { display: none !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-ctrl { background: linear-gradient(0deg, rgba(5,4,10,.92), rgba(5,4,10,.6) 55%, transparent) !important; border: 0 !important; box-shadow: none !important }
 
-/* ---------- bottom: ki gauge ---------- */
-#arena#arena#arena#arena#arena#arena.bx2 .ar-ki { gap: 14px !important; align-items: center !important }
-#arena#arena#arena#arena#arena#arena.bx2 .ar-ki .kring { width: 64px !important; height: 64px !important; border: 0 !important; border-radius: 0 !important; display: grid !important; place-items: center; align-content: center;
-  background: radial-gradient(70% 70% at 50% 30%, #3ad0ff 0%, #0a5c9e 55%, #062a52 100%) !important;
-  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%) !important; filter: drop-shadow(0 0 10px rgba(57,216,255,.7)); box-shadow: none !important }
-#arena#arena#arena#arena#arena#arena.bx2 .ar-ki .kring b { font: 400 30px/1 Anton, sans-serif !important; color: #fff !important; text-shadow: 0 2px 0 #032, 0 0 12px #9ef0ff }
-#arena#arena#arena#arena#arena#arena.bx2 .ar-ki .kring small { font: 800 9px/1 'Barlow Condensed', sans-serif !important; letter-spacing: .3em; color: #d8f6ff !important }
-#arena#arena#arena#arena#arena#arena.bx2 .ar-ki .kpips { gap: 4px !important; padding: 5px 8px !important; background: linear-gradient(180deg, #121a30, #060a14) !important; border: 1px solid rgba(255,255,255,.12) !important; border-radius: 0 !important; transform: skewX(-24deg) !important; box-shadow: inset 0 2px 6px #000, 0 6px 14px #0009 !important }
-#arena#arena#arena#arena#arena#arena.bx2 .ar-ki .kpips i { width: 26px !important; height: 16px !important; border-radius: 0 !important; border: 0 !important; background: linear-gradient(180deg, #1b2440, #0d1322) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07) !important }
-#arena#arena#arena#arena#arena#arena.bx2 .ar-ki .kpips i.on { background: linear-gradient(180deg, #e8fcff 0%, #59e2ff 35%, #0c8fd6 100%) !important; box-shadow: 0 0 10px rgba(57,216,255,.8), inset 0 1px 0 #fff !important }
+/* ki: diamond pips like PU energy */
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-ki { position: absolute !important; inset: -2px auto auto 114px !important; width: auto !important; translate: none !important; transform: none !important; display: flex !important; align-items: center !important; gap: 10px !important; margin: 0 !important; padding: 6px 12px !important;
+  background: var(--pn) !important; border: 1px solid var(--hl) !important; border-left: 3px solid #29d3ff !important; border-radius: 2px !important; box-shadow: none !important; clip-path: none !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-ki > :not(.kring):not(.kpips) { display: none !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-ki .kring { position: relative !important; left: 0 !important; width: auto !important; height: auto !important; margin: 0 !important; padding: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; clip-path: none !important; filter: none !important; transform: none !important; display: flex !important; align-items: baseline !important; gap: 5px !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-ki .kring::before, html body #arena#arena#arena#arena#arena#arena.bx2 .ar-ki .kring::after, html body #arena#arena#arena#arena#arena#arena.bx2 .ar-ki .kring svg { display: none !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-ki .kring b { font: 400 22px/1 Anton, sans-serif !important; color: #fff !important; text-shadow: none !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-ki .kring small { font: 700 10px/1 var(--ui) !important; letter-spacing: .2em !important; color: rgba(255,255,255,.5) !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-ki .kpips { position: relative !important; left: 0 !important; display: flex !important; gap: 3px !important; margin: 0 !important; padding: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; transform: none !important; clip-path: none !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-ki .kpips::before, html body #arena#arena#arena#arena#arena#arena.bx2 .ar-ki .kpips::after { display: none !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-ki .kpips i { width: 14px !important; height: 14px !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important; transform: rotate(45deg) scale(.72) !important; background: rgba(255,255,255,.13) !important; box-shadow: none !important; clip-path: none !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-ki .kpips i.on { background: #29d3ff !important; box-shadow: 0 0 8px #29d3ff !important }
 
-/* ---------- hand: arts cards with bevelled frames and kind-coloured light ---------- */
-#arena#arena#arena#arena#arena#arena.bx2 .ar-hand { gap: 14px !important; perspective: 900px }
-#arena#arena#arena#arena#arena#arena.bx2 .ar-hand .art2 { border-radius: 4px !important; transition: transform .18s cubic-bezier(.2,1.4,.4,1), box-shadow .18s, filter .18s !important;
-  box-shadow: 0 0 0 1px #000, 0 0 0 2px color-mix(in srgb, var(--ak, #ffcf4a) 75%, #fff), 0 0 0 3px #000, 0 14px 26px #000b, 0 0 22px color-mix(in srgb, var(--ak, #ffcf4a) 35%, transparent) !important }
-#arena#arena#arena#arena#arena#arena.bx2 .ar-hand .art2.strike { --ak: #ff4a3a } #arena#arena#arena#arena#arena#arena.bx2 .ar-hand .art2.blast { --ak: #ffc83a } #arena#arena#arena#arena#arena#arena.bx2 .ar-hand .art2.special { --ak: #3ad8ff } #arena#arena#arena#arena#arena#arena.bx2 .ar-hand .art2.guard { --ak: #5dff9c }
-#arena#arena#arena#arena#arena#arena.bx2 .ar-hand .art2:nth-child(1) { transform: rotate(-5deg) translateY(8px) !important } #arena#arena#arena#arena#arena#arena.bx2 .ar-hand .art2:nth-child(2) { transform: rotate(-1.6deg) !important }
-#arena#arena#arena#arena#arena#arena.bx2 .ar-hand .art2:nth-child(3) { transform: rotate(1.6deg) !important } #arena#arena#arena#arena#arena#arena.bx2 .ar-hand .art2:nth-child(4) { transform: rotate(5deg) translateY(8px) !important }
-#arena#arena#arena#arena#arena#arena.bx2 .ar-hand .art2:not([aria-disabled="true"]):hover { transform: translateY(-22px) scale(1.07) rotate(0) !important; z-index: 5; filter: brightness(1.12);
-  box-shadow: 0 0 0 1px #000, 0 0 0 2px #fff, 0 0 0 3px #000, 0 24px 40px #000c, 0 0 40px color-mix(in srgb, var(--ak) 70%, transparent) !important }
-#arena#arena#arena#arena#arena#arena.bx2 .ar-hand .art2[aria-disabled="true"] { filter: grayscale(.7) brightness(.55) }
+/* hand: command tiles */
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-hand { gap: 10px !important; align-items: stretch !important; overflow: visible !important; scrollbar-width: none }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-hand .art2 { --ak: #ffb72e; position: relative !important; width: 160px !important; height: 150px !important; margin: 0 !important; padding: 0 !important; overflow: hidden !important; border-radius: 0 !important; transform: none !important;
+  background: linear-gradient(180deg, rgba(18,16,30,.96), rgba(8,7,14,.94)) !important; border: 1px solid var(--hl) !important; border-top: 3px solid var(--ak) !important; box-shadow: none !important; filter: none !important;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%) !important; transition: transform .15s cubic-bezier(.3,1.5,.5,1), background .15s !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-hand .art2.strike { --ak: #ff5a3d } html body #arena#arena#arena#arena#arena#arena.bx2 .ar-hand .art2.blast { --ak: #ffb72e } html body #arena#arena#arena#arena#arena#arena.bx2 .ar-hand .art2.special, html body #arena#arena#arena#arena#arena#arena.bx2 .ar-hand .art2.sig { --ak: #29d3ff } html body #arena#arena#arena#arena#arena#arena.bx2 .ar-hand .art2.guard { --ak: #6aff9a }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-hand .art2::before, html body #arena#arena#arena#arena#arena#arena.bx2 .ar-hand .art2::after, html body #arena#arena#arena#arena#arena#arena.bx2 .ar-hand .art2 .fr, html body #arena#arena#arena#arena#arena#arena.bx2 .ar-hand .art2 .holo, html body #arena#arena#arena#arena#arena#arena.bx2 .ar-hand .art2 .glints, html body #arena#arena#arena#arena#arena#arena.bx2 .ar-hand .art2 .s7-hcol { display: none !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-hand .art2 .pic { display: block !important; position: absolute !important; inset: 0 0 0 35% !important; z-index: 0 !important; opacity: .22 !important; filter: grayscale(.3) !important; background-size: cover !important; background-position: center 20% !important; border: 0 !important; clip-path: none !important; transform: none !important;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 60%); mask-image: linear-gradient(90deg, transparent, #000 60%) }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-hand .art2 .sym { position: absolute !important; left: 12px !important; top: 12px !important; right: auto !important; width: 22px !important; height: 22px !important; z-index: 2 !important; transform: none !important; color: var(--ak) !important; filter: drop-shadow(0 0 8px var(--ak)) !important; opacity: 1 !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-hand .art2 .sym svg { width: 100% !important; height: 100% !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-hand .art2 .gem { position: absolute !important; right: 10px !important; top: 10px !important; left: auto !important; z-index: 3 !important; min-width: 22px !important; width: auto !important; height: 20px !important; padding: 0 5px !important; display: grid !important; place-items: center !important;
+  background: rgba(255,255,255,.92) !important; border: 0 !important; border-radius: 3px !important; clip-path: none !important; box-shadow: none !important; filter: none !important; font: 800 11px/1 var(--ui) !important; color: #050409 !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-hand .art2 .gem * { font: inherit !important; color: inherit !important; text-shadow: none !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-hand .art2 .kind { position: absolute !important; left: 12px !important; top: 42px !important; right: auto !important; z-index: 2 !important; margin: 0 !important; padding: 0 !important; background: none !important; font: 700 9px/1 var(--ui) !important; letter-spacing: .22em !important; color: var(--ak) !important; text-shadow: none !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-hand .art2 .plate { position: absolute !important; left: 12px !important; right: 12px !important; top: 58px !important; bottom: 10px !important; width: auto !important; z-index: 2 !important; margin: 0 !important; padding: 0 !important; display: flex !important; flex-direction: column !important; gap: 5px !important; text-align: left !important;
+  background: none !important; border: 0 !important; box-shadow: none !important; clip-path: none !important; transform: none !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-hand .art2 .plate b { display: block !important; font: 400 19px/1.05 Anton, sans-serif !important; letter-spacing: .02em !important; color: #fff !important; text-shadow: none !important; transform: none !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-hand .art2 .plate small { display: -webkit-box !important; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin: 0 !important; font: 500 11px/1.3 'Barlow', sans-serif !important; letter-spacing: 0 !important; text-transform: none !important; color: rgba(255,255,255,.62) !important; text-shadow: none !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-hand .art2:not([aria-disabled="true"]):hover { transform: translateY(-6px) !important; background: linear-gradient(180deg, color-mix(in srgb, var(--ak) 22%, #12101e), rgba(8,7,14,.95)) !important; box-shadow: 0 10px 24px rgba(0,0,0,.5) !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-hand .art2[aria-disabled="true"] { opacity: .38 !important; filter: grayscale(.7) !important }
 
-/* ---------- command deck: slanted, layered buttons ---------- */
-#arena#arena#arena#arena#arena#arena.bx2 .ar-btns { gap: 10px !important }
-#arena#arena#arena#arena#arena#arena.bx2 .ar-btns > button { border: 0 !important; border-radius: 0 !important; overflow: hidden; isolation: isolate; cursor: pointer;
-  clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%) !important; transition: transform .14s, filter .14s !important }
-#arena#arena#arena#arena#arena#arena.bx2 .ar-btns > button::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(100deg, transparent 35%, rgba(255,255,255,.35) 48%, transparent 60%); background-size: 280% 100%; background-position: 170% 0; transition: background-position .6s }
-#arena#arena#arena#arena#arena#arena.bx2 .ar-btns > button:not([aria-disabled="true"]):hover { transform: translateY(-2px); filter: brightness(1.12) }
-#arena#arena#arena#arena#arena#arena.bx2 .ar-btns > button:not([aria-disabled="true"]):hover::before { background-position: -60% 0 }
-#arena#arena#arena#arena#arena#arena.bx2 .ar-btns > button b { font: 400 30px/1 Anton, sans-serif !important; letter-spacing: .04em; color: #fff !important; text-shadow: 0 2px 0 #0008 }
-#arena#arena#arena#arena#arena#arena.bx2 .ar-btns > button small { font: 800 10px/1 'Barlow Condensed', sans-serif !important; letter-spacing: .26em !important; opacity: .9 }
+/* commands: transform / end stacked, ULT panel on the right */
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-btns { position: absolute !important; right: 22px !important; bottom: 22px !important; top: auto !important; left: auto !important; width: auto !important; height: auto !important; translate: none !important; transform: none !important;
+  display: grid !important; grid-template-columns: 190px 150px !important; grid-template-rows: 1fr 1fr !important; grid-template-areas: "tr ult" "end ult" !important; gap: 10px !important; align-items: stretch !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-btns > [hidden] { display: none !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-btns > .ar-trans, html body #arena#arena#arena#arena#arena#arena.bx2 .ar-btns > .ar-end { position: relative !important; inset: auto !important; width: auto !important; height: 70px !important; margin: 0 !important; padding: 0 16px !important; translate: none !important; transform: none !important;
+  display: flex !important; flex-direction: column !important; align-items: flex-start !important; justify-content: center !important; gap: 4px !important;
+  background: linear-gradient(180deg, rgba(18,16,30,.96), rgba(8,7,14,.94)) !important; border: 1px solid var(--hl) !important; border-left: 3px solid var(--bk, #fff) !important; border-radius: 0 !important; box-shadow: none !important; filter: none !important; opacity: 1 !important;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%) !important; transition: transform .15s, background .15s !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-btns > .ar-trans { grid-area: tr !important; --bk: #29d3ff }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-btns > .ar-end { grid-area: end !important; --bk: #ff4a3a }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-btns > .ar-trans::before, html body #arena#arena#arena#arena#arena#arena.bx2 .ar-btns > .ar-trans::after, html body #arena#arena#arena#arena#arena#arena.bx2 .ar-btns > .ar-end::before, html body #arena#arena#arena#arena#arena#arena.bx2 .ar-btns > .ar-end::after { display: none !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-btns > .ar-trans b, html body #arena#arena#arena#arena#arena#arena.bx2 .ar-btns > .ar-end b { font: 400 20px/1 Anton, sans-serif !important; letter-spacing: .03em !important; color: #fff !important; background: none !important; -webkit-text-fill-color: #fff !important; text-shadow: none !important; transform: none !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-btns > .ar-trans small, html body #arena#arena#arena#arena#arena#arena.bx2 .ar-btns > .ar-end small { font: 700 10px/1 var(--ui) !important; letter-spacing: .18em !important; color: var(--bk) !important; text-shadow: none !important; transform: none !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-btns > .ar-end { background: linear-gradient(180deg, #b8222a, #7a1018) !important; border-color: rgba(255,120,110,.35) !important; border-left-color: #ff8a7a !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-btns > .ar-end small { color: rgba(255,255,255,.75) !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-btns > .ar-trans:not([aria-disabled="true"]):hover, html body #arena#arena#arena#arena#arena#arena.bx2 .ar-btns > .ar-end:hover { transform: translateY(-3px) !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-btns > .ar-trans[aria-disabled="true"] { opacity: .4 !important; filter: grayscale(.8) !important }
 
-/* ULT: dark plate that fills with gold as it charges, ring on the left */
-#arena#arena#arena#arena#arena#arena.bx2 .ar-ult { background: linear-gradient(180deg, #26203a 0%, #0c0a16 100%) !important;
-  box-shadow: inset 0 0 0 1px rgba(242,196,90,.5), inset 0 1px 0 rgba(255,255,255,.18), inset 0 -20px 30px #000a !important }
-#arena#arena#arena#arena#arena#arena.bx2 .ar-ult b { font-size: 44px !important; background: linear-gradient(180deg, #fff6d8, #f2c45a 55%, #a8721e); -webkit-background-clip: text; background-clip: text; color: transparent !important; text-shadow: none !important; filter: drop-shadow(0 2px 0 #000) }
-#arena#arena#arena#arena#arena#arena.bx2 .ar-ult svg { opacity: .9; filter: drop-shadow(0 0 6px rgba(242,196,90,.6)) }
-#arena#arena#arena#arena#arena#arena.bx2 .ar-ult:not([aria-disabled="true"]) { background: linear-gradient(180deg, #ffe38a 0%, #f2a826 45%, #a8560e 100%) !important; animation: hudUlt 1.4s ease-in-out infinite;
-  box-shadow: inset 0 0 0 1px #fff3, inset 0 2px 0 #fff8, 0 0 26px rgba(255,190,60,.75) !important }
-#arena#arena#arena#arena#arena#arena.bx2 .ar-ult:not([aria-disabled="true"]) b { background: linear-gradient(180deg, #fff, #fff2c8); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 2px 0 #6a3a00) drop-shadow(0 0 10px #fff8) }
-@keyframes hudUlt { 50% { filter: brightness(1.18) } }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-btns > .ar-ult { grid-area: ult !important; position: relative !important; width: 150px !important; height: 150px !important; margin: 0 !important; padding: 0 0 12px !important; align-self: stretch !important; border-radius: 0 !important; outline: 0 !important; overflow: hidden !important; transform: none !important; animation: none !important;
+  display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: flex-end !important; gap: 3px !important;
+  background: linear-gradient(0deg, rgba(8,7,14,.96) 18%, rgba(8,7,14,.2) 70%), var(--uart) center 18% / cover no-repeat, #0b0a14 !important;
+  border: 1px solid var(--hl) !important; border-top: 3px solid var(--gold) !important; box-shadow: none !important; filter: grayscale(.6) brightness(.75) !important;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%) !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-btns > .ar-ult::before, html body #arena#arena#arena#arena#arena#arena.bx2 .ar-btns > .ar-ult::after { display: none !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-btns > .ar-ult svg { display: none !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-btns > .ar-ult b { position: relative; z-index: 2; margin: 0 !important; font: 400 26px/1 Anton, sans-serif !important; letter-spacing: .06em !important; color: #fff !important; background: none !important; -webkit-text-fill-color: #fff !important; text-shadow: 0 2px 8px #000 !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-btns > .ar-ult small { position: relative; z-index: 2; font: 700 10px/1 var(--ui) !important; letter-spacing: .2em !important; color: var(--gold) !important; text-shadow: none !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-btns > .ar-ult:not([aria-disabled="true"]) { filter: none !important; box-shadow: 0 0 0 2px var(--gold), 0 0 26px rgba(232,182,74,.45) !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-btns > .ar-ult:not([aria-disabled="true"]):hover { transform: translateY(-4px) !important }
 
-/* TRANSFORM: steel-blue metal */
-#arena#arena#arena#arena#arena#arena.bx2 .ar-trans { background: linear-gradient(180deg, #3a5a8c 0%, #1a2a4c 50%, #0c1428 100%) !important; box-shadow: inset 0 0 0 1px rgba(150,200,255,.45), inset 0 2px 0 rgba(255,255,255,.25) !important }
-#arena#arena#arena#arena#arena#arena.bx2 .ar-trans b { font-size: 24px !important }
-#arena#arena#arena#arena#arena#arena.bx2 .ar-trans[aria-disabled="true"] { filter: saturate(.3) brightness(.6) }
-
-/* END: hot red-orange */
-#arena#arena#arena#arena#arena#arena.bx2 .ar-end { background: linear-gradient(180deg, #ff8a4a 0%, #f2342a 45%, #8c0f18 100%) !important; box-shadow: inset 0 0 0 1px rgba(255,220,200,.45), inset 0 2px 0 rgba(255,255,255,.45), 0 0 22px rgba(255,70,50,.45) !important }
-#arena#arena#arena#arena#arena#arena.bx2 .ar-end b { font-size: 34px !important; text-shadow: 0 2px 0 #6a0008, 0 0 14px #ffb08a !important }
-
-/* utility row: small glass keys */
-#arena#arena#arena#arena#arena#arena.bx2 .ar-top { gap: 6px !important }
-#arena#arena#arena#arena#arena#arena.bx2 .ar-top button { height: 30px !important; padding: 0 12px !important; font: 800 11px/30px 'Barlow Condensed', sans-serif !important; letter-spacing: .2em; color: #c9d6ea !important;
-  background: linear-gradient(180deg, #1a2238, #0a0e1a) !important; border: 1px solid rgba(255,255,255,.14) !important; border-radius: 2px !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 4px 10px #0008 !important }
-#arena#arena#arena#arena#arena#arena.bx2 .ar-top button:hover { color: #fff !important; border-color: rgba(242,196,90,.6) !important }
-#arena#arena#arena#arena#arena#arena.bx2 .ar-top button.on { color: #1d1404 !important; background: linear-gradient(180deg, #ffe08a, #c8962e) !important; border-color: #ffe9b0 !important }
-
-/* assists (bench): round portraits with a colour ring */
-#arena#arena#arena#arena#arena#arena.bx2 .ar-bench .bslot { border-radius: 6px !important; box-shadow: 0 0 0 1px #000, 0 0 0 2px var(--cc), 0 8px 16px #000a !important }
-
-/* the status line ("You move first…") sits above the hand instead of on the buttons */
-#arena#arena#arena#arena#arena#arena.bx2 .ar-log { position: fixed !important; left: 50% !important; bottom: calc(274px + 8px) !important; transform: translateX(-50%) !important; z-index: 40; pointer-events: none; padding: 5px 18px !important; white-space: nowrap;
-  font: 800 12px/1 'Barlow Condensed', sans-serif !important; letter-spacing: .26em !important; text-transform: uppercase; color: #e9f4ff !important;
-  background: linear-gradient(90deg, transparent, rgba(8,12,24,.9) 18%, rgba(8,12,24,.9) 82%, transparent) !important; border: 0 !important }
-#arena#arena#arena#arena#arena#arena.bx2 .ar-log:empty { display: none !important }
-
-/* low-spec: keep the look, drop the moving sheen */
-.perf-lite #arena#arena#arena#arena#arena#arena.bx2 .bct-s .bh .fg::after, #arena#arena#arena#arena#arena#arena.bx2.lite .bct-s .bh .fg::after { animation: none; opacity: 0 }
-/* buff chips ride on the name line (free space right of the name) so they never touch the card */
-#arena#arena#arena#arena#arena#arena.bx2 .bct-s .bi { position: relative !important }
-#arena#arena#arena#arena#arena#arena.bx2 .bct-s .battle-status { position: absolute !important; top: 4px !important; right: 2% !important; left: auto !important; max-width: 58% !important; margin: 0 !important; justify-content: flex-end; mask-image: linear-gradient(270deg, #000 85%, transparent) }
-#arena#arena#arena#arena#arena#arena.bx2 .bct-s.ai .battle-status { right: auto !important; left: 2% !important; justify-content: flex-start; mask-image: linear-gradient(90deg, #000 85%, transparent) }
-/* ki gauge moves to the left of the deck, above the assists, so the hand never covers it */
-#arena#arena#arena#arena#arena#arena.bx2 .ar-ki { left: 2vw !important; right: auto !important; top: 10px !important; width: auto !important; transform: none !important }
-#arena#arena#arena#arena#arena#arena.bx2 .ar-ki .kpips i { width: 18px !important }
-#arena#arena#arena#arena#arena#arena.bx2 .ar-ki > :not(.kring):not(.kpips) { display: none !important }
-#arena#arena#arena#arena#arena#arena.bx2 .ar-trans b { font-size: 19px !important; letter-spacing: .02em }
-#arena#arena#arena#arena#arena#arena.bx2 .ar-ki { left: 114px !important; top: -6px !important; margin: 0 !important }
-#arena#arena#arena#arena#arena#arena.bx2 .ar-hand { overflow: visible !important; scrollbar-width: none }
-#arena#arena#arena#arena#arena#arena.bx2 .ar-hand .art2:nth-child(n) { transform: none !important }
-#arena#arena#arena#arena#arena#arena.bx2 .ar-hand .art2:not([aria-disabled="true"]):hover { transform: translateY(-18px) scale(1.05) !important }
-#arena#arena#arena#arena#arena#arena.bx2 .ar-trans { padding: 0 18px !important } 
-#arena#arena#arena#arena#arena#arena.bx2 .ar-trans b { font-size: 16px !important; letter-spacing: 0 }
-#arena#arena#arena#arena#arena#arena.bx2 .ar-ult { outline: 2px solid rgba(242,196,90,.55) !important; outline-offset: -3px }
-#arena#arena#arena#arena#arena#arena.bx2 .ar-log { position: fixed !important; top: 168px !important; bottom: auto !important; background: none !important; text-shadow: 0 2px 6px #000, 0 0 2px #000 }
-#arena#arena#arena#arena#arena#arena.bx2 .ar-log { left: 0 !important; right: 0 !important; margin: 0 auto !important; width: max-content !important; transform: none !important; top: 172px !important }
-#arena#arena#arena#arena#arena#arena.bx2 .ar-ki .kring { margin: 0 !important; left: 0 !important; position: relative !important }
-#arena#arena#arena#arena#arena#arena.bx2 .ar-ki .kpips { margin: 0 !important; position: relative !important; left: 0 !important }
-#arena#arena#arena#arena#arena#arena.bx2 .ar-trans b { font-size: 14px !important }
-#arena#arena#arena#arena#arena#arena.bx2 .ar-ki { translate: none !important; inset: -6px auto auto 114px !important }
-#arena#arena#arena#arena#arena#arena.bx2 .ar-log { top: 196px !important }
-#arena#arena#arena#arena#arena#arena.bx2 .ar-trans { width: 176px !important; left: auto !important; right: calc(100% + 10px) !important; translate: none !important }
-#arena#arena#arena#arena#arena#arena.bx2 .bct-s .bh { height: 42px !important; filter: drop-shadow(0 0 1px rgba(255,255,255,.55)) drop-shadow(0 0 1px #000) drop-shadow(0 8px 12px #000c) }
-#arena#arena#arena#arena#arena#arena.bx2 .bct-s .bh::before { z-index: 2 !important; background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 2px), rgba(0,0,0,.55) calc(10% - 2px) 10%) !important }
-#arena#arena#arena#arena#arena#arena.bx2 .bct-s .bh .bnum, #arena#arena#arena#arena#arena#arena.bx2 .bct-s .bh .bpct { z-index: 3 !important }
-#arena#arena#arena#arena#arena#arena.bx2 .bct-s .bp { filter: drop-shadow(0 0 1px var(--cc)) drop-shadow(0 0 8px color-mix(in srgb, var(--cc) 60%, transparent)) drop-shadow(0 6px 10px #000) }
+/* bench + top-left keys */
+html body #arena#arena#arena#arena#arena#arena.bx2 .s7tag .bslot { border-radius: 2px !important; box-shadow: 0 0 0 1px var(--cc), 0 6px 14px rgba(0,0,0,.5) !important; clip-path: none !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-top button, html body #arena#arena#arena#arena#arena#arena.bx2 .ar-top .ar-quit, html body #arena#arena#arena#arena#arena#arena.bx2 .ar-top .ar-mute, html body #arena#arena#arena#arena#arena#arena.bx2 .ar-top .ar-speed, html body #arena#arena#arena#arena#arena#arena.bx2 .ar-top .ar-auto { background: rgba(10,9,18,.85) !important; border: 1px solid var(--hl) !important; border-radius: 2px !important; box-shadow: none !important; clip-path: none !important;
+  font: 700 10px/1 var(--ui) !important; letter-spacing: .16em !important; color: rgba(255,255,255,.75) !important; text-shadow: none !important; transform: none !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-top .on { border-color: var(--gold) !important; color: var(--gold) !important; background: rgba(232,182,74,.12) !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-btns > [hidden], html body #arena#arena#arena#arena#arena#arena.bx2 .ar-btns > .ar-trans[hidden], html body #arena#arena#arena#arena#arena#arena.bx2 .ar-btns > .ar-fusion-tag[hidden] { display: none !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-btns > .ar-fusion-tag { grid-area: tr !important; --bk: #ffd23f }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s { top: 12px !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s .bi { flex-flow: row wrap !important; align-items: center !important; gap: 6px !important; padding-top: 8px !important; padding-bottom: 8px !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s .bi > .bn, html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s .bi > .bh { flex: 0 0 100% !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s .bi > .bm { flex: none !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s .bi > .battle-status { flex: 1 1 0 !important; min-width: 0 !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s.ai .bi { justify-content: flex-end !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s .bp { min-height: 0 !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-vs { top: 12px !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-log { top: 100px !important }
