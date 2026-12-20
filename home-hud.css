@@ -114,3 +114,5 @@ html body.s7 #nav#nav button:hover { padding-left: 32px !important }
 .h7-dots { display: flex; gap: 6px; margin-top: 22px } .h7-dots i { width: 34px; height: 3px; background: rgba(255,255,255,.18); cursor: pointer; overflow: hidden }
 .h7-dots i.on em { display: block; height: 100%; background: var(--ac); animation: h7bar 7s linear forwards } @keyframes h7bar { from { width: 0 } to { width: 100% } }
 .h7-news .hb-n.on { border-color: rgba(255,255,255,.35) !important; translate: 0 -4px; box-shadow: 0 0 0 1px var(--c), 0 10px 24px rgba(0,0,0,.5) !important }
+html body.s7 #nav#nav .pill { display: none !important }
+html body.s7 #nav#nav button.on { background: linear-gradient(90deg, rgba(255,207,58,.28), rgba(255,207,58,.05) 75%, transparent) !important; box-shadow: inset 4px 0 0 var(--h7-y) !important }
