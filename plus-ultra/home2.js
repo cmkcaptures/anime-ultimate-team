@@ -17,7 +17,7 @@ export function home2(app, { go, save }) {
     ptitle = rank <= 10 ? 'Top Ten Hero' : rank <= 50 ? 'Rising Pro' : 'Rookie Pro'
   const OPTS = [
     { go: 'story', l: 'STORY', s: 'Road to Number One', ac: '#ffd60a', art: 'hawks', tag: done1 ? (save.sfDone ? '' : 'NEW SIDE STORY') : 'START HERE',
-      t: done1 ? 'CHAPTER 2 · THE RIVAL' : 'CHAPTER 1 · DEBUT NIGHT', d: done1 ? 'New side story: the UA Sports Festival. Play the first-year final as Deku and Bakugo. Chapter 2 is in the works.' : 'The new Billboard Chart is live. You debut at #99. A villain attack is about to make your name.', p: done1 ? .1 : 0, pl: done1 ? 'CH 1 CLEARED' : 'CH 1 / 10' },
+      t: done1 ? 'CHAPTER 2 · THE RIVAL' : 'CHAPTER 1 · DEBUT NIGHT', d: done1 ? 'New side story: the UA Sports Festival. Then take your team into the sim against the finalists. Chapter 2 is in the works.' : 'The new Billboard Chart is live. You debut at #99. A villain attack is about to make your name.', p: done1 ? .1 : 0, pl: done1 ? 'CH 1 CLEARED' : 'CH 1 / 10' },
     { go: 'battle', l: 'BATTLE', s: 'Patrol · Exhibition', ac: '#ec1f2e', art: 'nomu',
       t: 'BATTLE', d: 'Night Patrol against villains, or an Exhibition match against a rival agency. Win XP and Gems and level up your cards.', p: 1, pl: '2 MODES OPEN' },
     { go: 'team', l: 'AGENCY', s: 'Team · Bonds', ac: '#33d158', art: 'mirko',
