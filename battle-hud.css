@@ -207,3 +207,44 @@ html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s.you { overflow: visibl
 html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s.you .battle-status { position: fixed !important; left: 140px !important; right: auto !important; bottom: 186px !important; max-width: 1000px !important; z-index: 22 !important }
 html body #arena#arena#arena#arena#arena#arena.bx2 .bct-vs > b { opacity: 1 !important; color: #fff !important; filter: none !important }
 html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s.you .battle-status { left: 160px !important; bottom: 196px !important }
+
+/* ===== v7: smaller fighters, slim move rows, blurred living background ===== */
+/* blurred backdrop */
+html body.in-battle .s7x { filter: blur(7px) brightness(.62) saturate(1.1) !important; transform: scale(1.06) }
+/* slow drifting dust over the stage (cheap: one gradient layer, transform only) */
+html body #arena#arena#arena#arena#arena#arena.bx2::before { content: "" !important; position: fixed !important; inset: -20% !important; z-index: 0 !important; pointer-events: none !important; opacity: .55;
+  background-image: radial-gradient(1.6px 1.6px at 12% 30%, #ffe7b0, transparent), radial-gradient(1.2px 1.2px at 38% 72%, #bfe6ff, transparent), radial-gradient(2px 2px at 64% 18%, #ffd27a, transparent), radial-gradient(1.4px 1.4px at 82% 58%, #fff, transparent), radial-gradient(1.2px 1.2px at 26% 88%, #ffd27a, transparent), radial-gradient(1.8px 1.8px at 92% 84%, #bfe6ff, transparent) !important;
+  background-size: 420px 420px !important; animation: hudDust 26s linear infinite !important }
+@keyframes hudDust { to { transform: translate3d(-420px, -420px, 0) } }
+
+/* fighters: ~72% size, idle float, turn glow */
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-side .ar-active { transform: scale(.72) !important; transform-origin: 50% 60% !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-side.you .ar-active > .s7-cw { animation: hudIdle 4.2s ease-in-out infinite }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-side.ai .ar-active > .s7-cw { animation: hudIdle 4.6s ease-in-out -2s infinite }
+@keyframes hudIdle { 50% { transform: translateY(-8px) } }
+html body #arena#arena#arena#arena#arena#arena.bx2.turn-pve .ar-side.you .ar-active > .s7-cw, html body #arena#arena#arena#arena#arena#arena.bx2.my-turn .ar-side.you .ar-active > .s7-cw { filter: drop-shadow(0 0 18px rgba(41,211,255,.45)) }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-side .ar-active:hover > .s7-cw { filter: brightness(1.08) drop-shadow(0 0 22px rgba(255,255,255,.25)) }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-side.ai .ar-bench { transform: scale(.85); transform-origin: left center }
+
+/* moves: MHA slim rows in a 2-column grid */
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-hand { counter-reset: mv; display: grid !important; grid-template-columns: repeat(2, minmax(0, 260px)) !important; grid-auto-rows: 44px !important; align-content: end !important; justify-content: center !important; gap: 8px 10px !important; height: auto !important; bottom: 24px !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-hand .art2 { counter-increment: mv; width: auto !important; max-width: none !important; height: 44px !important; flex: none !important; display: flex !important; align-items: center !important; gap: 12px !important; padding: 0 14px 0 8px !important;
+  background: linear-gradient(90deg, rgba(14,12,24,.94), rgba(14,12,24,.78)) !important; border: 1px solid rgba(255,255,255,.08) !important; border-left: 3px solid var(--ak) !important; border-top: 1px solid rgba(255,255,255,.08) !important; border-radius: 3px !important; clip-path: none !important; overflow: hidden !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-hand .art2::before { content: counter(mv) !important; display: grid !important; place-items: center !important; position: static !important; inset: auto !important; flex: none !important; width: 26px !important; height: 26px !important; border-radius: 50% !important; background: #fff !important; color: #0a0912 !important; font: 800 13px/1 'Barlow Condensed', sans-serif !important; opacity: 1 !important; box-shadow: none !important; z-index: 2 !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-hand .art2 .pic, html body #arena#arena#arena#arena#arena#arena.bx2 .ar-hand .art2 .sym, html body #arena#arena#arena#arena#arena#arena.bx2 .ar-hand .art2 .kind, html body #arena#arena#arena#arena#arena#arena.bx2 .ar-hand .art2 .plate small { display: none !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-hand .art2 .plate { position: static !important; inset: auto !important; flex: 1 1 auto !important; min-width: 0 !important; display: block !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-hand .art2 .plate b { font: italic 800 17px/1 'Barlow', sans-serif !important; letter-spacing: 0 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-hand .art2 .gem { position: static !important; inset: auto !important; flex: none !important; min-width: 0 !important; height: auto !important; padding: 0 !important; background: none !important; border-radius: 0 !important; font: 800 12px/1 'Barlow Condensed', sans-serif !important; letter-spacing: .08em !important; color: var(--ak) !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-hand .art2 .gem::after { content: " KI"; }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-hand .art2:not([aria-disabled="true"]):hover { transform: translateX(4px) !important; background: linear-gradient(90deg, color-mix(in srgb, var(--ak) 25%, #0e0c18), rgba(14,12,24,.85)) !important; box-shadow: none !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-hand .art2[aria-disabled="true"] { opacity: .35 !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-hand .art2[aria-disabled="true"] .plate b { color: rgba(255,255,255,.6) !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-hand { grid-template-columns: repeat(2, 270px) !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-hand .art2 { width: 100% !important; min-width: 0 !important; justify-self: stretch !important; aspect-ratio: auto !important; max-height: 44px !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-hand .art2, html body #arena#arena#arena#arena#arena#arena.bx2 .ar-hand .art2.deal, html body #arena#arena#arena#arena#arena#arena.bx2 .ar-hand .art2:focus { outline: 0 !important; box-shadow: 0 6px 14px rgba(0,0,0,.35) !important; border-color: rgba(255,255,255,.08) !important; border-left: 3px solid var(--ak) !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-hand .art2::after { display: none !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-hand .art2 .gem { order: 3 !important; margin-left: auto !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-hand .art2 .gem > :not(b):not(span) { display: none !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-hand .art2 .gem, html body #arena#arena#arena#arena#arena#arena.bx2 .ar-hand .art2 .gem::before { background: none !important; background-image: none !important; filter: none !important; clip-path: none !important; width: auto !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-hand .art2 .gem::before { display: none !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-hand .art2 .gem b { font: 800 13px/1 'Barlow Condensed', sans-serif !important; color: var(--ak) !important }
