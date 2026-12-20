@@ -1,6 +1,7 @@
 // Battle cinematics: character intros, a camera that follows the action, multi-shot ult animations, impact frames.
 import { burst, sfx, shake, aura, pace } from './fx.js'
 import { rar } from './team.js'
+import * as CG from './cinegl.js'
 // only SSR and above get intro and ultimate cinematics
 export const cine = k => ['SSR', 'LR'].includes(rar(k))
 const ART = k => `art/${k}.webp`
@@ -30,11 +31,13 @@ export async function intros(root, S, KITS) {
   if (still()) return
   const sk = skipper(root), has = k => new Promise(r => { const i = new Image(); i.onload = () => r(1); i.onerror = () => r(0); i.src = ART(k) })
   const ok = {}; for (const u of [...S.t[0].u, ...S.t[1].u]) ok[u.k] = await has(u.k)
-  const all = [...S.t[0].u, ...S.t[1].u].filter(u => ok[u.k] && cine(u.k))
+  const all = [...S.t[0].u, ...S.t[1].u].filter(u => ok[u.k] && cine(u.k)); all.forEach(u => CG.prep(u.k))
   const box = layer(root, 'fi', '<div class="fi-bars"></div><div class="fi-shot"></div><div class="fi-hint">CLICK TO SKIP</div>')
   const shot = box.querySelector('.fi-shot')
   for (const u of all) { if (sk.skip) break
     const K = KITS[u.k], I = INTRO[u.k] || { line: '', pose: 'C' }, foe = u.side === 1
+    // SSR: full GPU comic-panel intro; falls back to the CSS version if WebGL is missing
+    if (CG.has(u.k)) { box.style.visibility = 'hidden'; const r = await CG.intro(u.k, K, I.line, foe); box.style.visibility = ''; if (r === 'skip') break; if (r === 'full') continue }
     // SSR signature beat: their quirk fills the screen before they appear
     if (I.sig) { shot.className = `fi-shot on sigpre fi-${u.k}`; shot.style.setProperty('--c', K.c)
       shot.innerHTML = `<div class="sp-fx">${'<i></i>'.repeat(14)}</div><div class="sp-kick"><span>${I.kick}</span></div>`
@@ -70,6 +73,7 @@ export function ring(x, y, c = '#fff', size = 1) { const r = document.createElem
 export async function ultScene(root, e, KITS) {
   const K = KITS[e.u], T = e.team ? KITS[e.team] : null, foe = e.side === 1
   if (still() || (!cine(e.u) && !e.team)) return
+  if (!T && CG.has(e.u)) { const r = await CG.ult(e.u, K, e.n, foe); if (r !== false) return }
   const sk = skipper(root), box = layer(root, `fu fu-${e.u} ${foe ? 'foe' : ''}`, `<div class="fu-bar t"></div><div class="fu-bar b"></div><div class="fu-shot"></div><div class="fu-flash"></div>`)
   box.style.setProperty('--c', K.c); const shot = box.querySelector('.fu-shot'), fl = box.querySelector('.fu-flash')
   const flash = (c = '#fff') => { fl.style.background = c; fl.classList.remove('on'); void fl.offsetWidth; fl.classList.add('on') }

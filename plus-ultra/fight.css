@@ -596,3 +596,29 @@
 @keyframes spSlash { to { translate: 200vw 0 } }
 .fi-shot .sp-fx i:nth-child(1){--x:8;--y:10;--r:-14deg;animation-delay:-.05s} .fi-shot .sp-fx i:nth-child(2){--x:18;--y:70;--r:9deg;animation-delay:-.2s} .fi-shot .sp-fx i:nth-child(3){--x:27;--y:35;--r:-6deg;animation-delay:-.33s} .fi-shot .sp-fx i:nth-child(4){--x:36;--y:85;--r:15deg;animation-delay:-.11s} .fi-shot .sp-fx i:nth-child(5){--x:45;--y:20;--r:-11deg;animation-delay:-.4s} .fi-shot .sp-fx i:nth-child(6){--x:54;--y:55;--r:7deg;animation-delay:-.17s} .fi-shot .sp-fx i:nth-child(7){--x:63;--y:5;--r:-17deg;animation-delay:-.28s} .fi-shot .sp-fx i:nth-child(8){--x:71;--y:45;--r:12deg;animation-delay:-.07s} .fi-shot .sp-fx i:nth-child(9){--x:79;--y:80;--r:-8deg;animation-delay:-.36s} .fi-shot .sp-fx i:nth-child(10){--x:87;--y:25;--r:16deg;animation-delay:-.22s} .fi-shot .sp-fx i:nth-child(11){--x:94;--y:62;--r:-13deg;animation-delay:-.14s} .fi-shot .sp-fx i:nth-child(12){--x:12;--y:48;--r:10deg;animation-delay:-.31s} .fi-shot .sp-fx i:nth-child(13){--x:58;--y:92;--r:-5deg;animation-delay:-.09s} .fi-shot .sp-fx i:nth-child(14){--x:83;--y:12;--r:14deg;animation-delay:-.25s}
 body.lite .fi-shot .sp-fx i:nth-child(n+6) { display: none }
+/* ===== GPU comic cinematics (cinegl.js) ===== */
+.cg{position:fixed;inset:0;z-index:9000;overflow:hidden;cursor:pointer;font-family:'Bebas Neue','Anton',Impact,sans-serif;transition:opacity .2s}
+.cg.out{opacity:0}
+.cg-cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cg-lt{position:relative;display:inline-block;color:#fff;-webkit-text-stroke:3px #0a0612;paint-order:stroke fill;text-shadow:6px 6px 0 var(--c1),10px 10px 0 #0a0612;letter-spacing:.02em;line-height:.9}
+.cg-kick{position:absolute;left:4vw;top:7vh;font:900 clamp(1rem,2.2vw,1.8rem)/1 'Barlow Condensed',sans-serif;letter-spacing:.3em;color:#0a0612;background:var(--c2);padding:.45em 1em .4em;transform:skewX(-14deg) translateX(-130%);transition:transform .35s cubic-bezier(.2,1.4,.4,1);box-shadow:6px 6px 0 #0a0612}
+.cg.q-kick .cg-kick{transform:skewX(-14deg) translateX(0)}
+.cg-name{position:absolute;left:5vw;bottom:13vh;max-width:46vw;opacity:0;transform:translateX(-8vw) skewX(-8deg)}
+.cg.q-name .cg-name{opacity:1;transform:none;transition:all .4s cubic-bezier(.15,1.5,.35,1)}
+.cg-name small{display:block;font:800 clamp(.8rem,1.3vw,1.1rem)/1 'Barlow Condensed',sans-serif;letter-spacing:.35em;color:var(--c2);margin-bottom:.4em}
+.cg-name .cg-lt{font-size:clamp(4rem,10vw,9.5rem)}
+.cg-name p{margin:.6em 0 0;font:italic 700 clamp(.9rem,1.5vw,1.25rem)/1.3 'Barlow',sans-serif;color:#fff;background:#0a0612;display:inline-block;padding:.5em .9em;border-left:5px solid var(--c1);max-width:34vw}
+.cg-sfx{position:absolute;right:6vw;top:16vh;transform:rotate(-12deg) scale(0);opacity:0}
+.cg.q-sfx .cg-sfx{opacity:1;transform:rotate(-12deg) scale(1);transition:transform .3s cubic-bezier(.2,2,.4,1)}
+.cg-sfx .cg-lt{font-size:clamp(3rem,8vw,7rem);color:var(--c2);text-shadow:5px 5px 0 #0a0612,0 0 40px var(--c1)}
+.cg-sfx.big{right:auto;left:50%;top:auto;bottom:10vh;transform:translateX(-50%) rotate(-8deg) scale(0)}
+.cg.q-sfx .cg-sfx.big{transform:translateX(-50%) rotate(-8deg) scale(1)}
+.cg-sfx.big .cg-lt{font-size:clamp(4rem,12vw,11rem)}
+.cg-hint{position:absolute;right:2vw;bottom:2vh;font:700 .7rem 'Barlow',sans-serif;letter-spacing:.2em;color:#fff8;font-family:sans-serif}
+.cg-ulttag{position:absolute;left:50%;top:8.5vh;transform:translateX(-50%) scaleX(0);font:900 clamp(.9rem,1.6vw,1.3rem)/1 'Barlow Condensed',sans-serif;letter-spacing:.5em;color:var(--c2);transition:transform .3s}
+.cg.q-tag .cg-ulttag{transform:translateX(-50%) scaleX(1)}
+.cg.q-hit .cg-ulttag{opacity:0}
+.cg-move{position:absolute;right:5vw;top:12vh;text-align:right;opacity:0;transform:translateX(10vw)}
+.cg.q-move .cg-move{opacity:1;transform:none;transition:all .35s cubic-bezier(.15,1.6,.35,1)}
+.cg-move small{display:block;font:800 clamp(.9rem,1.5vw,1.2rem)/1 'Barlow Condensed',sans-serif;letter-spacing:.35em;color:#fff;margin-bottom:.3em}
+.cg-move .cg-lt{font-size:clamp(3.2rem,7.5vw,7rem);max-width:55vw}
