@@ -11,6 +11,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms / pace.v))
 // intro lines are our own words
 export const INTRO = {
   you: { line: 'Number 99. Not for long.', pose: 'R' },
+  allmight: { line: 'It\u2019s fine now. Why? Because I am here!', pose: 'C' },
   mirko: { line: 'Keep up or get out of my way.', pose: 'L' },
   thug1: { line: 'Hit me. Go on. See what happens.', pose: 'L' },
   nomu: { line: '...', pose: 'C', roar: 1 },

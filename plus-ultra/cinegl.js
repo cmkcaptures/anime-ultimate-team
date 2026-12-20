@@ -9,6 +9,7 @@ export const WHO = {
   todoroki: { fx: 1, c1: '#7ac8ff', c2: '#ff6a1a', face: [.4, .2], snd: 'KRRAAK!', kick: 'HALF-COLD HALF-HOT' },
   bakugo:   { fx: 2, c1: '#ff8a1a', c2: '#fff0a0', face: [.6, .27], snd: 'BOOM!!', kick: 'EXPLOSION' },
   endeavor: { fx: 3, c1: '#ff5a10', c2: '#ffd040', face: [.5, .3], snd: 'FWOOSH!', kick: 'THE NUMBER ONE' },
+  allmight: { fx: 5, c1: '#ffd60a', c2: '#4aa8ff', face: [.5, .25], snd: 'SMAAASH!!', kick: 'THE SYMBOL OF PEACE' },
   hawks:    { fx: 4, c1: '#ff3a2a', c2: '#ffd0a0', face: [.62, .2], snd: 'SHHK!', kick: 'WING HERO' } }
 export const has = k => k in WHO
 export const dbg = { t: null } // design aid: dbg.t = 1.2 freezes every shot at that second
@@ -51,8 +52,11 @@ vec3 quirk(vec2 p,float t,float amt){vec3 c=vec3(0);
     for(int i=0;i<5;i++){float fi=float(i);float ph=fract(t*1.6+fi*.21);vec2 ce=vec2((h1(vec2(fi,floor(t*1.6+fi*.21)))-.5)*W,(h1(vec2(fi+4.,floor(t*1.6+fi*.21)))-.5)*.9);float r=length(p-ce);float ring=S(.03,0.,abs(r-ph*.45))*(1.-ph);float ball=S(ph*.35,0.,r)*(1.-ph)*(.6+fbm(p*9.-t*4.));c+=C1*ring*2.5+mix(C1,C2,ball)*ball*2.;}
   } else if(FX<3.5){ // hellflame rising
     float fl=fbm(vec2(p.x*3.,p.y*2.5-t*2.6))+.3*fbm(vec2(p.x*9.,p.y*7.-t*5.));float h=S(.65,-.55,p.y+fl*.35);c+=mix(C1,C2,pow(fl,2.))*h*2.;
-  } else { // red feathers slicing past
+  } else if(FX<4.5){ // red feathers slicing past
     for(int i=0;i<8;i++){float fi=float(i);vec2 q=p-vec2(fract(t*(1.2+h1(vec2(fi))*1.2)+h1(vec2(fi,2.)))*W*2.-W,(h1(vec2(fi,5.))-.5));q=mat2(.97,.25,-.25,.97)*q;float f=S(.012,0.,abs(q.y)-.02*S(.18,0.,abs(q.x)))*S(.2,.0,abs(q.x));c+=C1*f*2.+C2*f*S(.01,0.,abs(q.y))*.8;}
+  } else { // All Might: storm-force wind, gold and blue power crackle
+    float a=atan(p.y,p.x),r=length(p);float sw=fbm(vec2(a*3.+r*4.-t*3.,r*6.-t*2.));c+=mix(C2,C1,sw)*pow(sw,3.)*2.2*S(1.2,.1,r);
+    c+=C1*step(.8,h1(vec2(floor(a*50.),floor(t*16.))))*S(.25,.9,r)*.8;
   }
   return c*amt;}
 void main(){
@@ -107,6 +111,13 @@ void main(){
         col+=mix(C1,vec3(1.,.95,.8),S(.15,.0,abs(px)))*pil*2.2*(1.-m*.8);
         float sw=fract(atan(p.y,px)*1.6/3.14159+t*1.8-length(p)*2.);col+=C2*S(.9,1.,sw)*S(.9,.1,length(p))*1.2*ez(tt*3.);
         col+=vec3(1.,.6,.2)*step(.985,h1(floor(p*90.)+floor(t*20.)))*2.;// embers
+      }
+      if(FX>4.5){ // All Might: United States of Smash - the punch blows the sky open
+        vec2 q=p-vec2(W*.12,.05);float r=length(q),an=atan(q.y,q.x);
+        for(int i=0;i<4;i++){float fi=float(i);float rr=tt*(1.2+fi*.55)-fi*.08;col+=mix(vec3(1.),fi<2.?C1:C2,fi*.25)*S(.05,0.,abs(r-rr))*exp(-tt*1.6)*2.6*step(0.,rr);}
+        float cl=fbm(vec2(an*2.5,r*3.-tt*5.));float hole=S(tt*1.6,tt*1.6-.35,r);col=mix(col,vec3(.55,.8,1.)*(.7+.5*cl),hole*(1.-m)*.75*S(.3,.6,cl+.3));
+        float up=step(.9,h1(vec2(floor(q.x*140.),floor(q.y*3.-tt*14.))))*S(.5,.1,abs(fract(q.x*140.)-.5));col+=vec3(.8,.9,1.)*up*S(.0,.5,tt)*.6*(1.-m);
+        col+=vec3(1.)*S(.08,.0,abs(an-1.57*sign(an))*r)*exp(-tt*2.)*.0;
       }
       if(FX>3.5){ // Hawks: Fierce Wings - a storm of feathers converges, wing silhouettes, crossing slashes
         for(int i=0;i<22;i++){float fi=float(i);float sp=1.+h1(vec2(fi,7.))*2.;float a0=h1(vec2(fi,1.))*6.283;float r=mix(1.3,.05,fract(tt*sp*.6+h1(vec2(fi,3.))));
