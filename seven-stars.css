@@ -2967,3 +2967,6 @@ body.s7 .ss-squad-page.rv .ss-bench { top: 67vh }
 @media (max-width: 760px) { .bt-grid:has(> .bt-t:nth-child(7)) > .bt-t, .bt-grid:has(> .bt-t:nth-child(7)) > .bt-t:nth-child(-n+2) { grid-column: span 5 } }
 .bt-grid:has(> .bt-t:nth-child(7)) > .bt-t:nth-child(n+3) .bt-tx b { font-size: clamp(22px, 3.4vh, 40px) !important; line-height: .92 }
 .bt-grid:has(> .bt-t:nth-child(7)) > .bt-t:nth-child(n+3) .bt-tx span, .bt-grid:has(> .bt-t:nth-child(7)) > .bt-t:nth-child(n+3) .bt-tx small { white-space: normal }
+/* Dead Zone tabs: visible thin scrollbar so every zone is reachable */
+html body.s7 .dz-tabs { scrollbar-width: thin; scrollbar-color: #f6dc8e66 transparent; padding-bottom: 5px }
+html body.s7 .dz-tabs::-webkit-scrollbar { display: block; height: 4px } html body.s7 .dz-tabs::-webkit-scrollbar-thumb { background: #f6dc8e66; border-radius: 4px }

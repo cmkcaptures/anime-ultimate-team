@@ -1479,6 +1479,7 @@ function deadZone(el) {
     const dmg = st.rules.reduce((n, r) => n + (r[2].dmg || 0), 0)
     X.startBattle({ mode: 'redzone', id: Z.id + ':' + st.n, label: 'Dead Zone · ' + st.name, name: st.name, level: 5, hp: st.hp, atk: +(st.atk * (1 + dmg / 100)).toFixed(3), team, playerTeam: t,
       pveFloor: st.n, pveFinal: st.final, s7arena: 'buu', hitCap: st.cap ?? Z.cap ?? .2, bossId: st.boss, rules: Object.assign({ weakTo: st.weak, weakB: st.weakB, resist: st.resist }, ...st.rules.map(r => r[2])) }) })
+  { const tb = el.querySelector('.dz-tabs'); if (tb) { tb.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { tb.scrollLeft += e.deltaY; e.preventDefault() } }, { passive: false }); tb.querySelector('.ss-btn.y')?.scrollIntoView({ inline: 'center', block: 'nearest' }) } }
   wire(el)
 }
 // ================= CHRONICLE BREAK =================
