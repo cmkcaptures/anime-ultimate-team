@@ -5,6 +5,7 @@ const NEWS = [['BILLBOARD', 'New chart drops in 2 days. Endeavor holds #1.'], ['
 
 let titled = false
 import { sfx } from './fx.js'
+import { account } from './pucloud.js'
 import { freeReady, BANNERS } from './pull.js'
 import { MILES, claimable, daily } from './progress.js'
 import { team as myTeam, owned, need } from './team.js'
@@ -35,7 +36,7 @@ export function home2(app, { go, save }) {
     <header class="h2-top">
       <div class="pp"><span class="rk"><small>RANK</small><b>#${rank}</b></span><span class="who"><b>${name}</b><small>${ptitle} · Agency LV ${alv}</small><i><em style="width:${apc}%"></em></i></span></div>
       <span class="sp"></span>
-      <button class="h2-set" aria-label="Settings">⚙</button><span class="cy"><i class="s">◆</i><b>${(save.gems ?? 3000).toLocaleString()}</b></span>
+      <button class="h2-acc" aria-label="Account">Sign in</button><button class="h2-set" aria-label="Settings">⚙</button><span class="cy"><i class="s">◆</i><b>${(save.gems ?? 3000).toLocaleString()}</b></span>
       <span class="clk"></span>
     </header>
     <div class="h2-logo"><b>PLUS ULTRA</b><span>ROAD TO NUMBER ONE</span></div>
@@ -61,6 +62,7 @@ export function home2(app, { go, save }) {
   ops.forEach((b, i) => { b.onmouseenter = () => f !== i && focus(i); b.onclick = () => { focus(i, true); pick() } })
   $('.h2-info .go', root).onclick = pick
   $('.h2-set', root).onclick = () => { snd(700); go('settings') }
+  $('.h2-acc', root).onclick = () => { snd(700); account() }
   $$('.h2-news .q', root).forEach((q, i) => q.onclick = () => news(i ? 1 : -1))
 
   const title = $('.h2-title', root)

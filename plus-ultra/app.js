@@ -1,6 +1,7 @@
 // Router: preloads the art behind a boot screen, then swaps screens with a short wipe.
 import { battle2 } from './screens2.js'
 import { settings } from './settings.js'
+import { watch as cloudWatch } from './pucloud.js'
 import { music } from './music.js'
 import { home2 } from './home2.js'
 import { agency } from './teamui.js'
@@ -78,6 +79,7 @@ async function boot() {
   await Promise.race([Promise.all(ART.map(load)), new Promise(r => setTimeout(r, 8000))])
   await document.fonts?.ready
   go('home', true) // a refresh always lands on Home
+  cloudWatch()
   if (b) { b.classList.add('out'); setTimeout(() => b.remove(), 600) }
 }
 boot()
