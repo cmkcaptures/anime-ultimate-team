@@ -583,7 +583,7 @@ function squad(el) {
     if (!c) return `<button class="mt-ban empty ${i > 2 ? 'opt' : ''} ${SEL === i ? 'sel' : ''}" data-slot="${i}"><s></s><b>+ ADD FIGHTER</b><small>${i > 2 ? 'LINEUP OPTION' : 'BATTLE SLOT'}</small></button>`
     return `<div class="mt-ban ${i > 2 ? 'opt' : ''} ${i === 0 ? 'ldr' : ''} ${SEL === i ? 'sel' : ''}" data-pick="${i}" style="--k:${TC[c.t] || '#888'}"><s></s>
       <div class="mt-bl"><b>${esc(c.name)}</b><small>${esc(c.ver || '')}</small><span>${RN[rOf(c)]} <em>${X.teamPower([c]).toLocaleString()}</em></span></div>
-      <i class="mt-ba" style="background-image:url('${turl(c.url)}')"></i>
+      <i class="mt-ba" data-nofocus style="background-image:url('${turl(c.url)}');background-position:72% ${Math.round(Math.min(100, (c.fy ?? .22) * 112))}%"></i>
       <span class="mt-role">${i === 0 ? 'LEADER' : esc((c.cls || '').toUpperCase())}</span>${gstrip(c)}<button class="mt-sw" data-slot="${i}" title="Change fighter">⇄</button></div>` }
   el.innerHTML = `${layers('FORMATION', '#2fb8ff')}${topBar('MY TEAM')}
   <div class="mt7" style="--lc:${cur ? TC[cur.t] || '#4fb8ff' : '#4fb8ff'}">

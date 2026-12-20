@@ -494,7 +494,7 @@ button.mt-cell { cursor: pointer; transition: box-shadow .18s, background .18s }
 .mt-ban.sel { background: linear-gradient(90deg, rgba(30,38,60,.98), rgba(14,18,30,.92)) }
 .mt-ban.sel::after { content: ""; position: absolute; inset: 0; clip-path: inherit; box-shadow: inset 0 0 0 2px var(--c), inset 0 0 26px rgba(79,216,255,.35); pointer-events: none }
 .mt-bl { padding-left: 16px; min-width: 0; z-index: 1 } .mt-bl b { display: block; font: 400 18px/1.05 Anton, sans-serif; letter-spacing: .03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis } .mt-bl small { display: block; font: 600 10.5px 'Barlow Condensed', sans-serif; letter-spacing: .1em; color: #9aa3c0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis } .mt-bl span { font-size: 11px; color: #ffd23f } .mt-bl em { font: 400 14px Anton, sans-serif; font-style: normal; color: #fff; margin-left: 4px }
-.mt-ba { height: 100%; background: center 20% / cover; mask: linear-gradient(90deg, transparent, #000 30%, #000 80%, transparent) }
+.mt-ba { height: 100%; background-repeat: no-repeat; background-size: clamp(260px, 46%, 380px) auto; mask: linear-gradient(90deg, transparent 22%, #000 48%, #000 92%, transparent) }
 .mt-role { position: absolute; top: 6px; right: 160px; padding: 1px 8px; background: rgba(0,0,0,.65); font: 400 11px Anton, sans-serif; letter-spacing: .16em; color: #cfd6ee }
 .mt-ban.ldr .mt-role { background: var(--g); color: #3a2a00 }
 .mt-ban .s7g { display: flex; gap: 4px; padding: 0 6px } .mt-ban .s7g-s { width: 36px !important; height: 42px !important }
