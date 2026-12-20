@@ -3000,3 +3000,14 @@ body.s7 #arena .s7main.fire svg { animation: mainFire .6s ease-out }
 @keyframes mainHover { 50% { transform: translateY(-7px) } }
 @keyframes mainSpin { to { transform: rotate(360deg) } }
 @keyframes mainFire { 0% { transform: scale(1); filter: brightness(1) } 40% { transform: scale(1.5); filter: brightness(3) } 100% { transform: scale(1); filter: brightness(1) } }
+
+/* ===== battle: hold a fighter for its kit ===== */
+body.s7 .insp .ikit { margin: 10px 0; max-height: 46vh; overflow-y: auto; padding-right: 6px; font-size: 12.5px; line-height: 1.45; color: rgba(255,255,255,.86) }
+body.s7 .insp .ik-live { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 9px }
+body.s7 .insp .ik-live span { padding: 3px 8px; font-size: 10.5px; letter-spacing: .06em; background: rgba(255,214,120,.12); border: 1px solid rgba(255,214,120,.4); border-radius: 3px; color: #ffd77a }
+body.s7 .insp .ik-n { display: block; font-size: 14px; letter-spacing: .08em; color: #fff; margin-bottom: 5px }
+body.s7 .insp .ikit ul { margin: 0; padding: 0; list-style: none }
+body.s7 .insp .ikit li { padding: 5px 0 5px 10px; border-left: 2px solid rgba(255,255,255,.14); margin-bottom: 4px }
+body.s7 .insp .ikit em, body.s7 .insp .ik-ult em, body.s7 .insp .ik-lead em { display: block; font-style: normal; font-size: 10px; font-weight: 800; letter-spacing: .12em; color: #8fd0ff }
+body.s7 .insp .ik-ult, body.s7 .insp .ik-lead { margin-top: 8px; padding: 7px 10px; background: rgba(255,255,255,.04); border-radius: 3px }
+body.s7 .insp .ik-ult em { color: #ffb05a }

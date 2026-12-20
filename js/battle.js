@@ -4003,7 +4003,7 @@ export function startBattle(stage) {
     bn.dataset.k = bkey; bn.innerHTML = ''
     s.team.forEach((g, i) => {
       if (i === s.active) return
-      const b = document.createElement('button'); b.className = 'bslot' + (g.ko ? ' ko' : ''); b.title = battleName(g); b.append(S7 ? Object.assign(new Image(), { src: g.card.url, alt: g.card.name, draggable: false }) : img(g, 160)); if (S7) b.style.setProperty('--cc', tcol(g.card))
+      const b = document.createElement('button'); b.className = 'bslot' + (g.ko ? ' ko' : ''); b.dataset.hold = side + ':' + i; b.title = battleName(g); b.append(S7 ? Object.assign(new Image(), { src: g.card.url, alt: g.card.name, draggable: false }) : img(g, 160)); if (S7) b.style.setProperty('--cc', tcol(g.card))
       b.append(Object.assign(document.createElement('i'), { style: `width:${g.hp / g.max * 100}%` }))
       if (side === 'you' && g.ko && s.team.some(z => !z.ko && PE(z).zerefRevive && (z.zerefUsed || 0) < 2)) { b.classList.toggle('revive-mark', s.reviveMark === i); b.onclick = () => { s.reviveMark = i; log('Zeref will revive ' + g.card.name + ' with his next Special.'); bn.dataset.k = ''; draw() }; bn.append(b); return }
       if (s.turnPve) {
@@ -4191,6 +4191,24 @@ export function startBattle(stage) {
     m.className = 's7-mu ' + k; m.innerHTML = k === 'adv' ? '<b>▶</b><small>ADVANTAGE</small>' : k === 'dis' ? '<b>◀</b><small>DISADVANTAGE</small>' : '<b>=</b><small>NEUTRAL</small>' }
   function draw() { if (S7) s7Colours(); syncReworkMatchup(B.you, B.ai); hud('ai', B.ai); hud('you', B.you); field('ai', B.ai); field('you', B.you); controls(); bcHud('ai', B.ai); bcHud('you', B.you) }
 
+  function s7KitHtml(f) {
+    const c = f.card, [kn, ...kd] = (c.kit || '').split(' · '), esc = t => String(t).replace(/[&<>]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[m])
+    const k = PE(f).s7k || {}, live = []
+    if (k.gauge) live.push((k.gauge.name || 'GAUGE') + ' ' + Math.round(f.s7g ?? k.gauge.start ?? 0) + '/100')
+    if (f.pe.partners) live.push('ACTIVE: ' + f.pe.partners[Number(!!f.partnerSide)])
+    const side = B.you.team.includes(f) ? B.you : B.ai, ms = k.main && act(side) === f ? s7MainState(side) : null
+    if (k.main) live.push('MAIN: ' + k.main.name + (ms ? (ms.ready ? ' · READY' : ' · ' + ms.left + 'T') : ''))
+    const bf = (f.s7b || []).filter(b => b.t > 0); if (bf.length) live.push('BUFFS: ' + bf.map(b => [b.dmg ? (b.dmg > 0 ? '+' : '') + b.dmg + '% DMG' : '', b.taken ? (b.taken < 0 ? '-' + -b.taken : '+' + b.taken) + '% TAKEN' : '', b.dodge ? '+' + b.dodge + '% DODGE' : ''].filter(Boolean).join(' ') + ' (' + b.t + 'T)').join(' · '))
+    return `<div class="ikit">${live.length ? `<div class="ik-live">${live.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}<b class="ik-n">${esc(kn || c.mv || '')}</b><ul>${kd.map(t => { const m = t.match(/^([A-Z0-9 ()/,'-]+?):\s*(.*)$/); return `<li>${m ? `<em>${esc(m[1])}</em>${esc(m[2])}` : esc(t)}</li>` }).join('')}</ul>${c.ultD ? `<div class="ik-ult"><em>ULTIMATE · ${esc(c.mv || '')}</em>${esc(c.ultD)}</div>` : ''}${c.pas ? `<div class="ik-lead"><em>LEADER</em>${esc(c.pas.d)}</div>` : ''}</div>`
+  }
+  // hold any fighter (field card, bench, HUD box) for its profile
+  { let ht = 0, held = false
+    const who = el => { const hb = el.closest('[data-hold]'); if (hb) { const [sd, i] = hb.dataset.hold.split(':'); return [B[sd].team[+i], sd] }
+      const a = el.closest('.ar-side'), bx = el.closest('.bct-s'); const sd = (a || bx) && ((a || bx).classList.contains('ai') ? 'ai' : 'you'); return sd && (a?.querySelector('.ar-active')?.contains(el) || bx) ? [act(B[sd]), sd] : null }
+    ov.addEventListener('pointerdown', e => { const w = who(e.target); if (!w) return; held = false; clearTimeout(ht); ht = setTimeout(() => { held = true; if (!ov.querySelector('.insp')) inspect(w[0], w[1] === 'you' ? 'you' : 'ai') }, 420) })
+    for (const t of ['pointerup', 'pointerleave', 'pointercancel']) ov.addEventListener(t, () => clearTimeout(ht))
+    ov.addEventListener('click', e => { if (held) { held = false; e.stopPropagation(); e.preventDefault() } }, true)
+    ov.addEventListener('contextmenu', e => { if (who(e.target)) e.preventDefault() }) }
   function inspect(f, side, onSwitch) {
     if (B.busy && !onSwitch) { }
     const o = document.createElement('div'); o.className = 'insp'
@@ -4198,7 +4216,7 @@ export function startBattle(stage) {
     o.innerHTML = `<div class="insp-card"></div><div class="insp-info"><span class="tp" style="--tc:${tcol(f.card)}">${tname(f.card)}</span><h3>${f.card.name}</h3><small>${f.card.ver}</small>
       <div class="ihp"><i style="width:${f.hp / f.max * 100}%"></i><span>${f.hp.toLocaleString()} / ${f.max.toLocaleString()} HP</span></div>
       <div class="ist">${(S7 ? ['PWR', 'SPD', 'ENG', 'TEC', 'DEF', 'IQ'] : ['POWER', 'SPEED', 'ENERGY', 'DEFENCE']).map((k, i) => `<div><span>${k}</span><b>${(S7 ? [f.pwr, f.spd, f.ki, f.tec, f.def, f.iq] : [f.pwr, f.spd, f.en, f.def])[i]}</b></div>`).join('')}</div>
-      <div class="imv"><b>${f.card.mv}</b><p>${(f.card.tx || []).join(' ')}</p></div>${f.card.pas ? `<div class="imp"><b>⚡ ${f.card.pas.n}</b><p>${f.card.pas.d}</p></div>` : ''}
+      ${S7 ? s7KitHtml(f) : `<div class="imv"><b>${f.card.mv}</b><p>${(f.card.tx || []).join(' ')}</p></div>${f.card.pas ? `<div class="imp"><b>⚡ ${f.card.pas.n}</b><p>${f.card.pas.d}</p></div>` : ''}`}
       <div class="imu"><span>STRONG VS <b>${(TYPE[RING[(RING.indexOf(t) + 1) % RING.length]] || {}).en || ''}</b></span><span>WEAK TO <b>${(TYPE[weakTo(t)] || {}).en || ''}</b></span>${foe && f !== foe ? `<em class="${mu > 1 ? 'adv' : mu < 1 ? 'weak' : ''}">${mu > 1 ? 'Advantage vs ' + foe.card.name : mu < 1 ? 'Weak vs ' + foe.card.name : 'Neutral vs ' + foe.card.name}</em>` : ''}</div>
       <div class="ibtn"></div></div>`
     o.querySelector('.insp-card').append(img(f, 520))
