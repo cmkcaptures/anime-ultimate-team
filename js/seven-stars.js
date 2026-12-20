@@ -1192,14 +1192,17 @@ function summon(el) {
   const B = BANNERS[SBAN], F = featOf(B)
   el.innerHTML = `${topBar('SUMMON')}
     <section class="sm5" style="--bc:${B.col}">
-      <div class="sm5-art"><i style="background-image:url('${F[0] ? hurl(F[0].url) : ''}')"></i></div><i class="sm5-shade"></i><i class="sm5-sweep"></i>
+      <div class="sm5-amb" style="background-image:url('${F[0] ? turl(F[0].url) : ''}')"></div>
+      <div class="sm5-art">${F.map((c, k) => `<i data-k="${k}" class="${k ? '' : 'on'}" style="background-image:url('${hurl(c.url)}')"></i>`).join('')}</div><i class="sm5-shade"></i><i class="sm5-sweep"></i>
       <div class="sm5-info"><span class="sm5-tag">${B.tag || 'SUMMON'}</span><h2>${B.name}</h2><p>${B.sub}</p>
-        <div class="sm5-feat">${F.slice(0, 3).map(c => `<div class="sm5-fc">${sCard(c, { w: '100%' })}${B.feat ? '<span>RATE UP</span>' : ''}</div>`).join('')}</div></div>
+        <div class="sm5-who"><small>${B.feat ? 'RATE UP FIGHTERS' : 'TOP FIGHTERS'}</small><div class="sm5-faces">${F.slice(0, 5).map((c, k) => `<button class="sm5-face ${k ? '' : 'on'}" data-k="${k}" style="--cc:${B.col}"><i style="background-image:url('${turl(c.url)}')"></i></button>`).join('')}</div>
+        <div class="sm5-name"><b>${esc(F[0]?.name || '')}</b><small>${esc(F[0]?.ver || '')}</small></div></div></div>
+      <div class="sm5-cardwrap"><div class="sm5-card">${F.map((c, k) => `<div class="sm5-cv ${k ? '' : 'on'}" data-k="${k}">${sCard(c, { w: '100%' })}</div>`).join('')}<i class="sm5-glare"></i></div>${B.feat ? '<span class="sm5-up">RATE UP</span>' : ''}</div>
       <aside class="sm3-pull">
         <div class="sm3-rates">${['X', 'M', 'L', 'R'].filter(r => B.rates[r]).map(r => `<div class="r-${r}"><small>${RNAME[r]}</small><b>${B.rates[r]}%</b></div>`).join('')}</div>
         ${B.feat ? `<div class="sm3-line">Featured fighters take ${B.featRate || 0}% of Super pulls</div>` : ''}
         ${B.guarantee ? '<div class="sm3-line">x10 guarantees a Super or better</div>' : ''}
-        <div class="sm3-pity"><span>PITY</span><b>${pityLeft(B)}</b><small>pulls until a guaranteed featured ${RNAME[pityTop(B)] || ''}${B.stepup ? ` · STEP ${(pityState()['su_' + B.id] || 0) + 1}/10 → ${((pityState()['su_' + B.id] || 0) + 1) % 5 === 0 ? (((pityState()['su_' + B.id] || 0) + 1) % 10 === 0 ? 'SUPREME GUARANTEED' : 'LEGENDARY GUARANTEED') : 'next guarantee on multi ' + (Math.floor((pityState()['su_' + B.id] || 0) / 5) * 5 + 5)}` : ''}${B.ends ? ' · ends in ' + cdown(Date.parse(B.ends) - Date.now()) : ''}</small><i style="--p:${Math.round((1 - pityLeft(B) / PITY_AT[pityTop(B)]) * 100)}%"></i></div>
+        <div class="sm5-balls" title="Pity progress">${Array.from({ length: 7 }, (_, k) => `<i class="${k < Math.floor((1 - pityLeft(B) / PITY_AT[pityTop(B)]) * 7) ? 'lit' : ''}"><b>${'★'.repeat(k + 1)}</b></i>`).join('')}</div><div class="sm3-pity"><span>PITY</span><b>${pityLeft(B)}</b><small>pulls until a guaranteed featured ${RNAME[pityTop(B)] || ''}${B.stepup ? ` · STEP ${(pityState()['su_' + B.id] || 0) + 1}/10 → ${((pityState()['su_' + B.id] || 0) + 1) % 5 === 0 ? (((pityState()['su_' + B.id] || 0) + 1) % 10 === 0 ? 'SUPREME GUARANTEED' : 'LEGENDARY GUARANTEED') : 'next guarantee on multi ' + (Math.floor((pityState()['su_' + B.id] || 0) / 5) * 5 + 5)}` : ''}${B.ends ? ' · ends in ' + cdown(Date.parse(B.ends) - Date.now()) : ''}</small><i style="--p:${Math.round((1 - pityLeft(B) / PITY_AT[pityTop(B)]) * 100)}%"></i></div>
         <button class="sm3-btn x1" data-n="1" ${coins < B.cost ? 'disabled' : ''}><b>SUMMON x1</b><small>${B.cost.toLocaleString()} COINS</small></button>
         <button class="sm3-btn x10" data-n="10" ${coins < cost10(B) ? 'disabled' : ''}><b>SUMMON x10</b><small>${cost10(B).toLocaleString()} COINS · 10% OFF</small></button>
         ${freeReady() ? `<button class="sm3-free" data-free>FREE SUMMON · ${ST7().free.charges} READY</button>` : '<div class="sm3-line dim">Free summon every 12 hours</div>'}
@@ -1211,6 +1214,14 @@ function summon(el) {
   el.querySelectorAll('[data-ban]').forEach(t => t.onclick = () => { SBAN = +t.dataset.ban; X.rerender() })
   el.querySelectorAll('[data-n]').forEach(bt => bt.onclick = () => pull(B, +bt.dataset.n, false))
   const fb = el.querySelector('[data-free]'); if (fb) fb.onclick = () => pull(BANNERS[0], 1, true)
+  const faces = [...el.querySelectorAll('.sm5-face')], arts = [...el.querySelectorAll('.sm5-art i')], cvs = [...el.querySelectorAll('.sm5-cv')], nm = el.querySelector('.sm5-name'), sw = el.querySelector('.sm5-sweep'), amb = el.querySelector('.sm5-amb')
+  const pick = k => { faces.forEach((x, j) => x.classList.toggle('on', j === k)); arts.forEach((x, j) => x.classList.toggle('on', j === k)); cvs.forEach((x, j) => x.classList.toggle('on', j === k))
+    nm.innerHTML = '<b>' + esc(F[k].name) + '</b><small>' + esc(F[k].ver || '') + '</small>'; amb.style.backgroundImage = "url('" + turl(F[k].url) + "')"; sw.style.animation = 'none'; void sw.offsetWidth; sw.style.animation = '' }
+  faces.forEach((x, k) => { x.onmouseenter = () => pick(k); x.onclick = () => pick(k) })
+  const cw = el.querySelector('.sm5-cardwrap'), cd = el.querySelector('.sm5-card')
+  if (cw) { cw.onmousemove = ev => { const r = cw.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width - .5, y = (ev.clientY - r.top) / r.height - .5; cd.style.transform = `rotateY(${x * 22}deg) rotateX(${-y * 16}deg) scale(1.03)`; cd.style.setProperty('--gx', (x + .5) * 100 + '%'); cd.style.setProperty('--gy', (y + .5) * 100 + '%') }; cw.onmouseleave = () => cd.style.transform = '' }
+  el.onmousemove = ev => { el.style.setProperty('--px', (ev.clientX / innerWidth - .5).toFixed(3)); el.style.setProperty('--py', (ev.clientY / innerHeight - .5).toFixed(3)) }
+  el.querySelectorAll('.sm5-tab').forEach(t => { const b = BANNERS[+t.dataset.ban], f0 = featOf(b)[0]; t.onmouseenter = () => { if (f0 && +t.dataset.ban !== SBAN) { amb.style.backgroundImage = "url('" + turl(f0.url) + "')"; el.classList.add('peek') } }; t.onmouseleave = () => { el.classList.remove('peek'); amb.style.backgroundImage = "url('" + turl(F[cvs.findIndex(c => c.classList.contains('on'))].url) + "')" } })
   wire(el)
 }
 // Shop: six fighters a day, same for everyone on that date, bought outright for coins.

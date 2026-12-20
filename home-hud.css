@@ -172,3 +172,41 @@ html body .sm5p .sm3-btn { background-image: none !important }
 .sm5-tabs { bottom: 6px !important } .sm5-tab { padding: 10px 14px !important; flex-basis: 220px !important }
 .sm5-tab b, .sm5-tab small { text-shadow: 0 2px 6px #000 }
 .sm5-fc { width: clamp(130px, 24vh, 200px) !important }
+/* ===== summon v6: interactive ===== */
+.sm5-amb { position: absolute; inset: -40px; background: center / cover no-repeat; filter: blur(34px) brightness(.38) saturate(1.3); transition: background-image .4s; opacity: .9 }
+.sm5p.peek .sm5-art { opacity: .25; transition: opacity .3s }
+.sm5-art { left: 22% !important; right: 12% !important; transform: translate(calc(var(--px, 0) * -22px), calc(var(--py, 0) * -12px)); transition: transform .3s ease-out, opacity .3s }
+.sm5-art i { opacity: 0; transform: scale(1.06) translateX(30px); transition: opacity .5s, transform .9s cubic-bezier(.2,.8,.2,1) }
+.sm5-art i.on { opacity: 1; transform: none }
+.sm5-shade { background: linear-gradient(90deg, rgba(5,4,9,.95) 0%, rgba(5,4,9,.7) 28%, transparent 52%, transparent 66%, rgba(5,4,9,.7) 82%, rgba(5,4,9,.9)), linear-gradient(to top, rgba(5,4,9,.95), transparent 30%), linear-gradient(to bottom, rgba(5,4,9,.6), transparent 18%) !important }
+.sm5-feat { display: none !important }
+.sm5-who { margin-top: 22px; display: flex; flex-direction: column; gap: 10px }
+.sm5-who > small { font: 700 11px 'Barlow Condensed', sans-serif; letter-spacing: .26em; color: var(--bc) }
+.sm5-faces { display: flex; gap: 14px }
+.sm5-face { width: 74px; height: 74px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; background: #0d0b16; box-shadow: 0 0 0 2px #07060d, 0 0 0 4px rgba(255,255,255,.18), 0 8px 18px rgba(0,0,0,.6); overflow: hidden; transition: transform .18s, box-shadow .18s; filter: grayscale(.5) brightness(.75) }
+.sm5-face i { display: block; width: 100%; height: 100%; background: 50% 22% / 190% auto no-repeat }
+.sm5-face:hover { transform: translateY(-4px); filter: none }
+.sm5-face.on { filter: none; transform: translateY(-4px) scale(1.08); box-shadow: 0 0 0 2px #07060d, 0 0 0 4px var(--cc), 0 0 24px var(--cc), 0 8px 18px rgba(0,0,0,.6) }
+.sm5-name { display: flex; flex-direction: column; gap: 2px; animation: h7in .35s }
+.sm5-name b { font: 400 30px/1 Anton, sans-serif; color: #fff; letter-spacing: .02em; text-transform: uppercase; transform: skew(-8deg); transform-origin: left }
+.sm5-name small { font: 600 14px 'Barlow Condensed', sans-serif; letter-spacing: .1em; color: rgba(255,255,255,.6) }
+.sm5-cardwrap { position: absolute; left: 44%; top: 50%; translate: -50% -56%; width: clamp(200px, 34vh, 300px); z-index: 3; perspective: 900px }
+.sm5-card { position: relative; transform-style: preserve-3d; transition: transform .2s ease-out; filter: drop-shadow(0 30px 40px rgba(0,0,0,.7)) drop-shadow(0 0 30px color-mix(in srgb, var(--bc) 40%, transparent)); animation: sm5float 4s ease-in-out infinite }
+@keyframes sm5float { 50% { translate: 0 -10px } }
+.sm5-cv { display: none } .sm5-cv.on { display: block; animation: sm5flip .5s cubic-bezier(.2,1,.3,1) }
+@keyframes sm5flip { from { opacity: 0; transform: rotateY(-70deg) scale(.9) } }
+.sm5-glare { position: absolute; inset: 0; pointer-events: none; border-radius: 8px; background: radial-gradient(circle at var(--gx, 50%) var(--gy, 30%), rgba(255,255,255,.28), transparent 45%); mix-blend-mode: overlay; opacity: 0; transition: opacity .2s }
+.sm5-cardwrap:hover .sm5-glare { opacity: 1 }
+.sm5-up { position: absolute; left: 50%; top: -14px; translate: -50% 0; z-index: 4; padding: 3px 12px; background: var(--bc); color: #050409; font: 400 12px Anton, sans-serif; letter-spacing: .16em; transform: skew(-10deg) }
+/* dragon ball pity */
+.sm5-balls { display: flex; justify-content: space-between; padding: 4px 2px }
+.sm5-balls i { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.25) 0 10%, #3a3340 40%, #1a161f); box-shadow: inset 0 -3px 6px rgba(0,0,0,.5); transition: .3s }
+.sm5-balls i b { font: 900 7px/1 sans-serif; color: rgba(255,255,255,.2); letter-spacing: -1px; max-width: 22px; text-align: center; word-break: break-all }
+.sm5-balls i.lit { background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.7) 0 10%, #ffb02e 38%, #d86400); box-shadow: 0 0 14px #ff9a2e, inset 0 -3px 6px rgba(120,40,0,.5); animation: sm5ball 2.4s ease-in-out infinite }
+.sm5-balls i.lit b { color: #c8160a }
+.sm5-balls i.lit:nth-child(2n) { animation-delay: .3s }
+@keyframes sm5ball { 50% { box-shadow: 0 0 22px #ffb02e, inset 0 -3px 6px rgba(120,40,0,.5) } }
+html body .sm5p .sm3-btn.x10 { animation: sm5x10 2s ease-in-out infinite }
+@keyframes sm5x10 { 50% { box-shadow: 0 0 46px color-mix(in srgb, var(--bc) 70%, transparent) } }
+html.s7-lite .sm5-card, html.s7-lite .sm5-balls i.lit, html.s7-lite .sm3-btn.x10 { animation: none !important }
+.sm5-cardwrap { left: 54% !important } .sm5-info p { max-width: 400px }
