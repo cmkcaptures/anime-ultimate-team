@@ -74,7 +74,7 @@ async function splash(o, g, stopped) { const K = KITS[g.k], lr = g.r === 'LR', s
 // One For All-style warp: colour streaks rush out of a star, speed builds, an X flare blooms, a quiet line, then white-out.
 const PAL = ['#5ff0ff', '#3dffb0', '#7a6bff', '#c86bff', '#ff4fd8', '#4f9dff', '#ff3a5c']
 async function warp(o, lr, stopped) {
-  const W = innerWidth, H = innerHeight, cv = document.createElement('canvas'), dpr = Math.min(2, devicePixelRatio || 1)
+  const W = innerWidth, H = innerHeight, cv = document.createElement('canvas'), dpr = 1
   cv.className = 'cs-warp'; cv.width = W * dpr; cv.height = H * dpr; o.append(cv)
   const line = document.createElement('div'); line.className = 'cs-line'
   line.innerHTML = lr ? '<span>This power was passed on to me…</span><span>…and now, I pass it on to you.</span>' : '<span>A hero heard your call.</span>'
@@ -82,13 +82,13 @@ async function warp(o, lr, stopped) {
   const c = cv.getContext('2d'); c.scale(dpr, dpr)
   const cx = W / 2, cy = H / 2, R = Math.hypot(W, H) / 2
   const pal = lr ? PAL : PAL.filter((_, i) => i !== 6)
-  const P = Array.from({ length: 420 }, () => ({ a: Math.random() * 6.283, d: Math.random() * R, v: .4 + Math.random(), w: .4 + Math.random() * 1.6, c: pal[Math.random() * pal.length | 0] }))
+  const P = Array.from({ length: 260 }, () => ({ a: Math.random() * 6.283, d: Math.random() * R, v: .4 + Math.random(), w: .4 + Math.random() * 1.6, c: pal[Math.random() * pal.length | 0] }))
   const T = lr ? 7000 : 4200, t0 = performance.now(); let lastT = t0
   // the "constellation": past holders' lights, flown past one by one
   const NS = lr ? 8 : 4, SC = ['#ff2a2a', '#2a6bff', '#ffd400']
   const STARS = Array.from({ length: NS }, (_, i) => ({ a: i * 2.39996 + .5, t0: T * (.08 + .62 * i / NS), dur: T * .2, c: SC[i % SC.length], hit: 0 }))
   sfx('charge'); setTimeout(() => sfx('charge', .8), T * .45)
-  await new Promise(res => { const f = now => {
+  await new Promise(res => { let fin = false; const end = () => { if (!fin) { fin = true; res() } }; setTimeout(end, T + 1200); const f = now => { if (fin) return
     const t = Math.min(1, (now - t0) / T), dt = Math.min(50, now - lastT) / 16.7; lastT = now
     const sp = 1.2 + 40 * t * t * t, rot = t * .6
     c.globalCompositeOperation = 'source-over'; c.fillStyle = `rgba(4,2,14,${.28 + .25 * (1 - t)})`; c.fillRect(0, 0, W, H)
@@ -122,6 +122,6 @@ async function warp(o, lr, stopped) {
     // white-out at the end
     if (t > .86) { c.globalCompositeOperation = 'source-over'; c.fillStyle = `rgba(255,255,255,${(t - .86) / .14})`; c.fillRect(0, 0, W, H) }
     if (t >= .25) line.classList.add('on'); if (t >= .55) line.classList.add('two')
-    if (t < 1 && !stopped()) requestAnimationFrame(f); else res() }; requestAnimationFrame(f) })
+    if (t < 1 && !stopped()) requestAnimationFrame(f); else end() }; requestAnimationFrame(f) })
   sfx('ult'); line.remove(); cv.classList.add('out'); setTimeout(() => cv.remove(), 700)
 }
