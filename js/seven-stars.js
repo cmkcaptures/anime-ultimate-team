@@ -1185,20 +1185,16 @@ function walkout(c) { return new Promise(res => {
 // Add banners to BANNERS with { feat: [ids], art?: url } and they appear here automatically.
 let SBAN = 0, SROT = null
 function summon(el) {
-  el.classList.add('ss-page', 'ss-summon-page', 'sm2', 'sm3p')
+  el.classList.add('ss-page', 'ss-summon-page', 'sm5p')
   const P0 = pool(), coins = X.P().coins
   const featOf = b => { const f = (b.feat || []).map(byId).filter(Boolean); return (f.length ? f : P0.filter(c => c.r === (b.id === 'premium' ? 'M' : 'L')).slice(0, 4)).map(c => X.eff(c)) }
   syncBanners(); if (SBAN >= BANNERS.length) SBAN = 0
   const B = BANNERS[SBAN], F = featOf(B)
-  el.innerHTML = `${scene('buu', [])}${layers('SUMMON', B.col)}${topBar('SUMMON')}
-    <nav class="sm4-tabs">${BANNERS.map((b, i) => { const f = featOf(b)[0]
-      return `<button class="sm4-tab ${i === SBAN ? 'on' : ''}" data-ban="${i}" style="--bc:${b.col}"><i style="background-image:url('${f ? turl(f.url) : ''}')"></i><b>${b.name}</b><small>${b.tag || b.sub}</small></button>` }).join('')}</nav>
-    <section class="sm4" style="--bc:${B.col}">
-      <div class="sm4-stage">
-        <i class="sm4-bg" style="background-image:url('${F[0] ? hurl(F[0].url) : ''}')"></i><i class="sm4-shade"></i>
-        <header class="sm4-head"><span class="sm3-tag">${B.tag || 'SUMMON'}</span><h2>${B.name}</h2><p>${B.sub}</p></header>
-        <div class="sm4-fan n${Math.min(3, F.length)}">${F.slice(0, 3).map((c, i, A) => `<div class="sm4-fc" style="--i:${i - (A.length - 1) / 2};--n:${A.length}">${sCard(c, { w: '100%' })}${B.feat ? '<span class="sm3-up">RATE UP</span>' : ''}<b>${esc(c.name)}</b><small>${esc(c.ver || '')}</small></div>`).join('')}</div>
-      </div>
+  el.innerHTML = `${topBar('SUMMON')}
+    <section class="sm5" style="--bc:${B.col}">
+      <div class="sm5-art"><i style="background-image:url('${F[0] ? hurl(F[0].url) : ''}')"></i></div><i class="sm5-shade"></i><i class="sm5-sweep"></i>
+      <div class="sm5-info"><span class="sm5-tag">${B.tag || 'SUMMON'}</span><h2>${B.name}</h2><p>${B.sub}</p>
+        <div class="sm5-feat">${F.slice(0, 3).map(c => `<div class="sm5-fc">${sCard(c, { w: '100%' })}${B.feat ? '<span>RATE UP</span>' : ''}</div>`).join('')}</div></div>
       <aside class="sm3-pull">
         <div class="sm3-rates">${['X', 'M', 'L', 'R'].filter(r => B.rates[r]).map(r => `<div class="r-${r}"><small>${RNAME[r]}</small><b>${B.rates[r]}%</b></div>`).join('')}</div>
         ${B.feat ? `<div class="sm3-line">Featured fighters take ${B.featRate || 0}% of Super pulls</div>` : ''}
@@ -1209,6 +1205,8 @@ function summon(el) {
         ${freeReady() ? `<button class="sm3-free" data-free>FREE SUMMON · ${ST7().free.charges} READY</button>` : '<div class="sm3-line dim">Free summon every 12 hours</div>'}
       </aside>
     </section>
+    <nav class="sm5-tabs">${BANNERS.map((b, i) => { const f = featOf(b)[0]
+      return `<button class="sm5-tab ${i === SBAN ? 'on' : ''}" data-ban="${i}" style="--bc:${b.col}"><i style="background-image:url('${f ? turl(f.url) : ''}')"></i><b>${b.name}</b><small>${b.tag || b.sub}</small></button>` }).join('')}</nav>
     <div class="ss-vig"></div>${bottomNav('summon')}`
   el.querySelectorAll('[data-ban]').forEach(t => t.onclick = () => { SBAN = +t.dataset.ban; X.rerender() })
   el.querySelectorAll('[data-n]').forEach(bt => bt.onclick = () => pull(B, +bt.dataset.n, false))
