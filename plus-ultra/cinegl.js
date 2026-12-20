@@ -10,6 +10,8 @@ export const WHO = {
   bakugo:   { fx: 2, c1: '#ff8a1a', c2: '#fff0a0', face: [.6, .27], snd: 'BOOM!!', kick: 'EXPLOSION' },
   endeavor: { fx: 3, c1: '#ff5a10', c2: '#ffd040', face: [.5, .3], snd: 'FWOOSH!', kick: 'THE NUMBER ONE' },
   allmight: { fx: 5, c1: '#ffd60a', c2: '#4aa8ff', face: [.5, .25], snd: 'SMAAASH!!', kick: 'THE SYMBOL OF PEACE' },
+  tokoyami: { fx: 6, c1: '#8a4cff', c2: '#e0c8ff', face: [.52, .27], snd: 'SHRIEK!!', kick: 'DARK SHADOW' },
+  dabi:     { fx: 7, c1: '#3ab4ff', c2: '#e8faff', face: [.44, .3], snd: 'WHOOM!!', kick: 'BLUEFLAME' },
   hawks:    { fx: 4, c1: '#ff3a2a', c2: '#ffd0a0', face: [.62, .2], snd: 'SHHK!', kick: 'WING HERO' } }
 export const has = k => k in WHO
 export const dbg = { t: null } // design aid: dbg.t = 1.2 freezes every shot at that second
@@ -54,9 +56,17 @@ vec3 quirk(vec2 p,float t,float amt){vec3 c=vec3(0);
     float fl=fbm(vec2(p.x*3.,p.y*2.5-t*2.6))+.3*fbm(vec2(p.x*9.,p.y*7.-t*5.));float h=S(.65,-.55,p.y+fl*.35);c+=mix(C1,C2,pow(fl,2.))*h*2.;
   } else if(FX<4.5){ // red feathers slicing past
     for(int i=0;i<8;i++){float fi=float(i);vec2 q=p-vec2(fract(t*(1.2+h1(vec2(fi))*1.2)+h1(vec2(fi,2.)))*W*2.-W,(h1(vec2(fi,5.))-.5));q=mat2(.97,.25,-.25,.97)*q;float f=S(.012,0.,abs(q.y)-.02*S(.18,0.,abs(q.x)))*S(.2,.0,abs(q.x));c+=C1*f*2.+C2*f*S(.01,0.,abs(q.y))*.8;}
-  } else { // All Might: storm-force wind, gold and blue power crackle
+  } else if(FX<5.5){ // All Might: storm-force wind, gold and blue power crackle
     float a=atan(p.y,p.x),r=length(p);float sw=fbm(vec2(a*3.+r*4.-t*3.,r*6.-t*2.));c+=mix(C2,C1,sw)*pow(sw,3.)*2.2*S(1.2,.1,r);
     c+=C1*step(.8,h1(vec2(floor(a*50.),floor(t*16.))))*S(.25,.9,r)*.8;
+  } else if(FX<6.5){ // Dark Shadow: writhing tendrils of shadow with violet rims, a pale eye in the dark
+    for(int i=0;i<7;i++){float fi=float(i);float an=fi*.9+sin(t*.8+fi)*.4;vec2 d=vec2(cos(an),sin(an));float along=dot(p,d),side=dot(p,vec2(-d.y,d.x));
+      float wv=side+sin(along*7.-t*4.+fi*2.)*.06*along;float w=.07*S(1.2,.0,along)*step(0.,along);float ten=S(w,w*.4,abs(wv));
+      c+=C1*S(w*1.6,w,abs(wv))*step(0.,along)*1.4;c-=vec3(.6)*ten;}
+    c+=C1*.35*pow(fbm(p*3.-t*.6),3.)*2.;
+  } else { // Blueflame: cold blue fire licking up, white-hot cores
+    float fl=fbm(vec2(p.x*3.5,p.y*2.6-t*3.2))+.35*fbm(vec2(p.x*10.,p.y*8.-t*6.));float h=S(.7,-.5,p.y+fl*.4);
+    c+=mix(C1*.5,C2,pow(fl,3.)*1.2)*h*1.2;c+=C1*step(.988,h1(floor(p*80.)+floor(t*18.)))*2.;
   }
   return c*amt;}
 void main(){
@@ -111,6 +121,14 @@ void main(){
         col+=mix(C1,vec3(1.,.95,.8),S(.15,.0,abs(px)))*pil*2.2*(1.-m*.8);
         float sw=fract(atan(p.y,px)*1.6/3.14159+t*1.8-length(p)*2.);col+=C2*S(.9,1.,sw)*S(.9,.1,length(p))*1.2*ez(tt*3.);
         col+=vec3(1.,.6,.2)*step(.985,h1(floor(p*90.)+floor(t*20.)))*2.;// embers
+      }
+      if(FX>5.5&&FX<6.5){ // Tokoyami: Black Ankh - a giant shadow claw tears down across the screen
+        vec2 q=p-vec2(.1,.2);for(int i=0;i<3;i++){float fi=float(i);float x=q.x+fi*.16-.16+q.y*.35;float L=S(.0,.4,tt*2.-fi*.15);float cl=S(.035,.0,abs(x))*step(-L*1.6+.6,-q.y)*step(q.y,.6);col=mix(col,vec3(.02,0,.05),cl*.9);col+=C1*S(.06,.03,abs(x))*step(-L*1.6+.6,-q.y)*step(q.y,.6)*1.6;}
+        float eye=S(.03,.0,length((p-vec2(-W*.32,.28))*vec2(1.,2.2))-.02)*ez(tt*3.);col+=vec3(1.,.95,1.)*eye*2.;
+      }
+      if(FX>6.5){ // Dabi: Prominence of Blue - a wall of blue fire sweeps the screen
+        float wall=p.x-(-W+tt*W*2.6);float fl=fbm(vec2(p.y*4.,p.x*2.-t*4.));float f=S(.4,-.1,wall+fl*.3)*(1.-m*.7);col+=mix(C1*.8,C2,S(.0,-.3,wall+fl*.3))*f*.9;
+        col+=C2*S(.03,.0,abs(wall+fl*.3))*1.2;
       }
       if(FX>4.5){ // All Might: United States of Smash - the punch blows the sky open
         vec2 q=p-vec2(W*.12,.05);float r=length(q),an=atan(q.y,q.x);

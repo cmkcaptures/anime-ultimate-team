@@ -23,7 +23,7 @@ const STYLE = {
   blast: ['#fff3b0', '#ff9a2a', '#ff4a1a'], fire: ['#fff0a0', '#ff6a1a', '#c81a0a'], ice: ['#ffffff', '#9fe6ff', '#3aa8ff'],
   quake: ['#fff6c8', '#ffd60a', '#ff8a10'], kick: ['#ffffff', '#ffe0f0', '#c8a8ff'], punch: ['#ffffff', '#ffd27a', '#ff8a4a'],
   feather: ['#ff6a5a', '#e8362a', '#7a0a0a'], decay: ['#d8d0f0', '#7a6aa8', '#2a2040'], slam: ['#d8c8ff', '#8a5aff', '#3a1a6a'],
-  light: ['#ffffff', '#9ad8ff', '#2a8aff'], wind: ['#ffffff', '#c8f0e8', '#5ad8b0'], ofa: ['#eaffea', '#5aff8a', '#0a8a3a'] }
+  light: ['#ffffff', '#9ad8ff', '#2a8aff'], dark: ['#e0c8ff', '#7a3aff', '#1a0a3a'], cut: ['#ffffff', '#ff8ab0', '#c8104a'], bluefire: ['#e8faff', '#3ab4ff', '#0a3aa8'], grav: ['#ffffff', '#ffc0d8', '#ff6a9a'], wind: ['#ffffff', '#c8f0e8', '#5ad8b0'], ofa: ['#eaffea', '#5aff8a', '#0a8a3a'] }
 export function burst(x, y, fx = 'punch', power = 1) { if (calm) power = Math.min(power, .6)
   const [c1, c2, c3] = STYLE[fx] || STYLE.punch, n = Math.round(22 * power)
   add({ x, y, r: 20, gs: 9 * power, k: 'ring', c: c1, w: 6, dec: .06 }); add({ x, y, r: 30 * power, gs: 4, c: c1, dec: .08 })

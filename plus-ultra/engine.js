@@ -38,6 +38,8 @@ function ok(S, u, w, v) { if (!w) return true
   if (w.strainAbove != null && u.strain < w.strainAbove) return false
   if (w.foeBroken && !(v && v.st.broken)) return false
   if (w.foeMind && !(v && v.st.mind)) return false
+  if (w.foeBurn && !(v && v.st.burn)) return false
+  if (w.foeStun && !(v && v.st.stun)) return false
   if (w.faster && !(v && spd(u) > spd(v))) return false
   if (w.foeLow != null && !(v && v.hp / v.max < w.foeLow)) return false
   if (w.ally && !S.t[u.side].u.some(q => q.k === w.ally && !q.ko)) return false

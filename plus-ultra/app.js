@@ -69,7 +69,7 @@ function go(p, now) {
 addEventListener('hashchange', () => { const p = location.hash.slice(1); if (SCREENS[p]) go(p, true) })
 
 // ---------- boot: preload every card / backdrop image so nothing pops in ----------
-const ART = ['you', 'mirko', 'hawks', 'endeavor', 'allmight', 'deku', 'nomu', 'thug1', 'thug2', 'shigaraki', 'afo', 'afo2', 'amcity', 'amdeku', 'amface', 'kamino', 'ruins', 'deku', 'todoroki', 'bakugo', 'shinso', 'iida', 'midnight', 'deku_pro']
+const ART = ['you', 'mirko', 'hawks', 'endeavor', 'allmight', 'deku', 'nomu', 'thug1', 'thug2', 'shigaraki', 'afo', 'afo2', 'amcity', 'amdeku', 'amface', 'kamino', 'ruins', 'deku', 'todoroki', 'bakugo', 'shinso', 'iida', 'midnight', 'deku_pro', 'tokoyami', 'momo', 'dabi', 'toga', 'uraraka']
 async function boot() {
   const b = $('#boot'), bar = b?.querySelector('i'), pc = b?.querySelector('em'); let done = 0
   const tick = () => { done++; const v = Math.round(done / ART.length * 100); if (bar) bar.style.width = v + '%'; if (pc) pc.textContent = v + '%' }

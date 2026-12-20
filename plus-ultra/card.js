@@ -3,9 +3,9 @@ import { profile } from './profile.js'
 import { KITS } from './kits.js'
 import { rar, lvl, stars, maxLv } from './team.js'
 import { TYPE_NAME } from './engine.js'
-const KJ = { endeavor: '炎', mirko: '兎', hawks: '翼', allmight: '平和', you: '志', deku: '緑', nomu: '脳', shigaraki: '崩', todoroki: '氷炎', bakugo: '爆', iida: '速', shinso: '洗脳' }
+const KJ = { endeavor: '炎', mirko: '兎', hawks: '翼', allmight: '平和', you: '志', deku: '緑', nomu: '脳', shigaraki: '崩', todoroki: '氷炎', bakugo: '爆', iida: '速', shinso: '洗脳', tokoyami: '影', momo: '創', dabi: '蒼炎', toga: '血', uraraka: '浮' }
 const TY = { emitter: '放', transform: '変', mutant: '異' }
-const NO = { allmight: '001', endeavor: '012', hawks: '018', mirko: '047', you: '099', deku: '104', todoroki: '105', bakugo: '106', iida: '107', shinso: '108' }
+const NO = { allmight: '001', endeavor: '012', hawks: '018', mirko: '047', you: '099', deku: '104', todoroki: '105', bakugo: '106', iida: '107', shinso: '108', tokoyami: '109', momo: '110', uraraka: '111', dabi: '201', toga: '202' }
 const short = n => n >= 1000 ? (n / 1000).toFixed(1).replace('.0', '') + 'K' : '' + Math.round(n)
 export function rating(k) { const K = KITS[k]; if (!K) return 0; const s = K.stats, l = lvl(k), st = stars(k)
   if (K.supOnly) return Math.min(99, 95 + st)
