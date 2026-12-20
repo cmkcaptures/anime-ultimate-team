@@ -58,7 +58,7 @@ export async function debutAfter(app, { name, R, done }) {
 
   // 5. Deku
   if (!T.skip) { show('cap', `<div class="cp"><small>MEANWHILE</small><b>MUSUTAFU</b></div>`); sfx('whoosh'); await T.tap(2200) }
-  await talk('deku', 'DEKU', [`Number ${deku}... and that rookie jumped to ${to} on the same night.`, 'Good. I was hoping someone would push me.'], 'L')
+  await talk('deku_pro', 'DEKU', [`Number ${deku}... and that rookie jumped to ${to} on the same night.`, 'Good. I was hoping someone would push me.'], 'L')
   if (!T.skip) { show('cap rival', `<div class="cp"><small>RIVAL</small><b>DEKU</b><p>Chapter 2 is next.</p></div>`); sfx('ult'); await T.tap(3000) }
 
   // 6. XP

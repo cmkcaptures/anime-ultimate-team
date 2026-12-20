@@ -1,5 +1,8 @@
 // Battle cinematics: character intros, a camera that follows the action, multi-shot ult animations, impact frames.
 import { burst, sfx, shake, aura, pace } from './fx.js'
+import { rar } from './team.js'
+// only SSR and above get intro and ultimate cinematics
+export const cine = k => ['SSR', 'LR'].includes(rar(k))
 const ART = k => `art/${k}.webp`
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 const wait = ms => new Promise(r => setTimeout(r, ms / pace.v))
@@ -11,7 +14,11 @@ export const INTRO = {
   hawks: { line: 'Let\u2019s make this quick. I\u2019ve got places to be.', pose: 'R' },
   thug1: { line: 'Hit me. Go on. See what happens.', pose: 'L' },
   nomu: { line: '...', pose: 'C', roar: 1 },
-  thug2: { line: 'Heroes on live TV. Perfect target practice.', pose: 'R' }}
+  thug2: { line: 'Heroes on live TV. Perfect target practice.', pose: 'R' },
+  endeavor: { line: 'Stand aside. This is the Number One\u2019s job.', pose: 'L' },
+  deku: { line: 'I can\u2019t lose. Not here. Not to anyone.', pose: 'R' },
+  todoroki: { line: 'Both sides. I\u2019m done holding back.', pose: 'L' },
+  bakugo: { line: 'I\u2019m gonna win. A complete, total win!', pose: 'R' }}
 
 function layer(root, cls, html) { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; root.append(d); return d }
 
@@ -23,7 +30,7 @@ export async function intros(root, S, KITS) {
   if (still()) return
   const sk = skipper(root), has = k => new Promise(r => { const i = new Image(); i.onload = () => r(1); i.onerror = () => r(0); i.src = ART(k) })
   const ok = {}; for (const u of [...S.t[0].u, ...S.t[1].u]) ok[u.k] = await has(u.k)
-  const all = [...S.t[0].u, ...S.t[1].u].filter(u => ok[u.k])
+  const all = [...S.t[0].u, ...S.t[1].u].filter(u => ok[u.k] && cine(u.k))
   const box = layer(root, 'fi', '<div class="fi-bars"></div><div class="fi-shot"></div><div class="fi-hint">CLICK TO SKIP</div>')
   const shot = box.querySelector('.fi-shot')
   for (const u of all) { if (sk.skip) break
@@ -57,8 +64,8 @@ export function ring(x, y, c = '#fff', size = 1) { const r = document.createElem
 // ult: charge shot → eye/close shot → name slam → impact frame. ~3s, click to speed up
 export async function ultScene(root, e, KITS) {
   const K = KITS[e.u], T = e.team ? KITS[e.team] : null, foe = e.side === 1
-  if (still()) return
-  const sk = skipper(root), box = layer(root, `fu ${foe ? 'foe' : ''}`, `<div class="fu-bar t"></div><div class="fu-bar b"></div><div class="fu-shot"></div><div class="fu-flash"></div>`)
+  if (still() || (!cine(e.u) && !e.team)) return
+  const sk = skipper(root), box = layer(root, `fu fu-${e.u} ${foe ? 'foe' : ''}`, `<div class="fu-bar t"></div><div class="fu-bar b"></div><div class="fu-shot"></div><div class="fu-flash"></div>`)
   box.style.setProperty('--c', K.c); const shot = box.querySelector('.fu-shot'), fl = box.querySelector('.fu-flash')
   const flash = (c = '#fff') => { fl.style.background = c; fl.classList.remove('on'); void fl.offsetWidth; fl.classList.add('on') }
   // 1. charge
@@ -71,7 +78,7 @@ export async function ultScene(root, e, KITS) {
     if (!(await sk.w(800))) {
       // 3. name slam
       flash(K.c); sfx('ult'); shake(box, 1.6)
-      shot.className = 'fu-shot s3'; shot.innerHTML = `<div class="burst"></div><div class="art" style="background-image:url(${ART(e.u)})"></div><div class="nm"><small>${K.name}${T ? ' × ' + T.name : ''}</small><b>${e.n}</b></div>`
+      shot.className = 'fu-shot s3'; shot.innerHTML = `<div class="burst"></div><div class="sig"></div><div class="art" style="background-image:url(${ART(e.u)})"></div><div class="nm"><small>${K.name}${T ? ' × ' + T.name : ''}</small><b>${e.n}</b></div>`
       burst(innerWidth / 2, innerHeight / 2, e.fx, 3)
       await sk.w(1150) } }
   // 4. impact frame

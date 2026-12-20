@@ -54,17 +54,22 @@ const SCREENS = {
   patrol, versus, fight: fightTest,
   debut: () => { stage('red'); debutAfter(app, { name: SAVE().name, R: { g: 'S', pts: 400 }, done: () => go('team') }) } }
 const TRACK = { festival: 'epic', patrol: 'fight', versus: 'fight', fight: 'fight', story: 'epic', debut: 'epic' }
-let off = []
+let off = [], first = true
+// story / cutscene routes get a fixed BACK button (fights have their own pause menu, so it hides during a fight)
+const BACK = { story: 'home', festival: 'story', debut: 'home', fight: 'home' }
+function exitBtn(p) { let b = $('.exitb'); if (!BACK[p]) return b && b.remove()
+  if (!b) { b = document.createElement('button'); b.className = 'exitb'; b.innerHTML = '<span>←</span> BACK'; document.body.append(b) }
+  b.onclick = () => go(p === 'story' && SAVE().ch1done && !$('.sty, .op, .fight') ? 'home' : BACK[p]) }
 function go(p, now) {
   if (!SCREENS[p]) p = 'home'
-  const run = () => { off.forEach(f => f()); off = []; app.classList.remove('in'); void app.offsetWidth; app.classList.add('in'); SCREENS[p](); music(TRACK[p] || 'menu'); if (location.hash.slice(1) !== p) history.replaceState(null, '', '#' + p) }
+  const run = () => { off.forEach(f => f()); off = []; app.classList.remove('in'); void app.offsetWidth; app.classList.add('in'); SCREENS[p](); music(TRACK[p] || 'menu'); if (location.hash.slice(1) !== p) history[first ? 'replaceState' : 'pushState'](null, '', '#' + p); first = false; exitBtn(p) }
   if (now || matchMedia('(prefers-reduced-motion: reduce)').matches) return run()
   const w = $('.wipe'); w.classList.remove('go'); void w.offsetWidth; w.classList.add('go'); setTimeout(run, 280)
 }
 addEventListener('hashchange', () => { const p = location.hash.slice(1); if (SCREENS[p]) go(p, true) })
 
 // ---------- boot: preload every card / backdrop image so nothing pops in ----------
-const ART = ['you', 'mirko', 'hawks', 'endeavor', 'allmight', 'deku', 'nomu', 'thug1', 'thug2', 'shigaraki', 'afo', 'afo2', 'amcity', 'amdeku', 'amface', 'kamino', 'ruins', 'deku', 'todoroki', 'bakugo']
+const ART = ['you', 'mirko', 'hawks', 'endeavor', 'allmight', 'deku', 'nomu', 'thug1', 'thug2', 'shigaraki', 'afo', 'afo2', 'amcity', 'amdeku', 'amface', 'kamino', 'ruins', 'deku', 'todoroki', 'bakugo', 'shinso', 'iida', 'midnight', 'deku_pro']
 async function boot() {
   const b = $('#boot'), bar = b?.querySelector('i'), pc = b?.querySelector('em'); let done = 0
   const tick = () => { done++; const v = Math.round(done / ART.length * 100); if (bar) bar.style.width = v + '%'; if (pc) pc.textContent = v + '%' }

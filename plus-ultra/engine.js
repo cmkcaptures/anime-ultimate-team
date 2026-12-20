@@ -37,6 +37,8 @@ function ok(S, u, w, v) { if (!w) return true
   if (w.pu && !u.pu) return false
   if (w.strainAbove != null && u.strain < w.strainAbove) return false
   if (w.foeBroken && !(v && v.st.broken)) return false
+  if (w.foeMind && !(v && v.st.mind)) return false
+  if (w.faster && !(v && spd(u) > spd(v))) return false
   if (w.foeLow != null && !(v && v.hp / v.max < w.foeLow)) return false
   if (w.ally && !S.t[u.side].u.some(q => q.k === w.ally && !q.ko)) return false
   return true }
@@ -59,6 +61,10 @@ function begin(S, u) {
   if (u.strain >= 100 && !u.pu) drawback(S, u)
   if (u.pu && --u.pu === 0) { u.st.crash = { t: 2 }; u.strain = 0; say(S, 'crash', { u: u.k, side: u.side }) }
   if (u.st.broken || u.st.stun) { say(S, 'skip', { u: u.k, side: u.side, why: u.st.broken ? 'Broken' : 'Stunned' }); delete u.st.broken; delete u.st.stun; if (u.guard <= 0) u.guard = u.gmax; return end(S, u, 1) }
+  // brainwashed: hits one of its own teammates (itself if alone), then the turn ends
+  if (u.st.mind) { delete u.st.mind; const A = alive(S, u.side).filter(q => q !== u), v = A.length ? A[Math.floor(S.rng() * A.length)] : u
+    say(S, 'status', { u: u.k, side: u.side, text: 'BRAINWASHED', good: false }); say(S, 'move', { u: u.k, side: u.side, a: 'attack', n: 'Brainwashed', fx: kit(u).fx, tg: [v.k], ally: 1 })
+    hit(S, u, v, { n: 'Brainwashed', mult: 1.1, gd: 1 }); return end(S, u, 1) }
   say(S, 'turn', { u: u.k, side: u.side })
   if (u.side === 1) { if (S.fair) auto(S); else S.wait = 1 }
 }
@@ -73,7 +79,7 @@ function drawback(S, u) { const D = kit(u).drawback
   u.strain = 60 }
 function tick(u) { for (const k of ['slow', 'weak', 'up', 'erased', 'crash', 'taunt', 'mark']) if (u.st[k] && --u.st[k].t <= 0) delete u.st[k] }
 function end(S, u, skipped) {
-  tick(u); u.av = AV / spd(u); S.last = skipped ? null : u
+  tick(u); u.av = u.again ? 0 : AV / spd(u); delete u.again; S.last = skipped ? null : u
   if (u.side === 1 && !u.ko) plan(S, u)
   const w = [0, 1].find(i => alive(S, i).length === 0)
   if (w != null) { S.over = w === 1 ? 'win' : 'lose'; say(S, 'over', { r: S.over }); return }
@@ -111,7 +117,7 @@ export function act(S, a, tgt = 0) {
   else if (a === 'team') { const p = partner(S, u); p.energy -= 3; u.energy -= 3; S.teams++ }
   else if (!u.pu) u.energy = Math.min(E_MAX, u.energy - (COST[a] || 0) + (a === 'attack' ? 2 : 0))
   else if (a === 'attack') u.energy = Math.min(E_MAX, u.energy + 2)
-  if (!u.pu) u.strain = Math.min(100, u.strain + (STRAIN[a] || 0))
+  if (!u.pu) u.strain = Math.min(100, u.strain + (STRAIN[a] || 0) * (kit(u).strainX || 1))
   let T = M.tgt === 'all' ? alive(S, 1 - u.side) : M.tgt === 'self' ? [u] : M.tgt === 'allies' ? alive(S, u.side) : [O.u[tgt] && !O.u[tgt].ko ? O.u[tgt] : alive(S, 1 - u.side)[0]]
   if (needsTarget(M)) { const tn = alive(S, 1 - u.side).find(q => q.st.taunt); if (tn) T = [tn] }
   say(S, 'move', { u: u.k, side: u.side, a, n: M.n, fx: M.fx || kit(u).fx, tg: T.map(q => q.k), team: a === 'team' ? kit(u).team.with : null })
@@ -165,9 +171,11 @@ function effect(S, u, v, f) { if (v.ko) return
   if (t === 'weak') v.st.weak = { v: f.v, t: f.d || 2 }
   if (t === 'taunt') v.st.taunt = { t: f.d || 2 }
   if (t === 'cool') v.strain = Math.max(0, v.strain - f.v)
+  if (t === 'mind' && (f.ch == null || S.rng() < f.ch)) v.st.mind = 1
+  if (t === 'again') v.again = 1
   if (t === 'energy') v.energy = Math.min(E_MAX, v.energy + f.v)
-  const L = { burn: 'BURN', slow: 'SLOWED', stun: 'STUNNED', erase: 'QUIRK ERASED', push: 'PUSHED BACK', shield: 'SHIELD', heal: 'HEAL', up: `DMG +${Math.round((f.v || 0) * 100)}%`, weak: `DEF DOWN`, taunt: 'TAUNT', cool: 'STRAIN DOWN', energy: '+ENERGY' }[t]
-  if (L && (t !== 'stun' || v.st.stun)) say(S, 'status', { u: v.k, side: v.side, text: L, good: ['shield', 'heal', 'up', 'taunt', 'cool', 'energy'].includes(t) })
+  const L = { burn: 'BURN', slow: 'SLOWED', stun: 'STUNNED', erase: 'QUIRK ERASED', push: 'PUSHED BACK', shield: 'SHIELD', heal: 'HEAL', up: `DMG +${Math.round((f.v || 0) * 100)}%`, weak: `DEF DOWN`, taunt: 'TAUNT', mind: 'BRAINWASHED', again: 'EXTRA TURN', cool: 'STRAIN DOWN', energy: '+ENERGY' }[t]
+  if (L && (t !== 'stun' || v.st.stun) && (t !== 'mind' || v.st.mind)) say(S, 'status', { u: v.k, side: v.side, text: L, good: ['shield', 'heal', 'up', 'taunt', 'cool', 'energy', 'again'].includes(t) })
 }
 
 // ---------- brains ----------

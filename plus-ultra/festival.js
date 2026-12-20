@@ -5,7 +5,7 @@ import { addGems, team as myTeam, mods } from './team.js'
 import { SAVE, store } from './opening.js'
 import { fight } from './fight.js'
 import { stageEl, tapper, xpScreen } from './story.js'
-const BOSS = { r2: { todoroki: { layers: 2, hp: 1.7, m: { atk: 2.4, spd: .3 } } }, fin: { bakugo: { hp: 1.4, m: { atk: .8, spd: .2 } }, todoroki: { hp: 1.4, m: { atk: .8, spd: .2 } } } }
+const BOSS = { shinso: { layers: 2, hp: 2.6, m: { atk: 4, spd: .2 } }, iida: { layers: 2, hp: 2.6, m: { atk: 3.5, spd: .2 } }, todoroki: { layers: 2, hp: 2.3, m: { atk: 2 } }, deku: { layers: 2, hp: 2.3, m: { atk: 2.3 } }, bakugo: { layers: 2, hp: 2.4, m: { atk: 2.3, spd: .3 } } }
 const ART = k => `art/${k}.webp`, wait = ms => new Promise(r => setTimeout(r, ms))
 
 export function festival(app, { go }) {
@@ -25,48 +25,73 @@ export function festival(app, { go }) {
     T.done() }
   const battle = (o) => new Promise(res => { const f = () => { stop = fight(app, { ...o, onQuit: () => { dead = true; go('story') }, onEnd: (win) => win ? res() : f() }) }; f() })
 
+  const MID = (t, side = 'R') => ({ k: 'midnight', who: 'MIDNIGHT', side, t })
+  const sim = async (foe, sub, tip) => { if (dead) return; const T = myTeam()
+    await battle({ mine: T.slice(0, 3).filter(Boolean), foes: [foe], boss: { [foe]: BOSS[foe] }, mods: mods(T), title: 'SPORTS FESTIVAL SIM', sub, bg: 'amcity', tips: [{ text: tip }] }) }
   ;(async () => {
     await scene([
       { cap: 'SIDE STORY', b: 'UA SPORTS FESTIVAL', p: 'Three years ago', s: 'ult', ms: 3200 },
-      { k: 'hawks', side: 'R', t: ['You keep asking how Deku climbs so fast, {n}.', 'Simple. You don\u2019t study the hero. You study the kid he used to be.', 'Got the tape right here. First-year Sports Festival. Grab a seat.'] },
-      { tv: 'deku', b: 'MIDORIYA vs TODOROKI', p: 'Round two of the final tournament. The recommended student against the kid who breaks himself to win.', tick: 'PRESENT MIC ON COMMENTARY · ERASER HEAD ON THE MIC WHETHER HE LIKES IT OR NOT · PRO SCOUTS IN EVERY SEAT · ' },
-      { k: 'todoroki', side: 'R', t: ['I\u2019ll win this using only my mother\u2019s power.', 'I won\u2019t use his fire. Not once. That\u2019s how I prove him wrong.'] },
-      { k: 'deku', side: 'L', t: ['Everyone here is giving it everything they\u2019ve got...', 'And you\u2019re fighting with half your strength?!'] },
-      { k: 'hawks', side: 'R', t: ['Pause it there. Agency sim room is booted up with the match data.', 'Take your team in, {n}. See if you can make Todoroki use that fire.'] },
-      { cap: 'TRAINING SIM', b: 'YOUR TEAM vs TODOROKI', p: 'Recreated from the festival footage.', s: 'ult', ms: 2600 },
+      { k: 'hawks', side: 'R', t: ['You keep asking how those kids climbed so fast, {n}.', 'Don\u2019t study the pros. Study the first-years they used to be.', 'First-year Sports Festival. Every round\u2019s been loaded into the sim room. You\u2019re fighting all of them.'] },
+      { tv: 'midnight', live: 'REPLAY', tag: 'OPENING CEREMONY', b: 'THE FINAL TOURNAMENT', p: 'Sixteen first-years left. One stage. Every pro agency in the country watching.', tick: 'CHIEF REFEREE · MIDNIGHT · COMMENTARY · PRESENT MIC & ERASER HEAD · ' },
+      MID(['Welcome, everyone, to the main event!', 'One on one. Out of bounds or knocked down means you lose. Now show me some youthful passion!']),
+      // ROUND 1: Shinso
+      { cap: 'ROUND 1', b: 'SHINSO', p: 'General Studies. Nobody\u2019s pick.', s: 'whoosh', ms: 2400 },
+      { k: 'shinso', side: 'R', t: ['A quirk like mine doesn\u2019t get you into the hero course. Everyone says so.', 'So go on. Answer me. Say anything at all.'] },
+      MID(['Careful! Whoever answers that boy stops moving on their own. Round one, begin!']),
     ])
-    if (dead) return
-    { const T = myTeam(); await battle({ mine: T.slice(0, 3).filter(Boolean), foes: ['todoroki'], boss: BOSS.r2, mods: mods(T), title: 'SPORTS FESTIVAL SIM', sub: 'Round 2 · Todoroki', bg: 'amcity',
-      tips: [{ text: 'Todoroki is tough while healthy. Break his guard, then push. He fights back hardest when low.' }] }) }
+    await sim('shinso', 'Round 1 · Shinso', 'Brainwashed fighters attack their own team. Keep the pressure on so he can\u2019t set it up.')
     if (dead) return
     await scene([
-      { k: 'deku', side: 'L', t: ['It\u2019s YOUR power, isn\u2019t it?! Not his!'] },
+      { k: 'shinso', side: 'R', t: ['...Fine. You won. Just remember my name.', 'I\u2019m getting into the hero course. One way or another.'] },
+      MID(['What a fighter! Hero course, keep an eye on that one!'], 'L'),
+      // ROUND 2: Iida
+      { cap: 'ROUND 2', b: 'IIDA', p: 'Class 1-A\u2019s representative. Fastest legs in the year.', s: 'whoosh', ms: 2400 },
+      { k: 'iida', side: 'R', t: ['My brother is a pro hero. I won\u2019t embarrass the Iida name!', 'Recipro Burst. You won\u2019t see me coming!'] },
+    ])
+    await sim('iida', 'Round 2 · Iida', 'Iida is fast and can take two turns in a row, but he can\u2019t take a hit. Break his guard.')
+    if (dead) return
+    await scene([
+      { k: 'iida', side: 'R', t: ['Outmatched... I misjudged my engine time. A valuable lesson. Thank you!'] },
+      { k: 'hawks', side: 'L', t: ['Watch this next one closely. This is the match that changed everything for that family.'] },
+      // ROUND 3: Todoroki
+      { cap: 'ROUND 3', b: 'TODOROKI', p: 'Recommended student. Son of Endeavor.', s: 'whoosh', ms: 2400 },
+      { tv: 'todoroki', tag: 'ROUND 3', b: 'HALF-COLD HALF-HOT', p: 'He ended his first match with one wall of ice. He hasn\u2019t used his left side once.', tick: 'MIDORIYA VS TODOROKI WAS THE MATCH OF THE DAY · SCOUTS SAY HE\u2019S A TOP 10 PROSPECT · ' },
+      { k: 'todoroki', side: 'R', t: ['I\u2019ll win using only my mother\u2019s side.', 'I won\u2019t use his fire. That\u2019s how I prove him wrong.'] },
+      { k: 'endeavor', side: 'L', t: ['...'] },
+    ])
+    await sim('todoroki', 'Round 3 · Todoroki', 'Todoroki burns through Strain fast. Drag the fight out and he\u2019ll freeze himself up.')
+    if (dead) return
+    await scene([
+      { k: 'deku', side: 'L', who: 'DEKU (ON TAPE)', t: ['It\u2019s YOUR power, isn\u2019t it?! Not his!'] },
       { cap: 'THE STADIUM GOES QUIET', b: 'FIRE', p: 'For the first time in years, Shoto Todoroki burns.', s: 'big', ms: 3000 },
-      { k: 'endeavor', who: 'ENDEAVOR (ON TAPE)', side: 'R', t: ['Shoto! Finally, you\u2019ve accepted it! Now you can surpass me!'] },
-      { k: 'endeavor', who: 'ENDEAVOR', side: 'R', t: ['...Turn it off, Hawks.', 'I know what I sounded like. I don\u2019t need to hear it again.'] },
-      { k: 'hawks', side: 'L', t: ['Hold on, the kid\u2019s about to learn something. Both of you are, actually.'] },
-      { tv: 'deku', tag: 'RESULT', b: 'MIDORIYA OUT OF BOUNDS', p: 'The explosion threw him out of the ring. Todoroki goes through. Midoriya leaves on a stretcher, smiling.', tick: 'RECOVERY GIRL ON STANDBY · CEMENTOSS REBUILDS THE RING FOR THE SEMI-FINAL · ', ms: 6000 },
-      { k: 'allmight', who: 'ALL MIGHT', side: 'R', t: ['He lost that match, young {n}.', 'But he saved that boy from his father\u2019s shadow. That is the day I knew I chose right.'] },
-      { tv: 'bakugo', b: 'BAKUGO vs TODOROKI', p: 'The final. Bakugo wants a real win. Todoroki still isn\u2019t sure he deserves his fire.', tick: 'GRAND FINAL · FIRST-YEAR STAGE · ' },
-      { k: 'bakugo', side: 'L', t: ['Don\u2019t you dare hold back on me, Half-and-Half!', 'A win you hand me isn\u2019t worth anything! USE IT!'] },
-      { k: 'todoroki', side: 'R', t: ['...I don\u2019t know if I can.'] },
-      { k: 'hawks', side: 'R', t: ['Same deal. Sim room, festival data, both finalists at once this time.', 'Bakugo hits harder every second. Don\u2019t let it drag on.'] },
-      { cap: 'TRAINING SIM', b: 'YOUR TEAM vs THE FINALISTS', p: 'Bakugo and Todoroki, recreated from the final.', s: 'ult', ms: 2600 },
+      { k: 'endeavor', who: 'ENDEAVOR (ON TAPE)', side: 'R', t: ['Shoto! Finally, you\u2019ve accepted it!'] },
+      { k: 'endeavor', side: 'R', t: ['...Skip it, Hawks.', 'I know what I sounded like. I don\u2019t need to hear it again.'] },
+      // ROUND 4: Deku
+      { cap: 'ROUND 4', b: 'DEKU', p: 'The kid who breaks himself to win.', s: 'whoosh', ms: 2400 },
+      { k: 'deku', side: 'R', t: ['Every Smash breaks something. I know.', 'But if I hold back, I\u2019ve already lost!'] },
+      MID(['Recovery Girl, stay close. Begin!'], 'L'),
     ])
-    if (dead) return
-    { const T = myTeam(); await battle({ mine: T.slice(0, 3).filter(Boolean), foes: ['bakugo', 'todoroki'], boss: BOSS.fin, mods: mods(T), title: 'SPORTS FESTIVAL SIM', sub: 'Final · Bakugo & Todoroki', bg: 'amcity',
-      tips: [{ text: 'Bakugo\u2019s blasts grow every hit. Take him down first.' }] }) }
+    await sim('deku', 'Round 4 · Deku', 'Deku hits harder than anyone, but his defence is paper. Hit first, hit hard.')
     if (dead) return
     await scene([
-      { cap: 'THE FINAL', b: 'THE FLAMES GO OUT', p: 'At the last second, Todoroki lets his fire die. Bakugo wins, and hates it.', s: 'big', ms: 3200 },
-      { tv: 'bakugo', tag: 'MEDAL CEREMONY', b: 'BAKUGO WINS THE FESTIVAL', p: 'Chained to the podium. Muzzled. Still screaming that it doesn\u2019t count.', tick: 'GOLD · BAKUGO · SILVER · TODOROKI · BRONZE · TOKOYAMI AND IIDA · ' },
-      { k: 'allmight', who: 'ALL MIGHT', side: 'R', t: ['I hung a gold medal on a boy in chains that day. He wouldn\u2019t look at it.', 'Remember that, {n}. A rank you didn\u2019t earn the hard way is just a number.'] },
-      { k: 'hawks', side: 'L', t: ['So. Deku broke his own arm to wake up a rival. Bakugo refused a win that wasn\u2019t real.', 'That\u2019s who you\u2019re climbing against. Still think the chart is about numbers?'] },
-      { k: 'endeavor', side: 'R', t: ['Enough history. Shoto is still out there getting stronger.', 'So is Deku. Get back to work.'] },
+      { k: 'allmight', who: 'ALL MIGHT', side: 'R', t: ['He lost that day on the real stage, young {n}.', 'But he saved that boy from his father\u2019s shadow. That\u2019s when I knew I chose right.'] },
+      // FINAL: Bakugo
+      { cap: 'THE FINAL', b: 'BAKUGO', p: 'He doesn\u2019t want a win. He wants a total win.', s: 'ult', ms: 2800 },
+      { k: 'bakugo', side: 'R', t: ['Don\u2019t you dare go easy on me!', 'A win you hand me isn\u2019t worth anything. Come at me with EVERYTHING!'] },
+      MID(['The final match of the first-year stage! Begin!'], 'L'),
+    ])
+    await sim('bakugo', 'Final · Bakugo', 'Bakugo\u2019s blasts grow every hit, and his Strain burns fast. Break his guard before he snowballs.')
+    if (dead) return
+    await scene([
+      { tv: 'bakugo', tag: 'MEDAL CEREMONY', b: 'BAKUGO WINS THE FESTIVAL', p: 'On the real stage, Todoroki let his flames die at the last second. Bakugo won and wouldn\u2019t accept it. Chained to the podium, still screaming.', tick: 'GOLD · BAKUGO · SILVER · TODOROKI · BRONZE · TOKOYAMI AND IIDA · ' },
+      MID(['And that\u2019s the first-year stage! What a year, everyone!']),
+      { k: 'allmight', who: 'ALL MIGHT', side: 'R', t: ['I hung a gold medal on a boy in chains. He wouldn\u2019t look at it.', 'A rank you didn\u2019t earn the hard way is just a number, {n}.'] },
+      { k: 'hawks', side: 'L', t: ['Brainwashing, speed, ice and fire, a kid who breaks himself, and one who won\u2019t take a cheap win.', 'Every one of them is out there now. That\u2019s who you\u2019re climbing against.'] },
+      { k: 'endeavor', side: 'R', t: ['Enough history. Get back to work.'] },
     ])
     if (dead) return
-    const g = first ? 1000 : 100; addGems(g); store({ sfDone: 1 })
-    await xpScreen(app, [], { title: 'SIDE STORY CLEARED', btn: 'BACK TO STORY', note: first ? 'UA Sports Festival · +1,000 Gems (first clear)' : 'UA Sports Festival · +100 Gems (replay)' })
+    const g = first ? 1500 : 150; addGems(g); store({ sfDone: 1 })
+    await xpScreen(app, [], { title: 'SIDE STORY CLEARED', btn: 'BACK TO STORY', note: first ? 'UA Sports Festival · +1,500 Gems (first clear)' : 'UA Sports Festival · +150 Gems (replay)' })
     if (!dead) go('story')
   })()
   return () => { dead = true; stop && stop() }
@@ -77,7 +102,7 @@ export function storyHub(app, { go, playMain }) {
   const S = SAVE(), done1 = !!S.ch1done, sf = !!S.sfDone
   const E = [
     { id: 'main', k: 'hawks', kick: 'MAIN STORY', t: done1 ? 'CHAPTER 1 · DEBUT NIGHT' : 'CHAPTER 1 · DEBUT NIGHT', d: done1 ? 'Cleared. Replay your debut any time. Chapter 2 is in the works.' : 'The Billboard Chart is live. You debut at #99.', tag: done1 ? 'CLEARED' : 'START HERE' },
-    { id: 'sf', k: 'deku', kick: 'SIDE STORY', t: 'UA SPORTS FESTIVAL', d: 'Hawks puts the old tape on. Then take your team into the sim against the festival finalists.', tag: !done1 ? 'LOCKED' : sf ? 'CLEARED' : 'NEW · 1,000 GEMS', lock: !done1 },
+    { id: 'sf', k: 'deku', kick: 'SIDE STORY', t: 'UA SPORTS FESTIVAL', d: 'Hawks loads the first-year tournament into the sim. Five rounds, Shinso to Bakugo, with your team.', tag: !done1 ? 'LOCKED' : sf ? 'CLEARED' : 'NEW · 1,500 GEMS', lock: !done1 },
   ]
   app.innerHTML = `<div class="hq sh"><header class="h2-top"><button class="s2-back"><kbd>ESC</kbd>BACK</button><div class="s2-ttl"><b>STORY</b><small>Main story and side stories</small></div><span class="sp"></span></header>
     <section class="sh-l">${E.map((e, i) => `<button class="sh-e ${e.lock ? 'lock' : ''}" data-id="${e.id}" style="--i:${i};--c:${KITS[e.k].c}"><span class="pic" style="background-image:url(art/${e.k}.webp)"></span>

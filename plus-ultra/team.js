@@ -6,7 +6,7 @@ import { track } from './progress.js'
 
 export const MAXLV = 50
 // fixed card rarity (chosen by Mickel). Higher rarity = higher level cap + base stat boost
-export const RARITY = { allmight: 'LR', endeavor: 'SSR', hawks: 'SSR', mirko: 'SR' }
+export const RARITY = { allmight: 'LR', endeavor: 'SSR', hawks: 'SSR', mirko: 'SR', deku: 'SSR', todoroki: 'SSR', bakugo: 'SSR', shinso: 'SR', iida: 'SR' }
 export const RLAB = { SR: 'SR', SSR: 'SSR', LR: 'LEGEND' }
 const CAPS = { SR: 30, SSR: 40, LR: 50 }, BOOST = { SR: 0, SSR: .05, LR: .1 }
 export const rar = k => RARITY[k] || ''

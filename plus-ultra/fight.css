@@ -551,3 +551,18 @@
 .f-pop.good, .f-pop.bad { font: 800 .8rem var(--ui); letter-spacing: .14em; text-transform: uppercase; padding: 3px 10px; background: rgba(8,7,16,.85); border-left: 2px solid currentColor; text-shadow: none }
 /* defeat: two buttons side by side */
 .fe-go.alt { background: rgba(255,255,255,.08); color: #fff; border: 1px solid rgba(255,255,255,.2) }
+/* ===== SSR signature ult layers (only SSRs reach ultScene) ===== */
+.fu .sig { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen }
+.fu-deku .sig { background: repeating-linear-gradient(115deg, transparent 0 46px, rgba(80,255,140,.55) 47px 49px, transparent 50px 120px), radial-gradient(circle at 50% 55%, rgba(60,255,120,.45), transparent 55%); animation: sigZap .12s steps(2) infinite }
+.fu-deku .fu-shot .art { filter: drop-shadow(0 0 30px #2fd15a) saturate(1.3) }
+.fu-todoroki .sig { background: linear-gradient(90deg, rgba(140,220,255,.55), rgba(140,220,255,.1) 48%, rgba(255,110,30,.1) 52%, rgba(255,90,20,.6)); animation: sigPulse .5s ease-in-out infinite alternate }
+.fu-todoroki .sig::after { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 4px; background: #fff; box-shadow: 0 0 30px 8px #fff; transform: translateX(-50%) }
+.fu-bakugo .sig { background: repeating-radial-gradient(circle at 50% 55%, transparent 0 60px, rgba(255,150,40,.5) 62px 70px, transparent 72px 140px); animation: sigBoom .35s ease-out infinite }
+.fu-bakugo .fu-shot .art { filter: drop-shadow(0 0 30px #ff8a1a) contrast(1.15) }
+.fu-endeavor .sig { background: radial-gradient(ellipse at 50% 100%, rgba(255,120,20,.7), transparent 60%), repeating-linear-gradient(0deg, transparent 0 30px, rgba(255,80,10,.25) 31px 34px); animation: sigRise .6s linear infinite }
+.fu-hawks .sig { background: repeating-linear-gradient(160deg, transparent 0 60px, rgba(255,60,40,.55) 61px 66px, transparent 67px 150px); animation: sigSlash .4s linear infinite }
+@keyframes sigZap { 50% { opacity: .4; transform: translateX(6px) } }
+@keyframes sigPulse { to { opacity: .55 } }
+@keyframes sigBoom { from { transform: scale(.6); opacity: 1 } to { transform: scale(1.4); opacity: .2 } }
+@keyframes sigRise { to { background-position: 0 0, 0 -34px } }
+@keyframes sigSlash { to { background-position: 150px 0 } }
