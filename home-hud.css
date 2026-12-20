@@ -220,3 +220,50 @@ html.s7-lite .sm5-card, html.s7-lite .sm5-balls i.lit, html.s7-lite .sm3-btn.x10
 .k2 li { padding: 2px 8px; background: rgba(255,255,255,.07); font: 600 13px/1.35 'Barlow Condensed', sans-serif; letter-spacing: .03em; color: #e8e6f0 }
 .k2-al { --kc: #8fd3ff } .k2-en { --kc: #5dff9c } .k2-eh { --kc: #ff9a3d } .k2-op { --kc: #ff5a7a } .k2-sp { --kc: #ffd23f; background: linear-gradient(90deg, rgba(255,210,63,.14), transparent) }
 .k2-sp li { background: rgba(255,210,63,.16); color: #fff2c2 }
+/* ===== My Cards (cx) ===== */
+html body .page.cx { background: radial-gradient(70% 80% at 80% 30%, #1b1233, #07060c 70%) !important }
+.cx .ss-amb .am-word, .cx .ss-vig, .cx .ss-tick { display: none !important }
+.cx-top { display: flex; align-items: center; gap: 14px; margin-bottom: 10px }
+.cx-count { display: flex; align-items: baseline; gap: 8px; padding-right: 16px; border-right: 1px solid rgba(255,255,255,.1) }
+.cx-count b { font: 400 44px/1 Anton, sans-serif; color: #ffcf3a; transform: skew(-8deg) }
+.cx-count small { font: 700 12px 'Barlow Condensed', sans-serif; letter-spacing: .24em; color: rgba(255,255,255,.55) }
+.cx-tabs { display: flex; gap: 2px }
+.cx-tabs button { position: relative; padding: 10px 14px; border: 0; background: none; color: rgba(255,255,255,.5); font: 400 16px Anton, sans-serif; letter-spacing: .08em; cursor: pointer; transition: color .15s }
+.cx-tabs button::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 2px; height: 3px; background: #ffcf3a; transform: scaleX(0); transition: transform .2s }
+.cx-tabs button:hover { color: #fff } .cx-tabs button.on { color: #fff } .cx-tabs button.on::after { transform: none; box-shadow: 0 0 10px #ffcf3a }
+.cx-search { flex: 1; min-width: 160px; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); transition: border-color .15s, background .15s }
+.cx-search:focus-within { border-color: #ffcf3a; background: rgba(255,207,58,.06) }
+.cx-search svg { width: 16px; height: 16px; color: rgba(255,255,255,.5); flex: none }
+.cx-search input { flex: 1; min-width: 0; height: 100%; border: 0 !important; outline: 0; background: none !important; color: #fff; font: 600 15px Inter, sans-serif; padding: 0 !important; box-shadow: none !important }
+.cx-sel { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 4px 0 12px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); cursor: pointer }
+.cx-sel small { font: 700 10px 'Barlow Condensed', sans-serif; letter-spacing: .2em; color: rgba(255,255,255,.45) }
+.cx-sel select { height: 100%; border: 0; outline: 0; background: transparent; color: #fff; font: 400 15px Anton, sans-serif; letter-spacing: .04em; cursor: pointer; padding-right: 6px; max-width: 170px }
+.cx-sel select option { background: #12101c; color: #fff; font-family: Inter, sans-serif }
+.cx-filters { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,.08) }
+.cx-rar { display: flex; gap: 6px }
+.cx-rar button { display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.03); color: rgba(255,255,255,.7); font: 400 13px Anton, sans-serif; letter-spacing: .08em; cursor: pointer; transition: .15s; --rc: #fff }
+.cx-rar button i { font-style: normal; font: 700 11px 'Barlow Condensed', sans-serif; padding: 1px 6px; background: rgba(255,255,255,.1); color: rgba(255,255,255,.75) }
+.cx-rar .r-X { --rc: #ff3a5a } .cx-rar .r-M { --rc: #ff7ae0 } .cx-rar .r-L { --rc: #ffcf3a } .cx-rar .r-R { --rc: #8fd3ff } .cx-rar .r-ALL { --rc: #fff }
+.cx-rar button:hover { border-color: var(--rc); color: #fff }
+.cx-rar button.on { background: var(--rc); border-color: var(--rc); color: #07060c } .cx-rar button.on i { background: rgba(0,0,0,.2); color: #07060c }
+.cx-rar button.nil { opacity: .35 }
+.cx-col { display: flex; gap: 6px; padding: 0 6px; border-left: 1px solid rgba(255,255,255,.1); border-right: 1px solid rgba(255,255,255,.1) }
+.cx-col button { width: 24px; height: 24px; border-radius: 50%; border: 0; cursor: pointer; box-shadow: 0 0 0 2px #07060c, 0 0 0 3px rgba(255,255,255,.15); transition: transform .15s, box-shadow .15s }
+.cx-col .c-red { background: #ff3b3b } .cx-col .c-yellow { background: #ffd23a } .cx-col .c-purple { background: #a35bff } .cx-col .c-green { background: #2fd36b } .cx-col .c-blue { background: #2f9bff }
+.cx-col .c-all { background: conic-gradient(#ff3b3b, #ffd23a, #2fd36b, #2f9bff, #a35bff, #ff3b3b) }
+.cx-col button:hover { transform: scale(1.15) } .cx-col button.on { transform: scale(1.15); box-shadow: 0 0 0 2px #07060c, 0 0 0 4px #fff, 0 0 12px rgba(255,255,255,.4) }
+.cx-clear { height: 34px; padding: 0 12px; border: 1px solid rgba(255,90,122,.5); background: rgba(255,90,122,.1); color: #ff8aa2; font: 400 12px Anton, sans-serif; letter-spacing: .12em; cursor: pointer }
+/* grid */
+html body .cx .ssf-grid:not(.ssf-alt) > .sc { transition: transform .18s cubic-bezier(.2,1.2,.4,1), filter .18s !important; cursor: pointer }
+html body .cx .ssf-grid:not(.ssf-alt) > .sc:hover { transform: translateY(-6px) scale(1.03) !important; filter: brightness(1.1) drop-shadow(0 14px 20px rgba(0,0,0,.6)) }
+html body .cx .ssf-grid:not(.ssf-alt) > .sc.sel { transform: translateY(-6px) scale(1.03) !important; filter: drop-shadow(0 0 14px rgba(255,207,58,.7)) drop-shadow(0 14px 20px rgba(0,0,0,.6)) }
+html body .cx .ssf-grid:not(.ssf-alt) > .sc.unowned { filter: grayscale(.85) brightness(.6) }
+/* detail panel */
+html body .cx .ssf-stage { background: linear-gradient(180deg, rgba(14,12,24,.94), rgba(8,7,14,.96)) !important; border: 1px solid rgba(255,255,255,.08) !important; border-top: 3px solid #ffcf3a !important; border-radius: 0 !important; box-shadow: 0 20px 50px rgba(0,0,0,.55) !important; backdrop-filter: blur(12px) }
+
+.cx-sel select { background-color: transparent !important; -webkit-appearance: none; appearance: none; padding-right: 22px; background-image: linear-gradient(45deg, transparent 50%, #ffcf3a 50%), linear-gradient(135deg, #ffcf3a 50%, transparent 50%) !important; background-position: right 10px center, right 5px center !important; background-size: 5px 5px !important; background-repeat: no-repeat !important }
+.cx-filters { gap: 8px }
+html body .cx .cx-sel select { background: none !important; border: 0 !important; box-shadow: none !important; color: #fff !important; -webkit-appearance: none !important; appearance: none !important; padding: 0 22px 0 0 !important; border-radius: 0 !important }
+.cx-sel { position: relative } .cx-sel::after { content: "▾"; position: absolute; right: 10px; top: 50%; translate: 0 -50%; color: #ffcf3a; font-size: 12px; pointer-events: none }
+.cx-sel:hover { border-color: rgba(255,207,58,.5) }
+html body .cx .cx-search input.ssf-search { background: none !important; border: 0 !important; box-shadow: none !important; width: 100% !important; height: 100% !important; margin: 0 !important; padding: 0 !important; color: #fff !important }

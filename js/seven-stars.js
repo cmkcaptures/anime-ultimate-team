@@ -667,26 +667,34 @@ function fighters(el) {
     : (y.ovr || 0) - (x.ovr || 0) || x.name.localeCompare(y.name))
   const cur = list.find(c => c.key === FSEL) || list[0] || null
   const inSq = c => P.team.includes(c.key)
-  el.classList.add('ss-page', 'ss-fighters-page', 'ssf')
+  el.classList.add('ss-page', 'ss-fighters-page', 'ssf', 'cx')
   el.innerHTML = `${layers('FIGHTERS', '#b46bff')}${topBar('FIGHTERS')}
     <section class="ssf-stage">${cur ? showcase(cur, inSq(cur)) : ''}</section>
     <section class="ssf-side">
-      <div class="ssf-bar">
-        <div class="ssf-count"><b>${list.length}</b><small>FIGHTER${list.length === 1 ? '' : 'S'}</small></div>
-        <div class="ssf-seg">${['ALL', 'X', 'M', 'L', 'R'].map(r => `<button class="${r === FRAR ? 'on' : ''} ${r !== 'ALL' && !rc[r] ? 'nil' : ''}" data-rar="${r}">${r === 'ALL' ? 'ALL' : S7_RARITY[r]}${r !== 'ALL' ? `<i>${rc[r]}</i>` : ''}</button>`).join('')}</div>
-        <div class="ssf-seg ssf-own">${['OWNED', 'ALL', 'TIERS', 'BOOK'].map(k => `<button class="${k === FOWN ? 'on' : ''}" data-own="${k}">${k === 'ALL' ? 'ALL CARDS' : k === 'BOOK' ? '📖 BOOK' : k === 'TIERS' ? '🏆 TIER LIST' : 'OWNED'}</button>`).join('')}</div>
-        <div class="ssf-seg ssf-sort">${Object.keys(SORTS).map(k => `<button class="${k === FSORT ? 'on' : ''}" data-sort="${k}">${SORTS[k]}</button>`).join('')}</div>
+      <div class="cx-top">
+        <div class="cx-count"><b>${list.length}</b><small>FIGHTER${list.length === 1 ? '' : 'S'}</small></div>
+        <div class="cx-tabs">${['OWNED', 'ALL', 'TIERS', 'BOOK'].map(k => `<button class="${k === FOWN ? 'on' : ''}" data-own="${k}">${k === 'ALL' ? 'ALL CARDS' : k === 'BOOK' ? 'BOOK' : k === 'TIERS' ? 'TIER LIST' : 'OWNED'}</button>`).join('')}</div>
+        <label class="cx-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input class="ssf-search" type="search" placeholder="Search fighters or auras" value="${esc(FQ)}"></label>
+        <label class="cx-sel"><small>SORT</small><select data-ssort>${Object.keys(SORTS).map(k => `<option value="${k}" ${k === FSORT ? 'selected' : ''}>${SORTS[k]}</option>`).join('')}</select></label>
       </div>
-      <div class="ssf-q"><input class="ssf-search" type="search" placeholder="Search fighters or Team Auras…" value="${esc(FQ)}">
-        <div class="ssf-seg ssf-colf">${['ALL', ...S7_WHEEL].map(k => `<button class="${k === FCOL ? 'on' : ''} ${k !== 'ALL' ? 'c-' + k : ''}" data-fcol="${k}">${k === 'ALL' ? 'ALL' : '<i></i>'}</button>`).join('')}</div>
-        <div class="ssf-seg">${['ALL', 'ATTACK', 'DEFENSE', 'SUPPORT', 'ALL AROUND'].map(k => `<button class="${k === FTYPE ? 'on' : ''}" data-ftype="${k}">${k === 'ALL' ? 'ANY TYPE' : k}</button>`).join('')}</div>
-        <div class="ssf-seg">${Object.keys(SRCN).map(k => `<button class="${k === FSRC ? 'on' : ''}" data-fsrc="${k}">${k === 'ALL' ? 'ANY SOURCE' : SRCN[k]}</button>`).join('')}</div></div>
-      <div class="ssf-cats ${FCATX ? 'open' : ''}"><span class="ssf-lbl">TEAM AURA</span><button class="ssf-more" data-catx>${FCATX ? 'LESS ▴' : `SHOW ALL ${cats.length - 1} ▾`}</button>${cats.map(c => `<button class="${c === FFIL ? 'on' : ''}" data-fil="${esc(c)}">${esc(c.toUpperCase())}</button>`).join('')}</div>
+      <div class="cx-filters">
+        <div class="cx-rar">${['ALL', 'X', 'M', 'L', 'R'].map(r => `<button class="r-${r} ${r === FRAR ? 'on' : ''} ${r !== 'ALL' && !rc[r] ? 'nil' : ''}" data-rar="${r}">${r === 'ALL' ? 'ALL' : S7_RARITY[r]}${r !== 'ALL' ? `<i>${rc[r]}</i>` : ''}</button>`).join('')}</div>
+        <div class="cx-col">${['ALL', ...S7_WHEEL].map(k => `<button class="${k === FCOL ? 'on' : ''} ${k !== 'ALL' ? 'c-' + k : 'c-all'}" data-fcol="${k}" title="${k}"></button>`).join('')}</div>
+        <label class="cx-sel"><small>TYPE</small><select data-stype>${['ALL', 'ATTACK', 'DEFENSE', 'SUPPORT', 'ALL AROUND'].map(k => `<option value="${k}" ${k === FTYPE ? 'selected' : ''}>${k === 'ALL' ? 'Any' : k[0] + k.slice(1).toLowerCase()}</option>`).join('')}</select></label>
+        <label class="cx-sel"><small>SOURCE</small><select data-ssrc>${Object.keys(SRCN).map(k => `<option value="${k}" ${k === FSRC ? 'selected' : ''}>${k === 'ALL' ? 'Any' : SRCN[k]}</option>`).join('')}</select></label>
+        <label class="cx-sel"><small>AURA</small><select data-saura>${cats.map(c => `<option value="${esc(c)}" ${c === FFIL ? 'selected' : ''}>${c === 'ALL' ? 'Any' : esc(c)}</option>`).join('')}</select></label>
+        ${FFIL !== 'ALL' || FRAR !== 'ALL' || FCOL !== 'ALL' || FTYPE !== 'ALL' || FSRC !== 'ALL' || FQ ? '<button class="cx-clear" data-clear>CLEAR ✕</button>' : ''}
+      </div>
       <div class="ssf-grid ${FOWN === 'BOOK' || FOWN === 'TIERS' ? 'ssf-alt' : ''}">${FOWN === 'BOOK' ? bookHTML(P) : FOWN === 'TIERS' ? tiersHTML(P) : list.map((c, i) => sCard(c, { ovr: true, tag: c.unowned ? 'NOT OWNED' : inSq(c) ? 'IN SQUAD' : '', cls: (c.unowned ? 'unowned ' : '') + (cur && c.key === cur.key ? 'sel ' : '') }).replace('<div class="sc ', `<div style="--i:${Math.min(i, 24)}" class="sc `)).join('')}
         ${list.length ? '' : '<p class="ss-fnone">No fighters match that filter.</p>'}</div>
     </section>
     <div class="ss-vig"></div>${bottomNav('cards')}`
   el.querySelector('[data-catx]')?.addEventListener('click', () => { FCATX = !FCATX; X.rerender() })
+  el.querySelector('[data-ssort]').onchange = e => { FSORT = e.target.value; X.rerender() }
+  el.querySelector('[data-stype]').onchange = e => { FTYPE = e.target.value; X.rerender() }
+  el.querySelector('[data-ssrc]').onchange = e => { FSRC = e.target.value; if (FSRC !== 'ALL' && FSRC !== 'banner') FOWN = 'ALL'; X.rerender() }
+  el.querySelector('[data-saura]').onchange = e => { FFIL = e.target.value; X.rerender() }
+  el.querySelector('[data-clear]')?.addEventListener('click', () => { FFIL = FRAR = FCOL = FTYPE = FSRC = 'ALL'; FQ = ''; X.rerender() })
   el.querySelectorAll('[data-fil]').forEach(b => b.onclick = () => { FFIL = b.dataset.fil; X.rerender() })
   el.querySelectorAll('[data-rar]').forEach(b => b.onclick = () => { FRAR = b.dataset.rar; X.rerender() })
   el.querySelectorAll('[data-own]').forEach(b => b.onclick = () => { FOWN = b.dataset.own; X.rerender() })
