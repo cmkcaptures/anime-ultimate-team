@@ -116,3 +116,4 @@ html body.s7 #nav#nav button:hover { padding-left: 32px !important }
 .h7-news .hb-n.on { border-color: rgba(255,255,255,.35) !important; translate: 0 -4px; box-shadow: 0 0 0 1px var(--c), 0 10px 24px rgba(0,0,0,.5) !important }
 html body.s7 #nav#nav .pill { display: none !important }
 html body.s7 #nav#nav button.on { background: linear-gradient(90deg, rgba(255,207,58,.28), rgba(255,207,58,.05) 75%, transparent) !important; box-shadow: inset 4px 0 0 var(--h7-y) !important }
+html body.s7 #nav#nav [data-go="shop"] { display: none !important }
