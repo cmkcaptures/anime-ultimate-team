@@ -27,9 +27,7 @@ export function home2(app, { go, save }) {
     { go: 'billboard', l: 'BILLBOARD', s: 'The Hero Chart', ac: '#ffd60a', art: 'endeavor', tag: '',
       t: `RANK #${rank}`, d: next ? `${rank - next.r} places to ${next.n}. Win battles to climb: S rank jumps 3 places.` : 'You are the Number One hero.', p: (99 - rank) / 98, pl: next ? `NEXT · #${next.r}` : 'NUMBER ONE' },
     { go: 'missions', l: 'MISSIONS', s: 'Daily', ac: '#2ad8ff', art: 'hawks', tag: cl ? `${cl} READY` : '',
-      t: 'DAILY MISSIONS', d: cl ? `${cl} reward${cl > 1 ? 's' : ''} waiting. Missions reset at midnight.` : 'Win battles, recruit and level up cards for daily Gems.', p: done / 5, pl: `${done} / 5 DONE` },
-    { l: 'WORKSHOP', s: 'Coming soon', ac: '#8a5aff', art: 'deku', tag: 'SOON', soon: 1,
-      t: 'SUPPORT GEAR', d: 'Gear that boosts Quirks and cuts Strain. This part of the game is still being built.', p: 0, pl: 'IN DEVELOPMENT' }]
+      t: 'DAILY MISSIONS', d: cl ? `${cl} reward${cl > 1 ? 's' : ''} waiting. Missions reset at midnight.` : 'Win battles, recruit and level up cards for daily Gems.', p: done / 5, pl: `${done} / 5 DONE` } ]
   let f = 0, n = 0, alive = true
   app.innerHTML = `<div class="h2">
     <div class="h2-art"><div class="a0"></div><div class="a1"></div><span class="h2-sweep"></span></div>

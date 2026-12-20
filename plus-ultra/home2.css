@@ -151,3 +151,9 @@ kbd { min-width: 24px; height: 22px; padding: 0 6px; display: inline-grid; place
 .st2-r .vol { display: flex; align-items: center; gap: 12px } .st2-r .vol input { flex: 1; accent-color: #ffd60a } .st2-r .vol span { width: 32px; text-align: right; font: 800 .9rem var(--ui) }
 .h2:not(.live) .hl, .h2:not(.live) .h2-menu { opacity: 0 !important }
 .st2 { display: block; overflow-y: auto } .st2-list { margin: 96px auto 80px } .st2-r .act { text-align: center; padding: 0 12px }
+/* menu fits any height: scales with the window instead of a fixed 64px row */
+.h2-menu { top: clamp(140px, 25vh, 230px) }
+.hop { height: clamp(42px, 6.6vh, 64px) } .live .hop.on { height: clamp(54px, 8.2vh, 78px) }
+.hop .tx b { font-size: clamp(1.3rem, 3.4vh, 1.9rem) } .hop.on .tx b { font-size: clamp(1.7rem, 4.4vh, 2.5rem) }
+.h2-news { bottom: clamp(56px, 8vh, 78px) }
+.h2-menu { top: clamp(175px, 28vh, 230px) } .hop { height: clamp(38px, 6vh, 64px) }

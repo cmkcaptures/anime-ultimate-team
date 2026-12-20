@@ -8,9 +8,9 @@ export function setGfx(m) { L.pu_gfx = m; if (m === 'auto') { L.removeItem('pu_g
 export function cycleGfx() { const o = ['auto', 'high', 'low'], m = o[(o.indexOf(gfxMode()) + 1) % 3]; setGfx(m); return m }
 // sample 3 seconds of frames; if most are slow, remember Low for this device
 export function watch() { if (gfxMode() !== 'auto' || lite()) return; let n = 0, slow = 0, last = performance.now(); const t0 = last
-  const f = now => { const d = now - last; last = now; if (document.hidden) return requestAnimationFrame(f); if (d > 400) return requestAnimationFrame(f); n++; if (d > 24) slow++
+  const f = now => { const d = now - last; last = now; if (document.hidden) return requestAnimationFrame(f); if (d > 400) return requestAnimationFrame(f); n++; if (d > 34) slow++
     if (now - t0 < 3000) return requestAnimationFrame(f)
-    if (n > 20 && slow / n > .35) { L.pu_gfx_auto = 'low'; apply(true) } }
+    if (n > 20 && slow / n > .5) { L.pu_gfx_auto = 'low'; apply(true) } }
   requestAnimationFrame(f) }
 // no real GPU (hardware acceleration off / basic driver) -> everything is drawn by the CPU, so start in Low
 export function gpuInfo() { try { const c = document.createElement('canvas'), gl = c.getContext('webgl') || c.getContext('experimental-webgl'); if (!gl) return 'none'
@@ -25,6 +25,7 @@ function meter() { let el = document.getElementById('fpsm'); if (el) { el.remove
     requestAnimationFrame(f) }; requestAnimationFrame(f) }
 addEventListener('keydown', e => { if ((e.key === 'f' || e.key === 'F') && !e.target.closest?.('input,textarea')) meter() })
 export function initGfx() { const m = gfxMode()
-  if (m === 'auto' && softGpu()) { L.pu_gfx_auto = 'low' }
+  // auto re-checks every visit: a slow session (e.g. browser on software drawing) must not stick forever
+  if (m === 'auto') { if (softGpu()) L.pu_gfx_auto = 'low'; else L.removeItem('pu_gfx_auto') }
   if (m === 'low' || (m === 'auto' && (L.pu_gfx_auto === 'low' || (navigator.hardwareConcurrency || 8) <= 2))) apply(true)
-  if (m === 'auto' && !L.pu_gfx_auto) setTimeout(watch, 1500) }
+}

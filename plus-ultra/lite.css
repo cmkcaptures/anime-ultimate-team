@@ -1,6 +1,6 @@
 /* Low graphics: same look, far less work for the GPU */
 body.lite *, body.lite *::before, body.lite *::after { mix-blend-mode: normal !important; backdrop-filter: none !important }
-body.lite .pc-foil, body.lite .pc-dots, body.lite .pc-sweep, body.lite .pc-sp, body.lite .pc-burst, body.lite .pc-rays { display: none !important }
+body.lite .pc-foil, body.lite .pc-dots, body.lite .pc-sweep, body.lite .pc-sp, body.lite .pc-rays { display: none !important } body.lite .pc-burst { animation: none !important }
 body.lite .pc-aura { opacity: .35 } body.lite .pc-f1 { animation: none !important }
 body.lite .pc-nm b { filter: drop-shadow(0 2px 0 #000) }
 body.lite .f-scene .embers, body.lite .f-scene .beams, body.lite .f-scene .floor { display: none !important }
@@ -11,12 +11,8 @@ body.lite .ag::before { filter: brightness(.22) !important }
 body.lite .sty .tk-bg { filter: brightness(.3) !important; animation: none !important }
 body.lite .h2 .hl, body.lite .h2-bg { animation: none !important }
 /* Low = really cheap: no glow layers, no conic bursts, no shadows, still backgrounds */
-body.lite .pc-glow, body.lite .pc-kj, body.lite .pc-aura { display: none !important }
-body.lite .pc-in { background: linear-gradient(180deg, color-mix(in srgb, var(--g) 45%, #000), #07040b) }
-body.lite .pc-nm b, body.lite .pc-sh b { filter: none !important; -webkit-text-stroke: 0 }
-body.lite .pc-orn, body.lite .pc-st i { filter: none !important }
 body.lite .f-scene .tint, body.lite .f-scene .vig { display: none !important }
 body.lite .f-u .f-pl, body.lite .f-u.turn .f-pl, body.lite .f-u.turn .f-pl .pc { box-shadow: none !important; filter: none !important }
 body.lite .rc-rays, body.lite .h2-sweep, body.lite .rc-btns .rc-p::after { display: none !important }
-body.lite *, body.lite *::before, body.lite *::after { text-shadow: none !important }
+body.lite *:not(.pc *) { text-shadow: none !important }
 body.lite .fxc { opacity: .85 }

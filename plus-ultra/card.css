@@ -78,3 +78,6 @@
 .f-pl.pcb .pc-st i{filter:none}
 .f-pl.pcb .pc-orn{filter:none}
 .f-pl.pcb .pc,.f-pl.pcb .pc-in{will-change:auto}
+/* art pop: rarity-tinted vignette + contrast so bright artwork doesn't wash the card out */
+.pc-art { filter: contrast(1.08) saturate(1.15) }
+.pc-in::after { content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none; background: radial-gradient(ellipse 75% 60% at 50% 38%, transparent 55%, color-mix(in srgb, var(--g, #ffd60a) 30%, rgba(0,0,0,.75)) 100%), linear-gradient(180deg, rgba(0,0,0,.35), transparent 18%) }
