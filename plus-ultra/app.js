@@ -15,6 +15,7 @@ import { climb as climbChart, track } from './progress.js'
 import { billboard, missions, milePop } from './hq.js'
 import { festival, storyHub } from './festival.js'
 import { chapter2 } from './chapter2.js'
+import { chapter3 } from './chapter3.js'
 import { gateFight, patrolFight, deadzone, dzFight } from './modes.js'
 initGfx()
 
@@ -51,15 +52,16 @@ const SCREENS = {
   story: () => SAVE().ch1done ? (stage('gold'), off.push(storyHub(app, { go, playMain: () => { off.forEach(f => f()); off = []; story(); music('epic') } }))) : story(),
   festival: () => { stage('red'); off.push(festival(app, { go })) },
   ch2: () => { stage('red'); off.push(chapter2(app, { go })) },
+  ch3: () => { stage('red'); off.push(chapter3(app, { go })) },
   gate: () => { stage('blue'); off.push(gateFight(app, { go, climbDone: win })) },
   deadzone: () => { stage('red'); off.push(deadzone(app, { go })) },
   dzfight: () => { stage('red'); off.push(dzFight(app, { go })) },
   patrol: () => { stage('red'); off.push(patrolFight(app, { go, climbDone: win })) }, versus, fight: fightTest,
   debut: () => { stage('red'); debutAfter(app, { name: SAVE().name, R: { g: 'S', pts: 400 }, done: () => go('team') }) } }
-const TRACK = { gate: 'fight', dzfight: 'fight', deadzone: 'epic', ch2: 'epic', festival: 'epic', patrol: 'fight', versus: 'fight', fight: 'fight', story: 'epic', debut: 'epic' }
+const TRACK = { gate: 'fight', dzfight: 'fight', deadzone: 'epic', ch2: 'epic', ch3: 'epic', festival: 'epic', patrol: 'fight', versus: 'fight', fight: 'fight', story: 'epic', debut: 'epic' }
 let off = [], first = true
 // story / cutscene routes get a fixed BACK button (fights have their own pause menu, so it hides during a fight)
-const BACK = { gate: 'billboard', deadzone: 'battle', dzfight: 'deadzone', story: 'home', ch2: 'story', festival: 'story', debut: 'home', fight: 'home' }
+const BACK = { gate: 'billboard', deadzone: 'battle', dzfight: 'deadzone', story: 'home', ch2: 'story', ch3: 'story', festival: 'story', debut: 'home', fight: 'home' }
 function exitBtn(p) { let b = $('.exitb'); if (!BACK[p]) return b && b.remove()
   if (!b) { b = document.createElement('button'); b.className = 'exitb'; b.innerHTML = '<span>←</span> BACK'; document.body.append(b) }
   b.onclick = () => go(p === 'story' && SAVE().ch1done && !$('.sty, .op, .fight') ? 'home' : BACK[p]) }
