@@ -1231,6 +1231,17 @@ function summon(el) {
   el.querySelectorAll('[data-n]').forEach(bt => bt.onclick = () => pull(B, +bt.dataset.n, false))
   const fb = el.querySelector('[data-free]'); if (fb) fb.onclick = () => pull(BANNERS[0], 1, true)
   el.querySelector('[data-trailer]')?.addEventListener('click', () => playTrailer(g => X.go(g)))
+  { const tb = el.querySelector('.sm5-tabs'); if (tb) { // banner strip: wheel, drag and arrows scroll it sideways
+    tb.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); tb.scrollLeft += e.deltaY * 1.4 } }, { passive: false })
+    let dx = null, sl = 0, moved = 0
+    tb.addEventListener('pointerdown', e => { dx = e.clientX; sl = tb.scrollLeft; moved = 0 })
+    removeEventListener('pointermove', window.__smMv || (() => {})); removeEventListener('pointerup', window.__smUp || (() => {}))
+    window.__smMv = e => { if (dx == null) return; const d = e.clientX - dx; if (Math.abs(d) > 4) moved = 1; tb.scrollLeft = sl - d }; window.__smUp = () => { dx = null }
+    addEventListener('pointermove', window.__smMv); addEventListener('pointerup', window.__smUp)
+    tb.addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = 0 } }, true)
+    const wrap = document.createElement('div'); wrap.className = 'sm5-arrows'; wrap.innerHTML = '<button data-d="-1">‹</button><button data-d="1">›</button>'; el.append(wrap)
+    wrap.onclick = e => { const d = +e.target.dataset.d; if (d) tb.scrollLeft += d * tb.clientWidth * .8 }
+    const on = tb.querySelector('.on'); if (on) tb.scrollLeft = on.offsetLeft - 40 } }
   const faces = [...el.querySelectorAll('.sm5-face')], arts = [...el.querySelectorAll('.sm5-art i')], cvs = [...el.querySelectorAll('.sm5-cv')], nm = el.querySelector('.sm5-name'), sw = el.querySelector('.sm5-sweep'), amb = el.querySelector('.sm5-amb')
   const pick = k => { faces.forEach((x, j) => x.classList.toggle('on', j === k)); arts.forEach((x, j) => x.classList.toggle('on', j === k)); cvs.forEach((x, j) => x.classList.toggle('on', j === k))
     nm.innerHTML = '<b>' + esc(F[k].name) + '</b><small>' + esc(F[k].ver || '') + '</small>'; amb.style.backgroundImage = "url('" + turl(F[k].url) + "')"; sw.style.animation = 'none'; void sw.offsetWidth; sw.style.animation = '' }
