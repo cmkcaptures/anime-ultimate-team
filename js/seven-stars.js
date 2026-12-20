@@ -6,7 +6,7 @@ import { gearFrameURL, GEAR_CLIP } from './gear-frame.js?v=claude-unique-1'
 import { playTrailer } from './trailer-p2.js?v=t2'
 import { playTrailer as playTrailer3 } from './trailer-p3.js?v=t1'
 import { topPage, topLive } from './top-mode.js?v=tp3'
-import { superCut } from './super-fx.js?v=s7sig14p3'
+import { superCut } from './super-fx.js?v=s7sig15'
 import { CHRONICLES, chronById, ENDING_COUNT, BOSS_AB } from './chronicle.js?v=s7ch4bbbb'
 import { S7_ARCS as S7_ARCS_ALL, arcProgress, clearChapter, evLive } from './s7-arcs.js?v=a3p3'
 import { S7_SAGAS, stageId, storyProgress, clearStage, sagaCleared, sagaOpen, stageOpen } from './s7-story.js?v=s7c4bbbb'
@@ -1324,18 +1324,18 @@ function dzShop(C, coins) {
       <div class="sh-dzl">${z.shop.map(byId).filter(Boolean).map(c => { const e = X.eff(c), cost = SHOP_COST[c.r], o = C[c.key]
         return `<div class="sh-dzi ${ok ? '' : 'locked'}">${sCard(e, { name: false })}<button class="ss-btn c ch" ${ok ? `data-buy="${esc(c.key)}"` : ''} ${!ok || coins < cost ? 'disabled' : ''}><b>${ok ? cost.toLocaleString() : 'LOCKED'}</b>${ok ? '<small>' + (o ? '+1★' : 'COINS') + '</small>' : ''}</button></div>` }).join('')}</div></div>` }).join('')}</div>`
 }
-const FEST_ITEMS = [['vegito', 1500, 'SUPER VEGITO', 'Supreme · 1 per player', 'nx_vegito_super', 1], ['gohan', 600, 'ULTIMATE GOHAN', 'Legendary · up to 3', 'nx_gohan_ultimate', 3], ['buu', 600, 'SUPER BUU (GOHAN)', 'Legendary · up to 3', 'nx_super_buu_gohan', 3], ['elite', 250, 'ELITE GEAR BOX', 'Random ELITE gold gear', null, 10], ['gold', 80, 'GOLD GEAR BOX', 'Random gold gear', null, 20], ['coins', 100, '100,000 COINS', 'Coin pack', null, 10]]
-const FEST_SUP = ['nx_vegito_super', 'nx_goku_ssj4_daima', 'nx_gogeta_blue_fest']
+const FEST_ITEMS = [['vegito', 1500, 'SUPER VEGITO', 'Supreme · 1 per player', 'nx_vegito_super', 1], ['gohan', 600, 'ULTIMATE GOHAN', 'Legendary · up to 3', 'nx_gohan_ultimate', 3], ['buu', 600, 'SUPER BUU (GOHAN)', 'Legendary · up to 3', 'nx_super_buu_gohan', 3], ['goku4', 1500, 'SSJ4 GOKU (DAIMA)', 'Supreme · 1 per player', 'nx_goku_ssj4_daima', 1], ['gomah', 600, 'GOMAH', 'Legendary · up to 3', 'nx_gomah', 3], ['vegeta3', 600, 'SSJ3 VEGETA (DAIMA)', 'Legendary · up to 3', 'nx_vegeta_ssj3_daima', 3], ['gogetab', 2000, 'GOGETA BLUE', 'Supreme · 1 per player', 'nx_gogeta_blue', 1], ['beast', 2000, 'BEAST GOHAN', 'Supreme · 1 per player', 'nx_gohan_beast', 1], ['broly', 700, 'FULL POWER BROLY', 'Legendary · up to 3', 'nx_broly_fp', 3], ['piccolo', 700, 'ORANGE PICCOLO', 'Legendary · up to 3', 'nx_piccolo_orange', 3], ['elite', 250, 'ELITE GEAR BOX', 'Random ELITE gold gear', null, 10], ['gold', 80, 'GOLD GEAR BOX', 'Random gold gear', null, 20], ['coins', 100, '100,000 COINS', 'Coin pack', null, 10]]
+const FEST_SUP = [['nx_vegito_super'], ['nx_goku_ssj4_daima'], ['nx_gogeta_blue', 'nx_gohan_beast']]
 let FSOPEN = false
 function festShop(el) {
   document.querySelector('.fs-ov')?.remove()
   const live = FEST[0].t <= Date.now() || (() => { try { return localStorage.getItem('s7-festpreview') === 'on' } catch { return false } })(); if (!live) return
-  const F = X.P().s7fest || { tok: 0, b: {}, fin: 0 }, C = X.P().club.cards, owned = FEST_SUP.filter(id => { const c = byId(id); return c && C[c.key] }).length
+  const F = X.P().s7fest || { tok: 0, b: {}, fin: 0 }, C = X.P().club.cards, owned = FEST_SUP.filter(g => g.some(id => { const c = byId(id); return c && C[c.key] })).length
   const box = document.createElement('section'); box.className = 'fs-shop'
-  box.innerHTML = `<div class="fs-hd"><div><span>SEVEN STARS FESTIVAL</span><h3>FESTIVAL SHOP</h3><small>Earn tokens from Festival summons (+1 single, +12 multi) and the Inside Buu Dead Zone. Tokens carry across all 3 parts.</small></div><b class="fs-tok">✦ ${(F.tok || 0).toLocaleString()}</b></div>
+  box.innerHTML = `<div class="fs-hd"><div><span>SEVEN STARS FESTIVAL</span><h3>FESTIVAL SHOP</h3><small>Earn tokens from Festival summons (+1 single, +12 multi), first clears of every Festival Dead Zone, and +400 for clearing each Story Event. Tokens carry across all 3 parts.</small></div><b class="fs-tok">✦ ${(F.tok || 0).toLocaleString()}</b></div>
     <div class="fs-grid">${FEST_ITEMS.map(([k, cost, n, sub, id, lim]) => { const c = id && byId(id), left = lim - ((F.b || {})[k] || 0)
       return `<div class="fs-it">${c ? `<i style="background-image:url('${turl(c.url)}')"></i>` : `<i class="fs-ic">${k === 'coins' ? '🪙' : k === 'elite' ? '★' : '⚙'}</i>`}<b>${n}</b><small>${sub} · ${left} left</small><button class="ss-btn y ch" data-fest="${k}" ${left <= 0 || (F.tok || 0) < cost ? 'disabled' : ''}><b>✦ ${cost}</b></button></div>` }).join('')}</div>
-    <div class="fs-fin"><span>FESTIVAL FINALE</span><b>Own all 3 Festival Supremes (${owned}/3)</b><small>1,000,000 coins + 3 ELITE gear</small><button class="ss-btn y ch fs-finb" ${owned < 3 || F.fin ? 'disabled' : ''}><b>${F.fin ? 'CLAIMED' : 'CLAIM'}</b></button></div>`
+    <div class="fs-fin"><span>FESTIVAL FINALE</span><b>Own a Festival Supreme from every part (${owned}/3)</b><small>Super Vegito · SSJ4 Goku (Daima) · Gogeta Blue or Beast Gohan — 1,000,000 coins + 3 ELITE gear</small><button class="ss-btn y ch fs-finb" ${owned < 3 || F.fin ? 'disabled' : ''}><b>${F.fin ? 'CLAIMED' : 'CLAIM'}</b></button></div>`
   const ov = document.createElement('div'); ov.className = 'syn-ov fs-ov'; ov.append(box); ov.onclick = e => { if (e.target === ov) { ov.remove(); FSOPEN = false } }
   const btn = document.createElement('button'); btn.className = 'fs-open'; btn.innerHTML = `<span>SEVEN STARS FESTIVAL</span><b>FESTIVAL SHOP</b><em>✦ ${(F.tok || 0).toLocaleString()}</em>`
   btn.onclick = () => { FSOPEN = true; document.body.append(ov) }; el.append(btn)

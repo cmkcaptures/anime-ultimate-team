@@ -1229,7 +1229,7 @@ export const SIG = {
         if (p < .8) E.text('CANNON!', W * .55, H * .18, 130 * ease.back(seg(p, .56, .64)), WHITE, a, -.06) }
       if (imp > 0) { const ie = ease.out(imp); E.orb(tx, ty, H * (.08 + .5 * ie), PUR, a * .7); E.orb(tx, ty, H * (.04 + .3 * ie), WHITE, a); for (let k = 0; k < 3; k++) E.ring(tx, ty, H * (1 - k * .22) * ie, 16, k ? GLD : PUR, 8, (1 - ie) * a) } } },
   // ===== Festival Part 3 =====
-  nx_gogeta_blue: { col: '#2fb8ff', supreme: 1, long: 1, clearTitle: true, quote: '"Stardust… BREAKER? No. SOUL PUNISHER!"', timeline: { cut: 420, atk: 2300, hit: 5800, out: 7000, end: 7600 },
+  nx_gogeta_blue: { col: '#2fb8ff', supreme: 1, long: 1, clearTitle: true, quote: '"This is the power of a fusion… SOUL PUNISHER!"', timeline: { cut: 420, atk: 2300, hit: 5800, out: 7000, end: 7600 },
     draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // SUPREME: a cyan God aura, blue lightning arcs, a crackling blue sun over his open palm, then he dashes through the screen and drives it home
       const g = E.g, CY = [60, 200, 255], DEEP = [30, 110, 255], ox = cx + H * .14, oy = cy - H * .06
       const pw = ease.out(seg(p, 0, .18)), ch = ease.out(seg(p, .15, .55)), dash = ease.inout(seg(p, .58, .78)), imp = seg(p, .78, 1)

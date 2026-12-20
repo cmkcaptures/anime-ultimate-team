@@ -1757,8 +1757,9 @@ function giveGear(tier, base) {
   const uid = 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), it = rollGear(b); G.items[uid] = it; it.uid = uid; return it
 }
 // SEVEN STARS FESTIVAL: tokens carry across all 3 parts; spent in the Festival Shop
-const FEST_SHOP = { vegito: { cost: 1500, id: 'nx_vegito_super', lim: 1 }, gohan: { cost: 600, id: 'nx_gohan_ultimate', lim: 3 }, buu: { cost: 600, id: 'nx_super_buu_gohan', lim: 3 }, elite: { cost: 250, elite: 1, lim: 10 }, gold: { cost: 80, tier: 'G', lim: 20 }, coins: { cost: 100, coins: 100000, lim: 10 } }
-const FEST_SUPREMES = ['nx_vegito_super', 'nx_goku_ssj4_daima', 'nx_gogeta_blue_fest']
+const FEST_SHOP = { vegito: { cost: 1500, id: 'nx_vegito_super', lim: 1 }, gohan: { cost: 600, id: 'nx_gohan_ultimate', lim: 3 }, buu: { cost: 600, id: 'nx_super_buu_gohan', lim: 3 }, goku4: { cost: 1500, id: 'nx_goku_ssj4_daima', lim: 1 }, gomah: { cost: 600, id: 'nx_gomah', lim: 3 }, vegeta3: { cost: 600, id: 'nx_vegeta_ssj3_daima', lim: 3 }, gogetab: { cost: 2000, id: 'nx_gogeta_blue', lim: 1 }, beast: { cost: 2000, id: 'nx_gohan_beast', lim: 1 }, broly: { cost: 700, id: 'nx_broly_fp', lim: 3 }, piccolo: { cost: 700, id: 'nx_piccolo_orange', lim: 3 }, elite: { cost: 250, elite: 1, lim: 10 }, gold: { cost: 80, tier: 'G', lim: 20 }, coins: { cost: 100, coins: 100000, lim: 10 } }
+// Finale: one Festival Supreme from each part (Part 3 has two, either counts)
+const FEST_SUPREMES = [['nx_vegito_super'], ['nx_goku_ssj4_daima'], ['nx_gogeta_blue', 'nx_gohan_beast']]
 const festP = () => { const P = S.profile; return P.s7fest || (P.s7fest = { tok: 0, b: {}, fin: 0 }) }
 function act(a) {
   rollDay(); rollFree()
@@ -2127,8 +2128,8 @@ function act(a) {
     }
     case 's7festFinale': {
       const F = festP(); if (F.fin) return { error: 'Already claimed.' }
-      const own = FEST_SUPREMES.map(id => CARDS.find(c => c.id === id)).filter(c => c && P.club.cards[c.key])
-      if (own.length < FEST_SUPREMES.length) return { error: 'Own all 3 Festival Supremes first.' }
+      const own = FEST_SUPREMES.filter(g => g.some(id => { const c = CARDS.find(x => x.id === id); return c && P.club.cards[c.key] }))
+      if (own.length < FEST_SUPREMES.length) return { error: 'Own a Festival Supreme from every part first.' }
       F.fin = Date.now(); P.coins += 1000000; const el = [...S7_GEAR].filter(b => GEAR_BASES[b]?.elite); for (let i = 0; i < 3; i++) giveGear(null, el[Math.floor(Math.random() * el.length)])
       return { msg: 'FESTIVAL FINALE! +1,000,000 coins and 3 ELITE gear' }
     }
@@ -2137,7 +2138,8 @@ function act(a) {
       if (!a.id || done[a.id]) return { error: 'Already claimed.' }
       const keys = (a.keys || []).filter(k => byKey(k)?.next), k = keys[Math.floor(Math.random() * keys.length)]
       const coins = Math.min(200000, +a.coins || 0); done[a.id] = Date.now(); P.coins += coins; if (k) giveCard(k)
-      return { msg: 'Event cleared! +' + coins.toLocaleString() + ' coins' + (k ? ' and ' + byKey(k).name : ''), key: k }
+      const tk = String(a.id).startsWith('ev_') ? 400 : 0; if (tk) festP().tok += tk
+      return { msg: 'Event cleared! +' + coins.toLocaleString() + ' coins' + (k ? ' and ' + byKey(k).name : '') + (tk ? ' · ✦' + tk + ' Festival Tokens' : ''), key: k }
     }
     case 's7login': { // 28-day login calendar: one claim per day; day 7/14/21 = random Super, day 28 = random Legendary
       const L = P.s7login || (P.s7login = { n: 0, last: '' })
