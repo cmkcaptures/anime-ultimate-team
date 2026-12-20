@@ -190,7 +190,8 @@ function run(k, mode, len, html, cues) { return new Promise(async done => {
     if (!gl) return stop(false); gl.viewport(0, 0, cv.width, cv.height); gl.uniform2f(U.R, cv.width, cv.height); gl.uniform1f(U.T, t); gl.drawArrays(gl.TRIANGLES, 0, 3)
     for (const c of cues) if (!c.on && t >= c[0]) { c.on = 1; if (typeof c[1] === 'function') c[1](o); else o.classList.add(c[1]) }
     raf = requestAnimationFrame(tick) }
-  o.onpointerdown = e => { e.stopPropagation(); stop(false) }; addEventListener('keydown', key, true); raf = requestAnimationFrame(tick) }) }
+  o.onpointerdown = e => { e.stopPropagation(); stop(false) }; addEventListener('keydown', key, true); raf = requestAnimationFrame(tick)
+  if (dbg.t == null) setTimeout(() => stop(true), len / sp * 1000 + 2500) }) }
 
 const letters = t => `<span class="cg-lt" data-t="${t}">${t}</span>`
 // comic-panel intro (~3.6s). returns false if it could not play (no WebGL), so the caller can fall back

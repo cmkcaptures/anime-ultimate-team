@@ -206,6 +206,6 @@ export function fight(app, { mine, foes, boss, mods = {}, title = 'FIGHT', sub =
     const bk = $('[data-end=back]', box); if (bk) bk.onclick = () => { removeEventListener('keydown', keys); S.over = 'quit'; root.remove(); onQuit() } }
 
   updAll(1); drawOrder(); root.classList.add('intro')
-  ;(async () => { if (localStorage.pu_nointro !== '1') await intros(root, S, KITS); root.classList.remove('intro'); setTimeout(() => root.classList.remove('in'), 1400); banner(`<b>${title}</b>`); sfx('charge'); setTimeout(() => play(), 700) })()
+  ;(async () => { if (localStorage.pu_nointro !== '1') { try { await Promise.race([intros(root, S, KITS), new Promise(r => setTimeout(r, 30000))]) } catch (e) { console.warn('intro', e) } root.querySelectorAll('.fi').forEach(b => b.remove()); document.querySelectorAll('.cg').forEach(b => b.remove()) } root.classList.remove('intro'); setTimeout(() => root.classList.remove('in'), 1400); banner(`<b>${title}</b>`); sfx('charge'); setTimeout(() => play(), 700) })()
   return () => removeEventListener('keydown', keys)
 }

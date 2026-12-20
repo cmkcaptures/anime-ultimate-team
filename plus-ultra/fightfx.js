@@ -60,7 +60,7 @@ export async function intros(root, S, KITS) {
   // versus splash
   if (!sk.skip) { const side = (L, cl) => `<div class="half ${cl}"><div class="blur" style="background-image:url(${ART((L.find(u => ok[u.k]) || L[0]).k)})"></div><div class="row">${L.filter(u => ok[u.k]).map(u => `<img src="${ART(u.k)}" alt="" style="--c:${KITS[u.k].c}">`).join('')}</div><div class="lbl">${cl === 'l' ? 'HEROES' : 'VILLAINS'}</div></div>`
     shot.className = 'fi-shot vs on'; shot.innerHTML = `${side(S.t[0].u, 'l')}${side(S.t[1].u, 'r')}<div class="vsx">VS</div><div class="fight">FIGHT!</div>`
-    sfx('charge'); setTimeout(() => { sfx('ult'); shake(box, 1.4) }, 700); await sk.w(2200) }
+    sfx('charge'); setTimeout(() => { sfx('ult'); shake(box, 1.4) }, 700); await Promise.race([sk.w(2200), new Promise(r => setTimeout(r, 4000))]) }
   sk.done(); box.classList.add('gone'); await wait(400); box.remove()
 }
 
