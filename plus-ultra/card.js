@@ -17,7 +17,7 @@ export function pcard(k, { foot = '', foe = false } = {}) {
   return `<div class="pc pc-${r}" data-k="${k}"${foe ? " data-foe=\"1\"" : ""}><div class="pc-aura"></div><div class="pc-f1"></div><div class="pc-f2"></div><div class="pc-f3"></div>
     <div class="pc-in"><div class="pc-burst"></div><div class="pc-glow"></div><div class="pc-kj">${KJ[k] || '英'}</div><div class="pc-art" style="background-image:url(art/${k}.webp)"></div><div class="pc-foil"></div><div class="pc-dots"></div><div class="pc-sweep"></div><div class="pc-base"></div>${sp}</div>
     ${[1, 2, 3, 4].map(i => `<svg class="pc-orn pc-o${i}" viewBox="0 0 54 54"><path d="M2 2h30l-6 6H10v16l-6 6V2zM14 14h10l-10 10z"/><circle cx="8" cy="8" r="3"/></svg>`).join('')}
-    <div class="pc-sh"><b>${foe ? '!' : rating(k)}</b><small>RATING</small></div><div class="pc-ty" title="${TYPE_NAME[K.type]}">${TY[K.type] || '英'}</div>
+    <div class="pc-ty" title="${TYPE_NAME[K.type]}">${TY[K.type] || '英'}</div>
     <div class="pc-st">${'<i></i>'.repeat(st)}</div><div class="pc-nm"><b>${K.name}</b><small>${K.hero}</small></div>
     <div class="pc-stats">${stats}</div><div class="pc-no">${foot || (foe ? 'VILLAIN' : `LV ${l}/${maxLv(k)} · No.${NO[k] || '000'}`)}</div></div>`
 }
