@@ -482,12 +482,23 @@ function openSynergy(team) {
 }
 function openLeader(lead) {
   document.querySelector('.syn-ov')?.remove(); if (!lead) return
-  const ov = document.createElement('div'); ov.className = 'syn-ov'
-  ov.innerHTML = `<div class="syn-card ld-card" style="--gc:#ff4a6a"><button class="syn-x" aria-label="Close">✕</button><div class="syn-hd"><span>LEADER · ${esc(lead.ver || '')} ${stars(lead.dia)}</span><h2>${esc(lead.name)}</h2></div>
-    <div class="ss-skill"><span class="lab">LEADER SKILL</span><b>${lead.lead ? esc(lead.lead.cats.join(' & ').toUpperCase()) : '—'}</b>
-      <ul>${lead.lead ? `<li>+${lead.lead.pct}% HP</li><li>+${lead.lead.pct}% ATK &amp; DEF</li>${lead.lead.ki ? `<li>+${lead.lead.ki} Ki per turn</li>` : ''}` : '<li>This fighter has no Leader Skill</li>'}</ul></div>
-    <div class="ss-z"><span class="lab cy">Z ABILITY</span><p>${esc((lead.pas?.d || '').split('Z Ability:')[1] || '—')}</p></div>${lead.kit ? `<div class="ss-z"><span class="lab cy">PASSIVE</span>${kitHTML(lead.kit)}</div>` : ''}
-    ${colourBlock(lead)}${sigBlock(lead)}</div>`
+  const RN = { X: 'SUPREME', M: 'LEGENDARY', L: 'SUPER', R: 'WARRIOR' }, col = TC[lead.t] || '#4fb8ff', st = lead.st || [], z = (lead.pas?.d || '').split('Z Ability:')[1] || ''
+  const isLead = (X.P().team || [])[0] === lead.key, B = beatsOf(lead.t), W = losesTo(lead.t)
+  const bar = (l, v) => `<div class="pf-bar"><span>${l}</span><u><i style="width:${Math.min(100, (v || 0) / 1.3)}%"></i></u><b>${v || 0}</b></div>`
+  const ov = document.createElement('div'); ov.className = 'syn-ov pf-ov'
+  ov.innerHTML = `<div class="pf" style="--k:${col}"><button class="syn-x pf-x" aria-label="Close">✕</button>
+    <div class="pf-art"><i class="pf-rays"></i><img src="${esc(lead.url || '')}" alt=""><div class="pf-strip"><span>${RN[rOf(lead)] || ''}${isLead ? ' · LEADER' : ''}</span></div><i class="pf-sweep"></i></div>
+    <div class="pf-body">
+      <div class="pf-hd"><small>${esc(lead.ver || '')}</small><h2>${esc(lead.name)}</h2>
+        <div class="pf-chips"><span class="pw">POWER <b>${X.teamPower([lead]).toLocaleString()}</b></span><span><i class="mt-dia" style="background:${col}"></i>${CNAME[lead.t] || ''}</span><span>${esc((lead.cls || '').toUpperCase())}</span><span class="st">${stars(lead.dia)}</span></div></div>
+      <div class="pf-bars">${bar('POWER', st[0])}${bar('SPEED', st[1])}${bar('KI', st[2])}${bar('TECH', st[3])}${bar('DEFENSE', st[4])}</div>
+      <div class="pf-sec ld"><h4>LEADER SKILL${lead.lead ? `<em>${esc(lead.lead.cats.join(' & ').toUpperCase())}</em>` : ''}</h4>
+        ${lead.lead ? `<div class="pf-lead"><div><b>+${lead.lead.pct}%</b><small>HP</small></div><div><b>+${lead.lead.pct}%</b><small>ATK &amp; DEF</small></div>${lead.lead.ki ? `<div><b>+${lead.lead.ki}</b><small>KI / TURN</small></div>` : ''}</div>` : '<p class="pf-none">No Leader Skill</p>'}</div>
+      ${z ? `<div class="pf-sec z"><h4>Z ABILITY</h4><p>${esc(z.trim())}</p></div>` : ''}
+      ${lead.kit ? `<div class="pf-sec kt"><h4>PASSIVE KIT</h4>${kitHTML(lead.kit)}</div>` : ''}
+      <div class="pf-sec mu"><h4>COLOUR MATCHUP</h4><div class="pf-mu"><span class="g"><small>STRONG VS</small><i class="mt-dia" style="background:${TC[B]}"></i><b style="color:${TC[B]}">${CNAME[B]}</b></span><span class="me"><i class="mt-dia" style="background:${col}"></i><b>${CNAME[lead.t]}</b></span><span class="bd"><small>WEAK TO</small><i class="mt-dia" style="background:${TC[W]}"></i><b style="color:${TC[W]}">${CNAME[W]}</b></span></div></div>
+      ${sigBlock(lead)}
+    </div></div>`
   ov.onclick = e => { if (e.target === ov || e.target.closest('.syn-x')) ov.remove() }
   document.body.append(ov)
 }

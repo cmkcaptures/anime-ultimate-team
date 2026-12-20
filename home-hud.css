@@ -528,3 +528,28 @@ button.mt-cell { cursor: pointer; transition: box-shadow .18s, background .18s }
 .mt-bars { grid-template-columns: repeat(3, 1fr) !important; gap: 8px !important; margin: 8px 0 !important }
 .mt-info h2 { font-size: clamp(28px, 2.6vw, 42px) !important }
 .mt-sbtn { flex-wrap: wrap }
+/* ===== Fighter profile ===== */
+.pf-ov { backdrop-filter: blur(6px) }
+.pf { position: relative; display: grid; grid-template-columns: minmax(260px, 34vh) minmax(0, 560px); max-height: 88vh; background: linear-gradient(160deg, #10131f, #07080e 70%); box-shadow: 0 0 0 1px rgba(79,216,255,.25), 0 30px 80px rgba(0,0,0,.7), 0 0 60px color-mix(in srgb, var(--k) 25%, transparent); clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px); animation: pfIn .35s cubic-bezier(.2,.9,.3,1); color: #fff }
+@keyframes pfIn { from { opacity: 0; transform: translateY(20px) scale(.97) } }
+.pf-x { position: absolute !important; top: 10px; right: 10px; z-index: 5 }
+.pf-art { position: relative; overflow: hidden; background: radial-gradient(70% 60% at 50% 35%, color-mix(in srgb, var(--k) 55%, transparent), #07080e 80%) }
+.pf-rays { position: absolute; inset: -50%; background: repeating-conic-gradient(rgba(255,255,255,.05) 0 5deg, transparent 5deg 16deg); animation: mtSpin 60s linear infinite }
+.pf-art img { position: absolute; inset: 0 0 0 30px; width: calc(100% - 30px); height: 100%; object-fit: cover; object-position: center 15% }
+.pf-strip { position: absolute; left: 0; top: 0; bottom: 0; width: 30px; background: linear-gradient(180deg, #ffe07a, #c9952a); display: grid; place-items: center; z-index: 2 } .pf-strip span { writing-mode: vertical-rl; transform: rotate(180deg); font: 400 14px Anton, sans-serif; letter-spacing: .4em; color: #3a2a00 }
+.pf-sweep { position: absolute; top: 0; bottom: 0; width: 35%; left: -50%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.12), transparent); animation: mtSw 4.5s ease-in-out infinite }
+.pf-body { padding: 22px 24px; overflow-y: auto; scrollbar-width: thin }
+.pf-hd small { font: 700 12px 'Barlow Condensed', sans-serif; letter-spacing: .25em; color: #ffcf3a }
+.pf-hd h2 { margin: 2px 0 10px; font: 400 44px/1 Anton, sans-serif; letter-spacing: .03em; text-shadow: 0 0 24px color-mix(in srgb, var(--k) 60%, transparent) }
+.pf-chips { display: flex; flex-wrap: wrap; gap: 5px } .pf-chips span { display: flex; align-items: center; gap: 6px; padding: 4px 10px; background: rgba(255,255,255,.05); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); font: 700 12px 'Barlow Condensed', sans-serif; letter-spacing: .14em; color: #cfd6ee } .pf-chips b { font: 400 15px Anton, sans-serif; color: #fff; letter-spacing: .02em } .pf-chips .st { color: #ffd23f } .pf-chips .pw { color: #ffcf3a }
+.pf-bars { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; margin: 16px 0 6px }
+.pf-bar { display: grid; grid-template-columns: 64px 1fr 34px; gap: 8px; align-items: center; font: 700 11px 'Barlow Condensed', sans-serif; letter-spacing: .16em; color: #8a93b0 } .pf-bar u { height: 5px; background: rgba(255,255,255,.07); text-decoration: none } .pf-bar u i { display: block; height: 100%; background: linear-gradient(90deg, var(--k), #fff); box-shadow: 0 0 8px var(--k); animation: mtBar .8s ease-out } .pf-bar b { font: 400 14px Anton, sans-serif; color: #fff; text-align: right }
+.pf-sec { margin-top: 14px; padding: 12px 14px; background: rgba(255,255,255,.03); box-shadow: inset 3px 0 0 var(--sc, #4fd8ff), inset 0 0 0 1px rgba(255,255,255,.06) }
+.pf-sec h4 { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; font: 400 14px Anton, sans-serif; letter-spacing: .2em; color: var(--sc, #4fd8ff) } .pf-sec h4 em { font: 700 12px 'Barlow Condensed', sans-serif; font-style: normal; letter-spacing: .14em; color: #fff; padding: 2px 8px; background: rgba(255,207,58,.15); box-shadow: inset 0 0 0 1px rgba(255,207,58,.4) }
+.pf-sec.ld { --sc: #ffcf3a } .pf-sec.z { --sc: #b07cff } .pf-sec.kt { --sc: #4fd8ff } .pf-sec.mu { --sc: #ff7a5a }
+.pf-sec p { margin: 0; font: 500 14px/1.45 Inter, sans-serif; color: #d6dbee }
+.pf-lead { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px } .pf-lead div { padding: 8px; text-align: center; background: rgba(255,207,58,.07); box-shadow: inset 0 0 0 1px rgba(255,207,58,.25) } .pf-lead b { display: block; font: 400 24px Anton, sans-serif; color: #5dff9c } .pf-lead small { font: 700 10.5px 'Barlow Condensed', sans-serif; letter-spacing: .18em; color: #c9cfe4 }
+.pf-none { color: #8a93b0 !important }
+.pf-mu { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center } .pf-mu span { display: flex; align-items: center; justify-content: center; gap: 7px; padding: 8px; background: rgba(255,255,255,.04) } .pf-mu small { font: 700 10.5px 'Barlow Condensed', sans-serif; letter-spacing: .16em; color: #8a93b0 } .pf-mu b { font: 400 16px Anton, sans-serif; letter-spacing: .08em } .pf-mu .g { box-shadow: inset 0 -2px 0 #5dff9c } .pf-mu .bd { box-shadow: inset 0 -2px 0 #ff5a6a } .pf-mu .me { padding: 8px 16px; box-shadow: inset 0 0 0 1px var(--k) }
+.pf .kitr { margin: 0 }
+@media (max-width: 800px) { .pf { grid-template-columns: 1fr; overflow-y: auto } .pf-art { height: 42vh } }
