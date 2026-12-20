@@ -267,3 +267,75 @@ html body .cx .cx-sel select { background: none !important; border: 0 !important
 .cx-sel { position: relative } .cx-sel::after { content: "▾"; position: absolute; right: 10px; top: 50%; translate: 0 -50%; color: #ffcf3a; font-size: 12px; pointer-events: none }
 .cx-sel:hover { border-color: rgba(255,207,58,.5) }
 html body .cx .cx-search input.ssf-search { background: none !important; border: 0 !important; box-shadow: none !important; width: 100% !important; height: 100% !important; margin: 0 !important; padding: 0 !important; color: #fff !important }
+/* ===== Festival Part 2 trailer ===== */
+.tr-p2 { position: fixed; inset: 0; z-index: 9999; background: #000; overflow: hidden; opacity: 0; transition: opacity .4s; font-family: Anton, sans-serif }
+.tr-p2.in { opacity: 1 } .tr-p2.out { opacity: 0 }
+.tr-bars::before, .tr-bars::after { content: ""; position: absolute; left: 0; right: 0; height: 9vh; background: #000; z-index: 5 }
+.tr-bars::before { top: 0 } .tr-bars::after { bottom: 0 }
+.tr-p2 .tr-sc { position: absolute; inset: 0; width: 100% !important; height: 100% !important; max-width: none !important; margin: 0 !important; padding: 0 !important; transform: none !important; opacity: 0; visibility: hidden; display: grid; place-items: center }
+.tr-sc.on { opacity: 1; visibility: visible }
+.tr-img { position: absolute; inset: 0; background: center 25% / contain no-repeat; z-index: 2 }
+.tr-img.bl { background-size: cover; filter: blur(28px) brightness(.45) saturate(1.4); transform: scale(1.2); z-index: 1 }
+.tr-q { position: relative; z-index: 4; margin: 0; color: #e8e6f0; font: 400 clamp(24px, 3.4vw, 52px) Anton, sans-serif; letter-spacing: .06em; text-align: center }
+.tr-q b { color: #ff3b3b }
+.tr-sc.on .tr-q { animation: trFadeUp 2.6s ease both }
+.tr-q.big { font-size: clamp(40px, 7vw, 110px); letter-spacing: .12em; background: linear-gradient(180deg, #fff, #ffb020); -webkit-background-clip: text; color: transparent }
+.tr-sc.flashin.on .tr-q { animation: trSlam 2.2s cubic-bezier(.2,1.4,.4,1) both }
+@keyframes trFadeUp { 0% { opacity: 0; transform: translateY(14px); letter-spacing: .3em } 25% { opacity: 1; transform: none; letter-spacing: .06em } 85% { opacity: 1 } 100% { opacity: 0 } }
+@keyframes trSlam { 0% { opacity: 0; transform: scale(2.4) } 18% { opacity: 1; transform: scale(1) } 85% { opacity: 1; transform: scale(1.06) } 100% { opacity: 0; transform: scale(1.1) } }
+.tr-cap { position: absolute; left: 7vw; bottom: 14vh; z-index: 4; display: flex; flex-direction: column; gap: 4px; text-shadow: 0 4px 24px rgba(0,0,0,.8) }
+.tr-cap.r { left: auto; right: 7vw; text-align: right }
+.tr-cap small { font: 700 clamp(12px, 1.2vw, 18px) 'Barlow Condensed', sans-serif; letter-spacing: .4em; color: var(--tc, #ffcf3a) }
+.tr-cap b { font: 400 clamp(34px, 5vw, 84px)/1 Anton, sans-serif; color: #fff; transform: skew(-6deg) }
+.tr-sc.on .tr-cap { animation: trCap .6s .3s cubic-bezier(.2,1.2,.4,1) both }
+@keyframes trCap { from { opacity: 0; transform: translateX(-60px) } }
+.tr-cap.r { --dx: 60px }
+.tr-sc.red { --tc: #ff4a5a } .tr-sc.pink { --tc: #ff7ae0 } .tr-sc.orange { --tc: #ffb020 } .tr-sc.gold { --tc: #ffe14a } .tr-sc.fire { --tc: #ff3b3b }
+.tr-sc.zoomout.on .tr-img:not(.bl) { animation: trZoomOut 4.4s ease-out both }
+@keyframes trZoomOut { from { transform: scale(1.35) } to { transform: scale(1) } }
+.tr-sc.slideL.on .tr-img:not(.bl) { animation: trSlide 2.6s ease-out both }
+@keyframes trSlide { from { transform: translateX(8%) } to { transform: translateX(-2%) } }
+.tr-sc.dash.on .tr-img:not(.bl) { animation: trDash 2.6s cubic-bezier(.1,1,.3,1) both }
+@keyframes trDash { from { transform: translateX(-40%) scale(1.1); opacity: 0 } 20% { opacity: 1 } to { transform: none } }
+.tr-sc.bolt.on .tr-img:not(.bl) { animation: trPush 3s ease-out both }
+@keyframes trPush { from { transform: scale(1) } to { transform: scale(1.12) } }
+.tr-sc.cut.on .tr-img:not(.bl) { animation: trCut .4s linear both }
+@keyframes trCut { from { transform: scale(1.4) } to { transform: scale(1.25) } }
+.tr-sc.reveal.on .tr-img:not(.bl) { animation: trReveal 5.2s cubic-bezier(.2,.8,.3,1) both }
+@keyframes trReveal { 0% { transform: scale(1.6); filter: brightness(3) } 12% { filter: brightness(1) } 100% { transform: scale(1.02) } }
+.tr-sc.reveal .tr-cap { left: 50%; bottom: 13vh; transform: translateX(-50%); align-items: center; text-align: center }
+.tr-sc.reveal.on .tr-cap { animation: trBig 1s 1.2s cubic-bezier(.2,1.3,.4,1) both }
+.tr-cap.big b { font-size: clamp(48px, 8vw, 130px); background: linear-gradient(180deg, #fff 20%, #ff3b3b); -webkit-background-clip: text; color: transparent; filter: drop-shadow(0 0 24px rgba(255,59,59,.6)) }
+@keyframes trBig { from { opacity: 0; transform: translateX(-50%) scale(1.6) } to { opacity: 1; transform: translateX(-50%) } }
+.tr-eye { position: absolute; z-index: 3; left: 50%; top: 21%; width: 30px; height: 30px; margin-left: -15px; border-radius: 50%; background: radial-gradient(#fff, #ff4ae0 40%, transparent 70%); opacity: 0 }
+.tr-sc.on .tr-eye { animation: trEye 1.4s 2.4s ease both }
+@keyframes trEye { 0% { opacity: 0; transform: scale(.2) } 30% { opacity: 1; transform: scale(5) } 100% { opacity: 0; transform: scale(9) } }
+.tr-speed { position: absolute; inset: 0; z-index: 3; background: repeating-linear-gradient(0deg, transparent 0 22px, rgba(255,210,120,.18) 22px 24px); mix-blend-mode: screen }
+.tr-sc.on .tr-speed { animation: trSpeed .5s linear infinite }
+@keyframes trSpeed { from { transform: translateX(-30px) } to { transform: translateX(30px) } }
+.tr-bolt { position: absolute; inset: 0; z-index: 3; background: rgba(200,220,255,.85); opacity: 0; mix-blend-mode: screen }
+.tr-sc.on .tr-bolt { animation: trBolt 3s steps(1) both }
+@keyframes trBolt { 0%, 30%, 34%, 62%, 66%, 100% { opacity: 0 } 31%, 63% { opacity: .55 } 32% { opacity: .1 } 64% { opacity: .3 } }
+.tr-embers { position: absolute; inset: 0; z-index: 3; background: radial-gradient(ellipse at 50% 110%, rgba(255,80,30,.55), transparent 60%) }
+.tr-sc.on .tr-embers { animation: trGlow 1.6s ease-in-out infinite alternate }
+@keyframes trGlow { from { opacity: .5 } to { opacity: 1 } }
+.tr-flash { position: absolute; inset: 0; z-index: 6; background: #fff; opacity: 0; pointer-events: none }
+.tr-flash.go { animation: trFlash .5s ease-out }
+@keyframes trFlash { from { opacity: .9 } to { opacity: 0 } }
+.tr-sc.end { background: radial-gradient(ellipse at 50% 60%, #3a0a12, #000 70%) }
+.tr-end { position: relative; z-index: 4; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px }
+.tr-end small { font: 700 clamp(14px, 1.4vw, 20px) 'Barlow Condensed', sans-serif; letter-spacing: .5em; color: #ffcf3a }
+.tr-end h1 { margin: 0; font: 400 clamp(60px, 10vw, 160px)/.9 Anton, sans-serif; color: #fff; letter-spacing: .06em }
+.tr-end h2 { margin: 0; font: 400 clamp(28px, 4vw, 60px) Anton, sans-serif; background: linear-gradient(180deg, #ff7a7a, #ff3b3b); -webkit-background-clip: text; color: transparent; letter-spacing: .14em }
+.tr-end p { margin: 8px 0 0; font: 600 clamp(13px, 1.2vw, 17px) 'Barlow Condensed', sans-serif; letter-spacing: .3em; color: rgba(255,255,255,.7) }
+.tr-end em { font-style: normal; margin-top: 10px; padding: 6px 18px; background: #ff3b3b; color: #fff; font: 400 18px Anton, sans-serif; letter-spacing: .3em; animation: trPulse 1.2s ease-in-out infinite alternate }
+@keyframes trPulse { to { box-shadow: 0 0 24px #ff3b3b } }
+.tr-sc.end.on .tr-end > * { animation: trFadeIn .7s cubic-bezier(.2,1.2,.4,1) both } .tr-sc.end.on .tr-end > :nth-child(2) { animation-delay: .15s } .tr-sc.end.on .tr-end > :nth-child(3) { animation-delay: .3s } .tr-sc.end.on .tr-end > :nth-child(n+4) { animation-delay: .5s }
+@keyframes trFadeIn { from { opacity: 0; transform: translateY(20px) scale(1.1) } }
+.tr-sc.end.on .tr-end > em { animation: trFadeIn .7s .5s both, trPulse 1.2s 1.2s ease-in-out infinite alternate }
+.tr-btns { display: flex; gap: 10px; margin-top: 22px }
+.tr-btns button { padding: 12px 22px; border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.06); color: #fff; font: 400 16px Anton, sans-serif; letter-spacing: .12em; cursor: pointer; transition: .15s }
+.tr-btns button:hover { background: #fff; color: #000 } .tr-btns button:first-child { background: #ff3b3b; border-color: #ff3b3b }
+.tr-skip { position: absolute; right: 24px; bottom: calc(9vh + 14px); z-index: 7; padding: 8px 14px; border: 1px solid rgba(255,255,255,.3); background: rgba(0,0,0,.5); color: #fff; font: 400 13px Anton, sans-serif; letter-spacing: .2em; cursor: pointer }
+.tr-trbtn { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; padding: 9px 16px; border: 1px solid rgba(255,255,255,.3); background: rgba(0,0,0,.45); color: #fff; font: 400 14px Anton, sans-serif; letter-spacing: .14em; cursor: pointer; transition: .15s }
+.tr-trbtn:hover { background: #ff3b3b; border-color: #ff3b3b }

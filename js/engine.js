@@ -1063,7 +1063,7 @@ const S7_DEADZONES = [{ id: 's7dz1', name: 'Nightmare Sagas', sub: 'Dead Zone ·
   { n: 4, name: 'Super Vegito', boss: 'nx_super_buu_gohan', final: true, enemy: ['nx_super_buu_gohan'], hp: 1.85, atk: 1.75,
     rules: [['Absorbed Everything', 'Enemies take 25% less damage', { dr: 25 }], ['Regeneration', 'Enemies survive their first KO', { endure: 1 }]],
     weak: ['Fused Fighters', 'Son Family', 'Hybrid Saiyans'], weakB: 70, resist: 35, tip: 'One against three. Super Vegito was made for this fight.', reward: { coins: 150000 } },
-] }, { id: 's7fz2', name: "The Demon King", sub: 'Festival Dead Zone · Part 2', opens: '2026-12-20T18:00:00Z', stages: [
+] }, { id: 's7fz2', name: "The Demon King", sub: 'Festival Dead Zone · Part 2', opens: '2026-12-20T00:00:00Z', stages: [
   // Festival Part 2. Gomah every stage, stronger each time. HP carries over.
   { n: 1, name: 'Gomah', boss: 'nx_gomah', enemy: ['nx_gomah'], hp: 10, atk: 1.6,
     rules: [["Demon King's Decree", 'Enemies take 10% less damage', { dr: 10 }]],
