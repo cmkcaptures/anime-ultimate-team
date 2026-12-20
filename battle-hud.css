@@ -142,3 +142,68 @@ html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s.ai .bi { justify-conte
 html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s .bp { min-height: 0 !important }
 html body #arena#arena#arena#arena#arena#arena.bx2 .bct-vs { top: 12px !important }
 html body #arena#arena#arena#arena#arena#arena.bx2 .ar-log { top: 100px !important }
+
+/* ===== v6: Plus Ultra layout (top bar / stage / 190px command bar) ===== */
+html body #arena#arena#arena#arena#arena#arena.bx2::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: 300px; z-index: 0; pointer-events: none; background: linear-gradient(to top, rgba(5,4,9,.96) 0 45%, transparent) }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-ctrl { background: none !important }
+/* top bar */
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-top { position: fixed !important; top: 0 !important; left: 0 !important; right: 0 !important; bottom: auto !important; height: 70px !important; z-index: 30 !important; display: flex !important; align-items: center !important; gap: 8px !important; padding: 0 20px !important; margin: 0 !important; width: auto !important; transform: none !important; background: linear-gradient(rgba(5,4,9,.9), transparent) !important; border: 0 !important; box-shadow: none !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-top .ar-quit { margin-right: auto !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-top > * { position: static !important; height: 30px !important; padding: 0 12px !important; display: inline-flex !important; align-items: center !important; gap: 6px }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-top .ar-quit { order: 0 } html body #arena#arena#arena#arena#arena#arena.bx2 .ar-top .ar-mute { order: 2 } html body #arena#arena#arena#arena#arena#arena.bx2 .ar-top .ar-speed { order: 3 } html body #arena#arena#arena#arena#arena#arena.bx2 .ar-top .ar-auto { order: 4 }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-top .ar-turn { display: none !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-vs { position: fixed !important; top: 10px !important; z-index: 31 !important; width: 150px !important; padding: 6px 0 !important; gap: 3px !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-vs > b { font-size: 22px !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-log { top: 84px !important; z-index: 31 !important }
+
+/* your hero panel: bottom-left of the command bar */
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s.you { position: fixed !important; left: 22px !important; right: auto !important; top: auto !important; bottom: 20px !important; width: 360px !important; height: 150px !important; z-index: 20 !important; grid-template-columns: 104px minmax(0,1fr) !important; background: linear-gradient(100deg, rgba(10,9,18,.94), rgba(10,9,18,.82)) !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s.you .bp { width: 104px !important; height: 148px !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s.you .bi { padding: 12px 14px 38px 6px !important; align-content: flex-start !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s.you .bn { font-size: 24px !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s.you .bh { height: 16px !important }
+/* ki pips sit inside the hero panel, like PU energy */
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-ki { position: fixed !important; inset: auto auto 28px 132px !important; z-index: 21 !important; padding: 0 !important; background: none !important; border: 0 !important; gap: 8px !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-ki .kring { order: 2 } html body #arena#arena#arena#arena#arena#arena.bx2 .ar-ki .kring b { font-size: 15px !important } 
+/* bench: small portraits above the hero panel */
+html body #arena#arena#arena#arena#arena#arena.bx2 .s7tag { position: fixed !important; left: 22px !important; bottom: 182px !important; top: auto !important; right: auto !important; width: auto !important; height: auto !important; z-index: 20 !important; transform: none !important; display: flex !important; gap: 8px !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .s7tag .bslot { width: 52px !important; height: 52px !important; overflow: hidden !important; border-radius: 6px !important; padding: 0 !important; margin: 0 !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .s7tag .bslot img { width: 100% !important; height: 100% !important; object-fit: cover !important; object-position: center 18% !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .s7tag .bslot small { font: 800 9px/1 'Barlow Condensed', sans-serif !important }
+
+/* foe plate: under the enemy card */
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s.ai { position: fixed !important; top: auto !important; bottom: 214px !important; right: 6vw !important; left: auto !important; width: 340px !important; z-index: 20 !important; grid-template-columns: minmax(0,1fr) !important; border-right: 1px solid var(--hl) !important; border-top: 2px solid #ff4a3a !important; background: linear-gradient(180deg, rgba(10,8,18,.9), rgba(10,8,18,.75)) !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s.ai .bp { display: none !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s.ai .bi { padding: 8px 10px !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s.ai .bn { font-size: 18px !important; justify-content: flex-start !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s.ai .bh { height: 10px !important } html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s.ai .bh .bnum, html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s.ai .bh .bpct { font-size: 9px !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s.ai .bh i { inset: 0 auto 0 0 !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s.ai .bi, html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s.ai .bm, html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s.ai .battle-status { justify-content: flex-start !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s.ai .bh i.fg { background: linear-gradient(90deg, #d81f2a, #ff8a7a) !important }
+
+/* command tiles: centre of the bar */
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-hand { position: fixed !important; left: 402px !important; right: 300px !important; bottom: 20px !important; top: auto !important; width: auto !important; height: 150px !important; z-index: 20 !important; display: flex !important; justify-content: center !important; gap: 10px !important; transform: none !important; margin: 0 !important; padding: 0 !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-hand .art2 { flex: 1 1 0 !important; max-width: 190px !important; min-width: 0 !important; width: auto !important; height: 150px !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-hand .art2 .gem { background: rgba(255,255,255,.9) !important; border-radius: 4px !important }
+
+/* ults / end on the right (250px column like PU) */
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-btns { position: fixed !important; right: 22px !important; bottom: 20px !important; z-index: 20 !important; grid-template-columns: 120px 130px !important; grid-template-areas: "ult tr" "ult end" !important; gap: 8px !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-btns > .ar-trans, html body #arena#arena#arena#arena#arena#arena.bx2 .ar-btns > .ar-end { height: 71px !important; padding: 0 12px !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-btns > .ar-trans b, html body #arena#arena#arena#arena#arena#arena.bx2 .ar-btns > .ar-end b { font-size: 17px !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-btns > .ar-ult { width: 120px !important; height: 150px !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-top .ar-stage { display: none !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s .bm { display: none !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s.you .bi { padding-bottom: 10px !important; align-content: flex-start !important; row-gap: 8px !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s.you .battle-status { position: absolute !important; left: 6px !important; right: 12px !important; bottom: 10px !important; flex: none !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-ki { inset: auto auto 66px 132px !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s.ai { bottom: 178px !important; right: 205px !important; width: 340px !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s.ai .bn { flex-direction: row !important; justify-content: flex-start !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-vs .s7-mu { display: none !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-side.you.s7tag { position: fixed !important; left: 22px !important; bottom: 180px !important; top: auto !important; width: auto !important; height: auto !important; overflow: visible !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-side.you .ar-bench { position: static !important; display: flex !important; flex-direction: row !important; gap: 8px !important; width: auto !important; height: auto !important; transform: none !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-side.you .ar-bench .bslot { width: 52px !important; height: 52px !important; min-width: 0 !important; overflow: hidden !important; border-radius: 6px !important; padding: 0 !important; transform: none !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .ar-side.you .ar-bench .bslot img { width: 100% !important; height: 100% !important; object-fit: cover !important; object-position: center 18% !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s.you { overflow: visible !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s.you .battle-status { position: fixed !important; left: 140px !important; right: auto !important; bottom: 186px !important; max-width: 1000px !important; z-index: 22 !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-vs > b { opacity: 1 !important; color: #fff !important; filter: none !important }
+html body #arena#arena#arena#arena#arena#arena.bx2 .bct-s.you .battle-status { left: 160px !important; bottom: 196px !important }
