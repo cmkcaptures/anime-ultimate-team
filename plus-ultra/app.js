@@ -77,7 +77,7 @@ async function boot() {
   const keep = window.__art = []; ART.forEach(k => { const i = new Image(); i.src = `art/${k}.webp`; keep.push(i) })
   await Promise.race([Promise.all(ART.map(load)), new Promise(r => setTimeout(r, 8000))])
   await document.fonts?.ready
-  go(location.hash.slice(1) || 'home', true)
+  go('home', true) // a refresh always lands on Home
   if (b) { b.classList.add('out'); setTimeout(() => b.remove(), 600) }
 }
 boot()
