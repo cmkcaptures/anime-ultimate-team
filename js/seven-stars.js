@@ -561,15 +561,53 @@ function squad(el) {
       <div class="ss-slot s"><i>S</i><b>+</b><small>SLOT 2</small></div>
       <div class="ss-slot b"><i>B</i><b>+</b><small>SLOT 3</small></div>
       <div class="ss-rigtot"><b>+0</b><small>GEAR POWER</small></div></div></div>`
-  el.innerHTML = `${scene((nextFight() || { saga: S7_SAGAS[0] }).saga.id, [lead, team[1]])}${layers('FORMATION', '#2fb8ff')}${topBar('SQUAD FORMATION')}
-    <div class="ss-teams">${[0, 1, 2, 3, 4, 5].map(i => { const filled = i === STAB ? P.team.some(Boolean) : presetTeam(presets[i]).some(Boolean); return `<button class="glass ch ${i === STAB ? 'on' : ''} ${filled ? '' : 'empty'}" data-stab="${i}" title="Squad ${i + 1}">${i + 1}</button>` }).join('')}</div>
-    <div class="ss-pool" style="left:12vw;top:22vh;width:44vh;height:44vh"></div>
-    <div class="sq-tools"><div class="sq-pow"><small>SQUAD POWER</small><b data-count="${power}">0</b></div>${lead ? `<button class="sq-lead"><img src="${esc(lead.url || '')}" alt=""><span><small>LEADER</small><b>${esc(lead.name)}</b></span><u>INFO ›</u></button>` : ''}${synChip(team)}${team.some(Boolean) ? `<button class="sq-gearall" title="Equip the best gear you own on every fighter in this squad"><span>⚡</span><b>EQUIP BEST GEAR</b><small>WHOLE SQUAD</small></button>` : ''}<button class="sq-mini ss-save">SAVE</button><button class="sq-mini ss-rename">RENAME</button></div>
-    <div class="ss-front"><div class="ss-kick">BATTLE FIGHTERS &nbsp;${team.slice(0, 3).filter(Boolean).length} / 3${team.some(Boolean) ? ` <button class="sq-wipe" title="Remove every fighter from this squad">CLEAR SQUAD</button>` : ""}</div>
-      <div class="ss-row3">${slot(1)}${slot(0, true)}${slot(2)}</div></div>
-    <div class="ss-bench"><div class="ss-kick">LINEUP OPTIONS &nbsp;${team.slice(3, 6).filter(Boolean).length} / 3</div>
-      <div class="ss-rowb">${[3, 4, 5].map(i => slot(i)).join('')}</div></div>
-    <div class="ss-vig"></div>${bottomNav('team')}`
+  const RN = { X: 'SUPREME', M: 'LEGENDARY', L: 'SUPER', R: 'WARRIOR' }, F3 = team.filter(Boolean)
+  if (!team[SEL] && team[0]) SEL = team.findIndex(Boolean)
+  const cur = team[SEL] || null, cols = new Set(F3.map(c => c.t)), beats = new Set([...cols].map(beatsOf)), weak = S7_WHEEL.filter(t => !beats.has(t) && [...cols].some(c => losesTo(c) === t))
+  const gearN = F3.reduce((n, c) => n + ((G.eq || {})[c.key] || []).filter(Boolean).length, 0)
+  const bar = (l, v) => `<div class="mt-bar"><span>${l}</span><u><i style="width:${Math.max(4, Math.min(100, v || 0))}%"></i></u><b>${v || 0}</b></div>`
+  const ban = i => { const c = team[i]
+    if (!c) return `<button class="mt-ban empty ${i > 2 ? 'opt' : ''} ${SEL === i ? 'sel' : ''}" data-slot="${i}"><s></s><b>+ ADD FIGHTER</b><small>${i > 2 ? 'LINEUP OPTION' : 'BATTLE SLOT'}</small></button>`
+    return `<div class="mt-ban ${i > 2 ? 'opt' : ''} ${i === 0 ? 'ldr' : ''} ${SEL === i ? 'sel' : ''}" data-pick="${i}" style="--k:${TC[c.t] || '#888'}"><s></s>
+      <div class="mt-bl"><b>${esc(c.name)}</b><small>${esc(c.ver || '')}</small><span>${RN[rOf(c)]} <em>${X.teamPower([c]).toLocaleString()}</em></span></div>
+      <i class="mt-ba" style="background-image:url('${turl(c.url)}')"></i>
+      <span class="mt-role">${i === 0 ? 'LEADER' : esc((c.cls || '').toUpperCase())}</span>${gstrip(c)}<button class="mt-sw" data-slot="${i}" title="Change fighter">⇄</button></div>` }
+  el.innerHTML = `${layers('FORMATION', '#2fb8ff')}${topBar('MY TEAM')}
+  <div class="mt7" style="--lc:${cur ? TC[cur.t] || '#4fb8ff' : '#4fb8ff'}">
+    <div class="mt-hd">
+      <button class="mt-cell mt-name ss-rename" title="Rename"><small>SQUAD ${STAB + 1} · RENAME ✎</small><b>${esc((presets[STAB] && presets[STAB].name) || 'Squad ' + (STAB + 1))}</b></button>
+      <div class="mt-cell"><small>SQUAD POWER</small><b class="mt-pow" data-count="${power}">0</b></div>
+      ${lead ? `<button class="mt-cell sq-lead"><small>LEADER SKILL · INFO ›</small><b class="g">${lead.lead ? '+' + lead.lead.pct + '% ' + esc(lead.lead.cats.join(' / ')) : 'NONE'}</b></button>` : '<div class="mt-cell"><small>LEADER SKILL</small><b>—</b></div>'}
+      <div class="mt-cell mt-tabs"><small>SQUADS</small><div>${[0, 1, 2, 3, 4, 5].map(i => `<button class="${i === STAB ? 'on' : ''}" data-stab="${i}" title="Squad ${i + 1}">${i + 1}</button>`).join('')}</div></div>
+    </div>
+    <div class="mt-grid">
+      <div class="mt-show ch">${cur ? `<i class="mt-glow"></i><i class="mt-rays"></i><img class="mt-art" src="${esc(cur.url)}" alt=""><i class="mt-sweep"></i>
+        <div class="mt-strip"><span>${RN[rOf(cur)] || ''}${SEL === 0 ? ' · LEADER' : ''}</span></div><i class="mt-brk a"></i><i class="mt-brk b"></i>
+        <div class="mt-info"><small>${esc(cur.ver || '')}</small><h2>${esc(cur.name)}</h2>
+          <div class="mt-chips"><span>POWER <b>${X.teamPower([cur]).toLocaleString()}</b></span><span><i class="mt-dia" style="background:${TC[cur.t]}"></i>${CNAME[cur.t] || ''}</span><span>${esc((cur.cls || '').toUpperCase())}</span></div>
+          <div class="mt-bars">${bar('POWER', (cur.st || [])[0])}${bar('DEFENSE', (cur.st || [])[4])}${bar('KI', (cur.st || [])[2])}</div>
+          <div class="mt-sbtn"><button class="mt-b mt-chg" data-slot="${SEL}">⇄ CHANGE</button>${SEL ? '<button class="mt-b mt-mklead">★ MAKE LEADER</button>' : ''}<button class="mt-b mt-info-b">KIT &amp; INFO ›</button></div></div>`
+        : `<div class="mt-emptyshow" data-slot="${SEL}"><b>+</b><span>PICK A FIGHTER</span></div>`}</div>
+      <div class="mt-side">
+        <div class="mt-lbl"><span>BATTLE FIGHTERS ${team.slice(0, 3).filter(Boolean).length}/3</span><em>TAP TO INSPECT</em></div>
+        ${[0, 1, 2].map(ban).join('')}
+        <div class="mt-lbl"><span>LINEUP OPTIONS ${team.slice(3, 6).filter(Boolean).length}/3</span><em>⇄ TO SWAP</em></div>
+        ${[3, 4, 5].map(ban).join('')}
+        <div class="mt-read">${synChip(team)}
+          <div class="mt-cell"><small>COLOURS · BEATS ${beats.size}/5</small><b>${S7_WHEEL.map(t => `<i class="mt-dia ${cols.has(t) ? '' : 'off'}" style="background:${TC[t]}" title="${CNAME[t]}"></i>`).join('')}${weak.length ? `<em class="mt-weak">WEAK: ${weak.map(t => CNAME[t]).join(', ')}</em>` : ''}</b></div>
+          <div class="mt-cell"><small>GEAR</small><b class="${gearN >= F3.length * 3 && F3.length ? 'ok' : ''}">${gearN}/${F3.length * 3}</b></div></div>
+      </div>
+    </div>
+    <div class="mt-act">
+      ${team.some(Boolean) ? '<button class="mt-b sq-wipe">CLEAR SQUAD</button>' : '<span></span>'}<button class="mt-b ss-save">SAVE SQUAD</button>
+      ${team.some(Boolean) ? '<button class="mt-b sq-gearall"><b>EQUIP BEST GEAR</b></button>' : '<span></span>'}<button class="mt-go"><b>BATTLE</b><small>TAKE THIS SQUAD INTO A FIGHT ›</small></button>
+    </div>
+  </div>${bottomNav('team')}`
+  el.querySelectorAll('[data-pick]').forEach(b => b.onclick = e => { if (e.target.closest('[data-gk],[data-slot]')) return; SEL = +b.dataset.pick; X.rerender() })
+  el.querySelector('.mt-go').onclick = () => X.go('battle')
+  const ib = el.querySelector('.mt-info-b'); if (ib) ib.onclick = () => openLeader(cur)
+  const ml = el.querySelector('.mt-mklead'); if (ml) ml.onclick = async () => { const t = P.team.slice(); [t[0], t[SEL]] = [t[SEL], t[0]]; const r = await X.act('team', { team: t }); if (!r.error) { X.toast(cur.name + ' is now your leader', 'ok'); SEL = 0; X.rerender() } }
+
   const sql = el.querySelector('.sq-lead'); if (sql) sql.onclick = () => openLeader(lead)
   const syc = el.querySelector('.sq-syn'); if (syc) syc.onclick = () => openSynergy(team)
   const gal = el.querySelector('.sq-gearall'); if (gal) gal.onclick = async () => { if (!X.autoEquipTeam) return; gal.disabled = true; gal.querySelector('b').textContent = 'EQUIPPING…'; try { const n = await X.autoEquipTeam(P.team.slice()); X.toast(n ? 'Equipped ' + n + ' gear piece' + (n > 1 ? 's' : '') + ' across the squad.' : 'No gear to equip - win some from Story, Bosses and Dead Zones.', n ? 'ok' : 'err') } finally { X.rerender() } }
@@ -611,7 +649,7 @@ function squad(el) {
   // keep the fighter you are about to place in view when the strip is long
   const sel = el.querySelector('.ss-coll .sc.sel') || el.querySelector('.ss-coll .sc.used')
   if (sel) sel.scrollIntoView({ block: 'nearest', inline: 'nearest' })
-  squadFx(el, team)
+  { const G2 = ST7().gear || { eq: {} }; if (X.gearTile) el.querySelectorAll('.s7g-s[data-gk]:not(.empty)').forEach(b => { const u = ((G2.eq || {})[b.dataset.gk] || [])[+b.dataset.gs], it = u && G2.items && G2.items[u]; if (!it) return; const t = X.gearTile(it); t.tabIndex = -1; t.onclick = null; b.className = 's7g-s tiled'; b.innerHTML = ''; b.append(t) }) }
   liven(el); wire(el)
 }
 

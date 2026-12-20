@@ -444,3 +444,77 @@ html body .page.tp, .tp { background: radial-gradient(80% 70% at 50% 40%, #1c153
 .tp-stats { display: flex; gap: 10px; margin: 14px 0 } .tp-stats span { padding: 12px 20px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); font: 700 11px 'Barlow Condensed', sans-serif; letter-spacing: .2em; color: rgba(255,255,255,.6) } .tp-stats b { display: block; font: 400 30px Anton, sans-serif; color: #fff }
 .tp-coins { font: 400 26px Anton, sans-serif; letter-spacing: .08em; color: #ffcf3a }
 .tp-rbtn { display: flex; gap: 10px; width: 420px; margin-top: 10px } .tp-rbtn > button:last-child { padding: 0 26px; border: 1px solid rgba(255,255,255,.25); background: none; color: #fff; font: 400 18px Anton, sans-serif; letter-spacing: .12em; cursor: pointer }
+/* ===== MY TEAM (Legends-style, futuristic) ===== */
+.mt7 { --g: #ffcf3a; --c: #4fd8ff; position: relative; z-index: 3; padding: 74px 28px 96px 28px; color: #fff; max-width: 1500px; margin: 0 auto }
+.mt7 .ch, .mt7 .mt-cell { clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px) }
+.mt7 button { font: inherit; color: inherit }
+.mt-hd { display: grid; grid-template-columns: 1.3fr 1fr 1.2fr auto; gap: 8px; margin-bottom: 12px }
+.mt-cell { position: relative; display: block; text-align: left; padding: 8px 14px; background: linear-gradient(180deg, rgba(20,24,40,.88), rgba(8,10,18,.9)); border: 0; box-shadow: inset 0 0 0 1px rgba(79,216,255,.18) }
+.mt-cell small { display: block; font: 700 10.5px 'Barlow Condensed', sans-serif; letter-spacing: .22em; color: #8a93b0 }
+.mt-cell > b { display: flex; align-items: center; gap: 6px; font: 400 22px/1.15 Anton, sans-serif; letter-spacing: .03em; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.mt-cell b.g { color: var(--g); font-size: 17px } .mt-cell b.ok { color: #5dff9c }
+button.mt-cell { cursor: pointer; transition: box-shadow .18s, background .18s } button.mt-cell:hover { box-shadow: inset 0 0 0 1px var(--c), 0 0 18px rgba(79,216,255,.2); background: linear-gradient(180deg, rgba(30,40,64,.92), rgba(10,14,26,.92)) }
+.mt-tabs > div { display: flex; gap: 4px; margin-top: 4px }
+.mt-tabs button { width: 30px; height: 26px; border: 0; background: rgba(255,255,255,.06); font: 400 14px Anton, sans-serif !important; cursor: pointer; clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%); transition: .15s }
+.mt-tabs button:hover { background: rgba(79,216,255,.25) } .mt-tabs button.on { background: var(--g); color: #2a1e00 !important; box-shadow: 0 0 12px var(--g) }
+.mt-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 14px }
+.mt-show { position: relative; min-height: 600px; overflow: hidden; background: #07070d; box-shadow: inset 0 0 0 1px rgba(255,207,58,.3) }
+.mt-glow { position: absolute; inset: 0; background: radial-gradient(65% 55% at 58% 38%, color-mix(in srgb, var(--lc) 55%, transparent), transparent 75%) }
+.mt-rays { position: absolute; inset: -50%; background: repeating-conic-gradient(rgba(255,255,255,.045) 0 5deg, transparent 5deg 16deg); animation: mtSpin 60s linear infinite }
+@keyframes mtSpin { to { transform: rotate(360deg) } }
+.mt-art { position: absolute; left: 34px; right: 0; top: 0; height: 74%; width: calc(100% - 34px); object-fit: cover; object-position: center 18%; animation: mtIn .5s cubic-bezier(.2,.9,.3,1); mask: linear-gradient(#000 70%, transparent) }
+@keyframes mtIn { from { opacity: 0; transform: translateX(30px) } }
+.mt-sweep { position: absolute; top: 0; bottom: 0; width: 35%; left: -50%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.1), transparent); animation: mtSw 4.5s ease-in-out infinite; pointer-events: none }
+@keyframes mtSw { 55%, 100% { left: 130% } }
+.mt-strip { position: absolute; left: 0; top: 0; bottom: 0; width: 34px; background: linear-gradient(180deg, #ffe07a, #c9952a); display: grid; place-items: center; z-index: 2 }
+.mt-strip span { writing-mode: vertical-rl; transform: rotate(180deg); font: 400 15px Anton, sans-serif; letter-spacing: .4em; color: #3a2a00 }
+.mt-brk { position: absolute; right: 10px; width: 16px; height: 16px; border: 2px solid var(--c); z-index: 2 } .mt-brk.a { top: 10px; border-left: 0; border-bottom: 0 } .mt-brk.b { bottom: 10px; border-left: 0; border-top: 0 }
+.mt-info { position: absolute; left: 50px; right: 18px; bottom: 16px; z-index: 2 }
+.mt-info > small { font: 700 12px 'Barlow Condensed', sans-serif; letter-spacing: .25em; color: var(--g) }
+.mt-info h2 { margin: 0 0 8px; font: 400 clamp(32px, 3.4vw, 50px)/1 Anton, sans-serif; letter-spacing: .03em; text-shadow: 0 3px 0 #000, 0 0 24px color-mix(in srgb, var(--lc) 60%, transparent) }
+.mt-chips { display: flex; flex-wrap: wrap; gap: 5px } .mt-chips span { display: flex; align-items: center; gap: 5px; padding: 4px 10px; background: rgba(0,0,0,.6); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); font: 700 12px 'Barlow Condensed', sans-serif; letter-spacing: .12em; color: #ffe08a } .mt-chips b { color: #fff; font: 400 15px Anton, sans-serif }
+.mt-dia { display: inline-block; width: 10px; height: 10px; transform: rotate(45deg); box-shadow: 0 0 8px currentColor } .mt-dia.off { opacity: .18; box-shadow: none }
+.mt-bars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 10px 0 }
+.mt-bar { display: grid; grid-template-columns: auto 1fr auto; gap: 6px; align-items: center; font: 700 10.5px 'Barlow Condensed', sans-serif; letter-spacing: .18em; color: #8a93b0 }
+.mt-bar u { height: 4px; background: rgba(255,255,255,.08); text-decoration: none } .mt-bar u i { display: block; height: 100%; background: linear-gradient(90deg, var(--c), #fff); box-shadow: 0 0 8px var(--c); animation: mtBar .7s ease-out } .mt-bar b { font: 400 13px Anton, sans-serif; color: #fff; letter-spacing: 0 }
+@keyframes mtBar { from { width: 0 } }
+.mt-sbtn { display: flex; gap: 6px }
+.mt-b { position: relative; padding: 11px 18px; border: 0; background: linear-gradient(180deg, rgba(40,48,72,.9), rgba(14,18,30,.95)); box-shadow: inset 0 0 0 1px rgba(79,216,255,.3); font: 400 14px Anton, sans-serif !important; letter-spacing: .14em; cursor: pointer; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); transition: .16s; overflow: hidden }
+.mt-b::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.25), transparent 70%); transform: translateX(-120%); transition: transform .45s }
+.mt-b:hover { box-shadow: inset 0 0 0 1px var(--c), 0 0 16px rgba(79,216,255,.35); transform: translateY(-2px) } .mt-b:hover::after { transform: translateX(120%) }
+.mt-b:active { transform: translateY(0) scale(.98) }
+.mt-mklead { box-shadow: inset 0 0 0 1px rgba(255,207,58,.6); color: var(--g) !important }
+.mt-emptyshow { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; cursor: pointer; color: #8a93b0 } .mt-emptyshow b { font: 400 90px Anton, sans-serif; color: var(--c) }
+.mt-side { min-width: 0 }
+.mt-lbl { display: flex; justify-content: space-between; margin: 2px 4px 6px; font: 700 11px 'Barlow Condensed', sans-serif; letter-spacing: .24em; color: #8a93b0 } .mt-lbl em { font-style: normal; color: rgba(79,216,255,.7) }
+.mt-lbl:not(:first-child) { margin-top: 12px }
+.mt-ban { position: relative; display: grid; grid-template-columns: 6px 170px 1fr auto auto; align-items: center; height: 86px; margin-bottom: 7px; background: linear-gradient(90deg, rgba(16,18,30,.96), rgba(10,12,20,.9)); cursor: pointer; clip-path: polygon(16px 0, 100% 0, calc(100% - 16px) 100%, 0 100%); transition: transform .18s, filter .18s; width: 100%; border: 0; text-align: left }
+.mt-ban:hover { transform: translateX(-5px); filter: brightness(1.18) }
+.mt-ban > s { height: 100%; background: var(--k, #444); box-shadow: 0 0 14px var(--k) }
+.mt-ban.sel { background: linear-gradient(90deg, rgba(30,38,60,.98), rgba(14,18,30,.92)) }
+.mt-ban.sel::after { content: ""; position: absolute; inset: 0; clip-path: inherit; box-shadow: inset 0 0 0 2px var(--c), inset 0 0 26px rgba(79,216,255,.35); pointer-events: none }
+.mt-bl { padding-left: 16px; min-width: 0; z-index: 1 } .mt-bl b { display: block; font: 400 18px/1.05 Anton, sans-serif; letter-spacing: .03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis } .mt-bl small { display: block; font: 600 10.5px 'Barlow Condensed', sans-serif; letter-spacing: .1em; color: #9aa3c0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis } .mt-bl span { font-size: 11px; color: #ffd23f } .mt-bl em { font: 400 14px Anton, sans-serif; font-style: normal; color: #fff; margin-left: 4px }
+.mt-ba { height: 100%; background: center 20% / cover; mask: linear-gradient(90deg, transparent, #000 30%, #000 80%, transparent) }
+.mt-role { position: absolute; top: 6px; right: 160px; padding: 1px 8px; background: rgba(0,0,0,.65); font: 400 11px Anton, sans-serif; letter-spacing: .16em; color: #cfd6ee }
+.mt-ban.ldr .mt-role { background: var(--g); color: #3a2a00 }
+.mt-ban .s7g { display: flex; gap: 4px; padding: 0 6px } .mt-ban .s7g-s { width: 36px !important; height: 42px !important }
+.mt-sw { width: 34px; height: 34px; margin-right: 20px; border: 0; background: rgba(79,216,255,.12); box-shadow: inset 0 0 0 1px rgba(79,216,255,.4); color: var(--c) !important; font-size: 16px; cursor: pointer; transition: .15s } .mt-sw:hover { background: var(--c); color: #001a22 !important }
+.mt-ban.opt { height: 66px; opacity: .78 } .mt-ban.opt:hover, .mt-ban.opt.sel { opacity: 1 }
+.mt-ban.empty { grid-template-columns: 6px 1fr auto; padding-right: 24px; color: #8a93b0 } .mt-ban.empty > s { background: rgba(79,216,255,.3) } .mt-ban.empty b { padding-left: 16px; font: 400 16px Anton, sans-serif; letter-spacing: .12em; color: var(--c) } .mt-ban.empty small { font: 700 10px 'Barlow Condensed', sans-serif; letter-spacing: .2em }
+.mt-read { display: grid; grid-template-columns: 1.3fr 1.3fr .7fr; gap: 6px; margin-top: 10px }
+.mt-read .sq-syn { margin: 0 !important; width: 100% !important }
+.mt-weak { font: 700 11px 'Barlow Condensed', sans-serif; font-style: normal; letter-spacing: .1em; color: #ff8aa2; margin-left: 6px }
+.mt-act { display: grid; grid-template-columns: 1fr 1fr 1.2fr 1.8fr; gap: 8px; margin-top: 14px }
+.mt-act .mt-b { padding: 14px }
+.mt-go { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 0; background: linear-gradient(90deg, #d4202a, #ff6a1a); cursor: pointer; clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%); overflow: hidden; transition: filter .15s, transform .15s; box-shadow: 0 0 30px rgba(255,80,40,.35) }
+.mt-go b { font: 400 26px/1 Anton, sans-serif; letter-spacing: .2em } .mt-go small { font: 700 10px 'Barlow Condensed', sans-serif; letter-spacing: .2em; opacity: .85 }
+.mt-go::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 35%, rgba(255,255,255,.35), transparent 65%); animation: mtSw 3s ease-in-out infinite; left: 0; width: 100% }
+.mt-go:hover { filter: brightness(1.15); transform: translateY(-2px) }
+.ss-squad-page .mt7 { grid-column: 1 / -1; width: 100%; box-sizing: border-box; align-self: start }
+.ss-squad-page:has(.mt7) { display: block !important; overflow-y: auto }
+.mt7 .sq-gearall { position: relative !important; inset: auto !important; width: auto !important; height: auto !important; margin: 0 !important; background: linear-gradient(180deg, #ffe07a, #c9952a) !important; color: #2a1e00 !important; transform: none }
+.mt7 .sq-gearall b { font: 400 14px Anton, sans-serif; letter-spacing: .14em }
+.mt7 .sq-wipe { position: relative !important; inset: auto !important; background: linear-gradient(180deg, rgba(60,20,30,.9), rgba(20,8,12,.95)) !important; box-shadow: inset 0 0 0 1px rgba(255,90,110,.4) !important; color: #ff9aa8 !important; padding: 14px !important; font: 400 14px Anton, sans-serif !important; letter-spacing: .14em !important }
+.mt-sbtn .mt-b { padding: 9px 14px; font-size: 13px !important; white-space: nowrap }
+.mt-ban .mt-role { right: 190px }
+.mt-art { object-fit: contain !important; object-position: center top !important; height: 70% !important; top: 14px !important; mask: none !important; filter: drop-shadow(0 10px 30px rgba(0,0,0,.6)) }
