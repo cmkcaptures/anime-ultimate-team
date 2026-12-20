@@ -1063,6 +1063,17 @@ const S7_DEADZONES = [{ id: 's7dz1', name: 'Nightmare Sagas', sub: 'Dead Zone ·
   { n: 4, name: 'Super Vegito', boss: 'nx_super_buu_gohan', final: true, enemy: ['nx_super_buu_gohan'], hp: 1.85, atk: 1.75,
     rules: [['Absorbed Everything', 'Enemies take 25% less damage', { dr: 25 }], ['Regeneration', 'Enemies survive their first KO', { endure: 1 }]],
     weak: ['Fused Fighters', 'Son Family', 'Hybrid Saiyans'], weakB: 70, resist: 35, tip: 'One against three. Super Vegito was made for this fight.', reward: { coins: 150000 } },
+] }, { id: 's7fz2', name: "The Demon King", sub: 'Festival Dead Zone · Part 2', opens: '2026-12-20T18:00:00Z', stages: [
+  // Festival Part 2. Gomah every stage, stronger each time. HP carries over.
+  { n: 1, name: 'Gomah', boss: 'nx_gomah', enemy: ['nx_gomah'], hp: 10, atk: 1.6,
+    rules: [["Demon King's Decree", 'Enemies take 10% less damage', { dr: 10 }]],
+    weak: ['Daima', 'Saiyans'], weakB: 60, resist: 35, tip: 'His first hit drains your Ki and halves your buffs. Save your burst until after.', reward: { coins: 90000 } },
+  { n: 2, name: 'The Third Eye', boss: 'nx_gomah', enemy: ['nx_gomah'], hp: 7.5, atk: 1.7,
+    rules: [['Third Eye', 'Enemies take 25% less damage', { dr: 25 }], ['All-Seeing', 'Enemies dodge 10% of attacks', { dodge: 10 }]],
+    weak: ['Daima', 'Saiyans'], weakB: 60, resist: 35, tip: 'He keeps sealing your Ki. Fighters that hit hard without Specials shine here.', reward: { coins: 110000 } },
+  { n: 3, name: 'Demon King Gomah', boss: 'nx_gomah', final: true, enemy: ['nx_gomah'], hp: 7, atk: 1.75,
+    rules: [['Demon King', 'Enemies take 25% less damage', { dr: 25 }], ['Rising Fury', 'Enemies get +10% damage every turn (up to +60%)', { ramp: 10, rampMax: 60 }], ['Third Eye Awakened', 'Enemies survive their first KO', { endure: 1 }]],
+    weak: ['Daima', 'Saiyans', 'Son Family'], weakB: 65, resist: 35, tip: 'He gets stronger every turn and gets back up once. SSJ4 Goku was made for this fight.', reward: { coins: 160000 } },
 ] }, { id: 's7dz7', name: 'The Final Three', sub: 'Dead Zone · Seven Stars', after: 's7dz6', stages: [
   // Part 2 of the Tournament of Power: the fused warrior, a God of Destruction and Jiren past his limit.
   { n: 1, name: 'Kefla', boss: 'nx_kefla', enemy: ['nx_kefla'], hp: 5.2, atk: 1.65,

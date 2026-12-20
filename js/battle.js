@@ -284,6 +284,7 @@ function s7kOff(att, A, kind) {
   if (att.s7dodgeBonus) { m += att.s7dodgeBonus; att.s7dodgeBonus = 0 }
   m += att.s7dgStack || 0
   if (k.rot && A) { const ph = (A.pveTurns || 0) % 3; if (ph === 0 && kind === 'strike') m += k.rot; if (ph === 1 && kind === 'blast') m += k.rot }
+  if (k.x10 && kind === 'special' && !att.s7x10Done && (att.s7hits || 0) >= (k.x10.at || 10)) { att.s7x10Done = 1; m += 100; pasNote(att, k.x10.name || '10X') }
   const sk = k.onHit?.stack ? k.onHit : k.onLand?.stack ? k.onLand : null
   if (sk) { const st = Math.min(sk.stackMax || 30, sk.stack * (att.s7hits || 0)); m += kind === 'special' && sk === k.onHit ? st * 2 : st }
   return m
@@ -300,7 +301,7 @@ function s7kDef(def, D, att, kind, baseDR = 0) {
   const X = def.card?.r === 'X'
   let tot = baseDR + kitDR + sp + bl + rd - sup
   if (tot > 0 && (att.card?.cat || []).includes('Powerful Opponent')) tot *= X ? .9 : .75
-  return 1 - Math.min(X ? 60 : 50, Math.max(-50, tot)) / 100
+  return 1 - Math.min((X ? 60 : 50) + (def.card?.p2 ? 5 : 0), Math.max(-50, tot)) / 100
 }
 const s7dg = (def, D) => PE(def).s7k ? (s7team(def, D)?.dodge || 0) + s7buf(def, 'dodge') : 0
 function s7capKi(f, side, key, cap, n) {
@@ -312,6 +313,8 @@ function s7kAfterHit(att, def, A, D, r, kind) {
   if (ka && r.dmg > 0 && !att.ko) { // attacker-side: heal on landing a hit, Special life-steal
     const l = ka.onLand; if (l && (!l.kind || l.kind === kind)) { if (l.stack) att.s7hits = (att.s7hits || 0) + 1; if (l.heal) att.hp = Math.min(att.max, att.hp + Math.round(att.max * l.heal / 100)); if (A && l.ki) s7capKi(att, A, 's7lk', l.kiCap || 1, l.ki) }
     if (ka.spLeech && kind === 'special') att.hp = Math.min(att.max, att.hp + Math.round(r.dmg * ka.spLeech / 100))
+    const hx = ka.hex; if (hx && !att.s7hexDone && D && !def.ko) { att.s7hexDone = 1; D.ki = Math.max(0, D.ki - (hx.ki || 2)); if (def.s7b) for (const b of def.s7b) { if (b.dmg > 0) b.dmg = Math.round(b.dmg / 2); if (b.dr > 0) b.dr = Math.round(b.dr / 2) } pasNote(att, hx.name || 'DECREE') }
+    const se = ka.seal; if (se && D && D.ki > 0 && !def.ko && rnd(A || D) * 100 < (se.pct || 30) * ((def.card.cat || []).includes('Powerful Opponent') ? (se.poMult || 1) : 1)) { D.ki = Math.max(0, D.ki - (se.ki || 2)); pasNote(att, se.name || 'SEALED') }
     const dl = ka.drainLand; if (dl && D && D.ki > 0) { const turn = A?.pveTurns || 0; if (att.s7dlT !== turn) { att.s7dlT = turn; att.s7dl = 0 } if (att.s7dl < (dl.cap || 1)) { att.s7dl++; D.ki = Math.max(0, D.ki - (dl.ki || 1)); pasNote(att, (dl.name || 'KI DRAIN') + ' · -' + (dl.ki || 1) + ' KI') } }
     const sh = ka.shred; if (sh && !def.ko) { def.s7shN = def.s7shN || 0; if (def.s7shN < (sh.max || 4)) { def.s7shN++; s7addBuff(def, { taken: sh.pct || 5, t: 99 }); pasNote(att, (sh.name || 'SHRED') + ' · -' + def.s7shN * (sh.pct || 5) + '% DR') } }
     const kk = ka.onKill; if (kk && def.ko) { att.s7ramp = Math.min(kk.max || 30, (att.s7ramp || 0) + (kk.dmg || 15)); pasNote(att, (kk.name || 'ON A ROLL') + ' · +' + att.s7ramp + '%') }
@@ -323,6 +326,7 @@ function s7kAfterHit(att, def, A, D, r, kind) {
     if (kd.onBlast && kind === 'blast' && D) s7capKi(def, D, 's7bk', kd.onBlast.kiCap || 1, kd.onBlast.ki || 1)
     const o = kd.onHit; if (o) { if (D && o.ki) s7capKi(def, D, 's7hk', o.kiCap || 1, o.ki); if (o.stack) def.s7hits = (def.s7hits || 0) + 1 }
     const bh = kd.bigHit; if (bh && r.dmg >= def.max * (bh.at || .25)) { if (D) D.ki = Math.min(10, D.ki + (bh.ki || 2)); def.s7ramp = Math.min(bh.max || 30, (def.s7ramp || 0) + (bh.dmg || 10)); pasNote(def, (bh.name || 'PRIDE') + ' · +' + def.s7ramp + '% DMG') }
+    const pg = kd.prideGuard; if (pg && !def.s7pgDone && !att.ko && def.hp / def.max > .5) { def.s7pgDone = 1; const x = Math.round(r.dmg * (pg.mult || 1.2)); att.hp = Math.max(1, att.hp - x); def.dealt = (def.dealt || 0) + x; def.hp = Math.min(def.max, def.hp + Math.round(def.max * (pg.heal || 0) / 100)); pasNote(def, pg.name || 'PRIDEFUL GUARD') }
     const cn = kd.counter; if (cn && !att.ko && rnd(D || A) * 100 < (cn.pct || 30)) { const x = Math.round(r.dmg * (cn.mult || .6)); att.hp = Math.max(1, att.hp - x); def.dealt = (def.dealt || 0) + x; pasNote(def, (cn.name || 'COUNTER') + ' · ' + x.toLocaleString()) }
     const l = kd.lowHp; if (l && !def.s7lowDone && def.hp / def.max <= (l.at || .5)) {
       def.s7lowDone = 1; if (l.heal) def.hp = Math.min(def.max, def.hp + Math.round(def.max * l.heal / 100)); if (D && l.ki) D.ki = Math.min(10, D.ki + l.ki)
@@ -479,7 +483,7 @@ function hit(att, def, base, stat, pierce, A, D, kind, ranged = rangedHit(att, k
 function legacyHit(att, def, base, stat, pierce, A, D, kind, ranged = rangedHit(att, kind), mod = {}) {
   const pa = A ? passives(A) : {}, pd = D ? passives(D) : {}, ea = PE(att), ed = ea.antiKit || mod.sever ? {} : PE(def) // Toji: enemy defensive kit is cancelled
   const offensive = ['strike', 'blast', 'special', 'ult'].includes(kind)
-  if (S7 && kind === 'special' && ea.s7k) mod = { ...mod, noDodge: mod.noDodge || ea.s7k.spNoDodge, halfDR: ea.s7k.spHalfDR }
+  if (S7 && kind === 'special' && ea.s7k) mod = { ...mod, noDodge: mod.noDodge || ea.s7k.spNoDodge || (ea.s7k.x10 && !att.s7x10Done && (att.s7hits || 0) >= (ea.s7k.x10.at || 10)), halfDR: ea.s7k.spHalfDR }
   const gtAction = A?.reworkAction
   if (offensive && ea.gtForm === 5 && gtAction != null) {
     if (att.gtPierceTurn !== turnClock(A)) {
@@ -707,7 +711,7 @@ function legacyHit(att, def, base, stat, pierce, A, D, kind, ranged = rangedHit(
     if (ea.s7k || att.s7b || A?.team?.some(g => PE(g).s7k?.support)) m += s7kOff(att, A, kind) / 100
     if (ea.s7k?.vs && (def.card.cat || []).some(c => ea.s7k.vs.cats.includes(c))) m += ea.s7k.vs.dmg / 100
     if (ea.s7golden && A) m += Math.max(5, 20 - 5 * Math.max(0, (A.pveTurns || 1) - 1)) / 100
-    m = Math.min(m, 1 + (att.card?.r === 'X' ? 1 : .8)) // all damage bonuses together cap at +80% (Supreme +100%)
+    m = Math.min(m, 1 + (att.card?.r === 'X' ? 1 : .8) + (att.card?.p2 ? .2 : 0)) // all damage bonuses together cap at +80% (Supreme +100%)
   }
   dmg *= m * (att.embersSpent ? .75 : 1) * (A?.campaignDamage || 1) * (att.ngEnrage && att.hp < att.max * .5 ? (att.hp < att.max * .25 ? (att.ngEnrage === 2 ? 1.9 : 1.6) : (att.ngEnrage === 2 ? 1.45 : 1.3)) : 1) // late New Gen bosses enrage when low
   if (sharinganRead) dmg *= .6
@@ -1010,6 +1014,7 @@ function legacyHit(att, def, base, stat, pierce, A, D, kind, ranged = rangedHit(
         ally.guard = 1
       }
       if (ed.jackpot) { def.rage = (def.rage || 0) + ed.jackpot; pasNote(def, 'JACKPOT! FULLY HEALED') } else pasNote(def, 'REVIVED') }
+    else if (S7 && !noSurvive && !mod.noRevive && D && D.team.some(g => g !== def && !g.ko && !g.s7guardUsed && PE(g).s7k?.guardian)) { const g = D.team.find(g => g !== def && !g.ko && !g.s7guardUsed && PE(g).s7k?.guardian); g.s7guardUsed = 1; def.hp = 1; g.hp = Math.max(1, Math.round(g.hp / 2)); pasNote(def, PE(g).s7k.guardian.name || 'SAVED') }
     else if (S7 && !noSurvive && !mod.noRevive && ed.s7k?.survive && !def.s7survUsed) { def.s7survUsed = 1; def.hp = 1; healHP(def, def.max * (ed.s7k.survive.heal || 0) / 100); { const sv = ed.s7k.survive; if (D && sv.ki) D.ki = Math.min(KI_MAX, D.ki + sv.ki); if (sv.dodgeT) s7addBuff(def, { dodge: 100, t: sv.dodgeT }); if (sv.maxRamp) def.s7on = 99 } pasNote(def, ed.s7k.survive.name || 'SURVIVED') }
     else {
       def.ko = true; att.kos++
@@ -4254,7 +4259,7 @@ export function startBattle(stage) {
     if (stage.storyTeam || !f || f.ko || f.pe.partner) return false
     if (f.card.transformations) return !!nextTransformation(f, side, B.turn)?.ready
     // only cards that really have a transformed form can transform (no generic power-up animation on normal cards)
-    return !f.transformed && !!f.card.form && f.hp * 2 <= f.max + 0.001
+    return !f.transformed && !!f.card.form && (f.hp * 2 <= f.max + 0.001 || (f.card.formTurn && (side?.pveTurns || 0) >= f.card.formTurn))
   }
   // In-place transformation: the fighter's own card charges, flips into the new form and bursts. The arena stays visible.
   async function transformFX(who, color, title, sub, kicker) {
@@ -4323,7 +4328,7 @@ export function startBattle(stage) {
     else if (full) { const e = { ...(f.pe || {}) }; for (const x of ['dmg', 'dodge', 'dr', 'regen', 'teamHeal', 'spec', 'strikeBoost', 'exec', 'aoeBoost', 'crit', 'ultBoost']) if (typeof e[x] === 'number') e[x] = Math.round(e[x] * 1.5); f.pe = e
       f.card = { ...f.card, url: f.card.form.url, ver: f.card.form.name, mv: f.card.form.mv, fy: f.card.form.fy ?? f.card.fy, id: f.card.id + '_form', key: f.card.key + '#form', pas: f.card.pas ? { ...f.card.pas, e } : f.card.pas }; f.key = f.card.key }
     else f.aura = 1
-    const of = full && f.pe?.s7k?.onForm; if (of) { side.ki = Math.min(KI_MAX, side.ki + (of.ki || 0)); for (const g of side.team) if (!g.ko && (g.card.cat || []).some(c => (of.teamTags || []).includes(c))) s7addBuff(g, { dmg: of.teamDmg || 0, t: of.t || 2 }); pasNote(f, of.name) }
+    const of = full && f.pe?.s7k?.onForm; if (of) { if (of.heal) f.hp = Math.min(f.max, f.hp + Math.round(f.max * of.heal / 100)); if (of.dmg || of.dr) s7addBuff(f, { dmg: of.dmg || 0, dr: of.dr || 0, t: of.t || 3 }); side.ki = Math.min(KI_MAX, side.ki + (of.ki || 0)); for (const g of side.team) if (!g.ko && (g.card.cat || []).some(c => (of.teamTags || []).includes(c))) s7addBuff(g, { dmg: of.teamDmg || 0, t: of.t || 2 }); pasNote(f, of.name) }
     const name = full ? f.card.form.name : 'POWER UP'
     highlight(who, f.card.name + (full ? ' transformed into ' + name : ' powered up') + '.', 80)
     log(`${f.card.name} ${full ? 'transforms: ' + name : 'powers up'}!`)
