@@ -2,7 +2,7 @@ import json, time
 p = 'cards-list.json'; L = json.load(open(p, encoding='utf8'))
 L = [c for c in L if c.get('id') not in ('nx_goku_ssj4_daima', 'nx_gomah', 'nx_vegeta_ssj3_daima', 'nx_panzy')]
 mt = int(time.time() * 1000)
-base = lambda **k: {'mt': mt, 'added': mt, 'z': 1, 'fit': 0, 'season': 0, 'fx': .5, 'tag': False, 'anime': 'DB DAIMA', 'next': True, 'p2': True, 'nocut': True, **k}
+base = lambda **k: {'mt': mt, 'added': mt, 'z': 1, 'fit': 0, 'season': 0, 'fx': .5, 'tag': False, 'anime': 'DBZ', 'next': True, 'p2': True, 'nocut': True, **k}
 goku = base(id='nx_goku_ssj4_daima', ban='p2t', r='X', fy=.2, url='atg/S7_goku_mini_daima.webp', key='Next/nx_goku_ssj4_daima.webp', name='GOKU', ver='MINI (DAIMA)',
   faction='Earth', role='FIGHTER', arch=['Hero'], ovr=100, t='red', cls='ATTACK', cat=['Daima', 'Saiyans', 'Son Family', 'Super Saiyan', 'Kids', 'Dragon Ball'], aura=['Daima'],
   lead={'cats': ['Daima', 'Saiyans'], 'pct': 30, 'ki': 1}, mv='POWER POLE RUSH', tx=['Shrunk by the Dragon Balls, dragged into the Demon Realm, still smiling.'], st=[98, 99, 97, 98, 97, 99],
