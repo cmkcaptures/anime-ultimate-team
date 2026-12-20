@@ -1,7 +1,7 @@
 import { S7, isTurnPve, installTurnSide, canTurnSwitch, turnSwitchLeaving, beginTurnSide, damageTurnGauge, fixedTurnHand, s7PlayedCard, preserveRunHp, baselineTurnEnemies, choosePveLineup } from './pve-turns.js?v=ki13xbbbbbbb'
 import { batchTax, batchDefense, batchTag, batchSpecial, batchUltimate, rewriteLethalHit, batchSupportSpecial } from './first-batch.js?v=balance-pass-1'
 import { chroniclePage } from './chronicle-ui.js?v=s7ch3bb'
-import { superCut, hasSuper } from './super-fx.js?v=s7sig13xyzbcbbbbbbcdbb'
+import { superCut, hasSuper } from './super-fx.js?v=s7sig14p3'
 import { ultraCut, victoryPose, teamCut } from './ult-fx.js?v=claude-ta-2'
 import { CRUCIBLE_STAGES, CRUCIBLE_ITEMS, crucibleReward, crucibleRewardText } from './crucible.js?v=claude-gshard'
 import { newGenBalance, newGenIntent, newGenFailed, newGenWarning } from './new-gen-zones.js?v=top1'
@@ -1894,6 +1894,45 @@ function ultimate(B, who, choice) {
       H(d, base * 1.5 * (hurt ? 1.3 : 1), true)
       pasNote(a, hurt ? 'GIGANTIC RAY · +30%' : 'GIGANTIC RAY')
       return finish()
+    }
+    // ---- Festival Part 2 / Part 3 signatures ----
+    if (sig === 'daima10x') {
+      // 10X KAMEHAMEHA - SSJ4 Goku (Daima): one crimson-and-blue wave through Guard that can't be dodged; +3 Ki back
+      H(d, base * 1.75, true, { noDodge: true }); me.ki = Math.min(KI_MAX, me.ki + 3)
+      if (ev.hits.some(x => x.t.ko)) { const nx = alive(foe).find(t => t !== d); if (nx) H(nx, base * .55, true, { area: true }) }
+      pasNote(a, '10X KAMEHAMEHA · +3 KI'); return finish()
+    }
+    if (sig === 'thirdeye') {
+      // THIRD EYE - Gomah: the eye opens, the enemy team loses 3 Ki and the target's buffs are halved
+      H(d, base * 1.45, true); foe.ki = Math.max(0, (foe.ki || 0) - 3)
+      for (const b of d.s7b || []) { if (b.dmg > 0) b.dmg = Math.round(b.dmg / 2); if (b.dr > 0) b.dr = Math.round(b.dr / 2) }
+      pasNote(a, 'THIRD EYE · ENEMY -3 KI'); return finish()
+    }
+    if (sig === 'galick3') {
+      // GALICK CANNON - SSJ3 Vegeta (Daima): through Guard, then he plants his feet (-25% taken for 2 turns)
+      H(d, base * 1.5, true); s7addBuff(a, { dr: 25, t: 2 }, 'PRINCE STANDS FIRM · -25% TAKEN'); return finish()
+    }
+    if (sig === 'soulpunisher2') {
+      // SOUL PUNISHER (BLUE) - Gogeta Blue: can't be dodged, through Guard, strips every buff, heals 15%
+      d.s7b = []; d.s7ramp = 0; d.s7hits = 0; d.s7dodgeBonus = 0
+      H(d, base * 1.85, true, { noDodge: true }); a.hp = Math.min(a.max, a.hp + Math.round(a.max * .15))
+      if (ev.hits.some(x => x.t.ko)) { const nx = alive(foe).find(t => t !== d); if (nx) H(nx, base * .6, true, { area: true }); me.ki = Math.min(KI_MAX, me.ki + 3) }
+      pasNote(a, 'PURIFIED'); return finish()
+    }
+    if (sig === 'beastcannon') {
+      // SPECIAL BEAM CANNON - Beast Gohan: hits harder the fuller his gauge (up to x2.3), can't be dodged, enemy -2 Ki
+      const gz = Math.min(100, a.s7g || 0) / 100
+      H(d, base * (1.6 + .7 * gz), true, { noDodge: true }); foe.ki = Math.max(0, (foe.ki || 0) - 2); a.s7g = Math.min(100, (a.s7g || 0) + 25)
+      pasNote(a, 'BEAST · x' + (1.6 + .7 * gz).toFixed(2) + ' · ENEMY -2 KI'); return finish()
+    }
+    if (sig === 'gigaroar') {
+      // GIGANTIC ROAR - Full Power Broly: an eruption across the whole enemy team, then +25% dmg for 3 turns
+      for (const t of alive(foe)) H(t, base * (t === d ? 1.4 : .8), true, { area: true })
+      s7addBuff(a, { dmg: 25, t: 3 }, 'ROAR · +25% DMG'); return finish()
+    }
+    if (sig === 'hellzone') {
+      // HELLZONE GRENADE - Orange Piccolo: a cage of ki shells through Guard; he heals 10% and takes -20% for 2 turns
+      H(d, base * 1.4, true); a.hp = Math.min(a.max, a.hp + Math.round(a.max * .1)); s7addBuff(a, { dr: 20, t: 2 }, 'HELLZONE · -20% TAKEN'); return finish()
     }
     if (sig === 'instinctkame') {
       // INSTINCT KAMEHAMEHA - Ultra Instinct -Sign-: an undodgeable silver wave through Guard. Saiyan allies

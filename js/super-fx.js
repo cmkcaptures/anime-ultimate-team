@@ -1184,6 +1184,115 @@ export const SIG = {
       const k = ease.inout(seg(p, .5, 1)), kx = cx + (tx - cx) * k
       for (let i = 0; i < 6; i++) E.add({ k: 'smoke', x: kx - R() * 80, y: cy + (R() - .5) * 60, vx: -6 - R() * 6, vy: (R() - .5) * 2, s: 30 + R() * 20, d: .04 })
       if (k > 0) E.orb(kx, cy, 30, [255, 255, 255], a) } },
+  // ===== Festival Part 2 =====
+  nx_goku_ssj4_daima: { col: '#ff3b3b', supreme: 1, long: 1, clearTitle: true, quote: '"10x… KAMEHAMEHAAA!"', timeline: { cut: 420, atk: 2300, hit: 5600, out: 6800, end: 7400 },
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // SUPREME: crimson SSJ4 aura, a blue sphere pulled to the hip ringed in red lightning, x10 stamps, then a red-cored blue wave that floods the screen
+      const g = E.g, RED = [255, 50, 60], BLUE = [90, 190, 255], sx = cx - H * .02, sy = cy + H * .06
+      const pw = ease.out(seg(p, 0, .18)), ch = ease.out(seg(p, .14, .55)), fire = ease.out(seg(p, .58, .82)), imp = seg(p, .8, 1)
+      if (p < .6) { E.aura(cx, cy, H * (.34 + .08 * pw), H * (.8 + .1 * pw), RED, t, a * pw)
+        for (let i = 0; i < 5; i++) E.add({ x: cx + (R() - .5) * H * .5, y: cy + H * .35, vx: (R() - .5) * 2, vy: -12 - R() * 8, s: 2.4, d: .03, c: R() < .4 ? [255, 200, 90] : RED }) }
+      if (p > .14 && p < .62) { const r0 = H * (.03 + .11 * ch)
+        for (let i = 0; i < 7; i++) { const an = R() * 6.283, d = r0 * 4.5; E.add({ x: sx + Math.cos(an) * d, y: sy + Math.sin(an) * d, vx: -Math.cos(an) * 14, vy: -Math.sin(an) * 14, s: 2.6, d: .05, f: 1, c: R() < .35 ? RED : BLUE }) }
+        for (let q = 0; q < 3; q++) { const an = R() * 6.283; E.bolt(sx + Math.cos(an) * r0 * 2.6, sy + Math.sin(an) * r0 * 2.6, sx, sy, RED, a * ch, 6, 18) }
+        E.orb(sx, sy, r0 * 2, BLUE, a * .5); E.orb(sx, sy, r0, [190, 235, 255], a); E.orb(sx, sy, r0 * .45, WHITE, a)
+        for (let k = 1; k <= 10; k++) if (p > .2 + k * .033) E.text('×' + k, sx + Math.cos(k * 1.9) * H * .3, sy - H * .28 + Math.sin(k * 1.9) * H * .12, (k === 10 ? 110 : 54) * ease.back(seg(p, .2 + k * .033, .25 + k * .033)), k === 10 ? [255, 230, 120] : WHITE, a * (k === 10 ? 1 : .55), -.08) }
+      if (fire > 0) { const len = (W + 80 - sx) * fire, bw = H * .36
+        E.beam(sx, sy, len, bw, t, a, [[1.8, BLUE, .16], [1.2, BLUE, .5], [.8, [180, 235, 255], .85], [.42, WHITE, 1]])
+        g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = rgba(RED, .75 * a); g.lineWidth = 6; for (const sg of [-1, 1]) { g.beginPath(); for (let x = 0; x <= len; x += 10) { const y = sy + sg * bw * .48 + Math.sin(x * .03 - t * .03) * bw * .08; x ? g.lineTo(sx + x, y) : g.moveTo(sx, y) } g.stroke() } g.restore()
+        for (let i = 0; i < 6; i++) E.add({ x: sx + R() * len, y: sy + (R() - .5) * bw, vx: 24, vy: (R() - .5) * 4, s: 2.2, d: .05, c: R() < .3 ? RED : WHITE }) }
+      if (imp > 0) { const ie = ease.out(imp); for (let k = 0; k < 4; k++) E.ring(tx, ty, H * (1.3 - k * .2) * ie, 20, k % 2 ? RED : BLUE, 10, (1 - ie) * a)
+        E.orb(tx, ty, H * (.1 + .6 * ie), BLUE, a * .6); E.orb(tx, ty, H * (.05 + .35 * ie), WHITE, a)
+        if (imp > .65) { g.save(); g.fillStyle = rgba(WHITE, (imp - .65) / .35 * a); g.fillRect(0, 0, W, H); g.restore() } } } },
+  nx_gomah: { col: '#b07cff', long: 1, clearTitle: true, quote: '"Kneel."',
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // the third eye opens on his brow, a violet iris swells to fill the sky, chains of ki seal the target, then it crushes shut
+      const g = E.g, VIO = [176, 110, 255], PINK = [255, 90, 200], ex = cx + H * .02, ey = cy - H * .3, open = ease.out(seg(p, 0, .35)), sky = ease.out(seg(p, .3, .6)), seal = ease.out(seg(p, .55, .8)), crush = seg(p, .8, 1)
+      g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = rgba(VIO, .9 * a); g.beginPath(); g.ellipse(ex, ey, H * .03, H * .018 * open, 0, 0, 7); g.fill(); g.restore(); E.orb(ex, ey, H * .02 * open, WHITE, a)
+      if (sky > 0) { const er = H * .55 * sky
+        g.save(); g.fillStyle = rgba([10, 0, 20], .55 * a * sky); g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'lighter'
+        for (let k = 0; k < 3; k++) { g.strokeStyle = rgba(k ? PINK : VIO, .7 * a * sky); g.lineWidth = 8 - k * 2; g.beginPath(); g.ellipse(W / 2, H * .38, er * (1 - k * .18), er * .45 * (1 - k * .18) * (1 - crush), 0, 0, 7); g.stroke() }
+        g.fillStyle = rgba(VIO, .8 * a * sky); g.beginPath(); g.ellipse(W / 2, H * .38, er * .14, er * .38 * (1 - crush), 0, 0, 7); g.fill(); g.restore()
+        if (p < .6) E.text('THIRD EYE', W / 2, H * .82, 110 * ease.back(seg(p, .32, .42)), [230, 200, 255], a * (1 - seg(p, .56, .6)), -.05) }
+      if (seal > 0) { for (let q = 0; q < 6; q++) { const an = q / 6 * 6.283 + t * .002, d = H * .45 * (1 - seal * .7); E.bolt(tx + Math.cos(an) * d, ty + Math.sin(an) * d, tx, ty, q % 2 ? PINK : VIO, a, 7, 22) }
+        E.ring(tx, ty, H * .22 * (1 - seal * .5), 0, VIO, 6, a * seal) }
+      if (crush > 0) { const ce = ease.out(crush); E.orb(tx, ty, H * (.05 + .4 * ce), VIO, a * .7); E.orb(tx, ty, H * (.03 + .2 * ce), WHITE, a); for (let k = 0; k < 3; k++) E.ring(tx, ty, H * (.9 - k * .2) * ce, 18, k % 2 ? PINK : VIO, 8, (1 - ce) * a)
+        if (crush > .7) { g.save(); g.fillStyle = rgba([40, 0, 60], (crush - .7) / .3 * .8 * a); g.fillRect(0, 0, W, H); g.restore() } } } },
+  nx_vegeta_ssj3_daima: { col: '#ffd23a', long: 1, clearTitle: true, quote: '"GALICK… CANNON!"',
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // long SSJ3 hair flares, purple ki gathers in cupped palms, a gold-rimmed violet beam with electricity crawling down it
+      const g = E.g, PUR = [180, 90, 255], GLD = [255, 215, 80], sx = cx + H * .1, sy = cy - H * .02, ch = ease.out(seg(p, 0, .52)), fire = ease.out(seg(p, .55, .8)), imp = seg(p, .8, 1)
+      if (p < .58) { E.aura(cx, cy, H * .36, H * .86, GLD, t, a * ch); for (let q = 0; q < 2; q++) E.bolt(cx + (R() - .5) * H * .4, cy - H * .4 + R() * H * .6, cx + (R() - .5) * H * .4, cy - H * .2 + R() * H * .6, [200, 240, 255], a, 5, 14)
+        const r0 = H * (.02 + .08 * ch); for (let i = 0; i < 6; i++) { const an = R() * 6.283, d = r0 * 5; E.add({ x: sx + Math.cos(an) * d, y: sy + Math.sin(an) * d, vx: -Math.cos(an) * 12, vy: -Math.sin(an) * 12, s: 2.4, d: .05, f: 1, c: PUR }) }
+        E.orb(sx, sy, r0 * 2, PUR, a * .6); E.orb(sx, sy, r0, WHITE, a)
+        if (p > .3) E.text('GALICK…', W * .5, H * .2, 110 * ease.back(seg(p, .3, .4)), GLD, a * (1 - seg(p, .52, .56)), -.06) }
+      if (fire > 0) { const len = (W + 60 - sx) * fire, bw = H * .26
+        E.beam(sx, sy, len, bw, t, a, [[1.6, PUR, .2], [1.1, PUR, .55], [.7, GLD, .5], [.36, WHITE, 1]])
+        for (let q = 0; q < 2; q++) { const x0 = sx + R() * len; E.bolt(x0, sy - bw * .5, x0 + 120, sy + bw * .5, [200, 240, 255], a, 5, 26) }
+        if (p < .8) E.text('CANNON!', W * .55, H * .18, 130 * ease.back(seg(p, .56, .64)), WHITE, a, -.06) }
+      if (imp > 0) { const ie = ease.out(imp); E.orb(tx, ty, H * (.08 + .5 * ie), PUR, a * .7); E.orb(tx, ty, H * (.04 + .3 * ie), WHITE, a); for (let k = 0; k < 3; k++) E.ring(tx, ty, H * (1 - k * .22) * ie, 16, k ? GLD : PUR, 8, (1 - ie) * a) } } },
+  // ===== Festival Part 3 =====
+  nx_gogeta_blue: { col: '#2fb8ff', supreme: 1, long: 1, clearTitle: true, quote: '"Stardust… BREAKER? No. SOUL PUNISHER!"', timeline: { cut: 420, atk: 2300, hit: 5800, out: 7000, end: 7600 },
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // SUPREME: a cyan God aura, blue lightning arcs, a crackling blue sun over his open palm, then he dashes through the screen and drives it home
+      const g = E.g, CY = [60, 200, 255], DEEP = [30, 110, 255], ox = cx + H * .14, oy = cy - H * .06
+      const pw = ease.out(seg(p, 0, .18)), ch = ease.out(seg(p, .15, .55)), dash = ease.inout(seg(p, .58, .78)), imp = seg(p, .78, 1)
+      if (p < .6) { E.aura(cx, cy, H * (.36 + .08 * pw), H * (.86 + .08 * pw), CY, t, a * pw)
+        for (let q = 0; q < 3; q++) E.bolt(cx + (R() - .5) * H * .6, cy + (R() - .5) * H * .8, cx + (R() - .5) * H * .6, cy + (R() - .5) * H * .8, [200, 245, 255], a * pw, 5, 18)
+        for (let i = 0; i < 5; i++) E.add({ x: cx + (R() - .5) * H * .5, y: cy + H * .35, vx: (R() - .5) * 2, vy: -14 - R() * 8, s: 2.4, d: .03, c: R() < .3 ? WHITE : CY }) }
+      if (p > .15 && p < .6) { const r0 = H * (.03 + .1 * ch)
+        for (let i = 0; i < 16; i++) { const an = i / 16 * 6.283 + t * .001; g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = rgba(i % 2 ? CY : DEEP, .3 * a * ch); g.lineWidth = 8; g.beginPath(); g.moveTo(ox, oy); g.lineTo(ox + Math.cos(an) * H, oy + Math.sin(an) * H); g.stroke(); g.restore() }
+        for (let q = 0; q < 3; q++) { const an = R() * 6.283; E.bolt(ox + Math.cos(an) * r0 * 3, oy + Math.sin(an) * r0 * 3, ox, oy, WHITE, a * ch, 5, 16) }
+        E.orb(ox, oy, r0 * 2.2, DEEP, a * .6); E.orb(ox, oy, r0 * 1.3, CY, a); E.orb(ox, oy, r0 * .6, WHITE, a)
+        if (p > .3) E.text('SOUL…', W * .5, H * .2, 120 * ease.back(seg(p, .3, .4)), [200, 240, 255], a * (1 - seg(p, .54, .58)), -.05) }
+      if (dash > 0 && imp < .3) { const x = ox + (tx - ox) * dash, y = oy + (ty - oy) * dash
+        g.save(); g.globalCompositeOperation = 'lighter'; for (let k = 0; k < 12; k++) { g.fillStyle = rgba(k % 2 ? CY : WHITE, .12 * a); g.fillRect(0, y - H * .02 - k * 8 + R() * 6, x, 3) } g.restore()
+        E.orb(x, y, H * .12, CY, a * .8); E.orb(x, y, H * .06, WHITE, a)
+        E.text('PUNISHER!!', W * .5, H * .16, 150 * ease.back(seg(p, .6, .68)), WHITE, a * (1 - seg(p, .86, .9)), -.06) }
+      if (imp > 0) { const ie = ease.out(imp); for (let k = 0; k < 5; k++) E.ring(tx, ty, H * (1.5 - k * .2) * ie, 22, k % 2 ? DEEP : CY, 10, (1 - ie) * a)
+        E.orb(tx, ty, H * (.12 + .8 * ie), CY, a * .55); E.orb(tx, ty, H * (.06 + .45 * ie), WHITE, a); E.rays(tx, ty, CY, a * .8 * (1 - imp * .5), t, 110)
+        if (imp > .6) { g.save(); g.fillStyle = rgba(WHITE, (imp - .6) / .4 * a); g.fillRect(0, 0, W, H); g.restore() } } } },
+  nx_gohan_beast: { col: '#b46bff', supreme: 1, long: 1, clearTitle: true, quote: '"Special Beam Cannon!"', timeline: { cut: 420, atk: 2300, hit: 5600, out: 6800, end: 7400 },
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // SUPREME: silver hair, red eyes, a violet-pink storm; two fingers to the brow, the charge crackles gold, then a drilling helix beam punches through everything
+      const g = E.g, VIO = [190, 110, 255], PINK = [255, 80, 200], sx = cx + H * .12, sy = cy - H * .16
+      const pw = ease.out(seg(p, 0, .18)), ch = ease.out(seg(p, .15, .55)), fire = ease.out(seg(p, .56, .8)), imp = seg(p, .8, 1)
+      if (p < .6) { E.aura(cx, cy, H * (.36 + .08 * pw), H * (.86 + .08 * pw), VIO, t, a * pw)
+        for (let q = 0; q < 3; q++) E.bolt(cx + (R() - .5) * H * .7, cy - H * .5 + R() * H, cx + (R() - .5) * H * .7, cy - H * .5 + R() * H, R() < .5 ? PINK : VIO, a * pw, 6, 20)
+        if (p < .28) E.text('BEAST', W * .5, H * .26, 140 * ease.back(seg(p, .04, .14)), [235, 220, 255], a * (1 - seg(p, .24, .28)), -.05) }
+      if (p > .15 && p < .6) { E.orb(sx, sy, H * (.02 + .05 * ch), VIO, a); E.orb(sx, sy, H * .02 * ch, WHITE, a)
+        for (let q = 0; q < 4; q++) { const an = R() * 6.283, d = H * (.12 + R() * .12); E.bolt(sx + Math.cos(an) * d, sy + Math.sin(an) * d, sx, sy, R() < .5 ? GOLD : VIO, a * ch, 6, 16) }
+        for (let i = 0; i < 5; i++) { const an = R() * 6.283, d = H * .28; E.add({ x: sx + Math.cos(an) * d, y: sy + Math.sin(an) * d, vx: -Math.cos(an) * 9, vy: -Math.sin(an) * 9, s: 2.2, d: .05, f: 1, c: R() < .3 ? GOLD : VIO }) } }
+      if (fire > 0) { const len = (W + 80 - sx) * fire, ang = Math.atan2(ty - sy, tx - sx) * .5
+        g.save(); g.translate(sx, sy); g.rotate(ang); g.globalCompositeOperation = 'lighter'
+        for (const [w, col, al] of [[H * .09, VIO, .22], [H * .04, PINK, .55], [H * .015, WHITE, 1]]) { g.fillStyle = rgba(col, al * a); g.fillRect(0, -w / 2, len, w) }
+        for (const [lw, col] of [[8, [255, 160, 40]], [3, [255, 245, 190]]]) { g.strokeStyle = rgba(col, a); g.lineWidth = lw; g.beginPath(); for (let x = 0; x <= len; x += 6) { const y = Math.sin(x * .045 - t * .05) * H * .05; x ? g.lineTo(x, y) : g.moveTo(x, y) } g.stroke() }
+        for (let k = 0; k < 9; k++) { const x = (t * 1.2 + k * 130) % Math.max(1, len); g.strokeStyle = rgba(GOLD, .75 * a); g.lineWidth = 2; g.beginPath(); g.ellipse(x, 0, H * .014, H * .07, 0, 0, 7); g.stroke() }
+        g.restore(); if (p < .8) E.text('MAKANKOSAPPO!', W * .5, H * .17, 120 * ease.back(seg(p, .56, .64)), [255, 240, 200], a, -.06) }
+      if (imp > 0) { const ie = ease.out(imp); for (let k = 0; k < 4; k++) E.ring(tx, ty, H * (1.3 - k * .22) * ie, 20, k % 2 ? PINK : VIO, 10, (1 - ie) * a)
+        E.orb(tx, ty, H * (.1 + .6 * ie), VIO, a * .6); E.orb(tx, ty, H * (.05 + .35 * ie), WHITE, a)
+        if (imp > .65) { g.save(); g.fillStyle = rgba([255, 235, 255], (imp - .65) / .35 * a); g.fillRect(0, 0, W, H); g.restore() } } } },
+  nx_broly_fp: { col: '#4fe08a', long: 1, clearTitle: true, quote: '"RAAAAAAAGH!!"',
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // a roar that cracks the ground: green aura columns, rock chunks lifted, then the whole screen erupts in a green shockwave
+      const g = E.g, GRN = [90, 255, 130], LIME = [190, 255, 90], rise = ease.out(seg(p, 0, .5)), erupt = ease.out(seg(p, .5, .8)), imp = seg(p, .78, 1)
+      if (p < .55) { E.aura(cx, cy, H * (.4 + .12 * rise), H * (.9 + .1 * rise), GRN, t, a * rise)
+        for (let i = 0; i < 4; i++) E.add({ x: cx + (R() - .5) * W * .8, y: H, vx: (R() - .5) * 3, vy: -6 - R() * 10 * rise, s: 5 + R() * 6, d: .02, c: [90, 80, 70] })
+        g.save(); g.globalCompositeOperation = 'lighter'; for (let k = 0; k < 5; k++) { const x = cx + (k - 2) * H * .22; g.fillStyle = rgba(k % 2 ? LIME : GRN, .14 * a * rise); g.fillRect(x - 18, 0, 36, H) } g.restore()
+        if (p > .25) E.text('RAAAGH', W * .5, H * .22, 150 * ease.back(seg(p, .25, .35)) * (1 + Math.sin(t * .08) * .03), LIME, a * (1 - seg(p, .5, .55)), -.04) }
+      if (erupt > 0) { g.save(); g.fillStyle = rgba(GRN, .2 * a * erupt); g.fillRect(0, 0, W, H); g.restore()
+        for (let k = 0; k < 5; k++) E.ring(cx, cy, H * (.2 + 1.4 * erupt) * (1 - k * .12), 14, k % 2 ? LIME : GRN, 12, a * (1 - erupt * .6))
+        for (let q = 0; q < 3; q++) E.bolt(cx, cy, cx + (R() - .5) * W, cy + (R() - .5) * H, LIME, a, 8, 30)
+        for (let i = 0; i < 8; i++) { const an = R() * 6.283; E.add({ x: cx, y: cy, vx: Math.cos(an) * 26, vy: Math.sin(an) * 26, s: 3, d: .04, c: R() < .5 ? WHITE : GRN }) } }
+      if (imp > 0) { const ie = ease.out(imp); E.orb(tx, ty, H * (.1 + .6 * ie), GRN, a * .6); E.orb(tx, ty, H * (.05 + .3 * ie), WHITE, a)
+        if (imp > .6) { g.save(); g.fillStyle = rgba(LIME, (imp - .6) / .4 * .7 * a); g.fillRect(0, 0, W, H); g.restore() } } } },
+  nx_piccolo_orange: { col: '#ffa020', long: 1, clearTitle: true, quote: '"Hellzone… GRENADE!"',
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // a rapid volley of orange shells fired wide, they hang in a ring around the target, then he clenches his fist and they all slam in at once
+      const g = E.g, OR = [255, 150, 30], YEL = [255, 230, 90], vol = seg(p, 0, .5), hang = seg(p, .45, .65), slam = ease.inout(seg(p, .65, .82)), imp = seg(p, .8, 1), N = 14
+      if (p < .5) { E.aura(cx, cy, H * .34, H * .82, OR, t, a * .8); if (R() < .6) E.orb(cx + H * .12, cy - H * .05, H * .04, YEL, a) }
+      for (let i = 0; i < N; i++) { const fired = vol * N > i; if (!fired || imp > .1) continue
+        const an = i / N * 6.283, rr = H * .34, hx = tx + Math.cos(an) * rr, hy = ty + Math.sin(an) * rr * .7, k = cl(vol * N - i)
+        const fx = cx + H * .12 + (hx - cx - H * .12) * ease.out(k), fy = cy + (hy - cy) * ease.out(k) - Math.sin(k * Math.PI) * H * .2
+        const x = fx + (tx - fx) * slam, y = fy + (ty - fy) * slam, pulse = 1 + Math.sin(t * .02 + i) * .15 * hang
+        E.orb(x, y, H * .035 * pulse, OR, a); E.orb(x, y, H * .015, WHITE, a) }
+      if (p > .45 && p < .66) E.text('HELLZONE…', W * .5, H * .18, 110 * ease.back(seg(p, .45, .55)), YEL, a, -.05)
+      if (imp > 0) { const ie = ease.out(imp); for (let k = 0; k < 4; k++) E.ring(tx, ty, H * (1.1 - k * .2) * ie, 18, k % 2 ? YEL : OR, 9, (1 - ie) * a)
+        E.orb(tx, ty, H * (.1 + .55 * ie), OR, a * .7); E.orb(tx, ty, H * (.05 + .3 * ie), WHITE, a); E.rays(tx, ty, OR, a * .7 * (1 - imp * .5), t, 90)
+        if (imp < .5) E.text('GRENADE!', W * .5, H * .18, 140 * ease.back(seg(p, .8, .86)), WHITE, a, -.06) } } },
 }
 const sigFor = c => { if (!c) return null; if (c.sigKey && SIG[c.sigKey]) return SIG[c.sigKey]; const raw = String(c.id || ''); return SIG[raw] || SIG[raw.replace(/_phase\d+$|_form$/, '')] || null }
 export const hasSuper = c => !!sigFor(c)

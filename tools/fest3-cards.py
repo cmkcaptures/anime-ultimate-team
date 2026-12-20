@@ -47,3 +47,4 @@ cellmax = base(id='nx_cell_max', ban='p3b', r='L', fy=.25, url='atg/S7_cell_max.
 L += [gogeta, gohan, broly, piccolo, gamma, cellmax]
 open(p, 'w', encoding='utf8').write(json.dumps(L, ensure_ascii=False, separators=(',', ':')))
 print('ok', len(L))
+exec(open('tools/p23-ults.py').read())
