@@ -9,7 +9,10 @@ export const RAR = { R: { n: 'R', c: '#7ab8ff', w: 'PRO' }, SR: { n: 'SR', c: '#
 const nextMonday = () => { const d = new Date(); d.setHours(24, 0, 0, 0); while (d.getDay() !== 1) d.setDate(d.getDate() + 1); return d }
 const monthEnd = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth() + 1, 1) }
 export const left = t => { const m = Math.max(0, t - Date.now()) / 6e4 | 0, d = m / 1440 | 0, h = (m % 1440) / 60 | 0; return d ? `${d}D ${h}H` : `${h}H ${m % 60}M` }
+const fortnight = () => { const d = new Date('2026-12-20T18:00:00'); d.setDate(d.getDate() + 14); return d }
 export const BANNERS = [
+  { id: 'fest', n: 'SPORTS FESTIVAL', s: 'Triple SSR rate up · The first-years who shook the stadium', art: 'todoroki', ac: '#ff5a1f', up: 'todoroki', ups: ['deku', 'todoroki', 'bakugo'], theme: 'fest', get ends() { return left(fortnight()) },
+    pool: { LR: [{ k: 'allmight' }], SSR: [{ k: 'deku', w: 3 }, { k: 'todoroki', w: 3 }, { k: 'bakugo', w: 3 }, { k: 'endeavor' }, { k: 'hawks' }], SR: [{ k: 'shinso', w: 2 }, { k: 'iida', w: 2 }, { k: 'mirko' }], R: [{ i: 'weights', n: 'Training Weights', d: '+300 XP to your team' }, { i: 'gems', n: 'Gem Pouch', d: '+50 Gems' }] } },
   { id: 'era', n: 'NEW ERA', s: 'The first chart after the Symbol retired', art: 'endeavor', ac: '#ff6a10', up: 'endeavor', get ends() { return left(nextMonday()) },
     pool: { LR: [{ k: 'allmight' }], SSR: [{ k: 'endeavor', w: 3 }, { k: 'hawks' }], SR: [{ k: 'mirko' }], R: [{ i: 'weights', n: 'Training Weights', d: '+300 XP to your team' }, { i: 'gems', n: 'Gem Pouch', d: '+50 Gems' }] } },
   { id: 'peace', n: 'SYMBOL OF PEACE', s: 'Legend banner · All Might rate up', art: 'allmight', ac: '#ffd60a', up: 'allmight', get ends() { return left(monthEnd()) }, rate: { LR: .03 },

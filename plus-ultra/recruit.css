@@ -72,3 +72,42 @@
 body.lite .rc-btns .rc-p::after { display: none }
 .rc-show { right: 23%; gap: 20px } .rc-hero { width: min(17vw, 34vh) } .rc-mini { width: min(6vw, 11vh) }
 .rc-info { position: relative; z-index: 3; max-width: 440px }
+/* ===== SPORTS FESTIVAL banner: stadium night, spotlights, ice + fire, embers, triple SSR fan ===== */
+.rc-fest .rc-art { filter: brightness(.5) saturate(1.3) !important; background-position: center 20% }
+.rc-fest .rc-shade { background: linear-gradient(90deg, rgba(5,4,10,.96) 0%, rgba(5,4,10,.7) 34%, rgba(5,4,10,.15) 60%, rgba(5,4,10,.55) 100%), linear-gradient(0deg, rgba(5,4,10,.9), transparent 40%) }
+.fe-fx { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none }
+.fe-fx .sl { position: absolute; top: -20%; width: 22vw; height: 140%; background: linear-gradient(180deg, rgba(255,240,200,.32), rgba(255,240,200,0) 75%); transform-origin: 50% 0; filter: blur(2px); mix-blend-mode: screen }
+.fe-fx .sl.a { left: 52%; animation: feSweepA 7s ease-in-out infinite alternate } .fe-fx .sl.b { left: 78%; animation: feSweepB 8.5s ease-in-out infinite alternate }
+@keyframes feSweepA { from { transform: rotate(-24deg) } to { transform: rotate(18deg) } } @keyframes feSweepB { from { transform: rotate(22deg) } to { transform: rotate(-20deg) } }
+.fe-fx .fl { position: absolute; right: -10%; bottom: -30%; width: 75vw; height: 70vh; background: radial-gradient(ellipse at 60% 100%, rgba(255,90,20,.6), rgba(255,40,10,.18) 45%, transparent 70%); animation: feFlicker 1.6s ease-in-out infinite alternate }
+.fe-fx .ic { position: absolute; left: 30%; bottom: -30%; width: 40vw; height: 60vh; background: radial-gradient(ellipse at 50% 100%, rgba(120,210,255,.4), transparent 65%); animation: feFlicker 2.4s ease-in-out infinite alternate-reverse }
+@keyframes feFlicker { from { opacity: .7; transform: scale(1) } to { opacity: 1; transform: scale(1.06) } }
+.fe-fx b { position: absolute; bottom: -20px; width: 5px; height: 5px; border-radius: 50%; background: #ffb040; box-shadow: 0 0 8px 2px rgba(255,120,30,.8); animation: feEmber linear infinite }
+.fe-fx b:nth-child(odd) { background: #bfeaff; box-shadow: 0 0 8px 2px rgba(120,200,255,.8) }
+.fe-fx b:nth-child(1){left:52%;animation-duration:6s} .fe-fx b:nth-child(2){left:58%;animation-duration:7.5s;animation-delay:-2s} .fe-fx b:nth-child(3){left:63%;animation-duration:5.5s;animation-delay:-4s} .fe-fx b:nth-child(4){left:68%;animation-duration:8s;animation-delay:-1s} .fe-fx b:nth-child(5){left:72%;animation-duration:6.5s;animation-delay:-3s} .fe-fx b:nth-child(6){left:77%;animation-duration:7s;animation-delay:-5s} .fe-fx b:nth-child(7){left:81%;animation-duration:5.8s;animation-delay:-.5s} .fe-fx b:nth-child(8){left:86%;animation-duration:7.8s;animation-delay:-2.5s} .fe-fx b:nth-child(9){left:90%;animation-duration:6.2s;animation-delay:-4.5s} .fe-fx b:nth-child(10){left:94%;animation-duration:8.4s;animation-delay:-1.5s} .fe-fx b:nth-child(11){left:55%;animation-duration:9s;animation-delay:-6s} .fe-fx b:nth-child(12){left:66%;animation-duration:6.8s;animation-delay:-3.5s} .fe-fx b:nth-child(13){left:74%;animation-duration:7.2s;animation-delay:-5.5s} .fe-fx b:nth-child(14){left:84%;animation-duration:5.4s;animation-delay:-.8s} .fe-fx b:nth-child(15){left:47%;animation-duration:8.8s;animation-delay:-2.2s} .fe-fx b:nth-child(16){left:97%;animation-duration:6.6s;animation-delay:-4.2s}
+@keyframes feEmber { from { transform: translate(0, 0); opacity: 0 } 10% { opacity: 1 } to { transform: translate(-60px, -105vh); opacity: 0 } }
+.rc-fest .rc-chrome { background: linear-gradient(180deg, #fff 0%, #ffe9c2 30%, #ff8a2a 55%, #ff3a10 72%, #ffd16a 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 22px rgba(255,90,20,.55)) drop-shadow(0 4px 0 rgba(0,0,0,.5)); letter-spacing: -.01em }
+.rc-fest .rc-info { z-index: 4 }
+.rc-fest .rc-info > small { color: #ffb06a }
+.rc-fest .rc-up .rb { background: linear-gradient(90deg, #7ac8ff, #fff, #ff7a2a) !important; color: #120a05 }
+/* triple fan */
+.rc-show.trio { right: 16%; z-index: 3 }
+.rc-trio { position: relative; width: min(42vw, 78vh); height: min(30vw, 56vh); }
+.rc-t { position: absolute; bottom: 0; width: min(13.5vw, 25vh); aspect-ratio: 2/3; transition: transform .3s cubic-bezier(.2,1.3,.4,1); filter: drop-shadow(0 20px 40px rgba(0,0,0,.6)) }
+.rc-t .pc { width: 100%; height: 100% }
+.rc-t.t0 { left: 4%; transform: rotate(-11deg) translateY(4%); animation: feCardIn .7s .05s cubic-bezier(.2,1.2,.4,1) backwards }
+.rc-t.t1 { left: 50%; width: min(16vw, 30vh); margin-left: calc(min(16vw, 30vh) / -2); z-index: 2; animation: feCardIn .7s cubic-bezier(.2,1.2,.4,1) backwards }
+.rc-t.t2 { right: 4%; transform: rotate(11deg) translateY(4%); animation: feCardIn .7s .1s cubic-bezier(.2,1.2,.4,1) backwards }
+.rc-t:hover { z-index: 3; transform: translateY(-6%) scale(1.04) }
+@keyframes feCardIn { from { opacity: 0; translate: 0 60px } }
+.rc-fest .rc-also { margin-top: 18px }
+.rc-fest .rc-p.ten { background: linear-gradient(90deg, #ff3a10, #ff8a2a) !important; box-shadow: 0 0 30px rgba(255,90,20,.55) }
+body.lite .fe-fx { display: none }
+/* trio layout fix: fan sits centre-right, pool minis run in a row under it */
+.rc-show.trio { right: 21%; top: 47%; flex-direction: column; gap: 10px }
+.rc-show.trio .rc-trio { width: min(36vw, 66vh); height: min(26vw, 48vh) }
+.rc-show.trio .rc-t { width: min(11vw, 20vh) } .rc-show.trio .rc-t.t1 { width: min(13.5vw, 25vh); margin-left: calc(min(13.5vw, 25vh) / -2) }
+.rc-show.trio .rc-also { flex-direction: row; gap: 10px; margin-top: 4px }
+.rc-show.trio .rc-mini { width: min(4.4vw, 8vh) }
+.rc-fest .rc-info { max-width: 400px }
+.rc-show.trio { right: 17% }

@@ -11,14 +11,14 @@ const wait = ms => new Promise(r => setTimeout(r, ms / pace.v))
 export const INTRO = {
   you: { line: 'Number 99. Not for long.', pose: 'R' },
   mirko: { line: 'Keep up or get out of my way.', pose: 'L' },
-  hawks: { line: 'Let\u2019s make this quick. I\u2019ve got places to be.', pose: 'R' },
   thug1: { line: 'Hit me. Go on. See what happens.', pose: 'L' },
   nomu: { line: '...', pose: 'C', roar: 1 },
   thug2: { line: 'Heroes on live TV. Perfect target practice.', pose: 'R' },
-  endeavor: { line: 'Stand aside. This is the Number One\u2019s job.', pose: 'L' },
-  deku: { line: 'I can\u2019t lose. Not here. Not to anyone.', pose: 'R' },
-  todoroki: { line: 'Both sides. I\u2019m done holding back.', pose: 'L' },
-  bakugo: { line: 'I\u2019m gonna win. A complete, total win!', pose: 'R' }}
+  endeavor: { line: 'Stand aside. This is the Number One\u2019s job.', pose: 'L', sig: 'fire', kick: 'FLAME HERO' },
+  hawks: { line: 'Let\u2019s make this quick. I\u2019ve got places to be.', pose: 'R', sig: 'feather', kick: 'WING HERO' },
+  deku: { line: 'I can\u2019t lose. Not here. Not to anyone.', pose: 'R', sig: 'ofa', kick: 'ONE FOR ALL · 100%' },
+  todoroki: { line: 'Both sides. I\u2019m done holding back.', pose: 'L', sig: 'ice', kick: 'HALF-COLD HALF-HOT' },
+  bakugo: { line: 'I\u2019m gonna win. A complete, total win!', pose: 'R', sig: 'blast', kick: 'EXPLOSION' }}
 
 function layer(root, cls, html) { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; root.append(d); return d }
 
@@ -35,13 +35,18 @@ export async function intros(root, S, KITS) {
   const shot = box.querySelector('.fi-shot')
   for (const u of all) { if (sk.skip) break
     const K = KITS[u.k], I = INTRO[u.k] || { line: '', pose: 'C' }, foe = u.side === 1
-    shot.className = `fi-shot on p${I.pose} ${foe ? 'foe' : 'hero'}`; shot.style.setProperty('--c', K.c)
-    shot.innerHTML = `<div class="blur" style="background-image:url(${ART(u.k)})"></div><div class="bg"></div><div class="lines"></div><div class="slash"></div>
+    // SSR signature beat: their quirk fills the screen before they appear
+    if (I.sig) { shot.className = `fi-shot on sigpre fi-${u.k}`; shot.style.setProperty('--c', K.c)
+      shot.innerHTML = `<div class="sp-fx">${'<i></i>'.repeat(14)}</div><div class="sp-kick"><span>${I.kick}</span></div>`
+      sfx('charge'); setTimeout(() => { burst(innerWidth / 2, innerHeight / 2, I.sig, 2.4); sfx('ult', .6); shake(box, 1.2) }, 420)
+      if (await sk.w(950)) break }
+    shot.className = `fi-shot on p${I.pose} ${foe ? 'foe' : 'hero'} ${I.sig ? 'sig fi-' + u.k : ''}`; shot.style.setProperty('--c', K.c)
+    shot.innerHTML = `${I.sig ? '<div class="sp-fx">' + '<i></i>'.repeat(14) + '</div>' : ''}<div class="blur" style="background-image:url(${ART(u.k)})"></div><div class="bg"></div><div class="lines"></div><div class="slash"></div>
       <div class="fig"><img src="${ART(u.k)}" alt=""></div><div class="sweep"></div>
       <div class="name"><small>${foe ? 'VILLAIN' : K.hero}</small><b>${K.name}</b><i></i>${I.line ? `<p>\u201C${I.line}\u201D</p>` : ''}<span class="ty t-${u.type}">${u.type === 'transform' ? 'TRANSFORMATION' : u.type.toUpperCase()}</span></div>`
     sfx(I.roar ? 'sting' : 'whoosh'); setTimeout(() => sfx(foe ? 'big' : 'hit', .7), 260)
     if (I.roar) setTimeout(() => shake(box, 1.6), 300)
-    if (await sk.w(2100)) break
+    if (await sk.w(I.sig ? 2300 : 2100)) break
     shot.classList.add('out'); await wait(180) }
   // versus splash
   if (!sk.skip) { const side = (L, cl) => `<div class="half ${cl}"><div class="blur" style="background-image:url(${ART((L.find(u => ok[u.k]) || L[0]).k)})"></div><div class="row">${L.filter(u => ok[u.k]).map(u => `<img src="${ART(u.k)}" alt="" style="--c:${KITS[u.k].c}">`).join('')}</div><div class="lbl">${cl === 'l' ? 'HEROES' : 'VILLAINS'}</div></div>`
