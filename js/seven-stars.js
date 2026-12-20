@@ -4,6 +4,7 @@ import { thumbURL } from './cardkit.js?v=s7b8bbb'
 import { GEAR_BASES, TIERS as GEAR_TIERS, gearIcon } from './gear.js?v=s7g3bbb'
 import { gearFrameURL, GEAR_CLIP } from './gear-frame.js?v=claude-unique-1'
 import { playTrailer } from './trailer-p2.js?v=t2'
+import { topPage, topLive } from './top-mode.js?v=tp2'
 import { superCut } from './super-fx.js?v=s7sig13xyzbcbbbbbbcdbb'
 import { CHRONICLES, chronById, ENDING_COUNT, BOSS_AB } from './chronicle.js?v=s7ch4bbbb'
 import { S7_ARCS as S7_ARCS_ALL, arcProgress, clearChapter, evLive } from './s7-arcs.js?v=a1bbbb'
@@ -1041,6 +1042,7 @@ export function installS7(ctx) {
   ctx.PAGES.shop = shop
   ctx.PAGES.missions = missions
   ctx.PAGES.sigtest = sigtest
+  ctx.PAGES.top = el => topPage(el, { X, esc, turl, byId, squadCards, topBar, bottomNav })
   installLongPress()
 }
 
@@ -1355,6 +1357,7 @@ function battles(el) {
     <div class="bt-tx"><small>${sub}</small><b>${title}</b><span>${info}</span></div>${badge ? `<em class="ss-badge">${badge}</em>` : ''}</button>`
   el.innerHTML = `${scene('saiyan', bc ? [X.eff(bc)] : [])}${layers('BATTLES', '#ff4a5a')}${topBar('BATTLES')}
     <div class="bt-grid">
+      ${topLive() ? tile('top', 'top', 'TOURNAMENT OF POWER', 'FESTIVAL EVENT · FREE-FOR-ALL', '4 UNIVERSES · 1 SURVIVOR', byId('nx_jiren_fp'), 'NEW') : ''}
       ${tile('story', 'story', 'STORY', 'FOUR SAGAS', storyDone + ' / ' + storyAll + ' STAGES CLEARED', byId('nx_goku_ssj_rage') || squadCards()[0])}
       ${tile('boss', 'boss', 'DAILY BOSS', 'NEW BOSS IN ' + (B ? fmtLeft(B.ends - Date.now()) : '-'), bc ? bc.name + ' · ' + bossLeft + ' / ' + B.tries + ' ATTEMPTS LEFT' : 'NO BOSS TODAY', bc, bossLeft > 0 ? bossLeft : 0)}
       ${tile('deadzone', 'dz', 'DEAD ZONE', 'THE HARDEST FIGHTS', dz ? dz.name.toUpperCase() + ' · ' + dzDone + ' / ' + dz.stages.length : 'LOCKED', dzBoss)}

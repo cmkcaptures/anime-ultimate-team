@@ -2081,6 +2081,15 @@ function act(a) {
       const cost = GEAR_TIERS[t].box; if ((G.shards || 0) < cost) return { error: 'You need ' + cost + ' gear shards.' }
       G.shards -= cost; const it = giveGear(t); return { msg: 'Got ' + GEAR_BASES[it.b].name + '!', gear: it.uid }
     }
+    case 'topResult': { // Tournament of Power festival event
+      if (!NEXT) return { error: 'Unknown action.' }
+      const T = P.s7top = P.s7top || { runs: 0, wins: 0, best: 4, fw: '' }, place = Math.max(1, Math.min(4, +a.place || 4))
+      let coins = [0, 120000, 45000, 20000, 8000][place] + (a.bounty ? 30000 : 0) + Math.min(3, +a.erased || 0) * 10000, first = false
+      if (place === 1 && T.fw !== 'top1') { T.fw = 'top1'; coins += 200000; first = true }
+      T.runs++; if (place === 1) T.wins++; T.best = Math.min(T.best || 4, place)
+      P.coins += coins; addXP(place === 1 ? 60 : 20)
+      return { coins, first }
+    }
     case 's7festEarn': { const F = festP(), n = Math.max(0, Math.min(12, +a.n || 0)); F.tok += n; return { tok: F.tok } }
     case 's7festBuy': {
       const F = festP(), it = FEST_SHOP[a.item]; if (!it) return { error: 'Unknown item.' }
