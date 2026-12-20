@@ -284,7 +284,7 @@ function s7kOff(att, A, kind) {
   if (att.s7dodgeBonus) { m += att.s7dodgeBonus; att.s7dodgeBonus = 0 }
   m += att.s7dgStack || 0
   if (k.partner && A && A.team.some(g => g !== att && g.card.id === k.partner.id)) m += k.partner.dmg || 0
-  if (k.gauge) m += Math.min(100, att.s7g || 0) * (k.gauge.per || .5)
+  if (k.gauge) { if (att.s7g == null) att.s7g = k.gauge.start || 0; m += Math.min(100, att.s7g) * (k.gauge.per || .5) }
   if (k.rot && A) { const ph = (A.pveTurns || 0) % 3; if (ph === 0 && kind === 'strike') m += k.rot; if (ph === 1 && kind === 'blast') m += k.rot }
   if (k.x10 && kind === 'special' && !att.s7x10Done && (att.s7hits || 0) >= (k.x10.at || 10)) { att.s7x10Done = 1; m += 100; pasNote(att, k.x10.name || '10X') }
   const sk = k.onHit?.stack ? k.onHit : k.onLand?.stack ? k.onLand : null
@@ -313,7 +313,7 @@ function s7capKi(f, side, key, cap, n) {
 }
 function s7kAfterHit(att, def, A, D, r, kind) {
   const ka = PE(att).s7k
-  if (ka?.gauge && ka.gauge[kind] && !att.ko) { const was = att.s7g || 0; att.s7g = Math.min(100, was + ka.gauge[kind]); if (was < 100 && att.s7g >= 100) pasNote(att, (ka.gauge.name || 'GAUGE') + ' MAXED') }
+  if (ka?.gauge && ka.gauge[kind] && !att.ko) { const was = att.s7g ?? (ka.gauge.start || 0); att.s7g = Math.min(100, was + ka.gauge[kind]); if (was < 100 && att.s7g >= 100) pasNote(att, (ka.gauge.name || 'GAUGE') + ' MAXED') }
   if (ka && r.dmg > 0 && !att.ko) { // attacker-side: heal on landing a hit, Special life-steal
     const l = ka.onLand; if (l && (!l.kind || l.kind === kind)) { if (l.stack) att.s7hits = (att.s7hits || 0) + 1; if (l.heal) att.hp = Math.min(att.max, att.hp + Math.round(att.max * l.heal / 100)); if (A && l.ki) s7capKi(att, A, 's7lk', l.kiCap || 1, l.ki) }
     if (ka.spLeech && kind === 'special') att.hp = Math.min(att.max, att.hp + Math.round(r.dmg * ka.spLeech / 100))
@@ -3907,7 +3907,7 @@ export function startBattle(stage) {
     { const g = PE(f).s7k?.gauge; let ug = el.querySelector('.ugauge')
       if (g && !ug) { ug = h('div', 'ugauge'); ug.innerHTML = `<i class="ug-aura"></i><i class="ug-sp"></i><i class="ug-track"></i><i class="ug-ring"></i><i class="ug-core"></i><svg class="ug-ic" viewBox="0 0 24 24"><path d="M12 1.5l2.6 6.4 6.9.5-5.3 4.4 1.7 6.7L12 15.8l-5.9 3.7 1.7-6.7-5.3-4.4 6.9-.5z"/></svg><span class="ug-plate"><small>${g.name || 'GAUGE'}</small><em>0</em></span>`; ug.title = (g.name || 'GAUGE') + ': fills when he uses a card, +' + Math.round(100 * (g.per || .5)) + '% damage at max'; el.append(ug) }
       if (!g && ug) ug.remove()
-      if (g && ug) { const v = Math.min(100, Math.round(f.s7g || 0)); ug.style.setProperty('--v', v); ug.classList.toggle('full', v >= 100); ug.classList.toggle('hi', v >= 60 && v < 100); ug.querySelector('em').textContent = v } }
+      if (g && ug) { const v = Math.min(100, Math.round(f.s7g ?? g.start ?? 0)); ug.style.setProperty('--v', v); ug.classList.toggle('full', v >= 100); ug.classList.toggle('hi', v >= 60 && v < 100); ug.querySelector('em').textContent = v } }
     let status = el.querySelector('.battle-status')
     if (!status) { status = h('div', 'battle-status'); el.querySelector('.bi').append(status) }
     const statuses = fighterStatuses(f, PE(f), !stage.storyTeam && nextTransformation(f, s, B.turn), s, B.turn, (side === "you" ? B.ai : B.you).waveBasic)
