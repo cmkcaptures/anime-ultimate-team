@@ -99,15 +99,16 @@ export function festival(app, { go }) {
 
 // Story hub: the main chapter plus side stories
 export function storyHub(app, { go, playMain }) {
-  const S = SAVE(), done1 = !!S.ch1done, sf = !!S.sfDone
+  const S = SAVE(), done1 = !!S.ch1done, sf = !!S.sfDone, done2 = !!S.ch2done
   const E = [
-    { id: 'main', k: 'hawks', kick: 'MAIN STORY', t: done1 ? 'CHAPTER 1 · DEBUT NIGHT' : 'CHAPTER 1 · DEBUT NIGHT', d: done1 ? 'Cleared. Replay your debut any time. Chapter 2 is in the works.' : 'The Billboard Chart is live. You debut at #99.', tag: done1 ? 'CLEARED' : 'START HERE' },
+    { id: 'main', k: 'hawks', kick: 'MAIN STORY', t: done1 ? 'CHAPTER 1 · DEBUT NIGHT' : 'CHAPTER 1 · DEBUT NIGHT', d: done1 ? 'Cleared. Replay your debut any time.' : 'The Billboard Chart is live. You debut at #99.', tag: done1 ? 'CLEARED' : 'START HERE' },
+    { id: 'ch2', k: 'dabi', kick: 'MAIN STORY', t: 'CHAPTER 2 · THE RIVAL', d: 'Hosu. A villain wearing your face, a clash with Deku, and blue flames.', tag: !done1 ? 'LOCKED' : done2 ? 'CLEARED' : 'NEW · 2,500 GEMS', lock: !done1 },
     { id: 'sf', k: 'deku', kick: 'SIDE STORY', t: 'UA SPORTS FESTIVAL', d: 'Hawks loads the first-year tournament into the sim. Five rounds, Shinso to Bakugo, with your team.', tag: !done1 ? 'LOCKED' : sf ? 'CLEARED' : 'NEW · 1,500 GEMS', lock: !done1 },
   ]
   app.innerHTML = `<div class="hq sh"><header class="h2-top"><button class="s2-back"><kbd>ESC</kbd>BACK</button><div class="s2-ttl"><b>STORY</b><small>Main story and side stories</small></div><span class="sp"></span></header>
     <section class="sh-l">${E.map((e, i) => `<button class="sh-e ${e.lock ? 'lock' : ''}" data-id="${e.id}" style="--i:${i};--c:${KITS[e.k].c}"><span class="pic" style="background-image:url(art/${e.k}.webp)"></span>
       <span class="tx"><small>${e.kick}</small><b>${e.t}</b><em>${e.d}</em></span><i class="tg">${e.tag}</i></button>`).join('')}</section></div>`
-  const pick = id => { const e = E.find(x => x.id === id); if (!e || e.lock) return sfx('deny'); sfx('start'); id === 'main' ? playMain() : go('festival') }
+  const pick = id => { const e = E.find(x => x.id === id); if (!e || e.lock) return sfx('deny'); sfx('start'); id === 'main' ? playMain() : go(id === 'ch2' ? 'ch2' : 'festival') }
   app.querySelectorAll('.sh-e').forEach(b => b.onclick = () => pick(b.dataset.id)); app.querySelector('.s2-back').onclick = () => go('home')
   const k = e => { if (e.key === 'Escape') go('home') }; addEventListener('keydown', k)
   return () => removeEventListener('keydown', k)

@@ -14,6 +14,7 @@ import { initGfx } from './gfx.js'
 import { climb as climbChart, track } from './progress.js'
 import { billboard, missions, milePop } from './hq.js'
 import { festival, storyHub } from './festival.js'
+import { chapter2 } from './chapter2.js'
 initGfx()
 
 const $ = (q, el = document) => el.querySelector(q)
@@ -52,12 +53,13 @@ const SCREENS = {
   missions: () => { stage('blue'); off.push(missions(app, { go })) },
   story: () => SAVE().ch1done ? (stage('gold'), off.push(storyHub(app, { go, playMain: () => { off.forEach(f => f()); off = []; story(); music('epic') } }))) : story(),
   festival: () => { stage('red'); off.push(festival(app, { go })) },
+  ch2: () => { stage('red'); off.push(chapter2(app, { go })) },
   patrol, versus, fight: fightTest,
   debut: () => { stage('red'); debutAfter(app, { name: SAVE().name, R: { g: 'S', pts: 400 }, done: () => go('team') }) } }
-const TRACK = { festival: 'epic', patrol: 'fight', versus: 'fight', fight: 'fight', story: 'epic', debut: 'epic' }
+const TRACK = { ch2: 'epic', festival: 'epic', patrol: 'fight', versus: 'fight', fight: 'fight', story: 'epic', debut: 'epic' }
 let off = [], first = true
 // story / cutscene routes get a fixed BACK button (fights have their own pause menu, so it hides during a fight)
-const BACK = { story: 'home', festival: 'story', debut: 'home', fight: 'home' }
+const BACK = { story: 'home', ch2: 'story', festival: 'story', debut: 'home', fight: 'home' }
 function exitBtn(p) { let b = $('.exitb'); if (!BACK[p]) return b && b.remove()
   if (!b) { b = document.createElement('button'); b.className = 'exitb'; b.innerHTML = '<span>←</span> BACK'; document.body.append(b) }
   b.onclick = () => go(p === 'story' && SAVE().ch1done && !$('.sty, .op, .fight') ? 'home' : BACK[p]) }
