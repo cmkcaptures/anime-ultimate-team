@@ -315,6 +315,7 @@ function s7kDef(def, D, att, kind, baseDR = 0) {
   if (def.climbS) tot += Math.min(CLIMB_DR_CAP, def.climbS * CLIMB_DR)
   if (k.gauge?.pride && def.s7pride) tot += def.s7pride * (k.gauge.pride.dr || 0)
   if (k.gauge?.rage && def.s7rage) tot += def.s7rage * (k.gauge.rage.dr || 0)
+  if (tot > 0 && kind === 'strike' && PE(att).s7k?.pierceEvery && (att.s7on || 0) % PE(att).s7k.pierceEvery === 0) tot = 0 // Vegito Blue SPIRIT SWORD: every Nth turn on the field, Strikes ignore damage reduction
   if (tot > 0 && PE(att).s7k?.gauge?.halfPierce && (att.s7g || 0) >= 100) tot *= .5 // full attack gauge: hits ignore half the damage reduction
   const capd = Math.min((X ? 60 : 50) + (def.card?.p2 ? 5 : 0) + (def.climbOn ? 10 : 0), Math.max(-50, tot))
   // Ultra Zone ULTRA PRESSURE: every 1% of damage reduction missing below 50% adds ultraPress% damage taken
@@ -1973,6 +1974,8 @@ function ultimate(B, who, choice) {
       pasNote(a, (a.s7g || 0) >= 100 ? 'LAST HOPE · TEAM HEALED' : 'MASENKO'); return finish() }
     if (sig === 'prideflash') { // Super Vegeta: x1.6, +1% per PRIDE gauge point, +10% per PRIDE stack
       H(d, base * (1.6 + Math.min(100, a.s7g || 0) / 100 + (a.s7pride || 0) * .1), true, { noDodge: true }); pasNote(a, 'FINAL FLASH'); return finish() }
+    if (sig === 'finalkame2') { H(d, base * 2.8 * (1 + (a.s7hits || 0) * .01), true, { noDodge: true }); pasNote(a, 'FINAL KAMEHAMEHA'); return finish() } // Vegito Blue
+    if (sig === 'omegablaster') { const x = 1 + (a.s7taken || 0) * .01; for (const t of alive(foe)) H(t, base * (t === d ? 2.4 : 1.2) * x, true, { area: t !== d }); pasNote(a, 'OMEGA BLASTER'); return finish() } // Z Broly
     if (sig === 'burningattack') { H(d, base * 2.0, true, { noDodge: true }); pasNote(a, 'BURNING ATTACK'); return finish() } // SSJ Trunks (Android 13 movie)
     if (sig === 'brotherskame') { // SSJ Goten & Gohan: x2.4, heals the team 10% when the Brothers stacks are maxed
       H(d, base * 2.4, true); const mx = (a.s7hits || 0) >= 10; if (mx) for (const g of me.team) if (!g.ko) g.hp = Math.min(g.max, g.hp + Math.round(g.max * .1)); pasNote(a, mx ? "BROTHERS' KAMEHAMEHA · TEAM HEALED" : "BROTHERS' KAMEHAMEHA"); return finish() }

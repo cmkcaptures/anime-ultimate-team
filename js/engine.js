@@ -3,7 +3,7 @@ import { LV_MAX, lvNeed, trainingQuote } from './training.js?v=1'
 import { CRUCIBLE_STAGES, CRUCIBLE_ITEM_CAP, crucibleReward } from './crucible.js?v=claude-gshard'
 import { chronById, CHRONICLES } from './chronicle.js?v=s7ch5'
 import { CLIMB_N, CLIMB_REST, CLIMB_MILE } from './climb.js?v=c1'
-import { GEAR_BASES, TIERS as GEAR_TIERS, SLOT_TIER, rollGear, rollSub, gearReqOk, GEAR_REQ, S7_GEAR } from './gear.js?v=s7g5'
+import { GEAR_BASES, TIERS as GEAR_TIERS, SLOT_TIER, rollGear, rollSub, gearReqOk, GEAR_REQ, S7_GEAR } from './gear.js?v=s7g6'
 import { NEW_GEN_ZONES } from './new-gen-zones.js?v=top1'
 import { draftWeek, draftOffers, createDraft, pickDraftCard, draftEnemyTeam, finishDraftRound, DRAFT_REWARDS } from './draft-gauntlet.js?v=1'
 import { deadZoneReward, deadZoneCleared } from './deadzone-rewards.js?v=u6dz1'
@@ -1172,6 +1172,7 @@ const S7_DEADZONES = [{ id: 's7dz1', name: 'Nightmare Sagas', sub: 'Dead Zone ·
 ] }]
 const ULTRA_SHOP = { copy: { cost: 120, lim: 10, name: 'Ascension Copy', sub: 'Counts as 1 spare copy for any Ascension' }, ticket: { cost: 60, lim: 20, name: 'Premium Drop', sub: 'One premium pull' },
   elite: { cost: 200, lim: 3, name: 'ELITE Gear Chest', sub: 'One random ELITE gear' }, gems: { cost: 40, lim: 30, name: '◆ 1,500 shards', sub: 'Shards bundle' }, coins: { cost: 25, lim: 50, name: '100,000 coins', sub: 'Coin bundle' },
+  gogetagear: { cost: 250, lim: 1, name: 'Fusion Reborn Waistcoat', sub: 'Unique gear · Base Gogeta only', gear: 'u_gogeta_fr' }, janembagear: { cost: 250, lim: 1, name: 'Demon Realm Blade', sub: 'Unique gear · Super Janemba only', gear: 'u_janemba_rb' },
   eis: { cost: 90, lim: 5, name: 'Eis Shenron', sub: '+1 copy', id: 'nx_eis_shenron' }, nuova: { cost: 90, lim: 5, name: 'Nuova Shenron', sub: '+1 copy', id: 'nx_nuova_shenron' },
   oceanus: { cost: 90, lim: 5, name: 'Oceanus Shenron', sub: '+1 copy', id: 'nx_oceanus_shenron' }, syn: { cost: 150, lim: 5, name: 'Syn Shenron', sub: '+1 copy', id: 'nx_syn_shenron' }, omega: { cost: 150, lim: 5, name: 'Omega Shenron', sub: '+1 copy', id: 'nx_omega_shenron' } }
 // Ultra Zone team rule: does this card meet the stage's rule? used = keys that cleared earlier stages (for 'fresh')
@@ -2220,6 +2221,7 @@ function act(a) {
       if (it.id) { const c = CARDS.find(x => x.id === it.id); if (!c) return { error: 'Not available.' }; giveCard(c.key); msg = c.name + ' · ' + c.ver + '!' }
       else if (a.item === 'copy') { U.copy = (U.copy || 0) + 1; msg = 'Ascension Copy (' + U.copy + ' held)' }
       else if (a.item === 'ticket') { P.pending.premium = (P.pending.premium || 0) + 1; msg = '1 Premium Drop' }
+      else if (it.gear) { const g = giveGear(null, it.gear); msg = GEAR_BASES[g.b].name + ' (Unique gear)' }
       else if (a.item === 'elite') { const el = [...S7_GEAR].filter(b => GEAR_BASES[b]?.elite), g = giveGear(null, el[Math.floor(Math.random() * el.length)]); msg = GEAR_BASES[g.b].name + ' (ELITE gear)' }
       else if (a.item === 'gems') { P.shards = (P.shards || 0) + 1500; msg = '◆1,500 shards' }
       else { P.coins += 100000; msg = '+100,000 coins' }
