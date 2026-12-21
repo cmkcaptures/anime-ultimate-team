@@ -270,7 +270,7 @@ export function drawCard(x, d) {
   const n = tr.rank + 1
   for (let i = 0; i < n; i++) { x.save(); x.translate(40 + i * 20, H - 40); x.rotate(Math.PI / 4); x.fillStyle = d.r === 'X' ? '#fff' : d.sup ? '#ff4a66' : KING ? '#f5c65a' : tr.pal[1]; x.fillRect(-6, -6, 12, 12); x.restore() }
   x.font = DISP(25); x.fillStyle = '#fff'; x.fillText(d.sup ? 'SUPREME' : tr.name, 50 + n * 20, H - 31)
-  x.font = '500 15px "JetBrains Mono"'; x.fillStyle = '#cfc8e6'; x.textAlign = 'right'; x.fillText(`${ANIME[d.anime].tag} · S01-${String(d.uid + 1).padStart(3, '0')}/${String(d.total || 0).padStart(3, '0')}`, W - 30, H - 33); x.textAlign = 'left'
+  x.font = '500 15px "JetBrains Mono"'; x.fillStyle = '#cfc8e6'; x.textAlign = 'right'; x.fillText(`${(ANIME[d.anime] || ANIME.DBZ || { tag: "" }).tag} · S01-${String(d.uid + 1).padStart(3, '0')}/${String(d.total || 0).padStart(3, '0')}`, W - 30, H - 33); x.textAlign = 'left'
   x.restore()
   { // tiered frame: bevels, foil borders, filigree corners, crest
     const rk = tr.rank, gold = ['#fff6c9', '#f2c040', '#a06a00']
