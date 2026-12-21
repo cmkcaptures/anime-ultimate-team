@@ -1378,6 +1378,40 @@ export const SIG = {
         E.text('HAAAA!!', W * .5, H * .16, 150 * ease.back(seg(p, .48, .56)), WH, a * (1 - seg(p, .88, .92)), -.05) }
       if (imp > 0) { const ie = ease.out(imp); for (let k = 0; k < 3; k++) tri(tx, ty, H * (.2 + .9 * ie) * (1 - k * .2), a * (1 - ie), H * .03)
         E.orb(tx, ty, H * (.1 + .5 * ie), GR, a * .55); E.orb(tx, ty, H * (.05 + .25 * ie), WH, a); E.rays(tx, ty, GR, a * .7 * (1 - imp * .5), t, 90) } } },
+  nx_gohan_ult_sh: { col: '#ff4a5a', long: 1, clearTitle: true, quote: '"Nobody touches my family."',
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // Ultimate Gohan: red-eyed awakening ripple, a storm of afterimage strikes on the target, then one punch down that cracks the ground
+      const g = E.g, RD = [255, 60, 80], WH = [255, 255, 255], BL = [140, 190, 255]
+      const pw = ease.out(seg(p, 0, .3)), rush = seg(p, .3, .74), imp = seg(p, .74, 1)
+      if (p < .32) { E.aura(cx, cy, H * (.3 + .1 * pw), H * (.85 + .1 * pw), RD, t, a * pw); E.ring(cx, cy, H * 1.3 * pw, 12, WH, 6, a * (1 - pw))
+        E.text('AWAKENED', W * .5, H * .2, 110 * ease.back(seg(p, .04, .12)), RD, a * (1 - seg(p, .26, .32)), -.04) }
+      if (rush > 0 && rush < 1) { g.save(); g.globalCompositeOperation = 'lighter'
+        for (let i = 0; i < 14; i++) { const k = (rush * 14 - i); if (k < 0 || k > 1.2) continue; const an = i * 2.4, r = H * .35, x0 = tx + Math.cos(an) * r, y0 = ty + Math.sin(an) * r
+          g.strokeStyle = rgba(i % 2 ? RD : BL, a * (1.2 - k)); g.lineWidth = H * .016; g.beginPath(); g.moveTo(x0, y0); g.lineTo(tx + (x0 - tx) * (1 - Math.min(1, k)) * .2, ty + (y0 - ty) * (1 - Math.min(1, k)) * .2); g.stroke()
+          E.orb(tx + (x0 - tx) * .15, ty + (y0 - ty) * .15, H * .07 * (1.2 - k), WH, a * (1.2 - k)) }
+        g.restore(); E.text(String(Math.min(99, Math.floor(rush * 64) + 1)) + ' HITS', W * .5, H * .17, 90, WH, a * .9, -.04) }
+      if (imp > 0) { const ie = ease.out(imp)
+        E.beam(tx - 2, ty - H * .9, H * .9 * Math.min(1, imp * 4), H * .14, t, a * (1 - imp), [[1.6, RD, .4], [.6, WH, 1]])
+        E.orb(tx, ty, H * (.1 + .55 * ie), RD, a * .5); E.orb(tx, ty, H * (.05 + .25 * ie), WH, a); E.ring(tx, ty, H * 1.3 * ie, 22, RD, 10, (1 - ie) * a); E.rays(tx, ty, RD, a * .7 * (1 - imp * .5), t, 90)
+        E.text('AWAKENED RUSH', W * .5, H * .16, 120 * ease.back(seg(p, .74, .82)), WH, a * (1 - seg(p, .92, .96)), -.05) } } },
+  nx_zamasu_rv: { col: '#c77dff', long: 1, clearTitle: true, quote: '"Mortals... you dare?"',
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // Zamasu: a halo of holy light gathers in his hand, a grenade of light drops on the target and bursts
+      const PU = [200, 125, 255], PK = [255, 110, 220], WH = [255, 255, 255], ox = cx + H * .1, oy = cy - H * .2
+      const pw = ease.out(seg(p, 0, .45)), fly = ease.inout(seg(p, .48, .68)), imp = seg(p, .68, 1)
+      if (p < .5) { E.aura(cx, cy, H * .32, H * .86, PU, t, a * pw); E.ring(ox, oy, H * .18 * pw, 8, PK, 4, a * pw); E.orb(ox, oy, H * .09 * pw, WH, a * pw)
+        E.text('HOLY LIGHT', W * .5, H * .2, 104 * ease.back(seg(p, .06, .14)), PU, a * (1 - seg(p, .44, .5)), -.04) }
+      if (fly > 0 && imp < .1) E.orb(ox + (tx - ox) * fly, oy + (ty - oy) * fly, H * .11, PK, a)
+      if (imp > 0) { const ie = ease.out(imp); E.orb(tx, ty, H * (.1 + .6 * ie), PU, a * .55); E.orb(tx, ty, H * (.05 + .3 * ie), WH, a); E.ring(tx, ty, H * 1.2 * ie, 18, PK, 8, (1 - ie) * a); E.rays(tx, ty, PU, a * .6 * (1 - imp * .5), t, 80)
+        E.text('GRENADE!!', W * .5, H * .16, 130 * ease.back(seg(p, .68, .76)), WH, a * (1 - seg(p, .92, .96)), -.05) } } },
+  nx_zamasu_rv_form: { col: '#ff4ad8', long: 1, clearTitle: true, quote: '"You cannot kill a god."',
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // Revived Zamasu: violet flames explode off him, a giant blade of divine energy slashes the target and the one behind it
+      const g = E.g, PU = [190, 90, 255], PK = [255, 70, 210], WH = [255, 255, 255]
+      const pw = ease.out(seg(p, 0, .42)), sl = ease.inout(seg(p, .45, .66)), imp = seg(p, .66, 1)
+      if (p < .46) { E.aura(cx, cy, H * (.34 + .1 * pw), H * (.9 + .1 * pw), PK, t * 1.2, a * pw); E.aura(cx, cy, H * .25, H * .7, PU, t, a * pw * .7)
+        E.text('HOLY WRATH', W * .5, H * .2, 110 * ease.back(seg(p, .05, .13)), PK, a * (1 - seg(p, .4, .46)), -.04) }
+      if (sl > 0 && imp < .3) { g.save(); g.globalCompositeOperation = 'lighter'; g.translate(tx, ty); g.rotate(-.6)
+        for (let k = 0; k < 3; k++) { g.fillStyle = rgba(k ? PK : WH, a * (1 - k * .3)); g.beginPath(); g.ellipse(0, 0, H * (1.2 * sl) * (1 + k * .1), H * (.02 + k * .03), 0, 0, 6.283); g.fill() } g.restore() }
+      if (imp > 0) { const ie = ease.out(imp); E.orb(tx, ty, H * (.12 + .6 * ie), PK, a * .5); E.orb(tx, ty, H * (.05 + .3 * ie), WH, a); E.ring(tx, ty, H * 1.4 * ie, 24, PU, 10, (1 - ie) * a); E.rays(tx, ty, PK, a * .7 * (1 - imp * .5), t, 100)
+        E.text('NO MORTAL SURVIVES', W * .5, H * .16, 96 * ease.back(seg(p, .66, .74)), WH, a * (1 - seg(p, .92, .96)), -.05) } } },
   nx_gogeta_blue: { col: '#2fb8ff', supreme: 1, long: 1, clearTitle: true, quote: '"This is the power of a fusion… SOUL PUNISHER!"', timeline: { cut: 420, atk: 2300, hit: 5800, out: 7000, end: 7600 },
     draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // SUPREME: a cyan God aura, blue lightning arcs, a crackling blue sun over his open palm, then he dashes through the screen and drives it home
       const g = E.g, CY = [60, 200, 255], DEEP = [30, 110, 255], ox = cx + H * .14, oy = cy - H * .06

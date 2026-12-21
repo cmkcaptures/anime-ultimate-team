@@ -1,7 +1,7 @@
 import { S7, isTurnPve, installTurnSide, canTurnSwitch, turnSwitchLeaving, beginTurnSide, damageTurnGauge, fixedTurnHand, s7PlayedCard, preserveRunHp, baselineTurnEnemies, choosePveLineup } from './pve-turns.js?v=ki13xh'
 import { batchTax, batchDefense, batchTag, batchSpecial, batchUltimate, rewriteLethalHit, batchSupportSpecial } from './first-batch.js?v=balance-pass-1'
 import { chroniclePage } from './chronicle-ui.js?v=s7ch3c'
-import { superCut, hasSuper } from './super-fx.js?v=s7sig24'
+import { superCut, hasSuper } from './super-fx.js?v=s7sig25'
 import { ultraCut, victoryPose, teamCut } from './ult-fx.js?v=claude-ta-2'
 import { CRUCIBLE_STAGES, CRUCIBLE_ITEMS, crucibleReward, crucibleRewardText } from './crucible.js?v=claude-gshard'
 import { newGenBalance, newGenIntent, newGenFailed, newGenWarning } from './new-gen-zones.js?v=top1'
@@ -539,6 +539,7 @@ function legacyHit(att, def, base, stat, pierce, A, D, kind, ranged = rangedHit(
   const pa = A ? passives(A) : {}, pd = D ? passives(D) : {}, ea = PE(att), ed = ea.antiKit || mod.sever ? {} : PE(def) // Toji: enemy defensive kit is cancelled
   const offensive = ['strike', 'blast', 'special', 'ult'].includes(kind)
   if (S7 && ea.s7k?.turnFirst && A && (A.pveTurns || 0) >= (ea.s7k.turnFirst.from || 3) && att.s7tfT !== (A.pveTurns || 0)) mod = { ...mod, noDodge: 1 }
+  if (S7 && kind === 'special' && ea.s7k?.spIgnoreDR) mod = { ...mod, ignoreDR: 1 } // Ultimate Gohan / Revived Zamasu
   if (S7 && kind === 'special' && ea.s7k) mod = { ...mod, noDodge: mod.noDodge || ea.s7k.spNoDodge || (ea.s7k.x10 && !att.s7x10Done && (att.s7hits || 0) >= (ea.s7k.x10.at || 10)), halfDR: ea.s7k.spHalfDR }
   if (S7 && ea.s7k?.gauge && (att.s7g || 0) >= 100) mod = { ...mod, noDodge: 1 }
   const gtAction = A?.reworkAction
@@ -769,6 +770,7 @@ function legacyHit(att, def, base, stat, pierce, A, D, kind, ranged = rangedHit(
     if (ea.s7low && kind === 'special') m += ea.s7low / 100 * (1 - att.hp / att.max)
     if (ea.s7k || att.s7b || A?.team?.some(g => PE(g).s7k?.support)) m += s7kOff(att, A, kind) / 100
     if (ea.s7k?.vs && (def.card.cat || []).some(c => ea.s7k.vs.cats.includes(c))) m += ea.s7k.vs.dmg / 100
+    if (ea.s7k?.vsWeak && def.s7wk) m += ea.s7k.vsWeak / 100 // Ultimate Gohan: hits weakened enemies harder
     if (ea.s7k?.vsLow && def.hp / def.max < .5) m += ea.s7k.vsLow / 100
     if (ea.s7k?.vsHigh && (ea.s7k.vsHighAll || kind === 'special' || kind === 'ult') && def.hp / def.max > .5) m += ea.s7k.vsHigh / 100
     if (ea.s7golden && A) m += Math.max(5, 20 - 5 * Math.max(0, (A.pveTurns || 1) - 1)) / 100
@@ -1078,7 +1080,15 @@ function legacyHit(att, def, base, stat, pierce, A, D, kind, ranged = rangedHit(
       }
       if (ed.jackpot) { def.rage = (def.rage || 0) + ed.jackpot; pasNote(def, 'JACKPOT! FULLY HEALED') } else pasNote(def, 'REVIVED') }
     else if (S7 && !noSurvive && !mod.noRevive && D && D.team.some(g => g !== def && !g.ko && !g.s7guardUsed && PE(g).s7k?.guardian)) { const g = D.team.find(g => g !== def && !g.ko && !g.s7guardUsed && PE(g).s7k?.guardian); g.s7guardUsed = 1; def.hp = 1; const gh = PE(g).s7k.guardian; if (gh.heal) healHP(def, def.max * gh.heal / 100); if (!gh.free) g.hp = Math.max(1, Math.round(g.hp / 2)); pasNote(def, PE(g).s7k.guardian.name || 'SAVED') }
-    else if (S7 && !noSurvive && !mod.noRevive && ed.s7k?.survive && !def.s7survUsed) { def.s7survUsed = 1; def.hp = 1; healHP(def, def.max * (ed.s7k.survive.heal || 0) / 100); { const sv = ed.s7k.survive; if (D && sv.ki) D.ki = Math.min(KI_MAX, D.ki + sv.ki); if (sv.dodgeT) s7addBuff(def, { dodge: 100, t: sv.dodgeT }); if (sv.dmg) s7addBuff(def, { dmg: sv.dmg, t: sv.t || 3 }); if (sv.maxRamp) def.s7on = 99; if (sv.gauge) def.s7g = sv.gauge } pasNote(def, ed.s7k.survive.name || 'SURVIVED') }
+    else if (S7 && !noSurvive && !mod.noRevive && ed.s7k?.survive && !def.s7survUsed) { def.s7survUsed = 1; def.hp = 1; healHP(def, def.max * (ed.s7k.survive.heal || 0) / 100); { const sv = ed.s7k.survive; if (D && sv.ki) D.ki = Math.min(KI_MAX, D.ki + sv.ki); if (sv.dodgeT) s7addBuff(def, { dodge: 100, t: sv.dodgeT }); if (sv.dmg) s7addBuff(def, { dmg: sv.dmg, t: sv.t || 3 }); if (sv.maxRamp) def.s7on = 99; if (sv.gauge) def.s7g = sv.gauge
+        // REVIVAL units: come back in their second form (new art + kit), keep damage stacks
+        if (sv.revive && def.card.form && !def.transformed) { const fm = def.card.form; def.transformed = 1
+          def.pe = { ...fm.pas.e }; def.s7teamOk = undefined; def.card = { ...def.card, url: fm.url, ver: fm.name, mv: fm.mv, fy: fm.fy ?? def.card.fy, kit: fm.kit || def.card.kit, id: def.card.id + '_form', key: def.card.key + '#form', pas: fm.pas }; def.key = def.card.key
+          def.hp = Math.max(def.hp, Math.round(def.max * (sv.revive / 100))); const ro = fm.pas.e.s7k?.onRevive || {}
+          if (ro.block) def.s7dodgeNext = Math.max(def.s7dodgeNext || 0, ro.block); if (ro.gauge) def.s7g = ro.gauge
+          if (ro.foeDmg && A) for (const g of A.team) if (!g.ko) s7addBuff(g, { dmg: -ro.foeDmg, t: ro.t || 3 })
+          try { highlight && highlight(D === B?.you ? 'you' : 'ai', def.card.name + ' REVIVED: ' + fm.name, 90) } catch { } } }
+      pasNote(def, ed.s7k.survive.name || 'SURVIVED') }
     else {
       def.ko = true; att.kos++
       // KO NUKE (Tapion): going down cashes in a huge hit on whoever KO'd him, weakens them and fires up the team
@@ -2008,6 +2018,10 @@ function ultimate(B, who, choice) {
     if (sig === 'neotribeam') { H(d, base * 2.8, true, { noDodge: true }); a.hp = Math.max(1, a.hp - Math.round(a.max * .1)); pasNote(a, 'NEO TRI-BEAM'); return finish() } // Tien (Earthlings' Stand)
     if (sig === 'wolffang') { H(d, base * 2.5, true); const nx = alive(foe).find(t => t !== d); if (nx) H(nx, base * .8, true, { area: true }); pasNote(a, 'WOLF FANG FIST · SPIRIT BALL'); return finish() } // Yamcha (Earthlings' Stand)
     if (sig === 'katanaslash') { d.s7b = []; H(d, base * 2.2, true); pasNote(a, 'KATANA SLASH · BUFFS WIPED'); return finish() } // Yajirobe (Earthlings' Stand)
+    if (sig === 'awakenedrush') { H(d, base * 3.2, true, { noDodge: true, ignoreDR: true }); pasNote(a, 'AWAKENED RUSH'); return finish() } // Ultimate Gohan (Super Hero)
+    if (sig === 'littlehero') { d.s7b = []; H(d, base * 1.8, true); if (!d.ko) d.s7noKi = 1; pasNote(a, 'LITTLE HERO · BUFFS WIPED'); return finish() } // Pan (Super Hero)
+    if (sig === 'holylight') { d.s7b = []; H(d, base * 2.6, true); pasNote(a, 'HOLY LIGHT GRENADE · BUFFS WIPED'); return finish() } // Revival Zamasu
+    if (sig === 'holywrath') { H(d, base * 3.4, true, { noDodge: true, ignoreDR: true }); const nx = alive(foe).find(t => t !== d); if (nx) H(nx, base, true, { area: true }); pasNote(a, 'HOLY WRATH'); return finish() } // Revived Zamasu
     if (sig === 'spiritcannon') { // Bardock: Riot Javelin in base form, Final Spirit Cannon once transformed
       if (a.transformed) { H(d, base * 2.6, true, { noDodge: true }); pasNote(a, 'FINAL SPIRIT CANNON') } else { H(d, base * 1.8, true); pasNote(a, 'RIOT JAVELIN') } return finish() }
     if (sig === 'anilazacannon') { // Anilaza: big blast, target deals 25% less for 2 turns
@@ -4476,7 +4490,7 @@ export function startBattle(stage) {
     if (stage.storyTeam || !f || f.ko || f.pe.partner) return false
     if (f.card.transformations) return !!nextTransformation(f, side, B.turn)?.ready
     // only cards that really have a transformed form can transform (no generic power-up animation on normal cards)
-    return !f.transformed && !!f.card.form && ((f.card.formGauge && (f.s7g || 0) >= 100) || (!f.card.formGauge && f.hp * 2 <= f.max + 0.001) || (f.card.formTurn && (side?.pveTurns || 0) >= f.card.formTurn))
+    return !f.transformed && !!f.card.form && !f.card.formRevive && ((f.card.formGauge && (f.s7g || 0) >= 100) || (!f.card.formGauge && f.hp * 2 <= f.max + 0.001) || (f.card.formTurn && (side?.pveTurns || 0) >= f.card.formTurn))
   }
   // In-place transformation: the fighter's own card charges, flips into the new form and bursts. The arena stays visible.
   async function transformFX(who, color, title, sub, kicker) {

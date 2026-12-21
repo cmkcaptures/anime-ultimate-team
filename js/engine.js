@@ -1182,6 +1182,20 @@ const S7_DEADZONES = [{ id: 's7dz1', name: 'Nightmare Sagas', sub: 'Dead Zone ·
   { n: 4, name: 'Anilaza Breakout', boss: 'nx_anilaza', final: true, enemy: ['nx_anilaza'], hp: .18, atk: 3, only: { fresh: true, noTags: ['Saiyans', 'Hybrid Saiyans', 'Fused Fighters'], noR: ['X'], txt: 'Fresh team · no Saiyans, fusions or Supremes' }, card: 'nx_anilaza',
     rules: [['Ultra Pressure', 'You take +2% damage for every 1% of damage reduction you are missing below 50%', { ultraPress: 2 }], ['Breakout', 'At 50% HP: heals 50% once and gets +40% damage', { enrage: { at: .5, dmg: 40, dr: 0, heal: 50 } }], ['Robot Armour', 'Enemies take 30% less damage', { dr: 30 }]],
     weak: ['Universe Reps', 'Frieza Force'], weakB: 60, resist: 35, tip: 'A fresh six with no Saiyans, fusions or Supremes. Your deepest bench.', medals: 100 },
+] }, { id: 's7uz3', ultra: true, name: 'Zero Mortals Plan', sub: 'Ultra Zone · Future Trunks Saga', after: 's7uz2', cap: .2, stages: [
+  // Ultra Zone 3: Revival Zamasu. The boss revives into his second form, so every team has to kill a god twice.
+  { n: 1, name: 'Black Arrives', boss: 'nx_goku_black', enemy: ['nx_goku_black'], hp: .8, atk: 2.7, only: { noTags: ['Gods'], txt: 'No Gods' },
+    rules: [['Ultra Pressure', 'You take +2% damage for every 1% of damage reduction you are missing below 50%', { ultraPress: 2 }], ['Rosé Aura', 'Enemies take 25% less damage', { dr: 25 }], ['Divine Speed', 'Enemies dodge 20% of attacks', { dodge: 20 }]],
+    weak: ['Future Fighters', 'Hybrid Saiyans'], weakB: 50, resist: 35, tip: 'No Gods. Future Trunks and the Hybrid Saiyans lead the charge.', medals: 30 },
+  { n: 2, name: 'The Immortal Kai', boss: 'nx_zamasu_merged', enemy: ['nx_zamasu_merged'], hp: .6, atk: 2.7, only: { noR: ['X'], noTags: ['Powerful Opponent'], txt: 'No Supremes, no Powerful Opponents' },
+    rules: [['Ultra Pressure', 'You take +2% damage for every 1% of damage reduction you are missing below 50%', { ultraPress: 2 }], ['Immortality', 'Enemies survive their first KO', { endure: 1 }], ['Divine Armour', 'Enemies take 25% less damage', { dr: 25 }]],
+    weak: ['Future Fighters', 'Son Family'], weakB: 50, resist: 35, tip: 'He gets up once. Save something big for the second time.', medals: 40 },
+  { n: 3, name: 'Two Gods, One Plan', boss: 'nx_goku_black', enemy: ['nx_goku_black', 'nx_zamasu'], hp: .7, atk: 2.8, only: { cls: ['ATTACK', 'ALL AROUND', 'SUPPORT'], txt: 'No Defense fighters' },
+    rules: [['Ultra Pressure', 'You take +2% damage for every 1% of damage reduction you are missing below 50%', { ultraPress: 2 }], ['Potara Bond', 'Enemies deal +30% damage', { dmg: 30 }], ['Divine Armour', 'Enemies take 25% less damage', { dr: 25 }]],
+    weak: ['Future Fighters', 'Vegeta Family'], weakB: 50, resist: 35, tip: 'No tanks. Kill them before they kill you.', medals: 50 },
+  { n: 4, name: 'The God Who Would Not Die', boss: 'nx_zamasu_rv', final: true, enemy: ['nx_zamasu_rv'], hp: .35, atk: 3.1, only: { fresh: true, noTags: ['Gods'], noR: ['X'], txt: 'Fresh team · no Gods or Supremes' }, card: 'nx_zamasu_rv',
+    rules: [['Ultra Pressure', 'You take +2% damage for every 1% of damage reduction you are missing below 50%', { ultraPress: 2 }], ['Revival', 'Zamasu comes back once in his second form', {}], ['Divine Armour', 'Enemies take 30% less damage', { dr: 30 }]],
+    weak: ['Future Fighters', 'Hybrid Saiyans'], weakB: 60, resist: 35, tip: 'Kill a god twice with a fresh team. He drops after you clear it.', medals: 100 },
 ] }]
 const ULTRA_SHOP = { copy: { cost: 120, lim: 10, name: 'Ascension Copy', sub: 'Counts as 1 spare copy for any Ascension' }, ticket: { cost: 60, lim: 20, name: 'Premium Drop', sub: 'One premium pull' },
   elite: { cost: 200, lim: 3, name: 'ELITE Gear Chest', sub: 'One random ELITE gear' }, gems: { cost: 40, lim: 30, name: '◆ 1,500 shards', sub: 'Shards bundle' }, coins: { cost: 25, lim: 50, name: '100,000 coins', sub: 'Coin bundle' },
