@@ -84,7 +84,9 @@ function hydrateCards(root) {
   }
 }
 // draw card faces in the order they scroll into view, not DOM order
-const VIS = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { const im = e.target; VIS.unobserve(im); const f = FACES.get(im.dataset.ck); if (f) thumbURL(f, Math.max(340, Math.round((e.boundingClientRect.width || 0) * (window.devicePixelRatio || 1)))).then(u => { im.onload = () => im.classList.add('in'); im.decoding = 'async'; im.src = u }, () => {}) } }, { rootMargin: '400px' })
+function drawFace(im, w, tries = 0) { const f = FACES.get(im.dataset.ck); if (!f || im.classList.contains('in')) return
+  thumbURL(f, Math.max(340, Math.round((w || 0) * (window.devicePixelRatio || 1)))).then(u => { im.onload = () => im.classList.add('in'); im.onerror = () => tries < 3 && setTimeout(() => drawFace(im, w, tries + 1), 800 * (tries + 1)); im.decoding = 'async'; im.src = u }, () => { if (tries < 3) setTimeout(() => drawFace(im, w, tries + 1), 800 * (tries + 1)) }) }
+const VIS = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { const im = e.target; VIS.unobserve(im); drawFace(im, e.boundingClientRect.width) } }, { rootMargin: '400px' })
 new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) hydrateCards(n) }).observe(document.documentElement, { childList: true, subtree: true })
 function sCard(c, { cls = '', w = '', name = true, key = true, ovr = false, tag = '' } = {}) {
   if (!c) return `<div class="sc-empty ${cls}" style="${w ? 'width:' + w : ''}">+</div>`
@@ -1255,7 +1257,7 @@ function reveal(res, b, n) {
   const cells = res.map((x, i) => { const d = document.createElement('div'); d.className = 'p2-c r-' + x.c.r; d.style.setProperty('--i', i); d.style.setProperty('--rc', RCOL[x.c.r] || '#fff')
     d.innerHTML = `<div class="p2-in"><div class="p2-back"><i class="p2-db"><b>★</b></i><span>${x.c.r === 'R' ? '' : (S7_RARITY[x.c.r] || '')}</span></div><div class="p2-face">${sCard(x.c, { key: false })}<span class="pl-tag ${x.isNew ? 'new' : 'dup'}">${x.isNew ? 'NEW' : x.star ? '★ +1 · ' + x.dia + '★' : 'COPY +1'}</span></div></div>`
     grid.append(d); return d })
-  const flip = (d, big) => { if (d.classList.contains('open')) return; d.classList.add('open'); if (big) { d.classList.add('burst'); shake() } }
+  const flip = (d, big) => { if (d.classList.contains('open')) return; d.classList.add('open'); const fi = d.querySelector('img.sc-img'); if (fi) drawFace(fi, d.offsetWidth); if (big) { d.classList.add('burst'); shake() } }
   const allOpen = () => cells.every(d => d.classList.contains('open'))
   const finishUI = () => { o.classList.add('done'); hint.textContent = '' }
   const revealAll = () => { skip = true; o.classList.add('dealt', 'tease-done'); cells.forEach(d => flip(d)); finishUI() }
