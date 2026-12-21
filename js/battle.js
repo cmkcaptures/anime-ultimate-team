@@ -1,4 +1,4 @@
-import { S7, isTurnPve, installTurnSide, canTurnSwitch, turnSwitchLeaving, beginTurnSide, damageTurnGauge, fixedTurnHand, s7PlayedCard, preserveRunHp, baselineTurnEnemies, choosePveLineup } from './pve-turns.js?v=ki13xd'
+import { S7, isTurnPve, installTurnSide, canTurnSwitch, turnSwitchLeaving, beginTurnSide, damageTurnGauge, fixedTurnHand, s7PlayedCard, preserveRunHp, baselineTurnEnemies, choosePveLineup } from './pve-turns.js?v=ki13xe'
 import { batchTax, batchDefense, batchTag, batchSpecial, batchUltimate, rewriteLethalHit, batchSupportSpecial } from './first-batch.js?v=balance-pass-1'
 import { chroniclePage } from './chronicle-ui.js?v=s7ch3c'
 import { superCut, hasSuper } from './super-fx.js?v=s7sig20'
@@ -314,7 +314,10 @@ function s7kDef(def, D, att, kind, baseDR = 0) {
   if (tot > 0 && PE(att).s7k?.gauge?.fullPierce && (att.s7g || 0) >= 100) tot = 0 // full gauge: hits ignore damage reduction
   if (def.climbS) tot += Math.min(CLIMB_DR_CAP, def.climbS * CLIMB_DR)
   if (k.gauge?.pride && def.s7pride) tot += def.s7pride * (k.gauge.pride.dr || 0)
-  return 1 - Math.min((X ? 60 : 50) + (def.card?.p2 ? 5 : 0) + (def.climbOn ? 10 : 0), Math.max(-50, tot)) / 100
+  const capd = Math.min((X ? 60 : 50) + (def.card?.p2 ? 5 : 0) + (def.climbOn ? 10 : 0), Math.max(-50, tot))
+  // Ultra Zone ULTRA PRESSURE: every 1% of damage reduction missing below 50% adds ultraPress% damage taken
+  const press = PE(att).ultraPress ? 1 + Math.max(0, 50 - capd) * PE(att).ultraPress / 100 : 1
+  return (1 - capd / 100) * press
 }
 const s7dg = (def, D) => PE(def).s7k ? (s7team(def, D)?.dodge || 0) + s7buf(def, 'dodge') : 0
 function s7capKi(f, side, key, cap, n) {
@@ -349,6 +352,10 @@ function s7kAfterHit(att, def, A, D, r, kind) {
     if (g?.fullStrip && (att.s7g || 0) >= 100 && def.s7b?.length) { const i = def.s7b.findIndex(b => (b.dmg || 0) > 0 || (b.dr || 0) > 0 || (b.taken || 0) < 0 || (b.dodge || 0) > 0); if (i >= 0) { def.s7b.splice(i, 1); pasNote(att, 'BUFF STRIPPED') } }
     const sn = ka.stun; if (sn && !def.ko && A && def.s7snT !== (A.pveTurns || 0) && rnd(A || D) * 100 < (sn.pct || 25)) { def.s7snT = A.pveTurns || 0; def.frozen = 1; pasNote(att, (sn.name || 'STUNNED')) }
     const wk = ka.weaken; if (wk && (!wk.kind || wk.kind === kind) && !def.ko && (def.s7wk || 0) < (wk.max || 3) && rnd(A || D) * 100 < (wk.pct || 30)) { def.s7wk = (def.s7wk || 0) + 1; s7addBuff(def, { dmg: -(wk.dmg || 10), t: wk.t || 2 }); pasNote(att, (wk.name || 'WEAKENED') + ' · -' + (wk.dmg || 10) + '% DMG') } }
+  // Ultra Zone boss rules (merged into the boss pe): FREEZE every Nth enemy turn, TIDE is stopped by Specials
+  { const ua = PE(att), ud = PE(def)
+    if (ua.freezeEvery && r.dmg > 0 && !def.ko && A && (A.pveTurns || 0) % ua.freezeEvery === 0 && def.s7snT !== (A.pveTurns || 0)) { def.s7snT = A.pveTurns || 0; def.frozen = 1; pasNote(att, 'FREEZE · ' + def.card.name.toUpperCase() + ' LOSES A TURN') }
+    if (ud.tide && r.dmg > 0 && (kind === 'special' || kind === 'ult') && !def.tideHit) { def.tideHit = 1; pasNote(att, 'TIDE BROKEN') } }
   if (kd && r.dmg > 0 && !def.ko) {
     if (kd.onBlast && kind === 'blast' && D) s7capKi(def, D, 's7bk', kd.onBlast.kiCap || 1, kd.onBlast.ki || 1)
     const o = kd.onHit; if (o) { if (D && o.ki) s7capKi(def, D, 's7hk', o.kiCap || 1, o.ki); if (o.stack) def.s7hits = (def.s7hits || 0) + 1 }
@@ -1667,6 +1674,7 @@ function ultimate(B, who, choice) {
   const me = B[who], foe = B[who === 'you' ? 'ai' : 'you'], a = act(me), d = act(foe)
   // Seven Stars: Extremes (rarity R) are the Legends EX tier - no Ultimate at all, by design.
   if (S7 && a.card && (a.card.r === 'R' || a.card.noUlt)) return null
+  if (S7 && foe.team.some(f => !f.ko && PE(f).ultSeal && (me.pveTurns || 0) <= PE(f).ultSeal)) { if (!me.sealNote) { me.sealNote = 1; pasNote(a, 'ULTIMATE SEALED') } return null }
   if (me.gauge < GAUGE_MAX || a.ko || d.ko || (me.turnPve && (S7 ? (me.pveUlt || me.ki < 5) : (me.pveActed || me.ki < 4)))) return null
   if (me.turnPve) { if (S7) { me.pveUlt = true; me.ki -= 5; me.pveCount = (me.pveCount || 0) + 1 } else { me.pveActed = true; me.ki -= 4 } }
   me.reworkAction = (me.reworkAction || 0) + 1
@@ -5268,7 +5276,7 @@ export function startBattle(stage) {
     }
     const recordDraft = () => X.act('draftResult', { id: stage.draft.id, round: stage.draft.round, won,
       hp: preserveRunHp(B.you, stage.draft.hp) })
-    const r = stage.s7 ? await X.act('s7result', { won, first: !!stage.s7first, boss: !!stage.s7boss, reward: stage.s7reward || undefined, gear: stage.s7gear || undefined, team: B.you.team.map(f => f.card && f.card.key).filter(Boolean) }) : stage.chronicle ? await X.act('chronResult', { ...stage.chronicle, won, lost: B.you.team.filter(f => f.ko).length }) : stage.draft ? await recordDraft() : (stage.rivalry || stage.rival) ? await X.act('rivalryResult', { mode: stage.id, rival: stage.rival, won, mastered: B.rivalMastered, survived: B.hakaiSurvived, explosion: B.finalExplosionKO }) : stage.war ? await recordWar() : stage.pvp ? await X.act('pvp', { won, name: stage.name, uid: stage.uid }) : await X.act('battle', stage.mode ? { mode: stage.mode, id: stage.id, won, dmg: B.you.team.reduce((n, f) => n + f.dealt, 0), ko: B.you.team.filter(f => f.ko).length, turns: B.turn, rescued: stage.chapterRule === 'rescue' ? rescueCards().map((card, i) => B.you.team.some(f => f.key === card.key && !f.ko) ? RESCUE_NAMES[i] : null).filter(Boolean) : undefined } : { stage: stage.n, won })
+    const r = stage.s7 ? await X.act('s7result', { won, first: !!stage.s7first, boss: !!stage.s7boss, reward: stage.s7reward || undefined, gear: stage.s7gear || undefined, team: B.you.team.map(f => f.card && f.card.key).filter(Boolean) }) : stage.chronicle ? await X.act('chronResult', { ...stage.chronicle, won, lost: B.you.team.filter(f => f.ko).length }) : stage.draft ? await recordDraft() : (stage.rivalry || stage.rival) ? await X.act('rivalryResult', { mode: stage.id, rival: stage.rival, won, mastered: B.rivalMastered, survived: B.hakaiSurvived, explosion: B.finalExplosionKO }) : stage.war ? await recordWar() : stage.pvp ? await X.act('pvp', { won, name: stage.name, uid: stage.uid }) : await X.act('battle', stage.mode ? { mode: stage.mode, id: stage.id, won, team: B.you.team.map(f => f.card && f.card.key).filter(Boolean), dmg: B.you.team.reduce((n, f) => n + f.dealt, 0), ko: B.you.team.filter(f => f.ko).length, turns: B.turn, rescued: stage.chapterRule === 'rescue' ? rescueCards().map((card, i) => B.you.team.some(f => f.key === card.key && !f.ko) ? RESCUE_NAMES[i] : null).filter(Boolean) : undefined } : { stage: stage.n, won })
     if (stage.mode === 'raid' && r && r.raidTotal != null && X.raidPost) { try { await X.raidPost(stage.raidId, r.raidTotal); RAIDCACHE.at = 0 } catch (e) { console.warn('raid post failed', e) } }
     sfx(stage.boss ? 'claim' : won ? 'win' : 'lose')
     const dealt = B.you.team.reduce((n, f) => n + f.dealt, 0), kos = B.you.team.reduce((n, f) => n + f.kos, 0)

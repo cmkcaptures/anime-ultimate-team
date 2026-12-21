@@ -58,6 +58,10 @@ export function beginTurnSide(side) {
     if (f.s7pre && f.s7formEnd != null && side.pveTurns >= f.s7formEnd && !f.ko) { f.card = f.s7pre.card; f.pe = f.s7pre.pe; f.key = f.s7pre.key; f.s7teamOk = undefined; f.s7pre = null; f.s7formEnd = null }
     // Part 2 kits: timed buffs count down on your own turn; tagging in fires the entry burst
     if (f.s7b) f.s7b = f.s7b.filter(x => --x.t > 0);
+    // Ultra Zone boss rules: TIDE heal unless a Special landed, ENRAGE at low HP, SOLAR SHIELD comes back once
+    if (e.tide && !f.ko) { if (!f.tideHit && f.hp < f.max) f.hp = Math.min(f.max, f.hp + Math.round(f.max * e.tide / 100)); f.tideHit = 0; }
+    if (e.enrage && !f.ko && !f.enraged && f.hp <= f.max * (e.enrage.at || .5)) { f.enraged = 1; (f.s7b = f.s7b || []).push({ dmg: e.enrage.dmg || 50, dr: e.enrage.dr || 20, t: 999 }); f.hp = Math.min(f.max, f.hp + Math.round(f.max * (e.enrage.heal || 0) / 100)); }
+    if (e.shieldRegrow && !f.ko && !f.shRegrown && f.hp <= f.max * .5) { f.shRegrown = 1; f.shieldHp = Math.round(f.max * (e.shield || 25) / 100); }
     const k = e.s7k;
     // Support kits tick from the bench too: heal whoever is fighting, feed the team Ki
     if (k?.support && !f.ko) { const u = k.support; if (u.heal && on && !on.ko && on !== f) on.hp = Math.min(on.max, on.hp + Math.round(on.max * u.heal / 100)); if (u.ki) side.ki = Math.min(10, side.ki + u.ki) }

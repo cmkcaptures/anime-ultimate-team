@@ -3149,3 +3149,10 @@ body.s7 .insp .ik-ult em { color: #ffb05a }
 .ss-tier .tg small { font: 700 1vh 'Barlow Condensed', sans-serif; letter-spacing: .16em; color: #ffffffa0 } .ss-tier .tg b { font: 400 2.4vh/1 Anton, sans-serif; color: #fff }
 .ss-tier .tg-mates { font-size: 1.3vh; color: #ffffffb0 }
 @media (max-width: 600px) { .ss-tier .tg { min-width: 60px } .ss-tier .tg small { font-size: 9px } .ss-tier .tg b { font-size: 18px } .ss-tier .tg-mates { font-size: 11px } }
+/* ULTRA ZONE */
+.dz-head.uz h2 { background: linear-gradient(90deg, #c9a8ff, #7df9ff); -webkit-background-clip: text; background-clip: text; color: transparent }
+.uz-bar { display: flex; align-items: center; gap: 1.2vw; margin: 0 0 1vh; padding: .8vh 1vw; background: rgba(20,12,40,.75); border: 1px solid rgba(176,124,255,.3); font: 700 1.3vh 'Barlow Condensed', sans-serif; letter-spacing: .14em; color: #b9c2e0 }
+.uz-bar b { font: 400 2vh Anton, sans-serif; color: #7df9ff; letter-spacing: .04em; margin-left: .3vw } .uz-bar .ss-btn { padding: .6vh 1.2vw }
+.uz-rule { display: inline-block; margin: .4vh 0; padding: .3vh .6vw; font: 700 1.25vh 'Barlow Condensed', sans-serif; letter-spacing: .08em; color: #e9ddff; background: rgba(150,100,255,.16); border-left: 2px solid #b07cff }
+.uz-rule b { font: 400 1.15vh Anton, sans-serif; letter-spacing: .14em; color: #c9a8ff; margin-right: .4vw }
+@media (max-width: 600px) { .uz-bar { flex-wrap: wrap; font-size: 11px } .uz-bar b { font-size: 15px } .uz-rule { font-size: 11px } .uz-rule b { font-size: 10px } }

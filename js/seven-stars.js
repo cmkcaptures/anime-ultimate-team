@@ -1512,6 +1512,23 @@ let DZSEL = -1
 const REWARDS_DZ = { s7dz1: null, s7dz2: 'nx_goku_ssjb_kk' }
 // zones split into parts list every part's unlock instead of one clear reward
 const partCards = Z => (Z.stages || []).map(st => st.reward && st.reward.card).filter(Boolean).map(byId).filter(Boolean)
+// ULTRA ZONE: team-rule check (same rule as engine ultraOk), medal bar + Ultra Shop
+const ultraOk = (c, only, used) => { if (!only || !c) return true; const k = (c.cls || '').toUpperCase()
+  if (only.noR && only.noR.includes(c.r)) return false; if (only.noCls && only.noCls.includes(k)) return false; if (only.cls && !only.cls.includes(k)) return false
+  if (only.tags && !(c.cat || []).some(t => only.tags.includes(t))) return false; if (only.fresh && (used || []).includes(c.key)) return false; return true }
+const ultraBar = () => { const U = X.P().s7ultra || {}; return `<div class="uz-bar"><span>⚡ ULTRA MEDALS <b>${(U.med || 0).toLocaleString()}</b></span>${U.copy ? `<span>ASCENSION COPIES <b>${U.copy}</b></span>` : ''}<button class="ss-btn y ch" data-ushop><b>ULTRA SHOP</b></button></div>` }
+function ultraShop() {
+  document.querySelector('.uz-ov')?.remove()
+  const U = X.P().s7ultra || { med: 0, b: {} }, SH = ST7().ultraShop || {}
+  const box = document.createElement('section'); box.className = 'fs-shop uz-shop'
+  box.innerHTML = `<div class="fs-hd"><div><span>ULTRA ZONE</span><h3>ULTRA SHOP</h3><small>Earn medals from Ultra Zone clears (first clears pay the most, replays a third).</small></div><b class="fs-tok">⚡ ${(U.med || 0).toLocaleString()}</b></div>
+    <div class="fs-grid">${Object.entries(SH).map(([k, it]) => { const c = it.id && byId(it.id), left = it.lim - ((U.b || {})[k] || 0)
+      return `<div class="fs-it">${c ? `<i style="background-image:url('${turl(c.url)}')"></i>` : `<i class="fs-ic">${k === 'coins' ? '🪙' : k === 'gems' ? '◆' : k === 'copy' ? '✦' : k === 'ticket' ? '🎟' : '★'}</i>`}<b>${esc(it.name)}</b><small>${esc(it.sub)} · ${left} left</small><button class="ss-btn y ch" data-ubuy="${k}" ${left <= 0 || (U.med || 0) < it.cost ? 'disabled' : ''}><b>⚡ ${it.cost}</b></button></div>` }).join('')}</div>`
+  const ov = document.createElement('div'); ov.className = 'syn-ov fs-ov uz-ov'; ov.append(box); ov.onclick = e => { if (e.target === ov) ov.remove() }
+  const cl = document.createElement('button'); cl.className = 'syn-x'; cl.textContent = '✕'; cl.onclick = () => ov.remove(); box.prepend(cl)
+  box.querySelectorAll('[data-ubuy]').forEach(b => b.onclick = async () => { b.disabled = true; const r = await X.act('s7ultraBuy', { item: b.dataset.ubuy }); if (!r.error) { X.toast(r.msg, 'ok'); X.rerender(); ultraShop() } else { X.toast(r.error, 'err'); b.disabled = false } })
+  document.body.append(ov)
+}
 function deadZone(el) {
   el.classList.add('ss-page', 'ss-dz-page')
   const S = ST7(), ZL = S.deadzones || [], rzA = S.rzAll || {}
@@ -1525,24 +1542,26 @@ function deadZone(el) {
   el.innerHTML = `${scene('buu', [byId(Z.stages[Z.stages.length - 1].boss)].filter(Boolean).map(c => X.eff(c)))}${layers('DEAD ZONE', '#ff3a4a')}${topBar('DEAD ZONE')}
     <div class="dz-tabs">${ZL.map((z, i) => `<button class="ss-btn ${i === DZSEL ? 'y' : 'c'} ch" data-zt="${i}" class-lock="${zLocked(z) ? 1 : 0}">${zLocked(z) ? '<svg class="lk" viewBox="0 0 16 16"><path d="M4 7V5a4 4 0 0 1 8 0v2h1v8H3V7zm2 0h4V5a2 2 0 0 0-4 0z" fill="currentColor"/></svg>' : ''}<b>${esc(z.name.toUpperCase())}</b></button>`).join('')}</div>
     ${rw ? `<div class="dz-reward glass ch2"><small>CLEAR REWARD</small>${sCard(rw,{name:false})}<b>${esc(rw.name)}</b></div>` : pcs.length ? `<div class="dz-reward dz-parts glass ch2"><small>PART UNLOCKS</small><div>${pcs.map(c => `<span class="${X.P().club.cards[c.key] ? 'got' : ''}">${sCard(c, { name: false })}<b>${esc(c.name)}</b></span>`).join('')}</div></div>` : ''}
-    <div class="qol-dzlast">${lastSquadBtn('deadzone')}</div><div class="dz-head"><div class="ss-kick">${esc(Z.sub.toUpperCase())}</div><h2>${esc(Z.name.toUpperCase())}</h2><small>${done.length} / ${Z.stages.length} CLEARED · Built to be lost to. Read the rules, bring the counter.</small></div>
-    <div class="dz-list">${Z.stages.map((st, i) => { const open = !zLocked(Z) && (st.n === 1 || done.includes(st.n - 1)), clr = done.includes(st.n), boss = byId(st.boss)
+    <div class="qol-dzlast">${lastSquadBtn('deadzone')}</div><div class="dz-head ${Z.ultra ? 'uz' : ''}"><div class="ss-kick">${esc(Z.sub.toUpperCase())}</div><h2>${esc(Z.name.toUpperCase())}</h2><small>${done.length} / ${Z.stages.length} CLEARED · ${Z.ultra ? 'Every stage has a team rule. Only the newest power gets through.' : 'Built to be lost to. Read the rules, bring the counter.'}</small></div>
+    <div class="dz-list">${Z.ultra ? ultraBar() : ''}${Z.stages.map((st, i) => { const open = !zLocked(Z) && (st.n === 1 || done.includes(st.n - 1)), clr = done.includes(st.n), boss = byId(st.boss)
       return `<div class="dz-st glass ch2 ${open ? '' : 'locked'} ${clr ? 'done' : ''} ${st.final ? 'final' : ''}" style="--i:${i}">
-        <div class="dz-art" style="background-image:url('${boss ? boss.url : ''}')"><span>DZ-${st.n}${st.final ? ' · FINAL' : ''}</span></div>
+        <div class="dz-art" style="background-image:url('${boss ? boss.url : ''}')"><span>${Z.ultra ? 'UZ' : 'DZ'}-${st.n}${st.final ? ' · FINAL' : ''}</span></div>
         <div class="dz-body"><b>${esc(st.name.toUpperCase())}${clr ? ' <em>✓ CLEARED</em>' : ''}</b>
           <div class="dz-foes">${st.enemy.map(byId).filter(Boolean).map(c => esc(c.name)).join(' · ')} <i>· ENEMY HP x${st.hp} · ATK x${st.atk}</i></div>
-          <div class="dz-rules">${st.rules.map(r => `<span><b>${esc(r[0])}</b> ${esc(r[1])}</span>`).join('')}</div>
+          ${st.only ? `<div class="uz-rule"><b>TEAM RULE</b> ${esc(st.only.txt)}</div>` : ''}<div class="dz-rules">${st.rules.map(r => `<span><b>${esc(r[0])}</b> ${esc(r[1])}</span>`).join('')}</div>
           <div class="dz-weak">WEAK TO: ${st.weak.map(esc).join(', ')} <i>(+${st.weakB}% damage)</i></div>
           <div class="dz-tip">${esc(st.tip)}</div></div>
-        <div class="dz-side">${st.part ? `<span class="dz-part">PART · ${esc(st.part)}</span>` : ''}<span class="dz-rw">${clr ? 'REPLAY: 1,500' : st.reward.coins.toLocaleString()} COINS${!clr && st.reward.card && byId(st.reward.card) ? ' + ' + esc(byId(st.reward.card).name) : ''}</span>
+        <div class="dz-side">${st.part ? `<span class="dz-part">PART · ${esc(st.part)}</span>` : ''}<span class="dz-rw">${Z.ultra ? (clr ? 'REPLAY: ' + Math.round(st.medals / 3) : st.medals + ' MEDALS + ' + (100000 * st.n).toLocaleString()) + (clr ? ' MEDALS' : ' COINS') : (clr ? 'REPLAY: 1,500' : st.reward.coins.toLocaleString()) + ' COINS' + (!clr && st.reward?.card && byId(st.reward.card) ? ' + ' + esc(byId(st.reward.card).name) : '')}</span>
           <button class="ss-btn ${st.final ? 'y' : 'c'} ch" data-dz="${i}" ${open ? '' : 'disabled'}><b>${open ? (clr ? 'REPLAY' : 'FIGHT') : 'LOCKED'}</b></button>${open ? `<button class="ss-btn c ch qol-ctr" data-ctr="${i}"><b>COUNTER SQUAD</b></button>` : ''}</div></div>` }).join('')}</div>
     <div class="ss-vig"></div>${bottomNav('battle')}`
   el.querySelectorAll('[data-zt]').forEach(b => b.onclick = () => { DZSEL = +b.dataset.zt; deadZone(el) })
+  el.querySelectorAll('[data-ushop]').forEach(b => b.onclick = () => ultraShop())
   el.querySelectorAll('[data-ctr]').forEach(b => b.onclick = () => { const st = Z.stages[+b.dataset.ctr]; useCounter(st.enemy.map(byId).filter(Boolean).map(c => X.eff(c)), st.weak || []) }); wireLast(el)
   el.querySelectorAll('[data-dz]').forEach(b => b.onclick = () => { const t = needSquad(); if (!t) return; rememberSquad('deadzone')
     const st = Z.stages[+b.dataset.dz], team = st.enemy.map(byId).filter(Boolean).map(c => c.key)
+    if (Z.ultra && st.only) { const used = Object.values(((X.P().s7ultra || {}).used || {})[Z.id] || {}).flat(), bad = t.map(k => X.BYKEY[k]).filter(c => c && !ultraOk(c, st.only, st.only.fresh ? used : [])); if (bad.length) return X.toast('Team rule: ' + st.only.txt + '. Swap out ' + bad.map(c => c.name).join(', ') + '.', 'err') }
     const dmg = st.rules.reduce((n, r) => n + (r[2].dmg || 0), 0)
-    X.startBattle({ mode: 'redzone', id: Z.id + ':' + st.n, label: 'Dead Zone · ' + st.name, name: st.name, level: 5, hp: st.hp, atk: +(st.atk * (1 + dmg / 100)).toFixed(3), team, playerTeam: t,
+    X.startBattle({ mode: 'redzone', id: Z.id + ':' + st.n, label: (Z.ultra ? 'Ultra Zone · ' : 'Dead Zone · ') + st.name, name: st.name, level: 5, hp: st.hp, atk: +(st.atk * (1 + dmg / 100)).toFixed(3), team, playerTeam: t,
       pveFloor: st.n, pveFinal: st.final, s7arena: 'buu', hitCap: st.cap ?? Z.cap ?? .2, bossId: st.boss, rules: Object.assign({ weakTo: st.weak, weakB: st.weakB, resist: st.resist }, ...st.rules.map(r => r[2])) }) })
   { const tb = el.querySelector('.dz-tabs'); if (tb) { tb.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { tb.scrollLeft += e.deltaY; e.preventDefault() } }, { passive: false }); tb.querySelector('.ss-btn.y')?.scrollIntoView({ inline: 'center', block: 'nearest' }) } }
   wire(el)

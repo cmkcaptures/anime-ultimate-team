@@ -1137,7 +1137,34 @@ const S7_DEADZONES = [{ id: 's7dz1', name: 'Nightmare Sagas', sub: 'Dead Zone ·
   { n: 4, name: 'Infinite Zamasu', boss: 'nx_zamasu_merged', final: true, enemy: ['nx_zamasu_merged'], hp: 1.4, atk: 2.3,
     rules: [['Holy Light', 'Enemies take 30% less damage', { dr: 30 }], ['Infinite Zamasu', 'Enemies heal 4% a turn', { regen: 4 }], ['Wrath of the Gods', 'Enemies get +10% damage every turn (up to +60%)', { ramp: 10, rampMax: 60 }]],
     weak: ['Future Fighters', 'Hybrid Saiyans'], weakB: 65, resist: 35, tip: 'Mai cuts his damage and drains his Ki. At a full Divine Judgement he ignores your damage reduction, so finish him before it fills.', reward: { coins: 250000, premium: 3 } },
+] }, { id: 's7uz1', ultra: true, name: 'The Shadow Dragons', sub: 'Ultra Zone · Harder than any Dead Zone', after: 's7dz8', cap: .2, stages: [
+  // Ultra Zone 1. Every stage has a team rule. ULTRA PRESSURE: low damage reduction (under 50%) is punished, so Part 1 defences fail.
+  // Tuned so a top Part 2 / ascended / Unique-gear team wins and a top Part 1 team does not (tools/s7-ultra-tune.cjs).
+  { n: 1, name: 'The Freezing Dragon', boss: 'nx_eis_shenron', enemy: ['nx_eis_shenron'], hp: 5.3, atk: 2.6, only: { noR: ['X'], txt: 'No Supremes' },
+    rules: [['Ultra Pressure', 'You take +2% damage for every 1% of damage reduction you are missing below 50%', { ultraPress: 2 }], ['Freeze', 'Every 3rd enemy turn your active fighter is frozen and loses a turn', { freezeEvery: 3 }], ['Dragon Scales', 'Enemies take 25% less damage', { dr: 25 }]],
+    weak: ['Saiyans', 'GT'], weakB: 50, resist: 35, tip: 'Freeze costs you a turn every third round. Front-load your damage.', medals: 20 },
+  { n: 2, name: 'The Honourable Dragon', boss: 'nx_nuova_shenron', enemy: ['nx_nuova_shenron'], hp: 3.8, atk: 2.7, only: { noCls: ['ATTACK', 'STRIKER', 'ASSASSIN'], txt: 'No Attack units' },
+    rules: [['Ultra Pressure', 'You take +2% damage for every 1% of damage reduction you are missing below 50%', { ultraPress: 2 }], ['Solar Shield', 'Enemies start with a shield worth 25% HP; it comes back once at 50% HP', { shield: 25, shieldRegrow: 1 }], ['Dragon Scales', 'Enemies take 25% less damage', { dr: 25 }]],
+    weak: ['Saiyans', 'GT'], weakB: 50, resist: 35, tip: 'No Attack units. All Around and Defense fighters have to carry the damage.', medals: 30 },
+  { n: 3, name: 'Princess Oto', boss: 'nx_oceanus_shenron', enemy: ['nx_oceanus_shenron'], hp: 2, atk: 2.8, only: { cls: ['DEFENSE', 'TANK', 'SUPPORT'], txt: 'Defense and Support units only' },
+    rules: [['Ultra Pressure', 'You take +2% damage for every 1% of damage reduction you are missing below 50%', { ultraPress: 2 }], ['Tide', 'Enemies heal 10% each turn unless hit by a Special or Ultimate', { tide: 10 }], ['Dragon Scales', 'Enemies take 25% less damage', { dr: 25 }]],
+    weak: ['Saiyans', 'GT'], weakB: 50, resist: 35, tip: 'Hit her with a Special every turn or she heals it all back.', medals: 40 },
+  { n: 4, name: 'Negative Karma', boss: 'nx_syn_shenron', enemy: ['nx_syn_shenron'], hp: 2.5, atk: 2.8, only: { tags: ['Powerful Opponent', 'GT'], txt: 'Powerful Opponents and GT only' },
+    rules: [['Ultra Pressure', 'You take +2% damage for every 1% of damage reduction you are missing below 50%', { ultraPress: 2 }], ['Ultimate Seal', 'Your Ultimates are sealed for your first 4 turns', { ultSeal: 4 }], ['Negative Energy', 'Enemies get +10% damage every turn (up to +60%)', { ramp: 10, rampMax: 60 }], ['Dragon Scales', 'Enemies take 25% less damage', { dr: 25 }]],
+    weak: ['GT', 'Son Family'], weakB: 50, resist: 35, tip: 'No Ultimates early and he only gets angrier. Build Ki, then unload after turn 4.', medals: 50 },
+  { n: 5, name: 'Omega Shenron', boss: 'nx_omega_shenron', final: true, enemy: ['nx_omega_shenron'], hp: 2.3, atk: 3, only: { fresh: true, txt: 'No fighter you used to clear stages 1-4' },
+    rules: [['Ultra Pressure', 'You take +2% damage for every 1% of damage reduction you are missing below 50%', { ultraPress: 2 }], ['All Seven Balls', 'At 50% HP: +50% damage, 20% less damage taken, heals 30% once', { enrage: { at: .5, dmg: 50, dr: 20, heal: 30 } }], ['Minus Energy', 'Enemies survive their first KO', { endure: 1 }], ['Dragon Scales', 'Enemies take 30% less damage', { dr: 30 }]],
+    weak: ['GT', 'Son Family', 'Saiyans'], weakB: 60, resist: 35, tip: 'A completely fresh six. Your whole roster gets tested here.', medals: 80 },
 ] }]
+const ULTRA_SHOP = { copy: { cost: 120, lim: 10, name: 'Ascension Copy', sub: 'Counts as 1 spare copy for any Ascension' }, ticket: { cost: 60, lim: 20, name: 'Premium Drop', sub: 'One premium pull' },
+  elite: { cost: 200, lim: 3, name: 'ELITE Gear Chest', sub: 'One random ELITE gear' }, gems: { cost: 40, lim: 30, name: '◆ 1,500 shards', sub: 'Shards bundle' }, coins: { cost: 25, lim: 50, name: '100,000 coins', sub: 'Coin bundle' },
+  eis: { cost: 90, lim: 5, name: 'Eis Shenron', sub: '+1 copy', id: 'nx_eis_shenron' }, nuova: { cost: 90, lim: 5, name: 'Nuova Shenron', sub: '+1 copy', id: 'nx_nuova_shenron' },
+  oceanus: { cost: 90, lim: 5, name: 'Oceanus Shenron', sub: '+1 copy', id: 'nx_oceanus_shenron' }, syn: { cost: 150, lim: 5, name: 'Syn Shenron', sub: '+1 copy', id: 'nx_syn_shenron' }, omega: { cost: 150, lim: 5, name: 'Omega Shenron', sub: '+1 copy', id: 'nx_omega_shenron' } }
+// Ultra Zone team rule: does this card meet the stage's rule? used = keys that cleared earlier stages (for 'fresh')
+const ultraOk = (c, only, used) => { if (!only || !c) return true; const k = (c.cls || '').toUpperCase()
+  if (only.noR && only.noR.includes(c.r)) return false; if (only.noCls && only.noCls.includes(k)) return false; if (only.cls && !only.cls.includes(k)) return false
+  if (only.tags && !(c.cat || []).some(t => only.tags.includes(t))) return false; if (only.fresh && (used || []).includes(c.key)) return false; return true }
+const ultraP = () => { const P = S.profile; return P.s7ultra || (P.s7ultra = { med: 0, b: {}, used: {} }) }
 const dzOpen = z => !z.opens || Date.now() >= Date.parse(z.opens) || (typeof localStorage !== 'undefined' && (() => { try { return localStorage.getItem('s7-festpreview') === 'on' } catch { return false } })())
 const dzList = () => NEXT ? S7_DEADZONES.filter(dzOpen) : DEADZONES
 // ---------- VILLAIN CAMPAIGN ----------
@@ -2171,6 +2198,20 @@ function act(a) {
       if ((P.kiCoins || 0) < price) return { error: 'You need ' + price.toLocaleString() + ' Ki Coins.' }
       P.kiCoins -= price; giveCard(c.key); return { msg: c.name + ' · ' + c.ver + ' joins you!' }
     }
+    case 's7ultraBuy': {
+      const U = ultraP(), it = ULTRA_SHOP[a.item]; if (!it) return { error: 'Unknown item.' }
+      const got = U.b[a.item] || 0; if (got >= it.lim) return { error: 'Sold out.' }
+      if (U.med < it.cost) return { error: 'Not enough Ultra Medals.' }
+      let msg
+      if (it.id) { const c = CARDS.find(x => x.id === it.id); if (!c) return { error: 'Not available.' }; giveCard(c.key); msg = c.name + ' · ' + c.ver + '!' }
+      else if (a.item === 'copy') { U.copy = (U.copy || 0) + 1; msg = 'Ascension Copy (' + U.copy + ' held)' }
+      else if (a.item === 'ticket') { P.pending.premium = (P.pending.premium || 0) + 1; msg = '1 Premium Drop' }
+      else if (a.item === 'elite') { const el = [...S7_GEAR].filter(b => GEAR_BASES[b]?.elite), g = giveGear(null, el[Math.floor(Math.random() * el.length)]); msg = GEAR_BASES[g.b].name + ' (ELITE gear)' }
+      else if (a.item === 'gems') { P.shards = (P.shards || 0) + 1500; msg = '◆1,500 shards' }
+      else { P.coins += 100000; msg = '+100,000 coins' }
+      U.med -= it.cost; U.b[a.item] = got + 1
+      return { msg }
+    }
     case 's7festBuy': {
       const F = festP(), it = FEST_SHOP[a.item]; if (!it) return { error: 'Unknown item.' }
       const got = F.b[a.item] || 0; if (got >= it.lim) return { error: 'Sold out.' }
@@ -2256,12 +2297,13 @@ function act(a) {
       if (!c.ascension && !c.zenkai) return { error: 'This card has no Ascension yet.' }
       if (e.asc) return { error: 'Already ascended.' }
       if ((e.dia || 3) < 7) return { error: 'Limit Break this card (7◆) first.' }
-      if ((e.n || 1) < 3) return { error: 'You need 2 extra copies of this card.' }
+      if (!c.zenkai && (e.n || 1) < 3) return { error: 'You need 2 extra copies of this card.' }
       if (c.zenkai) { // Seven Stars Zenkai: paid in coins
         const zc = { X: 400000, M: 300000, L: 150000, R: 75000 }[c.r] || 75000
         if ((P.coins || 0) < zc) return { error: 'You need ' + zc.toLocaleString() + ' coins.' }
-        if (spare(a.key) < 2) return { error: 'You need 2 spare copies of this card.' }
-        P.coins -= zc; e.n -= 2; e.asc = 1
+        const U = P.s7ultra || {}, sp = spare(a.key), need = Math.max(0, 2 - sp)
+        if (need > (U.copy || 0)) return { error: 'You need 2 spare copies of this card (Ascension Copies from the Ultra Shop count too).' }
+        P.coins -= zc; e.n -= 2 - need; if (need) U.copy -= need; e.asc = 1
         return { msg: c.name + ' has ASCENDED!' }
       }
       const cost = c.r === 'M' || c.r === 'X' ? 15000 : 8000
@@ -2416,6 +2458,11 @@ function act(a) {
         const R = (P.rz = P.rz || {}), done = R[Z.id] || (R[Z.id] = [])
         if (n > 1 && !done.includes(n - 1)) return { error: 'Clear the previous Dead Zone stage first.' }
         if (n === 1 && Z.after && !deadZoneCleared(dzList().find(z => z.id === Z.after), R[Z.after])) return { error: 'Clear the previous Dead Zone first.' }
+        if (Z.ultra) { const U = ultraP(), used = Object.values(U.used[Z.id] || {}).flat(), bad = (a.team || []).map(byKey).filter(c => c && !ultraOk(c, st.only, st.only && st.only.fresh ? used : [])); if (bad.length) return { error: 'Team rule: ' + st.only.txt + '. Not allowed: ' + bad.map(c => c.name).join(', ') + '.' }
+          if (!a.won) { addXP(20); return {} }
+          const first = !done.includes(n), m = first ? st.medals : Math.round(st.medals / 3); U.med += m; addXP(first ? 300 : 40)
+          if (first) { done.push(n); (U.used[Z.id] = U.used[Z.id] || {})[n] = (a.team || []).slice(0, 6); P.coins += 100000 * n }
+          return { msg: `⚡ ULTRA ZONE ${first ? (st.final ? 'CONQUERED' : 'CLEARED') : 'REPLAYED'}: ${st.name}! +${m} Ultra Medals${first ? ' + ' + (100000 * n).toLocaleString() + ' coins' : ''}.` } }
         if (!a.won) { addXP(20); return {} }
         if (done.includes(n)) { P.coins += 1500; addXP(30); let extra = ' + ◈60 gear shards'; { const G = gearP(); G.shards = (G.shards || 0) + 60 } if (!NEXT && Math.random() < .25) { const g = giveGear(Math.random() < .3 ? 'S' : 'B'); extra = ' + ' + GEAR_BASES[g.b].name + ' (gear)' } return { msg: 'Dead Zone stage replayed. +1,500 coins' + extra + '.' } }
         done.push(n); addXP(250); const w = st.reward, got = []
@@ -2665,7 +2712,7 @@ function state() {
     raid: { ...raidNow(), me: raidP() },
     presets: S.profile.presets || [],
     awkT: AWK, awkSh: AWK_SH, tickets: S.profile.tickets || 0, lvNeed: Array.from({ length: 101 }, (_, l) => lvNeed(l)),
-    chron: S.profile.chron || {}, rift: riftNow(), deadzones: dzList().map(zone => ({ ...zone, rewardKey: CARDS.find(card => deadZoneReward(card) === zone.id)?.key })), rzAll: S.profile.rz || {},
+    chron: S.profile.chron || {}, rift: riftNow(), ultraShop: ULTRA_SHOP, deadzones: dzList().map(zone => ({ ...zone, rewardKey: CARDS.find(card => deadZoneReward(card) === zone.id)?.key })), rzAll: S.profile.rz || {},
     mastT: MAST, tower: Array.from({ length: 50 }, (_, i) => towerFloor(i + 1)), arcs: ARCS, event: (() => { const E = eventNow(), day = Math.floor(Date.now() / 864e5); return { ...E, done: P.ev && P.ev.day === day ? P.ev.done : {} } })()
   }
   for (const c of cards()) { const e = P.club.cards[c.key]; out.values[c.key] = Math.round(value(c, e ? e.lvl || 0 : 0) * (e ? serMult(c.key) : 1)); if (e) out.quick[c.key] = quickSell(c, e.lvl || 0) }
