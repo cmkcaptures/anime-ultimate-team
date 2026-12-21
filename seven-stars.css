@@ -3011,3 +3011,15 @@ body.s7 .insp .ikit li { padding: 5px 0 5px 10px; border-left: 2px solid rgba(25
 body.s7 .insp .ikit em, body.s7 .insp .ik-ult em, body.s7 .insp .ik-lead em { display: block; font-style: normal; font-size: 10px; font-weight: 800; letter-spacing: .12em; color: #8fd0ff }
 body.s7 .insp .ik-ult, body.s7 .insp .ik-lead { margin-top: 8px; padding: 7px 10px; background: rgba(255,255,255,.04); border-radius: 3px }
 body.s7 .insp .ik-ult em { color: #ffb05a }
+/* KI EXCHANGE */
+.ki-open { top: 19vh; background: linear-gradient(100deg, #62ffd1, #2fb8ff); color: #04141a }
+.ki-trade { display: flex; align-items: center; gap: 1vw; flex-wrap: wrap; padding: 1.2vh 1vw; margin: 1vh 0; background: rgba(98,255,209,.06); border: 1px solid rgba(98,255,209,.25); border-radius: 4px }
+.ki-trade > span { flex: 1; font-size: 1.2vh; font-weight: 800; letter-spacing: .18em; color: #9fe9d4 }
+.ki-tabs { display: flex; gap: .5vw; margin: 0 0 1vh }
+.ki-tabs button { flex: 1; padding: .9vh .6vw; background: rgba(255,255,255,.04); color: #cfd6e4; border: 1px solid rgba(255,255,255,.12); border-radius: 3px; font: 700 1.25vh/1 Inter, sans-serif; letter-spacing: .14em; cursor: pointer }
+.ki-tabs button em { font-style: normal; color: #62ffd1; margin-left: .4vw }
+.ki-tabs button.on { background: rgba(98,255,209,.14); border-color: #62ffd1; color: #fff }
+.ki-grid { max-height: 52vh; overflow-y: auto; overscroll-behavior: contain }
+.ki-none { opacity: .6; padding: 2vh; grid-column: 1 / -1 }
+@media (max-width: 600px) { .ki-open { top: auto } }
+.ki-open.ki-sum { right: auto; left: 17.6vw; top: auto; bottom: 21vh }

@@ -1289,6 +1289,7 @@ function summon(el) {
     <nav class="sm5-tabs">${BANNERS.map((b, i) => { const f = featOf(b)[0]
       return `<button class="sm5-tab ${i === SBAN ? 'on' : ''}" data-ban="${i}" style="--bc:${b.col}"><i style="background-image:url('${f ? turl(f.url) : ''}')"></i><b>${b.name}</b><small>${b.tag || b.sub}</small></button>` }).join('')}</nav>
     <div class="ss-vig"></div>${bottomNav('summon')}`
+  kiShop(el); el.querySelector('.ki-open')?.classList.add('ki-sum')
   el.querySelectorAll('[data-ban]').forEach(t => t.onclick = () => { SBAN = +t.dataset.ban; X.rerender() })
   el.querySelectorAll('[data-n]').forEach(bt => bt.onclick = () => pull(B, +bt.dataset.n, false))
   const fb = el.querySelector('[data-free]'); if (fb) fb.onclick = () => pull(BANNERS[0], 1, true)
@@ -1351,6 +1352,32 @@ function festShop(el) {
   box.querySelectorAll('[data-fest]').forEach(b => b.onclick = async () => { b.disabled = true; const r = await X.act('s7festBuy', { item: b.dataset.fest }); if (!r.error) { X.toast(r.msg, 'ok'); X.rerender() } else b.disabled = false })
   const fb = box.querySelector('.fs-finb'); if (fb) fb.onclick = async () => { fb.disabled = true; const r = await X.act('s7festFinale'); if (!r.error) { X.toast(r.msg, 'ok'); X.rerender() } }
 }
+// KI EXCHANGE: trade coins for Ki Coins (1,000 each), spend Ki Coins on any released fighter.
+// Mode rewards (story/chronicle/DZ) and fighters featured on a live banner stay out of it.
+const KI_RATE = 1000, KI_PRICE = { R: 50, L: 200, M: 800, X: 2500 }, KI_RN = { X: 'SUPREME', M: 'LEGENDARY', L: 'SUPER', R: 'WARRIOR' }
+let KIOPEN = false, KITAB = 'M'
+function kiList() {
+  const un = unreleased(), hot = new Set(BANNERS_ALL.filter(tLive).flatMap(b => b.feat || []))
+  return [...new Map(Object.values(X.BYKEY).filter(c => c && c.next && c.key && !c.src && KI_PRICE[c.r] && !un.has(c.id) && !hot.has(c.id)).map(c => [c.id, c])).values()]
+}
+function kiShop(el) {
+  document.querySelector('.ki-ov')?.remove()
+  const P = X.P(), kc = P.kiCoins || 0, C = P.club.cards, all = kiList(), list = all.filter(c => c.r === KITAB).sort((a, b) => (b.added || 0) - (a.added || 0) || (b.ovr || 0) - (a.ovr || 0))
+  const box = document.createElement('section'); box.className = 'fs-shop ki-shop'
+  box.innerHTML = `<div class="fs-hd"><div><span>SEVEN STARS</span><h3>KI EXCHANGE</h3><small>Trade coins for Ki Coins (1 Ki Coin = ${KI_RATE.toLocaleString()} coins), then pick any fighter you want. Duplicates add a star. Story, Chronicle and Dead Zone rewards and fighters on a live banner are not sold here.</small></div><b class="fs-tok">◎ ${kc.toLocaleString()}</b></div>
+    <div class="ki-trade"><span>EXCHANGE COINS · you have ${(P.coins || 0).toLocaleString()}</span>${[10, 100, 1000].map(n => `<button class="ss-btn c ch" data-kt="${n}" ${(P.coins || 0) < n * KI_RATE ? 'disabled' : ''}><b>+${n.toLocaleString()} ◎</b><small>${(n * KI_RATE).toLocaleString()} COINS</small></button>`).join('')}</div>
+    <div class="ki-tabs">${['X', 'M', 'L', 'R'].map(r => `<button class="${r === KITAB ? 'on' : ''}" data-kr="${r}">${KI_RN[r]} <em>◎ ${KI_PRICE[r]}</em></button>`).join('')}</div>
+    <div class="fs-grid ki-grid">${list.map(c => { const o = C[c.key]
+      return `<div class="fs-it"><i style="background-image:url('${turl(c.url)}')"></i><b>${esc(c.name)}</b><small>${esc(c.ver || '')}${o ? ' · OWNED ' + Math.min(7, o.dia || 3) + '★' : ' · NEW'}</small><button class="ss-btn y ch" data-ki="${esc(c.id)}" ${kc < KI_PRICE[c.r] ? 'disabled' : ''}><b>◎ ${KI_PRICE[c.r].toLocaleString()}</b></button></div>` }).join('') || '<p class="ki-none">Nothing in this rarity right now.</p>'}</div>`
+  const ov = document.createElement('div'); ov.className = 'syn-ov fs-ov ki-ov'; ov.append(box); ov.onclick = e => { if (e.target === ov) { ov.remove(); KIOPEN = false } }
+  const btn = document.createElement('button'); btn.className = 'fs-open ki-open'; btn.innerHTML = `<span>TRADE COINS FOR FIGHTERS</span><b>KI EXCHANGE</b><em>◎ ${kc.toLocaleString()}</em>`
+  btn.onclick = () => { KIOPEN = true; document.body.append(ov) }; el.append(btn)
+  if (KIOPEN) document.body.append(ov)
+  const cl = document.createElement('button'); cl.className = 'syn-x'; cl.textContent = '✕'; cl.onclick = () => { ov.remove(); KIOPEN = false }; box.prepend(cl)
+  box.querySelectorAll('[data-kr]').forEach(b => b.onclick = () => { KITAB = b.dataset.kr; X.rerender() })
+  box.querySelectorAll('[data-kt]').forEach(b => b.onclick = async () => { b.disabled = true; const r = await X.act('s7kiTrade', { n: +b.dataset.kt }); if (!r.error) { X.toast(r.msg, 'ok'); X.rerender() } else { X.toast(r.error); b.disabled = false } })
+  box.querySelectorAll('[data-ki]').forEach(b => b.onclick = async () => { b.disabled = true; const r = await X.act('s7kiBuy', { id: b.dataset.ki }); if (!r.error) { X.toast(r.msg, 'ok'); const c = byId(b.dataset.ki); if (c && window.__s7unlock) window.__s7unlock(c.key); X.rerender() } else { X.toast(r.error); b.disabled = false } })
+}
 function shop(el) {
   el.classList.add('ss-page', 'ss-shop-page')
   const items = shopToday(), C = X.P().club.cards, coins = X.P().coins
@@ -1363,7 +1390,7 @@ function shop(el) {
         <button class="ss-btn ${c.r === 'M' ? 'y' : 'c'} ch" data-buy="${esc(c.key)}" ${coins < cost ? 'disabled' : ''}><b>${cost.toLocaleString()}</b><small>COINS</small></button></div>` }).join('')}</div>
     ${dzShop(C, coins)}
     <div class="ss-vig"></div>${bottomNav('shop')}`
-  festShop(el)
+  festShop(el); kiShop(el)
   el.querySelectorAll('[data-buy]').forEach(b => b.onclick = async () => { b.disabled = true; const r = await X.act('s7buy', { key: b.dataset.buy }); if (!r.error) X.rerender(); else b.disabled = false })
   wire(el)
 }

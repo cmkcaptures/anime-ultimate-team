@@ -943,6 +943,7 @@ const PKZONE = { id: 'pk1', name: 'League Gauntlet', sub: 'Dead Zone · Pokémon
 const DEADZONES = [REDZONE, DARKT, DBZONE, PKZONE, ...LAST_DOOR_ZONES, ...NEW_GEN_ZONES]
 // Seven Stars Dead Zone: its own villains, its own zone id, never mixed with the main game's zones.
 // Coins only for now (no packs/shards S7 can't use). Boosts are a first pass - tune with real runs.
+export const KI_RATE = 1000, KI_PRICE = { R: 50, L: 200, M: 800, X: 2500 }
 const S7_DEADZONES = [{ id: 's7dz1', name: 'Nightmare Sagas', sub: 'Dead Zone · Seven Stars', stages: [
   { n: 1, name: 'Great Ape Rampage', boss: 'nx_great_ape_vegeta', enemy: ['nx_great_ape_vegeta', 'nx_nappa', 'nx_vegeta_saiyan'], hp: 1.02, atk: 1.3,
     rules: [['Full Moon', 'Enemies deal +20% damage', { dmg: 20 }], ['Galick Pressure', 'Enemy Strikes pierce Guard', { pierceStrike: 1 }]],
@@ -2126,6 +2127,17 @@ function act(a) {
       return { coins, first }
     }
     case 's7festEarn': { const F = festP(), n = Math.max(0, Math.min(12, +a.n || 0)); F.tok += n; return { tok: F.tok } }
+    case 's7kiTrade': { // KI EXCHANGE: game coins -> Ki Coins (1,000 coins each)
+      const n = Math.floor(+a.n || 0); if (![1, 10, 100, 1000].includes(n)) return { error: 'Bad amount.' }
+      const cost = n * KI_RATE; if ((P.coins || 0) < cost) return { error: 'You need ' + cost.toLocaleString() + ' coins.' }
+      P.coins -= cost; P.kiCoins = (P.kiCoins || 0) + n; return { msg: '+' + n.toLocaleString() + ' Ki Coins' }
+    }
+    case 's7kiBuy': { // KI EXCHANGE: Ki Coins -> any released banner fighter (dupes add stars)
+      const c = CARDS.find(x => x.id === a.id && x.next && !x.src); const price = c && KI_PRICE[c.r]
+      if (!price) return { error: 'Not in the exchange.' }
+      if ((P.kiCoins || 0) < price) return { error: 'You need ' + price.toLocaleString() + ' Ki Coins.' }
+      P.kiCoins -= price; giveCard(c.key); return { msg: c.name + ' · ' + c.ver + ' joins you!' }
+    }
     case 's7festBuy': {
       const F = festP(), it = FEST_SHOP[a.item]; if (!it) return { error: 'Unknown item.' }
       const got = F.b[a.item] || 0; if (got >= it.lim) return { error: 'Sold out.' }
