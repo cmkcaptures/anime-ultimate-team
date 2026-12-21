@@ -1,13 +1,13 @@
 // SEVEN STARS UI (Dragon Ball-only game at /next/). Deep Space treatment: dark navy, glow pools,
 // glass chamfered panels, cards shown as cards. Installed by app.js when window.AUT_NEXT is set.
-import { thumbURL } from './cardkit.js?v=s7b8bbd'
+import { thumbURL } from './cardkit.js?v=s7b8bbf'
 import { GEAR_BASES, TIERS as GEAR_TIERS, gearIcon } from './gear.js?v=s7g6'
 import { gearFrameURL, GEAR_CLIP } from './gear-frame.js?v=claude-unique-1'
 import { playTrailer } from './trailer-p2.js?v=t2'
 import { playTrailer as playTrailer3 } from './trailer-p3.js?v=t1'
 import { topPage, topLive } from './top-mode.js?v=tp3'
 import { climbPhase, CLIMB_N, CLIMB_MILE, CLIMB_REST } from './climb.js?v=c1'
-import { superCut } from './super-fx.js?v=s7sig25'
+import { superCut } from './super-fx.js?v=s7sig26'
 import { CHRONICLES, chronById, ENDING_COUNT, BOSS_AB } from './chronicle.js?v=s7ch5'
 import { deadZoneReward } from './deadzone-rewards.js?v=u6dz1'
 import { S7_ARCS as S7_ARCS_ALL, arcProgress, clearChapter, evLive } from './s7-arcs.js?v=a3p5'
@@ -30,12 +30,12 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
 //   R = EXTREME        support / filler, clearly weaker, kits stay simple
 //   L = SPARKING       the real roster, full kits, most cards live here
 //   M = LEGENDS LIMITED  rare and deliberately game-defining
-export const S7_RARITY = { R: 'WARRIOR', L: 'SUPER', M: 'LEGENDARY', X: 'SUPREME' }
+export const S7_RARITY = { R: 'WARRIOR', L: 'SUPER', M: 'LEGENDARY', X: 'SUPREME', Y: 'MYTHIC' }
 // power budget per tier: [ovr floor, ovr ceiling, stat floor, stat ceiling]
 export const S7_BAND = { R: [70, 80, 66, 82], L: [84, 92, 80, 94], M: [92, 95, 88, 96] }
 export const S7_TIER = { R: 'WARRIOR', L: 'SUPER', M: 'LEGENDARY LIMITED' }
 const RNAME = { ...S7_RARITY, E: 'EPIC', C: 'COMMON' }
-const rOf = c => (S7_RARITY[c?.r] ? c.r : 'R')
+const rOf = c => (c?.myth ? 'Y' : S7_RARITY[c?.r] ? c.r : 'R') // MYTHIC cards are stored as Legendary (r:'M') with myth:1
 const stars = n => '★'.repeat(Math.max(1, Math.min(7, n || 3)))
 // a card, shown as a card
 // The colour wheel, shown on the card so the counter is learnable without a wiki.
@@ -489,7 +489,7 @@ function openSynergy(team) {
 }
 function openLeader(lead) {
   document.querySelector('.syn-ov')?.remove(); if (!lead) return
-  const RN = { X: 'SUPREME', M: 'LEGENDARY', L: 'SUPER', R: 'WARRIOR' }, col = TC[lead.t] || '#4fb8ff', st = lead.st || [], z = (lead.pas?.d || '').split('Z Ability:')[1] || ''
+  const RN = { Y: 'MYTHIC', X: 'SUPREME', M: 'LEGENDARY', L: 'SUPER', R: 'WARRIOR' }, col = TC[lead.t] || '#4fb8ff', st = lead.st || [], z = (lead.pas?.d || '').split('Z Ability:')[1] || ''
   const isLead = (X.P().team || [])[0] === lead.key, B = beatsOf(lead.t), W = losesTo(lead.t)
   const bar = (l, v) => `<div class="pf-bar"><span>${l}</span><u><i style="width:${Math.min(100, (v || 0) / 1.3)}%"></i></u><b>${v || 0}</b></div>`
   const ov = document.createElement('div'); ov.className = 'syn-ov pf-ov'
@@ -579,7 +579,7 @@ function squad(el) {
       <div class="ss-slot s"><i>S</i><b>+</b><small>SLOT 2</small></div>
       <div class="ss-slot b"><i>B</i><b>+</b><small>SLOT 3</small></div>
       <div class="ss-rigtot"><b>+0</b><small>GEAR POWER</small></div></div></div>`
-  const RN = { X: 'SUPREME', M: 'LEGENDARY', L: 'SUPER', R: 'WARRIOR' }, F3 = team.filter(Boolean)
+  const RN = { Y: 'MYTHIC', X: 'SUPREME', M: 'LEGENDARY', L: 'SUPER', R: 'WARRIOR' }, F3 = team.filter(Boolean)
   if (!team[SEL] && team[0]) SEL = team.findIndex(Boolean)
   const cur = team[SEL] || null, cols = new Set(F3.map(c => c.t)), beats = new Set([...cols].map(beatsOf)), weak = S7_WHEEL.filter(t => !beats.has(t) && [...cols].some(c => losesTo(c) === t))
   const gearN = F3.reduce((n, c) => n + ((G.eq || {})[c.key] || []).filter(Boolean).length, 0)
@@ -697,7 +697,7 @@ let FOWN = 'OWNED', FSEL = null, FFIL = 'ALL', FRAR = 'ALL', FSORT = 'ovr', FQ =
 const SRCN = { ALL: 'ALL', banner: 'BANNER', deadzone: 'DEAD ZONE', chronicle: 'CHRONICLE', story: 'STORY' }
 const srcOf = c => c.src || 'banner'
 const SORTS = { ovr: 'OVR', tier: 'TIER', rar: 'RARITY', name: 'NAME', new: 'NEWEST', old: 'OLDEST' }
-const RORDER = { X: -1, M: 0, L: 1, R: 2 }
+const RORDER = { X: -2, Y: -1, M: 0, L: 1, R: 2 }
 // COLLECTION BOOK: every banner's featured cards plus Story / Dead Zone / Chronicle rewards as sets.
 // Owned cards show, missing ones are dark silhouettes; a finished set pays coins once (s7set action).
 function bookSets() {
@@ -1168,6 +1168,7 @@ const BANNERS = [
   { id: 'p2t', starts: '2026-12-20T00:00:00Z', ends: '2026-12-24T18:00:00Z', pack: 'premium', name: 'SEVEN STARS FESTIVAL', tag: 'FESTIVAL · PART 2 · STEP-UP', sub: 'SUPREME SSJ4 Goku (Daima) (1%) · Legendary Gomah & SSJ3 Vegeta (Daima) · Super Panzy · 5th multi = Legendary, 10th = SSJ4 Goku', cost: 5000, rates: { X: 1, R: 64, L: 30, M: 5 }, col: '#ff3b3b', guarantee: true, stepup: true, feat: ['nx_goku_ssj4_daima', 'nx_gomah', 'nx_vegeta_ssj3_daima', 'nx_panzy'], featRate: 60 },
   { id: 'p3a', starts: '2026-12-20T00:00:00Z', ends: '2027-01-01T18:00:00Z', pack: 'premium', name: 'SEVEN STARS FESTIVAL', tag: 'FESTIVAL · PART 3 · DUAL BANNER A', sub: 'SUPREME Gogeta Blue (1%) · Legendary Full Power Broly · Super Gamma 1 & 2 · 5th multi = Legendary, 10th = Gogeta Blue', cost: 5000, rates: { X: 1, R: 64, L: 30, M: 5 }, col: '#2fb8ff', guarantee: true, stepup: true, feat: ['nx_gogeta_blue', 'nx_broly_fp', 'nx_gamma'], featRate: 60, dual: 'p3b' },
   { id: 'p3b', starts: '2026-12-20T00:00:00Z', ends: '2027-01-01T18:00:00Z', pack: 'premium', name: 'SEVEN STARS FESTIVAL', tag: 'FESTIVAL · PART 3 · DUAL BANNER B', sub: 'SUPREME Beast Gohan (1%) · Legendary Orange Piccolo · Super Cell Max · 5th multi = Legendary, 10th = Beast Gohan', cost: 5000, rates: { X: 1, R: 64, L: 30, M: 5 }, col: '#b07cff', guarantee: true, stepup: true, feat: ['nx_gohan_beast', 'nx_piccolo_orange', 'nx_cell_max'], featRate: 60, dual: 'p3a' },
+  { id: 'my1', starts: '2026-12-21T00:00:00Z', ends: '2027-01-04T18:00:00Z', pack: 'premium', name: 'THE LEGEND AWAKENS', tag: 'FIRST MYTHIC', sub: 'MYTHIC Super Saiyan Goku · the legend born on Namek', cost: 5000, rates: { R: 64, L: 30, M: 6 }, col: '#3ff0e0', guarantee: true, stepup: true, feat: ['nx_goku_ssj_namek_my'], featRate: 70 },
   { id: 'sh7', starts: '2026-12-21T00:00:00Z', ends: '2027-01-04T18:00:00Z', pack: 'premium', name: 'SUPER HERO', tag: 'NEW · LEGENDARY + SUPER', sub: 'Ultimate Gohan & Pan · a father and daughter who make each other unstoppable', cost: 5000, rates: { R: 64, L: 30, M: 6 }, col: '#4fb8ff', guarantee: true, stepup: true, feat: ['nx_gohan_ult_sh', 'nx_pan_sh'], featRate: 70 },
   { id: 'g6', starts: '2026-12-21T00:00:00Z', ends: '2027-01-04T18:00:00Z', pack: 'premium', name: 'GODS OF DESTRUCTION', tag: 'GODS LEGENDARY BANNER', sub: 'Legendary Beerus (Battle of Gods) & SSB Kaioken Goku (ToP) · Whis copies for his Ascension · 5th multi = a featured Legendary', cost: 5000, rates: { R: 64, L: 30, M: 6 }, col: '#b06aff', guarantee: true, stepup: true, feat: ['nx_beerus_bog', 'nx_goku_ssbkk_top', 'nx_whis'], featRate: 70 },
   { id: 'd5', starts: '2026-12-21T00:00:00Z', ends: '2027-01-04T18:00:00Z', pack: 'premium', name: 'DEMON REALM DUO', tag: 'DAIMA LEGENDARY BANNER', sub: 'Legendary SSJ3 Mini Goku & SSJ3 Mini Vegeta (Daima) · 5th multi = a featured Legendary', cost: 5000, rates: { R: 64, L: 30, M: 6 }, col: '#8a5cff', guarantee: true, stepup: true, feat: ['nx_goku_ssj3_mini', 'nx_vegeta_ssj3_mini'], featRate: 70 },
@@ -1256,7 +1257,7 @@ async function pull(b, n, free) {
 // Pull reveal v2: the Dragon Balls gather into a pillar whose colour climbs to the best rarity (blue >
 // gold > pink > crimson, cracking at each step), the cards deal face-down, Warriors flip themselves,
 // Super and up wait for a tap, and Legendary / Supreme get a full letterbox walkout before landing.
-const RORD = ['R', 'L', 'M', 'X'], RCOL = { R: '#3fb6ff', L: '#ffc83a', M: '#ff5ad1', X: '#ff2a3a' }
+const RORD = ['R', 'L', 'M', 'X'], RCOL = { R: '#3fb6ff', L: '#ffc83a', M: '#ff5ad1', X: '#ff2a3a', Y: '#3ff0e0' }
 const wait = ms => new Promise(r => setTimeout(r, ms))
 function reveal(res, b, n) {
   const best = RORD.slice().reverse().find(r => res.some(x => x.c.r === r)) || 'R', bi = RORD.indexOf(best)
@@ -1295,6 +1296,7 @@ function reveal(res, b, n) {
     for (let k = 1; k <= bi; k++) { await wait(k === 1 ? 750 : 650); if (skip) return
       setCol(RORD[k]); o.classList.add('up'); flash(.9); shake(); setTimeout(() => o.classList.remove('up'), 400)
       if (RORD[k] === 'X') o.classList.add('ink') }
+    if (res.some(x => x.c.myth)) { await wait(650); if (skip) return; setCol('Y'); o.classList.add('up', 'ink', 'myth'); flash(1); shake(); setTimeout(() => o.classList.remove('up'), 400) }
     await wait(800); if (skip) return
     // 3) deal
     o.classList.add('tease-done', 'dealt'); await wait(420 + cells.length * 60); if (skip) return
@@ -1315,17 +1317,17 @@ function reveal(res, b, n) {
 window.__s7reveal = ids => reveal(ids.map((id, i) => ({ c: X.eff ? X.eff(byId(id)) : byId(id), isNew: i % 2 === 0, star: false, dia: 3 })), BANNERS[0], ids.length)
 // Legendary / Supreme walkout: letterbox, slanted art panel, rarity stamp, the name wipes in
 function walkout(c) { return new Promise(res => {
-  const r = c.r, col = RCOL[r], I = c.intro || {}
-  const w = document.createElement('div'); w.className = 'p2-wo r-' + r; w.style.setProperty('--c1', col); w.style.setProperty('--c2', r === 'X' ? (I.col2 || '#fff') : '#fff3c8')
+  const r = c.myth ? 'Y' : c.r, col = RCOL[r], I = c.intro || {}
+  const w = document.createElement('div'); w.className = 'p2-wo r-' + r; w.style.setProperty('--c1', col); w.style.setProperty('--c2', r === 'Y' ? '#ffd23a' : r === 'X' ? (I.col2 || '#fff') : '#fff3c8')
   const nm = String(c.name || '').toUpperCase()
-  w.innerHTML = `${r === 'X' ? '<i class="supi-ink a"></i><i class="supi-ink b"></i><i class="supi-ink c"></i>' : ''}
+  w.innerHTML = `${r === 'X' || r === 'Y' ? '<i class="supi-ink a"></i><i class="supi-ink b"></i><i class="supi-ink c"></i>' : ''}${r === 'Y' ? '<i class="my-halo"></i><i class="my-halo b"></i><i class="my-stars"></i><i class="my-stamp">◆ MYTHIC ◆</i>' : ''}
     <div class="sc2-bg"><i class="sc2-grad"></i><div class="sc2-type a">${(nm + ' · ').repeat(6)}</div><div class="sc2-type b">${(nm + ' · ').repeat(6)}</div></div>
     <div class="sc2-panel"><div class="sc2-art" style="background-image:url('${hurl(c.url)}');background-position:50% ${(c.fy ?? .3) * 100}%"></div><i class="sc2-sweep"></i><i class="sc2-edge"></i></div>
-    <div class="sc2-copy"><div class="sc2-tag"><i></i><span>${r === 'X' ? 'SUPREME PULL' : 'LEGENDARY PULL'}</span></div><div class="sc2-name"><b>${nm}</b></div><div class="sc2-ver">${c.ver || ''}</div><div class="sc2-rule"></div>${r === 'X' && I.line ? `<div class="sc2-line">${I.line}</div>` : ''}</div>
+    <div class="sc2-copy"><div class="sc2-tag"><i></i><span>${r === 'Y' ? 'MYTHIC PULL' : r === 'X' ? 'SUPREME PULL' : 'LEGENDARY PULL'}</span></div><div class="sc2-name"><b>${nm}</b></div><div class="sc2-ver">${c.ver || ''}</div><div class="sc2-rule"></div>${(r === 'X' || r === 'Y') && I.line ? `<div class="sc2-line">${I.line}</div>` : ''}</div>
     <i class="sc2-bar t"></i><i class="sc2-bar b"></i><i class="sc2-flash"></i><div class="p2-wo-tap">TAP</div>`
   document.body.append(w)
   let gone = false; const done = () => { if (gone) return; gone = true; w.classList.add('out'); setTimeout(() => { w.remove(); res() }, 300) }
-  setTimeout(() => w.onclick = done, 900); setTimeout(done, r === 'X' ? 4200 : 3000)
+  setTimeout(() => w.onclick = done, 900); setTimeout(done, r === 'Y' ? 5600 : r === 'X' ? 4200 : 3000)
 }) }
 // Summon: banner list on the left, one big living showcase in the middle (featured fighters rotate
 // with a slow push-in, god rays, drifting Dragon Balls), pull buttons bottom right.
@@ -1423,7 +1425,7 @@ function festShop(el) {
 }
 // KI EXCHANGE: trade coins for Ki Coins (1,000 each), spend Ki Coins on any released fighter.
 // Mode rewards (story/chronicle/DZ) and fighters featured on a live banner stay out of it.
-const KI_RATE = 1000, KI_PRICE = { R: 50, L: 200, M: 800, X: 2500 }, KI_RN = { X: 'SUPREME', M: 'LEGENDARY', L: 'SUPER', R: 'WARRIOR' }
+const KI_RATE = 1000, KI_PRICE = { R: 50, L: 200, M: 800, X: 2500 }, KI_RN = { Y: 'MYTHIC', X: 'SUPREME', M: 'LEGENDARY', L: 'SUPER', R: 'WARRIOR' }
 let KIOPEN = false, KITAB = 'M'
 function kiList() {
   const un = unreleased(), hot = new Set(BANNERS_ALL.filter(b => !b.all && tLive(b)).flatMap(b => b.feat || []))

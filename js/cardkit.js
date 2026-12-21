@@ -147,6 +147,7 @@ export function drawCard(x, d) {
   let fg
   const KING = typeof window !== 'undefined' && window.AUT_NEXT && d.r === 'M' // Seven Stars Legendary: onyx and royal gold
   if (d.r === 'X') fg = stops(x.createLinearGradient(0, 0, W, H), [...RB, RB[0]])
+  else if (KING && d.myth) fg = stops(x.createLinearGradient(0, 0, W, H), ['#f2fffd', '#3ff0e0', '#04262c', '#c4fff8', '#01090c', '#2ad8ff', '#0a3a48', '#9a7bff', '#f2fffd']) // MYTHIC · Cosmic: teal-cyan chrome, a violet glint
   else if (KING) fg = stops(x.createLinearGradient(0, 0, W, H), d.sup ? ['#ffffff', '#ff2a4a', '#1a0006', '#e8ecff', '#060208', '#ff3a5c', '#3a0010', '#ffffff'] : ['#fff1bf', '#d9a32a', '#2a1a00', '#f6d57a', '#120c02', '#e8b445', '#4a3000', '#fff1bf'])
   else if (d.r === 'M') fg = stops(x.createConicGradient(.6, W / 2, H / 2), ['#ff2d6f', '#ff9d00', '#ffe600', '#3dffb0', '#2db4ff', '#7a3dff', '#ff2dd0', '#ff2d6f'])
   else if (d.r === 'L') fg = stops(x.createLinearGradient(0, 0, W, H), ['#fff6c9', '#f2b632', '#8a5a00', '#ffe9a0', '#fff', '#f2b632', '#7a4c00', '#ffe9a0'])
@@ -268,8 +269,8 @@ export function drawCard(x, d) {
     x.font = DISP(42); x.fillStyle = '#fff'; x.fillText(Math.min(99, v), X + sw / 2 - 6, Y + 58); x.textAlign = 'left'
   })
   const n = tr.rank + 1
-  for (let i = 0; i < n; i++) { x.save(); x.translate(40 + i * 20, H - 40); x.rotate(Math.PI / 4); x.fillStyle = d.r === 'X' ? '#fff' : d.sup ? '#ff4a66' : KING ? '#f5c65a' : tr.pal[1]; x.fillRect(-6, -6, 12, 12); x.restore() }
-  x.font = DISP(25); x.fillStyle = '#fff'; x.fillText(d.sup ? 'SUPREME' : tr.name, 50 + n * 20, H - 31)
+  for (let i = 0; i < n; i++) { x.save(); x.translate(40 + i * 20, H - 40); x.rotate(Math.PI / 4); x.fillStyle = d.r === 'X' ? '#fff' : d.sup ? '#ff4a66' : KING ? (d.myth ? '#6ff7ea' : '#f5c65a') : tr.pal[1]; x.fillRect(-6, -6, 12, 12); x.restore() }
+  x.font = DISP(25); x.fillStyle = '#fff'; x.fillText(d.sup ? 'SUPREME' : d.myth ? 'MYTHIC' : tr.name, 50 + n * 20, H - 31)
   x.font = '500 15px "JetBrains Mono"'; x.fillStyle = '#cfc8e6'; x.textAlign = 'right'; x.fillText(`${(ANIME[d.anime] || ANIME.DBZ || { tag: "" }).tag} · S01-${String(d.uid + 1).padStart(3, '0')}/${String(d.total || 0).padStart(3, '0')}`, W - 30, H - 33); x.textAlign = 'left'
   x.restore()
   { // tiered frame: bevels, foil borders, filigree corners, crest
@@ -292,12 +293,12 @@ export function drawCard(x, d) {
       // crest plaque at the top centre
       x.save(); x.translate(W / 2, 14); x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 10
       const pg = x.createLinearGradient(-70, 0, 70, 0)
-      if (d.r === 'X') ['#ff7ab8', '#ffd95a', '#7dffb6', '#6ac8ff', '#b78cff'].forEach((c, k) => pg.addColorStop(k / 4, c)); else if (d.sup) { pg.addColorStop(0, '#8a0018'); pg.addColorStop(.5, '#ffffff'); pg.addColorStop(1, '#8a0018') } else if (KING) { pg.addColorStop(0, '#7a5200'); pg.addColorStop(.5, '#fff1bf'); pg.addColorStop(1, '#7a5200') } else if (d.r === 'M') { pg.addColorStop(0, '#ff5ab0'); pg.addColorStop(.5, '#ffe0f4'); pg.addColorStop(1, '#8a5cff') } else { pg.addColorStop(0, gold[2]); pg.addColorStop(.5, gold[0]); pg.addColorStop(1, gold[2]) }
+      if (d.r === 'X') ['#ff7ab8', '#ffd95a', '#7dffb6', '#6ac8ff', '#b78cff'].forEach((c, k) => pg.addColorStop(k / 4, c)); else if (d.sup) { pg.addColorStop(0, '#8a0018'); pg.addColorStop(.5, '#ffffff'); pg.addColorStop(1, '#8a0018') } else if (KING && d.myth) { pg.addColorStop(0, '#0a4a54'); pg.addColorStop(.5, '#e8fffd'); pg.addColorStop(1, '#3a2a8a') } else if (KING) { pg.addColorStop(0, '#7a5200'); pg.addColorStop(.5, '#fff1bf'); pg.addColorStop(1, '#7a5200') } else if (d.r === 'M') { pg.addColorStop(0, '#ff5ab0'); pg.addColorStop(.5, '#ffe0f4'); pg.addColorStop(1, '#8a5cff') } else { pg.addColorStop(0, gold[2]); pg.addColorStop(.5, gold[0]); pg.addColorStop(1, gold[2]) }
       x.fillStyle = pg; x.beginPath(); x.moveTo(-74, -6); x.lineTo(74, -6); x.lineTo(60, 26); x.lineTo(0, 38); x.lineTo(-60, 26); x.closePath(); x.fill()
       x.shadowBlur = 0; x.strokeStyle = 'rgba(255,255,255,.8)'; x.lineWidth = 2; x.stroke()
-      x.fillStyle = '#1a0e04'; x.font = DISP(24); x.textAlign = 'center'; if (d.sup) { x.font = DISP(22); x.fillText('SUPREME', 0, 21) } else if (KING) { x.font = '30px "Segoe UI Symbol", serif'; x.fillText('♛', 0, 25) } else x.fillText(d.r === 'X' ? '♛ SECRET ♛' : d.r === 'M' ? '★ ★' : '★', 0, 22); x.restore()
+      x.fillStyle = '#1a0e04'; x.font = DISP(24); x.textAlign = 'center'; if (d.sup) { x.font = DISP(22); x.fillText('SUPREME', 0, 21) } else if (KING && d.myth) { x.font = DISP(22); x.fillStyle = '#02161a'; x.fillText('MYTHIC', 0, 21) } else if (KING) { x.font = '30px "Segoe UI Symbol", serif'; x.fillText('♛', 0, 25) } else x.fillText(d.r === 'X' ? '♛ SECRET ♛' : d.r === 'M' ? '★ ★' : '★', 0, 22); x.restore()
     }
-    if (KING) { x.save(); rr(5, 5, W - 10, H - 10, 31); x.strokeStyle = d.sup ? '#08020a' : '#0c0803'; x.lineWidth = 12; x.stroke(); const gg = x.createLinearGradient(0, 0, W, H); (d.sup ? ['#ffffff', '#ff2a4a', '#e8ecff', '#7a0014', '#ffd0d8'] : ['#fff1bf', '#c8901c', '#fff6d6', '#8a5c00', '#ffe29a']).forEach((c, i) => gg.addColorStop(i / 4, c)); x.strokeStyle = gg; for (const ins of [2, 11]) { rr(ins, ins, W - ins * 2, H - ins * 2, 33 - ins); x.lineWidth = ins === 2 ? 3.5 : 2.5; x.stroke() } x.restore() }
+    if (KING) { x.save(); rr(5, 5, W - 10, H - 10, 31); x.strokeStyle = d.sup ? '#08020a' : '#0c0803'; x.lineWidth = 12; x.stroke(); const gg = x.createLinearGradient(0, 0, W, H); (d.sup ? ['#ffffff', '#ff2a4a', '#e8ecff', '#7a0014', '#ffd0d8'] : d.myth ? ['#f2fffd', '#2ad8ff', '#ffffff', '#3a2a8a', '#6ff7ea'] : ['#fff1bf', '#c8901c', '#fff6d6', '#8a5c00', '#ffe29a']).forEach((c, i) => gg.addColorStop(i / 4, c)); x.strokeStyle = gg; for (const ins of [2, 11]) { rr(ins, ins, W - ins * 2, H - ins * 2, 33 - ins); x.lineWidth = ins === 2 ? 3.5 : 2.5; x.stroke() } x.restore() }
     if (d.sup) { // SUPREME: platinum corner wings, a crimson foil edge and a vertical SUPREME seal along the left rail
       x.save(); x.globalCompositeOperation = 'screen'
       const fl = x.createLinearGradient(0, 0, W, H); ['rgba(255,40,70,.0)', 'rgba(255,40,70,.55)', 'rgba(255,255,255,.5)', 'rgba(80,240,255,.45)', 'rgba(255,40,70,.55)', 'rgba(255,40,70,0)'].forEach((c, i) => fl.addColorStop(i / 5, c))

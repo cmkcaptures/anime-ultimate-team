@@ -914,7 +914,7 @@ html body #arena#arena.v3.s7-ar .ar-active .mtag.none { display: none !important
 /* ---- cards: colour is the frame, the gem sits inside the rarity badge ---- */
 /* Colour owns the frame, the way Legends does it; rarity is read from the badge and the
    Mythic holo. Tint stays on the frame and a faint inner edge - never over the art. */
-.sc.cf, .sc.cf.r-R, .sc.cf.r-L, .sc.cf.r-M {
+.sc.cf, .sc.cf.r-R, .sc.cf.r-L, .sc.cf.r-M, .sc.cf.r-Y {
   box-shadow: 0 1.4vh 3vh #00060f99, 0 0 0 .3vh var(--col), 0 0 1.8vh color-mix(in srgb, var(--col) 45%, transparent),
     inset 0 0 0 .14vh color-mix(in srgb, var(--col) 60%, #fff), inset 0 0 2.2vh color-mix(in srgb, var(--col) 40%, transparent) }
 .sc.cf .nm::before { content: ""; display: block; width: 42%; height: .26vh; margin: 0 auto .5vh;
@@ -1579,7 +1579,7 @@ body.s7 .ss-page .ss-grid { opacity: .35 }
 
 /* Card frames follow the fighter's COLOUR (red/green/blue/yellow/purple); rarity stays on the badge.
    Was rarity-coloured, so a red Mythic and a yellow Mythic got the same gold/pink frame. */
-.sc.r-R, .sc.r-L, .sc.r-M { box-shadow: 0 1.4vh 3vh #00060f99, 0 0 0 .26vh var(--col), 0 0 2.2vh color-mix(in srgb, var(--col) 45%, transparent) !important }
+.sc.r-R, .sc.r-L, .sc.r-M, .sc.r-Y { box-shadow: 0 1.4vh 3vh #00060f99, 0 0 0 .26vh var(--col), 0 0 2.2vh color-mix(in srgb, var(--col) 45%, transparent) !important }
 .sc.lead, .ss-squad-page .sc.lead { box-shadow: 0 1.4vh 3vh #00060f99, 0 0 0 .34vh var(--col), 0 0 3.2vh color-mix(in srgb, var(--col) 65%, transparent) !important }
 
 /* Squad inside the shell: the page lost the top bar + bottom nav space, so pull the rows up
@@ -3275,3 +3275,55 @@ body.s7 .insp .ik-ult em { color: #ffb05a }
   .lt7 .lt-row { min-height: 300px } .lt7 .lt-nm { font-size: 22px } .lt7 .lt-bench { grid-template-columns: 1fr; height: auto } .lt7 .lt-b { height: 92px }
   .lt7 .lt-side { grid-row: auto; grid-column: 1 } .lt7 .lt-act { grid-column: 1 } .lt7 .lt-sp { display: none }
 }
+
+/* ===== MYTHIC (Cosmic) · stored as Legendary + myth:1, shown as r-Y ===== */
+.sc.tcg.r-Y { isolation: isolate; box-shadow: 0 1.2vh 2.4vh rgba(0,6,15,.55), 0 0 3vh rgba(60,240,230,.55), 0 0 6vh rgba(120,90,255,.3) !important }
+.sc.tcg.r-Y::before { display: block !important; content: ''; position: absolute; inset: -.45vh; border-radius: 1.65vh; z-index: -1; pointer-events: none;
+  background: conic-gradient(from var(--mang), #e9fffd, #3ff0e0, #0a3a48, #2ad8ff, #9a7bff, #e9fffd, #3ff0e0, #0a3a48, #e9fffd);
+  animation: mythSpin 3s linear infinite, mythicPulse 2.2s ease-in-out infinite }
+.sc.tcg.r-Y::after { display: block !important; content: ''; position: absolute; inset: 0; border-radius: 1.2vh; z-index: 3; pointer-events: none;
+  background: radial-gradient(1px 1px at 12% 18%, #fff, transparent), radial-gradient(1.5px 1.5px at 82% 12%, #bffffa, transparent), radial-gradient(1px 1px at 90% 70%, #fff, transparent), radial-gradient(1.5px 1.5px at 8% 82%, #c9b8ff, transparent),
+    linear-gradient(105deg, transparent 42%, rgba(190,255,250,.55) 50%, transparent 58%) no-repeat; background-size: auto, auto, auto, auto, 300% 100%;
+  mix-blend-mode: screen; animation: mythicSweep 3.4s ease-in-out infinite }
+@keyframes mythicPulse { 50% { filter: drop-shadow(0 0 1.6vh rgba(80,255,240,.95)) brightness(1.3) } }
+@keyframes mythicSweep { 0% { background-position: 0 0, 0 0, 0 0, 0 0, 150% 0 } 60%, 100% { background-position: 0 0, 0 0, 0 0, 0 0, -60% 0 } }
+.lt7 .lt-tag.myth, .ss-prof.r-Y .ss-rr-big { background: linear-gradient(90deg, #e9fffd, #3ff0e0, #9a7bff) !important; color: #021418 !important }
+/* MYTHIC ultimate: teal-cyan chrome letterbox with a gold ticker, star sparkle over the scene */
+.sx.sx-sup.sx-myth .sx-bar { background: linear-gradient(#010a0c, #04191d) }
+.sx.sx-sup.sx-myth .sx-bar.t { border-bottom: 2px solid #3ff0e0; box-shadow: 0 0 28px #3ff0e0aa, 0 6px 40px #9a7bff55 }
+.sx.sx-sup.sx-myth .sx-bar.b { border-top: 2px solid #3ff0e0; box-shadow: 0 0 28px #3ff0e0aa, 0 -6px 40px #9a7bff55 }
+.sx.sx-sup.sx-myth .sx-bar b { background: linear-gradient(90deg, #ffe39a, #3ff0e0, #ffffff, #ffd23a); -webkit-background-clip: text; background-clip: text; color: transparent }
+.sx.sx-sup.sx-myth .sx-bar b::after { content: "  ◆  MYTHIC ULTIMATE  ◆  MYTHIC ULTIMATE  ◆  MYTHIC ULTIMATE  ◆  MYTHIC ULTIMATE" }
+.sx.sx-myth::after { content: ''; position: fixed; inset: 0; z-index: 29; pointer-events: none; mix-blend-mode: screen; opacity: .8;
+  background: radial-gradient(1.5px 1.5px at 10% 20%, #fff, transparent), radial-gradient(2px 2px at 30% 80%, #6ff7ea, transparent), radial-gradient(1.5px 1.5px at 70% 15%, #fff, transparent), radial-gradient(2px 2px at 88% 60%, #ffe39a, transparent), radial-gradient(1.5px 1.5px at 52% 45%, #c9b8ff, transparent);
+  animation: mythTw 1.6s ease-in-out infinite alternate }
+@keyframes mythTw { to { opacity: .25 } }
+/* MYTHIC walkout extras */
+.p2-wo.r-Y { --c1: #3ff0e0 }
+.p2-wo .my-halo { position: absolute; left: 50%; top: 50%; width: 110vh; height: 110vh; border-radius: 50%; z-index: 1; pointer-events: none; transform: translate(-50%, -50%);
+  background: repeating-conic-gradient(from 0deg, transparent 0 5deg, rgba(63,240,224,.55) 5deg 5.6deg), radial-gradient(circle, transparent 55%, #ffd23a 56%, transparent 58%, transparent 66%, #3ff0e0 67%, transparent 68.5%);
+  -webkit-mask: radial-gradient(circle, transparent 38%, #000 50%, #000 70%, transparent 72%); mask: radial-gradient(circle, transparent 38%, #000 50%, #000 70%, transparent 72%);
+  opacity: 0; animation: myHalo 5s .2s ease-out forwards; filter: drop-shadow(0 0 2vh #3ff0e0) }
+.p2-wo .my-halo.b { width: 76vh; height: 76vh; animation: myHalo2 5s .35s ease-out forwards }
+@keyframes myHalo { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.3) rotate(0) } 20% { opacity: .9 } 100% { opacity: .7; transform: translate(-50%, -50%) scale(1) rotate(90deg) } }
+@keyframes myHalo2 { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.3) rotate(0) } 20% { opacity: .9 } 100% { opacity: .6; transform: translate(-50%, -50%) scale(1) rotate(-130deg) } }
+.p2-wo .my-stars { position: absolute; inset: 0; z-index: 2; pointer-events: none; mix-blend-mode: screen;
+  background: radial-gradient(2px 2px at 12% 22%, #fff, transparent), radial-gradient(2px 2px at 26% 78%, #6ff7ea, transparent), radial-gradient(1.5px 1.5px at 64% 12%, #fff, transparent), radial-gradient(2.5px 2.5px at 86% 66%, #ffe39a, transparent), radial-gradient(1.5px 1.5px at 46% 40%, #c9b8ff, transparent), radial-gradient(2px 2px at 92% 24%, #6ff7ea, transparent);
+  animation: mythTw 1.3s ease-in-out infinite alternate }
+.p2-wo .my-stamp { position: absolute; right: 6vw; top: 14vh; z-index: 8; font: italic 900 clamp(22px, 4.6vh, 56px)/1 'Barlow Condensed', Impact, sans-serif; letter-spacing: .3em; padding: .8vh 2.2vh;
+  color: #021418; background: linear-gradient(90deg, #e9fffd, #3ff0e0, #ffd23a, #e9fffd); background-size: 300% 100%; transform: rotate(-6deg) scale(0); box-shadow: 0 0 4vh #3ff0e0, 0 0 9vh #ffd23a66;
+  animation: myStamp .5s 1.1s cubic-bezier(.2, 1.6, .4, 1) forwards, myShine 2s 1.6s linear infinite }
+@keyframes myStamp { to { transform: rotate(-6deg) scale(1) } }
+@keyframes myShine { to { background-position: 300% 0 } }
+.s7-pull.myth, .p2.myth { --pc: #3ff0e0 }
+/* MYTHIC leader intro / victory: Cosmic halos + star field over the Supreme cinematic, teal-gold stamp */
+.sc4.myth .sc4-myhalo { position: absolute; left: 50%; top: 50%; width: 120vh; height: 120vh; border-radius: 50%; pointer-events: none; z-index: 1; transform: translate(-50%, -50%);
+  background: repeating-conic-gradient(from 0deg, transparent 0 4deg, rgba(63,240,224,.5) 4deg 4.5deg), radial-gradient(circle, transparent 56%, #ffd23a 57%, transparent 58.5%, transparent 66%, #3ff0e0 67%, transparent 68.5%);
+  -webkit-mask: radial-gradient(circle, transparent 36%, #000 48%, #000 70%, transparent 72%); mask: radial-gradient(circle, transparent 36%, #000 48%, #000 70%, transparent 72%);
+  filter: drop-shadow(0 0 2vh #3ff0e0); opacity: 0; animation: myHalo 6s .5s ease-out forwards }
+.sc4.myth .sc4-myhalo.b { width: 84vh; height: 84vh; animation: myHalo2 6s .7s ease-out forwards }
+.sc4.myth .sc4-mystars { position: absolute; inset: 0; z-index: 6; pointer-events: none; mix-blend-mode: screen;
+  background: radial-gradient(2px 2px at 8% 30%, #fff, transparent), radial-gradient(2.5px 2.5px at 22% 70%, #6ff7ea, transparent), radial-gradient(2px 2px at 58% 10%, #fff, transparent), radial-gradient(3px 3px at 84% 62%, #ffe39a, transparent), radial-gradient(2px 2px at 40% 48%, #c9b8ff, transparent), radial-gradient(2.5px 2.5px at 94% 20%, #6ff7ea, transparent), radial-gradient(2px 2px at 70% 86%, #fff, transparent);
+  animation: mythTw 1.2s ease-in-out infinite alternate }
+.sc4.myth .sc4-stamp b { background: linear-gradient(90deg, #e9fffd, #3ff0e0, #ffd23a, #fff, #3ff0e0) !important; background-size: 300% 100% !important; -webkit-background-clip: text !important; background-clip: text !important; color: transparent !important; animation: myShine 2.2s linear infinite !important; filter: drop-shadow(0 0 2vh #3ff0e0) }
+.sc4.myth .sc4-plate small { color: #6ff7ea !important }

@@ -1,7 +1,7 @@
 import { S7, isTurnPve, installTurnSide, canTurnSwitch, turnSwitchLeaving, beginTurnSide, damageTurnGauge, fixedTurnHand, s7PlayedCard, preserveRunHp, baselineTurnEnemies, choosePveLineup } from './pve-turns.js?v=ki13xh'
 import { batchTax, batchDefense, batchTag, batchSpecial, batchUltimate, rewriteLethalHit, batchSupportSpecial } from './first-batch.js?v=balance-pass-1'
 import { chroniclePage } from './chronicle-ui.js?v=s7ch3c'
-import { superCut, hasSuper } from './super-fx.js?v=s7sig25'
+import { superCut, hasSuper } from './super-fx.js?v=s7sig26'
 import { ultraCut, victoryPose, teamCut } from './ult-fx.js?v=claude-ta-2'
 import { CRUCIBLE_STAGES, CRUCIBLE_ITEMS, crucibleReward, crucibleRewardText } from './crucible.js?v=claude-gshard'
 import { newGenBalance, newGenIntent, newGenFailed, newGenWarning } from './new-gen-zones.js?v=top1'
@@ -20,7 +20,7 @@ import { addBattleRecap, addTurningPoints, createTurningPoints, recordWarMvp, wa
 import { fitWarPreset, warCardAllowed, warLineupError, warScore, WAR_REWARD, WAR_TITLE } from './war.js?v=qol-1'
 // AUT Battle — turn-based hybrid of DB Legends (Arts cards, Energy, Ultimates, switching) and TCG Pocket (turns, energy, bench).
 // PvE: choose three fighters, one active, one action per turn. Legacy live PvP uses its synchronized six-card rules.
-import { TIER, TYPE, thumbURL } from './cardkit.js?v=s7b8bbd'
+import { TIER, TYPE, thumbURL } from './cardkit.js?v=s7b8bbf'
 import { sfx, sfxOn, music } from './sfx.js?v=qol1'
 import { createFX } from './fx2d.js?v=mobile-render'
 import { nextTransformation, enterTransformation, advanceFormTurn } from './transformations.js?v=nc1'
@@ -292,6 +292,7 @@ function s7kOff(att, A, kind) {
   const tf = k.turnFirst; if (tf && A && (A.pveTurns || 0) >= (tf.from || 3) && att.s7tfT !== (A.pveTurns || 0)) m += tf.dmg || 0
   if (PE(att).fbLast && att.hp < att.max * .5) m += 20
   if (k.rot && A) { const ph = (A.pveTurns || 0) % 3; if (ph === 0 && kind === 'strike') m += k.rot; if (ph === 1 && kind === 'blast') m += k.rot }
+  if (att.s7dbl && kind !== 'pass') { att.s7dbl = 0; m += 100 + m; pasNote(att, 'LEGEND OF THE SUPER SAIYAN') }
   if (k.x10 && kind === 'special' && !att.s7x10Done && (att.s7hits || 0) >= (k.x10.at || 10)) { att.s7x10Done = 1; m += 100; pasNote(att, k.x10.name || '10X') }
   const sk = k.onHit?.stack ? k.onHit : k.onLand?.stack ? k.onLand : null
   if (sk) { const st = Math.min(sk.stackMax || 30, sk.stack * (att.s7hits || 0)); m += kind === 'special' && sk === k.onHit ? st * 2 : st }
@@ -335,6 +336,7 @@ function s7burst(f, side, foe) {
   if (b.heal) f.hp = Math.min(f.max, f.hp + Math.round(f.max * b.heal / 100))
   if (b.ki && side) side.ki = Math.min(10, side.ki + b.ki)
   if (b.pierce) f.s7pn = 1
+  if (b.double) f.s7dbl = 1 // MYTHIC Goku: next attack x2, ignores DR, can't be dodged
   if (b.block) f.s7dodgeNext = Math.max(f.s7dodgeNext || 0, b.block)
   if (b.weakenFoe && foe && !foe.ko) s7addBuff(foe, { dmg: -b.weakenFoe, t: b.t || 3 })
   if (b.ally && side) for (const g of side.team) if (g !== f && !g.ko && g.card.id === b.ally.id) { g.hp = Math.min(g.max, g.hp + Math.round(g.max * (b.ally.heal || 0) / 100)); side.ki = Math.min(10, side.ki + (b.ally.ki || 0)); pasNote(g, b.ally.name || 'BOND') }
@@ -539,6 +541,7 @@ function legacyHit(att, def, base, stat, pierce, A, D, kind, ranged = rangedHit(
   const pa = A ? passives(A) : {}, pd = D ? passives(D) : {}, ea = PE(att), ed = ea.antiKit || mod.sever ? {} : PE(def) // Toji: enemy defensive kit is cancelled
   const offensive = ['strike', 'blast', 'special', 'ult'].includes(kind)
   if (S7 && ea.s7k?.turnFirst && A && (A.pveTurns || 0) >= (ea.s7k.turnFirst.from || 3) && att.s7tfT !== (A.pveTurns || 0)) mod = { ...mod, noDodge: 1 }
+  if (S7 && att.s7dbl) mod = { ...mod, noDodge: 1, ignoreDR: 1 }
   if (S7 && kind === 'special' && ea.s7k?.spIgnoreDR) mod = { ...mod, ignoreDR: 1 } // Ultimate Gohan / Revived Zamasu
   if (S7 && kind === 'special' && ea.s7k) mod = { ...mod, noDodge: mod.noDodge || ea.s7k.spNoDodge || (ea.s7k.x10 && !att.s7x10Done && (att.s7hits || 0) >= (ea.s7k.x10.at || 10)), halfDR: ea.s7k.spHalfDR }
   if (S7 && ea.s7k?.gauge && (att.s7g || 0) >= 100) mod = { ...mod, noDodge: 1 }
@@ -670,7 +673,7 @@ function legacyHit(att, def, base, stat, pierce, A, D, kind, ranged = rangedHit(
     if (def.firstNull > 0 && !ea.antiKit) { def.firstNull--; pasNote(def, 'NULLIFIED'); return { dmg: 0, crit: false, mu: 1, miss: 'NULLIFIED' } }
     if (kind === 'ult' && !ea.antiKit && !mod.noDodge && def.ultDodge > 0) { def.ultDodge--; pasNote(def, 'ERASED'); return { dmg: 0, crit: false, mu: 1, miss: 'ERASED' } }
     if (S7 && offensive && !mod.noDodge && def.s7dodgeNext > 0) { def.s7dodgeNext--; pasNote(def, 'DODGED'); return { dmg: 0, crit: false, mu: 1, miss: 'DODGED' } }
-    const s7dv = S7 ? Math.min(def.card?.r === 'X' ? 30 : 25, (ed.dodge || 0) + s7dg(def, D)) : (ed.dodge || 0) + (def.spdDodge || 0) // Seven Stars: dodge cap 25% (Supreme 30%)
+    const s7dv = S7 ? Math.min(def.card?.r === 'X' || def.card?.myth ? 30 : 25, (ed.dodge || 0) + s7dg(def, D)) : (ed.dodge || 0) + (def.spdDodge || 0) // Seven Stars: dodge cap 25% (Supreme 30%)
     if (!mod.noDodge && s7dv && rnd(A || D) * 100 < s7dv) {
       if (D && ed.uiEnergy && def.uiEnergyTurn !== clock) {
         def.uiEnergyTurn = clock
@@ -775,7 +778,7 @@ function legacyHit(att, def, base, stat, pierce, A, D, kind, ranged = rangedHit(
     if (ea.s7k?.vsHigh && (ea.s7k.vsHighAll || kind === 'special' || kind === 'ult') && def.hp / def.max > .5) m += ea.s7k.vsHigh / 100
     if (ea.s7golden && A) m += Math.max(5, 20 - 5 * Math.max(0, (A.pveTurns || 1) - 1)) / 100
     if (att.climbS) m += att.climbS * CLIMB_DMG / 100
-    if (!att.climbOn) m = Math.min(m, 1 + (att.card?.r === 'X' ? 1 : .8) + (att.card?.p2 ? .5 : 0)) // all damage bonuses together cap at +80% (Supreme +100%); Part 2 units +130% (Supreme +150%)
+    if (!att.climbOn) m = Math.min(m, 1 + (att.card?.r === 'X' || att.card?.myth ? 1 : .8) + (att.card?.p2 ? .5 : 0)) // all damage bonuses together cap at +80% (Supreme +100%); Part 2 units +130% (Supreme +150%)
   }
   dmg *= m * (att.embersSpent ? .75 : 1) * (A?.campaignDamage || 1) * (att.ngEnrage && att.hp < att.max * .5 ? (att.hp < att.max * .25 ? (att.ngEnrage === 2 ? 1.9 : 1.6) : (att.ngEnrage === 2 ? 1.45 : 1.3)) : 1) // late New Gen bosses enrage when low
   if (sharinganRead) dmg *= .6
@@ -2022,6 +2025,7 @@ function ultimate(B, who, choice) {
     if (sig === 'littlehero') { d.s7b = []; H(d, base * 1.8, true); if (!d.ko) d.s7noKi = 1; pasNote(a, 'LITTLE HERO · BUFFS WIPED'); return finish() } // Pan (Super Hero)
     if (sig === 'holylight') { d.s7b = []; H(d, base * 2.6, true); pasNote(a, 'HOLY LIGHT GRENADE · BUFFS WIPED'); return finish() } // Revival Zamasu
     if (sig === 'holywrath') { H(d, base * 3.4, true, { noDodge: true, ignoreDR: true }); const nx = alive(foe).find(t => t !== d); if (nx) H(nx, base, true, { area: true }); pasNote(a, 'HOLY WRATH'); return finish() } // Revived Zamasu
+    if (sig === 'furiousrush') { H(d, base * 3.6, true, { noDodge: true }); pasNote(a, 'FURIOUS RUSH'); return finish() } // MYTHIC SSJ Goku (Namek)
     if (sig === 'spiritcannon') { // Bardock: Riot Javelin in base form, Final Spirit Cannon once transformed
       if (a.transformed) { H(d, base * 2.6, true, { noDodge: true }); pasNote(a, 'FINAL SPIRIT CANNON') } else { H(d, base * 1.8, true); pasNote(a, 'RIOT JAVELIN') } return finish() }
     if (sig === 'anilazacannon') { // Anilaza: big blast, target deals 25% less for 2 turns
@@ -5331,7 +5335,7 @@ export function startBattle(stage) {
     await wait(500)
     if (LV) { try { lvUnsub && lvUnsub(); clearInterval(lvTimer) } catch { } X.ACC.pvpFinish(LV.code, won ? LV.me : LV.oppUid) }
     const mvp = B.you.team.slice().sort((a, b) => b.dealt - a.dealt)[0]
-    const supW = S7 && won && !window.__SIM && B.you.team.map(f => f.card).find(c => c && c.r === 'X')
+    const supW = S7 && won && !window.__SIM && B.you.team.map(f => f.card).find(c => c && (c.r === 'X' || c.myth))
     if (supW) { await new Promise(r => supPre(supW, 'win', () => supremeCine(ov, supW, 'win', r))) }
     else if (won && mvp && !window.__SIM && !stage.war) { try { await victoryPose(mvp) } catch { } }
     const recordWar = async () => {
@@ -5443,7 +5447,7 @@ export function startBattle(stage) {
   }
   // a SUPREME leader gets its own entrance before the VS screen
   const lead0 = B.you.team[0] && B.you.team[0].card
-  if (S7 && lead0 && lead0.r === 'X') supremeIntro(ov, lead0, vsIntro); else vsIntro()
+  if (S7 && lead0 && (lead0.r === 'X' || lead0.myth)) supremeIntro(ov, lead0, vsIntro); else vsIntro()
 }
 // SUPREME cinematics: one layout for the leader entrance and the victory outro.
 // Letterbox, a slanted art panel that slowly pans, huge outlined type behind, clean wipe-in titles, a light sweep, a slash out.
@@ -5468,7 +5472,8 @@ function quoteBubble(slot, c, side, tries = 0) {
 function supremeCine(ov, c, mode, next) {
   const I = c.intro || {}, col = I.col || '#ff2a4a', col2 = I.col2 || '#ffffff', win = mode === 'win'
   const fy = Math.round((c.fy ?? .3) * 100), nm = String(c.name || '').toUpperCase()
-  const o = document.createElement('div'); o.className = 'sc4 ' + (win ? 'win' : 'intro')
+  const RK = c.myth ? 'MYTHIC' : 'SUPREME'
+  const o = document.createElement('div'); o.className = 'sc4 ' + (win ? 'win' : 'intro') + (c.myth ? ' myth' : '')
   o.style.cssText = `--c1:${col};--c2:${col2};--fy:${fy}%;--art:url('${c.url}')`
   const line = (win ? I.win : I.line) || (c.tx && c.tx[0]) || ''
   const ticks = n => Array.from({ length: n }, (_, i) => `<b style="--a:${i * 360 / n}deg"></b>`).join('')
@@ -5478,8 +5483,8 @@ function supremeCine(ov, c, mode, next) {
       <div class="sc4-hero"><i class="sc4-art"></i><i class="sc4-rim"></i></div>
       <i class="sc4-orb"></i><i class="sc4-burst"></i>
       <canvas class="sc4-fx"></canvas>
-      <div class="sc4-stamp"><b data-t="${win ? 'VICTORY' : 'SUPREME'}">${win ? 'VICTORY' : 'SUPREME'}</b><i></i></div>
-      <div class="sc4-plate"><small>${win ? 'SUPREME VICTORY' : 'SUPREME LEADER'}</small><b>${nm}</b><span>${c.ver || ''}</span></div>
+      <div class="sc4-stamp"><b data-t="${win ? 'VICTORY' : RK}">${win ? 'VICTORY' : RK}</b><i></i></div>${c.myth ? '<i class="sc4-myhalo"></i><i class="sc4-myhalo b"></i><i class="sc4-mystars"></i>' : ''}
+      <div class="sc4-plate"><small>${win ? RK + ' VICTORY' : RK + ' LEADER'}</small><b>${nm}</b><span>${c.ver || ''}</span></div>
       <div class="sc4-line">${line}</div>
     </div><i class="sc4-flash"></i>`
   ov.append(o)
@@ -5503,7 +5508,7 @@ function supremeCine(ov, c, mode, next) {
 }
 // Per-Supreme pre-scenes. Super Vegito: Goku and Vegeta charge in from both sides, the Potara flash, then the reveal.
 // On victory: one Spirit Sword slash wipes the screen before the outro.
-const SUP_PRE = { nx_vegito_super: { a: 'atg/L_nx_goku_ssj.webp', b: 'atg/L_nx_vegeta_ssj.webp', l1: 'TWO RIVALS', l2: 'ONE WARRIOR', col: '#ffd23f', col2: '#4fb8ff' } }
+const SUP_PRE = { nx_goku_ssj_namek_my: { a: 'atg/R_nx_krillin.webp', b: 'atg/L_nx_frieza_final.webp', l1: 'KRILLIN...', l2: 'FRIEZAAA!!!', col: '#ffd23a', col2: '#3ff0e0' }, nx_vegito_super: { a: 'atg/L_nx_goku_ssj.webp', b: 'atg/L_nx_vegeta_ssj.webp', l1: 'TWO RIVALS', l2: 'ONE WARRIOR', col: '#ffd23f', col2: '#4fb8ff' } }
 function supPre(c, mode, next) {
   const P = SUP_PRE[c.id]; if (!P) return next()
   const o = document.createElement('div'); o.className = 'sp-pre ' + mode; o.style.cssText = `--c1:${P.col};--c2:${P.col2}`

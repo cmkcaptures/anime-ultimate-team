@@ -1412,6 +1412,34 @@ export const SIG = {
         for (let k = 0; k < 3; k++) { g.fillStyle = rgba(k ? PK : WH, a * (1 - k * .3)); g.beginPath(); g.ellipse(0, 0, H * (1.2 * sl) * (1 + k * .1), H * (.02 + k * .03), 0, 0, 6.283); g.fill() } g.restore() }
       if (imp > 0) { const ie = ease.out(imp); E.orb(tx, ty, H * (.12 + .6 * ie), PK, a * .5); E.orb(tx, ty, H * (.05 + .3 * ie), WH, a); E.ring(tx, ty, H * 1.4 * ie, 24, PU, 10, (1 - ie) * a); E.rays(tx, ty, PK, a * .7 * (1 - imp * .5), t, 100)
         E.text('NO MORTAL SURVIVES', W * .5, H * .16, 96 * ease.back(seg(p, .66, .74)), WH, a * (1 - seg(p, .92, .96)), -.05) } } },
+  nx_goku_ssj_namek_my: { col: '#ffd23a', supreme: 1, mythic: 1, long: 1, clearTitle: true, quote: '"I am the hope of the universe... I am the answer to all living things that cry out for peace."', timeline: { cut: 420, atk: 2600, hit: 7200, out: 8600, end: 9300 },
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // MYTHIC: Namek's green sky splits with lightning, a golden aura ERUPTS (white-out flash), teal Mythic sparks,
+      // then a storm of golden afterimage strikes with a climbing hit counter, a rising uppercut, and one double-fisted hammer that splits the ground
+      const g = E.g, GD = [255, 210, 60], AM = [255, 150, 30], WH = [255, 255, 255], TL = [70, 245, 230], NG = [120, 220, 120]
+      const pw = ease.out(seg(p, 0, .26)), er = seg(p, .2, .3), rush = seg(p, .32, .7), up = seg(p, .7, .78), imp = seg(p, .78, 1)
+      if (p < .32) {
+        g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = rgba(NG, .12 * a * pw); g.fillRect(0, 0, W, H); g.restore()
+        for (let q = 0; q < 3; q++) E.bolt(R() * W, 0, cx + (R() - .5) * H * .4, cy - H * .3, q ? [190, 255, 190] : WH, a * pw, 6, 22)
+        E.aura(cx, cy, H * (.34 + .16 * pw), H * (.9 + .14 * pw), GD, t * 1.2, a * pw); E.aura(cx, cy, H * .24, H * .7, AM, t, a * pw * .6)
+        for (let i = 0; i < 6; i++) E.add({ x: cx + (R() - .5) * H * .6, y: cy + H * .4, vx: (R() - .5) * 3, vy: -16 - R() * 10, s: 2.6, d: .025, c: R() < .35 ? TL : R() < .5 ? WH : GD })
+        if (er > 0) { E.orb(cx, cy, H * (.2 + 1.4 * ease.out(er)), WH, a * (1 - er)); E.ring(cx, cy, H * 1.8 * ease.out(er), 26, GD, 12, a * (1 - er)); E.ring(cx, cy, H * 1.3 * ease.out(er), 14, TL, 6, a * (1 - er)) }
+        E.text('SUPER SAIYAN', W * .5, H * .2, 130 * ease.back(seg(p, .05, .14)), GD, a * (1 - seg(p, .27, .32)), -.04)
+        E.text('THE LEGEND AWAKENS', W * .5, H * .29, 46 * ease.back(seg(p, .1, .18)), TL, a * (1 - seg(p, .27, .32)), 0) }
+      if (rush > 0 && rush < 1) { g.save(); g.globalCompositeOperation = 'lighter'
+        for (let i = 0; i < 26; i++) { const k = rush * 26 - i; if (k < 0 || k > 1.3) continue; const an = i * 2.39996, r = H * (.28 + (i % 3) * .07), x0 = tx + Math.cos(an) * r, y0 = ty + Math.sin(an) * r * .8, f = Math.min(1, k)
+          g.strokeStyle = rgba(i % 4 === 0 ? TL : GD, a * (1.3 - k)); g.lineWidth = H * (.022 - (i % 2) * .008); g.lineCap = 'round'; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0 + (tx - x0) * f * .85, y0 + (ty - y0) * f * .85); g.stroke()
+          if (k > .8 && k < 1.1) { E.orb(tx + Math.cos(an) * H * .05, ty + Math.sin(an) * H * .05, H * .1, WH, a); E.ring(tx, ty, H * .3 * (k - .8) * 4, 8, GD, 4, a * (1.1 - k) * 3) } }
+        g.restore(); E.text(Math.min(99, Math.floor(rush * 99) + 1) + ' HITS', W * .78, H * .2, 80, WH, a * .95, -.06)
+        E.text('FURIOUS RUSH', W * .5, H * .86, 70, GD, a * Math.min(1, rush * 5), -.03) }
+      if (up > 0 && imp === 0) { E.beam(tx, ty + H * .4, H * .9 * ease.out(up), H * .16, t, a, [[1.6, AM, .45], [.9, GD, .8], [.35, WH, 1]]); E.text('HAAAA!!', W * .5, H * .18, 140 * ease.back(up), WH, a, -.05) }
+      if (imp > 0) { const ie = ease.out(imp)
+        E.beam(tx - 2, ty - H, H * Math.min(1, imp * 5), H * .24, t, a * (1 - imp), [[1.8, AM, .45], [1, GD, .85], [.4, WH, 1]])
+        g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = rgba(GD, a * (1 - imp)); g.lineWidth = H * .012
+        for (let k = 0; k < 9; k++) { const an = -Math.PI + k * Math.PI / 8; g.beginPath(); g.moveTo(tx, ty + H * .12); let x = tx, y = ty + H * .12; for (let s2 = 0; s2 < 5; s2++) { x += Math.cos(an) * H * .12 * ie + (R() - .5) * 8; y += Math.abs(Math.sin(an)) * H * .02 + 4; g.lineTo(x, y) } g.stroke() } g.restore()
+        E.orb(tx, ty, H * (.14 + .8 * ie), GD, a * .5); E.orb(tx, ty, H * (.06 + .36 * ie), WH, a); E.ring(tx, ty, H * 1.8 * ie, 30, GD, 14, (1 - ie) * a); E.ring(tx, ty, H * 1.2 * ie, 16, TL, 8, (1 - ie) * a)
+        E.rays(tx, ty, GD, a * .8 * (1 - imp * .4), t, 120)
+        E.text('LEGEND OF THE', W * .5, H * .12, 60 * ease.back(seg(p, .8, .86)), TL, a * (1 - seg(p, .95, .99)), 0)
+        E.text('SUPER SAIYAN', W * .5, H * .22, 150 * ease.back(seg(p, .82, .9)), GD, a * (1 - seg(p, .95, .99)), -.05) } } },
   nx_gogeta_blue: { col: '#2fb8ff', supreme: 1, long: 1, clearTitle: true, quote: '"This is the power of a fusion… SOUL PUNISHER!"', timeline: { cut: 420, atk: 2300, hit: 5800, out: 7000, end: 7600 },
     draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // SUPREME: a cyan God aura, blue lightning arcs, a crackling blue sun over his open palm, then he dashes through the screen and drives it home
       const g = E.g, CY = [60, 200, 255], DEEP = [30, 110, 255], ox = cx + H * .14, oy = cy - H * .06
@@ -1646,7 +1674,7 @@ export function superCut(card, move, col, foe, foeCard, dmg, sfx = () => { }, ko
   return new Promise(res => {
     const C = hex(sig.col || col), TL = sig.timeline || (sig.quiet ? { cut: 420, atk: 1400, hit: 2500, out: 3500, end: 4000 } : sig.long ? TLL : TL0)
     const SP = card.sprite, FS = foeCard && foeCard.sprite, poseAt = (sp, i) => (sp.cols > 1 ? ((i % sp.cols) / (sp.cols - 1)) * 100 : 0) + '% ' + (sp.rows > 1 ? (Math.floor(i / sp.cols) / (sp.rows - 1)) * 100 : 0) + '%'
-    const o = document.createElement('div'); o.className = 'sx' + (SP ? ' sx-sprite' : '') + (sig.supreme ? ' sx-sup' : ''); o.style.setProperty('--c', rgba(C, 1))
+    const o = document.createElement('div'); o.className = 'sx' + (SP ? ' sx-sprite' : '') + (sig.supreme ? ' sx-sup' : '') + (sig.mythic ? ' sx-myth' : ''); o.style.setProperty('--c', rgba(C, 1))
     o.innerHTML = `<div class="sx-cam"><i class="sx-dim"></i><i class="sx-bg"></i><div class="sx-kan">必殺</div><div class="sx-spirit"></div>
       <div class="sx-char"><i class="sx-art"></i><i class="sx-ghost"></i><i class="sx-edge"></i></div><canvas class="sx-fx"></canvas>
       <div class="sx-foe"><svg class="sx-crk" viewBox="0 0 100 140" preserveAspectRatio="none"><path d="M52 58 L30 20 L22 4 M52 58 L78 26 L90 10 M52 58 L20 70 L4 66 M52 58 L84 82 L98 96 M52 58 L46 100 L40 138 M52 58 L64 112 L70 138 M30 20 L14 26 M78 26 L94 34 M20 70 L12 88 M84 82 L76 104"/></svg><i class="sx-hurt"></i></div><b class="sx-ex">!?</b><b class="sx-ko">K.O.</b><i class="sx-tone"></i><i class="sx-flash"></i></div><i class="sx-bars"></i>
