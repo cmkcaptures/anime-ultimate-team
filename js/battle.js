@@ -306,7 +306,7 @@ function s7kDef(def, D, att, kind, baseDR = 0) {
   const rd = k.rot && D && (D.pveTurns || 0) % 3 === 2 ? k.rot : 0
   const sup = s7buf(def, 'taken') + (k.spWeak && kind === 'special' ? k.spWeak : 0)
   const pr = (k.partner && D && D.team.some(g => g !== def && g.card.id === k.partner.id) ? k.partner.dr || 0 : 0) + (k.drRamp ? Math.min(k.drRamp.max || 40, (k.drRamp.per || 4) * (def.s7on || 0)) : 0)
-  const sp = s7sup(def, D, 'dr') + (k.gauge?.dr ? Math.min(100, def.s7g || 0) * k.gauge.dr : 0) - (k.tire && (def.s7on || 0) > (k.tire.after || 6) ? k.tire.taken || 15 : 0)
+  const sp = s7sup(def, D, 'dr') + (k.gauge?.fullDr && (def.s7g || 0) >= 100 ? k.gauge.fullDr : 0) + (k.gauge?.dr ? Math.min(100, def.s7g || 0) * k.gauge.dr : 0) - (k.tire && (def.s7on || 0) > (k.tire.after || 6) ? k.tire.taken || 15 : 0)
   const X = def.card?.r === 'X'
   let tot = baseDR + kitDR + sp + bl + rd + pr - sup
   if (tot > 0 && (att.card?.cat || []).includes('Powerful Opponent')) tot *= X ? .9 : .75
@@ -732,7 +732,7 @@ function legacyHit(att, def, base, stat, pierce, A, D, kind, ranged = rangedHit(
     if (ea.s7low && kind === 'special') m += ea.s7low / 100 * (1 - att.hp / att.max)
     if (ea.s7k || att.s7b || A?.team?.some(g => PE(g).s7k?.support)) m += s7kOff(att, A, kind) / 100
     if (ea.s7k?.vs && (def.card.cat || []).some(c => ea.s7k.vs.cats.includes(c))) m += ea.s7k.vs.dmg / 100
-    if (ea.s7k?.vsHigh && (kind === 'special' || kind === 'ult') && def.hp / def.max > .5) m += ea.s7k.vsHigh / 100
+    if (ea.s7k?.vsHigh && (ea.s7k.vsHighAll || kind === 'special' || kind === 'ult') && def.hp / def.max > .5) m += ea.s7k.vsHigh / 100
     if (ea.s7golden && A) m += Math.max(5, 20 - 5 * Math.max(0, (A.pveTurns || 1) - 1)) / 100
     m = Math.min(m, 1 + (att.card?.r === 'X' ? 1 : .8) + (att.card?.p2 ? .5 : 0)) // all damage bonuses together cap at +80% (Supreme +100%); Part 2 units +130% (Supreme +150%)
   }
