@@ -1,4 +1,4 @@
-import { S7, isTurnPve, installTurnSide, canTurnSwitch, turnSwitchLeaving, beginTurnSide, damageTurnGauge, fixedTurnHand, s7PlayedCard, preserveRunHp, baselineTurnEnemies, choosePveLineup } from './pve-turns.js?v=ki13xe'
+import { S7, isTurnPve, installTurnSide, canTurnSwitch, turnSwitchLeaving, beginTurnSide, damageTurnGauge, fixedTurnHand, s7PlayedCard, preserveRunHp, baselineTurnEnemies, choosePveLineup } from './pve-turns.js?v=ki13xf'
 import { batchTax, batchDefense, batchTag, batchSpecial, batchUltimate, rewriteLethalHit, batchSupportSpecial } from './first-batch.js?v=balance-pass-1'
 import { chroniclePage } from './chronicle-ui.js?v=s7ch3c'
 import { superCut, hasSuper } from './super-fx.js?v=s7sig20'
@@ -280,10 +280,10 @@ function s7team(f, side) {
 }
 function s7addBuff(f, x, note) { (f.s7b = f.s7b || []).push(x); if (note) pasNote(f, note) }
 // Support kits: a living Support on your team (active or on the bench) lifts the other fighters that share its tags
-function s7sup(f, side, key) { if (!side) return 0; let n = 0; for (const g of side.team) { if (g === f || g.ko) continue; const u = PE(g).s7k?.support; if (u && u[key] && (!u.tags || (f.card.cat || []).some(c => u.tags.includes(c)))) n += u[key] } return n }
+function s7sup(f, side, key) { if (!side) return 0; let n = 0; for (const g of side.team) { if (g === f || g.ko) continue; const u = PE(g).s7k?.support; if (u && u[key] && (!u.tags || (f.card.cat || []).some(c => u.tags.includes(c)))) { n += u[key]; if (u.plus?.[key] && (f.card.cat || []).some(c => u.plus.tags.includes(c))) n += u.plus[key] } } return n }
 function s7kOff(att, A, kind) {
-  const k = PE(att).s7k; if (!k) return s7buf(att, 'dmg') + s7sup(att, A, 'dmg') + (PE(att).fbLast && att.hp < att.max * .5 ? 20 : 0)
-  let m = s7buf(att, 'dmg') + s7sup(att, A, 'dmg') + (s7team(att, A)?.dmg || 0) + (att.s7ramp || 0)
+  const k = PE(att).s7k; if (!k) return s7buf(att, 'dmg') + s7sup(att, A, 'dmg') + (att.s7tsk || 0) + (PE(att).fbLast && att.hp < att.max * .5 ? 20 : 0)
+  let m = s7buf(att, 'dmg') + s7sup(att, A, 'dmg') + (att.s7tsk || 0) + (s7team(att, A)?.dmg || 0) + (att.s7ramp || 0)
   if (att.s7dodgeBonus) { m += att.s7dodgeBonus; att.s7dodgeBonus = 0 }
   m += att.s7dgStack || 0
   if (k.partner && A && A.team.some(g => g !== att && g.card.id === k.partner.id)) m += k.partner.dmg || 0
@@ -911,6 +911,7 @@ function legacyHit(att, def, base, stat, pierce, A, D, kind, ranged = rangedHit(
   const previousHP = def.hp
   if (def.newGenBoss) dmg = Math.min(dmg, Math.ceil(def.max * def.newGenIncomingHitCap))
   // SEVEN STARS PvE (DBL-style): arts chip, Specials swing, only an Ultimate can take a big chunk in one go
+  const kHC = PE(def).s7k?.hitCap; if (kHC && !def.s7hitCap) def.s7hitCap = kHC
   if (S7 && D?.turnPve && !def.s7hitCap) { const lim = kind === 'ult' ? .6 : kind === 'special' ? .38 : kind === 'strike' || kind === 'blast' ? .2 : .25; dmg = Math.min(dmg, Math.ceil(def.max * lim)) }
   if (def.s7hitCap) { const cap = Math.ceil(def.max * def.s7hitCap); if (dmg > cap) { dmg = cap; if (!def.s7capNote) { def.s7capNote = 1; pasNote(def, 'TOO STRONG · ONE HIT CAN ONLY TAKE ' + Math.round(def.s7hitCap * 100) + '%') } } }
   if (dmg >= def.hp && !ea.antiKit && !mod.sever && rewriteLethalHit(def, D, PE, healHP, pasNote))
@@ -1589,6 +1590,7 @@ function playArt(B, who, idx) {
     if (k.spHpCost) a.hp = Math.max(1, Math.round(a.hp * (1 - k.spHpCost / 100)))
     if (k.spKi && dealt > 0) me.ki = Math.min(10, me.ki + k.spKi)
     if (k.onHit?.stack) a.s7hits = 0
+    if (k.spTeamStack) { const ts = k.spTeamStack; for (const g of me.team) if (!g.ko) g.s7tsk = Math.min(ts.max || 30, (g.s7tsk || 0) + (ts.dmg || 5)); if (ts.drain) foe.ki = Math.max(0, foe.ki - ts.drain); pasNote(a, (ts.name || 'TEAM UP') + ' · TEAM +' + a.s7tsk + '%') }
   }
   if (dealt > 0 && art === 'special' && kit.kuramaSpecial && a.kuramaEnergyTurn !== (me.formTurn || 0)) {
     a.kuramaEnergyTurn = me.formTurn || 0
@@ -1968,6 +1970,10 @@ function ultimate(B, who, choice) {
       pasNote(a, (a.s7g || 0) >= 100 ? 'LAST HOPE · TEAM HEALED' : 'MASENKO'); return finish() }
     if (sig === 'prideflash') { // Super Vegeta: x1.6, +1% per PRIDE gauge point, +10% per PRIDE stack
       H(d, base * (1.6 + Math.min(100, a.s7g || 0) / 100 + (a.s7pride || 0) * .1), true, { noDodge: true }); pasNote(a, 'FINAL FLASH'); return finish() }
+    if (sig === 'anilazacannon') { // Anilaza: big blast, target deals 25% less for 2 turns
+      H(d, base * 1.8, true); if (!d.ko) s7addBuff(d, { dmg: -25, t: 2 }); pasNote(a, 'ANILAZA CANNON · TARGET -25% DMG'); return finish() }
+    if (sig === 'goldenbeam') { // Golden Frieza (ToP): strong hit, whole team +15% damage for 3 turns
+      H(d, base * 2.2, true, { noDodge: true }); for (const g of me.team) if (!g.ko) s7addBuff(g, { dmg: 15, t: 3 }); pasNote(a, 'GOLDEN DEATH BEAM · TEAM +15%'); return finish() }
     if (sig === 'gigarage') { // Kefla: one nuke, +1% per Potara Surge stack, can't be dodged
       H(d, base * 2.4 * (1 + (a.s7hits || 0) * .01), true, { noDodge: true }); pasNote(a, 'GIGANTIC RAGE'); return finish() }
     if (sig === 'holywrath') { // Merged Zamasu: a blade of light through Guard on the target, splash to the rest; full Divine Judgement adds x1.3
@@ -5511,7 +5517,7 @@ function NU_ultraCut(...a) { return S7NOULT() ? Promise.resolve() : ultraCut(...
 // ================= ENDLESS CLIMB =================
 // Run state is saved per fighter (by card key): HP share, KO, buffs, unique gauges, once-per-fight flags and Climb Stacks.
 export const CLIMB_DMG = 5, CLIMB_DR = 2, CLIMB_DR_CAP = 30, CLIMB_MAX = 200
-const CLIMB_KEEP = ['s7pride', 's7pOv', 's7lgDone', 's7g', 's7survUsed', 's7rescued', 's7akUsed', 's7guardUsed', 's7ramp', 's7taken', 's7hits', 's7dgStack', 's7lowDone', 's7x10Done', 's7heals', 'climbS', 'shieldHp', 'pveGauge']
+const CLIMB_KEEP = ['s7tsk', 's7pride', 's7pOv', 's7lgDone', 's7g', 's7survUsed', 's7rescued', 's7akUsed', 's7guardUsed', 's7ramp', 's7taken', 's7hits', 's7dgStack', 's7lowDone', 's7x10Done', 's7heals', 'climbS', 'shieldHp', 'pveGauge']
 export function climbApply(B, C) {
   const st = C.st || {}
   for (const f of B.you.team) {

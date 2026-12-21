@@ -19,7 +19,7 @@ const fs = require('fs'), path = require('path'), os = require('os')
   const ZONES = eval(src.slice(a + 'const S7_DEADZONES = '.length, b)), Z = ZONES.find(z => z.id === (process.argv[2] || 's7uz1'))
   const okRule = (c, only, used) => { if (!only) return true; const k = (c.cls || '').toUpperCase()
     if (only.noR && only.noR.includes(c.r)) return false; if (only.noCls && only.noCls.includes(k)) return false; if (only.cls && !only.cls.includes(k)) return false
-    if (only.tags && !(c.cat || []).some(t => only.tags.includes(t))) return false; if (only.fresh && used.has(c.id.replace(/_asc$/, ''))) return false; return true }
+    if (only.tags && !(c.cat || []).some(t => only.tags.includes(t))) return false; if (only.noTags && (c.cat || []).some(t => only.noTags.includes(t))) return false; if (only.fresh && used.has(c.id.replace(/_asc$/, ''))) return false; return true }
   const rank = c => (c.asc ? (byId(c.id.replace(/_asc$/, '')).tierRank || 999) - 25 : c.tierRank || 999)
   function fight(you, st, hp, seed) {
     const B = { you: q.newSide(you), ai: q.newSide(st.enemy.map(byId)), turn: 1 }

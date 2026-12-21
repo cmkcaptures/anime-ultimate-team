@@ -1518,7 +1518,7 @@ const partCards = Z => (Z.stages || []).map(st => st.reward && st.reward.card).f
 // ULTRA ZONE: team-rule check (same rule as engine ultraOk), medal bar + Ultra Shop
 const ultraOk = (c, only, used) => { if (!only || !c) return true; const k = (c.cls || '').toUpperCase()
   if (only.noR && only.noR.includes(c.r)) return false; if (only.noCls && only.noCls.includes(k)) return false; if (only.cls && !only.cls.includes(k)) return false
-  if (only.tags && !(c.cat || []).some(t => only.tags.includes(t))) return false; if (only.fresh && (used || []).includes(c.key)) return false; return true }
+  if (only.tags && !(c.cat || []).some(t => only.tags.includes(t))) return false; if (only.noTags && (c.cat || []).some(t => only.noTags.includes(t))) return false; if (only.fresh && (used || []).includes(c.key)) return false; return true }
 const ultraBar = () => { const U = X.P().s7ultra || {}; return `<div class="uz-bar"><span>⚡ ULTRA MEDALS <b>${(U.med || 0).toLocaleString()}</b></span>${U.copy ? `<span>ASCENSION COPIES <b>${U.copy}</b></span>` : ''}<button class="ss-btn y ch" data-ushop><b>ULTRA SHOP</b></button></div>` }
 function ultraShop() {
   document.querySelector('.uz-ov')?.remove()
@@ -1559,7 +1559,7 @@ function deadZone(el, ultra = false) {
           ${st.only ? `<div class="uz-rule"><b>TEAM RULE</b> ${esc(st.only.txt)}</div>` : ''}<div class="dz-rules">${st.rules.map(r => `<span><b>${esc(r[0])}</b> ${esc(r[1])}</span>`).join('')}</div>
           <div class="dz-weak">WEAK TO: ${st.weak.map(esc).join(', ')} <i>(+${st.weakB}% damage)</i></div>
           <div class="dz-tip">${esc(st.tip)}</div></div>
-        <div class="dz-side">${st.part ? `<span class="dz-part">PART · ${esc(st.part)}</span>` : ''}<span class="dz-rw">${Z.ultra ? (clr ? 'REPLAY: ' + Math.round(st.medals / 3) : st.medals + ' MEDALS + ' + (100000 * st.n).toLocaleString()) + (clr ? ' MEDALS' : ' COINS') : (clr ? 'REPLAY: 1,500' : st.reward.coins.toLocaleString()) + ' COINS' + (!clr && st.reward?.card && byId(st.reward.card) ? ' + ' + esc(byId(st.reward.card).name) : '')}</span>
+        <div class="dz-side">${st.part ? `<span class="dz-part">PART · ${esc(st.part)}</span>` : ''}<span class="dz-rw">${Z.ultra ? (clr ? 'REPLAY: ' + Math.round(st.medals / 3) : st.medals + ' MEDALS + ' + (100000 * st.n).toLocaleString()) + (clr ? ' MEDALS' : ' COINS' + (st.card && byId(st.card) ? ' + ' + esc(byId(st.card).name) : '')) : (clr ? 'REPLAY: 1,500' : st.reward.coins.toLocaleString()) + ' COINS' + (!clr && st.reward?.card && byId(st.reward.card) ? ' + ' + esc(byId(st.reward.card).name) : '')}</span>
           <button class="ss-btn ${st.final ? 'y' : 'c'} ch" data-dz="${i}" ${open ? '' : 'disabled'}><b>${open ? (clr ? 'REPLAY' : 'FIGHT') : 'LOCKED'}</b></button>${open ? `<button class="ss-btn c ch qol-ctr" data-ctr="${i}"><b>COUNTER SQUAD</b></button>` : ''}</div></div>` }).join('')}</div>
     <div class="ss-vig"></div>${bottomNav('battle')}`
   el.querySelectorAll('[data-zt]').forEach(b => b.onclick = () => { if (ultra) UZSEL = +b.dataset.zt; else DZSEL = +b.dataset.zt; deadZone(el, ultra) })

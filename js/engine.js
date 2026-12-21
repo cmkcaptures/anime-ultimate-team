@@ -1155,6 +1155,20 @@ const S7_DEADZONES = [{ id: 's7dz1', name: 'Nightmare Sagas', sub: 'Dead Zone ·
   { n: 5, name: 'Omega Shenron', boss: 'nx_omega_shenron', final: true, enemy: ['nx_omega_shenron'], hp: 2.3, atk: 3, only: { fresh: true, txt: 'No fighter you used to clear stages 1-4' },
     rules: [['Ultra Pressure', 'You take +2% damage for every 1% of damage reduction you are missing below 50%', { ultraPress: 2 }], ['All Seven Balls', 'At 50% HP: +50% damage, 20% less damage taken, heals 30% once', { enrage: { at: .5, dmg: 50, dr: 20, heal: 30 } }], ['Minus Energy', 'Enemies survive their first KO', { endure: 1 }], ['Dragon Scales', 'Enemies take 30% less damage', { dr: 30 }]],
     weak: ['GT', 'Son Family', 'Saiyans'], weakB: 60, resist: 35, tip: 'A completely fresh six. Your whole roster gets tested here.', medals: 80 },
+] }, { id: 's7uz2', ultra: true, name: 'Giant of Universe 3', sub: 'Ultra Zone · Tournament of Power', after: 's7uz1', cap: .2, stages: [
+  // Ultra Zone 2: Anilaza. Each stage locks out a piece of the meta (Saiyans, Gods, Supremes, Androids, Powerful Opponents, fusions).
+  { n: 1, name: "Universe 3's Giant", boss: 'nx_anilaza', enemy: ['nx_anilaza'], hp: .75, atk: 2.7, only: { noTags: ['Saiyans', 'Hybrid Saiyans'], txt: 'No Saiyans (incl. Hybrid Saiyans)' },
+    rules: [['Ultra Pressure', 'You take +2% damage for every 1% of damage reduction you are missing below 50%', { ultraPress: 2 }], ['Fusion Barrier', 'Enemies start with a shield worth 25% HP; it comes back once at 50% HP', { shield: 25, shieldRegrow: 1 }], ['Robot Armour', 'Enemies take 25% less damage', { dr: 25 }]],
+    weak: ['Universe Reps', 'Androids'], weakB: 50, resist: 35, tip: 'No Saiyans. Frieza Force, Androids and Namekians have to carry it.', medals: 30 },
+  { n: 2, name: 'Ring-Out Pressure', boss: 'nx_anilaza', enemy: ['nx_anilaza'], hp: .45, atk: 2.7, only: { noTags: ['Gods'], noR: ['X'], txt: 'No Gods, no Supremes' }, card: 'nx_frieza_golden_top2',
+    rules: [['Ultra Pressure', 'You take +2% damage for every 1% of damage reduction you are missing below 50%', { ultraPress: 2 }], ['Ring-Out', 'Enemies get +10% damage every turn (up to +60%)', { ramp: 10, rampMax: 60 }], ['Robot Armour', 'Enemies take 25% less damage', { dr: 25 }]],
+    weak: ['Universe Reps', 'Frieza Force'], weakB: 50, resist: 35, tip: 'He gets stronger every turn. Clear it fast. Golden Frieza joins you after this one.', medals: 40 },
+  { n: 3, name: 'Robot Merge', boss: 'nx_anilaza', enemy: ['nx_anilaza'], hp: 1.1, atk: 2.8, only: { cls: ['DEFENSE', 'TANK', 'SUPPORT'], noTags: ['Androids', 'Powerful Opponent'], txt: 'Defense and Support only · no Androids or Powerful Opponents' },
+    rules: [['Ultra Pressure', 'You take +2% damage for every 1% of damage reduction you are missing below 50%', { ultraPress: 2 }], ['Sound Sense', 'Every 3rd enemy turn your active fighter is frozen and loses a turn', { freezeEvery: 3 }], ['Robot Armour', 'Enemies take 25% less damage', { dr: 25 }]],
+    weak: ['Universe Reps', 'Frieza Force'], weakB: 50, resist: 35, tip: 'Tanks and supports only, and not the villain or Android ones.', medals: 50 },
+  { n: 4, name: 'Anilaza Breakout', boss: 'nx_anilaza', final: true, enemy: ['nx_anilaza'], hp: .18, atk: 3, only: { fresh: true, noTags: ['Saiyans', 'Hybrid Saiyans', 'Fused Fighters'], noR: ['X'], txt: 'Fresh team · no Saiyans, fusions or Supremes' }, card: 'nx_anilaza',
+    rules: [['Ultra Pressure', 'You take +2% damage for every 1% of damage reduction you are missing below 50%', { ultraPress: 2 }], ['Breakout', 'At 50% HP: heals 50% once and gets +40% damage', { enrage: { at: .5, dmg: 40, dr: 0, heal: 50 } }], ['Robot Armour', 'Enemies take 30% less damage', { dr: 30 }]],
+    weak: ['Universe Reps', 'Frieza Force'], weakB: 60, resist: 35, tip: 'A fresh six with no Saiyans, fusions or Supremes. Your deepest bench.', medals: 100 },
 ] }]
 const ULTRA_SHOP = { copy: { cost: 120, lim: 10, name: 'Ascension Copy', sub: 'Counts as 1 spare copy for any Ascension' }, ticket: { cost: 60, lim: 20, name: 'Premium Drop', sub: 'One premium pull' },
   elite: { cost: 200, lim: 3, name: 'ELITE Gear Chest', sub: 'One random ELITE gear' }, gems: { cost: 40, lim: 30, name: '◆ 1,500 shards', sub: 'Shards bundle' }, coins: { cost: 25, lim: 50, name: '100,000 coins', sub: 'Coin bundle' },
@@ -1163,7 +1177,7 @@ const ULTRA_SHOP = { copy: { cost: 120, lim: 10, name: 'Ascension Copy', sub: 'C
 // Ultra Zone team rule: does this card meet the stage's rule? used = keys that cleared earlier stages (for 'fresh')
 const ultraOk = (c, only, used) => { if (!only || !c) return true; const k = (c.cls || '').toUpperCase()
   if (only.noR && only.noR.includes(c.r)) return false; if (only.noCls && only.noCls.includes(k)) return false; if (only.cls && !only.cls.includes(k)) return false
-  if (only.tags && !(c.cat || []).some(t => only.tags.includes(t))) return false; if (only.fresh && (used || []).includes(c.key)) return false; return true }
+  if (only.tags && !(c.cat || []).some(t => only.tags.includes(t))) return false; if (only.noTags && (c.cat || []).some(t => only.noTags.includes(t))) return false; if (only.fresh && (used || []).includes(c.key)) return false; return true }
 const ultraP = () => { const P = S.profile; return P.s7ultra || (P.s7ultra = { med: 0, b: {}, used: {} }) }
 const dzOpen = z => !z.opens || Date.now() >= Date.parse(z.opens) || (typeof localStorage !== 'undefined' && (() => { try { return localStorage.getItem('s7-festpreview') === 'on' } catch { return false } })())
 const dzList = () => NEXT ? S7_DEADZONES.filter(dzOpen) : DEADZONES
@@ -2461,8 +2475,8 @@ function act(a) {
         if (Z.ultra) { const U = ultraP(), used = Object.values(U.used[Z.id] || {}).flat(), bad = (a.team || []).map(byKey).filter(c => c && !ultraOk(c, st.only, st.only && st.only.fresh ? used : [])); if (bad.length) return { error: 'Team rule: ' + st.only.txt + '. Not allowed: ' + bad.map(c => c.name).join(', ') + '.' }
           if (!a.won) { addXP(20); return {} }
           const first = !done.includes(n), m = first ? st.medals : Math.round(st.medals / 3); U.med += m; addXP(first ? 300 : 40)
-          if (first) { done.push(n); (U.used[Z.id] = U.used[Z.id] || {})[n] = (a.team || []).slice(0, 6); P.coins += 100000 * n }
-          return { msg: `⚡ ULTRA ZONE ${first ? (st.final ? 'CONQUERED' : 'CLEARED') : 'REPLAYED'}: ${st.name}! +${m} Ultra Medals${first ? ' + ' + (100000 * n).toLocaleString() + ' coins' : ''}.` } }
+          let uc = ''; if (first) { done.push(n); (U.used[Z.id] = U.used[Z.id] || {})[n] = (a.team || []).slice(0, 6); P.coins += 100000 * n; const rc = st.card && CARDS.find(c => c.id === st.card); if (rc) { giveCard(rc.key); uc = ' + ' + rc.name + ' · ' + rc.ver + ' UNLOCKED' } }
+          return { msg: `⚡ ULTRA ZONE ${first ? (st.final ? 'CONQUERED' : 'CLEARED') : 'REPLAYED'}: ${st.name}! +${m} Ultra Medals${first ? ' + ' + (100000 * n).toLocaleString() + ' coins' : ''}${uc}.` } }
         if (!a.won) { addXP(20); return {} }
         if (done.includes(n)) { P.coins += 1500; addXP(30); let extra = ' + ◈60 gear shards'; { const G = gearP(); G.shards = (G.shards || 0) + 60 } if (!NEXT && Math.random() < .25) { const g = giveGear(Math.random() < .3 ? 'S' : 'B'); extra = ' + ' + GEAR_BASES[g.b].name + ' (gear)' } return { msg: 'Dead Zone stage replayed. +1,500 coins' + extra + '.' } }
         done.push(n); addXP(250); const w = st.reward, got = []
