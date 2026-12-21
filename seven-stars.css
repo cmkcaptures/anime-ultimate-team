@@ -1368,7 +1368,7 @@ body:has(#arena) .ss-amb, body:has(#arena) .ss-scene, body:has(#arena) .ss-tick 
 /* ---- missions ---- */
 .ss-mis-page .mi-top { position: absolute; right: 3vw; top: 9vh; z-index: 6 }
 .mi-top .ss-btn { position: relative; height: 5.6vh; width: 22vh }
-.mi-cols { position: absolute; left: 3vw; right: 3vw; top: 16vh; bottom: 13vh; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.6vw; z-index: 5 }
+.mi-cols { position: absolute; left: 3vw; right: 3vw; top: 16vh; bottom: 13vh; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2vw; z-index: 5 }
 .mi-col { padding: 1.8vh; overflow-y: auto; scrollbar-width: thin; animation: ssUpIn .45s ease-out both }
 .mi-r { display: grid; grid-template-columns: 1fr auto; gap: .6vh 1.2vh; align-items: center; padding: 1.2vh 0; border-bottom: 1px solid #ffffff10; animation: ssUpIn .4s ease-out calc(var(--i) * .05s + .1s) both }
 .mi-t b { font: 700 1.6vh/1.2 Inter, sans-serif; color: #eaf4ff } .mi-t small { margin-left: .8vh; font: 700 1.3vh/1 'Barlow Condensed'; color: #8fa9c4 }

@@ -2,7 +2,7 @@ import { PATCH_VERSION, S7_PATCH_VERSION } from './patch-notes.js?v=s7pn7'
 import { LV_MAX, lvNeed, trainingQuote } from './training.js?v=1'
 import { CRUCIBLE_STAGES, CRUCIBLE_ITEM_CAP, crucibleReward } from './crucible.js?v=claude-gshard'
 import { chronById, CHRONICLES } from './chronicle.js?v=s7ch5'
-import { GEAR_BASES, TIERS as GEAR_TIERS, SLOT_TIER, rollGear, rollSub, gearReqOk, GEAR_REQ, S7_GEAR } from './gear.js?v=s7g4'
+import { GEAR_BASES, TIERS as GEAR_TIERS, SLOT_TIER, rollGear, rollSub, gearReqOk, GEAR_REQ, S7_GEAR } from './gear.js?v=s7g5'
 import { NEW_GEN_ZONES } from './new-gen-zones.js?v=top1'
 import { draftWeek, draftOffers, createDraft, pickDraftCard, draftEnemyTeam, finishDraftRound, DRAFT_REWARDS } from './draft-gauntlet.js?v=1'
 import { deadZoneReward, deadZoneCleared } from './deadzone-rewards.js?v=u6dz1'
@@ -225,7 +225,7 @@ function warState(P) {
   return P.war
 }
 function rollWeek() { const P = S.profile; if (!P.week || P.week.id !== weekId()) P.week = { id: weekId(), opened: 0, sold: 0, bought: 0, awakened: 0, wonder: 0, epic: 0, legend: 0 } }
-function bump(k, n = 1) { rollDay(); rollWeek(); const P = S.profile; P.day[k] = (P.day[k] || 0) + n; P.week[k] = (P.week[k] || 0) + n }
+function bump(k, n = 1) { rollDay(); rollWeek(); const P = S.profile; P.day[k] = (P.day[k] || 0) + n; P.week[k] = (P.week[k] || 0) + n; const L = P.life || (P.life = {}); L[k] = (L[k] || 0) + n }
 function rollCharge(F, every, max) { while (F.charges < max && Date.now() - F.at >= every) { F.charges++; F.at += every } if (F.charges >= max) F.at = Date.now() }
 const WONDER_EVERY = 6 * 3600e3, WONDER_MAX = 2
 function rollCharge2(F) { while (F.n < LIGHT_MAX && Date.now() - F.at >= LIGHT_EVERY) { F.n++; F.at += LIGHT_EVERY } if (F.n >= LIGHT_MAX) F.at = Date.now() }
@@ -1668,16 +1668,34 @@ function s7Rewards() {
   const all = cards(), own = all.filter(c => P.club.cards[c.key])
   const out = [
     { id: 's7-login-' + d, group: 'DAILY', name: 'Log in', prog: 1, need: 1, coins: 1000 },
-    { id: 's7-sum3-' + d, group: 'DAILY', name: 'Summon 3 times', prog: Math.min(3, D.opened || 0), need: 3, coins: 2000 },
-    { id: 's7-win2-' + d, group: 'DAILY', name: 'Win 2 battles', prog: Math.min(2, D.s7win || 0), need: 2, coins: 2500 },
-    { id: 's7-train-' + d, group: 'DAILY', name: 'Train a fighter', prog: Math.min(1, D.s7train || 0), need: 1, coins: 1500 },
-    { id: 's7-wsum-' + wk, group: 'WEEKLY', name: 'Summon 20 times', prog: Math.min(20, W.opened || 0), need: 20, coins: 12000 },
-    { id: 's7-wleg-' + wk, group: 'WEEKLY', name: 'Pull 3 Super or Legendary fighters', prog: Math.min(3, W.legend || 0), need: 3, coins: 10000 },
-    { id: 's7-wwin-' + wk, group: 'WEEKLY', name: 'Win 15 battles', prog: Math.min(15, W.s7win || 0), need: 15, coins: 15000 },
-    { id: 's7-wdz-' + wk, group: 'WEEKLY', name: 'Win 3 Dead Zone fights', prog: Math.min(3, W.s7dz || 0), need: 3, coins: 15000 },
-    { id: 's7-wch-' + wk, group: 'WEEKLY', name: 'Win 2 Chronicle Break fights', prog: Math.min(2, W.s7chron || 0), need: 2, coins: 10000 },
   ]
-  for (const n of [10, 20, 30]) if (n <= all.length) out.push({ id: 's7-col-' + n, group: 'COLLECTION', name: `Own ${n} different fighters`, prog: Math.min(n, own.length), need: n, coins: n * 500 })
+  // QoL 2026-12-21: a big mission board. [counter, label, need, coins]
+  const DLY = [['opened', 'Summon 3 times', 3, 2000], ['opened', 'Summon 10 times', 10, 5000], ['legend', 'Pull a Super or Legendary', 1, 3000],
+    ['s7win', 'Win 2 battles', 2, 2500], ['s7win', 'Win 5 battles', 5, 5000], ['s7win', 'Win 10 battles', 10, 9000],
+    ['s7train', 'Train a fighter', 1, 1500], ['s7train', 'Train 5 times', 5, 4000], ['s7story', 'Win 3 Story or Arc stages', 3, 3500],
+    ['s7first', 'First-clear a new stage', 1, 3000], ['s7dz', 'Win a Dead Zone fight', 1, 5000], ['s7bossTry', 'Fight the Daily Boss', 1, 3000],
+    ['s7boss', 'Beat the Daily Boss', 1, 6000], ['s7chron', 'Win a Chronicle Break fight', 1, 4000]]
+  const WK = [['opened', 'Summon 20 times', 20, 12000], ['opened', 'Summon 50 times', 50, 25000], ['opened', 'Summon 100 times', 100, 50000],
+    ['legend', 'Pull 3 Super or Legendary fighters', 3, 10000], ['legend', 'Pull 10 Super or Legendary fighters', 10, 25000],
+    ['s7win', 'Win 15 battles', 15, 15000], ['s7win', 'Win 40 battles', 40, 30000], ['s7win', 'Win 100 battles', 100, 60000],
+    ['s7dz', 'Win 3 Dead Zone fights', 3, 15000], ['s7dz', 'Win 10 Dead Zone fights', 10, 35000],
+    ['s7chron', 'Win 2 Chronicle Break fights', 2, 10000], ['s7chron', 'Win 8 Chronicle Break fights', 8, 25000],
+    ['s7train', 'Train 15 times', 15, 12000], ['s7train', 'Train 40 times', 40, 25000], ['s7story', 'Win 20 Story or Arc stages', 20, 15000],
+    ['s7sboss', 'Beat 5 Story bosses', 5, 15000], ['s7first', 'First-clear 10 stages', 10, 20000], ['s7boss', 'Beat the Daily Boss 5 times', 5, 25000]]
+  DLY.forEach(([k, nm, n, c], i) => out.push({ id: 's7-d' + i + '-' + d, group: 'DAILY', name: nm, prog: Math.min(n, D[k] || 0), need: n, coins: c }))
+  WK.forEach(([k, nm, n, c], i) => out.push({ id: 's7-w' + i + '-' + wk, group: 'WEEKLY', name: nm, prog: Math.min(n, W[k] || 0), need: n, coins: c }))
+  // LIFETIME milestones (one-off)
+  const LF = P.life || {}, LIFE = [['s7win', 'Win', 'battles', [25, 50, 100, 250, 500, 1000, 2500]], ['opened', 'Summon', 'times', [50, 100, 250, 500, 1000, 2500]],
+    ['legend', 'Pull', 'Super or Legendary fighters', [10, 25, 50, 100, 250]], ['s7dz', 'Win', 'Dead Zone fights', [10, 25, 50, 100, 250]],
+    ['s7chron', 'Win', 'Chronicle Break fights', [10, 25, 50, 100]], ['s7boss', 'Beat the Daily Boss', 'times', [5, 15, 30, 60, 100]],
+    ['s7train', 'Train', 'times', [25, 50, 100, 250, 500]], ['s7first', 'First-clear', 'stages', [10, 25, 50, 100]], ['s7sboss', 'Beat', 'Story bosses', [5, 15, 30, 50]]]
+  for (const [k, v, noun, steps] of LIFE) steps.forEach((n, i) => out.push({ id: 's7-life-' + k + '-' + n, group: 'LIFETIME', name: `${v} ${n.toLocaleString()} ${noun}`, prog: Math.min(n, LF[k] || 0), need: n, coins: Math.round(3000 * Math.pow(n, .62) / 100) * 100 + 5000 * i }))
+  const CC = P.club.cards, ownE = Object.values(CC)
+  for (const n of [5, 10, 25, 50]) out.push({ id: 's7-lv50-' + n, group: 'LIFETIME', name: `Get ${n} fighters to Lv 50`, prog: Math.min(n, ownE.filter(o => (o.lv || 1) >= 50).length), need: n, coins: n * 1500 })
+  for (const n of [1, 5, 10, 25]) out.push({ id: 's7-lv100-' + n, group: 'LIFETIME', name: `Get ${n} fighter${n > 1 ? 's' : ''} to Lv 100`, prog: Math.min(n, ownE.filter(o => (o.lv || 1) >= 100).length), need: n, coins: n * 5000 })
+  for (const n of [1, 5, 10, 25, 50]) out.push({ id: 's7-st7-' + n, group: 'LIFETIME', name: `Max ${n} fighter${n > 1 ? 's' : ''} to 7 stars`, prog: Math.min(n, ownE.filter(o => (o.dia || 3) >= 7).length), need: n, coins: n * 3000 })
+  { const GI = Object.keys((P.gear && P.gear.items) || {}).length; for (const n of [5, 10, 25, 50, 100]) out.push({ id: 's7-gear-' + n, group: 'LIFETIME', name: `Own ${n} pieces of gear`, prog: Math.min(n, GI), need: n, coins: n * 600 }) }
+  for (const n of [10, 20, 30, 50, 75, 100, 125, 150]) if (n <= all.length) out.push({ id: 's7-col-' + n, group: 'COLLECTION', name: `Own ${n} different fighters`, prog: Math.min(n, own.length), need: n, coins: n * 500 })
   // one-off milestones for the hard modes
   const rz = P.rz || {}, ch = P.chron || {}
   for (const z of S7_DEADZONES.filter(dzOpen)) out.push({ id: 's7-dzc-' + z.id, group: 'COLLECTION', name: 'Clear the ' + z.name + ' Dead Zone', prog: (rz[z.id] || []).length, need: z.stages.length, coins: 40000 })
@@ -1917,7 +1935,7 @@ function act(a) {
       // Story pays out: a first clear is the big one, bosses most of all; replays still pay a little.
       if (!NEXT) return { error: 'Unknown action.' }
       const coins = a.won ? (a.first ? (a.boss ? 6000 : 1500) : 400) : 100, xp = a.won ? (a.first ? 120 : 60) : 20
-      if (a.won) bump('s7win')
+      if (a.won) { bump('s7win'); bump('s7story'); if (a.first) bump('s7first'); if (a.boss) bump('s7sboss') }
       // story drops: shards every win, a piece of gear on first clears (bosses can drop Gold) and sometimes on replays
       let gearMsg = ''
       if (a.won) { const G = gearP(), gs = a.first ? (a.boss ? 120 : 40) : 15; G.shards = (G.shards || 0) + gs; gearMsg = ' · ◈' + gs + ' gear shards'
@@ -2293,7 +2311,8 @@ function act(a) {
       return { msg: `You beat ${a.name || 'that player'}'s team! +${pay.toLocaleString()} coins${pay < 2500 ? ' (full rewards for your first 3 PvP wins each day)' : ''}.` }
     }
     case 'battle': {
-      if (NEXT && a.won === true) { bump('s7win'); if (a.mode === 'redzone') bump('s7dz'); if (a.mode === 'chronicle') bump('s7chron') }
+      if (NEXT && a.won === true) { bump('s7win'); if (a.mode === 'redzone') bump('s7dz'); if (a.mode === 'chronicle') bump('s7chron'); if (a.mode === 'boss') bump('s7boss') }
+      if (NEXT && a.mode === 'boss') bump('s7bossTry')
       if (a.mode === 'transfer-campaign') {
         const progress = P.transferCampaign || (P.transferCampaign = {})
         const mission = campaignMission(a.id, progress)

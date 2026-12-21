@@ -1,7 +1,7 @@
 // SEVEN STARS UI (Dragon Ball-only game at /next/). Deep Space treatment: dark navy, glow pools,
 // glass chamfered panels, cards shown as cards. Installed by app.js when window.AUT_NEXT is set.
 import { thumbURL } from './cardkit.js?v=s7b8bbb'
-import { GEAR_BASES, TIERS as GEAR_TIERS, gearIcon } from './gear.js?v=s7g4'
+import { GEAR_BASES, TIERS as GEAR_TIERS, gearIcon } from './gear.js?v=s7g5'
 import { gearFrameURL, GEAR_CLIP } from './gear-frame.js?v=claude-unique-1'
 import { playTrailer } from './trailer-p2.js?v=t2'
 import { playTrailer as playTrailer3 } from './trailer-p3.js?v=t1'
@@ -1397,7 +1397,7 @@ function shop(el) {
 }
 function missions(el) {
   el.classList.add('ss-page', 'ss-mis-page')
-  const R = ST7().rewards || [], groups = ['DAILY', 'WEEKLY', 'COLLECTION']
+  const R = ST7().rewards || [], groups = ['DAILY', 'WEEKLY', 'COLLECTION', 'LIFETIME']
   el.innerHTML = `${scene('cell', [])}${layers('MISSIONS', '#9fd8ff')}${topBar('MISSIONS')}
     <div class="mi-top">${claimable() ? `<button class="ss-btn y ch mi-all"><b>CLAIM ALL</b><small>${claimable()} READY</small></button>` : ''}</div>
     <div class="mi-cols">${groups.map(g => `<div class="mi-col glass ch2"><div class="ss-kick">${g}</div>
