@@ -1039,6 +1039,8 @@ function legacyHit(att, def, base, stat, pierce, A, D, kind, ranged = rangedHit(
     else if (S7 && !noSurvive && !mod.noRevive && ed.s7k?.survive && !def.s7survUsed) { def.s7survUsed = 1; def.hp = 1; healHP(def, def.max * (ed.s7k.survive.heal || 0) / 100); { const sv = ed.s7k.survive; if (D && sv.ki) D.ki = Math.min(KI_MAX, D.ki + sv.ki); if (sv.dodgeT) s7addBuff(def, { dodge: 100, t: sv.dodgeT }); if (sv.dmg) s7addBuff(def, { dmg: sv.dmg, t: sv.t || 3 }); if (sv.maxRamp) def.s7on = 99 } pasNote(def, ed.s7k.survive.name || 'SURVIVED') }
     else {
       def.ko = true; att.kos++
+      // Part 2 kits: allyKO (once per fight) - a teammate going down powers up whoever has it (Beast Gohan's BEAST AWAKENING)
+      if (S7 && D) for (const g of D.team) { const ak = g !== def && !g.ko && !g.s7akUsed && PE(g).s7k?.allyKO; if (ak) { g.s7akUsed = 1; s7addBuff(g, { dmg: ak.dmg || 30, t: ak.t || 3 }); pasNote(g, (ak.name || 'AWAKENED') + ' · +' + (ak.dmg || 30) + '% DMG') } }
       if (ea.curseWarding && def.curseOwner === att.key && A && D && act(A) === att) {
         const next = alive(D)[0]
         if (next) next.curseOwner = att.key

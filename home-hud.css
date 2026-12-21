@@ -345,7 +345,7 @@ html body .cx .cx-search input.ssf-search { background: none !important; border:
 .sm5-arrows [data-d="-1"] { left: 6px } .sm5-arrows [data-d="1"] { right: 6px }
 .sm5-tabs { scroll-behavior: smooth }
 /* ===== Tournament of Power mode ===== */
-html body .page.tp, .tp { background: radial-gradient(80% 70% at 50% 40%, #1c1530, #06050b 75%) !important; color: #fff }
+html body .page.tp, .ss-page.tp { background: radial-gradient(80% 70% at 50% 40%, #1c1530, #06050b 75%) !important; color: #fff }
 .tp-bg { position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(90deg, rgba(255,255,255,.025) 0 1px, transparent 1px 80px), repeating-linear-gradient(0deg, rgba(255,255,255,.02) 0 1px, transparent 1px 80px); mask: radial-gradient(70% 60% at 50% 50%, #000, transparent) }
 /* intro */
 .tp-intro { position: relative; display: grid; grid-template-columns: 1.3fr 1fr; gap: 40px; padding: 30px 40px 80px; align-items: center; min-height: calc(100% - 80px) }
