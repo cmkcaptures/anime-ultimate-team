@@ -1548,7 +1548,7 @@ function climbStage() {
   const ph = climbPhase(R.phase, climbHas), alive = R.squad.filter(k => !R.st[k]?.ko && X.BYKEY[k])
   if (!alive.length) return null
   return { mode: 'redzone', id: 'climb:' + R.phase, label: 'Endless Climb · Phase ' + R.phase, name: ph.name, level: 5, hp: ph.hp, atk: ph.atk,
-    team: ph.enemy.map(id => byId(id).key), playerTeam: alive, pveFloor: Math.min(10, 1 + Math.floor(R.phase / 5)), s7arena: 'buu', hitCap: ph.cap, bossId: ph.boss,
+    team: ph.enemy.map(id => byId(id).key), playerTeam: alive, pveLineup: alive.slice(0, 3).map((_, i) => i), pveFloor: Math.min(10, 1 + Math.floor(R.phase / 5)), s7arena: 'buu', hitCap: ph.cap, bossId: ph.boss,
     rules: { ...ph.rules }, turnLimit: ph.limit, limitText: 'TURN LIMIT',
     climb: { phase: R.phase, st: R.st, ki: R.ki, gauge: R.gauge, immune: ph.immune, next: () => { const nx = climbStage(); if (!nx) X.go('climb'); return nx } } }
 }
@@ -1564,17 +1564,14 @@ function climbPage(el) {
     return `<div class="ec-tk ${n < cur ? 'done' : n === cur ? 'now' : n <= best ? 'best' : ''} ${n >= 49 ? 'fin' : ''}">${m ? `<em class="${C.mile?.[n] ? 'got' : ''}">${n}</em>` : ''}${CLIMB_REST.includes(n) ? '<s>✚</s>' : ''}</div>` }).join('')
   let main
   if (!R) {
-    const own = X.owned().filter(c => c.next).map(c => X.eff(c)).sort((a, b) => (b.tierScore || 0) - (a.tierScore || 0))
-    CLSEL = CLSEL.filter(k => own.some(c => c.key === k))
-    const sel = CLSEL.map(k => own.find(c => c.key === k))
-    const slots = Array.from({ length: 6 }, (_, i) => sel[i] ? `<button class="ec-slot full" data-clp="${sel[i].key}"><u>${i + 1}</u>${card(sel[i])}<s>REMOVE</s></button>` : `<div class="ec-slot"><u>${i + 1}</u><span>+</span><small>EMPTY</small></div>`).join('')
+    const team = squadCards(), sel = team.filter(Boolean)
+    CLSEL = sel.map(c => c.key)
+    const slots = Array.from({ length: 6 }, (_, i) => team[i] ? `<div class="ec-slot full"><u>${i < 3 ? (i === 0 ? 'L' : i + 1) : 'B' + (i - 2)}</u>${card(team[i])}</div>` : `<div class="ec-slot"><u>${i < 3 ? i + 1 : 'B' + (i - 2)}</u><span>+</span><small>EMPTY</small></div>`).join('')
     const cov = CL_RING.map(t => { const n = sel.filter(c => c.t === t).length; return `<div class="ec-cv ${n ? 'on' : ''}" style="--tc:${CL_COL[t]}"><i>${Array.from({ length: 3 }, (_, j) => `<b class="${j < n ? 'f' : ''}"></b>`).join('')}</i><small>${t.toUpperCase()}</small></div>` }).join('')
-    const list = own.filter(c => CLFILT === 'all' || c.t === CLFILT)
-    main = `<div class="ec-sec"><h3><b>01</b>ASSEMBLE YOUR SQUAD<span>${CLSEL.length} / 6</span></h3><div class="ec-slots">${slots}</div></div>
+    main = `<div class="ec-sec"><h3><b>01</b>YOUR TEAM<span>${sel.length} / 6 · LEADER, LINKS & AURAS APPLY</span></h3><div class="ec-slots">${slots}</div></div>
       <div class="ec-row"><div class="ec-cover"><h4>COLOUR COVER</h4><div>${cov}</div></div>
-        <div class="ec-go">${btn('data-clstart ' + (CLSEL.length >= 3 ? '' : 'disabled'), CLSEL.length >= 3 ? 'BEGIN THE CLIMB' : 'PICK ' + (3 - CLSEL.length) + ' MORE', 'gold big', CLSEL.length >= 3 ? 'PHASE 1 · 2 TURNS' : 'MINIMUM 3 FIGHTERS')}</div></div>
-      <div class="ec-sec grow"><h3><b>02</b>ROSTER<span class="ec-filt">${['all', ...CL_RING].map(t => `<button data-clf="${t}" class="${CLFILT === t ? 'on' : ''}" style="--tc:${CL_COL[t] || '#ffd60a'}">${t === 'all' ? 'ALL' : t.slice(0, 3).toUpperCase()}</button>`).join('')}</span></h3>
-        <div class="ec-grid">${list.map(c => { const at = CLSEL.indexOf(c.key); return `<button class="ec-pk ${at >= 0 ? 'on' : ''}" data-clp="${c.key}">${card(c)}${at >= 0 ? `<em>${at + 1}</em>` : ''}</button>` }).join('')}</div></div>`
+        <div class="ec-go">${btn('data-clteam', 'EDIT TEAM', 'ghost')} ${btn('data-clstart ' + (sel.length >= 3 ? '' : 'disabled'), sel.length >= 3 ? 'BEGIN THE CLIMB' : 'NEED 3+ FIGHTERS', 'gold big', sel.length >= 3 ? 'PHASE 1 · 2 TURNS' : 'SET YOUR TEAM FIRST')}</div></div>
+      <div class="ec-how"><div><b>01</b><span>Your whole team climbs: 3 fighters plus the bench. Fill all six slots, every fighter is a life.</span></div><div><b>02</b><span>The team is locked for the run. K.O.'d fighters stay down; the run ends when all fall.</span></div><div><b>03</b><span>Cover colours: every phase punishes fighters that are weak to the enemy.</span></div></div>`
   } else {
     const ph = climbPhase(R.phase, climbHas), foes = ph.enemy.map(id => byId(id)).filter(Boolean), counters = [...new Set(foes.map(c => clBeatenBy(c.t)))]
     const sq = R.squad.map((k, i) => { const c = X.BYKEY[k]; if (!c) return ''; const e = X.eff(c), v = R.st[k] || { hp: 1 }, hp = Math.round((v.ko ? 0 : v.hp) * 100)
@@ -1582,7 +1579,7 @@ function climbPage(el) {
     main = `<div class="ec-brief"><div class="ec-ph"><small>${ph.boss ? 'THE FINALE' : ph.limit === 2 ? 'WARM-UP' : ph.limit === 7 ? 'POWERFUL OPPONENTS' : 'THE CLIMB'}</small><h2>PHASE <b>${R.phase}</b></h2><span>${ph.name.toUpperCase()}</span></div>
         <div class="ec-intel"><div><small>TURN LIMIT</small><b>${ph.limit}</b></div>${ph.immune ? `<div class="warn"><small>RESISTS</small><b>${ph.immune.toUpperCase()}</b></div>` : ''}${ph.rule ? `<div class="warn"><small>RULE</small><b>${ph.rule}</b></div>` : ''}
           <div class="bring"><small>BRING</small><b>${counters.map(t => `<i style="--tc:${CL_COL[t]}">${t.toUpperCase()}</i>`).join('')}</b></div></div></div>
-      <div class="ec-vs"><div class="ec-foes">${foes.map(c => card(X.eff(c), 'foe')).join('')}</div><div class="ec-vsx">VS</div><div class="ec-note">Off-colour fighters deal <b>45% less</b> and take <b>50% more</b> damage here. Running out of turns K.O.s your lead fighter.</div><div class="ec-acts">${btn('data-clgo ' + (R.rest ? 'disabled' : ''), 'FIGHT PHASE ' + R.phase, 'gold big', 'CHOOSE YOUR THREE')}${btn('data-clquit', 'ABANDON RUN', 'ghost')}</div></div>
+      <div class="ec-vs"><div class="ec-foes">${foes.map(c => card(X.eff(c), 'foe')).join('')}</div><div class="ec-vsx">VS</div><div class="ec-note">Off-colour fighters deal <b>45% less</b> and take <b>50% more</b> damage here. Running out of turns K.O.s your lead fighter.</div><div class="ec-acts">${btn('data-clgo ' + (R.rest ? 'disabled' : ''), 'FIGHT PHASE ' + R.phase, 'gold big', 'NEXT 3 STANDING FIGHT')}${btn('data-clquit', 'ABANDON RUN', 'ghost')}</div></div>
       ${R.rest ? `<div class="ec-rest"><div><b>✚ REST STOP</b><span>Heal every fighter 50%, or revive one K.O.'d fighter at 50%.</span></div>${btn('data-clheal', 'HEAL SQUAD 50%', 'teal')}</div>` : ''}
       <div class="ec-sec"><h3><b>▲</b>YOUR SQUAD<span>${R.squad.filter(k => !R.st[k]?.ko).length} STANDING</span></h3><div class="ec-squad">${sq}</div></div>
 `
@@ -1600,6 +1597,7 @@ function climbPage(el) {
     </div><div class="ss-vig"></div>${bottomNav('battle')}`
   el.querySelectorAll('[data-clp]').forEach(b => b.onclick = () => { const k = b.dataset.clp; CLSEL = CLSEL.includes(k) ? CLSEL.filter(x => x !== k) : CLSEL.length < 6 ? [...CLSEL, k] : CLSEL; const y = el.querySelector('.ec-grid')?.scrollTop; climbPage(el); const g = el.querySelector('.ec-grid'); if (g) g.scrollTop = y || 0 })
   el.querySelectorAll('[data-clf]').forEach(b => b.onclick = () => { CLFILT = b.dataset.clf; climbPage(el) })
+  const tm = el.querySelector('[data-clteam]'); if (tm) tm.onclick = () => X.go('team')
   const st = el.querySelector('[data-clstart]'); if (st) st.onclick = async () => { const r = await X.act('climbStart', { squad: CLSEL }); if (r.error) return X.toast(r.error); X.rerender() }
   const go = el.querySelector('[data-clgo]'); if (go) go.onclick = () => { const s = climbStage(); if (s) X.startBattle(s) }
   const q = el.querySelector('[data-clquit]'); if (q) q.onclick = async () => { if (!confirm('Abandon this run? Your best phase is kept.')) return; await X.act('climbAbandon'); X.rerender() }
