@@ -2802,6 +2802,7 @@ body.s7 .bt-t, body.s7 .arc-card, body.s7 .dz-st:not(.locked), body.s7 .mn-t, bo
 body.s7 .bt-t:hover, body.s7 .arc-card:hover, body.s7 .dz-st:not(.locked):hover, body.s7 .mn-t:hover, body.s7 .sh-it:hover, body.s7 .ss-event:hover { transform: translate(-3px, -3px) !important; box-shadow: 9px 9px 0 var(--ink) !important }
 /* battle mode tiles + arc cards: halftone + slanted title slab */
 body.s7 .bt-t, body.s7 .arc-card, body.s7 .dz-st, body.s7 .sh-it, body.s7 .mi-col { position: relative; overflow: hidden }
+body.s7 .mi-col { overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain }
 body.s7 .bt-t::after, body.s7 .arc-card::after, body.s7 .dz-st::after { content: ''; position: absolute; inset: 0; background: var(--ht); opacity: .35; pointer-events: none; mix-blend-mode: overlay }
 body.s7 .bt-t b, body.s7 .arc-card b, body.s7 .dz-st b, body.s7 .mn-t b { text-shadow: 3px 3px 0 var(--ink) !important; font-style: italic }
 body.s7 .dz-st.done { box-shadow: 6px 6px 0 #1f7a3a !important } body.s7 .dz-st.final { box-shadow: 6px 6px 0 #a8001a !important } body.s7 .dz-st.locked { filter: grayscale(.7) brightness(.7) }
