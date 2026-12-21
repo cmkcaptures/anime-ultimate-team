@@ -313,7 +313,7 @@ function newsItems() {
   for (const a of S7_ARCS_GET().filter(a => a.event)) N.push({ tag: 'LIVE EVENT', col: a.col, title: a.name, sub: 'Story Event · ends in ' + evLeft(a), art: byId(a.cover), go: 'arcs', arc: a.id })
   BANNERS.filter(b => !b.all).slice(0, 3).forEach((b, i) => N.push({ tag: i ? 'BANNER' : 'NEW BANNER', col: b.col, title: b.name, sub: b.tag || b.sub, art: byId((b.feat || [])[0]), go: 'summon', ban: i }))
   try { if (loginReady()) N.push({ tag: 'DAILY', col: '#5dff9c', title: 'LOGIN REWARD READY', sub: 'Claim today’s reward', art: null, login: 1 }) } catch { }
-  const dz = (ST7().deadzones || []).slice(-1)[0]; if (dz) N.push({ tag: 'DEAD ZONE', col: '#ff4a5a', title: dz.name || 'DEAD ZONE', sub: 'The hardest fights in the game', art: null, go: 'deadzone' })
+  const dz = (ST7().deadzones || []).filter(z => !z.ultra).slice(-1)[0]; if (dz) N.push({ tag: 'DEAD ZONE', col: '#ff4a5a', title: dz.name || 'DEAD ZONE', sub: 'The hardest fights in the game', art: null, go: 'deadzone' })
   return N
 }
 function hub(el) {
@@ -1102,6 +1102,7 @@ export function installS7(ctx) {
   ctx.PAGES.boss = bossMode
   ctx.PAGES.deadzone = deadZone
   ctx.PAGES.climb = climbPage
+  ctx.PAGES.ultra = ultraPage
   ctx.PAGES.chronicle = chronicle
   ctx.PAGES.arcs = arcsPage
   ctx.PAGES.shop = shop
@@ -1465,7 +1466,7 @@ function modeBadges() {
 const fmtLeft = ms => { ms = Math.max(0, ms); return Math.floor(ms / 36e5) + 'H ' + (Math.floor(ms / 6e4) % 60) + 'M' }
 function battles(el) {
   el.classList.add('ss-page', 'ss-bat-page')
-  const S = ST7(), B = S.boss, ZS = S.deadzones || [], rz = S.rzAll || {}, p = storyProgress()
+  const S = ST7(), B = S.boss, ZS = (S.deadzones || []).filter(z => !z.ultra), rz = S.rzAll || {}, p = storyProgress()
   const storyDone = S7_SAGAS.reduce((n, sg) => n + sg.stages.filter(st => p[stageId(sg, st)]).length, 0), storyAll = S7_SAGAS.reduce((n, sg) => n + sg.stages.length, 0)
   const bossLeft = B ? B.tries - (B.me ? B.me.tries : 0) : 0, bc = B && X.BYKEY[B.key]
   const dz = ZS.find(z => (rz[z.id] || []).length < z.stages.length) || ZS[ZS.length - 1], dzDone = dz ? (rz[dz.id] || []).length : 0, dzBoss = dz && byId(dz.stages[dz.stages.length - 1].boss)
@@ -1478,6 +1479,8 @@ function battles(el) {
       ${tile('story', 'story', 'STORY', 'FOUR SAGAS', storyDone + ' / ' + storyAll + ' STAGES CLEARED', byId('nx_goku_ssj_rage') || squadCards()[0], nb(MB.story))}
       ${tile('boss', 'boss', 'DAILY BOSS', 'NEW BOSS IN ' + (B ? fmtLeft(B.ends - Date.now()) : '-'), bc ? bc.name + ' · ' + bossLeft + ' / ' + B.tries + ' ATTEMPTS LEFT' : 'NO BOSS TODAY', bc, bossLeft > 0 ? bossLeft : 0)}
       ${tile('deadzone', 'dz', 'DEAD ZONE', 'THE HARDEST FIGHTS', dz ? dz.name.toUpperCase() + ' · ' + dzDone + ' / ' + dz.stages.length : 'LOCKED', dzBoss, nb(MB.deadzone))}
+      ${(() => { const U = (ST7().deadzones || []).filter(z => z.ultra), u = U.find(z => (rz[z.id] || []).length < z.stages.length) || U[U.length - 1], lk = u && u.after && !((rz[u.after] || []).length >= ((ST7().deadzones || []).find(z => z.id === u.after)?.stages.length || 99))
+        return u ? tile('ultra', 'dz', 'ULTRA ZONE', 'HARDER THAN DEAD ZONES', lk ? 'CLEAR COOLER\'S REVENGE TO UNLOCK' : u.name.toUpperCase() + ' · ' + (rz[u.id] || []).length + ' / ' + u.stages.length, byId(u.stages[u.stages.length - 1].boss), lk ? 0 : 'NEW') : '' })()}
       ${tile('climb', 'dz', 'ENDLESS CLIMB', '50 PHASES · ONE RUN', (X.P().s7climb?.run ? 'PHASE ' + X.P().s7climb.run.phase + ' / 50' : 'BEST ' + (X.P().s7climb?.best || 0) + ' / 50'), byId('nx_gogeta_blue'), X.P().s7climb?.run ? 'RUN' : 0)}
       ${tile('sigtest', 'sig', 'SIGNATURE MOVES', 'EVERY LEGENDARY ULTIMATE', 'WATCH THEM ALL', byId('nx_beerus'))}
       ${tile('arcs', 'arcs', 'STORY ARCS', S7_ARCS_GET().length ? S7_ARCS_GET().length + ' ARCS' : 'COMING SOON', S7_ARCS_GET().length ? 'SHORT STORIES WITH CUTSCENES' : 'NEW ARCS ON THE WAY', byId('nx_goku_ssj') || squadCards()[0], nb(MB.arcs))}
@@ -1529,18 +1532,23 @@ function ultraShop() {
   box.querySelectorAll('[data-ubuy]').forEach(b => b.onclick = async () => { b.disabled = true; const r = await X.act('s7ultraBuy', { item: b.dataset.ubuy }); if (!r.error) { X.toast(r.msg, 'ok'); X.rerender(); ultraShop() } else { X.toast(r.error, 'err'); b.disabled = false } })
   document.body.append(ov)
 }
-function deadZone(el) {
-  el.classList.add('ss-page', 'ss-dz-page')
-  const S = ST7(), ZL = S.deadzones || [], rzA = S.rzAll || {}
-  if (DZSEL < 0) DZSEL = Math.max(0, ZL.findIndex(z => (rzA[z.id] || []).length < z.stages.length))
-  const Z = ZL[DZSEL] || ZL[0]
+let UZSEL = -1
+const ultraPage = el => deadZone(el, true)
+function deadZone(el, ultra = false) {
+  el.classList.add('ss-page', 'ss-dz-page'); el.classList.toggle('ss-uz-page', ultra)
+  const S = ST7(), ZL = (S.deadzones || []).filter(z => !!z.ultra === ultra), rzA = S.rzAll || {}
+  let SEL = ultra ? UZSEL : DZSEL
+  if (SEL < 0) SEL = Math.max(0, ZL.findIndex(z => (rzA[z.id] || []).length < z.stages.length))
+  if (ultra) UZSEL = SEL; else DZSEL = SEL
+  const NAME = ultra ? 'ULTRA ZONE' : 'DEAD ZONE', COL = ultra ? '#b07cff' : '#ff3a4a'
+  const Z = ZL[SEL] || ZL[0]
   const zDone = z => z && ((S.rzAll || {})[z.id] || []).length >= z.stages.length
-  const zLocked = z => z.after && !zDone(ZL.find(o => o.id === z.after))
+  const zLocked = z => z.after && !zDone((S.deadzones || []).find(o => o.id === z.after))
   const rw = Z && byId(REWARDS_DZ[Z.id]), pcs = Z ? partCards(Z) : []; el.classList.toggle('has-rw', !!rw || pcs.length > 0)
-  if (!Z) { el.innerHTML = `${layers('DEAD ZONE', '#ff3a4a')}${topBar('DEAD ZONE')}<div class="md-empty glass ch2">Dead Zone is not open yet.</div>${bottomNav('battle')}`; return wire(el) }
+  if (!Z) { el.innerHTML = `${layers(NAME, COL)}${topBar(NAME)}<div class="md-empty glass ch2">${ultra ? 'Ultra Zone' : 'Dead Zone'} is not open yet.</div>${bottomNav('battle')}`; return wire(el) }
   const done = (S.rzAll || {})[Z.id] || []
-  el.innerHTML = `${scene('buu', [byId(Z.stages[Z.stages.length - 1].boss)].filter(Boolean).map(c => X.eff(c)))}${layers('DEAD ZONE', '#ff3a4a')}${topBar('DEAD ZONE')}
-    <div class="dz-tabs">${ZL.map((z, i) => `<button class="ss-btn ${i === DZSEL ? 'y' : 'c'} ch" data-zt="${i}" class-lock="${zLocked(z) ? 1 : 0}">${zLocked(z) ? '<svg class="lk" viewBox="0 0 16 16"><path d="M4 7V5a4 4 0 0 1 8 0v2h1v8H3V7zm2 0h4V5a2 2 0 0 0-4 0z" fill="currentColor"/></svg>' : ''}<b>${esc(z.name.toUpperCase())}</b></button>`).join('')}</div>
+  el.innerHTML = `${scene('buu', [byId(Z.stages[Z.stages.length - 1].boss)].filter(Boolean).map(c => X.eff(c)))}${layers(NAME, COL)}${topBar(NAME)}
+    <div class="dz-tabs">${ZL.map((z, i) => `<button class="ss-btn ${i === SEL ? 'y' : 'c'} ch" data-zt="${i}" class-lock="${zLocked(z) ? 1 : 0}">${zLocked(z) ? '<svg class="lk" viewBox="0 0 16 16"><path d="M4 7V5a4 4 0 0 1 8 0v2h1v8H3V7zm2 0h4V5a2 2 0 0 0-4 0z" fill="currentColor"/></svg>' : ''}<b>${esc(z.name.toUpperCase())}</b></button>`).join('')}</div>
     ${rw ? `<div class="dz-reward glass ch2"><small>CLEAR REWARD</small>${sCard(rw,{name:false})}<b>${esc(rw.name)}</b></div>` : pcs.length ? `<div class="dz-reward dz-parts glass ch2"><small>PART UNLOCKS</small><div>${pcs.map(c => `<span class="${X.P().club.cards[c.key] ? 'got' : ''}">${sCard(c, { name: false })}<b>${esc(c.name)}</b></span>`).join('')}</div></div>` : ''}
     <div class="qol-dzlast">${lastSquadBtn('deadzone')}</div><div class="dz-head ${Z.ultra ? 'uz' : ''}"><div class="ss-kick">${esc(Z.sub.toUpperCase())}</div><h2>${esc(Z.name.toUpperCase())}</h2><small>${done.length} / ${Z.stages.length} CLEARED · ${Z.ultra ? 'Every stage has a team rule. Only the newest power gets through.' : 'Built to be lost to. Read the rules, bring the counter.'}</small></div>
     <div class="dz-list">${Z.ultra ? ultraBar() : ''}${Z.stages.map((st, i) => { const open = !zLocked(Z) && (st.n === 1 || done.includes(st.n - 1)), clr = done.includes(st.n), boss = byId(st.boss)
@@ -1554,7 +1562,7 @@ function deadZone(el) {
         <div class="dz-side">${st.part ? `<span class="dz-part">PART · ${esc(st.part)}</span>` : ''}<span class="dz-rw">${Z.ultra ? (clr ? 'REPLAY: ' + Math.round(st.medals / 3) : st.medals + ' MEDALS + ' + (100000 * st.n).toLocaleString()) + (clr ? ' MEDALS' : ' COINS') : (clr ? 'REPLAY: 1,500' : st.reward.coins.toLocaleString()) + ' COINS' + (!clr && st.reward?.card && byId(st.reward.card) ? ' + ' + esc(byId(st.reward.card).name) : '')}</span>
           <button class="ss-btn ${st.final ? 'y' : 'c'} ch" data-dz="${i}" ${open ? '' : 'disabled'}><b>${open ? (clr ? 'REPLAY' : 'FIGHT') : 'LOCKED'}</b></button>${open ? `<button class="ss-btn c ch qol-ctr" data-ctr="${i}"><b>COUNTER SQUAD</b></button>` : ''}</div></div>` }).join('')}</div>
     <div class="ss-vig"></div>${bottomNav('battle')}`
-  el.querySelectorAll('[data-zt]').forEach(b => b.onclick = () => { DZSEL = +b.dataset.zt; deadZone(el) })
+  el.querySelectorAll('[data-zt]').forEach(b => b.onclick = () => { if (ultra) UZSEL = +b.dataset.zt; else DZSEL = +b.dataset.zt; deadZone(el, ultra) })
   el.querySelectorAll('[data-ushop]').forEach(b => b.onclick = () => ultraShop())
   el.querySelectorAll('[data-ctr]').forEach(b => b.onclick = () => { const st = Z.stages[+b.dataset.ctr]; useCounter(st.enemy.map(byId).filter(Boolean).map(c => X.eff(c)), st.weak || []) }); wireLast(el)
   el.querySelectorAll('[data-dz]').forEach(b => b.onclick = () => { const t = needSquad(); if (!t) return; rememberSquad('deadzone')

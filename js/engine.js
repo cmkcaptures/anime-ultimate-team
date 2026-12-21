@@ -1740,7 +1740,7 @@ function s7Rewards() {
   for (const n of [10, 20, 30, 50, 75, 100, 125, 150]) if (n <= all.length) out.push({ id: 's7-col-' + n, group: 'COLLECTION', name: `Own ${n} different fighters`, prog: Math.min(n, own.length), need: n, coins: n * 500 })
   // one-off milestones for the hard modes
   const rz = P.rz || {}, ch = P.chron || {}
-  for (const z of S7_DEADZONES.filter(dzOpen)) out.push({ id: 's7-dzc-' + z.id, group: 'COLLECTION', name: 'Clear the ' + z.name + ' Dead Zone', prog: (rz[z.id] || []).length, need: z.stages.length, coins: 40000 })
+  for (const z of S7_DEADZONES.filter(z => dzOpen(z) && !z.ultra)) out.push({ id: 's7-dzc-' + z.id, group: 'COLLECTION', name: 'Clear the ' + z.name + ' Dead Zone', prog: (rz[z.id] || []).length, need: z.stages.length, coins: 40000 })
   for (const c of CHRONICLES.filter(c => c.s7)) { const n = Object.values(c.nodes || {}).filter(x => x.type === 'ending').length + (c.trueEnding ? 1 : 0)
     out.push({ id: 's7-chr-' + c.id, group: 'COLLECTION', name: 'Find every ' + c.name + ' ending', prog: ((ch[c.id] || {}).endings || []).length, need: n || 1, coins: 30000 }) }
   out.push({ id: 's7-colall-' + all.length, group: 'COLLECTION', name: `Own every fighter (${all.length})`, prog: own.length, need: all.length, coins: 50000 })
