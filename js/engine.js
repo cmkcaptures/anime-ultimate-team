@@ -1142,14 +1142,14 @@ const S7_DEADZONES = [{ id: 's7dz1', name: 'Nightmare Sagas', sub: 'Dead Zone ·
 ] }, { id: 's7dz10', name: 'Monsters of Legend', sub: 'Dead Zone · Part 2 · Very Hard', opens: '2026-12-21T00:00:00Z', stages: [
   // Pre-anni: Fat Buu (stage 2) and Tapion (final) unlock here. Movie Heroes and Majin are the counter teams.
   { n: 1, name: 'Malice Incarnate', boss: 'nx_super_buu', enemy: ['nx_super_buu'], hp: 16, atk: 2.4,
-    rules: [['Absorption', 'Enemies get +8% damage every turn (up to +48%)', { ramp: 8, rampMax: 48 }], ['Majin Body', 'Enemies heal 4% a turn', { regen: 4 }]],
+    rules: [['Demon Realm Hunters', 'Enemies deal +100% damage to Daima fighters and take 50% less from them', { vsCat: ['Daima'], vsCatB: 100, resistCat: ['Daima'], resistCatB: 50 }], ['Absorption', 'Enemies get +8% damage every turn (up to +48%)', { ramp: 8, rampMax: 48 }], ['Majin Body', 'Enemies heal 4% a turn', { regen: 4 }]],
     weak: ['Movie Heroes', 'Son Family'], weakB: 60, resist: 35, tip: 'He heals every turn. Hit hard and keep hitting.', reward: { coins: 120000 } },
   { n: 2, name: 'Pure Evil', boss: 'nx_kid_buu', enemy: ['nx_super_buu', 'nx_kid_buu'], hp: 9, atk: 2.5,
-    rules: [['Regeneration', 'Enemies survive their first KO', { endure: 1 }], ['Chaos', 'Enemies take 25% less damage', { dr: 25 }], ['Majin Body', 'Enemies heal 4% a turn', { regen: 4 }]],
-    weak: ['Movie Heroes', 'Son Family', 'Daima'], weakB: 60, resist: 35, tip: 'Kid Buu comes back once. Save a big hit for his second life.', reward: { coins: 160000, card: 'nx_buu_fat_wall' } },
-  { n: 3, name: 'The Phantom Demon', boss: 'nx_hirudegarn_super', final: true, enemy: ['nx_hirudegarn_super'], hp: 12, atk: 2.4,
-    rules: [['Phantom Body', 'Enemies take 30% less damage', { dr: 30 }], ['Awakened Demon', 'Enemies get +10% damage every turn (up to +60%)', { ramp: 10, rampMax: 60 }], ['Unsealed', 'Enemies survive their first KO', { endure: 1 }]],
-    weak: ['Movie Heroes', 'Majin', 'Daima'], weakB: 65, resist: 35, tip: 'He only gets stronger. Bring a wall to stall and burst him before the ramp maxes.', reward: { coins: 260000, premium: 3, card: 'nx_tapion' } },
+    rules: [['Demon Realm Hunters', 'Enemies deal +100% damage to Daima fighters and take 50% less from them', { vsCat: ['Daima'], vsCatB: 100, resistCat: ['Daima'], resistCatB: 50 }], ['Regeneration', 'Enemies survive their first KO', { endure: 1 }], ['Chaos', 'Enemies take 25% less damage', { dr: 25 }], ['Majin Body', 'Enemies heal 4% a turn', { regen: 4 }]],
+    weak: ['Movie Heroes', 'Son Family'], weakB: 60, resist: 35, tip: 'Kid Buu comes back once. Save a big hit for his second life.', reward: { coins: 160000, card: 'nx_buu_fat_wall' } },
+  { n: 3, name: 'The Phantom Demon', boss: 'nx_hirudegarn_super', final: true, enemy: ['nx_hirudegarn_super'], hp: 4.8, atk: 2.4,
+    rules: [['Demon Realm Hunters', 'Enemies deal +100% damage to Daima fighters and take 50% less from them', { vsCat: ['Daima'], vsCatB: 100, resistCat: ['Daima'], resistCatB: 50 }], ['Phantom Body', 'Enemies take 30% less damage', { dr: 30 }], ['Awakened Demon', 'Enemies get +10% damage every turn (up to +60%)', { ramp: 10, rampMax: 60 }], ['Unsealed', 'Enemies survive their first KO', { endure: 1 }]],
+    weak: ['Movie Heroes', 'Majin'], weakB: 65, resist: 35, tip: 'He only gets stronger. Bring a wall to stall and burst him before the ramp maxes.', reward: { coins: 260000, premium: 3, card: 'nx_tapion' } },
 ] }, { id: 's7uz1', ultra: true, name: 'The Shadow Dragons', sub: 'Ultra Zone · Harder than any Dead Zone', after: 's7dz8', cap: .2, stages: [
   // Ultra Zone 1. Every stage has a team rule. ULTRA PRESSURE: low damage reduction (under 50%) is punished, so Part 1 defences fail.
   // Tuned so a top Part 2 / ascended / Unique-gear team wins and a top Part 1 team does not (tools/s7-ultra-tune.cjs).

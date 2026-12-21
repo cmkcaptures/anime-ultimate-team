@@ -721,6 +721,7 @@ function legacyHit(att, def, base, stat, pierce, A, D, kind, ranged = rangedHit(
   if (ea.vsAnime && def.card.anime === ea.vsAnime) m += ea.vsAnimeB / 100
   if (ea.rika) { m += ea.rika / 100; pasNote(att, 'RIKA +' + ea.rika + '%') }
   if (ea.blackflash && rnd(A || D) * 100 < ea.blackflash) { m *= 2.5; pasNote(att, "BLACK FLASH") }
+  if (ed.resistCat?.some(tag => tagsOf(att.card).includes(tag))) m -= (ed.resistCatB || 0) / 100 // Dead Zone rule: enemies shrug off a chosen aura
   const isSpecialOrUltimate = kind === 'special' || kind === 'ult'
   if (ed.weakTo) {
     const hitsWeakness = ed.weakTo.some(t => tagsOf(att.card).includes(t)) ||
