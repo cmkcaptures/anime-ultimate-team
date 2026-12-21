@@ -1,4 +1,4 @@
-// Seven Stars tier list, built on the hardest content (Dead Zone 40% · Endless Climb 30% · Team 30%).
+// Seven Stars tier list, built on the hardest content (Role 35% · Dead Zone 25% · Endless Climb 20% · Team 20%).
 //   pass 1: each card alone (no leader skill, plain fillers) vs the hardest Dead Zone bosses + an Endless Climb run
 //   pass 2: each card leading its 2 best aura partners (by pass-1 Dead Zone score), leader skill on, vs the same Dead Zones
 // Writes tier / tierRank / tierScore (0-10) and tierDZ / tierCL / tierTM letters into cards-list.json.
@@ -26,10 +26,19 @@ const LET = p => p >= .92 ? 'SS' : p >= .77 ? 'S' : p >= .52 ? 'A' : p >= .27 ? 
   const p2 = await run(ids, { MODE: 'team', PART: pf }); console.log('pass 2 done', ((Date.now() - t0) / 1000 | 0) + 's')
   const ok = ids.filter(id => p1[id] && p2[id]), pick = k => Object.fromEntries(ok.map(id => [id, k === 'team' ? p2[id].team : p1[id][k]]))
   const D = pct(pick('dz')), C = pct(pick('climb')), T = pct(pick('team'))
-  const fin = Object.fromEntries(ok.map(id => [id, .4 * D[id] + .3 * C[id] + .3 * T[id]])), FP = pct(fin)
+  // ROLE: how well the card does its own job, graded only against cards of the same type
+  const grp = c => { const k = (c.cls || '').toUpperCase(); return ['DEFENSE', 'TANK'].includes(k) ? 'DEF' : k === 'SUPPORT' ? 'SUP' : ['ALL AROUND', 'BALANCE'].includes(k) ? 'ALL' : 'ATK' }
+  const RL = {}, RK = {}
+  for (const g of ['ATK', 'DEF', 'SUP', 'ALL']) { const m = ok.filter(id => grp(by[id]) === g); if (!m.length) continue
+    const pg = k => pct(Object.fromEntries(m.map(id => [id, k === 'sup' || k === 'dis' ? p2[id][k] : p1[id][k]])))
+    if (g === 'ATK') { const a = pg('atk'); for (const id of m) { RL[id] = a[id]; RK[id] = 'DAMAGE' } }
+    if (g === 'DEF') { const a = pg('tank'); for (const id of m) { RL[id] = a[id]; RK[id] = 'TANKING' } }
+    if (g === 'ALL') { const a = pg('atk'), t = pg('tank'); for (const id of m) { RL[id] = (a[id] + t[id]) / 2; RK[id] = 'DAMAGE + TANKING' } }
+    if (g === 'SUP') { const su = pg('sup'), di = pg('dis'); for (const id of m) { RL[id] = Math.max(su[id], di[id]); RK[id] = su[id] >= di[id] ? 'SUPPORT' : 'DISRUPTION' } } }
+  const fin = Object.fromEntries(ok.map(id => [id, .35 * RL[id] + .25 * D[id] + .2 * C[id] + .2 * T[id]])), FP = pct(fin)
   const order = ok.sort((a, b) => fin[b] - fin[a])
-  for (const c of A) if (fin[c.id] != null) Object.assign(c, { tierScore: +(fin[c.id] * 10).toFixed(2), tierRank: order.indexOf(c.id) + 1, tier: LET(FP[c.id]), tierDZ: LET(D[c.id]), tierCL: LET(C[c.id]), tierTM: LET(T[c.id]), tierTeam: PART[c.id] })
+  for (const c of A) if (fin[c.id] != null) Object.assign(c, { tierScore: +(fin[c.id] * 10).toFixed(2), tierRank: order.indexOf(c.id) + 1, tier: LET(FP[c.id]), tierDZ: LET(D[c.id]), tierCL: LET(C[c.id]), tierTM: LET(T[c.id]), tierRL: LET(RL[c.id]), tierRole: RK[c.id], tierTeam: PART[c.id] })
   fs.writeFileSync(F, JSON.stringify(A))
   console.log('ranked', order.length)
-  for (const id of order.slice(0, 25)) { const c = by[id]; console.log(String(c.tierRank).padStart(3), c.tier.padEnd(2), c.tierScore.toFixed(2), id.padEnd(26), 'DZ', c.tierDZ.padEnd(2), 'CL', c.tierCL.padEnd(2), 'TM', c.tierTM.padEnd(2), 'dz', p1[id].dz.toFixed(2), 'climb', p1[id].climb.toFixed(1), 'team', p2[id].team.toFixed(2)) }
+  for (const id of order.slice(0, 25)) { const c = by[id]; console.log(String(c.tierRank).padStart(3), c.tier.padEnd(2), c.tierScore.toFixed(2), id.padEnd(26), 'DZ', c.tierDZ.padEnd(2), 'CL', c.tierCL.padEnd(2), 'TM', c.tierTM.padEnd(2), 'RL', c.tierRL.padEnd(2), (c.tierRole || '').padEnd(16), 'dz', p1[id].dz.toFixed(2), 'climb', p1[id].climb.toFixed(1), 'team', p2[id].team.toFixed(2)) }
 })()

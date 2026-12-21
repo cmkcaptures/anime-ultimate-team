@@ -20,6 +20,7 @@ const fs = require('fs'), path = require('path'), os = require('os')
   const solo = c => ({ ...c, lead: null })
   const filler = id => ({ ...RAW(id), lead: null, cat: [], aura: [], key: 'filler:' + id, id: 'filler_' + id })
   const FILL = [filler('nx_goku_ssj'), filler('nx_vegeta_ssj')]
+  const DUMMY = filler('nx_piccolo_saiyan')
   const byId = id => NEXT.find(x => x.id === id)
   const src = fs.readFileSync('js/engine.js', 'utf8'), a = src.indexOf('const S7_DEADZONES = '), b = src.indexOf('\nconst dzList')
   const ZONES = eval(src.slice(a + 'const S7_DEADZONES = '.length, b))
@@ -27,7 +28,7 @@ const fs = require('fs'), path = require('path'), os = require('os')
   const PICK = [['s7fz3', 3], ['s7fz4', 3], ['s7dz7', 4], ['s7dz8', 3], ['s7dz9', 0]]
   const STAGES = PICK.map(([z, n]) => { const Z = ZONES.find(x => x.id === z); if (!Z) return null; const st = n ? Z.stages.find(s => s.n === n) : Z.stages[Z.stages.length - 1]; return st && { st, cap: st.cap ?? Z.cap ?? .2 } }).filter(Boolean)
 
-  function dzFight(cards, { st, cap }, hp, seed) {
+  function dzFight(cards, { st, cap }, hp, seed, rec) {
     const B = { you: q.newSide(cards), ai: q.newSide(st.enemy.map(byId)), turn: 1 }
     R.installTurnSide(B.you, true); R.installTurnSide(B.ai)
     const rules = Object.assign({ weakTo: st.weak, weakB: st.weakB, resist: st.resist }, ...st.rules.map(r => r[2]))
@@ -40,11 +41,35 @@ const fs = require('fs'), path = require('path'), os = require('os')
     B.ai.ki += 1; q.refill(B.you); q.refill(B.ai); B.you.rngS = seed; B.ai.rngS = seed * 7 + 13
     for (let t = 1; t <= 60; t++) for (const who of ['you', 'ai']) {
       const me = B[who], foe = B[who === 'you' ? 'ai' : 'you']
-      R.beginTurnSide(me); me.ki = me.ki + (me.pveTurns <= 1 ? 0 : 3); q.refill(me); q.planPveTurn(B, who)
-      if (q.act(foe).ko && !q.nextAlive(foe)) return who === 'you'
-      if (q.act(me).ko && !q.nextAlive(me)) return false
+      R.beginTurnSide(me); me.ki = me.ki + (me.pveTurns <= 1 ? 0 : 3); q.refill(me)
+      const hp0 = rec && B.you.team.map(f => f.ko ? 0 : f.hp), act0 = rec && q.act(B.you)
+      q.planPveTurn(B, who)
+      if (rec) { const lost = B.you.team.reduce((n, f, k) => n + Math.max(0, hp0[k] - (f.ko ? 0 : f.hp)), 0)
+        if (who === 'ai') { rec.eTurns++; rec.eDmg += lost / B.you.team.reduce((n, f) => n + f.max, 0); if (act0 && act0.card.id === rec.id) { rec.absorbed += Math.max(0, hp0[B.you.team.indexOf(act0)] - (act0.ko ? 0 : act0.hp)) / act0.max; if (!act0.ko) rec.held++ } }
+        else if (act0 && act0.card.id === rec.id) rec.myTurns++ }
+      if (q.act(foe).ko && !q.nextAlive(foe)) { if (rec) fin(B, rec); return who === 'you' }
+      if (q.act(me).ko && !q.nextAlive(me)) { if (rec) fin(B, rec); return false }
     }
+    if (rec) fin(B, rec)
     return false
+  }
+  // end-of-fight totals: the tested card's own damage, and damage dealt by everyone else (fillers)
+  function fin(B, rec) { const em = B.ai.team.reduce((n, f) => n + f.max, 0)
+    for (const f of B.you.team) { const d = (f.dealt || 0) / em; if (f.card.id === rec.id) rec.dealt += d; else rec.others += d } }
+  const newRec = id => ({ id, held: 0, eTurns: 0, eDmg: 0, absorbed: 0, myTurns: 0, dealt: 0, others: 0 })
+  // role numbers at fixed stage HP (x1), averaged over stages and seeds:
+  //   atk  = share of enemy HP the card deals per turn it is active
+  //   tank = enemy turns it stands through as the active fighter (HP, damage reduction, dodge, heals all count)
+  //   sup  = how much more damage the fillers deal with this card on the bench vs a plain card
+  //   dis  = how much less damage the enemy deals per turn with this card on the team vs a plain card
+  function roleStats(c, mates) {
+    const lead = { atk: 0, tank: 0 }, wc = { oth: 0, ed: 0 }, wd = { oth: 0, ed: 0 }, n = STAGES.length * RUNS
+    for (const S of STAGES) for (let i = 1; i <= RUNS; i++) {
+      const r = newRec(c.id); dzFight([solo(c), ...FILL], S, 1, i * 101, r); lead.atk += r.dealt / Math.max(1, r.myTurns); lead.tank += r.held
+      const rc = newRec(c.id); dzFight([...mates, solo(c)], S, 1, i * 101, rc); wc.oth += rc.others; wc.ed += rc.eDmg / Math.max(1, rc.eTurns)
+      const rd = newRec(DUMMY.id); dzFight([...mates, DUMMY], S, 1, i * 101, rd); wd.oth += rd.others; wd.ed += rd.eDmg / Math.max(1, rd.eTurns)
+    }
+    return { atk: lead.atk / n, tank: lead.tank / n, sup: (wc.oth + 1e-3) / (wd.oth + 1e-3), dis: (wd.ed + 1e-4) / (wc.ed + 1e-4) }
   }
   const RUNS = 6
   const win = (cards, S, hp) => { let w = 0; for (let i = 1; i <= RUNS; i++) if (dzFight(cards, S, hp, i * 101)) w++; return w / RUNS >= .5 }
@@ -93,8 +118,8 @@ const fs = require('fs'), path = require('path'), os = require('os')
   const ids = process.argv.slice(2), PART = process.env.PART ? JSON.parse(fs.readFileSync(process.env.PART, 'utf8')) : {}
   for (const id of ids) {
     const c = RAW(id), out = { id }
-    if (process.env.MODE === 'team') out.team = dzScore([c, ...(PART[id] || []).map(RAW)])
-    else { out.dz = dzScore([solo(c), ...FILL]); out.climb = climbScore([solo(c), ...FILL]) }
+    if (process.env.MODE === 'team') { out.team = dzScore([c, ...(PART[id] || []).map(RAW)]); const m = [...(PART[id] || []).map(RAW).map(solo), ...FILL].slice(0, 2); const r = roleStats(c, m); out.sup = r.sup; out.dis = r.dis }
+    else { out.dz = dzScore([solo(c), ...FILL]); out.climb = climbScore([solo(c), ...FILL]); const r = roleStats(c, FILL); out.atk = r.atk; out.tank = r.tank }
     console.log(JSON.stringify(out))
   }
   fs.rmSync(dir, { recursive: true, force: true })
