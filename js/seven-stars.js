@@ -1151,7 +1151,12 @@ const cost10 = b => Math.round(b.cost * 10 * .9)
 // timed banners: { starts, ends } ISO. localStorage s7-festpreview=on shows them early (testing only).
 const BANNERS_ALL = BANNERS.slice()
 const tLive = o => !o.off && (!o.starts || Date.now() >= Date.parse(o.starts) || (() => { try { return localStorage.getItem('s7-festpreview') === 'on' } catch { return false } })()) && (!o.ends || Date.now() < Date.parse(o.ends))
-function syncBanners() { const L = BANNERS_ALL.filter(tLive); if (L.length !== BANNERS.length || L.some((b, i) => b !== BANNERS[i])) BANNERS.splice(0, BANNERS.length, ...L) }
+// DAILY RERUN: one past banner comes back each day (changes at midnight UK), picked in a fixed shuffle
+const pastBanners = () => { const now = Date.now(); return BANNERS_ALL.filter(b => (b.feat || []).length && !b.all && ((b.ends && now >= Date.parse(b.ends)) || (b.off && b.starts && now >= Date.parse(b.starts)))) }
+let RR = null
+function rerunBanner() { const d = Math.floor(Date.now() / 864e5); if (RR && RR.day === d) return RR; const P = pastBanners(); if (!P.length) return null
+  const o = P[(d * 7919) % P.length]; RR = { ...o, id: 'rr-' + o.id, day: d, rerun: 1, off: 0, starts: null, ends: new Date((d + 1) * 864e5).toISOString(), tag: 'DAILY RERUN · ENDS AT MIDNIGHT' }; return RR }
+function syncBanners() { const rr = rerunBanner(), L = [...BANNERS_ALL.filter(tLive), ...(rr ? [rr] : [])]; if (L.length !== BANNERS.length || L.some((b, i) => b !== BANNERS[i])) BANNERS.splice(0, BANNERS.length, ...L) }
 syncBanners()
 const PITY_AT = { X: 150, M: 60, L: 30 }
 const pityTop = b => ['X', 'M', 'L'].find(r => b.rates[r]) || 'L'
