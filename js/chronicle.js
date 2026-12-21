@@ -833,6 +833,62 @@ CHRONICLES.push({
   },
   trueEnding: { id: 'true', name: 'NOBODY GOT COAL', text: 'Not one fighter fell. Even Frieza finds a small present on his doorstep. He destroys it, but he was smiling.', reward: { coins: 20000, premium: 3 } },
 })
+CHRONICLES.push({
+  id: 'saiyan_moon', s7: true, anime: 'DBZ', era: 'SAIYAN SAGA · THE PRINCE ARRIVES', name: 'FULL MOON', title: 'THE PRINCE’S TAIL', hero: 'nx_vegeta_saiyan', villain: 'nx_great_ape_vegeta', col: '#ff3a4a', col2: '#6a8cff', arena: 'saiyan',
+  canon: 'Vegeta lands on Earth, loses Nappa, and makes an artificial moon to become a Great Ape. Yajirobe cuts his tail and a broken Vegeta crawls back to his pod.',
+  nodes: {
+    start: { type: 'choice', title: 'THE WASTELAND',
+      scene: [
+        ['Narrator', 'Two pods crater the wasteland. The Saiyan prince has come for the Dragon Balls, and nothing on Earth can read his power level.'],
+        ['nx_vegeta_saiyan', 'Nappa, the Saibamen. Let’s see what this planet’s heroes are worth.'],
+        ['nx_nappa', 'Hah! They’ll be lucky to last a minute, Vegeta.'],
+        ['nx_piccolo_saiyan', 'Goku is still hours away. We hold this ground, or there won’t be a planet for him to come back to.'],
+        ['Narrator', 'Your team steps out of the rift between the Saiyans and the Z Fighters.'],
+        ['nx_vegeta_saiyan', 'More of you? Good. I was starting to get bored.'],
+      ],
+      choices: [
+        { id: 'hold', tag: 'CANON+', label: 'HOLD THE LINE', desc: 'Fight the invasion the way it happened. Survive the Saibamen and Nappa, then face the prince, and whatever the moon makes of him.', next: 'a1', art: 'nx_piccolo_saiyan' },
+        { id: 'tail', tag: 'COUNTDOWN', label: 'CUT THE TAIL', desc: 'Get to Vegeta before he throws his Power Ball into the sky. The clock never stops.', next: 'b1', art: 'nx_vegeta_saiyan' },
+        { id: 'moon', tag: 'HARDEST', label: 'UNDER THE FULL MOON', desc: 'Let him transform. Fight the Great Ape at full strength, with the prince’s pride behind every hit.', next: 'c1', art: 'nx_great_ape_vegeta' },
+      ] },
+    // ---- PATH A: Hold the line ----
+    a1: { type: 'fight', name: 'THE SAIBAMEN', enemy: ['nx_saibamen', 'nx_nappa', 'nx_saibamen'], hp: 1.8, atk: 1.3,
+      brief: ['Saibamen grab and self-destruct. Clear them fast before Nappa joins in.'],
+      scene: [['nx_nappa', 'Plant ’em, Vegeta! Let the little guys have some fun first!'], ['nx_piccolo_saiyan', 'Don’t let them get close. Ask Yamcha how that goes.']],
+      next: 'a_ally' },
+    a_ally: { type: 'choice', title: 'GOKU ARRIVES',
+      scene: [['Narrator', 'A golden cloud cuts across the sky. Goku lands, and Nappa’s grin slips for the first time.'], ['nx_goku_saiyan', 'Sorry I’m late. I’ll take it from here. You guys rest.'], ['nx_vegeta_saiyan', 'Kakarot. So the low-class warrior finally shows up.'], ['Narrator', 'Choose how the Z Fighters help before the prince steps in.']],
+      choices: [
+        { id: 'kaioken', tag: 'OFFENSE', label: 'KAIOKEN TIMES THREE', desc: 'Goku pushes past his limit beside you. Your whole team deals +20% damage.', next: 'a2', youRules: { dmg: 20 }, art: 'nx_goku_saiyan' },
+        { id: 'mentor', tag: 'DEFENSE', label: 'PICCOLO’S SACRIFICE', desc: 'Piccolo takes the blast meant for you. Your team takes 18% less damage.', next: 'a2', youRules: { dr: 18 }, art: 'nx_piccolo_saiyan' },
+        { id: 'genki', tag: 'BURST', label: 'SPIRIT BOMB READY', desc: 'The planet lends its energy. Start with 60% Ultimate gauge and +15% Special damage.', next: 'a2', youRules: { spec: 15, ultStart: 60 }, art: 'nx_gohan_kid' },
+      ] },
+    a2: { type: 'fight', name: 'THE PRINCE OF ALL SAIYANS', enemy: ['nx_vegeta_saiyan', 'nx_great_ape_vegeta', 'nx_nappa'], hp: 0.85, atk: 1.65, turnLimit: 16, limitText: 'THE MOON NEVER SETS', fury: 1, final: 1,
+      brief: ['Vegeta, then the Great Ape, then whatever is left of Nappa. Beat them in 16 turns.', 'When your first fighter falls, your team gets Saiyan Fury: +25% damage and no colour disadvantage.'],
+      scene: [['nx_vegeta_saiyan', 'Look up. I don’t need your moon. I make my own.'], ['Narrator', 'A ball of light rises over the wasteland. His eyes go red.']],
+      next: 'end_hold' },
+    // ---- PATH B: Cut the tail ----
+    b1: { type: 'fight', name: 'NAPPA’S WALL', enemy: ['nx_nappa', 'nx_saibamen'], hp: 1.4, atk: 1.4, turnLimit: 10, limitText: 'THE POWER BALL RISES',
+      brief: ['Break through Nappa in 10 turns, before Vegeta charges his Power Ball.'],
+      scene: [['nx_nappa', 'You wanna get to Vegeta? You gotta go through me first!']],
+      next: 'b2' },
+    b2: { type: 'fight', name: 'THE TAIL', enemy: ['nx_vegeta_saiyan', 'nx_nappa'], hp: 1.15, atk: 1.6, turnLimit: 12, limitText: 'THE MOON IS UP', encounter: 'second-phase', final: 1,
+      brief: ['The prince himself. You have 12 turns before the Power Ball goes up.', 'When you first beat Vegeta he comes back at 35% HP with a full Ultimate gauge.'],
+      scene: [['nx_vegeta_saiyan', 'You think you can touch my tail? I’ll tear yours off first.'], ['Narrator', 'Yajirobe is hiding behind a rock with a sword. He just needs one opening.']],
+      next: 'end_tail' },
+    // ---- PATH C: Under the full moon ----
+    c1: { type: 'fight', name: 'GREAT APE', enemy: ['nx_great_ape_vegeta', 'nx_vegeta_saiyan'], hp: 1.3, atk: 1.75, turnLimit: 14, limitText: 'EARTH IS CRUSHED', final: 1,
+      brief: ['The Great Ape at full strength, with the prince’s pride behind it. No allies and no buffs.', 'Earth falls after 14 turns.'],
+      scene: [['nx_great_ape_vegeta', 'HAHAHA! Run, insects! Run while you still can!'], ['Narrator', 'Each step shakes the wasteland. There is no tail to cut tonight.']],
+      next: 'end_moon' },
+    // ---- ENDINGS ----
+    end_hold: { type: 'ending', id: 'hold', name: 'THE PRINCE RETREATS', text: 'The Great Ape falls. Vegeta crawls to his pod, swearing he will be back stronger. Goku lets him go, and nobody understands why yet.', reward: { coins: 40000, premium: 2, card: 'nx_piccolo_saiyan' } },
+    end_tail: { type: 'ending', id: 'tail', name: 'NO MOON TONIGHT', text: 'The Power Ball never leaves his hand. Yajirobe’s sword finds the tail, and the prince is just a prince. He has never been this angry.', reward: { coins: 45000, premium: 2, card: 'nx_nappa' } },
+    end_moon: { type: 'ending', id: 'moon', name: 'GIANT SLAYERS', text: 'You beat the Great Ape on its own terms. Vegeta shrinks back down in the crater, breathing hard, and for once he has nothing to say.', reward: { coins: 50000, premium: 3, card: 'nx_gohan_kid' } },
+  },
+  // clear any FINAL fight without losing a fighter
+  trueEnding: { id: 'true', name: 'THE TAIL NEVER FELL', text: 'Not one fighter fell. In this timeline nobody ever cut his tail, and the prince learned to change at will. Under any moon, on any planet.', reward: { premium: 3, card: 'nx_vegeta_ape_whatif' } },
+})
 export const BOSS_AB = {
   deathball: { name: 'DEATH BALL', warn: '⚠ DEATH BALL INCOMING · GUARD!' },
   tbb: { name: 'TAILED BEAST BOMB', warn: '⚠ TAILED BEAST BOMB · BENCH TARGETED!' },

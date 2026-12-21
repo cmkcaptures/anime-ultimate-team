@@ -1,15 +1,15 @@
 // SEVEN STARS UI (Dragon Ball-only game at /next/). Deep Space treatment: dark navy, glow pools,
 // glass chamfered panels, cards shown as cards. Installed by app.js when window.AUT_NEXT is set.
 import { thumbURL } from './cardkit.js?v=s7b8bbb'
-import { GEAR_BASES, TIERS as GEAR_TIERS, gearIcon } from './gear.js?v=s7g3bbb'
+import { GEAR_BASES, TIERS as GEAR_TIERS, gearIcon } from './gear.js?v=s7g4'
 import { gearFrameURL, GEAR_CLIP } from './gear-frame.js?v=claude-unique-1'
 import { playTrailer } from './trailer-p2.js?v=t2'
 import { playTrailer as playTrailer3 } from './trailer-p3.js?v=t1'
 import { topPage, topLive } from './top-mode.js?v=tp3'
 import { superCut } from './super-fx.js?v=s7sig16'
-import { CHRONICLES, chronById, ENDING_COUNT, BOSS_AB } from './chronicle.js?v=s7ch4bbbb'
+import { CHRONICLES, chronById, ENDING_COUNT, BOSS_AB } from './chronicle.js?v=s7ch5'
 import { S7_ARCS as S7_ARCS_ALL, arcProgress, clearChapter, evLive } from './s7-arcs.js?v=a3p3'
-import { S7_SAGAS, stageId, storyProgress, clearStage, sagaCleared, sagaOpen, stageOpen } from './s7-story.js?v=s7c4bbbb'
+import { S7_SAGAS, stageId, storyProgress, clearStage, sagaCleared, sagaOpen, stageOpen } from './s7-story.js?v=s7c5'
 
 let X = null
 const SV = (d) => '<svg class="ss-ic" viewBox="0 0 48 48" aria-hidden="true">' + d + '</svg>'
@@ -829,8 +829,8 @@ function startStage(saga, st) {
   if (team.length < 3) { X.toast('Pick three fighters in your squad first'); return }
   if (X.tutorial && X.seenTutorial && !X.seenTutorial()) return X.tutorial(() => startStage(saga, st))
   rememberSquad('story')
-  X.startBattle({
-    s7: true, s7arena: saga.arena || saga.id, s7first: !storyProgress()[stageId(saga, st)], s7reward: st.reward || null, s7boss: !!st.boss, mode: 'quick', id: 's7-' + saga.id + '-' + st.n, label: saga.name,
+  const go = () => X.startBattle({
+    s7: true, s7arena: saga.arena || saga.id, s7first: !storyProgress()[stageId(saga, st)], s7reward: st.reward || null, s7gear: st.gear || null, s7boss: !!st.boss, mode: 'quick', id: 's7-' + saga.id + '-' + st.n, label: saga.name,
     name: st.n + '. ' + st.name, level: 3, boost: 1,
     n: st.floor, pveFloor: st.floor, hp: st.hp, atk: st.atk,
     rules: st.ult ? { ultStart: st.ult } : undefined,
@@ -838,6 +838,7 @@ function startStage(saga, st) {
     // close() routes to the Story screen before this runs, so re-render to show the unlock
     afterWin: () => { clearStage(stageId(saga, st)); X.toast(st.name + ' cleared', 'ok'); X.go('story') },
   })
+  st.scene ? arcScene(st.scene, go) : go()
 }
 // ---------------- STORY ARCS ----------------
 let ARC = null
@@ -1117,6 +1118,7 @@ const BANNERS = [
   { id: 'p2t', starts: '2026-12-20T00:00:00Z', ends: '2026-12-24T18:00:00Z', pack: 'premium', name: 'SEVEN STARS FESTIVAL', tag: 'FESTIVAL · PART 2 · STEP-UP', sub: 'SUPREME SSJ4 Goku (Daima) (1%) · Legendary Gomah & SSJ3 Vegeta (Daima) · Super Panzy · 5th multi = Legendary, 10th = SSJ4 Goku', cost: 7500, rates: { X: 1, R: 64, L: 30, M: 5 }, col: '#ff3b3b', guarantee: true, stepup: true, feat: ['nx_goku_ssj4_daima', 'nx_gomah', 'nx_vegeta_ssj3_daima', 'nx_panzy'], featRate: 60 },
   { id: 'p3a', starts: '2026-12-20T00:00:00Z', ends: '2027-01-01T18:00:00Z', pack: 'premium', name: 'SEVEN STARS FESTIVAL', tag: 'FESTIVAL · PART 3 · DUAL BANNER A', sub: 'SUPREME Gogeta Blue (1%) · Legendary Full Power Broly · Super Gamma 1 & 2 · 5th multi = Legendary, 10th = Gogeta Blue', cost: 7500, rates: { X: 1, R: 64, L: 30, M: 5 }, col: '#2fb8ff', guarantee: true, stepup: true, feat: ['nx_gogeta_blue', 'nx_broly_fp', 'nx_gamma'], featRate: 60, dual: 'p3b' },
   { id: 'p3b', starts: '2026-12-20T00:00:00Z', ends: '2027-01-01T18:00:00Z', pack: 'premium', name: 'SEVEN STARS FESTIVAL', tag: 'FESTIVAL · PART 3 · DUAL BANNER B', sub: 'SUPREME Beast Gohan (1%) · Legendary Orange Piccolo · Super Cell Max · 5th multi = Legendary, 10th = Beast Gohan', cost: 7500, rates: { X: 1, R: 64, L: 30, M: 5 }, col: '#b07cff', guarantee: true, stepup: true, feat: ['nx_gohan_beast', 'nx_piccolo_orange', 'nx_cell_max'], featRate: 60, dual: 'p3a' },
+  { id: 'g3c', starts: '2026-12-21T00:00:00Z', pack: 'premium', name: 'EMPEROR OF THE COLD', tag: 'PART 2 · NEW ERA', sub: 'Legendary Final Form Cooler (rate up) · Super Thouser · 5th multi = Cooler', cost: 5000, rates: { R: 64, L: 30, M: 6 }, col: '#ffd23a', guarantee: true, stepup: true, feat: ['nx_cooler_ff', 'nx_thouser'], featRate: 60 },
   { id: 'p2s', ends: '2027-01-02T00:00:00Z', pack: 'premium', name: 'HOME FOR THE HOLIDAYS', tag: 'FAMILY BANNER', sub: "Super Goku's Family · the Son family together at last", cost: 5000, rates: { R: 70, L: 30 }, col: '#ff6a3a', feat: ['nx_goku_family'], featRate: 60 },
   { id: 'p2r', off: 1, starts: '2026-12-21T18:00:00Z', pack: 'premium', name: 'TOURNAMENT OF DESTROYERS', tag: 'UNIVERSE 6 BANNER', sub: 'Super Vados & Champa + Super Max Power Roshi', cost: 5000, rates: { R: 70, L: 30 }, col: '#4fe08a', feat: ['nx_vados', 'nx_champa', 'nx_roshi_max'], featRate: 60 },
   { id: 'p2q', off: 1, starts: '2026-12-14T18:00:00Z', pack: 'premium', name: 'LIMIT BREAKER', tag: 'DUAL BANNER · NEW', sub: 'Legendary SSB Kaioken ×20 Goku + Super Golden Frieza (Return From Hell)', cost: 7500, rates: { R: 65, L: 30, M: 5 }, col: '#c04aff', guarantee: true, feat: ['nx_goku_ssb_kaioken', 'nx_frieza_golden_hell'], featRate: 50 },

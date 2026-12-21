@@ -63,6 +63,18 @@ export const S7_SAGAS = [
       { n: 6, name: "Resurrection 'F'", floor: 18, hp: 0.62, atk: 1.75, ult: 50, boss: true, reward: "nx_golden_frieza", team: ["nx_golden_frieza", "nx_vegeta_ssjb", "nx_goku_ssjb"] },
     ],
   },
+  {
+    // Part 2 · Frieza's Revenge (Trunks arc). Stage scenes play before the fight. Final boss recruits Mecha Frieza + Future Bond gear.
+    id: 'revenge', arena: 'frieza', name: "FRIEZA'S REVENGE", sub: "Rebuilt, and back for Earth",
+    stages: [
+      { n: 1, name: "A Ship Over Earth", floor: 18, hp: 0.7, atk: 1.8, team: ["nx_frieza_final", "nx_ginyu_force", "nx_zarbon"],
+        scene: [["Narrator", "A year after Namek, a ship drops out of the sky over a desert. Half of Frieza is metal now."], ["nx_mecha_frieza", "Goku is not here? Then I'll start with his friends. Kill everyone you see.", "FRIEZA"], ["Narrator", "His soldiers pour down the ramp, straight at your team."]] },
+      { n: 2, name: "The Boy With the Sword", floor: 19, hp: 0.4, atk: 1.85, team: ["nx_mecha_frieza", "nx_frieza_final", "nx_ginyu_force"],
+        scene: [["nx_trunks_ssj", "I'll take it from here. I came a long way to do this.", "TRUNKS"], ["Narrator", "One swing of his sword and Frieza falls apart. Then the pieces start to move."], ["nx_mecha_frieza", "Did you really think a little thing like death would stop me? My body is a machine now. It just gets back up.", "FRIEZA"]] },
+      { n: 3, name: "Cyborg Emperor", floor: 20, hp: 0.48, atk: 1.9, ult: 50, boss: true, reward: "nx_mecha_frieza", gear: "u_future_bond", team: ["nx_mecha_frieza", "nx_frieza_100", "nx_frieza_final"],
+        scene: [["Narrator", "Twist: Trunks did not come back for Frieza. He came back for what happens next, and he is too hurt to finish it."], ["nx_trunks_ssj", "Take this. Gohan gave it to me, before the androids took my world. He'd want it used.", "TRUNKS"], ["nx_mecha_frieza", "A sword and a cape? I've been rebuilt from scrap. I can do it as many times as I need to.", "FRIEZA"]] },
+    ],
+  },
 ]
 
 export const S7_STORY_KEY = 'aut-next-story-v1'

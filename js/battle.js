@@ -1,6 +1,6 @@
-import { S7, isTurnPve, installTurnSide, canTurnSwitch, turnSwitchLeaving, beginTurnSide, damageTurnGauge, fixedTurnHand, s7PlayedCard, preserveRunHp, baselineTurnEnemies, choosePveLineup } from './pve-turns.js?v=ki13xbbbbbbb'
+import { S7, isTurnPve, installTurnSide, canTurnSwitch, turnSwitchLeaving, beginTurnSide, damageTurnGauge, fixedTurnHand, s7PlayedCard, preserveRunHp, baselineTurnEnemies, choosePveLineup } from './pve-turns.js?v=ki13xc'
 import { batchTax, batchDefense, batchTag, batchSpecial, batchUltimate, rewriteLethalHit, batchSupportSpecial } from './first-batch.js?v=balance-pass-1'
-import { chroniclePage } from './chronicle-ui.js?v=s7ch3bb'
+import { chroniclePage } from './chronicle-ui.js?v=s7ch3c'
 import { superCut, hasSuper } from './super-fx.js?v=s7sig16'
 import { ultraCut, victoryPose, teamCut } from './ult-fx.js?v=claude-ta-2'
 import { CRUCIBLE_STAGES, CRUCIBLE_ITEMS, crucibleReward, crucibleRewardText } from './crucible.js?v=claude-gshard'
@@ -282,12 +282,15 @@ function s7addBuff(f, x, note) { (f.s7b = f.s7b || []).push(x); if (note) pasNot
 // Support kits: a living Support on your team (active or on the bench) lifts the other fighters that share its tags
 function s7sup(f, side, key) { if (!side) return 0; let n = 0; for (const g of side.team) { if (g === f || g.ko) continue; const u = PE(g).s7k?.support; if (u && u[key] && (!u.tags || (f.card.cat || []).some(c => u.tags.includes(c)))) n += u[key] } return n }
 function s7kOff(att, A, kind) {
-  const k = PE(att).s7k; if (!k) return s7buf(att, 'dmg') + s7sup(att, A, 'dmg')
+  const k = PE(att).s7k; if (!k) return s7buf(att, 'dmg') + s7sup(att, A, 'dmg') + (PE(att).fbLast && att.hp < att.max * .5 ? 20 : 0)
   let m = s7buf(att, 'dmg') + s7sup(att, A, 'dmg') + (s7team(att, A)?.dmg || 0) + (att.s7ramp || 0)
   if (att.s7dodgeBonus) { m += att.s7dodgeBonus; att.s7dodgeBonus = 0 }
   m += att.s7dgStack || 0
   if (k.partner && A && A.team.some(g => g !== att && g.card.id === k.partner.id)) m += k.partner.dmg || 0
-  if (k.gauge) { if (att.s7g == null) att.s7g = k.gauge.start || 0; m += Math.min(100, att.s7g) * (k.gauge.per || .5) }
+  if (k.gauge) { if (att.s7g == null) att.s7g = k.gauge.start || 0; m += Math.min(100, att.s7g) * (k.gauge.per ?? .5) }
+  if (k.takenStack) m += Math.min(k.takenStack.max || 40, (k.takenStack.per || 4) * (att.s7taken || 0))
+  const tf = k.turnFirst; if (tf && A && (A.pveTurns || 0) >= (tf.from || 3) && att.s7tfT !== (A.pveTurns || 0)) m += tf.dmg || 0
+  if (PE(att).fbLast && att.hp < att.max * .5) m += 20
   if (k.rot && A) { const ph = (A.pveTurns || 0) % 3; if (ph === 0 && kind === 'strike') m += k.rot; if (ph === 1 && kind === 'blast') m += k.rot }
   if (k.x10 && kind === 'special' && !att.s7x10Done && (att.s7hits || 0) >= (k.x10.at || 10)) { att.s7x10Done = 1; m += 100; pasNote(att, k.x10.name || '10X') }
   const sk = k.onHit?.stack ? k.onHit : k.onLand?.stack ? k.onLand : null
@@ -303,7 +306,7 @@ function s7kDef(def, D, att, kind, baseDR = 0) {
   const rd = k.rot && D && (D.pveTurns || 0) % 3 === 2 ? k.rot : 0
   const sup = s7buf(def, 'taken') + (k.spWeak && kind === 'special' ? k.spWeak : 0)
   const pr = (k.partner && D && D.team.some(g => g !== def && g.card.id === k.partner.id) ? k.partner.dr || 0 : 0) + (k.drRamp ? Math.min(k.drRamp.max || 40, (k.drRamp.per || 4) * (def.s7on || 0)) : 0)
-  const sp = s7sup(def, D, 'dr')
+  const sp = s7sup(def, D, 'dr') + (k.gauge?.dr ? Math.min(100, def.s7g || 0) * k.gauge.dr : 0) - (k.tire && (def.s7on || 0) > (k.tire.after || 6) ? k.tire.taken || 15 : 0)
   const X = def.card?.r === 'X'
   let tot = baseDR + kitDR + sp + bl + rd + pr - sup
   if (tot > 0 && (att.card?.cat || []).includes('Powerful Opponent')) tot *= X ? .9 : .75
@@ -320,16 +323,24 @@ function s7kAfterHit(att, def, A, D, r, kind) {
   if (ka && r.dmg > 0 && !att.ko) { // attacker-side: heal on landing a hit, Special life-steal
     const l = ka.onLand; if (l && (!l.kind || l.kind === kind)) { if (l.stack) att.s7hits = (att.s7hits || 0) + 1; if (l.heal) att.hp = Math.min(att.max, att.hp + Math.round(att.max * l.heal / 100)); if (A && l.ki) s7capKi(att, A, 's7lk', l.kiCap || 1, l.ki) }
     if (ka.spLeech && kind === 'special') att.hp = Math.min(att.max, att.hp + Math.round(r.dmg * ka.spLeech / 100))
-    const hx = ka.hex; if (hx && !att.s7hexDone && D && !def.ko) { att.s7hexDone = 1; D.ki = Math.max(0, D.ki - (hx.ki || 2)); if (def.s7b) for (const b of def.s7b) { if (b.dmg > 0) b.dmg = Math.round(b.dmg / 2); if (b.dr > 0) b.dr = Math.round(b.dr / 2) } pasNote(att, hx.name || 'DECREE') }
+    const hx = ka.hex; if (hx && !att.s7hexDone && D && !def.ko) { att.s7hexDone = 1; D.ki = Math.max(0, D.ki - (hx.ki ?? 2)); if (def.s7b) for (const b of def.s7b) { if (b.dmg > 0) b.dmg = Math.round(b.dmg / 2); if (b.dr > 0) b.dr = Math.round(b.dr / 2) } pasNote(att, hx.name || 'DECREE') }
     const se = ka.seal; if (se && D && D.ki > 0 && !def.ko && rnd(A || D) * 100 < (se.pct || 30) * ((def.card.cat || []).includes('Powerful Opponent') ? (se.poMult || 1) : 1)) { D.ki = Math.max(0, D.ki - (se.ki || 2)); pasNote(att, se.name || 'SEALED') }
     const dl = ka.drainLand; if (dl && D && D.ki > 0) { const turn = A?.pveTurns || 0; if (att.s7dlT !== turn) { att.s7dlT = turn; att.s7dl = 0 } if (att.s7dl < (dl.cap || 1)) { att.s7dl++; D.ki = Math.max(0, D.ki - (dl.ki || 1)); pasNote(att, (dl.name || 'KI DRAIN') + ' · -' + (dl.ki || 1) + ' KI') } }
     const sh = ka.shred; if (sh && !def.ko) { def.s7shN = def.s7shN || 0; if (def.s7shN < (sh.max || 4)) { def.s7shN++; s7addBuff(def, { taken: sh.pct || 5, t: 99 }); pasNote(att, (sh.name || 'SHRED') + ' · -' + def.s7shN * (sh.pct || 5) + '% DR') } }
-    const kk = ka.onKill; if (kk && def.ko) { att.s7ramp = Math.min(kk.max || 30, (att.s7ramp || 0) + (kk.dmg || 15)); pasNote(att, (kk.name || 'ON A ROLL') + ' · +' + att.s7ramp + '%') }
+    const kk = ka.onKill; if (kk && def.ko) { if (kk.heal) att.hp = Math.min(att.max, att.hp + Math.round(att.max * kk.heal / 100)); att.s7ramp = Math.min(kk.max || 30, (att.s7ramp || 0) + (kk.dmg || 15)); pasNote(att, (kk.name || 'ON A ROLL') + ' · +' + att.s7ramp + '%') }
     const dh = ka.firstDouble; if (dh && !att.s7dhDone && !def.ko) { att.s7dhDone = 1; const x = Math.round(r.dmg * (dh.pct || 100) / 100); def.hp = Math.max(1, def.hp - x); att.dealt = (att.dealt || 0) + x; pasNote(att, (dh.name || 'DOUBLE HIT') + ' · ' + x.toLocaleString()) }
-    const fu = ka.followUp; if (fu && (!fu.kind || fu.kind === kind) && !def.ko) { const x = Math.round(r.dmg * fu.pct / 100); def.hp = Math.max(1, def.hp - x); att.dealt = (att.dealt || 0) + x; pasNote(att, (fu.name || 'FOLLOW-UP') + ' · ' + x.toLocaleString()) }
+    const fu = ka.followUp; if (fu && (!fu.kind || fu.kind === kind) && !def.ko) { const x = Math.round(r.dmg * (fu.pct + (PE(att).fbFollow || 0)) / 100); def.hp = Math.max(1, def.hp - x); att.dealt = (att.dealt || 0) + x; pasNote(att, (fu.name || 'FOLLOW-UP') + ' · ' + x.toLocaleString()) }
   }
   const kd = PE(def).s7k
-  if (kd?.gauge?.hit && r.dmg > 0 && !def.ko) def.s7g = Math.min(100, (def.s7g ?? (kd.gauge.start || 0)) + kd.gauge.hit)
+  if (kd?.gauge?.hit && r.dmg > 0 && !def.ko) def.s7g = Math.min(100, (def.s7g ?? (kd.gauge.start || 0)) + ((kind === 'special' || kind === 'ult') && kd.gauge.hitSp ? kd.gauge.hitSp : kd.gauge.hit))
+  if (kd?.takenStack && r.dmg > 0 && !def.ko) def.s7taken = (def.s7taken || 0) + 1
+  if (kd?.gauge?.fullCounter && (def.s7g || 0) >= 100 && r.dmg > 0 && !def.ko && !att.ko && rnd(D || A) * 100 < 35) { const x = Math.round(r.dmg * .7); att.hp = Math.max(1, att.hp - x); def.dealt = (def.dealt || 0) + x; pasNote(def, (kd.gauge.name || 'GAUGE') + ' · COUNTER ' + x.toLocaleString()) }
+  if (ka && r.dmg > 0 && !att.ko && D) { const g = ka.gauge
+    if (A && ka.turnFirst) att.s7tfT = A.pveTurns || 0
+    if (g?.kiBreak && D.ki > 0 && rnd(A || D) * 100 < Math.min(100, att.s7g || 0) * g.kiBreak) { D.ki = Math.max(0, D.ki - 1); pasNote(att, 'KI BREAK') }
+    if (g?.fullStrip && (att.s7g || 0) >= 100 && def.s7b?.length) { const i = def.s7b.findIndex(b => (b.dmg || 0) > 0 || (b.dr || 0) > 0 || (b.taken || 0) < 0 || (b.dodge || 0) > 0); if (i >= 0) { def.s7b.splice(i, 1); pasNote(att, 'BUFF STRIPPED') } }
+    const sn = ka.stun; if (sn && !def.ko && A && def.s7snT !== (A.pveTurns || 0) && rnd(A || D) * 100 < (sn.pct || 25)) { def.s7snT = A.pveTurns || 0; def.frozen = 1; pasNote(att, (sn.name || 'STUNNED')) }
+    const wk = ka.weaken; if (wk && !def.ko && (def.s7wk || 0) < (wk.max || 3) && rnd(A || D) * 100 < (wk.pct || 30)) { def.s7wk = (def.s7wk || 0) + 1; s7addBuff(def, { dmg: -(wk.dmg || 10), t: wk.t || 2 }); pasNote(att, (wk.name || 'WEAKENED') + ' · -' + (wk.dmg || 10) + '% DMG') } }
   if (kd && r.dmg > 0 && !def.ko) {
     if (kd.onBlast && kind === 'blast' && D) s7capKi(def, D, 's7bk', kd.onBlast.kiCap || 1, kd.onBlast.ki || 1)
     const o = kd.onHit; if (o) { if (D && o.ki) s7capKi(def, D, 's7hk', o.kiCap || 1, o.ki); if (o.stack) def.s7hits = (def.s7hits || 0) + 1 }
@@ -491,6 +502,7 @@ function hit(att, def, base, stat, pierce, A, D, kind, ranged = rangedHit(att, k
 function legacyHit(att, def, base, stat, pierce, A, D, kind, ranged = rangedHit(att, kind), mod = {}) {
   const pa = A ? passives(A) : {}, pd = D ? passives(D) : {}, ea = PE(att), ed = ea.antiKit || mod.sever ? {} : PE(def) // Toji: enemy defensive kit is cancelled
   const offensive = ['strike', 'blast', 'special', 'ult'].includes(kind)
+  if (S7 && ea.s7k?.turnFirst && A && (A.pveTurns || 0) >= (ea.s7k.turnFirst.from || 3) && att.s7tfT !== (A.pveTurns || 0)) mod = { ...mod, noDodge: 1 }
   if (S7 && kind === 'special' && ea.s7k) mod = { ...mod, noDodge: mod.noDodge || ea.s7k.spNoDodge || (ea.s7k.x10 && !att.s7x10Done && (att.s7hits || 0) >= (ea.s7k.x10.at || 10)), halfDR: ea.s7k.spHalfDR }
   if (S7 && ea.s7k?.gauge && (att.s7g || 0) >= 100) mod = { ...mod, noDodge: 1 }
   const gtAction = A?.reworkAction
@@ -1024,7 +1036,7 @@ function legacyHit(att, def, base, stat, pierce, A, D, kind, ranged = rangedHit(
       }
       if (ed.jackpot) { def.rage = (def.rage || 0) + ed.jackpot; pasNote(def, 'JACKPOT! FULLY HEALED') } else pasNote(def, 'REVIVED') }
     else if (S7 && !noSurvive && !mod.noRevive && D && D.team.some(g => g !== def && !g.ko && !g.s7guardUsed && PE(g).s7k?.guardian)) { const g = D.team.find(g => g !== def && !g.ko && !g.s7guardUsed && PE(g).s7k?.guardian); g.s7guardUsed = 1; def.hp = 1; g.hp = Math.max(1, Math.round(g.hp / 2)); pasNote(def, PE(g).s7k.guardian.name || 'SAVED') }
-    else if (S7 && !noSurvive && !mod.noRevive && ed.s7k?.survive && !def.s7survUsed) { def.s7survUsed = 1; def.hp = 1; healHP(def, def.max * (ed.s7k.survive.heal || 0) / 100); { const sv = ed.s7k.survive; if (D && sv.ki) D.ki = Math.min(KI_MAX, D.ki + sv.ki); if (sv.dodgeT) s7addBuff(def, { dodge: 100, t: sv.dodgeT }); if (sv.maxRamp) def.s7on = 99 } pasNote(def, ed.s7k.survive.name || 'SURVIVED') }
+    else if (S7 && !noSurvive && !mod.noRevive && ed.s7k?.survive && !def.s7survUsed) { def.s7survUsed = 1; def.hp = 1; healHP(def, def.max * (ed.s7k.survive.heal || 0) / 100); { const sv = ed.s7k.survive; if (D && sv.ki) D.ki = Math.min(KI_MAX, D.ki + sv.ki); if (sv.dodgeT) s7addBuff(def, { dodge: 100, t: sv.dodgeT }); if (sv.dmg) s7addBuff(def, { dmg: sv.dmg, t: sv.t || 3 }); if (sv.maxRamp) def.s7on = 99 } pasNote(def, ed.s7k.survive.name || 'SURVIVED') }
     else {
       def.ko = true; att.kos++
       if (ea.curseWarding && def.curseOwner === att.key && A && D && act(A) === att) {
@@ -1923,6 +1935,16 @@ function ultimate(B, who, choice) {
       if (ev.hits.some(x => x.t.ko)) { const nx = alive(foe).find(t => t !== d); if (nx) H(nx, base * .6, true, { area: true }); me.ki = Math.min(KI_MAX, me.ki + 3) }
       pasNote(a, 'PURIFIED'); return finish()
     }
+    if (sig === 'supernova') { // Final Form Cooler: whole team, can't be dodged; a full Emperor's Wall adds x1.4 and drains 2 Ki
+      const full = (a.s7g || 0) >= 100, x = full ? 1.4 : 1
+      for (const t of alive(foe)) H(t, base * (t === d ? 1.6 : .7) * x, true, { area: t !== d, noDodge: true })
+      if (full) foe.ki = Math.max(0, (foe.ki || 0) - 2); pasNote(a, 'SUPERNOVA' + (full ? ' · FULL WALL · -2 KI' : '')); return finish()
+    }
+    if (sig === 'deathsaucer') { H(d, base * 1.6, true, { noDodge: true }); if (!d.ko) s7addBuff(d, { dmg: -20, t: 2 }); pasNote(a, 'DEATH SAUCER · TARGET -20% DMG'); return finish() }
+    if (sig === 'galickgun7') { H(d, base * 1.7, true, { noDodge: true }); pasNote(a, 'GALICK GUN'); return finish() }
+    if (sig === 'aperoar') { for (const t of alive(foe)) H(t, base * (t === d ? 1.5 : .7), true, { area: t !== d }); foe.ki = Math.max(0, (foe.ki || 0) - 2); pasNote(a, 'GREAT APE ROAR · ENEMY -2 KI'); return finish() }
+    if (sig === 'volley3') { for (let q = 0; q < 3 && !d.ko; q++) H(d, base * .5, false, {}); pasNote(a, 'SQUADRON VOLLEY'); return finish() }
+    if (sig === 'golden2') { H(d, base * 1.8, true, { noDodge: true }); if (!d.ko) s7addBuff(d, { taken: 20, t: 2 }); pasNote(a, 'GOLDEN DEATH BEAM · TARGET -20% DR'); return finish() }
     if (sig === 'godlycombo' || sig === 'finalshine') {
       // Part 2 tags: Goku & Vegeta together. Scales with the Tag Gauge; a full gauge is the combined finisher and resets it
       const gz = Math.min(100, a.s7g || 0) / 100, full = gz >= 1, mult = (sig === 'finalshine' ? 1.7 : 1.6) + .7 * gz
@@ -4426,6 +4448,7 @@ export function startBattle(stage) {
     f.transformed = 1; healHP(f, Math.round(f.max * (full ? .3 : .15)))
     f.pwr = Math.round(f.pwr * k); f.ki = Math.round(f.ki * k); f.def = Math.round(f.def * k); f.burnT = 0; f.frozen = 0
     side.gauge = Math.min(GAUGE_MAX, side.gauge + (full ? 30 : 15)); if (who === 'you') side.skip = 0; side.ki = Math.min(KI_MAX, side.ki + 2)
+    if (full && f.card.form.turns) { f.s7pre = { card: f.card, pe: f.pe, key: f.key }; f.s7formEnd = (side.pveTurns || 0) + f.card.form.turns }
     if (full && f.card.form.pas) { f.pe = { ...f.card.form.pas.e }; f.s7teamOk = undefined
       f.card = { ...f.card, url: f.card.form.url, ver: f.card.form.name, mv: f.card.form.mv, fy: f.card.form.fy ?? f.card.fy, kit: f.card.form.kit || f.card.kit, id: f.card.id + '_form', key: f.card.key + '#form', pas: f.card.form.pas }; f.key = f.card.key }
     else if (full) { const e = { ...(f.pe || {}) }; for (const x of ['dmg', 'dodge', 'dr', 'regen', 'teamHeal', 'spec', 'strikeBoost', 'exec', 'aoeBoost', 'crit', 'ultBoost']) if (typeof e[x] === 'number') e[x] = Math.round(e[x] * 1.5); f.pe = e
@@ -5193,7 +5216,7 @@ export function startBattle(stage) {
     }
     const recordDraft = () => X.act('draftResult', { id: stage.draft.id, round: stage.draft.round, won,
       hp: preserveRunHp(B.you, stage.draft.hp) })
-    const r = stage.s7 ? await X.act('s7result', { won, first: !!stage.s7first, boss: !!stage.s7boss, reward: stage.s7reward || undefined, team: B.you.team.map(f => f.card && f.card.key).filter(Boolean) }) : stage.chronicle ? await X.act('chronResult', { ...stage.chronicle, won, lost: B.you.team.filter(f => f.ko).length }) : stage.draft ? await recordDraft() : (stage.rivalry || stage.rival) ? await X.act('rivalryResult', { mode: stage.id, rival: stage.rival, won, mastered: B.rivalMastered, survived: B.hakaiSurvived, explosion: B.finalExplosionKO }) : stage.war ? await recordWar() : stage.pvp ? await X.act('pvp', { won, name: stage.name, uid: stage.uid }) : await X.act('battle', stage.mode ? { mode: stage.mode, id: stage.id, won, dmg: B.you.team.reduce((n, f) => n + f.dealt, 0), ko: B.you.team.filter(f => f.ko).length, turns: B.turn, rescued: stage.chapterRule === 'rescue' ? rescueCards().map((card, i) => B.you.team.some(f => f.key === card.key && !f.ko) ? RESCUE_NAMES[i] : null).filter(Boolean) : undefined } : { stage: stage.n, won })
+    const r = stage.s7 ? await X.act('s7result', { won, first: !!stage.s7first, boss: !!stage.s7boss, reward: stage.s7reward || undefined, gear: stage.s7gear || undefined, team: B.you.team.map(f => f.card && f.card.key).filter(Boolean) }) : stage.chronicle ? await X.act('chronResult', { ...stage.chronicle, won, lost: B.you.team.filter(f => f.ko).length }) : stage.draft ? await recordDraft() : (stage.rivalry || stage.rival) ? await X.act('rivalryResult', { mode: stage.id, rival: stage.rival, won, mastered: B.rivalMastered, survived: B.hakaiSurvived, explosion: B.finalExplosionKO }) : stage.war ? await recordWar() : stage.pvp ? await X.act('pvp', { won, name: stage.name, uid: stage.uid }) : await X.act('battle', stage.mode ? { mode: stage.mode, id: stage.id, won, dmg: B.you.team.reduce((n, f) => n + f.dealt, 0), ko: B.you.team.filter(f => f.ko).length, turns: B.turn, rescued: stage.chapterRule === 'rescue' ? rescueCards().map((card, i) => B.you.team.some(f => f.key === card.key && !f.ko) ? RESCUE_NAMES[i] : null).filter(Boolean) : undefined } : { stage: stage.n, won })
     if (stage.mode === 'raid' && r && r.raidTotal != null && X.raidPost) { try { await X.raidPost(stage.raidId, r.raidTotal); RAIDCACHE.at = 0 } catch (e) { console.warn('raid post failed', e) } }
     sfx(stage.boss ? 'claim' : won ? 'win' : 'lose')
     const dealt = B.you.team.reduce((n, f) => n + f.dealt, 0), kos = B.you.team.reduce((n, f) => n + f.kos, 0)

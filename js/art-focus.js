@@ -2,7 +2,7 @@
 // Any element showing card art with background-size/object-fit "cover" gets its crop moved so the
 // face (from face-map.js) sits ~40% down the box instead of the art being centred and the head cut off.
 // Elements can opt out with data-nofocus. Cheap: one MutationObserver, work batched per frame.
-import { FACES } from './face-map.js?v=f3'
+import { FACES } from './face-map.js?v=f4'
 const keyOf = u => { const m = /([^/\\'"()]+?)\.(webp|png|jpe?g)/i.exec(u || ''); return m ? m[1] : null }
 const pending = new Set(); let raf = 0
 function fit(el) {

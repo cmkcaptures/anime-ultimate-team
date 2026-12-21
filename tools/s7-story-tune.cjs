@@ -57,6 +57,7 @@ const fs = require('fs'), path = require('path'), os = require('os')
     cell: ['nx_vegeta_namek', 'nx_goku_saiyan', 'nx_gohan_cape'],
     buu: ['nx_gohan_ssj2', 'nx_goku_ssj_rage', 'nx_great_ape_vegeta'],
     super: ['nx_gohan_ssj2', 'nx_goku_vegeta_buu', 'nx_goku_ssj_rage'],
+    revenge: ['nx_goku_ssjb', 'nx_vegeta_ssjb', 'nx_golden_frieza'],
   }
   const ONLY = process.argv[2] // optional saga id, e.g. node tools/s7-story-tune.cjs super
   const out = []

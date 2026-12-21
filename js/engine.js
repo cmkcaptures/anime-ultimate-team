@@ -1,8 +1,8 @@
 import { PATCH_VERSION, S7_PATCH_VERSION } from './patch-notes.js?v=s7pn7'
 import { LV_MAX, lvNeed, trainingQuote } from './training.js?v=1'
 import { CRUCIBLE_STAGES, CRUCIBLE_ITEM_CAP, crucibleReward } from './crucible.js?v=claude-gshard'
-import { chronById, CHRONICLES } from './chronicle.js?v=s7ch4bbbb'
-import { GEAR_BASES, TIERS as GEAR_TIERS, SLOT_TIER, rollGear, rollSub, gearReqOk, GEAR_REQ, S7_GEAR } from './gear.js?v=s7g3bbb'
+import { chronById, CHRONICLES } from './chronicle.js?v=s7ch5'
+import { GEAR_BASES, TIERS as GEAR_TIERS, SLOT_TIER, rollGear, rollSub, gearReqOk, GEAR_REQ, S7_GEAR } from './gear.js?v=s7g4'
 import { NEW_GEN_ZONES } from './new-gen-zones.js?v=top1'
 import { draftWeek, draftOffers, createDraft, pickDraftCard, draftEnemyTeam, finishDraftRound, DRAFT_REWARDS } from './draft-gauntlet.js?v=1'
 import { deadZoneReward, deadZoneCleared } from './deadzone-rewards.js?v=u6dz1'
@@ -1110,6 +1110,17 @@ const S7_DEADZONES = [{ id: 's7dz1', name: 'Nightmare Sagas', sub: 'Dead Zone ·
   { n: 4, name: 'Jiren’s Last Stand', boss: 'nx_jiren_lb', final: true, enemy: ['nx_jiren_lb'], hp: 1.75, atk: 1.8,
     rules: [['Strongest Mortal', 'Enemies take 25% less damage', { dr: 25 }], ['Power Impact', 'Enemy Strikes pierce Guard', { pierceStrike: 1 }], ['I Will Not Lose', 'Enemies survive their first KO', { endure: 1 }]],
     weak: ['Final Three', 'Saiyans', 'Frieza Force', 'Androids'], weakB: 70, resist: 35, tip: 'One against three. The Final Three hit him hardest - Goku, Frieza and 17 together.', reward: { coins: 150000 } },
+] }, { id: 's7dz8', name: "Cooler's Revenge", sub: 'Dead Zone · Part 2 · Very Hard', opens: '2026-12-21T00:00:00Z', stages: [
+  // Part 2. Cooler's squadron first, then the Emperor himself. Tuned very hard on purpose (he asked for it).
+  { n: 1, name: 'Armored Squadron', boss: 'nx_thouser', enemy: ['nx_thouser', 'nx_frieza_final'], hp: 18, atk: 2.1,
+    rules: [['Squadron Formation', 'Enemies take 20% less damage', { dr: 20 }], ['Cover Fire', 'Enemies dodge 12% of attacks', { dodge: 12 }]],
+    weak: ['Movie Heroes', 'Saiyans'], weakB: 60, resist: 35, tip: 'Thouser stuns. Take him out before he locks your best fighter down.', reward: { coins: 100000 } },
+  { n: 2, name: 'Brother of Frieza', boss: 'nx_cooler', enemy: ['nx_cooler', 'nx_thouser'], hp: 11, atk: 2.2,
+    rules: [['Emperor Lineage', 'Enemies take 25% less damage', { dr: 25 }], ['Cold Fury', 'Enemies get +8% damage every turn (up to +48%)', { ramp: 8, rampMax: 48 }]],
+    weak: ['Movie Heroes', 'Saiyans', 'Son Family'], weakB: 60, resist: 35, tip: 'He hits harder every turn. Kill Thouser fast, then burst Cooler.', reward: { coins: 130000 } },
+  { n: 3, name: 'Final Form Cooler', boss: 'nx_cooler_ff', final: true, enemy: ['nx_cooler_ff'], hp: 1.4, atk: 2.25,
+    rules: [["Emperor's Wall", 'Enemies take 30% less damage', { dr: 30 }], ['Supernova Rising', 'Enemies get +10% damage every turn (up to +60%)', { ramp: 10, rampMax: 60 }], ['Not My Brother', 'Enemies survive their first KO', { endure: 1 }], ['Armour Plating', 'Enemies heal 3% a turn', { regen: 3 }]],
+    weak: ['Movie Heroes', 'Saiyans', 'Son Family'], weakB: 65, resist: 35, tip: 'His gauge fills every time you hit him. Fewer, bigger hits. At a full gauge he counters and strips your buffs.', reward: { coins: 200000, premium: 3 } },
 ] }]
 const dzOpen = z => !z.opens || Date.now() >= Date.parse(z.opens) || (typeof localStorage !== 'undefined' && (() => { try { return localStorage.getItem('s7-festpreview') === 'on' } catch { return false } })())
 const dzList = () => NEXT ? S7_DEADZONES.filter(dzOpen) : DEADZONES
@@ -1915,6 +1926,7 @@ function act(a) {
       // story-only fighters join you on the first clear of their stage
       let got = ''
       if (a.won && a.first && a.reward) { const rc = CARDS.find(c => c.id === a.reward && c.next && c.src === 'story'); if (rc) { giveCard(rc.key); got = ' · ' + rc.name + ' (' + rc.ver + ') joins you!' } }
+      if (a.won && a.first && a.gear && GEAR_BASES[a.gear]?.t === 'U' && !(P.s7uGear || (P.s7uGear = {}))[a.gear]) { P.s7uGear[a.gear] = Date.now(); giveGear('U', a.gear); gearMsg += ' · UNIQUE GEAR: ' + GEAR_BASES[a.gear].name }
       return { msg: (a.won ? (a.first ? 'First clear! ' : 'Cleared. ') : 'Defeated. ') + '+' + coins.toLocaleString() + ' coins · +' + xp + ' fighter XP' + got + gearMsg, coins, reward: got ? a.reward : null }
     }
     case 's7buy': {

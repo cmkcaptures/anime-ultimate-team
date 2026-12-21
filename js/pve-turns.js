@@ -53,6 +53,9 @@ export function beginTurnSide(side) {
     // heals on the turn he tags in (s7on just became 1), at most 3 times a fight
     if (e.s7heal && f === on && f.s7on === 1 && !f.ko && (f.s7heals || 0) < 3) { f.s7heals = (f.s7heals || 0) + 1; for (const g of side.team) if (!g.ko) g.hp = Math.min(g.max, g.hp + Math.round(g.max * e.s7heal / 100)); }
     if (e.s7kiTurn && f === on && !f.ko) side.ki = Math.min(10, side.ki + e.s7kiTurn);
+    if (e.fbLast && f === on && !f.ko && f.hp < f.max * .5) side.ki = Math.min(10, side.ki + 2); // Future Bond: Last Hope
+    // timed full forms (Great Ape): change back when the form runs out
+    if (f.s7pre && f.s7formEnd != null && side.pveTurns >= f.s7formEnd && !f.ko) { f.card = f.s7pre.card; f.pe = f.s7pre.pe; f.key = f.s7pre.key; f.s7teamOk = undefined; f.s7pre = null; f.s7formEnd = null }
     // Part 2 kits: timed buffs count down on your own turn; tagging in fires the entry burst
     if (f.s7b) f.s7b = f.s7b.filter(x => --x.t > 0);
     const k = e.s7k;
