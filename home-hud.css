@@ -607,3 +607,22 @@ button.mt-cell { cursor: pointer; transition: box-shadow .18s, background .18s }
 .mt-side.v2 .mt-ban.empty { align-items: center; justify-content: center; gap: 4px; border: 1px dashed rgba(79,216,255,.35); background: rgba(79,216,255,.04) !important; box-shadow: none }
 .mt-side.v2 .mt-ban.empty > s { display: none } .mt-side.v2 .mt-ban.empty b { padding: 0 }
 @media (max-width: 700px) { .mt-side.v2 .mt-cards { gap: 6px } .mt-side.v2 .mt-bl { padding: 0 6px 4px } .mt-side.v2 .mt-bl b { font-size: 14px } .mt-side.v2 .mt-ban .s7g { padding: 4px 6px 6px; gap: 3px } .mt-side.v2 .mt-ban .s7g-s { height: 24px !important } .mt-side.v2 .mt-role { font-size: 8px; top: 6px; left: 6px } .mt-side.v2 .mt-sw { width: 24px; height: 24px; top: 4px; right: 4px } }
+/* Team page v3: Legends-style leader panel (left) + Dokkan-style 2-wide unit tiles with round portraits */
+.mt-side.v3 .mt-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px }
+.mt-side.v3 .mt-ban { position: relative; display: grid !important; grid-template-columns: 84px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 12px; row-gap: 6px; align-items: center; height: auto !important; margin: 0 !important; padding: 10px 12px; clip-path: none !important; border-radius: 3px; background: linear-gradient(100deg, color-mix(in srgb, var(--k) 14%, #121729), #0d1122 60%) !important; border-left: 3px solid var(--k); box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); opacity: 1 !important; transition: transform .15s, box-shadow .15s }
+.mt-side.v3 .mt-ban:hover { transform: translateY(-2px) !important; filter: none !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.16) }
+.mt-side.v3 .mt-ban.sel { box-shadow: inset 0 0 0 1px var(--k), 0 0 18px color-mix(in srgb, var(--k) 30%, transparent) } .mt-side.v3 .mt-ban.sel::after { display: none }
+.mt-side.v3 .mt-ba { grid-row: 1 / 3; width: 84px; height: 84px; border-radius: 50%; background-size: 210% auto !important; background-color: #0a0d18; mask: none !important; -webkit-mask: none !important; box-shadow: 0 0 0 3px var(--k), 0 0 0 5px #0a0d18, 0 0 16px color-mix(in srgb, var(--k) 45%, transparent) }
+.mt-side.v3 .mt-ban.ldr .mt-ba { box-shadow: 0 0 0 3px #ffd76a, 0 0 0 5px #0a0d18, 0 0 18px rgba(255,215,106,.5) }
+.mt-side.v3 .mt-bl { padding: 0 !important; min-width: 0 }
+.mt-side.v3 .mt-role { position: static !important; display: inline-block; margin-bottom: 3px; padding: 1px 6px; font: 400 9.5px Anton, sans-serif; letter-spacing: .14em; background: rgba(255,255,255,.08); color: #cfd6ee }
+.mt-side.v3 .mt-ban.ldr .mt-role { background: linear-gradient(90deg, #ffe07a, #c9952a); color: #2a1e00 }
+.mt-side.v3 .mt-bl > b { display: block; font: 400 19px/1.05 Anton, sans-serif } .mt-side.v3 .mt-bl > small { display: block; font: 600 10px 'Barlow Condensed', sans-serif; letter-spacing: .1em; color: #9aa3c0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.mt-side.v3 .mt-st { display: flex; gap: 10px; margin-top: 4px; font: 700 10px 'Barlow Condensed', sans-serif; letter-spacing: .12em; color: #8a93b0 } .mt-side.v3 .mt-st b { font: 400 13px Anton, sans-serif; color: #fff; letter-spacing: .02em }
+.mt-side.v3 .mt-pw { display: block; margin-top: 2px; font: 700 10px 'Barlow Condensed', sans-serif; letter-spacing: .14em; color: #ffd76a } .mt-side.v3 .mt-pw em { font: 400 14px Anton, sans-serif; font-style: normal; color: #fff; margin-left: 4px }
+.mt-side.v3 .mt-sw { position: absolute; top: 8px; right: 8px; margin: 0; width: 28px; height: 28px; font-size: 13px }
+.mt-side.v3 .mt-ban .s7g { grid-column: 2; display: flex; gap: 5px; padding: 0 } .mt-side.v3 .mt-ban .s7g-s { width: 30px !important; height: 34px !important }
+.mt-side.v3 .mt-ban.opt { background: #0d1120 !important; filter: saturate(.75) } .mt-side.v3 .mt-ban.opt:hover, .mt-side.v3 .mt-ban.opt.sel { filter: none }
+.mt-side.v3 .mt-ban.empty { display: flex !important; flex-direction: column; justify-content: center; align-items: center; min-height: 104px; border: 1px dashed rgba(79,216,255,.3); border-left: 1px dashed rgba(79,216,255,.3); background: rgba(79,216,255,.03) !important; box-shadow: none }
+.mt-side.v3 .mt-ban.empty > s { display: none } .mt-side.v3 .mt-ban.empty b { padding: 0 }
+@media (max-width: 700px) { .mt-side.v3 .mt-cards { grid-template-columns: 1fr } .mt-side.v3 .mt-ban { grid-template-columns: 64px minmax(0, 1fr) } .mt-side.v3 .mt-ba { width: 64px; height: 64px } }

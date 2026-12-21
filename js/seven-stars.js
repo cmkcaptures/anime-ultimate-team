@@ -583,10 +583,13 @@ function squad(el) {
   const bar = (l, v) => `<div class="mt-bar"><span>${l}</span><u><i style="width:${Math.max(4, Math.min(100, v || 0))}%"></i></u><b>${v || 0}</b></div>`
   const ban = i => { const c = team[i]
     if (!c) return `<button class="mt-ban empty ${i > 2 ? 'opt' : ''} ${SEL === i ? 'sel' : ''}" data-slot="${i}"><s></s><b>+ ADD FIGHTER</b><small>${i > 2 ? 'LINEUP OPTION' : 'BATTLE SLOT'}</small></button>`
+    const st = c.st || []
     return `<div class="mt-ban ${i > 2 ? 'opt' : ''} ${i === 0 ? 'ldr' : ''} ${SEL === i ? 'sel' : ''}" data-pick="${i}" style="--k:${TC[c.t] || '#888'}">
-      <i class="mt-ba" data-nofocus style="background-image:url('${turl(c.url)}');background-position:${Math.round((c.fx ?? .5) * 100)}% ${Math.round(Math.min(100, (c.fy ?? .22) * 100))}%"></i><s></s>
-      <span class="mt-role">${i === 0 ? '★ LEADER' : esc((c.cls || '').toUpperCase())}</span><button class="mt-sw" data-slot="${i}" title="Change fighter">⇄</button>
-      <div class="mt-bl"><b>${esc(c.name)}</b><small>${esc(c.ver || '')}</small><span>${RN[rOf(c)]} <em>${X.teamPower([c]).toLocaleString()}</em></span></div>${gstrip(c)}</div>` }
+      <i class="mt-ba" data-nofocus style="background-image:url('${turl(c.url)}');background-position:${Math.round((c.fx ?? .5) * 100)}% ${Math.round(Math.min(100, (c.fy ?? .22) * 100))}%"></i>
+      <div class="mt-bl"><span class="mt-role">${i === 0 ? '★ LEADER' : i > 2 ? 'BENCH' : esc((c.cls || '').toUpperCase())}</span><b>${esc(c.name)}</b><small>${esc(c.ver || '')}</small>
+        <div class="mt-st"><span>PWR <b>${st[0] || 0}</b></span><span>DEF <b>${st[4] || 0}</b></span><span>KI <b>${st[2] || 0}</b></span></div>
+        <span class="mt-pw">${RN[rOf(c)]} <em>${X.teamPower([c]).toLocaleString()}</em></span></div>
+      <button class="mt-sw" data-slot="${i}" title="Change fighter">⇄</button>${gstrip(c)}</div>` }
   el.innerHTML = `${layers('FORMATION', '#2fb8ff')}${topBar('MY TEAM')}
   <div class="mt7" style="--lc:${cur ? TC[cur.t] || '#4fb8ff' : '#4fb8ff'}">
     <div class="mt-hd">
@@ -603,11 +606,9 @@ function squad(el) {
           <div class="mt-bars">${bar('POWER', (cur.st || [])[0])}${bar('DEFENSE', (cur.st || [])[4])}${bar('KI', (cur.st || [])[2])}</div>
           <div class="mt-sbtn"><button class="mt-b mt-chg" data-slot="${SEL}">⇄ CHANGE</button>${SEL ? '<button class="mt-b mt-mklead">★ MAKE LEADER</button>' : ''}<button class="mt-b mt-info-b">KIT &amp; INFO ›</button></div></div>`
         : `<div class="mt-emptyshow" data-slot="${SEL}"><b>+</b><span>PICK A FIGHTER</span></div>`}</div>
-      <div class="mt-side v2">
-        <div class="mt-lbl"><span>BATTLE FIGHTERS ${team.slice(0, 3).filter(Boolean).length}/3</span><em>TAP TO INSPECT</em></div>
-        <div class="mt-cards">${[0, 1, 2].map(ban).join('')}</div>
-        <div class="mt-lbl"><span>LINEUP OPTIONS ${team.slice(3, 6).filter(Boolean).length}/3</span><em>⇄ TO SWAP</em></div>
-        <div class="mt-cards bench">${[3, 4, 5].map(ban).join('')}</div>
+      <div class="mt-side v3">
+        <div class="mt-lbl"><span>BATTLE ${team.slice(0, 3).filter(Boolean).length}/3 · BENCH ${team.slice(3, 6).filter(Boolean).length}/3</span><em>TAP TO INSPECT · ⇄ TO SWAP</em></div>
+        <div class="mt-cards">${[0, 1, 2, 3, 4, 5].map(ban).join('')}</div>
         <div class="mt-read">${synChip(team)}
           <div class="mt-cell"><small>COLOURS · BEATS ${beats.size}/5</small><b>${S7_WHEEL.map(t => `<i class="mt-dia ${cols.has(t) ? '' : 'off'}" style="background:${TC[t]}" title="${CNAME[t]}"></i>`).join('')}${weak.length ? `<em class="mt-weak">WEAK: ${weak.map(t => CNAME[t]).join(', ')}</em>` : ''}</b></div>
           <div class="mt-cell"><small>GEAR</small><b class="${gearN >= F3.length * 3 && F3.length ? 'ok' : ''}">${gearN}/${F3.length * 3}</b></div></div>
@@ -695,12 +696,12 @@ document.addEventListener('click', async e => { const b = e.target.closest && e.
 // tier breakdown on the card profile: overall tier + Dead Zone / Endless Climb / Team grades (tools/s7-tierlist.cjs)
 const tierBlock = c => { if (!c.tier || !c.tierDZ) return ''
   const g = (k, t) => `<span class="tg tb-${t}"><small>${k}</small><b>${t}</b></span>`, mates = (c.tierTeam || []).map(byId).filter(Boolean)
-  return `<div class="ss-skill ss-tier"><span class="lab">TIER · #${c.tierRank}</span><div class="tg-row">${g('OVERALL', c.tier)}${g('DEAD ZONE', c.tierDZ)}${g('CLIMB', c.tierCL)}${g('TEAM', c.tierTM)}</div>${mates.length ? `<small class="tg-mates">Best team: ${mates.map(m => esc(m.name + (m.ver ? ' (' + m.ver + ')' : ''))).join(' + ')}</small>` : ''}</div>` }
+  return `<div class="ss-skill ss-tier"><span class="lab">TIER · #${c.tierRank}</span><div class="tg-row">${g('OVERALL', c.tier)}${c.tierRL ? g(c.tierRole || 'ROLE', c.tierRL) : ''}${g('DEAD ZONE', c.tierDZ)}${g('CLIMB', c.tierCL)}${g('TEAM', c.tierTM)}</div>${mates.length ? `<small class="tg-mates">Best team: ${mates.map(m => esc(m.name + (m.ver ? ' (' + m.ver + ')' : ''))).join(' + ')}</small>` : ''}</div>` }
 // TIER LIST: every card ranked by the battle bench (tools/s7-tierlist.cjs writes tier/tierRank/tierScore)
 function tiersHTML(P) {
   const own = P.club.cards || {}, all = [...new Map(Object.values(X.BYKEY).filter(c => c && c.next && c.tier).map(c => [c.key, c])).values()].sort((a, b) => a.tierRank - b.tierRank)
   const TD = { SS: 'Game-breaking', S: 'Top meta', A: 'Strong', B: 'Solid', C: 'Niche', D: 'Fodder' }
-  return `<div class="tl"><div class="bk-head"><b>TIER LIST</b><span>Ranked on Dead Zone 40% · Endless Climb 30% · Team 30% · ${all.length} fighters</span></div>${['SS', 'S', 'A', 'B', 'C', 'D'].map(t => { const L = all.filter(c => c.tier === t); return L.length ? `<div class="tl-row tb-${t}"><div class="tl-t"><b>${t}</b><small>${TD[t]}</small></div><div class="tl-cards">${L.map(c => own[c.key] ? sCard(X.eff(c), {}) : sCard({ ...c, unowned: true }, { cls: 'unowned ', tag: 'NOT OWNED' })).join('')}</div></div>` : '' }).join('')}</div>`
+  return `<div class="tl"><div class="bk-head"><b>TIER LIST</b><span>Ranked on Role 35% · Dead Zone 25% · Endless Climb 20% · Team 20% · ${all.length} fighters</span></div>${['SS', 'S', 'A', 'B', 'C', 'D'].map(t => { const L = all.filter(c => c.tier === t); return L.length ? `<div class="tl-row tb-${t}"><div class="tl-t"><b>${t}</b><small>${TD[t]}</small></div><div class="tl-cards">${L.map(c => own[c.key] ? sCard(X.eff(c), {}) : sCard({ ...c, unowned: true }, { cls: 'unowned ', tag: 'NOT OWNED' })).join('')}</div></div>` : '' }).join('')}</div>`
 }
 function fighters(el) {
   const P = X.P(), mine = X.owned().map(c => X.eff(c)), mk = new Set(mine.map(c => c.key))
