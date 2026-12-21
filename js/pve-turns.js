@@ -63,6 +63,11 @@ export function beginTurnSide(side) {
     if (e.enrage && !f.ko && !f.enraged && f.hp <= f.max * (e.enrage.at || .5)) { f.enraged = 1; (f.s7b = f.s7b || []).push({ dmg: e.enrage.dmg || 50, dr: e.enrage.dr || 20, t: 999 }); f.hp = Math.min(f.max, f.hp + Math.round(f.max * (e.enrage.heal || 0) / 100)); }
     if (e.shieldRegrow && !f.ko && !f.shRegrown && f.hp <= f.max * .5) { f.shRegrown = 1; f.shieldHp = Math.round(f.max * (e.shield || 25) / 100); }
     const k = e.s7k;
+    // KAIOKEN TIMER (SSB Kaioken Goku): drains every turn on the field, never refills; Second Wind once at 50%, burned out at 0
+    if (k?.timer && f === on && !f.ko) { const T = k.timer, slow = T.slowWith && side.team.some(g => g !== f && !g.ko && g.card.id === T.slowWith.id)
+      const was = f.s7g ?? (k.gauge?.start ?? 100); f.s7g = Math.max(0, was - T.drain * (slow ? T.slowWith.mult : 1))
+      if (T.wind && !f.s7wind && was > T.wind.at && f.s7g <= T.wind.at) { f.s7wind = 1; f.hp = Math.min(f.max, f.hp + Math.round(f.max * (T.wind.heal || 0) / 100)); (f.s7b = f.s7b || []).push({ dmg: T.wind.dmg || 0, t: (T.wind.t || 3) + 1 }); }
+      if (T.out && !f.s7out && f.s7g <= 0) { f.s7out = 1; (f.s7b = f.s7b || []).push({ dmg: T.out.dmg || 0, dr: T.out.dr || 0, t: 999 }); } }
     // Support kits tick from the bench too: heal whoever is fighting, feed the team Ki
     if (k?.support && !f.ko) { const u = k.support; if (u.heal && on && !on.ko && on !== f) on.hp = Math.min(on.max, on.hp + Math.round(on.max * u.heal / 100)); if (u.ki) side.ki = Math.min(10, side.ki + u.ki) }
     if (k && f === on && !f.ko) { // every turn on the field: regeneration, and power that ramps while burning HP

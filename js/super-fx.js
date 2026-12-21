@@ -1329,6 +1329,29 @@ export const SIG = {
       if (fire > 0) { const len = (W + 80 - ox) * fire; E.beam(ox, oy, len, H * .38, t, a * (1 - imp * .6), [[1.8, [110, 40, 220], .35], [1.1, VI, .7], [.45, WH, 1]])
         E.text('GALICK GUN!!', W * .5, H * .16, 138 * ease.back(seg(p, .46, .54)), WH, a * (1 - seg(p, .9, .94)), -.05) }
       if (imp > 0) { const ie = ease.out(imp); E.orb(tx, ty, H * (.12 + .7 * ie), VI, a * .55); E.orb(tx, ty, H * (.05 + .3 * ie), WH, a); E.ring(tx, ty, H * 1.2 * ie, 20, GD, 10, (1 - ie) * a); E.rays(tx, ty, VI, a * .7 * (1 - imp * .5), t, 90) } } },
+  nx_beerus_bog: { col: '#b06aff', long: 1, clearTitle: true, quote: '"Hakai."',
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // Beerus: violet God of Destruction aura with red cracks, one raised palm, a small purple orb that erases the target into dust
+      const g = E.g, VI = [180, 90, 255], RD = [255, 70, 60], WH = [255, 255, 255], ox = cx + H * .1, oy = cy - H * .22
+      const pw = ease.out(seg(p, 0, .4)), ch = ease.out(seg(p, .3, .55)), thr = ease.inout(seg(p, .55, .7)), imp = seg(p, .7, 1)
+      if (p < .6) { E.aura(cx, cy, H * (.34 + .1 * pw), H * (.9 + .1 * pw), VI, t * .8, a * pw)
+        for (let q = 0; q < 2; q++) E.bolt(cx + (R() - .5) * H * .7, cy + (R() - .5) * H * .9, cx + (R() - .5) * H * .7, cy + (R() - .5) * H * .9, RD, a * pw * .8, 6, 20)
+        for (let i = 0; i < 3; i++) E.add({ x: cx + (R() - .5) * H * .6, y: cy + H * .35, vx: (R() - .5) * 2, vy: -6 - R() * 6, s: 2.4, d: .02, c: R() < .4 ? RD : VI })
+        E.text('GOD OF DESTRUCTION', W * .5, H * .2, 96 * ease.back(seg(p, .04, .12)), VI, a * (1 - seg(p, .5, .56)), -.03) }
+      if (ch > 0 && thr < 1 && imp === 0) { const x = ox + (tx - ox) * thr, y = oy + (ty - oy) * thr, r = H * .06 * ch; E.orb(x, y, r * 2, VI, a * .5); E.orb(x, y, r, [230, 190, 255], a); E.orb(x, y, r * .4, WH, a) }
+      if (imp > 0) { const ie = ease.out(imp); E.orb(tx, ty, H * (.1 + .6 * ie), VI, a * (1 - imp) * .8); E.ring(tx, ty, H * 1.1 * ie, 20, VI, 8, (1 - ie) * a)
+        for (let i = 0; i < 8; i++) E.add({ x: tx + (R() - .5) * H * .4, y: ty + (R() - .5) * H * .6, vx: (R() - .5) * 6, vy: -3 - R() * 6, s: 2, d: .02, c: R() < .5 ? [200, 180, 255] : [120, 100, 140] })
+        E.text('HAKAI', W * .5, H * .18, 180 * ease.back(seg(p, .7, .78)), WH, a * (1 - seg(p, .92, .97)), -.05) } } },
+  nx_goku_ssbkk_top: { col: '#3ab8ff', long: 1, clearTitle: true, quote: '"Kaioken... TIMES TWENTY! KAMEHAMEHA!!"',
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // SSB Kaioken: red Kaioken aura wrapped round a blue God aura, then a blue beam with a red sheath
+      const g = E.g, BL = [60, 190, 255], RD = [255, 50, 60], WH = [255, 255, 255], ox = cx + H * .14, oy = cy
+      const pw = ease.out(seg(p, 0, .42)), fire = ease.out(seg(p, .46, .78)), imp = seg(p, .78, 1)
+      if (p < .5) { E.aura(cx, cy, H * (.42 + .1 * pw), H * (.95 + .1 * pw), RD, t * 1.5, a * pw); E.aura(cx, cy, H * (.3 + .08 * pw), H * (.8 + .08 * pw), BL, t, a * pw)
+        for (let i = 0; i < 4; i++) E.add({ x: cx + (R() - .5) * H * .5, y: cy + H * .35, vx: (R() - .5) * 2, vy: -14 - R() * 8, s: 2.4, d: .03, c: R() < .5 ? RD : BL })
+        const r0 = H * (.02 + .08 * pw); E.orb(ox, oy, r0 * 1.6, BL, a * .6); E.orb(ox, oy, r0 * .6, WH, a)
+        E.text('KAIOKEN ×20', W * .5, H * .2, 118 * ease.back(seg(p, .05, .13)), RD, a * (1 - seg(p, .42, .48)), -.04) }
+      if (fire > 0) { const len = (W + 80 - ox) * fire; E.beam(ox, oy, len, H * .5, t, a * (1 - imp * .6), [[2, RD, .35], [1.2, BL, .7], [.45, WH, 1]])
+        E.text('KAMEHAMEHA!!', W * .5, H * .16, 138 * ease.back(seg(p, .46, .54)), WH, a * (1 - seg(p, .9, .94)), -.05) }
+      if (imp > 0) { const ie = ease.out(imp); E.orb(tx, ty, H * (.12 + .7 * ie), BL, a * .55); E.orb(tx, ty, H * (.05 + .3 * ie), WH, a); E.ring(tx, ty, H * 1.2 * ie, 20, RD, 10, (1 - ie) * a); E.rays(tx, ty, BL, a * .7 * (1 - imp * .5), t, 90) } } },
   nx_gogeta_blue: { col: '#2fb8ff', supreme: 1, long: 1, clearTitle: true, quote: '"This is the power of a fusion… SOUL PUNISHER!"', timeline: { cut: 420, atk: 2300, hit: 5800, out: 7000, end: 7600 },
     draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // SUPREME: a cyan God aura, blue lightning arcs, a crackling blue sun over his open palm, then he dashes through the screen and drives it home
       const g = E.g, CY = [60, 200, 255], DEEP = [30, 110, 255], ox = cx + H * .14, oy = cy - H * .06
