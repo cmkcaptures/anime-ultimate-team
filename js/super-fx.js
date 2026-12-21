@@ -1323,6 +1323,80 @@ export const SIG = {
       if (imp > 0) { const ie = ease.out(imp); for (let k = 0; k < 4; k++) E.ring(tx, ty, H * (1.1 - k * .2) * ie, 18, k % 2 ? YEL : OR, 9, (1 - ie) * a)
         E.orb(tx, ty, H * (.1 + .55 * ie), OR, a * .7); E.orb(tx, ty, H * (.05 + .3 * ie), WHITE, a); E.rays(tx, ty, OR, a * .7 * (1 - imp * .5), t, 90)
         if (imp < .5) E.text('GRENADE!', W * .5, H * .18, 140 * ease.back(seg(p, .8, .86)), WHITE, a, -.06) } } },
+  // ===== Part 2 update: Cooler / Mecha Frieza / What-If Vegeta =====
+  nx_cooler_ff: { col: '#ffb020', long: 1, clearTitle: true, quote: '"Disappear… along with this planet!"', timeline: { cut: 420, atk: 2200, hit: 5600, out: 6800, end: 7400 },
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // SUPERNOVA: violet aura, one finger raised; a tiny spark swells into a churning sun overhead, he hurls it and it swallows the screen
+      const g = E.g, SUN = [255, 150, 30], CORE = [255, 230, 140], RED = [255, 60, 30], VIO = [170, 80, 255]
+      const pw = ease.out(seg(p, 0, .2)), grow = ease.inout(seg(p, .12, .58)), thr = ease.inout(seg(p, .6, .82)), imp = seg(p, .8, 1)
+      const ox = cx + H * .04, oy = cy - H * (.16 + .06 * grow), r = H * (.02 + .24 * grow)
+      if (p < .62) { E.aura(cx, cy, H * (.34 + .06 * pw), H * (.84 + .06 * pw), VIO, t, a * pw * .9)
+        for (let i = 0; i < 4; i++) { const an = R() * 6.283, d = H * (.5 + R() * .4); E.add({ x: ox + Math.cos(an) * d, y: oy + Math.sin(an) * d, vx: -Math.cos(an) * 14, vy: -Math.sin(an) * 14, s: 2.6, d: .04, f: 1, c: R() < .4 ? CORE : SUN }) }
+        if (p < .32) E.text('EMPEROR', W * .5, H * .78, 120 * ease.back(seg(p, .04, .14)), [255, 220, 160], a * (1 - seg(p, .28, .32)), -.05) }
+      const bx = ox + (tx - ox) * thr, by = oy + (ty - oy) * thr, br = r * (1 + .25 * thr)
+      if (p > .1 && imp < .35) { g.save(); g.globalCompositeOperation = 'lighter'
+        for (let k = 0; k < 14; k++) { const an = k / 14 * 6.283 + t * .0016, l = br * (1.5 + .35 * Math.sin(t * .012 + k * 2)); g.strokeStyle = rgba(k % 2 ? SUN : RED, .35 * a); g.lineWidth = br * .14; g.beginPath(); g.moveTo(bx + Math.cos(an) * br * .8, by + Math.sin(an) * br * .8); g.quadraticCurveTo(bx + Math.cos(an + .4) * l, by + Math.sin(an + .4) * l, bx + Math.cos(an + .7) * br, by + Math.sin(an + .7) * br); g.stroke() }
+        g.restore(); E.orb(bx, by, br * 2.4, RED, a * .45); E.orb(bx, by, br * 1.35, SUN, a); E.orb(bx, by, br * .75, CORE, a); E.orb(bx, by, br * .3, WHITE, a)
+        for (let q = 0; q < 2; q++) { const an = R() * 6.283; E.bolt(bx + Math.cos(an) * br * 1.6, by + Math.sin(an) * br * 1.6, bx, by, CORE, a * .8, 5, 14) }
+        if (thr > 0) { g.save(); g.globalCompositeOperation = 'lighter'; for (let k = 0; k < 10; k++) { g.fillStyle = rgba(k % 2 ? SUN : CORE, .1 * a); g.fillRect(Math.min(bx, ox), by - br * .5 + k * br * .1, Math.abs(bx - ox), 3) } g.restore() }
+        if (p > .4) E.text('SUPERNOVA!!', W * .5, H * .15, 150 * ease.back(seg(p, .42, .52)), [255, 235, 170], a * (1 - seg(p, .84, .88)), -.06) }
+      if (imp > 0) { const ie = ease.out(imp); g.save(); g.fillStyle = rgba(SUN, .35 * a * ie); g.fillRect(0, 0, W, H); g.restore()
+        for (let k = 0; k < 6; k++) E.ring(tx, ty, H * (1.8 - k * .24) * ie, 24, k % 2 ? RED : SUN, 12, (1 - ie) * a)
+        E.orb(tx, ty, H * (.2 + 1.1 * ie), SUN, a * .6); E.orb(tx, ty, H * (.1 + .6 * ie), CORE, a); E.rays(tx, ty, SUN, a * (1 - imp * .4), t, 120)
+        for (let i = 0; i < 10; i++) { const an = R() * 6.283; E.add({ x: tx, y: ty, vx: Math.cos(an) * 30, vy: Math.sin(an) * 30, s: 4, d: .03, c: R() < .5 ? CORE : RED }) }
+        if (imp > .6) { g.save(); g.fillStyle = rgba([255, 245, 220], (imp - .6) / .4 * a); g.fillRect(0, 0, W, H); g.restore() } } } },
+  nx_mecha_frieza: { col: '#c070ff', long: 1, clearTitle: true, quote: '"Did you really think a little thing like death would stop me?"', timeline: { cut: 420, atk: 2100, hit: 5200, out: 6400, end: 7000 },
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // DEATH SAUCER: green cyborg scan-lines, arm raised; a violet disc spins up overhead, splits into two and they carve an X through the target
+      const g = E.g, VIO = [200, 90, 255], PINK = [255, 110, 220], GRN = [80, 255, 150]
+      const pw = ease.out(seg(p, 0, .2)), sp = ease.out(seg(p, .15, .55)), fly = ease.inout(seg(p, .58, .8)), imp = seg(p, .8, 1)
+      const ox = cx + H * .05, oy = cy - H * .2, rr = H * (.05 + .17 * sp)
+      if (p < .6) { g.save(); g.globalCompositeOperation = 'lighter'; for (let k = 0; k < 18; k++) { const y = (k * H / 18 + t * .25) % H; g.fillStyle = rgba(GRN, .06 * a * pw); g.fillRect(0, y, W, 2) } g.restore()
+        E.aura(cx, cy, H * (.32 + .05 * pw), H * (.8 + .05 * pw), VIO, t, a * pw * .7)
+        if (p < .3) E.text('SYSTEM ONLINE', W * .5, H * .8, 80 * ease.back(seg(p, .03, .12)), GRN, a * (1 - seg(p, .26, .3)), -.03) }
+      const saucer = (x, y, r, rot, al) => { g.save(); g.translate(x, y); g.scale(1, .32); g.globalCompositeOperation = 'lighter'
+        for (const [k, col, w] of [[1.25, VIO, .2], [1, PINK, .55], [.82, WHITE, .9]]) { g.strokeStyle = rgba(col, w * al); g.lineWidth = r * .22 * k; g.beginPath(); g.arc(0, 0, r * k, 0, 6.283); g.stroke() }
+        for (let k = 0; k < 10; k++) { const an = rot + k / 10 * 6.283; g.strokeStyle = rgba(WHITE, .6 * al); g.lineWidth = 3; g.beginPath(); g.arc(0, 0, r * 1.1, an, an + .25); g.stroke() }
+        g.restore(); E.orb(x, y, r * .5, VIO, al * .4) }
+      if (p > .15 && imp < .3) { const rot = t * .03 * (1 + sp * 2)
+        if (fly <= 0) { saucer(ox, oy, rr, rot, a); for (let i = 0; i < 3; i++) { const an = R() * 6.283; E.add({ x: ox + Math.cos(an) * rr * 1.2, y: oy + Math.sin(an) * rr * .4, vx: Math.cos(an) * 10, vy: Math.sin(an) * 4, s: 2, d: .05, c: R() < .5 ? PINK : WHITE }) } }
+        else for (const sgn of [-1, 1]) { const x = ox + (tx - ox) * fly, y = oy + (ty - oy) * fly + sgn * H * .22 * Math.sin(fly * 3.14)
+          saucer(x, y, rr * .8, rot, a); g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = rgba(PINK, .3 * a); g.lineWidth = rr * .25; g.beginPath(); g.moveTo(ox, oy); g.quadraticCurveTo((ox + x) / 2, (oy + y) / 2 + sgn * H * .25, x, y); g.stroke(); g.restore() }
+        if (p > .35) E.text('DEATH SAUCER', W * .5, H * .15, 130 * ease.back(seg(p, .36, .46)), [245, 210, 255], a * (1 - seg(p, .82, .86)), -.05) }
+      if (imp > 0) { const ie = ease.out(imp), L = H * .9 * ie
+        g.save(); g.globalCompositeOperation = 'lighter'; for (const s of [1, -1]) for (const [lw, col] of [[26, VIO], [10, PINK], [3, WHITE]]) { g.strokeStyle = rgba(col, a * (1 - imp * .5)); g.lineWidth = lw; g.beginPath(); g.moveTo(tx - L, ty - L * s); g.lineTo(tx + L, ty + L * s); g.stroke() } g.restore()
+        for (let k = 0; k < 4; k++) E.ring(tx, ty, H * (1.1 - k * .22) * ie, 18, k % 2 ? PINK : VIO, 9, (1 - ie) * a)
+        E.orb(tx, ty, H * (.06 + .4 * ie), VIO, a * .6)
+        if (imp > .65) { g.save(); g.fillStyle = rgba([250, 230, 255], (imp - .65) / .35 * a); g.fillRect(0, 0, W, H); g.restore() } } } },
+  nx_vegeta_ape_whatif: { col: '#ff3a4a', long: 1, clearTitle: true, quote: '"Galick Gun… FIRE!"', timeline: { cut: 420, atk: 2100, hit: 5000, out: 6200, end: 6800 },
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // GALICK GUN: hands pulled to one side, violet ki crackling between them, then a thick purple beam across the screen
+      const g = E.g, VIO = [170, 70, 255], PINK = [255, 110, 230], hx = cx - H * .1, hy = cy - H * .02
+      const ch = ease.out(seg(p, .05, .55)), fire = ease.out(seg(p, .56, .8)), imp = seg(p, .8, 1)
+      if (p < .6) { E.aura(cx, cy, H * (.32 + .06 * ch), H * (.82 + .06 * ch), VIO, t, a * ch)
+        E.orb(hx, hy, H * (.02 + .09 * ch), VIO, a); E.orb(hx, hy, H * .04 * ch, WHITE, a)
+        for (let q = 0; q < 3; q++) { const an = R() * 6.283, d = H * (.1 + R() * .15); E.bolt(hx + Math.cos(an) * d, hy + Math.sin(an) * d, hx, hy, R() < .5 ? PINK : VIO, a * ch, 5, 14) }
+        if (p > .2) E.text('GALICK…', W * .5, H * .2, 120 * ease.back(seg(p, .2, .3)), [235, 210, 255], a * (1 - seg(p, .52, .56)), -.05) }
+      if (fire > 0) { const len = (W + 60 - hx) * fire, bw = H * .22
+        E.beam(hx, hy, len, bw, t, a, [[1.6, VIO, .3], [1, PINK, .5], [.45, WHITE, 1]])
+        if (p < .82) E.text('GUN!!', W * .5, H * .16, 170 * ease.back(seg(p, .57, .65)), WHITE, a, -.06) }
+      if (imp > 0) { const ie = ease.out(imp); for (let k = 0; k < 4; k++) E.ring(tx, ty, H * (1.2 - k * .22) * ie, 18, k % 2 ? PINK : VIO, 9, (1 - ie) * a)
+        E.orb(tx, ty, H * (.1 + .55 * ie), VIO, a * .65); E.orb(tx, ty, H * (.05 + .3 * ie), WHITE, a); E.rays(tx, ty, VIO, a * .7 * (1 - imp * .5), t, 90)
+        if (imp > .65) { g.save(); g.fillStyle = rgba([240, 225, 255], (imp - .65) / .35 * a); g.fillRect(0, 0, W, H); g.restore() } } } },
+  nx_vegeta_ape_whatif_form: { col: '#ff3030', long: 1, clearTitle: true, quote: '"HAHAHA! Run, insects!"', timeline: { cut: 420, atk: 2100, hit: 5200, out: 6400, end: 7000 },
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // GREAT APE ROAR: the full moon glows behind him, red eyes flare, the roar shakes the screen, then a mouth blast floods the field
+      const g = E.g, MOON = [210, 230, 255], RED = [255, 50, 40], OR = [255, 140, 50], mx = W * .72, my = H * .22
+      const rise = ease.out(seg(p, 0, .3)), roar = seg(p, .3, .58), fire = ease.out(seg(p, .58, .8)), imp = seg(p, .8, 1)
+      if (p < .62) { E.orb(mx, my, H * .22, MOON, a * .35 * rise); E.orb(mx, my, H * .12, WHITE, a * .8 * rise)
+        for (let i = 0; i < 3; i++) E.add({ x: R() * W, y: R() * H, vx: 0, vy: -1, s: 1.6, d: .02, c: [140, 190, 255] })
+ }
+      if (roar > 0 && roar < 1) { const sh = Math.sin(t * .09) * 10 * (1 - roar * .3)
+        for (let k = 0; k < 5; k++) E.ring(cx, cy - H * .25, H * (.15 + 1.2 * ((roar + k * .2) % 1)), 18, k % 2 ? MOON : RED, 6, a * (1 - (roar + k * .2) % 1) * .8)
+        E.text('ROOOAR', W * .5 + sh, H * .82, 170 * ease.back(seg(p, .3, .38)), [255, 220, 200], a * (1 - seg(p, .54, .58)), -.04) }
+      if (fire > 0) { const len = (W + 60 - cx) * fire, bw = H * .3
+        E.beam(cx, cy - H * .25, len, bw, t, a, [[1.6, RED, .3], [1, OR, .55], [.4, WHITE, 1]])
+        if (p < .82) E.text('GREAT APE ROAR', W * .5, H * .14, 120 * ease.back(seg(p, .58, .66)), WHITE, a, -.05) }
+      if (imp > 0) { const ie = ease.out(imp); g.save(); g.fillStyle = rgba(RED, .25 * a * ie); g.fillRect(0, 0, W, H); g.restore()
+        for (let k = 0; k < 5; k++) E.ring(tx, ty, H * (1.5 - k * .22) * ie, 22, k % 2 ? OR : RED, 11, (1 - ie) * a)
+        E.orb(tx, ty, H * (.12 + .7 * ie), RED, a * .6); E.orb(tx, ty, H * (.06 + .35 * ie), WHITE, a)
+        if (imp > .65) { g.save(); g.fillStyle = rgba([255, 235, 225], (imp - .65) / .35 * a); g.fillRect(0, 0, W, H); g.restore() } } } },
 }
 const sigFor = c => { if (!c) return null; if (c.sigKey && SIG[c.sigKey]) return SIG[c.sigKey]; const raw = String(c.id || ''); return SIG[raw] || SIG[raw.replace(/_phase\d+$|_form$/, '')] || null }
 export const hasSuper = c => !!sigFor(c)
