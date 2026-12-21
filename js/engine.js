@@ -25,6 +25,8 @@ async function legacySave() {
   try { const r = await fetch('https://firestore.googleapis.com/v1/projects/' + CFG.projectId + '/databases/(default)/documents/aut_saves/' + encodeURIComponent(OLDKEY) + '?key=' + CFG.apiKey); if (!r.ok) return null; const d = await r.json(); return JSON.parse(d.fields.data.stringValue) } catch { return null }
 }
 const SB = true
+// never yank the page mid-fight: background reloads wait until the battle screen is closed
+function safeReload() { const go = () => document.body.classList.contains('in-battle') ? setTimeout(go, 2000) : location.reload(); go() }
 async function cloudLoad() { const d = await loadSave(); return d ? { data: d } : null }
 let cloudBusy = false, cloudAgain = false
 async function cloudSave() {
@@ -32,7 +34,7 @@ async function cloudSave() {
   cloudBusy = true
   try { await storeSave(S); setSync('ok'); publish(summary()) } catch (error) {
     setSync('err')
-    if (error.code === 'stale-player-grant') location.reload()
+    if (error.code === 'stale-player-grant') safeReload()
     // background tab lost the race: un-stamp so it reloads the newer cloud save when shown again
     if (error.code === 'stale-background') { S.savedAt = S.prevSavedAt; try { localStorage.removeItem(LS_SAVE) } catch { } } // its stale copy also just hit the shared local save - drop it so the cloud (newer) wins on load
   }
@@ -2975,7 +2977,7 @@ async function boot() {
   document.addEventListener('visibilitychange', async () => {
     if (document.visibilityState === 'hidden') return flush()
     if (document.visibilityState !== 'visible' || !SB) return
-    try { const row = await cloudLoad(); if (row && row.data && (row.data.savedAt || 0) > (S.savedAt || 0)) { S = row.data; location.reload() } } catch { }
+    try { const row = await cloudLoad(); if (row && row.data && (row.data.savedAt || 0) > (S.savedAt || 0) + 5000 && !document.body.classList.contains('in-battle')) { S = row.data; location.reload() } } catch { }
   })
 }
 
