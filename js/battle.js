@@ -4326,6 +4326,8 @@ export function startBattle(stage) {
     const [x1, y1] = ctr(from), [x2, y2] = ctr(to), len = Math.hypot(x2 - x1, y2 - y1), ang = Math.atan2(y2 - y1, x2 - x1)
     const b = document.createElement('i'); b.className = 'beam' + (wide ? ' wide' : ''); b.style.cssText = `left:${x1}px;top:${y1}px;width:${len}px;transform:rotate(${ang}rad);--sc:${col}`; FX().append(b); setTimeout(() => b.remove(), 650)
   }
+  // awakenCut lives inside startBattle, so the Ultimate-animations toggle wrapper has to live here too (the module-level one could not see it and froze 7-diamond Ultimates)
+  const NU_awakenCut = (...a) => S7NOULT() ? Promise.resolve() : awakenCut(...a)
   async function awakenCut(card, ev, col) {
     sfx('bcharge'); const c = document.createElement('div'); c.className = 'awk-cut'; c.style.setProperty('--cc', col)
     c.innerHTML = `<div class="ak-bg"></div><div class="ak-streaks"></div><div class="ak-art"><img alt=""></div><div class="ak-flash"></div>
@@ -5521,7 +5523,6 @@ export const seenTutorial = () => { try { return localStorage.getItem(tutKey()) 
 
 // Settings: ULTIMATE ANIMATIONS off = skip every Ultimate cutscene
 function S7NOULT() { try { return localStorage.getItem('s7-ultanim') === 'off' } catch { return false } }
-function NU_awakenCut(...a) { return S7NOULT() ? Promise.resolve() : awakenCut(...a) }
 function NU_superCut(...a) { return S7NOULT() ? Promise.resolve() : superCut(...a) }
 function NU_ultraCut(...a) { return S7NOULT() ? Promise.resolve() : ultraCut(...a) }
 
