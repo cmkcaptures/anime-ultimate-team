@@ -1278,7 +1278,7 @@ let SBAN = 0, SROT = null
 function summon(el) {
   el.classList.add('ss-page', 'ss-summon-page', 'sm5p')
   const P0 = pool(), coins = X.P().coins
-  const featOf = b => { const f = (b.feat || []).map(byId).filter(Boolean); return (f.length ? f : P0.filter(c => c.r === (b.id === 'premium' ? 'M' : 'L')).slice(0, 4)).map(c => X.eff(c)) }
+  const featOf = b => { if (b.all) { const un = unreleased(); return [...new Map(Object.values(X.BYKEY).filter(c => c && c.r === 'X' && c.next && !c.src && !un.has(c.id)).map(c => [c.id, c])).values()].sort((p, q) => (p.tierRank || 999) - (q.tierRank || 999)).slice(0, 5).map(c => X.eff(c)) }; const f = (b.feat || []).map(byId).filter(Boolean); return (f.length ? f : P0.filter(c => c.r === (b.id === 'premium' ? 'M' : 'L')).slice(0, 4)).map(c => X.eff(c)) }
   syncBanners(); if (SBAN >= BANNERS.length) SBAN = 0
   const B = BANNERS[SBAN], F = featOf(B)
   el.innerHTML = `${topBar('SUMMON')}
