@@ -1940,7 +1940,7 @@ function ultimate(B, who, choice) {
       for (const t of alive(foe)) H(t, base * (t === d ? 1.6 : .7) * x, true, { area: t !== d, noDodge: true })
       if (full) foe.ki = Math.max(0, (foe.ki || 0) - 2); pasNote(a, 'SUPERNOVA' + (full ? ' · FULL WALL · -2 KI' : '')); return finish()
     }
-    if (sig === 'deathsaucer') { H(d, base * 1.6, true, { noDodge: true }); if (!d.ko) s7addBuff(d, { dmg: -20, t: 2 }); pasNote(a, 'DEATH SAUCER · TARGET -20% DMG'); return finish() }
+    if (sig === 'deathsaucer') { H(d, base * 2, true, { noDodge: true }); if (!d.ko) s7addBuff(d, { dmg: -20, t: 2 }); pasNote(a, 'DEATH SAUCER · TARGET -20% DMG'); return finish() }
     if (sig === 'galickgun7') { H(d, base * 1.7, true, { noDodge: true }); pasNote(a, 'GALICK GUN'); return finish() }
     if (sig === 'aperoar') { for (const t of alive(foe)) H(t, base * (t === d ? 1.5 : .7), true, { area: t !== d }); foe.ki = Math.max(0, (foe.ki || 0) - 2); pasNote(a, 'GREAT APE ROAR · ENEMY -2 KI'); return finish() }
     if (sig === 'volley3') { for (let q = 0; q < 3 && !d.ko; q++) H(d, base * .5, false, {}); pasNote(a, 'SQUADRON VOLLEY'); return finish() }
