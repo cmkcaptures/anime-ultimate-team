@@ -1082,12 +1082,12 @@ function legacyHit(att, def, base, stat, pierce, A, D, kind, ranged = rangedHit(
     else if (S7 && !noSurvive && !mod.noRevive && D && D.team.some(g => g !== def && !g.ko && !g.s7guardUsed && PE(g).s7k?.guardian)) { const g = D.team.find(g => g !== def && !g.ko && !g.s7guardUsed && PE(g).s7k?.guardian); g.s7guardUsed = 1; def.hp = 1; const gh = PE(g).s7k.guardian; if (gh.heal) healHP(def, def.max * gh.heal / 100); if (!gh.free) g.hp = Math.max(1, Math.round(g.hp / 2)); pasNote(def, PE(g).s7k.guardian.name || 'SAVED') }
     else if (S7 && !noSurvive && !mod.noRevive && ed.s7k?.survive && !def.s7survUsed) { def.s7survUsed = 1; def.hp = 1; healHP(def, def.max * (ed.s7k.survive.heal || 0) / 100); { const sv = ed.s7k.survive; if (D && sv.ki) D.ki = Math.min(KI_MAX, D.ki + sv.ki); if (sv.dodgeT) s7addBuff(def, { dodge: 100, t: sv.dodgeT }); if (sv.dmg) s7addBuff(def, { dmg: sv.dmg, t: sv.t || 3 }); if (sv.maxRamp) def.s7on = 99; if (sv.gauge) def.s7g = sv.gauge
         // REVIVAL units: come back in their second form (new art + kit), keep damage stacks
-        if (sv.revive && def.card.form && !def.transformed) { const fm = def.card.form; def.transformed = 1
+        if (sv.revive && def.card.form && !def.transformed) { const fm = def.card.form; def.transformed = 1; def.s7oldUrl = def.card.url; def.s7revPending = 1
           def.pe = { ...fm.pas.e }; def.s7teamOk = undefined; def.card = { ...def.card, url: fm.url, ver: fm.name, mv: fm.mv, fy: fm.fy ?? def.card.fy, kit: fm.kit || def.card.kit, id: def.card.id + '_form', key: def.card.key + '#form', pas: fm.pas }; def.key = def.card.key
           def.hp = Math.max(def.hp, Math.round(def.max * (sv.revive / 100))); const ro = fm.pas.e.s7k?.onRevive || {}
           if (ro.block) def.s7dodgeNext = Math.max(def.s7dodgeNext || 0, ro.block); if (ro.gauge) def.s7g = ro.gauge
           if (ro.foeDmg && A) for (const g of A.team) if (!g.ko) s7addBuff(g, { dmg: -ro.foeDmg, t: ro.t || 3 })
-          try { highlight && highlight(D === B?.you ? 'you' : 'ai', def.card.name + ' REVIVED: ' + fm.name, 90) } catch { } } }
+        } }
       pasNote(def, ed.s7k.survive.name || 'SURVIVED') }
     else {
       def.ko = true; att.kos++
@@ -4567,7 +4567,10 @@ export function startBattle(stage) {
     await transformFX(who, full ? '#ffcc00' : '#ffd96a', name, f.card.name, (who === 'you' ? '' : 'ENEMY · ') + (full ? 'TRANSFORMATION' : 'POWER UP'))
     if (!B.closed) draw()
   }
+  // REVIVAL cut-in: the old form cracks and goes dark, a pillar of light, the new form bursts out
+  async function revivalCheck() { for (const sd of [B.you, B.ai]) for (const f of sd.team) if (f.s7revPending) { f.s7revPending = 0; if (!S7NOULT()) await s7RevivalFX(f) } }
   async function show(ev) {
+    await revivalCheck(); if (B.over || B.closed) return
     lockDzHp()
     if (ev.before) { await show(ev.before); if (B.over || B.closed) return }
     if (ev.swap) { log('Enemy switched fighters'); sfx('bswitch'); draw(); await wait(500); return }
@@ -5565,6 +5568,64 @@ export const seenTutorial = () => { try { return localStorage.getItem(tutKey()) 
 
 
 // Settings: ULTIMATE ANIMATIONS off = skip every Ultimate cutscene
+// REVIVAL cut-in (Revival units). Letterbox, the old form shakes and shatters into shards, darkness,
+// a rotating halo of divine glyphs, a pillar of light with rising sparks, then the new form slams in.
+export function s7RevivalFX(f) { return new Promise(res => {
+  if (!document.getElementById('s7rv-css')) { const st = document.createElement('style'); st.id = 's7rv-css'; st.textContent = `
+.s7rv{position:fixed;inset:0;z-index:9999;background:radial-gradient(circle at 50% 50%,#1a0a24,#030106 70%);overflow:hidden;cursor:pointer;--c:#c77dff;--c2:#ff4ad8;--W:min(44vh,66vw);animation:rvIn .3s ease-out}
+.s7rv.out{animation:rvOut .4s ease-in forwards}.s7rv.shk{animation:rvShk .5s 2.05s}
+.s7rv i{position:absolute;display:block;pointer-events:none}
+.s7rv .bar{left:0;right:0;height:11vh;background:#000;z-index:20;animation:rvBar .5s cubic-bezier(.2,.8,.2,1) both}.s7rv .bar.t{top:0;transform-origin:top}.s7rv .bar.b{bottom:0;transform-origin:bottom}
+.s7rv .card{left:50%;top:50%;width:var(--W);aspect-ratio:736/1040;transform:translate(-50%,-50%)}
+.s7rv .sh{inset:0;background:center/cover;border-radius:1.2vh;animation:rvSh 1.5s ease-in both}
+.s7rv .sh.p{animation:rvFly 1s 1.15s cubic-bezier(.3,.1,.6,1) forwards,rvDark 1.15s ease-in both}
+.s7rv .crk{inset:0;background:linear-gradient(115deg,transparent 47%,#fff 49%,transparent 51%),linear-gradient(30deg,transparent 31%,#fff 32%,transparent 33%),linear-gradient(160deg,transparent 62%,#fff 63%,transparent 64%),linear-gradient(75deg,transparent 70%,#fff 71%,transparent 72%);filter:drop-shadow(0 0 1vh var(--c2));opacity:0;animation:rvCrk 1.2s ease-in forwards}
+.s7rv .halo{left:50%;top:46%;width:80vh;height:80vh;transform:translate(-50%,-50%) scale(0);border-radius:50%;opacity:0;
+  background:repeating-conic-gradient(from 0deg,transparent 0 6deg,color-mix(in srgb,var(--c) 70%,transparent) 6deg 7deg),radial-gradient(circle,transparent 54%,var(--c2) 55%,transparent 57%,transparent 64%,var(--c) 65%,transparent 66%);
+  -webkit-mask:radial-gradient(circle,transparent 40%,#000 52%,#000 70%,transparent 72%);mask:radial-gradient(circle,transparent 40%,#000 52%,#000 70%,transparent 72%);filter:drop-shadow(0 0 2vh var(--c));animation:rvHalo 3.4s 1.3s ease-out forwards}
+.s7rv .halo.b{width:56vh;height:56vh;animation:rvHalo2 3.4s 1.45s ease-out forwards}
+.s7rv .pil{left:50%;top:-10%;width:34vw;height:120%;transform:translateX(-50%) scaleX(0);background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--c) 70%,transparent),#fff,color-mix(in srgb,var(--c) 70%,transparent),transparent);filter:blur(8px);mix-blend-mode:screen;animation:rvPil 1.3s 1.55s ease-out forwards}
+.s7rv .sp{bottom:-2vh;width:.5vh;height:3vh;border-radius:1vh;background:linear-gradient(#fff,var(--c2));box-shadow:0 0 1.4vh var(--c2);opacity:0;animation:rvSp 1.8s ease-out infinite}
+.s7rv .rg{left:50%;top:50%;width:10vh;height:10vh;border-radius:50%;border:.7vh solid #fff;box-shadow:0 0 3vh var(--c2),inset 0 0 3vh var(--c);transform:translate(-50%,-50%) scale(0);opacity:0;animation:rvRing 1s 2.05s ease-out forwards}
+.s7rv .rg.b{border-color:var(--c2);animation-delay:2.2s}
+.s7rv .new{left:50%;top:50%;width:var(--W);aspect-ratio:736/1040;transform:translate(-50%,-50%);background:center/cover;border-radius:1.2vh;opacity:0;box-shadow:0 0 0 .3vh #fff,0 0 7vh var(--c),0 0 18vh var(--c2);animation:rvNew 2.2s 2s cubic-bezier(.2,1.5,.4,1) forwards}
+.s7rv .new::after{content:'';position:absolute;inset:0;border-radius:1.2vh;background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.85) 50%,transparent 65%);background-size:250% 100%;animation:rvSweep 1s 2.6s ease-in-out both}
+.s7rv .fl{inset:0;background:radial-gradient(circle,#fff,var(--c2) 60%,transparent);opacity:0;z-index:15;animation:rvFl .7s 2s ease-out}
+.s7rv .tx{left:0;right:0;bottom:15vh;text-align:center;z-index:21;font:900 clamp(46px,11vh,140px) 'Barlow Condensed',Impact,sans-serif;letter-spacing:.3em;color:#fff;text-shadow:0 0 2vh var(--c),0 0 5vh var(--c2),0 0 10vh var(--c2);opacity:0;animation:rvTx .7s 2.35s cubic-bezier(.2,1.3,.4,1) forwards}
+.s7rv .sub{left:0;right:0;bottom:11.5vh;text-align:center;z-index:21;font:700 clamp(13px,2.3vh,26px) 'Barlow Condensed',sans-serif;letter-spacing:.45em;color:var(--c2);opacity:0;animation:rvSub .6s 2.75s ease-out forwards}
+.s7rv .ln{left:50%;top:7vh;z-index:21;transform:translateX(-50%);font:italic 700 clamp(14px,2.6vh,30px) 'Barlow Condensed',sans-serif;letter-spacing:.12em;color:#fff;opacity:0;white-space:nowrap;animation:rvSub .6s 3s ease-out forwards}
+@keyframes rvIn{from{opacity:0}}@keyframes rvOut{to{opacity:0;transform:scale(1.04)}}
+@keyframes rvBar{from{transform:scaleY(0)}}
+@keyframes rvShk{0%,100%{transform:none}20%{transform:translate(1.2vh,-.8vh)}40%{transform:translate(-1.2vh,.8vh)}60%{transform:translate(.8vh,.6vh)}80%{transform:translate(-.6vh,-.4vh)}}
+@keyframes rvSh{0%{filter:none;transform:none}30%{filter:brightness(1.2) saturate(1.3)}45%,55%,65%{transform:translateX(-.5vh)}50%,60%,70%{transform:translateX(.5vh)}100%{filter:brightness(.6) saturate(.5)}}
+@keyframes rvDark{0%{filter:none}100%{filter:brightness(.35) saturate(.3) hue-rotate(-20deg)}}
+@keyframes rvFly{0%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(.6);filter:brightness(0)}}
+@keyframes rvCrk{0%,35%{opacity:0}75%{opacity:1}100%{opacity:0}}
+@keyframes rvHalo{0%{opacity:0;transform:translate(-50%,-50%) scale(.2) rotate(0)}25%{opacity:1}100%{opacity:.85;transform:translate(-50%,-50%) scale(1) rotate(120deg)}}
+@keyframes rvHalo2{0%{opacity:0;transform:translate(-50%,-50%) scale(.2) rotate(0)}25%{opacity:1}100%{opacity:.7;transform:translate(-50%,-50%) scale(1) rotate(-160deg)}}
+@keyframes rvPil{0%{transform:translateX(-50%) scaleX(0);opacity:1}35%{transform:translateX(-50%) scaleX(1)}100%{transform:translateX(-50%) scaleX(.15);opacity:0}}
+@keyframes rvSp{0%{opacity:0;transform:translateY(0)}20%{opacity:1}100%{opacity:0;transform:translateY(-95vh)}}
+@keyframes rvRing{0%{opacity:1;transform:translate(-50%,-50%) scale(0)}100%{opacity:0;transform:translate(-50%,-50%) scale(16)}}
+@keyframes rvNew{0%{opacity:0;transform:translate(-50%,-50%) scale(1.8);filter:brightness(4)}30%{opacity:1;transform:translate(-50%,-50%) scale(.95);filter:brightness(1.6)}55%{transform:translate(-50%,-50%) scale(1.02);filter:none}100%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}}
+@keyframes rvSweep{from{background-position:150% 0}to{background-position:-50% 0}}
+@keyframes rvFl{0%{opacity:1}100%{opacity:0}}
+@keyframes rvTx{0%{opacity:0;letter-spacing:1em;transform:scale(1.3)}100%{opacity:1;letter-spacing:.3em;transform:none}}
+@keyframes rvSub{from{opacity:0;transform:translate(var(--x,0),1.5vh)}to{opacity:1;transform:translate(var(--x,0),0)}}`; document.head.append(st) }
+  const I = f.card.intro || {}, w = document.createElement('div'); w.className = 's7rv shk'
+  if (I.col) w.style.setProperty('--c', I.col); if (I.col2) w.style.setProperty('--c2', I.col2)
+  const old = f.s7oldUrl || f.card.url, esc = x => String(x || '').replace(/[<>&"']/g, '')
+  // the old card split into 9 jagged shards that fly apart
+  const P = [[0,0,40,0,35,38,0,30],[40,0,100,0,100,25,60,35,35,38],[0,30,35,38,30,65,0,70],[35,38,60,35,65,62,30,65],[60,35,100,25,100,60,65,62],[0,70,30,65,40,100,0,100],[30,65,65,62,70,100,40,100],[65,62,100,60,100,100,70,100]]
+  const shards = P.map((q, i) => { const pts = []; for (let k = 0; k < q.length; k += 2) pts.push(q[k] + '% ' + q[k + 1] + '%')
+    const cx = q.filter((_, k) => k % 2 === 0).reduce((a, b) => a + b) / (q.length / 2) - 50, cy = q.filter((_, k) => k % 2).reduce((a, b) => a + b) / (q.length / 2) - 50
+    return `<i class="sh p" style="background-image:url('${old}');clip-path:polygon(${pts.join(',')});--dx:${cx * 1.6}vh;--dy:${cy * 1.6 + 6}vh;--r:${(i % 2 ? 1 : -1) * (20 + i * 9)}deg"></i>` }).join('')
+  const sparks = Array.from({ length: 34 }, (_, i) => `<i class="sp" style="left:${(i * 29) % 100}%;animation-delay:${1.6 + (i % 9) * .17}s;animation-duration:${1.4 + (i % 5) * .3}s"></i>`).join('')
+  w.innerHTML = `<i class="bar t"></i><i class="bar b"></i><i class="halo"></i><i class="halo b"></i><i class="pil"></i>${sparks}
+    <i class="card">${shards}<i class="crk"></i></i><i class="rg"></i><i class="rg b"></i><i class="new" style="background-image:url('${f.card.url}')"></i><i class="fl"></i>
+    <i class="ln" style="--x:-50%">"${esc(I.revive || 'You cannot kill a god.')}"</i><i class="tx">REVIVAL</i><i class="sub">${esc(f.card.name).toUpperCase()} · ${esc(f.card.ver).toUpperCase()}</i>`
+  document.body.append(w)
+  let gone = false; const done = () => { if (gone) return; gone = true; w.classList.add('out'); setTimeout(() => { w.remove(); res() }, 400) }
+  setTimeout(() => w.onclick = done, 900); setTimeout(done, 5200) }) }
 function S7NOULT() { try { return localStorage.getItem('s7-ultanim') === 'off' } catch { return false } }
 function NU_superCut(...a) { return S7NOULT() ? Promise.resolve() : superCut(...a) }
 function NU_ultraCut(...a) { return S7NOULT() ? Promise.resolve() : ultraCut(...a) }
