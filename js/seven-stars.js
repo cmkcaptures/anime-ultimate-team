@@ -309,7 +309,7 @@ function newsItems() {
   if (BANNERS.some(b => b.id === 'p2t')) N.push({ tag: 'TRAILER', col: '#ff3b3b', title: 'FESTIVAL PART 2 · THE DEMON KING', sub: 'Watch the cinematic trailer', art: { url: 'atg/S7_goku_ssj4_daima.webp' }, trailer: 1 })
   const f = FEST.find(x => x.t > now); if (f) N.push({ tag: 'COMING SOON', col: '#ffcf3a', title: f.name, sub: f.sub + ' · starts in ' + cdown(f.t - now), art: byId(f.art || 'nx_gogeta_ssj4'), go: 'summon' })
   for (const a of S7_ARCS_GET().filter(a => a.event)) N.push({ tag: 'LIVE EVENT', col: a.col, title: a.name, sub: 'Story Event · ends in ' + evLeft(a), art: byId(a.cover), go: 'arcs', arc: a.id })
-  BANNERS.slice(0, 3).forEach((b, i) => N.push({ tag: i ? 'BANNER' : 'NEW BANNER', col: b.col, title: b.name, sub: b.tag || b.sub, art: byId((b.feat || [])[0]), go: 'summon', ban: i }))
+  BANNERS.filter(b => !b.all).slice(0, 3).forEach((b, i) => N.push({ tag: i ? 'BANNER' : 'NEW BANNER', col: b.col, title: b.name, sub: b.tag || b.sub, art: byId((b.feat || [])[0]), go: 'summon', ban: i }))
   try { if (loginReady()) N.push({ tag: 'DAILY', col: '#5dff9c', title: 'LOGIN REWARD READY', sub: 'Claim today’s reward', art: null, login: 1 }) } catch { }
   const dz = (ST7().deadzones || []).slice(-1)[0]; if (dz) N.push({ tag: 'DEAD ZONE', col: '#ff4a5a', title: dz.name || 'DEAD ZONE', sub: 'The hardest fights in the game', art: null, go: 'deadzone' })
   return N
@@ -676,7 +676,7 @@ const RORDER = { X: -1, M: 0, L: 1, R: 2 }
 // Owned cards show, missing ones are dark silhouettes; a finished set pays coins once (s7set action).
 function bookSets() {
   const all = Object.values(X.BYKEY).filter(c => c && c.next && S7_RARITY[c.r]), byId = id => all.find(c => c.id === id)
-  const sets = BANNERS.filter(b => (b.feat || []).length >= 2).map(b => ({ id: 'ban-' + b.id, name: b.name, tag: b.tag || 'BANNER', col: b.col, cards: b.feat.map(byId).filter(Boolean) }))
+  const sets = BANNERS.filter(b => !b.all && (b.feat || []).length >= 2).map(b => ({ id: 'ban-' + b.id, name: b.name, tag: b.tag || 'BANNER', col: b.col, cards: b.feat.map(byId).filter(Boolean) }))
   for (const [src, name, col] of [['story', 'STORY REWARDS', '#5ad1ff'], ['deadzone', 'DEAD ZONE REWARDS', '#ff4a5a'], ['chronicle', 'CHRONICLE BREAK REWARDS', '#b48cff']]) { const cs = all.filter(c => c.src === src); if (cs.length >= 2) sets.push({ id: 'src-' + src, name, tag: 'EARNED', col, cards: cs }) }
   return sets.filter(s => s.cards.length >= 2)
 }
@@ -1119,6 +1119,8 @@ const BANNERS = [
   { id: 'p2t', starts: '2026-12-20T00:00:00Z', ends: '2026-12-24T18:00:00Z', pack: 'premium', name: 'SEVEN STARS FESTIVAL', tag: 'FESTIVAL · PART 2 · STEP-UP', sub: 'SUPREME SSJ4 Goku (Daima) (1%) · Legendary Gomah & SSJ3 Vegeta (Daima) · Super Panzy · 5th multi = Legendary, 10th = SSJ4 Goku', cost: 5000, rates: { X: 1, R: 64, L: 30, M: 5 }, col: '#ff3b3b', guarantee: true, stepup: true, feat: ['nx_goku_ssj4_daima', 'nx_gomah', 'nx_vegeta_ssj3_daima', 'nx_panzy'], featRate: 60 },
   { id: 'p3a', starts: '2026-12-20T00:00:00Z', ends: '2027-01-01T18:00:00Z', pack: 'premium', name: 'SEVEN STARS FESTIVAL', tag: 'FESTIVAL · PART 3 · DUAL BANNER A', sub: 'SUPREME Gogeta Blue (1%) · Legendary Full Power Broly · Super Gamma 1 & 2 · 5th multi = Legendary, 10th = Gogeta Blue', cost: 5000, rates: { X: 1, R: 64, L: 30, M: 5 }, col: '#2fb8ff', guarantee: true, stepup: true, feat: ['nx_gogeta_blue', 'nx_broly_fp', 'nx_gamma'], featRate: 60, dual: 'p3b' },
   { id: 'p3b', starts: '2026-12-20T00:00:00Z', ends: '2027-01-01T18:00:00Z', pack: 'premium', name: 'SEVEN STARS FESTIVAL', tag: 'FESTIVAL · PART 3 · DUAL BANNER B', sub: 'SUPREME Beast Gohan (1%) · Legendary Orange Piccolo · Super Cell Max · 5th multi = Legendary, 10th = Beast Gohan', cost: 5000, rates: { X: 1, R: 64, L: 30, M: 5 }, col: '#b07cff', guarantee: true, stepup: true, feat: ['nx_gohan_beast', 'nx_piccolo_orange', 'nx_cell_max'], featRate: 60, dual: 'p3a' },
+  { id: 'allstars', starts: '2026-12-21T00:00:00Z', pack: 'premium', name: 'ALL STARS', tag: 'EVERY FIGHTER', sub: 'Every released fighter can drop here: banner exclusives, Story and Chronicle rewards and every Supreme', cost: 5000, rates: { X: 1, M: 5, L: 30, R: 64 }, col: '#7df9ff', guarantee: true, all: 1, featRate: 0,
+    get feat() { try { const un = unreleased(); return [...new Set(Object.values(X.BYKEY).filter(c => c && c.id && S7_RARITY[c.r] && !un.has(c.id)).map(c => c.id))] } catch { return [] } } },
   { id: 'g3c', starts: '2026-12-21T00:00:00Z', pack: 'premium', name: 'EMPEROR OF THE COLD', tag: 'PART 2 · NEW ERA', sub: 'Legendary Final Form Cooler (rate up) · Super Thouser · 5th multi = Cooler', cost: 5000, rates: { R: 64, L: 30, M: 6 }, col: '#ffd23a', guarantee: true, stepup: true, feat: ['nx_cooler_ff', 'nx_thouser'], featRate: 60 },
   { id: 'p2s', ends: '2027-01-02T00:00:00Z', pack: 'premium', name: 'HOME FOR THE HOLIDAYS', tag: 'FAMILY BANNER', sub: "Super Goku's Family · the Son family together at last", cost: 5000, rates: { R: 70, L: 30 }, col: '#ff6a3a', feat: ['nx_goku_family'], featRate: 60 },
   { id: 'p2r', off: 1, starts: '2026-12-21T18:00:00Z', pack: 'premium', name: 'TOURNAMENT OF DESTROYERS', tag: 'UNIVERSE 6 BANNER', sub: 'Super Vados & Champa + Super Max Power Roshi', cost: 5000, rates: { R: 70, L: 30 }, col: '#4fe08a', feat: ['nx_vados', 'nx_champa', 'nx_roshi_max'], featRate: 60 },
@@ -1155,7 +1157,7 @@ const pityState = () => { const P = window.AUT_ENGINE?.save?.profile; return P ?
 const pityLeft = b => PITY_AT[pityTop(b)] - (pityState()[b.id] || 0)
 function rollKeys(b, n) {
   const FT = (b.feat || []).map(id => Object.values(X.BYKEY).find(c => c?.id === id)).filter(Boolean)
-  const P0 = [...pool(), ...FT], by = r => P0.filter(c => c.r === r)
+  const P0 = b.all ? FT : [...pool(), ...FT], by = r => P0.filter(c => c.r === r)
   const one = (floor) => { let t = Math.random() * 100, r = 'R'; for (const k of ['X', 'M', 'L', 'R']) { if ((t -= b.rates[k] || 0) < 0) { r = k; break } } if (floor && r === 'R') r = 'L'; const fr = FT.filter(c => c.r === r); if (fr.length && Math.random() * 100 < (b.featRate || 0)) return fr[Math.floor(Math.random() * fr.length)].key; const L = by(r).length ? by(r) : P0; return L[Math.floor(Math.random() * L.length)].key }
   const top = pityTop(b), PS = pityState(), topFeat = FT.filter(c => c.r === top)
   const out = Array.from({ length: n }, () => { let k = (PS[b.id] || 0) + 1 >= PITY_AT[top] && topFeat.length ? topFeat[Math.floor(Math.random() * topFeat.length)].key : one(false)
@@ -1274,12 +1276,12 @@ function summon(el) {
       <div class="sm5-amb" style="background-image:url('${F[0] ? turl(F[0].url) : ''}')"></div>
       <div class="sm5-art">${F.map((c, k) => `<i data-k="${k}" class="${k ? '' : 'on'}" style="background-image:url('${hurl(c.url)}')"></i>`).join('')}</div><i class="sm5-shade"></i><i class="sm5-sweep"></i>
       <div class="sm5-info"><span class="sm5-tag">${B.tag || 'SUMMON'}</span><h2>${B.name}</h2><p>${B.sub}</p>${['p2t', 'p3a', 'p3b'].includes(B.id) ? '<button class="tr-trbtn" data-trailer>▶ WATCH TRAILER</button>' : ''}
-        <div class="sm5-who"><small>${B.feat ? 'RATE UP FIGHTERS' : 'TOP FIGHTERS'}</small><div class="sm5-faces">${F.slice(0, 5).map((c, k) => `<button class="sm5-face ${k ? '' : 'on'}" data-k="${k}" style="--cc:${B.col}"><i style="background-image:url('${turl(c.url)}')"></i></button>`).join('')}</div>
+        <div class="sm5-who"><small>${B.all ? 'IN THIS BANNER' : B.feat ? 'RATE UP FIGHTERS' : 'TOP FIGHTERS'}</small><div class="sm5-faces">${F.slice(0, 5).map((c, k) => `<button class="sm5-face ${k ? '' : 'on'}" data-k="${k}" style="--cc:${B.col}"><i style="background-image:url('${turl(c.url)}')"></i></button>`).join('')}</div>
         <div class="sm5-name"><b>${esc(F[0]?.name || '')}</b><small>${esc(F[0]?.ver || '')}</small></div></div></div>
-      <div class="sm5-cardwrap"><div class="sm5-card">${F.map((c, k) => `<div class="sm5-cv ${k ? '' : 'on'}" data-k="${k}">${sCard(c, { w: '100%' })}</div>`).join('')}<i class="sm5-glare"></i></div>${B.feat ? '<span class="sm5-up">RATE UP</span>' : ''}</div>
+      <div class="sm5-cardwrap"><div class="sm5-card">${F.map((c, k) => `<div class="sm5-cv ${k ? '' : 'on'}" data-k="${k}">${sCard(c, { w: '100%' })}</div>`).join('')}<i class="sm5-glare"></i></div>${B.feat && !B.all ? '<span class="sm5-up">RATE UP</span>' : ''}</div>
       <aside class="sm3-pull">
         <div class="sm3-rates">${['X', 'M', 'L', 'R'].filter(r => B.rates[r]).map(r => `<div class="r-${r}"><small>${RNAME[r]}</small><b>${B.rates[r]}%</b></div>`).join('')}</div>
-        ${B.feat ? `<div class="sm3-line">Featured fighters take ${B.featRate || 0}% of Super pulls</div>` : ''}
+        ${B.feat && !B.all ? `<div class="sm3-line">Featured fighters take ${B.featRate || 0}% of Super pulls</div>` : ''}
         ${B.guarantee ? '<div class="sm3-line">x10 guarantees a Super or better</div>' : ''}
         <div class="sm5-balls" title="Pity progress">${Array.from({ length: 7 }, (_, k) => `<i class="${k < Math.floor((1 - pityLeft(B) / PITY_AT[pityTop(B)]) * 7) ? 'lit' : ''}"><b>${'★'.repeat(k + 1)}</b></i>`).join('')}</div><div class="sm3-pity"><span>PITY</span><b>${pityLeft(B)}</b><small>pulls until a guaranteed featured ${RNAME[pityTop(B)] || ''}${B.stepup ? ` · STEP ${(pityState()['su_' + B.id] || 0) + 1}/10 → ${((pityState()['su_' + B.id] || 0) + 1) % 5 === 0 ? (((pityState()['su_' + B.id] || 0) + 1) % 10 === 0 ? 'SUPREME GUARANTEED' : 'LEGENDARY GUARANTEED') : 'next guarantee on multi ' + (Math.floor((pityState()['su_' + B.id] || 0) / 5) * 5 + 5)}` : ''}${B.ends ? ' · ends in ' + cdown(Date.parse(B.ends) - Date.now()) : ''}</small><i style="--p:${Math.round((1 - pityLeft(B) / PITY_AT[pityTop(B)]) * 100)}%"></i></div>
         <button class="sm3-btn x1" data-n="1" ${coins < B.cost ? 'disabled' : ''}><b>SUMMON x1</b><small>${B.cost.toLocaleString()} COINS</small></button>
@@ -1358,7 +1360,7 @@ function festShop(el) {
 const KI_RATE = 1000, KI_PRICE = { R: 50, L: 200, M: 800, X: 2500 }, KI_RN = { X: 'SUPREME', M: 'LEGENDARY', L: 'SUPER', R: 'WARRIOR' }
 let KIOPEN = false, KITAB = 'M'
 function kiList() {
-  const un = unreleased(), hot = new Set(BANNERS_ALL.filter(tLive).flatMap(b => b.feat || []))
+  const un = unreleased(), hot = new Set(BANNERS_ALL.filter(b => !b.all && tLive(b)).flatMap(b => b.feat || []))
   return [...new Map(Object.values(X.BYKEY).filter(c => c && c.next && c.key && !c.src && KI_PRICE[c.r] && !un.has(c.id) && !hot.has(c.id)).map(c => [c.id, c])).values()]
 }
 function kiShop(el) {
