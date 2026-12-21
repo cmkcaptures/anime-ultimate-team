@@ -1229,6 +1229,79 @@ export const SIG = {
         if (p < .8) E.text('CANNON!', W * .55, H * .18, 130 * ease.back(seg(p, .56, .64)), WHITE, a, -.06) }
       if (imp > 0) { const ie = ease.out(imp); E.orb(tx, ty, H * (.08 + .5 * ie), PUR, a * .7); E.orb(tx, ty, H * (.04 + .3 * ie), WHITE, a); for (let k = 0; k < 3; k++) E.ring(tx, ty, H * (1 - k * .22) * ie, 16, k ? GLD : PUR, 8, (1 - ie) * a) } } },
   // ===== Festival Part 3 =====
+  nx_vegito_blue: { col: '#3ad6ff', supreme: 1, long: 1, clearTitle: true, quote: '"I\'m done playing. FINAL… KAMEHAMEHA!!"', timeline: { cut: 420, atk: 2300, hit: 5800, out: 7000, end: 7600 },
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // SUPREME: Potara earrings flash, a cyan God aura, a twin-coloured ball (Goku blue + Vegeta gold) between his palms, then a huge two-tone beam
+      const g = E.g, CY = [60, 215, 255], DEEP = [30, 110, 255], GD = [255, 215, 80], WH = [255, 255, 255], ox = cx + H * .12, oy = cy - H * .02
+      const pw = ease.out(seg(p, 0, .2)), ch = ease.out(seg(p, .18, .56)), fire = ease.out(seg(p, .58, .8)), imp = seg(p, .8, 1)
+      if (p < .6) { E.aura(cx, cy, H * (.36 + .1 * pw), H * (.88 + .08 * pw), CY, t, a * pw)
+        for (let q = 0; q < 2; q++) E.bolt(cx + (R() - .5) * H * .6, cy + (R() - .5) * H * .8, cx + (R() - .5) * H * .6, cy + (R() - .5) * H * .8, [200, 245, 255], a * pw, 5, 18)
+        for (let i = 0; i < 4; i++) E.add({ x: cx + (R() - .5) * H * .5, y: cy + H * .35, vx: (R() - .5) * 2, vy: -13 - R() * 8, s: 2.4, d: .03, c: R() < .3 ? WH : CY })
+        if (p < .2) E.text('POTARA', W * .5, H * .2, 110 * ease.back(seg(p, .02, .1)), GD, a * (1 - seg(p, .16, .2)), -.04) }
+      if (p > .18 && p < .6) { const r0 = H * (.03 + .11 * ch), sp = t * .004
+        E.orb(ox + Math.cos(sp) * r0 * .6, oy + Math.sin(sp) * r0 * .6, r0 * 1.4, CY, a * .8); E.orb(ox - Math.cos(sp) * r0 * .6, oy - Math.sin(sp) * r0 * .6, r0 * 1.2, GD, a * .7); E.orb(ox, oy, r0 * .7, WH, a)
+        for (let q = 0; q < 2; q++) { const an = R() * 6.283; E.bolt(ox + Math.cos(an) * r0 * 3, oy + Math.sin(an) * r0 * 3, ox, oy, WH, a * ch, 5, 16) }
+        if (p > .3) E.text('FINAL…', W * .5, H * .2, 124 * ease.back(seg(p, .3, .4)), [200, 240, 255], a * (1 - seg(p, .54, .58)), -.05) }
+      if (fire > 0) { const len = (W + 80 - ox) * fire
+        E.beam(ox, oy, len, H * .58, t, a * (1 - imp * .6), [[2, DEEP, .3], [1.3, CY, .6], [.8, GD, .55], [.4, WH, 1]])
+        E.text('KAMEHAMEHA!!', W * .5, H * .16, 140 * ease.back(seg(p, .58, .66)), WH, a * (1 - seg(p, .9, .94)), -.06) }
+      if (imp > 0) { const ie = ease.out(imp); for (let k = 0; k < 4; k++) E.ring(tx, ty, H * (1.4 - k * .2) * ie, 22, k % 2 ? GD : CY, 10, (1 - ie) * a)
+        E.orb(tx, ty, H * (.12 + .8 * ie), CY, a * .55); E.orb(tx, ty, H * (.06 + .45 * ie), WH, a); E.rays(tx, ty, CY, a * .8 * (1 - imp * .5), t, 110)
+        if (imp > .6) { g.save(); g.fillStyle = rgba(WH, (imp - .6) / .4 * a); g.fillRect(0, 0, W, H); g.restore() } } } },
+  nx_broly_z: { col: '#7dff6a', supreme: 1, long: 1, clearTitle: true, quote: '"KAKAROT!! OMEGA… BLASTER!!"', timeline: { cut: 420, atk: 2300, hit: 5800, out: 7000, end: 7600 },
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // SUPREME: the screen shakes with a green-gold Legendary aura, a tiny green ball in one palm swells to a giant Omega Blaster that crushes the whole enemy side
+      const g = E.g, GR = [90, 255, 110], LM = [200, 255, 120], GD = [255, 220, 90], WH = [255, 255, 255], ox = cx + H * .18, oy = cy - H * .04
+      const pw = ease.out(seg(p, 0, .25)), ch = ease.out(seg(p, .25, .58)), thr = ease.inout(seg(p, .6, .8)), imp = seg(p, .8, 1)
+      if (p < .62) { E.aura(cx, cy, H * (.42 + .14 * pw), H * (.95 + .1 * pw), GR, t * 1.3, a * pw); E.aura(cx, cy, H * (.3 + .1 * pw), H * (.7 + .08 * pw), GD, t, a * pw * .6)
+        for (let i = 0; i < 6; i++) E.add({ x: cx + (R() - .5) * H, y: cy + H * .4, vx: (R() - .5) * 4, vy: -6 - R() * 10, s: 3.4, d: .025, c: R() < .5 ? [140, 120, 90] : GR })
+        if (p < .26) E.text('KAKAROT!!', W * .5, H * .2, 128 * ease.back(seg(p, .04, .12)), GR, a * (1 - seg(p, .22, .26)), -.05) }
+      if (p > .25 && p < .62) { const r0 = H * (.02 + .2 * ch); E.orb(ox, oy, r0 * 1.6, GR, a * .55); E.orb(ox, oy, r0, LM, a); E.orb(ox, oy, r0 * .45, WH, a)
+        E.ring(ox, oy, r0 * (1.8 + Math.sin(t * .01) * .2), 18, GR, 6, a * .6)
+        if (p > .36) E.text('OMEGA…', W * .5, H * .2, 124 * ease.back(seg(p, .36, .46)), LM, a * (1 - seg(p, .56, .6)), -.05) }
+      if (thr > 0 && imp < .4) { const x = ox + (tx - ox) * thr, y = oy + (ty - oy) * thr, r = H * (.24 - .04 * thr)
+        E.orb(x, y, r * 1.5, GR, a * .5); E.orb(x, y, r, LM, a); E.orb(x, y, r * .4, WH, a)
+        E.text('BLASTER!!', W * .5, H * .16, 150 * ease.back(seg(p, .6, .68)), WH, a * (1 - seg(p, .86, .9)), -.06) }
+      if (imp > 0) { const ie = ease.out(imp); for (let k = 0; k < 6; k++) E.ring(tx, ty, H * (1.7 - k * .22) * ie, 24, k % 2 ? GD : GR, 12, (1 - ie) * a)
+        E.orb(tx, ty, H * (.2 + 1 * ie), GR, a * .55); E.orb(tx, ty, H * (.08 + .5 * ie), WH, a); E.rays(tx, ty, GR, a * .8 * (1 - imp * .5), t, 120)
+        if (imp > .55) { g.save(); g.fillStyle = rgba(LM, (imp - .55) / .45 * a * .8); g.fillRect(0, 0, W, H); g.restore() } } } },
+  nx_bardock_wi_ssj: { col: '#b07cff', long: 1, clearTitle: true, quote: '"This is for every Saiyan! RIOT… JAVELIN!"',
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // base Bardock: a red-violet aura, a dense ki spear charged in one hand and hurled straight through the target
+      const g = E.g, VI = [190, 110, 255], RD = [255, 80, 90], WH = [255, 255, 255], ox = cx + H * .16, oy = cy - H * .08
+      const pw = ease.out(seg(p, 0, .4)), thr = ease.out(seg(p, .45, .75)), imp = seg(p, .75, 1)
+      if (p < .5) { E.aura(cx, cy, H * (.34 + .08 * pw), H * (.8 + .08 * pw), VI, t, a * pw); const r0 = H * .03 + H * .07 * pw
+        E.orb(ox, oy, r0 * 1.6, RD, a * .5); E.orb(ox, oy, r0, VI, a); E.orb(ox, oy, r0 * .45, WH, a)
+        E.text('FOR EVERY SAIYAN', W * .5, H * .18, 100 * ease.back(seg(p, .06, .14)), VI, a, -.04) }
+      if (thr > 0) { const len = (W + 80 - ox) * thr; E.beam(ox, oy, len, H * .22, t, a * (1 - imp * .6), [[1.8, RD, .3], [1, VI, .7], [.4, WH, 1]])
+        E.text('RIOT JAVELIN!', W * .5, H * .16, 126 * ease.back(seg(p, .45, .53)), WH, a * (1 - seg(p, .9, .94)), -.05) }
+      if (imp > 0) { const ie = ease.out(imp); E.orb(tx, ty, H * (.12 + .6 * ie), VI, a * .6); E.orb(tx, ty, H * (.05 + .3 * ie), WH, a); E.ring(tx, ty, H * 1.1 * ie, 20, RD, 10, (1 - ie) * a) } } },
+  nx_bardock_wi_ssj_form: { col: '#ffd23a', supreme: 1, long: 1, clearTitle: true, quote: '"Kakarot… this one\'s for you. FINAL SPIRIT CANNON!!"', timeline: { cut: 420, atk: 2300, hit: 5800, out: 7000, end: 7600 },
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // SUPREME (SSJ form): golden SSJ aura with lightning, a blue-white sphere raised overhead like the original Final Spirit Cannon, then thrown as a huge blue blast
+      const g = E.g, GD = [255, 210, 60], BL = [80, 200, 255], WH = [255, 255, 255], ox = cx + H * .08, oy = cy - H * .32
+      const pw = ease.out(seg(p, 0, .2)), ch = ease.out(seg(p, .2, .56)), fire = ease.out(seg(p, .58, .8)), imp = seg(p, .8, 1)
+      if (p < .6) { E.aura(cx, cy, H * (.38 + .1 * pw), H * (.9 + .08 * pw), GD, t * 1.2, a * pw)
+        for (let q = 0; q < 3; q++) E.bolt(cx + (R() - .5) * H * .6, cy + (R() - .5) * H * .8, cx + (R() - .5) * H * .6, cy + (R() - .5) * H * .8, [255, 245, 200], a * pw, 5, 18)
+        for (let i = 0; i < 4; i++) E.add({ x: cx + (R() - .5) * H * .5, y: cy + H * .35, vx: (R() - .5) * 2, vy: -14 - R() * 8, s: 2.4, d: .03, c: R() < .3 ? WH : GD })
+        if (p < .22) E.text('SUPER SAIYAN', W * .5, H * .2, 110 * ease.back(seg(p, .02, .1)), GD, a * (1 - seg(p, .18, .22)), -.04) }
+      if (p > .2 && p < .6) { const r0 = H * (.03 + .13 * ch); E.orb(ox, oy, r0 * 1.7, BL, a * .5); E.orb(ox, oy, r0, [170, 230, 255], a); E.orb(ox, oy, r0 * .5, WH, a)
+        if (p > .32) E.text('FINAL SPIRIT…', W * .5, H * .2, 118 * ease.back(seg(p, .32, .42)), [200, 240, 255], a * (1 - seg(p, .54, .58)), -.05) }
+      if (fire > 0) { const sx = ox, sy = oy + (cy - oy) * fire, len = (W + 80 - sx) * fire
+        E.beam(sx, sy, len, H * .5, t, a * (1 - imp * .6), [[2, [30, 110, 255], .3], [1.2, BL, .65], [.45, WH, 1]])
+        E.text('CANNON!!', W * .5, H * .16, 150 * ease.back(seg(p, .58, .66)), WH, a * (1 - seg(p, .9, .94)), -.06) }
+      if (imp > 0) { const ie = ease.out(imp); for (let k = 0; k < 4; k++) E.ring(tx, ty, H * (1.4 - k * .2) * ie, 22, k % 2 ? GD : BL, 10, (1 - ie) * a)
+        E.orb(tx, ty, H * (.12 + .8 * ie), BL, a * .55); E.orb(tx, ty, H * (.06 + .45 * ie), WH, a); E.rays(tx, ty, GD, a * .8 * (1 - imp * .5), t, 110)
+        if (imp > .6) { g.save(); g.fillStyle = rgba(WH, (imp - .6) / .4 * a); g.fillRect(0, 0, W, H); g.restore() } } } },
+  nx_goten_gohan_ssj: { col: '#ffd23a', long: 1, clearTitle: true, quote: '"Ready, Goten? KA… ME… HA… ME…"',
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // two golden auras side by side, two Kamehamehas merge into one with a faint orange-gi Goku glow behind them
+      const g = E.g, GD = [255, 215, 70], BL = [90, 200, 255], OR = [255, 150, 60], WH = [255, 255, 255], y1 = cy - H * .12, y2 = cy + H * .1, ox = cx + H * .2
+      const pw = ease.out(seg(p, 0, .42)), fire = ease.out(seg(p, .48, .78)), imp = seg(p, .78, 1)
+      if (p < .5) { E.aura(cx - H * .1, y2, H * .3 * (.8 + .2 * pw), H * .6, GD, t, a * pw); E.aura(cx + H * .05, y1, H * .36 * (.8 + .2 * pw), H * .75, GD, t * 1.1, a * pw)
+        const r0 = H * (.02 + .06 * pw); E.orb(ox, y1, r0 * 1.5, BL, a * .6); E.orb(ox, y1, r0 * .6, WH, a); E.orb(ox - H * .06, y2, r0 * 1.2, BL, a * .6); E.orb(ox - H * .06, y2, r0 * .5, WH, a)
+        if (p > .2) E.aura(cx - H * .3, cy - H * .2, H * .4, H * .9, OR, t * .8, a * .25 * seg(p, .2, .4))
+        E.text('BROTHERS!', W * .5, H * .18, 112 * ease.back(seg(p, .06, .14)), GD, a, -.04) }
+      if (fire > 0) { const len = (W + 80 - ox) * fire, my = y1 + (y2 - y1) * .5
+        E.beam(ox, y1 + (my - y1) * fire, len, H * .3, t, a * (1 - imp * .6), [[1.6, BL, .3], [.9, [170, 230, 255], .7], [.4, WH, 1]])
+        E.beam(ox - H * .06, y2 + (my - y2) * fire, len, H * .26, t, a * (1 - imp * .6), [[1.6, BL, .3], [.9, [170, 230, 255], .7], [.4, WH, 1]])
+        E.text('KAMEHAMEHA!!', W * .5, H * .16, 136 * ease.back(seg(p, .48, .56)), WH, a * (1 - seg(p, .9, .94)), -.05) }
+      if (imp > 0) { const ie = ease.out(imp); E.orb(tx, ty, H * (.15 + .7 * ie), BL, a * .6); E.orb(tx, ty, H * (.06 + .35 * ie), WH, a); E.ring(tx, ty, H * 1.2 * ie, 20, GD, 10, (1 - ie) * a) } } },
   nx_gogeta_blue: { col: '#2fb8ff', supreme: 1, long: 1, clearTitle: true, quote: '"This is the power of a fusion… SOUL PUNISHER!"', timeline: { cut: 420, atk: 2300, hit: 5800, out: 7000, end: 7600 },
     draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // SUPREME: a cyan God aura, blue lightning arcs, a crackling blue sun over his open palm, then he dashes through the screen and drives it home
       const g = E.g, CY = [60, 200, 255], DEEP = [30, 110, 255], ox = cx + H * .14, oy = cy - H * .06
