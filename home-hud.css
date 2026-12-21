@@ -586,3 +586,24 @@ button.mt-cell { cursor: pointer; transition: box-shadow .18s, background .18s }
 .ki-open.ki-sum { left: 250px !important; bottom: 5vh !important }
 @media (max-width: 700px) { .sm5-tabs { top: auto; width: auto; right: 0 !important; flex-direction: row; overflow-x: auto !important } .sm5-tabs > * { flex: 0 0 150px !important } .sm5-info { left: 4% !important; width: 90% !important } .sm5-art { left: 0 !important } .ki-open.ki-sum { left: 4% !important } }
 .sm5-arrows { display: none !important }
+/* Team page v2: battle fighters + bench as portrait cards (art, colour edge, name/power, gear row) */
+.mt-side.v2 .mt-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px }
+.mt-side.v2 .mt-ban { display: flex !important; flex-direction: column; justify-content: flex-end; height: auto !important; aspect-ratio: 1 / 1.08; margin: 0 !important; padding: 0; overflow: hidden; clip-path: none !important; border-radius: 4px; background: #0b0d16 !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), 0 8px 22px rgba(0,0,0,.45); opacity: 1 !important; transition: transform .15s, box-shadow .15s }
+.mt-side.v2 .mt-ban:hover { transform: translateY(-3px) !important; filter: none !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.18), 0 12px 26px rgba(0,0,0,.5) }
+.mt-side.v2 .mt-ban.sel { box-shadow: inset 0 0 0 2px var(--k), 0 0 24px color-mix(in srgb, var(--k) 35%, transparent), 0 10px 24px rgba(0,0,0,.5) }
+.mt-side.v2 .mt-ban.sel::after { display: none }
+.mt-side.v2 .mt-ba { position: absolute; inset: 0; height: auto; background-size: cover !important; mask: linear-gradient(#000 45%, transparent 92%) !important; -webkit-mask: linear-gradient(#000 45%, transparent 92%) !important }
+.mt-side.v2 .mt-ban > s { position: absolute; top: 0; left: 0; right: 0; height: 3px; box-shadow: 0 0 12px var(--k) }
+.mt-side.v2 .mt-role { top: 10px !important; left: 10px; right: auto !important; padding: 2px 8px; font-size: 10px; letter-spacing: .14em; background: rgba(6,8,14,.78); border-left: 2px solid var(--k) }
+.mt-side.v2 .mt-ban.ldr .mt-role { background: linear-gradient(90deg, #ffe07a, #c9952a); color: #2a1e00; border: 0 }
+.mt-side.v2 .mt-sw { position: absolute; top: 8px; right: 8px; margin: 0; width: 30px; height: 30px; font-size: 14px; background: rgba(6,8,14,.7) }
+.mt-side.v2 .mt-bl { position: relative; padding: 0 12px 6px; background: none }
+.mt-side.v2 .mt-bl b { font-size: 20px; text-shadow: 0 2px 6px #000 } .mt-side.v2 .mt-bl small { font-size: 10px; color: #b7bfd8 }
+.mt-side.v2 .mt-bl span { display: block; margin-top: 3px; font: 700 10px 'Barlow Condensed', sans-serif; letter-spacing: .14em; color: #ffd76a } .mt-side.v2 .mt-bl span em { font: 400 14px Anton, sans-serif; font-style: normal; color: #fff; letter-spacing: .04em; margin-left: 4px }
+.mt-side.v2 .mt-ban .s7g { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; padding: 8px 12px 12px; background: linear-gradient(transparent, rgba(4,5,10,.9) 40%) }
+.mt-side.v2 .mt-ban .s7g-s { width: auto !important; height: 34px !important }
+.mt-side.v2 .mt-cards.bench .mt-ban { aspect-ratio: 16 / 10 }
+.mt-side.v2 .mt-cards.bench .mt-bl b { font-size: 16px } .mt-side.v2 .mt-cards.bench .s7g { padding: 6px 10px 10px } .mt-side.v2 .mt-cards.bench .s7g-s { height: 26px !important }
+.mt-side.v2 .mt-ban.empty { align-items: center; justify-content: center; gap: 4px; border: 1px dashed rgba(79,216,255,.35); background: rgba(79,216,255,.04) !important; box-shadow: none }
+.mt-side.v2 .mt-ban.empty > s { display: none } .mt-side.v2 .mt-ban.empty b { padding: 0 }
+@media (max-width: 700px) { .mt-side.v2 .mt-cards { gap: 6px } .mt-side.v2 .mt-bl { padding: 0 6px 4px } .mt-side.v2 .mt-bl b { font-size: 14px } .mt-side.v2 .mt-ban .s7g { padding: 4px 6px 6px; gap: 3px } .mt-side.v2 .mt-ban .s7g-s { height: 24px !important } .mt-side.v2 .mt-role { font-size: 8px; top: 6px; left: 6px } .mt-side.v2 .mt-sw { width: 24px; height: 24px; top: 4px; right: 4px } }

@@ -1,13 +1,35 @@
-// Re-rank every Seven Stars card: benches all cards in parallel (s7-card-bench.cjs) and writes
-// tier / tierRank / tierScore into cards-list.json. Run after adding or rebalancing cards:  node tools/s7-tierlist.cjs
-const { execFile } = require('child_process'), fs = require('fs'), path = require('path')
+// Seven Stars tier list, built on the hardest content (Dead Zone 40% · Endless Climb 30% · Team 30%).
+//   pass 1: each card alone (no leader skill, plain fillers) vs the hardest Dead Zone bosses + an Endless Climb run
+//   pass 2: each card leading its 2 best aura partners (by pass-1 Dead Zone score), leader skill on, vs the same Dead Zones
+// Writes tier / tierRank / tierScore (0-10) and tierDZ / tierCL / tierTM letters into cards-list.json.
+//   node tools/s7-tierlist.cjs
+const { execFile } = require('child_process'), fs = require('fs'), path = require('path'), os = require('os')
 const F = path.join(__dirname, '..', 'cards-list.json'), A = JSON.parse(fs.readFileSync(F, 'utf8'))
-const ids = A.filter(c => c.next && c.r).map(c => c.id), N = 8, parts = Array.from({ length: N }, (_, i) => ids.filter((_, j) => j % N === i))
-const TIERS = [[2.5, 'SS'], [1.6, 'S'], [1.15, 'A'], [0.85, 'B'], [0.6, 'C'], [0, 'D']]
-Promise.all(parts.map(p => new Promise(res => execFile('node', [path.join(__dirname, 's7-card-bench.cjs'), ...p], { maxBuffer: 1e7 }, (e, out) => res(out || '')))))
-  .then(outs => {
-    const sc = {}; for (const l of outs.join('\n').split('\n')) { const m = l.match(/^(\S+)\s+th x([\d.]+)/); if (m) sc[m[1]] = +m[2] }
-    const order = Object.keys(sc).sort((a, b) => sc[b] - sc[a])
-    for (const c of A) if (sc[c.id] != null) { c.tierScore = sc[c.id]; c.tierRank = order.indexOf(c.id) + 1; c.tier = TIERS.find(([t]) => sc[c.id] >= t)[1] }
-    fs.writeFileSync(F, JSON.stringify(A)); console.log('ranked', order.length, '· top:', order.slice(0, 5).join(', '))
-  })
+const W = path.join(__dirname, 's7-tier-worker.cjs'), N = Math.max(4, os.cpus().length - 1)
+const cards = A.filter(c => c.next && c.r), ids = cards.map(c => c.id)
+const run = (list, env = {}) => Promise.all(Array.from({ length: N }, (_, i) => list.filter((_, j) => j % N === i)).filter(p => p.length).map(p => new Promise(res =>
+  execFile('node', [W, ...p], { maxBuffer: 1e8, env: { ...process.env, ...env } }, (e, out, err) => { if (e) console.error(err); res(out || '') }))))
+  .then(o => { const r = {}; for (const l of o.join('\n').split('\n')) if (l.startsWith('{')) { const j = JSON.parse(l); r[j.id] = j } return r })
+// percentile 0..1, ties share their average rank
+const pct = (sc) => { const k = Object.keys(sc).sort((a, b) => sc[a] - sc[b]), out = {}; let i = 0
+  while (i < k.length) { let j = i; while (j + 1 < k.length && sc[k[j + 1]] === sc[k[i]]) j++; for (let t = i; t <= j; t++) out[k[t]] = k.length > 1 ? ((i + j) / 2) / (k.length - 1) : 1; i = j + 1 } return out }
+const LET = p => p >= .92 ? 'SS' : p >= .77 ? 'S' : p >= .52 ? 'A' : p >= .27 ? 'B' : p >= .1 ? 'C' : 'D'
+;(async () => {
+  const t0 = Date.now(), p1 = await run(ids); console.log('pass 1 done', ((Date.now() - t0) / 1000 | 0) + 's')
+  const by = Object.fromEntries(cards.map(c => [c.id, c])), PART = {}
+  for (const c of cards) {
+    const cats = (c.cat || []).filter(t => t !== 'Dragon Ball')
+    PART[c.id] = cards.filter(o => o.id !== c.id && o.name !== c.name && p1[o.id] && (o.cat || []).some(t => cats.includes(t)))
+      .sort((a, b) => p1[b.id].dz - p1[a.id].dz).slice(0, 2).map(o => o.id)
+  }
+  const pf = path.join(os.tmpdir(), 's7-tier-part.json'); fs.writeFileSync(pf, JSON.stringify(PART))
+  const p2 = await run(ids, { MODE: 'team', PART: pf }); console.log('pass 2 done', ((Date.now() - t0) / 1000 | 0) + 's')
+  const ok = ids.filter(id => p1[id] && p2[id]), pick = k => Object.fromEntries(ok.map(id => [id, k === 'team' ? p2[id].team : p1[id][k]]))
+  const D = pct(pick('dz')), C = pct(pick('climb')), T = pct(pick('team'))
+  const fin = Object.fromEntries(ok.map(id => [id, .4 * D[id] + .3 * C[id] + .3 * T[id]])), FP = pct(fin)
+  const order = ok.sort((a, b) => fin[b] - fin[a])
+  for (const c of A) if (fin[c.id] != null) Object.assign(c, { tierScore: +(fin[c.id] * 10).toFixed(2), tierRank: order.indexOf(c.id) + 1, tier: LET(FP[c.id]), tierDZ: LET(D[c.id]), tierCL: LET(C[c.id]), tierTM: LET(T[c.id]), tierTeam: PART[c.id] })
+  fs.writeFileSync(F, JSON.stringify(A))
+  console.log('ranked', order.length)
+  for (const id of order.slice(0, 25)) { const c = by[id]; console.log(String(c.tierRank).padStart(3), c.tier.padEnd(2), c.tierScore.toFixed(2), id.padEnd(26), 'DZ', c.tierDZ.padEnd(2), 'CL', c.tierCL.padEnd(2), 'TM', c.tierTM.padEnd(2), 'dz', p1[id].dz.toFixed(2), 'climb', p1[id].climb.toFixed(1), 'team', p2[id].team.toFixed(2)) }
+})()
