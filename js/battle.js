@@ -1,7 +1,7 @@
 import { S7, isTurnPve, installTurnSide, canTurnSwitch, turnSwitchLeaving, beginTurnSide, damageTurnGauge, fixedTurnHand, s7PlayedCard, preserveRunHp, baselineTurnEnemies, choosePveLineup } from './pve-turns.js?v=ki13xf'
 import { batchTax, batchDefense, batchTag, batchSpecial, batchUltimate, rewriteLethalHit, batchSupportSpecial } from './first-batch.js?v=balance-pass-1'
 import { chroniclePage } from './chronicle-ui.js?v=s7ch3c'
-import { superCut, hasSuper } from './super-fx.js?v=s7sig21'
+import { superCut, hasSuper } from './super-fx.js?v=s7sig22'
 import { ultraCut, victoryPose, teamCut } from './ult-fx.js?v=claude-ta-2'
 import { CRUCIBLE_STAGES, CRUCIBLE_ITEMS, crucibleReward, crucibleRewardText } from './crucible.js?v=claude-gshard'
 import { newGenBalance, newGenIntent, newGenFailed, newGenWarning } from './new-gen-zones.js?v=top1'
@@ -276,7 +276,7 @@ const s7buf = (f, k) => (f.s7b || []).reduce((s, x) => s + (x[k] || 0), 0)
 function s7team(f, side) {
   const t = PE(f).s7k?.team; if (!t || !side) return null
   if (f.s7teamOk === undefined) f.s7teamOk = side.team.filter(g => g !== f && (g.card.cat || []).some(c => t.tags.includes(c))).length >= (t.n || 2)
-  return f.s7teamOk ? t : null
+  return f.s7teamOk ? t : (t.miss || null) // miss = penalty outside the right team (Daima SSJ3s)
 }
 function s7addBuff(f, x, note) { (f.s7b = f.s7b || []).push(x); if (note) pasNote(f, note) }
 // Support kits: a living Support on your team (active or on the bench) lifts the other fighters that share its tags
@@ -311,6 +311,7 @@ function s7kDef(def, D, att, kind, baseDR = 0) {
   const X = def.card?.r === 'X'
   let tot = baseDR + kitDR + sp + bl + rd + pr - sup
   if (tot > 0 && (att.card?.cat || []).includes('Powerful Opponent')) tot *= X ? .9 : .75
+  if (tot > 0 && att.s7pn && (kind === 'special' || kind === 'ult')) { tot = 0; att.s7pn = 0 } // LIMIT BREAK: next Special ignores damage reduction
   if (tot > 0 && PE(att).s7k?.gauge?.fullPierce && (att.s7g || 0) >= 100) tot = 0 // full gauge: hits ignore damage reduction
   if (def.climbS) tot += Math.min(CLIMB_DR_CAP, def.climbS * CLIMB_DR)
   if (k.gauge?.pride && def.s7pride) tot += def.s7pride * (k.gauge.pride.dr || 0)
@@ -326,6 +327,18 @@ const s7dg = (def, D) => PE(def).s7k ? (s7team(def, D)?.dodge || 0) + s7buf(def,
 function s7capKi(f, side, key, cap, n) {
   const turn = side.pveTurns || 0; if (f[key + 'T'] !== turn) { f[key + 'T'] = turn; f[key] = 0 }
   if (f[key] >= cap) return; f[key]++; side.ki = Math.min(10, side.ki + n)
+}
+// GAUGE BURST (Daima SSJ3s, Fat Buu): at 100% the gauge fires an effect, then drops back to `reset`
+function s7burst(f, side, foe) {
+  const b = PE(f).s7k?.gauge?.burst; if (!b || f.ko || (f.s7g || 0) < 100) return
+  f.s7g = b.reset ?? 50
+  if (b.heal) f.hp = Math.min(f.max, f.hp + Math.round(f.max * b.heal / 100))
+  if (b.ki && side) side.ki = Math.min(10, side.ki + b.ki)
+  if (b.pierce) f.s7pn = 1
+  if (b.block) f.s7dodgeNext = Math.max(f.s7dodgeNext || 0, b.block)
+  if (b.weakenFoe && foe && !foe.ko) s7addBuff(foe, { dmg: -b.weakenFoe, t: b.t || 3 })
+  if (b.ally && side) for (const g of side.team) if (g !== f && !g.ko && g.card.id === b.ally.id) { g.hp = Math.min(g.max, g.hp + Math.round(g.max * (b.ally.heal || 0) / 100)); side.ki = Math.min(10, side.ki + (b.ally.ki || 0)); pasNote(g, b.ally.name || 'BOND') }
+  pasNote(f, b.name || 'BURST')
 }
 function s7kAfterHit(att, def, A, D, r, kind) {
   if (att.climbOn && (kind === 'special' || kind === 'ult') && r.dmg > 0) { const mk = (A?.pveTurns || 0) + ':' + (A?.pveCount || 0) + ':' + kind; if (att.climbMk !== mk) { att.climbMk = mk; att.climbS = Math.min(CLIMB_MAX, (att.climbS || 0) + 1); if (att.climbS % 5 === 0) pasNote(att, 'CLIMB STACK ×' + att.climbS) } }
@@ -356,6 +369,7 @@ function s7kAfterHit(att, def, A, D, r, kind) {
     if (g?.fullStrip && (att.s7g || 0) >= 100 && def.s7b?.length) { const i = def.s7b.findIndex(b => (b.dmg || 0) > 0 || (b.dr || 0) > 0 || (b.taken || 0) < 0 || (b.dodge || 0) > 0); if (i >= 0) { def.s7b.splice(i, 1); pasNote(att, 'BUFF STRIPPED') } }
     const sn = ka.stun; if (sn && !def.ko && A && def.s7snT !== (A.pveTurns || 0) && rnd(A || D) * 100 < (sn.pct || 25)) { def.s7snT = A.pveTurns || 0; def.frozen = 1; pasNote(att, (sn.name || 'STUNNED')) }
     const wk = ka.weaken; if (wk && (!wk.kind || wk.kind === kind) && !def.ko && (def.s7wk || 0) < (wk.max || 3) && rnd(A || D) * 100 < (wk.pct || 30)) { def.s7wk = (def.s7wk || 0) + 1; s7addBuff(def, { dmg: -(wk.dmg || 10), t: wk.t || 2 }); pasNote(att, (wk.name || 'WEAKENED') + ' · -' + (wk.dmg || 10) + '% DMG') } }
+  s7burst(att, A, def); s7burst(def, D, att)
   // Ultra Zone boss rules (merged into the boss pe): FREEZE every Nth enemy turn, TIDE is stopped by Specials
   { const ua = PE(att), ud = PE(def)
     if (ua.freezeEvery && r.dmg > 0 && !def.ko && A && (A.pveTurns || 0) % ua.freezeEvery === 0 && def.s7snT !== (A.pveTurns || 0)) { def.s7snT = A.pveTurns || 0; def.frozen = 1; pasNote(att, 'FREEZE · ' + def.card.name.toUpperCase() + ' LOSES A TURN') }
@@ -1059,9 +1073,11 @@ function legacyHit(att, def, base, stat, pierce, A, D, kind, ranged = rangedHit(
       }
       if (ed.jackpot) { def.rage = (def.rage || 0) + ed.jackpot; pasNote(def, 'JACKPOT! FULLY HEALED') } else pasNote(def, 'REVIVED') }
     else if (S7 && !noSurvive && !mod.noRevive && D && D.team.some(g => g !== def && !g.ko && !g.s7guardUsed && PE(g).s7k?.guardian)) { const g = D.team.find(g => g !== def && !g.ko && !g.s7guardUsed && PE(g).s7k?.guardian); g.s7guardUsed = 1; def.hp = 1; g.hp = Math.max(1, Math.round(g.hp / 2)); pasNote(def, PE(g).s7k.guardian.name || 'SAVED') }
-    else if (S7 && !noSurvive && !mod.noRevive && ed.s7k?.survive && !def.s7survUsed) { def.s7survUsed = 1; def.hp = 1; healHP(def, def.max * (ed.s7k.survive.heal || 0) / 100); { const sv = ed.s7k.survive; if (D && sv.ki) D.ki = Math.min(KI_MAX, D.ki + sv.ki); if (sv.dodgeT) s7addBuff(def, { dodge: 100, t: sv.dodgeT }); if (sv.dmg) s7addBuff(def, { dmg: sv.dmg, t: sv.t || 3 }); if (sv.maxRamp) def.s7on = 99 } pasNote(def, ed.s7k.survive.name || 'SURVIVED') }
+    else if (S7 && !noSurvive && !mod.noRevive && ed.s7k?.survive && !def.s7survUsed) { def.s7survUsed = 1; def.hp = 1; healHP(def, def.max * (ed.s7k.survive.heal || 0) / 100); { const sv = ed.s7k.survive; if (D && sv.ki) D.ki = Math.min(KI_MAX, D.ki + sv.ki); if (sv.dodgeT) s7addBuff(def, { dodge: 100, t: sv.dodgeT }); if (sv.dmg) s7addBuff(def, { dmg: sv.dmg, t: sv.t || 3 }); if (sv.maxRamp) def.s7on = 99; if (sv.gauge) def.s7g = sv.gauge } pasNote(def, ed.s7k.survive.name || 'SURVIVED') }
     else {
       def.ko = true; att.kos++
+      // KO NUKE (Tapion): going down cashes in a huge hit on whoever KO'd him, weakens them and fires up the team
+      const kn = S7 && ed.s7k?.koNuke; if (kn && !att.ko) { const x = Math.round(att.max * (kn.pct || 35) / 100); att.hp = Math.max(1, att.hp - x); def.dealt = (def.dealt || 0) + x; if (kn.weaken) s7addBuff(att, { dmg: -kn.weaken, t: kn.t || 3 }); if (kn.team && D) for (const g of D.team) if (g !== def && !g.ko) s7addBuff(g, { dmg: kn.team, t: kn.t || 3 }); pasNote(def, (kn.name || 'LAST STAND') + ' · ' + x.toLocaleString()) }
       // Part 2 kits: allyKO (once per fight) - a teammate going down powers up whoever has it (Beast Gohan's BEAST AWAKENING)
       if (S7 && D) for (const g of D.team) { const ak = g !== def && !g.ko && !g.s7akUsed && PE(g).s7k?.allyKO; if (ak) { g.s7akUsed = 1; s7addBuff(g, { dmg: ak.dmg || 30, t: ak.t || 3 }); pasNote(g, (ak.name || 'AWAKENED') + ' · +' + (ak.dmg || 30) + '% DMG') } }
       if (ea.curseWarding && def.curseOwner === att.key && A && D && act(A) === att) {
@@ -1979,6 +1995,8 @@ function ultimate(B, who, choice) {
     if (sig === 'burningattack') { H(d, base * 2.0, true, { noDodge: true }); pasNote(a, 'BURNING ATTACK'); return finish() } // SSJ Trunks (Android 13 movie)
     if (sig === 'brotherskame') { // SSJ Goten & Gohan: x2.4, heals the team 10% when the Brothers stacks are maxed
       H(d, base * 2.4, true); const mx = (a.s7hits || 0) >= 10; if (mx) for (const g of me.team) if (!g.ko) g.hp = Math.min(g.max, g.hp + Math.round(g.max * .1)); pasNote(a, mx ? "BROTHERS' KAMEHAMEHA · TEAM HEALED" : "BROTHERS' KAMEHAMEHA"); return finish() }
+    if (sig === 'dragonfistdaima') { H(d, base * 2.6, true, { noDodge: true }); a.s7g = Math.min(100, (a.s7g || 0) + 30); pasNote(a, 'DRAGON FIST · +30% GAUGE'); return finish() } // SSJ3 Mini Goku (Daima)
+    if (sig === 'galickmini') { H(d, base * 2.2, true); a.s7g = Math.min(100, (a.s7g || 0) + 30); s7addBuff(a, { dr: 20, t: 2 }); pasNote(a, 'GALICK GUN · +30% GAUGE'); return finish() } // SSJ3 Mini Vegeta (Daima)
     if (sig === 'spiritcannon') { // Bardock: Riot Javelin in base form, Final Spirit Cannon once transformed
       if (a.transformed) { H(d, base * 2.6, true, { noDodge: true }); pasNote(a, 'FINAL SPIRIT CANNON') } else { H(d, base * 1.8, true); pasNote(a, 'RIOT JAVELIN') } return finish() }
     if (sig === 'anilazacannon') { // Anilaza: big blast, target deals 25% less for 2 turns

@@ -1302,6 +1302,33 @@ export const SIG = {
         E.beam(ox - H * .06, y2 + (my - y2) * fire, len, H * .26, t, a * (1 - imp * .6), [[1.6, BL, .3], [.9, [170, 230, 255], .7], [.4, WH, 1]])
         E.text('KAMEHAMEHA!!', W * .5, H * .16, 136 * ease.back(seg(p, .48, .56)), WH, a * (1 - seg(p, .9, .94)), -.05) }
       if (imp > 0) { const ie = ease.out(imp); E.orb(tx, ty, H * (.15 + .7 * ie), BL, a * .6); E.orb(tx, ty, H * (.06 + .35 * ie), WH, a); E.ring(tx, ty, H * 1.2 * ie, 20, GD, 10, (1 - ie) * a) } } },
+  nx_goku_ssj3_mini: { col: '#ffd23a', long: 1, clearTitle: true, quote: '"Small? Watch this! DRAGON FIST!!"',
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // tiny SSJ3 Goku: long golden hair aura, he dashes in as a golden fist and a dragon of light coils out of the impact
+      const g = E.g, GD = [255, 210, 60], OR = [255, 150, 40], WH = [255, 255, 255]
+      const pw = ease.out(seg(p, 0, .35)), dash = ease.inout(seg(p, .38, .62)), imp = seg(p, .62, 1)
+      if (p < .45) { E.aura(cx, cy, H * (.3 + .08 * pw), H * (.85 + .1 * pw), GD, t * 1.3, a * pw)
+        for (let q = 0; q < 2; q++) E.bolt(cx + (R() - .5) * H * .5, cy + (R() - .5) * H * .7, cx + (R() - .5) * H * .5, cy + (R() - .5) * H * .7, [180, 240, 255], a * pw, 5, 16)
+        for (let i = 0; i < 4; i++) E.add({ x: cx + (R() - .5) * H * .4, y: cy + H * .3, vx: (R() - .5) * 2, vy: -12 - R() * 8, s: 2.2, d: .03, c: R() < .3 ? WH : GD })
+        E.text('SUPER SAIYAN 3', W * .5, H * .2, 108 * ease.back(seg(p, .04, .12)), GD, a * (1 - seg(p, .38, .44)), -.04) }
+      if (dash > 0 && imp < .3) { const x = cx + (tx - cx) * dash, y = cy + (ty - cy) * dash
+        E.orb(x, y, H * .22, OR, a * .5); E.orb(x, y, H * .12, GD, a); E.orb(x, y, H * .05, WH, a)
+        g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = rgba(GD, a * .6); g.lineWidth = H * .08; g.beginPath(); g.moveTo(cx, cy); g.lineTo(x, y); g.stroke(); g.restore() }
+      if (imp > 0) { const ie = ease.out(imp)
+        g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = rgba(GD, a * (1 - imp * .7)); g.lineWidth = H * .07 * (1 - imp * .5); g.lineCap = 'round'; g.beginPath()
+        for (let i = 0; i <= 40; i++) { const k = i / 40, ang = k * 9 + t * .004, rr = H * (.08 + .7 * k) * ie; const x = tx + Math.cos(ang) * rr * .6, y = ty - k * H * .9 * ie + Math.sin(ang) * rr * .2; i ? g.lineTo(x, y) : g.moveTo(x, y) } g.stroke(); g.restore()
+        E.orb(tx, ty, H * (.1 + .5 * ie), GD, a * .6); E.orb(tx, ty, H * (.05 + .25 * ie), WH, a); E.ring(tx, ty, H * 1.2 * ie, 20, OR, 10, (1 - ie) * a); E.rays(tx, ty, GD, a * .7 * (1 - imp * .5), t, 90)
+        E.text('DRAGON FIST!!', W * .5, H * .16, 140 * ease.back(seg(p, .62, .7)), WH, a * (1 - seg(p, .92, .96)), -.05) } } },
+  nx_vegeta_ssj3_mini: { col: '#c06aff', long: 1, clearTitle: true, quote: '"Don\'t call me small! GALICK GUN!!"',
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // tiny SSJ3 Vegeta: gold aura with green-cyan lightning, both palms forward, a violet Galick Gun
+      const g = E.g, GD = [255, 210, 70], VI = [190, 100, 255], CY = [120, 230, 255], WH = [255, 255, 255], ox = cx + H * .14, oy = cy - H * .04
+      const pw = ease.out(seg(p, 0, .42)), fire = ease.out(seg(p, .46, .76)), imp = seg(p, .76, 1)
+      if (p < .5) { E.aura(cx, cy, H * (.3 + .08 * pw), H * (.85 + .1 * pw), GD, t * 1.2, a * pw)
+        for (let q = 0; q < 3; q++) E.bolt(cx + (R() - .5) * H * .6, cy + (R() - .5) * H * .8, cx + (R() - .5) * H * .6, cy + (R() - .5) * H * .8, CY, a * pw, 5, 18)
+        const r0 = H * (.02 + .08 * pw); E.orb(ox, oy, r0 * 1.6, VI, a * .6); E.orb(ox, oy, r0 * .6, WH, a)
+        E.text('PRINCE OF SAIYANS', W * .5, H * .2, 100 * ease.back(seg(p, .05, .13)), VI, a * (1 - seg(p, .42, .48)), -.04) }
+      if (fire > 0) { const len = (W + 80 - ox) * fire; E.beam(ox, oy, len, H * .38, t, a * (1 - imp * .6), [[1.8, [110, 40, 220], .35], [1.1, VI, .7], [.45, WH, 1]])
+        E.text('GALICK GUN!!', W * .5, H * .16, 138 * ease.back(seg(p, .46, .54)), WH, a * (1 - seg(p, .9, .94)), -.05) }
+      if (imp > 0) { const ie = ease.out(imp); E.orb(tx, ty, H * (.12 + .7 * ie), VI, a * .55); E.orb(tx, ty, H * (.05 + .3 * ie), WH, a); E.ring(tx, ty, H * 1.2 * ie, 20, GD, 10, (1 - ie) * a); E.rays(tx, ty, VI, a * .7 * (1 - imp * .5), t, 90) } } },
   nx_gogeta_blue: { col: '#2fb8ff', supreme: 1, long: 1, clearTitle: true, quote: '"This is the power of a fusion… SOUL PUNISHER!"', timeline: { cut: 420, atk: 2300, hit: 5800, out: 7000, end: 7600 },
     draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // SUPREME: a cyan God aura, blue lightning arcs, a crackling blue sun over his open palm, then he dashes through the screen and drives it home
       const g = E.g, CY = [60, 200, 255], DEEP = [30, 110, 255], ox = cx + H * .14, oy = cy - H * .06
