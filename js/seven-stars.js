@@ -593,35 +593,55 @@ function squad(el) {
         <div class="mt-st"><span>PWR <b>${st[0] || 0}</b></span><span>DEF <b>${st[4] || 0}</b></span><span>KI <b>${st[2] || 0}</b></span></div>
         <span class="mt-pw">${RN[rOf(c)]} <em>${X.teamPower([c]).toLocaleString()}</em></span></div>
       <button class="mt-sw" data-slot="${i}" title="Change fighter">⇄</button>${gstrip(c)}</div>` }
+  const IC = { sw: '<path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>', st: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>', in: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>', ge: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>', sv: '<path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h7V3M8 21v-7h8v7"/>', tr: '<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/>', ar: '<path d="M5 12h14M13 6l6 6-6 6"/>' }
+  const ic = k => `<svg viewBox="0 0 24 24">${IC[k]}</svg>`
+  const fcard = i => { const c = team[i]
+    if (!c) return `<div class="lit lt-f empty ${SEL === i ? 'sel' : ''}" data-slot="${i}"><b>+</b><span>ADD FIGHTER</span></div>`
+    return `<div class="lit lt-f ${SEL === i ? 'sel' : ''}" data-pick="${i}" style="--c:${TC[c.t] || '#4fb8ff'}"><i class="lt-art" style="background-image:url('${esc(c.url)}');background-position:${Math.round((c.fx ?? .5) * 100)}% ${Math.round(Math.min(100, (c.fy ?? .2) * 100))}%"></i><i class="lt-sh"></i>
+      <span class="lt-tag ${i === 0 ? 'ld' : ''}">${i === 0 ? '★ LEADER' : '0' + (i + 1) + ' · ' + esc((c.cls || '').toUpperCase())}</span><button class="lt-sw" data-slot="${i}" title="Change fighter">${ic('sw')}</button>
+      <div class="lt-meta"><b class="lt-nm">${esc(c.name)}</b><small>${esc(c.ver || '')}</small><div class="lt-bt"><span class="lt-pw">⚡ ${X.teamPower([c]).toLocaleString()}</span>${gstrip(c)}</div></div><i class="lt-bar"></i></div>` }
+  const bcard = i => { const c = team[i]
+    if (!c) return `<div class="lit lt-b empty ${SEL === i ? 'sel' : ''}" data-slot="${i}"><b>+</b><span>BENCH ${i - 2}</span></div>`
+    return `<div class="lit lt-b ${SEL === i ? 'sel' : ''}" data-pick="${i}" style="--c:${TC[c.t] || '#4fb8ff'}"><i class="lt-th" style="background-image:url('${turl(c.url)}')"></i><div><span class="cap">BENCH ${i - 2}</span><b class="lt-nm">${esc(c.name)}</b><small>${esc((c.cls || '').toUpperCase())} · ${esc(c.ver || '')}</small></div><button class="lt-sw" data-slot="${i}" title="Change fighter">${ic('sw')}</button></div>` }
+  const [kn, ...kd] = ((cur && cur.kit) || '').split(' · ')
+  const sbar = (l, v) => `<div class="lt-stat"><span class="cap">${l}</span><u><i style="width:${Math.max(4, Math.min(100, v || 0))}%"></i></u><b>${v || 0}</b></div>`
   el.innerHTML = `${layers('FORMATION', '#2fb8ff')}${topBar('MY TEAM')}
-  <div class="mt7" style="--lc:${cur ? TC[cur.t] || '#4fb8ff' : '#4fb8ff'}">
-    <div class="mt-hd">
-      <button class="mt-cell mt-name ss-rename" title="Rename"><small>SQUAD ${STAB + 1} · RENAME ✎</small><b>${esc((presets[STAB] && presets[STAB].name) || 'Squad ' + (STAB + 1))}</b></button>
-      <div class="mt-cell"><small>SQUAD POWER</small><b class="mt-pow" data-count="${power}">0</b></div>
-      ${lead ? `<button class="mt-cell sq-lead"><small>LEADER SKILL · INFO ›</small><b class="g">${lead.lead ? '+' + lead.lead.pct + '% ' + esc(lead.lead.cats.join(' / ')) : 'NONE'}</b></button>` : '<div class="mt-cell"><small>LEADER SKILL</small><b>—</b></div>'}
-      <div class="mt-cell mt-tabs"><small>SQUADS</small><div>${[0, 1, 2, 3, 4, 5].map(i => `<button class="${i === STAB ? 'on' : ''}" data-stab="${i}" title="Squad ${i + 1}">${i + 1}</button>`).join('')}</div></div>
+  <div class="lt7">
+    <div class="lt-top">
+      <button class="lit ss-rename" style="flex:1.4"><span class="cap">SQUAD ${STAB + 1} · TAP TO RENAME</span><b class="big">${esc((presets[STAB] && presets[STAB].name) || 'Squad ' + (STAB + 1))}</b></button>
+      <div class="lit pow" style="--c:#ffb43a;flex:1"><span class="cap">SQUAD POWER</span><b class="big mt-pow" data-count="${power}">0</b></div>
+      <button class="lit sq-lead" style="--c:#ffb43a;flex:1.3"><span class="cap">LEADER SKILL · INFO</span><b class="big gold">${lead && lead.lead ? '+' + lead.lead.pct + '% ' + esc(lead.lead.cats.join(' / ')) + (lead.lead.ki ? ' · +' + lead.lead.ki + ' KI' : '') : 'NONE'}</b></button>
+      <div class="lit" style="flex:1.1"><span class="cap">SQUADS</span><div class="lt-tabs">${[0, 1, 2, 3, 4, 5].map(i => `<button class="${i === STAB ? 'on' : ''}" data-stab="${i}" title="Squad ${i + 1}">${i + 1}</button>`).join('')}</div></div>
     </div>
-    <div class="mt-grid">
-      <div class="mt-show ch">${cur ? `<i class="mt-glow"></i><i class="mt-rays"></i><img class="mt-art" src="${esc(cur.url)}" alt=""><i class="mt-sweep"></i>
-        <div class="mt-strip"><span>${RN[rOf(cur)] || ''}${SEL === 0 ? ' · LEADER' : ''}</span></div><i class="mt-brk a"></i><i class="mt-brk b"></i>
-        <div class="mt-info"><small>${esc(cur.ver || '')}</small><h2>${esc(cur.name)}</h2>
-          <div class="mt-chips"><span>POWER <b>${X.teamPower([cur]).toLocaleString()}</b></span><span><i class="mt-dia" style="background:${TC[cur.t]}"></i>${CNAME[cur.t] || ''}</span><span>${esc((cur.cls || '').toUpperCase())}</span></div>
-          <div class="mt-bars">${bar('POWER', (cur.st || [])[0])}${bar('DEFENSE', (cur.st || [])[4])}${bar('KI', (cur.st || [])[2])}</div>
-          <div class="mt-sbtn"><button class="mt-b mt-chg" data-slot="${SEL}">⇄ CHANGE</button>${SEL ? '<button class="mt-b mt-mklead">★ MAKE LEADER</button>' : ''}<button class="mt-b mt-info-b">KIT &amp; INFO ›</button></div></div>`
-        : `<div class="mt-emptyshow" data-slot="${SEL}"><b>+</b><span>PICK A FIGHTER</span></div>`}</div>
-      <div class="mt-side v3">
-        <div class="mt-lbl"><span>BATTLE ${team.slice(0, 3).filter(Boolean).length}/3 · BENCH ${team.slice(3, 6).filter(Boolean).length}/3</span><em>TAP TO INSPECT · ⇄ TO SWAP</em></div>
-        <div class="mt-cards">${[0, 1, 2, 3, 4, 5].map(ban).join('')}</div>
-        <div class="mt-read">${synChip(team)}
-          <div class="mt-cell"><small>COLOURS · BEATS ${beats.size}/5</small><b>${S7_WHEEL.map(t => `<i class="mt-dia ${cols.has(t) ? '' : 'off'}" style="background:${TC[t]}" title="${CNAME[t]}"></i>`).join('')}${weak.length ? `<em class="mt-weak">WEAK: ${weak.map(t => CNAME[t]).join(', ')}</em>` : ''}</b></div>
-          <div class="mt-cell"><small>GEAR</small><b class="${gearN >= F3.length * 3 && F3.length ? 'ok' : ''}">${gearN}/${F3.length * 3}</b></div></div>
+    <div class="lt-field">
+      <div class="lt-row">${[0, 1, 2].map(fcard).join('')}</div>
+      <div class="lt-bench">${[3, 4, 5].map(bcard).join('')}</div>
+    </div>
+    <div class="lt-side">
+      <div class="lit lt-det" style="--c:${cur ? TC[cur.t] || '#4fb8ff' : '#4fb8ff'}">${cur ? `<span class="cap gold">${RN[rOf(cur)] || ''}${SEL === 0 ? ' · LEADER' : SEL > 2 ? ' · BENCH' : ''}</span><h2>${esc(cur.name)}</h2><span class="cap">${CNAME[cur.t] || ''} · ${esc((cur.cls || '').toUpperCase())}</span>
+        ${sbar('POWER', (cur.st || [])[0])}${sbar('DEFENSE', (cur.st || [])[4])}${sbar('KI', (cur.st || [])[2])}
+        ${kn ? `<div class="lt-kit"><b>${esc(kn)}</b>${esc(kd.join(' · '))}</div>` : ''}` : `<div class="lt-none" data-slot="${SEL}"><b>+</b><span>PICK A FIGHTER</span></div>`}</div>
+      <div class="lt-minis">
+        <div class="lit"><span class="cap">COLOURS · BEATS ${beats.size}/5</span><div class="lt-dias">${S7_WHEEL.map(t => `<i class="${cols.has(t) ? '' : 'off'}" style="--d:${TC[t]}" title="${CNAME[t]}"></i>`).join('')}</div></div>
+        <div class="lit lt-syn" style="--c:#c77dff">${synChip(team) || '<span class="cap">SYNERGY</span><b class="big">-</b>'}</div>
+        <div class="lit" style="--c:#ffb43a"><span class="cap">GEAR</span><b class="big">${gearN}/${F3.length * 3}</b></div>
       </div>
     </div>
-    <div class="mt-act">
-      ${team.some(Boolean) ? '<button class="mt-b sq-wipe">CLEAR SQUAD</button>' : '<span></span>'}<button class="mt-b ss-save">SAVE SQUAD</button>
-      ${team.some(Boolean) ? '<button class="mt-b sq-gearall"><b>EQUIP BEST GEAR</b></button>' : '<span></span>'}<button class="mt-go"><b>BATTLE</b><small>TAKE THIS SQUAD INTO A FIGHT ›</small></button>
+    <div class="lt-act">
+      ${cur ? `<button class="lit lt-btn mt-chg" data-slot="${SEL}">${ic('sw')}CHANGE</button>` : ''}
+      ${cur && SEL ? `<button class="lit lt-btn mt-mklead" style="--c:#ffb43a">${ic('st')}MAKE LEADER</button>` : ''}
+      ${cur ? `<button class="lit lt-btn mt-info-b">${ic('in')}KIT</button>` : ''}
+      ${team.some(Boolean) ? `<button class="lit lt-btn sq-gearall" style="--c:#c77dff">${ic('ge')}<b>BEST GEAR</b></button>` : ''}
+      <button class="lit lt-btn ss-save" style="--c:#3ae07a">${ic('sv')}SAVE</button>
+      ${team.some(Boolean) ? `<button class="lit lt-btn sq-wipe" style="--c:#ff4a4a">${ic('tr')}CLEAR</button>` : ''}
+      <span class="lt-sp"></span>
+      <button class="lit lt-btn lt-go mt-go">BATTLE${ic('ar')}</button>
     </div>
   </div>${bottomNav('team')}`
+  // the light follows the mouse inside every box, fighter cards tilt
+  el.querySelectorAll('.lt7 .lit').forEach(b => { b.onmousemove = e => { const r = b.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height
+    b.style.setProperty('--mx', x * 100 + '%'); b.style.setProperty('--my', y * 100 + '%'); if (b.classList.contains('lt-f')) b.style.transform = `perspective(900px) rotateY(${(x - .5) * 9}deg) rotateX(${(.5 - y) * 7}deg) translateY(-4px)` }
+    b.onmouseleave = () => { b.style.transform = '' } })
   el.querySelectorAll('[data-pick]').forEach(b => b.onclick = e => { if (e.target.closest('[data-gk],[data-slot]')) return; SEL = +b.dataset.pick; X.rerender() })
   el.querySelector('.mt-go').onclick = () => X.go('battle')
   const ib = el.querySelector('.mt-info-b'); if (ib) ib.onclick = () => openLeader(cur)
