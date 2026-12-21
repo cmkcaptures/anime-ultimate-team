@@ -1570,13 +1570,13 @@ function climbPage(el) {
     const cov = CL_RING.map(t => { const n = sel.filter(c => c.t === t).length; return `<div class="ec-cv ${n ? 'on' : ''}" style="--tc:${CL_COL[t]}"><i>${Array.from({ length: 3 }, (_, j) => `<b class="${j < n ? 'f' : ''}"></b>`).join('')}</i><small>${t.toUpperCase()}</small></div>` }).join('')
     main = `<div class="ec-sec"><h3><b>01</b>YOUR TEAM<span>${sel.length} / 6 · LEADER, LINKS & AURAS APPLY</span></h3><div class="ec-slots">${slots}</div></div>
       <div class="ec-row"><div class="ec-cover"><h4>COLOUR COVER</h4><div>${cov}</div></div>
-        <div class="ec-go">${btn('data-clteam', 'EDIT TEAM', 'ghost')} ${btn('data-clstart ' + (sel.length >= 3 ? '' : 'disabled'), sel.length >= 3 ? 'BEGIN THE CLIMB' : 'NEED 3+ FIGHTERS', 'gold big', sel.length >= 3 ? 'PHASE 1 · 2 TURNS' : 'SET YOUR TEAM FIRST')}</div></div>
+        <div class="ec-go">${btn('data-clteam', 'EDIT TEAM', 'ghost')} ${btn('data-clstart ' + (sel.length >= 3 ? '' : 'disabled'), sel.length >= 3 ? 'BEGIN THE CLIMB' : 'NEED 3+ FIGHTERS', 'gold big', sel.length >= 3 ? 'PHASE 1 · 3 TURNS' : 'SET YOUR TEAM FIRST')}</div></div>
       <div class="ec-how"><div><b>01</b><span>Your whole team climbs: 3 fighters plus the bench. Fill all six slots, every fighter is a life.</span></div><div><b>02</b><span>The team is locked for the run. K.O.'d fighters stay down; the run ends when all fall.</span></div><div><b>03</b><span>Cover colours: every phase punishes fighters that are weak to the enemy.</span></div></div>`
   } else {
     const ph = climbPhase(R.phase, climbHas), foes = ph.enemy.map(id => byId(id)).filter(Boolean), counters = [...new Set(foes.map(c => clBeatenBy(c.t)))]
     const sq = R.squad.map((k, i) => { const c = X.BYKEY[k]; if (!c) return ''; const e = X.eff(c), v = R.st[k] || { hp: 1 }, hp = Math.round((v.ko ? 0 : v.hp) * 100)
       return `<div class="ec-sq ${v.ko ? 'ko' : ''} ${hp < 35 && !v.ko ? 'low' : ''}">${card(e)}<div class="ec-hp"><i><u style="width:${hp}%"></u></i><span>${v.ko ? 'K.O.' : hp + '%'}</span><b>▲${v.climbS || 0}</b></div>${R.rest && v.ko ? btn(`data-clrev="${k}"`, 'REVIVE', 'teal sm') : ''}</div>` }).join('')
-    main = `<div class="ec-brief"><div class="ec-ph"><small>${ph.boss ? 'THE FINALE' : ph.limit === 2 ? 'WARM-UP' : ph.limit === 7 ? 'POWERFUL OPPONENTS' : 'THE CLIMB'}</small><h2>PHASE <b>${R.phase}</b></h2><span>${ph.name.toUpperCase()}</span></div>
+    main = `<div class="ec-brief"><div class="ec-ph"><small>${ph.boss ? 'THE FINALE' : R.phase <= 15 ? 'WARM-UP' : R.phase >= 41 ? 'POWERFUL OPPONENTS' : 'THE CLIMB'}</small><h2>PHASE <b>${R.phase}</b></h2><span>${ph.name.toUpperCase()}</span></div>
         <div class="ec-intel"><div><small>TURN LIMIT</small><b>${ph.limit}</b></div>${ph.immune ? `<div class="warn"><small>RESISTS</small><b>${ph.immune.toUpperCase()}</b></div>` : ''}${ph.rule ? `<div class="warn"><small>RULE</small><b>${ph.rule}</b></div>` : ''}
           <div class="bring"><small>BRING</small><b>${counters.map(t => `<i style="--tc:${CL_COL[t]}">${t.toUpperCase()}</i>`).join('')}</b></div></div></div>
       <div class="ec-vs"><div class="ec-foes">${foes.map(c => card(X.eff(c), 'foe')).join('')}</div><div class="ec-vsx">VS</div><div class="ec-note">Off-colour fighters deal <b>45% less</b> and take <b>50% more</b> damage here. Running out of turns K.O.s your lead fighter.</div><div class="ec-acts">${btn('data-clgo ' + (R.rest ? 'disabled' : ''), 'FIGHT PHASE ' + R.phase, 'gold big', 'NEXT 3 STANDING FIGHT')}${btn('data-clquit', 'ABANDON RUN', 'ghost')}</div></div>
@@ -1584,7 +1584,7 @@ function climbPage(el) {
       <div class="ec-sec"><h3><b>▲</b>YOUR SQUAD<span>${R.squad.filter(k => !R.st[k]?.ko).length} STANDING</span></h3><div class="ec-squad">${sq}</div></div>
 `
   }
-  const rules = [['⏱', 'TURN LIMITS', '2 · 6 · 7 · 6 turns by stage. Time up K.O.s your lead.'], ['☠', 'PERMADEATH', 'K.O.\'d fighters stay down. Run ends when all six fall.'],
+  const rules = [['⏱', 'TURN LIMITS', '3 · 8 · 9 · 8 turns by stage. Time up K.O.s your lead.'], ['☠', 'PERMADEATH', 'K.O.\'d fighters stay down. Run ends when all six fall.'],
     ['▲', 'CLIMB STACKS', 'Every Special or Ultimate: +5% damage, +2% damage reduction (max 30%).'], ['◆', 'COLOUR', 'Off-colour: −45% damage dealt, +50% taken.'], ['✚', 'REST STOPS', 'After phases 10, 20, 30, 40.']]
   el.innerHTML = `${scene('saiyan', [])}${topBar('ENDLESS CLIMB')}
     <div class="ec">

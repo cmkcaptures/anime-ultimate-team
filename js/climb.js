@@ -45,7 +45,7 @@ const share = n => { const T = CLIMB_TUNE, L = (a, b, x0, x1) => a + (b - a) * (
 export function climbPhase(n, has = () => true) {
   const T = CLIMB_TUNE, raw = P[n - 1] || P[P.length - 1]
   let enemy = raw.filter(has); if (!enemy.length) enemy = raw.slice(0, 1)
-  const limit = n <= 15 ? 2 : n <= 40 ? 6 : n <= 48 ? 7 : 6
+  const limit = n <= 15 ? 3 : n <= 40 ? 8 : n <= 48 ? 9 : 8
   const hp = T.fixed != null ? T.fixed : +Math.max(.15, (CLIMB_THR ? CLIMB_THR[n - 1] : 1) * share(n)).toFixed(3)
   const atk = +(T.atk0 + T.atkG * (n - 1)).toFixed(3)
   const r = RULE[n]
