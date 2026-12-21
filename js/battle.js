@@ -1578,7 +1578,7 @@ function playArt(B, who, idx) {
   }
   if (S7 && art === 'special' && kit.s7k) {
     const k = kit.s7k, o = k.onSpecial
-    if (o) { const cur = (a.s7b || []).filter(x => x.sp); if (cur.length < (o.max || 1)) s7addBuff(a, { dmg: o.dmg || 0, t: o.t || 2, sp: 1 }, o.name); else cur.forEach(x => { x.t = o.t || 2 }) }
+    if (o) { const cur = (a.s7b || []).filter(x => x.sp); if (cur.length < (o.max || 1)) s7addBuff(a, { dmg: o.dmg || 0, dr: o.dr || 0, t: o.t || 2, sp: 1 }, o.name); else cur.forEach(x => { x.t = o.t || 2 }) }
     if (k.spHpCost) a.hp = Math.max(1, Math.round(a.hp * (1 - k.spHpCost / 100)))
     if (k.spKi && dealt > 0) me.ki = Math.min(10, me.ki + k.spKi)
     if (k.onHit?.stack) a.s7hits = 0
