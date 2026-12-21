@@ -4543,7 +4543,7 @@ export function startBattle(stage) {
     atk.style.setProperty('--ac', col)
     const [tx, ty] = ctr(tgtEl), [ax, ay] = ctr(atk)
     // 1) wind-up: specials/ultimates gather energy into the card first
-    if (ev.art === 'ultimate') { ov.classList.add('ult'); sfx('bcharge'); atk.classList.add('charging'); FXC.gather(ax, ay, col, .7, 34); FXC.screen(col, .22, .6); if (ev.awakened) { await awakenCut(A.card, ev, col); FXC.rays(ax, ay, col, 24, 1100, 1.8); FXC.screen('#ffffff', .6, .4) } else if (!window.__SIM && ('MX'.includes(A.card.r) || (S7 && hasSuper(A.card)))) { if (hasSuper(A.card)) await superCut(A.card, ev.move, col, side === 'ai', ((ev.hits && ev.hits[0] && ev.hits[0].t) || act(side === 'ai' ? B.you : B.ai)).card, (ev.hits || []).reduce((n, x) => n + (x.hpDamage ?? x.dmg ?? 0), 0), sfx, !!(ev.hits && ev.hits[0] && ev.hits[0].t && ev.hits[0].t.hp <= 0)); else await ultraCut(A.card, ev.move, col, side === 'ai') } else { cutin(A.card, ev.move, side === 'ai' ? 'ENEMY' : 'ULTIMATE', col, true, ev.ult); await wait(1350) } }
+    if (ev.art === 'ultimate') { ov.classList.add('ult'); sfx('bcharge'); atk.classList.add('charging'); FXC.gather(ax, ay, col, .7, 34); FXC.screen(col, .22, .6); if (ev.awakened) { await NU_awakenCut(A.card, ev, col); FXC.rays(ax, ay, col, 24, 1100, 1.8); FXC.screen('#ffffff', .6, .4) } else if (!window.__SIM && ('MX'.includes(A.card.r) || (S7 && hasSuper(A.card)))) { if (hasSuper(A.card)) await NU_superCut(A.card, ev.move, col, side === 'ai', ((ev.hits && ev.hits[0] && ev.hits[0].t) || act(side === 'ai' ? B.you : B.ai)).card, (ev.hits || []).reduce((n, x) => n + (x.hpDamage ?? x.dmg ?? 0), 0), sfx, !!(ev.hits && ev.hits[0] && ev.hits[0].t && ev.hits[0].t.hp <= 0)); else await NU_ultraCut(A.card, ev.move, col, side === 'ai') } else { cutin(A.card, ev.move, side === 'ai' ? 'ENEMY' : 'ULTIMATE', col, true, ev.ult); await wait(1350) } }
     else if (big) { sfx('bcharge'); atk.classList.add('charging'); FXC.gather(ax, ay, col, .55, 24); cutin(A.card, ev.move, side === 'ai' ? 'ENEMY' : 'SPECIAL', col); await wait(1000) }
     // 2) the card itself dashes into the target and slams it
     const reach = ev.art === 'blast' ? .42 : .82
@@ -5453,3 +5453,9 @@ export function tutorial(onDone) {
 }
 export const seenTutorial = () => { try { return localStorage.getItem(tutKey()) === '1' } catch { return false } }
 
+
+// Settings: ULTIMATE ANIMATIONS off = skip every Ultimate cutscene
+function S7NOULT() { try { return localStorage.getItem('s7-ultanim') === 'off' } catch { return false } }
+function NU_awakenCut(...a) { return S7NOULT() ? Promise.resolve() : awakenCut(...a) }
+function NU_superCut(...a) { return S7NOULT() ? Promise.resolve() : superCut(...a) }
+function NU_ultraCut(...a) { return S7NOULT() ? Promise.resolve() : ultraCut(...a) }

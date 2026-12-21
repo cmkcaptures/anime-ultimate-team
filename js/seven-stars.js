@@ -235,6 +235,7 @@ function openSettings() {
     ${sl('s7-vol', 'MASTER VOLUME')}${sl('s7-mvol', 'MUSIC VOLUME')}
     ${tog('s7-shake', 'on', 'on', 'off', 'SCREEN SHAKE', 'Camera shake on big hits')}
     ${tog('s7-motion', 'full', 'full', 'reduced', 'FULL MOTION', 'Off = calmer menus, fewer moving effects')}
+    ${tog('s7-ultanim', 'on', 'on', 'off', 'ULTIMATE ANIMATIONS', 'Off = no Ultimate cutscenes at all, the hit lands straight away')}
     ${tog('s7-cutshort', 'off', 'on', 'off', 'QUICK CUTSCENES', 'Signature moves you have already seen jump straight to the hit')}
     ${tog('s7-fx', 'on', 'on', 'off', 'BACKGROUND FX', 'Rays, embers and light sweeps behind menus')}
     ${tog('s7-quicksum', 'off', 'on', 'off', 'QUICK SUMMONS', 'Skip the Dragon Ball pillar and flip every card at once')}
