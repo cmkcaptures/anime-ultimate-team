@@ -6,6 +6,7 @@ import { gearFrameURL, GEAR_CLIP } from './gear-frame.js?v=claude-unique-1'
 import { playTrailer } from './trailer-p2.js?v=t2'
 import { playTrailer as playTrailer3 } from './trailer-p3.js?v=t1'
 import { topPage, topLive } from './top-mode.js?v=tp3'
+import { climbPhase, CLIMB_N, CLIMB_MILE, CLIMB_REST } from './climb.js?v=c1'
 import { superCut } from './super-fx.js?v=s7sig20'
 import { CHRONICLES, chronById, ENDING_COUNT, BOSS_AB } from './chronicle.js?v=s7ch5'
 import { S7_ARCS as S7_ARCS_ALL, arcProgress, clearChapter, evLive } from './s7-arcs.js?v=a3p3'
@@ -1094,6 +1095,7 @@ export function installS7(ctx) {
   ctx.PAGES.battle = battles
   ctx.PAGES.boss = bossMode
   ctx.PAGES.deadzone = deadZone
+  ctx.PAGES.climb = climbPage
   ctx.PAGES.chronicle = chronicle
   ctx.PAGES.arcs = arcsPage
   ctx.PAGES.shop = shop
@@ -1469,6 +1471,7 @@ function battles(el) {
       ${tile('story', 'story', 'STORY', 'FOUR SAGAS', storyDone + ' / ' + storyAll + ' STAGES CLEARED', byId('nx_goku_ssj_rage') || squadCards()[0], nb(MB.story))}
       ${tile('boss', 'boss', 'DAILY BOSS', 'NEW BOSS IN ' + (B ? fmtLeft(B.ends - Date.now()) : '-'), bc ? bc.name + ' · ' + bossLeft + ' / ' + B.tries + ' ATTEMPTS LEFT' : 'NO BOSS TODAY', bc, bossLeft > 0 ? bossLeft : 0)}
       ${tile('deadzone', 'dz', 'DEAD ZONE', 'THE HARDEST FIGHTS', dz ? dz.name.toUpperCase() + ' · ' + dzDone + ' / ' + dz.stages.length : 'LOCKED', dzBoss, nb(MB.deadzone))}
+      ${tile('climb', 'dz', 'ENDLESS CLIMB', '50 PHASES · ONE RUN', (X.P().s7climb?.run ? 'PHASE ' + X.P().s7climb.run.phase + ' / 50' : 'BEST ' + (X.P().s7climb?.best || 0) + ' / 50'), byId('nx_gogeta_blue'), X.P().s7climb?.run ? 'RUN' : 0)}
       ${tile('sigtest', 'sig', 'SIGNATURE MOVES', 'EVERY LEGENDARY ULTIMATE', 'WATCH THEM ALL', byId('nx_beerus'))}
       ${tile('arcs', 'arcs', 'STORY ARCS', S7_ARCS_GET().length ? S7_ARCS_GET().length + ' ARCS' : 'COMING SOON', S7_ARCS_GET().length ? 'SHORT STORIES WITH CUTSCENES' : 'NEW ARCS ON THE WAY', byId('nx_goku_ssj') || squadCards()[0], nb(MB.arcs))}
       ${tile('chronicle', 'chron', 'CHRONICLE BREAK', 'NEW · FULL MOON', 'YOUR OWN TEAM AGAINST HISTORY', byId('nx_great_ape_vegeta') || byId('nx_bardock'), MB.chronicle ? 'NEW' : 0)}
@@ -1535,6 +1538,51 @@ function deadZone(el) {
     X.startBattle({ mode: 'redzone', id: Z.id + ':' + st.n, label: 'Dead Zone · ' + st.name, name: st.name, level: 5, hp: st.hp, atk: +(st.atk * (1 + dmg / 100)).toFixed(3), team, playerTeam: t,
       pveFloor: st.n, pveFinal: st.final, s7arena: 'buu', hitCap: st.cap ?? Z.cap ?? .2, bossId: st.boss, rules: Object.assign({ weakTo: st.weak, weakB: st.weakB, resist: st.resist }, ...st.rules.map(r => r[2])) }) })
   { const tb = el.querySelector('.dz-tabs'); if (tb) { tb.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { tb.scrollLeft += e.deltaY; e.preventDefault() } }, { passive: false }); tb.querySelector('.ss-btn.y')?.scrollIntoView({ inline: 'center', block: 'nearest' }) } }
+  wire(el)
+}
+// ================= ENDLESS CLIMB =================
+let CLSEL = []
+const climbHas = id => !!byId(id)
+function climbStage() {
+  const C = X.P().s7climb, R = C?.run; if (!R || R.rest) return null
+  const ph = climbPhase(R.phase, climbHas), alive = R.squad.filter(k => !R.st[k]?.ko && X.BYKEY[k])
+  if (!alive.length) return null
+  return { mode: 'redzone', id: 'climb:' + R.phase, label: 'Endless Climb · Phase ' + R.phase, name: ph.name, level: 5, hp: ph.hp, atk: ph.atk,
+    team: ph.enemy.map(id => byId(id).key), playerTeam: alive, pveFloor: Math.min(10, 1 + Math.floor(R.phase / 5)), s7arena: 'buu', hitCap: ph.cap, bossId: ph.boss,
+    rules: { ...ph.rules }, turnLimit: ph.limit, limitText: 'TURN LIMIT',
+    climb: { phase: R.phase, st: R.st, ki: R.ki, gauge: R.gauge, immune: ph.immune, next: () => { const nx = climbStage(); if (!nx) X.go('climb'); return nx } } }
+}
+function climbPage(el) {
+  el.classList.add('ss-page', 'ss-dz-page')
+  const C = X.P().s7climb || { best: 0, mile: {} }, R = C.run
+  const face = k => { const c = X.BYKEY[k]; return c ? `<i class="cl-face" style="background-image:url('${hurl(c.url)}')"></i>` : '' }
+  const miles = Object.entries(CLIMB_MILE).map(([n, m]) => `<div class="cl-mile ${C.mile?.[n] ? 'got' : ''}"><b>${n}</b><span>${m.label}</span></div>`).join('')
+  let body
+  if (!R) {
+    const own = X.owned().filter(c => c.next).map(c => X.eff(c)).sort((a, b) => (b.tierScore || 0) - (a.tierScore || 0))
+    CLSEL = CLSEL.filter(k => own.some(c => c.key === k))
+    body = `<div class="cl-box glass ch2"><h3>PICK YOUR SQUAD · ${CLSEL.length} / 6</h3><p>Six fighters for the whole run. Before each phase you pick 3 of the survivors. KO'd fighters stay down. Every Special or Ultimate gives that fighter a permanent Climb Stack (+5% damage, +2% damage reduction up to +30%).</p>
+      <div class="cl-pick">${own.map(c => `<button class="cl-pc ${CLSEL.includes(c.key) ? 'on' : ''}" data-clp="${c.key}" title="${c.name}">${face(c.key)}<small>${c.name}</small></button>`).join('')}</div>
+      <button class="ss-btn y ch" data-clstart ${CLSEL.length >= 3 ? '' : 'disabled'}><b>START THE CLIMB</b></button></div>`
+  } else {
+    const ph = climbPhase(R.phase, climbHas)
+    const rows = R.squad.map(k => { const v = R.st[k] || { hp: 1 }, c = X.BYKEY[k]; return c ? `<div class="cl-row ${v.ko ? 'ko' : ''}">${face(k)}<b>${c.name}</b><i><u style="width:${Math.round((v.ko ? 0 : v.hp) * 100)}%"></u></i><small>${v.ko ? 'KO' : Math.round(v.hp * 100) + '%'} · ×${v.climbS || 0}</small>${R.rest && v.ko ? `<button class="ss-btn c" data-clrev="${k}"><b>REVIVE</b></button>` : ''}</div>` : '' }).join('')
+    const tags = [ph.limit + ' TURN' + (ph.limit > 1 ? 'S' : ''), ph.immune ? 'RESISTS ' + ph.immune.toUpperCase() + (ph.immune === 'special' ? ' + ULT' : '') : '', ph.rule || ''].filter(Boolean).map(t => `<em>${t}</em>`).join('')
+    body = `<div class="cl-box glass ch2"><h3>PHASE ${R.phase} / ${CLIMB_N} · ${ph.name.toUpperCase()}</h3><div class="cl-tags">${tags}</div>
+      <div class="cl-foes">${ph.enemy.map(id => byId(id)).filter(Boolean).map(c => `<div>${face(c.key)}<small>${c.name}</small></div>`).join('')}</div>
+      ${R.rest ? `<div class="cl-rest"><b>REST STOP</b><span>Heal every fighter 50%, or revive one KO'd fighter at 50%.</span><button class="ss-btn y" data-clheal><b>HEAL 50%</b></button></div>` : ''}
+      <div class="cl-rows">${rows}</div>
+      <div class="cl-act"><button class="ss-btn y ch" data-clgo ${R.rest ? 'disabled' : ''}><b>FIGHT PHASE ${R.phase}</b></button><button class="ss-btn c ch" data-clquit><b>ABANDON RUN</b></button></div></div>`
+  }
+  el.innerHTML = `${scene('saiyan', [])}${layers('ENDLESS CLIMB', '#ffcc33')}${topBar('ENDLESS CLIMB')}
+    <div class="cl-wrap">${body}<div class="cl-box glass ch2 cl-side"><h3>BEST ${C.best || 0} / 50${C.cleared ? ' · CLEARED ×' + C.cleared : ''}</h3><p>1–15: 2 turns · 16–40: 6 turns · 41–48: 7 turns · 49–50: 6 turns. Running out of turns KOs your lead fighter. Resist phases cut one attack type by 75%. Rest stops after 10, 20, 30, 40. Progress saves after every phase.</p>${miles}</div></div>
+    <div class="ss-vig"></div>${bottomNav('battle')}`
+  el.querySelectorAll('[data-clp]').forEach(b => b.onclick = () => { const k = b.dataset.clp; CLSEL = CLSEL.includes(k) ? CLSEL.filter(x => x !== k) : CLSEL.length < 6 ? [...CLSEL, k] : CLSEL; climbPage(el) })
+  const st = el.querySelector('[data-clstart]'); if (st) st.onclick = async () => { const r = await X.act('climbStart', { squad: CLSEL }); if (r.error) return X.toast(r.error); X.rerender() }
+  const go = el.querySelector('[data-clgo]'); if (go) go.onclick = () => { const s = climbStage(); if (s) X.startBattle(s) }
+  const q = el.querySelector('[data-clquit]'); if (q) q.onclick = async () => { if (!confirm('Abandon this run? Your best phase is kept.')) return; await X.act('climbAbandon'); X.rerender() }
+  const hl = el.querySelector('[data-clheal]'); if (hl) hl.onclick = async () => { await X.act('climbRest', { pick: 'heal' }); X.rerender() }
+  el.querySelectorAll('[data-clrev]').forEach(b => b.onclick = async () => { await X.act('climbRest', { pick: 'revive', key: b.dataset.clrev }); X.rerender() })
   wire(el)
 }
 // ================= CHRONICLE BREAK =================

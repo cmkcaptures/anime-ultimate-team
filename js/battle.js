@@ -300,6 +300,7 @@ function s7kOff(att, A, kind) {
 // Seven Stars: ALL damage reduction (card, kit buffs, team, bench, low-HP) adds into one total, capped at 50% (Supreme 60%).
 // Powerful Opponents punch through a quarter of it (a Supreme only loses a tenth).
 function s7kDef(def, D, att, kind, baseDR = 0) {
+  if (def.climbImm && (def.climbImm === kind || (def.climbImm === 'special' && kind === 'ult'))) { if (!def.climbImmNote) { def.climbImmNote = 1; pasNote(def, 'RESISTS ' + def.climbImm.toUpperCase()) } return .25 }
   const k = PE(def).s7k || {}
   const bl = (k.blastDR && kind === 'blast' ? k.blastDR : 0) + (k.strikeDR && kind === 'strike' ? k.strikeDR : 0)
   const kitDR = s7buf(def, 'dr') + (PE(def).s7k ? (s7team(def, D)?.dr || 0) + (k.vsPO && (att.card.cat || []).includes('Powerful Opponent') ? k.vsPO : 0) : 0)
@@ -311,7 +312,8 @@ function s7kDef(def, D, att, kind, baseDR = 0) {
   let tot = baseDR + kitDR + sp + bl + rd + pr - sup
   if (tot > 0 && (att.card?.cat || []).includes('Powerful Opponent')) tot *= X ? .9 : .75
   if (tot > 0 && PE(att).s7k?.gauge?.fullPierce && (att.s7g || 0) >= 100) tot = 0 // full gauge: hits ignore damage reduction
-  return 1 - Math.min((X ? 60 : 50) + (def.card?.p2 ? 5 : 0), Math.max(-50, tot)) / 100
+  if (def.climbS) tot += Math.min(CLIMB_DR_CAP, def.climbS * CLIMB_DR)
+  return 1 - Math.min((X ? 60 : 50) + (def.card?.p2 ? 5 : 0) + (def.climbOn ? 10 : 0), Math.max(-50, tot)) / 100
 }
 const s7dg = (def, D) => PE(def).s7k ? (s7team(def, D)?.dodge || 0) + s7buf(def, 'dodge') : 0
 function s7capKi(f, side, key, cap, n) {
@@ -319,6 +321,7 @@ function s7capKi(f, side, key, cap, n) {
   if (f[key] >= cap) return; f[key]++; side.ki = Math.min(10, side.ki + n)
 }
 function s7kAfterHit(att, def, A, D, r, kind) {
+  if (att.climbOn && (kind === 'special' || kind === 'ult') && r.dmg > 0) { const mk = (A?.pveTurns || 0) + ':' + (A?.pveCount || 0) + ':' + kind; if (att.climbMk !== mk) { att.climbMk = mk; att.climbS = Math.min(CLIMB_MAX, (att.climbS || 0) + 1); if (att.climbS % 5 === 0) pasNote(att, 'CLIMB STACK ×' + att.climbS) } }
   const ka = PE(att).s7k
   if (ka?.gauge && ka.gauge[kind] && !att.ko) { const was = att.s7g ?? (ka.gauge.start || 0); att.s7g = Math.min(100, was + ka.gauge[kind]); if (was < 100 && att.s7g >= 100) pasNote(att, (ka.gauge.name || 'GAUGE') + ' MAXED') }
   if (ka && r.dmg > 0 && !att.ko) { // attacker-side: heal on landing a hit, Special life-steal
@@ -734,7 +737,8 @@ function legacyHit(att, def, base, stat, pierce, A, D, kind, ranged = rangedHit(
     if (ea.s7k?.vs && (def.card.cat || []).some(c => ea.s7k.vs.cats.includes(c))) m += ea.s7k.vs.dmg / 100
     if (ea.s7k?.vsHigh && (ea.s7k.vsHighAll || kind === 'special' || kind === 'ult') && def.hp / def.max > .5) m += ea.s7k.vsHigh / 100
     if (ea.s7golden && A) m += Math.max(5, 20 - 5 * Math.max(0, (A.pveTurns || 1) - 1)) / 100
-    m = Math.min(m, 1 + (att.card?.r === 'X' ? 1 : .8) + (att.card?.p2 ? .5 : 0)) // all damage bonuses together cap at +80% (Supreme +100%); Part 2 units +130% (Supreme +150%)
+    if (att.climbS) m += att.climbS * CLIMB_DMG / 100
+    if (!att.climbOn) m = Math.min(m, 1 + (att.card?.r === 'X' ? 1 : .8) + (att.card?.p2 ? .5 : 0)) // all damage bonuses together cap at +80% (Supreme +100%); Part 2 units +130% (Supreme +150%)
   }
   dmg *= m * (att.embersSpent ? .75 : 1) * (A?.campaignDamage || 1) * (att.ngEnrage && att.hp < att.max * .5 ? (att.hp < att.max * .25 ? (att.ngEnrage === 2 ? 1.9 : 1.6) : (att.ngEnrage === 2 ? 1.45 : 1.3)) : 1) // late New Gen bosses enrage when low
   if (sharinganRead) dmg *= .6
@@ -2364,6 +2368,8 @@ function estHit(att, def, base, stat, pierce) {
 }
 function estArt(me, foe, a, chainN) {
   const at = act(me), d = act(foe), chain = 1 + Math.min(.32, Math.max(0, chainN) * .08), pierce = /Ignores Guard/.test(kitTxt(at.card)), ch = me.chargeNext ? 1 + me.chargeNext / 100 : 1
+  const imm = d.climbImm && (d.climbImm === a || (d.climbImm === 'special' && a === 'ultimate')) ? .25 : 1
+  if (imm < 1) return estArt.call(null, me, { ...foe, active: foe.active, team: foe.team.map(f => f === d ? { ...f, climbImm: null } : f) }, a, chainN) * imm
   if (PE(d).absorbRanged && !PE(at).antiKit && rangedHit(at, a)) return 0
   if (a === 'strike') return estHit(at, d, 260 * chain * ch, at.pwr, false)
   if (a === 'blast') return estHit(at, d, 420 * chain * ch, at.ki, false)
@@ -2588,8 +2594,8 @@ function s7Best(B, who) {
   const pool = ultReady ? [...cards, 'ultimate'] : cards
   const cap = a => opp.max * (a === 'ultimate' ? .6 : a === 'special' ? .38 : .2)
   const base = { strike: estArt(me, foe, 'strike', 0) * s7Edge(at, opp, 'strike'), blast: estArt(me, foe, 'blast', 0) * s7Edge(at, opp, 'blast'), special: estArt(me, foe, 'special', 0) * s7Edge(at, opp, 'special') }
-  const ultD = ultReady ? estHit(at, opp, pctOf(at.card) * 6, Math.max(at.pwr, at.ki), true) : 0
-  const kiVal = Math.max(base.strike, base.blast / 2) * (typeof window !== 'undefined' && window.__kiv != null && (!window.__kivWho || window.__kivWho === who) ? window.__kiv : .6) // a Ki kept is roughly half a Strike next turn
+  const ultD = ultReady ? (opp.climbImm === 'special' ? .25 : 1) * estHit(at, opp, pctOf(at.card) * 6, Math.max(at.pwr, at.ki), true) : 0
+  const kiVal = Math.max(Math.min(base.strike, cap('strike')), Math.min(base.blast, cap('blast')) / 2) * (typeof window !== 'undefined' && window.__kiv != null && (!window.__kivWho || window.__kivWho === who) ? window.__kiv : .6) // a Ki kept is roughly half a Strike next turn
   // v2: how hard the enemy hits back next turn (Ultimate if their gauge is close)
   const threat = v2 ? (foe.gauge >= GAUGE_MAX * .8 && foe.ki + 3 >= 5 ? estHit(opp, at, pctOf(opp.card) * 6, Math.max(opp.pwr, opp.ki), true) : Math.max(estArt(foe, me, 'strike', 0), estArt(foe, me, 'blast', 0)) * 2.2) : 0
   const guardV = Math.min(threat, at.hp) * (typeof window !== 'undefined' && window.__gv != null ? window.__gv : .55) * (at.hp / at.max < .5 ? 1.4 : 1)
@@ -3801,6 +3807,7 @@ export function startBattle(stage) {
     f.hp = f.ko ? 0 : Math.max(1, Math.round(f.max * stage.draft.hp[f.pveSourceIndex ?? i]))
   })
   if (turnPve) { Object.assign(balance || {}, baselineTurnEnemies(B.ai, stage)); s7StageScale(B.ai, stage); if (stage.foeBoost) for (const f of B.ai.team) { const b = stage.foeBoost; f.max = f.hp = Math.round(f.max * b); f.pwr = Math.round(f.pwr * (1 + (b - 1) * .6)); f.ki = Math.round(f.ki * (1 + (b - 1) * .6)); f.def = Math.round(f.def * (1 + (b - 1) * .3)) } for (const side of [B.you, B.ai]) for (const f of side.team) f.startingMax = f.max }
+  if (stage.climb) climbApply(B, stage.climb)
   const sealNow = () => { for (const [me, foe] of [[B.you, B.ai], [B.ai, B.you]]) { const a = act(me), o = act(foe); if (a && o && PE(a).nullPassive && !a.ko) o.sealed = 1 } }
   for (const side of [B.you, B.ai]) {
     const active = act(side)
@@ -5167,9 +5174,9 @@ export function startBattle(stage) {
   }
   async function chronTurn() {
     if (!B.over) { B.you.taCharge = Math.min(100, (B.you.taCharge || 0) + 25); teamBtn() }
-    if (!stage.chronicle) return false
+    if (!stage.chronicle && !stage.climb) return false
     if (stage.fury && !B.chFury && B.you.team.some(f => f.ko)) { B.chFury = 1; for (const f of B.you.team) if (!f.ko) f.pe = { ...(f.pe || {}), dmg: ((f.pe || {}).dmg || 0) + 25, typeNeutral: 1 }; ov.classList.add('chr-fury'); turnBanner('SUPER SAIYAN FURY', true); log('SUPER SAIYAN FURY · +25% damage and no type disadvantage.'); sfx('bcharge'); await wait(1000) }
-    if (stage.turnLimit) { const left = stage.turnLimit - B.turn + 1; chronHud(left); if (left <= 0) { turnBanner(stage.limitText || 'TIME UP', false); log((stage.limitText || 'TIME UP') + '!'); shake(3); await wait(1200); end(false); return true } if (left <= 3) log('⏳ ' + left + ' turn' + (left > 1 ? 's' : '') + ' left!') }
+    if (stage.turnLimit) { const left = stage.turnLimit - B.turn + 1; chronHud(left); if (left <= 0) { B.timeUp = 1; if (stage.climb) { const f = act(B.you); if (f && !f.ko) { f.ko = true; f.hp = 0 } } turnBanner(stage.limitText || 'TIME UP', false); log((stage.limitText || 'TIME UP') + '!'); shake(3); await wait(1200); end(false); return true } if (left <= 3) log('⏳ ' + left + ' turn' + (left > 1 ? 's' : '') + ' left!') }
     if (!turnPve && stage.bossAb && stage.bossAb.warn && B.turn % 3 === 0) { turnBanner(stage.bossAb.warn, false); log(stage.bossAb.warn + ' (' + act(B.ai).card.name + ')'); await wait(900) }
     return false
   }
@@ -5195,6 +5202,19 @@ export function startBattle(stage) {
     // QoL: Auto stays on between fights (never in PvP)
     try { if (!B.pvp && localStorage.getItem('aut-bauto') === '1') { AUTO = true; showA(); setTimeout(() => { if (AUTO && !B.busy && !B.over) autoTurn() }, 1500) } } catch { } }
 
+  async function climbEnd(won) {
+    await wait(500); sfx(won ? 'win' : 'lose')
+    const C = stage.climb, st = climbSnap(B, C.st || {}), r = await X.act('climbResult', { won, timeUp: B.timeUp ? 1 : 0, phase: C.phase, st, ki: B.you.ki, gauge: B.you.gauge })
+    const box = h('div', 'ar-result ' + (won ? 'win' : 'lose'))
+    const title = r.cleared ? 'ENDLESS CLIMB CONQUERED' : won ? 'PHASE ' + C.phase + ' CLEARED' : r.over ? 'THE CLIMB ENDS' : B.timeUp ? 'TIME UP · FIGHTER LOST' : 'SQUAD DOWN'
+    box.innerHTML = '<div class="rs-burst"></div><h2>' + title + '</h2>'
+    const p = h('p'); p.textContent = r.error || r.msg || ''; box.append(p)
+    const team = h('div', 'cru-hp'); for (const [k, v] of Object.entries(r.st || st)) { const c = BYKEY[k]; if (!c) continue; const row = h('div', 'cru-hpr' + (v.ko ? ' ko' : '')); row.innerHTML = '<b></b><i><u style="width:' + Math.round((v.ko ? 0 : v.hp) * 100) + '%"></u></i><small>' + (v.ko ? 'KO' : Math.round(v.hp * 100) + '% · STACKS ×' + (v.climbS || 0)) + '</small>'; row.querySelector('b').textContent = c.name; team.append(row) } box.append(team)
+    const actions = h('div', 'battle-result-actions'), btn = (label, cls, fn) => { const b = h('button', 'btn ' + cls, label); b.onclick = fn; actions.append(b) }
+    if (!r.cleared && !r.over && !r.error && C.next) { btn(won ? 'NEXT PHASE' : 'RETRY PHASE', 'gold', () => { close({ immediate: true, route: false }); const nx = C.next(); if (nx) startBattle(nx) }); btn('SAVE & QUIT', 'dark', () => close()) }
+    else btn('BACK', 'gold', () => close())
+    box.append(actions); ov.append(box)
+  }
   async function crucibleEnd(won) {
     await wait(600)
     const n = stage.crucible.n, hp = preserveRunHp(B.you, stage.crucible.hp)
@@ -5221,6 +5241,7 @@ export function startBattle(stage) {
     if (B.over) return
     B.over = true; controls()
     if (stage.crucible) return crucibleEnd(won)
+    if (stage.climb) return climbEnd(won)
     await wait(500)
     if (LV) { try { lvUnsub && lvUnsub(); clearInterval(lvTimer) } catch { } X.ACC.pvpFinish(LV.code, won ? LV.me : LV.oppUid) }
     const mvp = B.you.team.slice().sort((a, b) => b.dealt - a.dealt)[0]
@@ -5465,3 +5486,31 @@ function S7NOULT() { try { return localStorage.getItem('s7-ultanim') === 'off' }
 function NU_awakenCut(...a) { return S7NOULT() ? Promise.resolve() : awakenCut(...a) }
 function NU_superCut(...a) { return S7NOULT() ? Promise.resolve() : superCut(...a) }
 function NU_ultraCut(...a) { return S7NOULT() ? Promise.resolve() : ultraCut(...a) }
+
+// ================= ENDLESS CLIMB =================
+// Run state is saved per fighter (by card key): HP share, KO, buffs, unique gauges, once-per-fight flags and Climb Stacks.
+export const CLIMB_DMG = 5, CLIMB_DR = 2, CLIMB_DR_CAP = 30, CLIMB_MAX = 200
+const CLIMB_KEEP = ['s7g', 's7survUsed', 's7rescued', 's7akUsed', 's7guardUsed', 's7ramp', 's7taken', 's7hits', 's7dgStack', 's7lowDone', 's7x10Done', 's7heals', 'climbS', 'shieldHp', 'pveGauge']
+export function climbApply(B, C) {
+  const st = C.st || {}
+  for (const f of B.you.team) {
+    f.climbOn = 1; const v = st[f.key]; if (!v) continue
+    if (v.ko) { f.ko = true; f.hp = 0 } else f.hp = Math.max(1, Math.round(f.max * v.hp))
+    if (v.b) f.s7b = v.b.map(x => ({ ...x }))
+    for (const k of CLIMB_KEEP) if (v[k] != null) f[k] = k === 'shieldHp' ? Math.round(f.max * v[k]) : v[k]
+  }
+  if (C.ki != null) B.you.ki = Math.min(10, C.ki)
+  if (C.gauge != null) B.you.gauge = C.gauge
+  if (B.you.team[B.you.active]?.ko) B.you.active = Math.max(0, B.you.team.findIndex(f => !f.ko))
+  if (C.immune) for (const f of B.ai.team) f.climbImm = C.immune
+}
+export function climbSnap(B, prev) {
+  const st = JSON.parse(JSON.stringify(prev || {}))
+  for (const f of B.you.team) {
+    const v = { hp: f.ko ? 0 : +(f.hp / f.max).toFixed(4), ko: f.ko ? 1 : 0 }
+    if (f.s7b && f.s7b.length) v.b = f.s7b.filter(x => x.t > 0).map(x => ({ ...x }))
+    for (const k of CLIMB_KEEP) if (f[k] != null && f[k] !== 0) v[k] = k === 'shieldHp' ? +(f.shieldHp / f.max).toFixed(4) : f[k]
+    st[f.key] = v
+  }
+  return st
+}

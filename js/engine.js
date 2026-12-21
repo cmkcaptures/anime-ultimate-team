@@ -2,6 +2,7 @@ import { PATCH_VERSION, S7_PATCH_VERSION } from './patch-notes.js?v=s7pn7'
 import { LV_MAX, lvNeed, trainingQuote } from './training.js?v=1'
 import { CRUCIBLE_STAGES, CRUCIBLE_ITEM_CAP, crucibleReward } from './crucible.js?v=claude-gshard'
 import { chronById, CHRONICLES } from './chronicle.js?v=s7ch5'
+import { CLIMB_N, CLIMB_REST, CLIMB_MILE } from './climb.js?v=c1'
 import { GEAR_BASES, TIERS as GEAR_TIERS, SLOT_TIER, rollGear, rollSub, gearReqOk, GEAR_REQ, S7_GEAR } from './gear.js?v=s7g5'
 import { NEW_GEN_ZONES } from './new-gen-zones.js?v=top1'
 import { draftWeek, draftOffers, createDraft, pickDraftCard, draftEnemyTeam, finishDraftRound, DRAFT_REWARDS } from './draft-gauntlet.js?v=1'
@@ -2206,6 +2207,39 @@ function act(a) {
       if (!msg) { const coins = 10000 + d * 2500; P.coins += coins; msg = 'Day ' + d + ': +' + coins.toLocaleString() + ' coins' }
       L.n = d % 28 === 0 ? 0 : d; L.last = today(); L.got = d
       return { msg, day: d }
+    }
+    case 'climbStart': { // ENDLESS CLIMB: new run with a 6-fighter squad
+      const sq = [...new Set(a.squad || [])].filter(k => own(k) && byKey(k)?.next).slice(0, 6)
+      if (sq.length < 3) return { error: 'Pick at least 3 fighters.' }
+      const C = P.s7climb || (P.s7climb = { best: 0, mile: {} }); C.run = { phase: 1, squad: sq, st: {}, ki: null, gauge: null, at: Date.now() }; return { msg: 'The climb begins.' }
+    }
+    case 'climbAbandon': { const C = P.s7climb; if (C) { C.best = Math.max(C.best || 0, (C.run?.phase || 1) - 1); C.run = null } return { msg: 'Run abandoned.' } }
+    case 'climbRest': { // rest stop after phases 10/20/30/40: heal everyone 30% or revive one at 30%
+      const R = P.s7climb?.run; if (!R || !R.rest) return { error: 'No rest stop now.' }
+      if (a.pick === 'revive') { const v = R.st[a.key]; if (!v || !v.ko) return { error: 'Pick a KO\'d fighter.' }; v.ko = 0; v.hp = .5 }
+      else for (const v of Object.values(R.st)) if (!v.ko) v.hp = Math.min(1, v.hp + .5)
+      R.rest = 0; return { msg: a.pick === 'revive' ? 'Fighter revived at 50% HP.' : 'Squad healed 50%.' }
+    }
+    case 'climbResult': {
+      const C = P.s7climb, R = C?.run; if (!R || +a.phase !== R.phase) return { error: 'This phase is not the current one.' }
+      for (const [k, v] of Object.entries(a.st || {})) if (R.squad.includes(k)) R.st[k] = v
+      if (!a.won) { if (R.squad.every(k => R.st[k]?.ko)) { C.best = Math.max(C.best || 0, R.phase - 1); C.run = null; return { msg: 'Every fighter is down. Your climb ends at phase ' + R.phase + '. Best: ' + C.best + '.', st: R.st, over: 1 } }
+        R.ki = null; R.gauge = null; const left = R.squad.filter(k => !R.st[k]?.ko).length
+        return { msg: (a.timeUp ? 'Out of turns: your lead fighter falls. ' : 'Your fighters fall. ') + left + ' left. Retry phase ' + R.phase + '.', st: R.st } }
+      R.ki = a.ki; R.gauge = a.gauge; const n = R.phase; R.phase++; C.best = Math.max(C.best || 0, n)
+      if (CLIMB_REST.includes(n)) R.rest = 1
+      if (R.squad.every(k => R.st[k]?.ko)) { C.run = null; return { msg: 'No fighters left.', st: R.st, over: 1 } }
+      let msg = 'Phase ' + n + ' cleared.'; const M = CLIMB_MILE[n]
+      if (M && !C.mile[n]) { C.mile[n] = Date.now(); const got = []
+        if (M.coins) P.coins += M.coins
+        if (M.gearShards) { const G = gearP(); G.shards = (G.shards || 0) + M.gearShards }
+        if (M.premium) P.pending.premium = (P.pending.premium || 0) + M.premium
+        if (M.gear) giveGear(M.gear)
+        for (let i = 0; i < (M.lgear || 0); i++) { const L = [...S7_GEAR].filter(b => b.startsWith('l_') && GEAR_BASES[b]); const b = L[Math.floor(Math.random() * L.length)]; if (b) { giveGear(null, b); got.push(GEAR_BASES[b].name) } }
+        if (M.title) { P.titles = P.titles || {}; P.titles[M.title] = Date.now() }
+        msg += ' MILESTONE: ' + M.label + (got.length ? ' (' + got.join(', ') + ')' : '') }
+      if (n >= CLIMB_N) { C.run = null; C.cleared = (C.cleared || 0) + 1; return { msg, st: R.st, cleared: 1 } }
+      return { msg, st: R.st, rest: R.rest }
     }
     case 's7set': { // Collection Book: complete a set once for coins (20k per card, max 300k)
       const keys = [...new Set(a.keys || [])].filter(k => byKey(k)?.next), done = P.s7sets || (P.s7sets = {})
