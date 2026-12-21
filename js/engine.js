@@ -1122,6 +1122,20 @@ const S7_DEADZONES = [{ id: 's7dz1', name: 'Nightmare Sagas', sub: 'Dead Zone ·
   { n: 3, name: 'Final Form Cooler', boss: 'nx_cooler_ff', final: true, enemy: ['nx_cooler_ff'], hp: 1.4, atk: 2.25,
     rules: [["Emperor's Wall", 'Enemies take 30% less damage', { dr: 30 }], ['Supernova Rising', 'Enemies get +10% damage every turn (up to +60%)', { ramp: 10, rampMax: 60 }], ['Not My Brother', 'Enemies survive their first KO', { endure: 1 }], ['Armour Plating', 'Enemies heal 3% a turn', { regen: 3 }]],
     weak: ['Movie Heroes', 'Saiyans', 'Son Family'], weakB: 65, resist: 35, tip: 'His gauge fills every time you hit him. Fewer, bigger hits. At a full gauge he counters and strips your buffs.', reward: { coins: 200000, premium: 3 } },
+] }, { id: 's7dz9', name: 'Future in Ruins', sub: 'Dead Zone · Part 2 · Very Hard', opens: '2026-12-21T00:00:00Z', stages: [
+  // Part 2. Future Trunks saga: Black, Zamasu, both of them, then the fusion. Future Fighters and Hybrid Saiyans are the counter team.
+  { n: 1, name: 'Black Arrives', boss: 'nx_goku_black', enemy: ['nx_goku_black'], hp: 5, atk: 2.1,
+    rules: [['Saiyan Body', 'Enemies get +8% damage every turn (up to +40%)', { ramp: 8, rampMax: 40 }], ['Divine Ki', 'Enemies take 20% less damage', { dr: 20 }]],
+    weak: ['Future Fighters', 'Hybrid Saiyans'], weakB: 60, resist: 35, tip: 'He gets stronger every turn. Burst him early.', reward: { coins: 100000 } },
+  { n: 2, name: 'The Immortal', boss: 'nx_zamasu', enemy: ['nx_zamasu'], hp: 5.5, atk: 2.1,
+    rules: [['Immortal Body', 'Enemies survive their first KO', { endure: 1 }], ['Divine Regeneration', 'Enemies heal 5% a turn', { regen: 5 }]],
+    weak: ['Future Fighters', 'Hybrid Saiyans'], weakB: 60, resist: 35, tip: 'He cannot die the first time. Save a big hit for his second life.', reward: { coins: 120000 } },
+  { n: 3, name: 'Zero Mortals Plan', boss: 'nx_zamasu', enemy: ['nx_goku_black', 'nx_zamasu'], hp: 3.2, atk: 2.2,
+    rules: [['Two Gods', 'Enemies take 25% less damage', { dr: 25 }], ['Immortal Body', 'Enemies survive their first KO', { endure: 1 }], ['Rose Rage', 'Enemies get +8% damage every turn (up to +48%)', { ramp: 8, rampMax: 48 }]],
+    weak: ['Future Fighters', 'Hybrid Saiyans'], weakB: 60, resist: 35, tip: 'Kill Black first. Zamasu keeps coming back.', reward: { coins: 150000 } },
+  { n: 4, name: 'Infinite Zamasu', boss: 'nx_zamasu_merged', final: true, enemy: ['nx_zamasu_merged'], hp: 1.4, atk: 2.3,
+    rules: [['Holy Light', 'Enemies take 30% less damage', { dr: 30 }], ['Infinite Zamasu', 'Enemies heal 4% a turn', { regen: 4 }], ['Wrath of the Gods', 'Enemies get +10% damage every turn (up to +60%)', { ramp: 10, rampMax: 60 }]],
+    weak: ['Future Fighters', 'Hybrid Saiyans'], weakB: 65, resist: 35, tip: 'Mai cuts his damage and drains his Ki. At a full Divine Judgement he ignores your damage reduction, so finish him before it fills.', reward: { coins: 250000, premium: 3 } },
 ] }]
 const dzOpen = z => !z.opens || Date.now() >= Date.parse(z.opens) || (typeof localStorage !== 'undefined' && (() => { try { return localStorage.getItem('s7-festpreview') === 'on' } catch { return false } })())
 const dzList = () => NEXT ? S7_DEADZONES.filter(dzOpen) : DEADZONES

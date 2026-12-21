@@ -63,9 +63,13 @@ export function beginTurnSide(side) {
     if (k?.support && !f.ko) { const u = k.support; if (u.heal && on && !on.ko && on !== f) on.hp = Math.min(on.max, on.hp + Math.round(on.max * u.heal / 100)); if (u.ki) side.ki = Math.min(10, side.ki + u.ki) }
     if (k && f === on && !f.ko) { // every turn on the field: regeneration, and power that ramps while burning HP
       if (k.autoDodge && (!k.autoDodgeHp || f.hp / f.max > k.autoDodgeHp)) f.s7dodgeNext = k.autoDodge;
-      if (k.turnHeal) f.hp = Math.min(f.max, f.hp + Math.round(f.max * k.turnHeal / 100));
+      if (k.turnHeal && (!k.turnHealAbove || f.hp / f.max > k.turnHealAbove)) f.hp = Math.min(f.max, f.hp + Math.round(f.max * k.turnHeal / 100));
       if (k.ramp) { f.s7ramp = Math.min(k.ramp.max || 20, (f.s7ramp || 0) + (k.ramp.dmg || 0)); if (k.ramp.hp) f.hp = Math.max(1, f.hp - Math.round(f.max * k.ramp.hp / 100)) }
     }
+    // Part 2: rebuilding shield (every N turns on the field)
+    if (k?.shield && f === on && !f.ko && (f.s7on - 1) % (k.shield.every || 3) === 0) f.shieldHp = Math.max(f.shieldHp || 0, Math.round(f.max * (k.shield.pct || 20) / 100));
+    // Part 2: rescue (works from the bench) - once a fight, patch up the fighter on the field when they drop low
+    if (k?.rescue && !f.ko && !f.s7rescued && on && !on.ko && on.hp / on.max < (k.rescue.at || .3)) { f.s7rescued = 1; on.hp = Math.min(on.max, on.hp + Math.round(on.max * (k.rescue.heal || 25) / 100)); if (on.s7b) on.s7b = on.s7b.filter(b => !((b.dmg || 0) < 0 || (b.dr || 0) < 0 || (b.taken || 0) > 0)); on.frozen = 0 }
     if (k && f === on && !f.ko && f.s7on === 1) {
       const t = k.team, teamOk = t && side.team.filter(g => g !== f && (g.card.cat || []).some(c => t.tags.includes(c))).length >= (t.n || 2);
       const en = k.entry || {};

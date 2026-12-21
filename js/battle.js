@@ -1,4 +1,4 @@
-import { S7, isTurnPve, installTurnSide, canTurnSwitch, turnSwitchLeaving, beginTurnSide, damageTurnGauge, fixedTurnHand, s7PlayedCard, preserveRunHp, baselineTurnEnemies, choosePveLineup } from './pve-turns.js?v=ki13xc'
+import { S7, isTurnPve, installTurnSide, canTurnSwitch, turnSwitchLeaving, beginTurnSide, damageTurnGauge, fixedTurnHand, s7PlayedCard, preserveRunHp, baselineTurnEnemies, choosePveLineup } from './pve-turns.js?v=ki13xd'
 import { batchTax, batchDefense, batchTag, batchSpecial, batchUltimate, rewriteLethalHit, batchSupportSpecial } from './first-batch.js?v=balance-pass-1'
 import { chroniclePage } from './chronicle-ui.js?v=s7ch3c'
 import { superCut, hasSuper } from './super-fx.js?v=s7sig20'
@@ -310,6 +310,7 @@ function s7kDef(def, D, att, kind, baseDR = 0) {
   const X = def.card?.r === 'X'
   let tot = baseDR + kitDR + sp + bl + rd + pr - sup
   if (tot > 0 && (att.card?.cat || []).includes('Powerful Opponent')) tot *= X ? .9 : .75
+  if (tot > 0 && PE(att).s7k?.gauge?.fullPierce && (att.s7g || 0) >= 100) tot = 0 // full gauge: hits ignore damage reduction
   return 1 - Math.min((X ? 60 : 50) + (def.card?.p2 ? 5 : 0), Math.max(-50, tot)) / 100
 }
 const s7dg = (def, D) => PE(def).s7k ? (s7team(def, D)?.dodge || 0) + s7buf(def, 'dodge') : 0
@@ -323,7 +324,7 @@ function s7kAfterHit(att, def, A, D, r, kind) {
   if (ka && r.dmg > 0 && !att.ko) { // attacker-side: heal on landing a hit, Special life-steal
     const l = ka.onLand; if (l && (!l.kind || l.kind === kind)) { if (l.stack) att.s7hits = (att.s7hits || 0) + 1; if (l.heal) att.hp = Math.min(att.max, att.hp + Math.round(att.max * l.heal / 100)); if (A && l.ki) s7capKi(att, A, 's7lk', l.kiCap || 1, l.ki) }
     if (ka.spLeech && kind === 'special') att.hp = Math.min(att.max, att.hp + Math.round(r.dmg * ka.spLeech / 100))
-    const hx = ka.hex; if (hx && !att.s7hexDone && D && !def.ko) { att.s7hexDone = 1; D.ki = Math.max(0, D.ki - (hx.ki ?? 2)); if (def.s7b) for (const b of def.s7b) { if (b.dmg > 0) b.dmg = Math.round(b.dmg / 2); if (b.dr > 0) b.dr = Math.round(b.dr / 2) } pasNote(att, hx.name || 'DECREE') }
+    const hx = ka.hex; if (hx && !att.s7hexDone && D && !def.ko) { att.s7hexDone = 1; D.ki = Math.max(0, D.ki - (hx.ki ?? 2)); if (def.s7b) for (const b of def.s7b) { if (b.dmg > 0) b.dmg = Math.round(b.dmg / 2); if (b.dr > 0) b.dr = Math.round(b.dr / 2) } if (hx.strip && def.s7b) def.s7b = def.s7b.filter(b => !((b.dmg || 0) > 0 || (b.dr || 0) > 0 || (b.dodge || 0) > 0 || (b.taken || 0) < 0)); if (hx.weak) s7addBuff(def, { dmg: -hx.weak, t: hx.weakT || 2 }); pasNote(att, hx.name || 'DECREE') }
     const se = ka.seal; if (se && D && D.ki > 0 && !def.ko && rnd(A || D) * 100 < (se.pct || 30) * ((def.card.cat || []).includes('Powerful Opponent') ? (se.poMult || 1) : 1)) { D.ki = Math.max(0, D.ki - (se.ki || 2)); pasNote(att, se.name || 'SEALED') }
     const dl = ka.drainLand; if (dl && D && D.ki > 0) { const turn = A?.pveTurns || 0; if (att.s7dlT !== turn) { att.s7dlT = turn; att.s7dl = 0 } if (att.s7dl < (dl.cap || 1)) { att.s7dl++; D.ki = Math.max(0, D.ki - (dl.ki || 1)); pasNote(att, (dl.name || 'KI DRAIN') + ' · -' + (dl.ki || 1) + ' KI') } }
     const sh = ka.shred; if (sh && !def.ko) { def.s7shN = def.s7shN || 0; if (def.s7shN < (sh.max || 4)) { def.s7shN++; s7addBuff(def, { taken: sh.pct || 5, t: 99 }); pasNote(att, (sh.name || 'SHRED') + ' · -' + def.s7shN * (sh.pct || 5) + '% DR') } }
@@ -340,7 +341,7 @@ function s7kAfterHit(att, def, A, D, r, kind) {
     if (g?.kiBreak && D.ki > 0 && rnd(A || D) * 100 < Math.min(100, att.s7g || 0) * g.kiBreak) { D.ki = Math.max(0, D.ki - 1); pasNote(att, 'KI BREAK') }
     if (g?.fullStrip && (att.s7g || 0) >= 100 && def.s7b?.length) { const i = def.s7b.findIndex(b => (b.dmg || 0) > 0 || (b.dr || 0) > 0 || (b.taken || 0) < 0 || (b.dodge || 0) > 0); if (i >= 0) { def.s7b.splice(i, 1); pasNote(att, 'BUFF STRIPPED') } }
     const sn = ka.stun; if (sn && !def.ko && A && def.s7snT !== (A.pveTurns || 0) && rnd(A || D) * 100 < (sn.pct || 25)) { def.s7snT = A.pveTurns || 0; def.frozen = 1; pasNote(att, (sn.name || 'STUNNED')) }
-    const wk = ka.weaken; if (wk && !def.ko && (def.s7wk || 0) < (wk.max || 3) && rnd(A || D) * 100 < (wk.pct || 30)) { def.s7wk = (def.s7wk || 0) + 1; s7addBuff(def, { dmg: -(wk.dmg || 10), t: wk.t || 2 }); pasNote(att, (wk.name || 'WEAKENED') + ' · -' + (wk.dmg || 10) + '% DMG') } }
+    const wk = ka.weaken; if (wk && (!wk.kind || wk.kind === kind) && !def.ko && (def.s7wk || 0) < (wk.max || 3) && rnd(A || D) * 100 < (wk.pct || 30)) { def.s7wk = (def.s7wk || 0) + 1; s7addBuff(def, { dmg: -(wk.dmg || 10), t: wk.t || 2 }); pasNote(att, (wk.name || 'WEAKENED') + ' · -' + (wk.dmg || 10) + '% DMG') } }
   if (kd && r.dmg > 0 && !def.ko) {
     if (kd.onBlast && kind === 'blast' && D) s7capKi(def, D, 's7bk', kd.onBlast.kiCap || 1, kd.onBlast.ki || 1)
     const o = kd.onHit; if (o) { if (D && o.ki) s7capKi(def, D, 's7hk', o.kiCap || 1, o.ki); if (o.stack) def.s7hits = (def.s7hits || 0) + 1 }
@@ -731,6 +732,7 @@ function legacyHit(att, def, base, stat, pierce, A, D, kind, ranged = rangedHit(
     if (ea.s7low && kind === 'special') m += ea.s7low / 100 * (1 - att.hp / att.max)
     if (ea.s7k || att.s7b || A?.team?.some(g => PE(g).s7k?.support)) m += s7kOff(att, A, kind) / 100
     if (ea.s7k?.vs && (def.card.cat || []).some(c => ea.s7k.vs.cats.includes(c))) m += ea.s7k.vs.dmg / 100
+    if (ea.s7k?.vsHigh && (kind === 'special' || kind === 'ult') && def.hp / def.max > .5) m += ea.s7k.vsHigh / 100
     if (ea.s7golden && A) m += Math.max(5, 20 - 5 * Math.max(0, (A.pveTurns || 1) - 1)) / 100
     m = Math.min(m, 1 + (att.card?.r === 'X' ? 1 : .8) + (att.card?.p2 ? .5 : 0)) // all damage bonuses together cap at +80% (Supreme +100%); Part 2 units +130% (Supreme +150%)
   }
@@ -1655,7 +1657,7 @@ function clearShinobiBuffs(fighter, damageOnly = false) {
 function ultimate(B, who, choice) {
   const me = B[who], foe = B[who === 'you' ? 'ai' : 'you'], a = act(me), d = act(foe)
   // Seven Stars: Extremes (rarity R) are the Legends EX tier - no Ultimate at all, by design.
-  if (S7 && a.card && a.card.r === 'R') return null
+  if (S7 && a.card && (a.card.r === 'R' || a.card.noUlt)) return null
   if (me.gauge < GAUGE_MAX || a.ko || d.ko || (me.turnPve && (S7 ? (me.pveUlt || me.ki < 5) : (me.pveActed || me.ki < 4)))) return null
   if (me.turnPve) { if (S7) { me.pveUlt = true; me.ki -= 5; me.pveCount = (me.pveCount || 0) + 1 } else { me.pveActed = true; me.ki -= 4 } }
   me.reworkAction = (me.reworkAction || 0) + 1
@@ -1943,6 +1945,10 @@ function ultimate(B, who, choice) {
       if (full) foe.ki = Math.max(0, (foe.ki || 0) - 2); pasNote(a, 'SUPERNOVA' + (full ? ' · FULL WALL · -2 KI' : '')); return finish()
     }
     if (sig === 'deathsaucer') { H(d, base * 2, true, { noDodge: true }); if (!d.ko) s7addBuff(d, { dmg: -20, t: 2 }); pasNote(a, 'DEATH SAUCER · TARGET -20% DMG'); return finish() }
+    if (sig === 'holywrath') { // Merged Zamasu: a blade of light through Guard on the target, splash to the rest; full Divine Judgement adds x1.3
+      const x = (a.s7g || 0) >= 100 ? 1.3 : 1
+      for (const t of alive(foe)) H(t, base * (t === d ? 1.9 : .6) * x, true, { area: t !== d, noDodge: true })
+      pasNote(a, x > 1 ? 'HOLY WRATH · JUDGEMENT' : 'HOLY WRATH'); return finish() }
     if (sig === 'galickgun7') { H(d, base * 1.7, true, { noDodge: true }); pasNote(a, 'GALICK GUN'); return finish() }
     if (sig === 'aperoar') { for (const t of alive(foe)) H(t, base * (t === d ? 1.5 : .7), true, { area: t !== d }); foe.ki = Math.max(0, (foe.ki || 0) - 2); pasNote(a, 'GREAT APE ROAR · ENEMY -2 KI'); return finish() }
     if (sig === 'volley3') { for (let q = 0; q < 3 && !d.ko; q++) H(d, base * .5, false, {}); pasNote(a, 'SQUADRON VOLLEY'); return finish() }
@@ -2497,7 +2503,7 @@ function s7Main(side) { const m = s7MainState(side); if (!m || !m.ready) return 
 function s7Tags(f) { return f.card.cat || [] }
 function s7Lethal(me, foe) { // can the fighter on the field finish the opponent with the Ki on hand?
   const opp = act(foe), at = act(me); let ki = me.ki, dmg = 0, n = 0
-  if (me.gauge >= GAUGE_MAX && ki >= 5 && at.card.r !== 'R' && !me.pveUlt) { dmg += estHit(at, opp, pctOf(at.card) * 6, Math.max(at.pwr, at.ki), true); ki -= 5 }
+  if (me.gauge >= GAUGE_MAX && ki >= 5 && at.card.r !== 'R' && !at.card.noUlt && !me.pveUlt) { dmg += estHit(at, opp, pctOf(at.card) * 6, Math.max(at.pwr, at.ki), true); ki -= 5 }
   const sp = estArt(me, foe, 'special', 0) * s7Edge(at, opp, 'special'), st = Math.max(estArt(me, foe, 'strike', 0) * s7Edge(at, opp, 'strike'), estArt(me, foe, 'blast', 0) * s7Edge(at, opp, 'blast'))
   while (ki >= 3 && sp > st * 3) { dmg += sp; ki -= 3; n++ } while (ki >= 1) { dmg += st * (1 + Math.min(.32, n * .08)); ki--; n++ }
   return dmg >= opp.hp + (opp.shieldHp || 0)
@@ -2556,7 +2562,7 @@ function s7Pick(B, who) {
   const kill = ['strike', 'blast', 'special'].filter(ok).filter(a => val(a) >= left).sort((x, y) => artCost(at, x, me, foe) - artCost(at, y, me, foe))[0]
   if (kill) return kill
   // Ultimate when it is ready and it isn't overkill on a nearly dead target
-  const ultReady = me.gauge >= GAUGE_MAX && !me.pveUlt && at.card.r !== 'R'
+  const ultReady = me.gauge >= GAUGE_MAX && !me.pveUlt && at.card.r !== 'R' && !at.card.noUlt
   if (ultReady && me.ki >= 5) { const u = estHit(at, opp, pctOf(at.card) * 6, Math.max(at.pwr, at.ki), true); if (u < left * 2.5 || left > opp.max * .3) return 'ultimate' }
   // guard an incoming Ultimate when hurt
   if (ok('guard') && !at.guard && foe.gauge >= GAUGE_MAX && foe.ki + 3 >= 5 && at.hp / at.max < .55) return 'guard'
@@ -2578,7 +2584,7 @@ function s7Best(B, who) {
   const cards = me.hand.filter(a => ['strike', 'blast', 'special'].includes(a) && ok(a))
   // v2: Guard is part of the plan (Guard -> Special = COUNTER ART, and it blocks the next big hit)
   if (v2 && me.hand.includes('guard') && !at.guard && artCost(at, 'guard', me, foe) <= 10) cards.push('guard')
-  const ultReady = me.gauge >= GAUGE_MAX && !me.pveUlt && at.card.r !== 'R'
+  const ultReady = me.gauge >= GAUGE_MAX && !me.pveUlt && at.card.r !== 'R' && !at.card.noUlt
   const pool = ultReady ? [...cards, 'ultimate'] : cards
   const cap = a => opp.max * (a === 'ultimate' ? .6 : a === 'special' ? .38 : .2)
   const base = { strike: estArt(me, foe, 'strike', 0) * s7Edge(at, opp, 'strike'), blast: estArt(me, foe, 'blast', 0) * s7Edge(at, opp, 'blast'), special: estArt(me, foe, 'special', 0) * s7Edge(at, opp, 'special') }
@@ -4172,7 +4178,7 @@ export function startBattle(stage) {
     }
     const u = $a('.ar-ult'); u.disabled = false
     // Seven Stars: Extremes have no Ultimate, so hide the control rather than leave it dead
-    const exNoUlt = S7 && act(s) && act(s).card && act(s).card.r === 'R'
+    const exNoUlt = S7 && act(s) && act(s).card && (act(s).card.r === 'R' || act(s).card.noUlt)
     u.hidden = !!exNoUlt
     // a stylesheet rule loses the cascade here, so take the control out of the layout inline
     if (exNoUlt) u.style.setProperty('display', 'none', 'important'); else u.style.removeProperty('display')
