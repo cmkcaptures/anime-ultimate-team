@@ -88,8 +88,8 @@ new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) i
 function sCard(c, { cls = '', w = '', name = true, key = true, ovr = false, tag = '' } = {}) {
   if (!c) return `<div class="sc-empty ${cls}" style="${w ? 'width:' + w : ''}">+</div>`
   const ck = face(c)
-  return `<div class="sc cf tcg c-${esc(c.t || 'red')} r-${rOf(c)} ${cls}" style="${w ? 'width:' + w : ''}"${key ? ` data-key="${esc(c.key)}"` : ''}>
-    <u style="background-image:url('${turl(c.url)}')"></u><img class="sc-img" decoding="async" data-ck="${esc(ck)}" alt="${esc(c.name)}" draggable="false">${c.tier ? `<i class="tb tb-${c.tier}" title="Tier ${c.tier} · #${c.tierRank} overall">${c.tier}<small>#${c.tierRank}</small></i>` : ''}${c.r === 'X' ? '<i class="sup-fx"><i></i><i></i><i></i></i>' : ''}
+  return `<div class="sc cf tcg c-${esc(c.t || 'red')} r-${rOf(c)} ${c.asc ? 'asc' : ''} ${cls}" style="${w ? 'width:' + w : ''}"${key ? ` data-key="${esc(c.key)}"` : ''}>
+    <u style="background-image:url('${turl(c.url)}')"></u><img class="sc-img" decoding="async" data-ck="${esc(ck)}" alt="${esc(c.name)}" draggable="false">${c.tier ? `<i class="tb tb-${c.tier}" title="Tier ${c.tier} · #${c.tierRank} overall">${c.tier}<small>#${c.tierRank}</small></i>` : ''}${c.r === 'X' ? '<i class="sup-fx"><i></i><i></i><i></i></i>' : ''}${c.asc ? '<i class="asc-fx"><i class="af-w l"></i><i class="af-w r"></i><b>⬆ ASCENDED</b></i>' : ''}
     ${tag ? `<span class="tg">${esc(tag)}</span>` : ''}</div>`
 }
 function sCardOld(c, { cls = '', w = '', name = true, key = true, ovr = false, tag = '' } = {}) {
