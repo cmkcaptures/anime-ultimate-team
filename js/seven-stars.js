@@ -698,6 +698,20 @@ const tierBlock = c => { if (!c.tier || !c.tierDZ) return ''
   const g = (k, t) => `<span class="tg tb-${t}"><small>${k}</small><b>${t}</b></span>`, mates = (c.tierTeam || []).map(byId).filter(Boolean)
   return `<div class="ss-skill ss-tier"><span class="lab">TIER · #${c.tierRank}</span><div class="tg-row">${g('OVERALL', c.tier)}${c.tierRL ? g(c.tierRole || 'ROLE', c.tierRL) : ''}${g('DEAD ZONE', c.tierDZ)}${g('CLIMB', c.tierCL)}${g('TEAM', c.tierTM)}</div>${mates.length ? `<small class="tg-mates">Best team: ${mates.map(m => esc(m.name + (m.ver ? ' (' + m.ver + ')' : ''))).join(' + ')}</small>` : ''}</div>` }
 // TIER LIST: every card ranked by the battle bench (tools/s7-tierlist.cjs writes tier/tierRank/tierScore)
+const srcHow = c => ({ story: 'Story / Story Arc reward', deadzone: 'Dead Zone / Ultra Zone reward', chronicle: 'Chronicle Break reward' }[c && c.src] || 'Summon it from a banner')
+// ASCEND tab: every card that has an Ascension, with its bonus and your progress on each step
+function ascHTML(P) {
+  const own = P.club.cards || {}, ac = (P.s7ultra || {}).copy || 0
+  const all = [...new Map(Object.values(X.BYKEY).filter(c => c && c.next && c.zenkai).map(c => [c.key, c])).values()].sort((a, b) => (!!own[b.key] - !!own[a.key]) || (a.tierRank || 999) - (b.tierRank || 999))
+  const row = c => { const o = own[c.key], cost = ZK_COST[c.r] || 75000, dia = o ? o.dia || 3 : 0, n = o ? (o.n || 1) + ac : 0
+    const st = (ok, t) => `<li class="${ok ? 'ok' : ''}">${ok ? '✔' : '○'} ${t}</li>`
+    const steps = o ? (o.asc ? '<li class="ok">✔ ASCENDED</li>' : st(dia >= 7, 'Limit Break to 7◆ (' + dia + '/7)') + st(n >= 3, '2 spare copies (' + Math.min(2, Math.max(0, n - 1)) + '/2)') + st((P.coins || 0) >= cost, cost.toLocaleString() + ' coins')) : st(false, 'Get the card: ' + srcHow(c))
+    return `<div class="asc-r ${o && o.asc ? 'done' : ''}"><div class="asc-c">${o ? sCard(X.eff(c), {}) : sCard({ ...c, unowned: true }, { cls: 'unowned ', tag: 'NOT OWNED' })}</div>
+      <div class="asc-i"><b>${esc(c.name)} <small>${esc(c.ver || '')}</small></b><p>${esc(c.zenkai.d || '')}</p><ul>${steps}</ul></div></div>` }
+  return `<div class="tl asc"><div class="bk-head"><b>⬆ ASCENSIONS</b><span>${all.length} fighters can ascend · tap a card, then ASCEND on its profile · Ascension Copies from the Ultra Shop count as spare copies${ac ? ' (you have ' + ac + ')' : ''}</span></div>
+    <div class="asc-how"><b>HOW TO ASCEND</b><span>1. Limit Break the card to 7◆</span><span>2. Have 2 spare copies (or Ascension Copies)</span><span>3. Pay coins: Supreme 400k · Legendary 300k · Super 150k · Warrior 75k</span><span>Ascending gives +6% stats, +3 OVR and the card's Ascension kit.</span></div>
+    ${all.map(row).join('')}</div>`
+}
 function tiersHTML(P) {
   const own = P.club.cards || {}, all = [...new Map(Object.values(X.BYKEY).filter(c => c && c.next && c.tier).map(c => [c.key, c])).values()].sort((a, b) => a.tierRank - b.tierRank)
   const TD = { SS: 'Game-breaking', S: 'Top meta', A: 'Strong', B: 'Solid', C: 'Niche', D: 'Fodder' }
@@ -735,7 +749,7 @@ function fighters(el) {
     <section class="ssf-side">
       <div class="cx-top">
         <div class="cx-count"><b>${list.length}</b><small>FIGHTER${list.length === 1 ? '' : 'S'}</small></div>
-        <div class="cx-tabs">${['OWNED', 'ALL', 'TIERS', 'BOOK'].map(k => `<button class="${k === FOWN ? 'on' : ''}" data-own="${k}">${k === 'ALL' ? 'ALL CARDS' : k === 'BOOK' ? 'BOOK' : k === 'TIERS' ? 'TIER LIST' : 'OWNED'}</button>`).join('')}</div>
+        <div class="cx-tabs">${['OWNED', 'ALL', 'TIERS', 'ASCEND', 'BOOK'].map(k => `<button class="${k === FOWN ? 'on' : ''}" data-own="${k}">${k === 'ALL' ? 'ALL CARDS' : k === 'BOOK' ? 'BOOK' : k === 'TIERS' ? 'TIER LIST' : k === 'ASCEND' ? '⬆ ASCEND' : 'OWNED'}</button>`).join('')}</div>
         <label class="cx-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input class="ssf-search" type="search" placeholder="Search fighters or auras" value="${esc(FQ)}"></label>
         <label class="cx-sel"><small>SORT</small><select data-ssort>${Object.keys(SORTS).map(k => `<option value="${k}" ${k === FSORT ? 'selected' : ''}>${SORTS[k]}</option>`).join('')}</select></label>
       </div>
@@ -748,7 +762,7 @@ function fighters(el) {
         <label class="cx-sel"><small>AURA</small><select data-saura>${cats.map(c => `<option value="${esc(c)}" ${c === FFIL ? 'selected' : ''}>${c === 'ALL' ? 'Any' : esc(c)}</option>`).join('')}</select></label>
         ${FFIL !== 'ALL' || FRAR !== 'ALL' || FCOL !== 'ALL' || FTYPE !== 'ALL' || FSRC !== 'ALL' || FHAVE !== 'ALL' || FQ ? '<button class="cx-clear" data-clear>CLEAR ✕</button>' : ''}
       </div>
-      <div class="ssf-grid ${FOWN === 'BOOK' || FOWN === 'TIERS' ? 'ssf-alt' : ''}">${FOWN === 'BOOK' ? bookHTML(P) : FOWN === 'TIERS' ? tiersHTML(P) : list.map((c, i) => sCard(c, { ovr: true, tag: c.unowned ? 'NOT OWNED' : inSq(c) ? 'IN SQUAD' : '', cls: (c.unowned ? 'unowned ' : '') + (cur && c.key === cur.key ? 'sel ' : '') }).replace('<div class="sc ', `<div style="--i:${Math.min(i, 24)}" class="sc `)).join('')}
+      <div class="ssf-grid ${FOWN === 'BOOK' || FOWN === 'TIERS' || FOWN === 'ASCEND' ? 'ssf-alt' : ''}">${FOWN === 'BOOK' ? bookHTML(P) : FOWN === 'TIERS' ? tiersHTML(P) : FOWN === 'ASCEND' ? ascHTML(P) : list.map((c, i) => sCard(c, { ovr: true, tag: c.unowned ? 'NOT OWNED' : inSq(c) ? 'IN SQUAD' : '', cls: (c.unowned ? 'unowned ' : '') + (cur && c.key === cur.key ? 'sel ' : '') }).replace('<div class="sc ', `<div style="--i:${Math.min(i, 24)}" class="sc `)).join('')}
         ${list.length ? '' : '<p class="ss-fnone">No fighters match that filter.</p>'}</div>
     </section>
     <div class="ss-vig"></div>${bottomNav('cards')}`
@@ -1002,13 +1016,14 @@ function closeProfile() { const o = document.querySelector('.ss-prof'); if (o) {
 // ZENKAI panel on the card profile: needs 7 diamonds, 2 spare copies and coins
 const ZK_COST = { X: 400000, M: 300000, L: 150000, R: 75000 }
 function zenkaiBlock(c, P) {
-  const raw = X.BYKEY[c.key], z = raw && raw.zenkai, o = (P.club.cards || {})[c.key]; if (!o || !z) return ''
+  const raw = X.BYKEY[c.key], z = raw && raw.zenkai, o = (P.club.cards || {})[c.key]; if (!z) return ''
+  if (!o) return `<div class="zk"><div><b>⬆ ASCENSION AVAILABLE</b><span>+6% stats · +3 OVR · ${esc(z.d || '')}</span><ul><li>○ Get this card first (${esc(srcHow(raw))})</li></ul></div></div>`
   const zd = esc(z.d || '+12% damage, 8% less damage taken')
   if (o.asc) return `<div class="zk on"><b>⬆ ASCENDED</b><span>+6% stats · +3 OVR · ${zd}</span></div>`
-  const dia = o.dia || 3, n = o.n || 1, cost = ZK_COST[c.r] || 75000, ok = dia >= 7 && n >= 3 && (P.coins || 0) >= cost
+  const dia = o.dia || 3, ac = (P.s7ultra || {}).copy || 0, n = (o.n || 1) + ac, cost = ZK_COST[c.r] || 75000, ok = dia >= 7 && n >= 3 && (P.coins || 0) >= cost
   const req = (done, t) => `<li class="${done ? 'ok' : ''}">${done ? '✔' : '○'} ${t}</li>`
   return `<div class="zk"><div><b>⬆ ASCENSION</b><span>+6% stats · +3 OVR · ${zd}</span>
-    <ul>${req(dia >= 7, 'Limit Break to 7◆ (' + dia + '/7)')}${req(n >= 3, '2 spare copies (' + Math.max(0, n - 1) + '/2)')}${req((P.coins || 0) >= cost, cost.toLocaleString() + ' coins')}</ul></div>
+    <ul>${req(dia >= 7, 'Limit Break to 7◆ (' + dia + '/7)')}${req(n >= 3, '2 spare copies (' + Math.min(2, Math.max(0, n - 1)) + '/2' + (ac ? ', incl. ' + ac + ' Ascension Cop' + (ac > 1 ? 'ies' : 'y') : '') + ')')}${req((P.coins || 0) >= cost, cost.toLocaleString() + ' coins')}</ul></div>
     <button class="ss-btn ${ok ? 'y' : 'c'} ch zk-go" data-zk="${esc(c.key)}" ${ok ? '' : 'disabled'}><b>ASCEND</b></button></div>`
 }
 document.addEventListener('click', async e => { const b = e.target.closest && e.target.closest('.zk-go'); if (!b || b.disabled) return; const key = b.dataset.zk, inProf = !!b.closest('.ss-prof'); b.disabled = true; const r = await X.act('ascend', { key }); if (r.error) { b.disabled = false; return X.toast && X.toast(r.error) } X.toast && X.toast(r.msg); X.rerender(); if (inProf) setTimeout(() => openProfile(key), 120) })

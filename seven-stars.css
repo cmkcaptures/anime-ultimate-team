@@ -3161,3 +3161,17 @@ body.s7 .insp .ik-ult em { color: #ffb05a }
 .bt-grid:has(> .bt-t:nth-child(9)) > .bt-t:nth-child(-n+2) { grid-column: span 7 }
 .bt-grid:has(> .bt-t:nth-child(9)) > .bt-t:nth-child(n+3) .bt-tx b { font-size: clamp(16px, 2.4vh, 28px) !important }
 @media (max-width: 760px) { .bt-grid:has(> .bt-t:nth-child(9)) > .bt-t, .bt-grid:has(> .bt-t:nth-child(9)) > .bt-t:nth-child(-n+2) { grid-column: span 7 } }
+/* ASCEND tab */
+.tl.asc { display: grid; gap: 1vh }
+.asc-how { display: flex; flex-wrap: wrap; gap: .4vh 1.4vw; padding: 1vh 1vw; background: rgba(255,200,60,.08); border-left: 3px solid #ffc83a; font: 700 1.35vh 'Barlow Condensed', sans-serif; letter-spacing: .04em; color: #e9e2cc }
+.asc-how b { width: 100%; font: 400 1.4vh Anton, sans-serif; letter-spacing: .14em; color: #ffc83a }
+.asc-r { display: grid; grid-template-columns: 9vh 1fr; gap: 1.2vw; align-items: center; padding: .8vh 1vw; background: rgba(12,10,28,.7); border: 1px solid rgba(255,255,255,.08) }
+.asc-r.done { border-color: rgba(255,200,60,.45) }
+.asc-c .s7c, .asc-c > * { width: 9vh }
+.asc-i b { font: 400 2vh Anton, sans-serif; letter-spacing: .04em; color: #fff } .asc-i b small { font: 700 1.2vh 'Barlow Condensed', sans-serif; color: #9aa6c8; letter-spacing: .1em; margin-left: .4vw }
+.asc-i p { margin: .3vh 0; font: 600 1.3vh 'Barlow Condensed', sans-serif; color: #ffd772; line-height: 1.35 }
+.asc-i ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: .3vh 1.2vw; font: 700 1.25vh 'Barlow Condensed', sans-serif; color: #8d96b4 } .asc-i li.ok { color: #7dff6a }
+@media (max-width: 600px) { .asc-r { grid-template-columns: 70px 1fr } .asc-c > * { width: 70px } .asc-i b { font-size: 15px } .asc-i p, .asc-i ul, .asc-how { font-size: 11px } }
+.asc-c { width: 11vh; height: 15.4vh; position: relative; overflow: hidden }
+.asc-c > .sc { width: 11vh !important; height: auto !important; font-size: .6em }
+.asc-r { grid-template-columns: 11vh 1fr }
