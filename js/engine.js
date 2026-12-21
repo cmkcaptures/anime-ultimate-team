@@ -2478,8 +2478,6 @@ function act(a) {
       if (a.mode === 'redzone') {
         const [zid, ns] = String(a.id).includes(':') ? String(a.id).split(':') : ['rz1', a.id], Z = dzList().find(z => z.id === zid), n = +ns, st = Z && Z.stages.find(s => s.n === n); if (!st) return { error: 'Unknown stage.' }
         const R = (P.rz = P.rz || {}), done = R[Z.id] || (R[Z.id] = [])
-        if (n > 1 && !done.includes(n - 1)) return { error: 'Clear the previous Dead Zone stage first.' }
-        if (n === 1 && Z.after && !deadZoneCleared(dzList().find(z => z.id === Z.after), R[Z.after])) return { error: 'Clear the previous Dead Zone first.' }
         if (Z.ultra) { const U = ultraP(), used = Object.values(U.used[Z.id] || {}).flat(), bad = (a.team || []).map(byKey).filter(c => c && !ultraOk(c, st.only, st.only && st.only.fresh ? used : [])); if (bad.length) return { error: 'Team rule: ' + st.only.txt + '. Not allowed: ' + bad.map(c => c.name).join(', ') + '.' }
           if (!a.won) { addXP(20); return {} }
           const first = !done.includes(n), m = first ? st.medals : Math.round(st.medals / 3); U.med += m; addXP(first ? 300 : 40)

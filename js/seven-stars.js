@@ -9,6 +9,7 @@ import { topPage, topLive } from './top-mode.js?v=tp3'
 import { climbPhase, CLIMB_N, CLIMB_MILE, CLIMB_REST } from './climb.js?v=c1'
 import { superCut } from './super-fx.js?v=s7sig21'
 import { CHRONICLES, chronById, ENDING_COUNT, BOSS_AB } from './chronicle.js?v=s7ch5'
+import { deadZoneReward } from './deadzone-rewards.js?v=u6dz1'
 import { S7_ARCS as S7_ARCS_ALL, arcProgress, clearChapter, evLive } from './s7-arcs.js?v=a3p4'
 import { S7_SAGAS, stageId, storyProgress, clearStage, sagaCleared, sagaOpen, stageOpen } from './s7-story.js?v=s7c5'
 
@@ -1191,8 +1192,10 @@ const pityTop = b => ['X', 'M', 'L'].find(r => b.rates[r]) || 'L'
 const pityState = () => { const P = window.AUT_ENGINE?.save?.profile; return P ? (P.s7pity || (P.s7pity = {})) : {} }
 const pityLeft = b => PITY_AT[pityTop(b)] - (pityState()[b.id] || 0)
 function rollKeys(b, n) {
-  const FT = (b.feat || []).map(id => Object.values(X.BYKEY).find(c => c?.id === id)).filter(Boolean)
-  const P0 = b.all ? FT : [...pool(), ...FT], by = r => P0.filter(c => c.r === r)
+  // only cards the engine lets a pack give (Dead Zone / story rewards are earned, not pulled; rolling one used to abort the rest of a 10x)
+  const okPull = c => c && !deadZoneReward(c) && !c.arcReward && !c.src
+  const FT = (b.feat || []).map(id => Object.values(X.BYKEY).find(c => c?.id === id)).filter(okPull)
+  const P0 = (b.all ? FT : [...pool(), ...FT]).filter(okPull), by = r => P0.filter(c => c.r === r)
   const one = (floor) => { let t = Math.random() * 100, r = 'R'; for (const k of ['X', 'M', 'L', 'R']) { if ((t -= b.rates[k] || 0) < 0) { r = k; break } } if (floor && r === 'R') r = 'L'; const fr = FT.filter(c => c.r === r); if (fr.length && Math.random() * 100 < (b.featRate || 0)) return fr[Math.floor(Math.random() * fr.length)].key; const L = by(r).length ? by(r) : P0; return L[Math.floor(Math.random() * L.length)].key }
   const top = pityTop(b), PS = pityState(), topFeat = FT.filter(c => c.r === top)
   const out = Array.from({ length: n }, () => { let k = (PS[b.id] || 0) + 1 >= PITY_AT[top] && topFeat.length ? topFeat[Math.floor(Math.random() * topFeat.length)].key : one(false)
@@ -1211,9 +1214,12 @@ async function pull(b, n, free) {
     const r0 = free ? await X.act('freePack') : await X.act('buyPack', { pack: b.pack || b.id, count: n })
     if (r0.error) return
     const keys = rollKeys(b, n), res = []
-    for (const k of keys) {
-      const before = X.P().club.cards[k], had = !!before, dia0 = before ? Math.min(7, before.dia || 3) : 0
-      const r = await X.act('openPack', { pack: b.pack || b.id, keys: [k] }); if (r.error) break
+    for (let k of keys) {
+      // a rejected card used to end the whole multi early (3-5 cards from a 10x): reroll it instead
+      let r, before, had, dia0
+      for (let t = 0; t < 4; t++) { before = X.P().club.cards[k]; had = !!before; dia0 = before ? Math.min(7, before.dia || 3) : 0
+        r = await X.act('openPack', { pack: b.pack || b.id, keys: [k] }); if (!r.error || /No unopened/.test(r.error)) break; console.warn('pull reroll', k, r.error); k = rollKeys(b, 1)[0] }
+      if (r.error) break
       const now = X.P().club.cards[k]
       res.push({ c: X.eff(X.BYKEY[k]), isNew: !had, star: had && Math.min(7, now.dia || 3) > dia0, dia: Math.min(7, now.dia || 3) })
     }
@@ -1497,7 +1503,7 @@ function battles(el) {
       ${tile('story', 'story', 'STORY', 'FOUR SAGAS', storyDone + ' / ' + storyAll + ' STAGES CLEARED', byId('nx_goku_ssj_rage') || squadCards()[0], nb(MB.story))}
       ${tile('boss', 'boss', 'DAILY BOSS', 'NEW BOSS IN ' + (B ? fmtLeft(B.ends - Date.now()) : '-'), bc ? bc.name + ' · ' + bossLeft + ' / ' + B.tries + ' ATTEMPTS LEFT' : 'NO BOSS TODAY', bc, bossLeft > 0 ? bossLeft : 0)}
       ${tile('deadzone', 'dz', 'DEAD ZONE', 'THE HARDEST FIGHTS', dz ? dz.name.toUpperCase() + ' · ' + dzDone + ' / ' + dz.stages.length : 'LOCKED', dzBoss, nb(MB.deadzone))}
-      ${(() => { const U = (ST7().deadzones || []).filter(z => z.ultra), u = U.find(z => (rz[z.id] || []).length < z.stages.length) || U[U.length - 1], lk = u && u.after && !((rz[u.after] || []).length >= ((ST7().deadzones || []).find(z => z.id === u.after)?.stages.length || 99))
+      ${(() => { const U = (ST7().deadzones || []).filter(z => z.ultra), u = U.find(z => (rz[z.id] || []).length < z.stages.length) || U[U.length - 1], lk = false && u && u.after && !((rz[u.after] || []).length >= ((ST7().deadzones || []).find(z => z.id === u.after)?.stages.length || 99))
         return u ? tile('ultra', 'dz', 'ULTRA ZONE', 'HARDER THAN DEAD ZONES', lk ? 'CLEAR COOLER\'S REVENGE TO UNLOCK' : u.name.toUpperCase() + ' · ' + (rz[u.id] || []).length + ' / ' + u.stages.length, byId(u.stages[u.stages.length - 1].boss), lk ? 0 : 'NEW') : '' })()}
       ${tile('climb', 'dz', 'ENDLESS CLIMB', '50 PHASES · ONE RUN', (X.P().s7climb?.run ? 'PHASE ' + X.P().s7climb.run.phase + ' / 50' : 'BEST ' + (X.P().s7climb?.best || 0) + ' / 50'), byId('nx_gogeta_blue'), X.P().s7climb?.run ? 'RUN' : 0)}
       ${tile('sigtest', 'sig', 'SIGNATURE MOVES', 'EVERY LEGENDARY ULTIMATE', 'WATCH THEM ALL', byId('nx_beerus'))}
@@ -1561,7 +1567,7 @@ function deadZone(el, ultra = false) {
   const NAME = ultra ? 'ULTRA ZONE' : 'DEAD ZONE', COL = ultra ? '#b07cff' : '#ff3a4a'
   const Z = ZL[SEL] || ZL[0]
   const zDone = z => z && ((S.rzAll || {})[z.id] || []).length >= z.stages.length
-  const zLocked = z => z.after && !zDone((S.deadzones || []).find(o => o.id === z.after))
+  const zLocked = z => false // every Dead Zone / Ultra Zone and stage is open, no clear-order locks
   const rw = Z && byId(REWARDS_DZ[Z.id]), pcs = Z ? partCards(Z) : []; el.classList.toggle('has-rw', !!rw || pcs.length > 0)
   if (!Z) { el.innerHTML = `${layers(NAME, COL)}${topBar(NAME)}<div class="md-empty glass ch2">${ultra ? 'Ultra Zone' : 'Dead Zone'} is not open yet.</div>${bottomNav('battle')}`; return wire(el) }
   const done = (S.rzAll || {})[Z.id] || []
@@ -1569,7 +1575,7 @@ function deadZone(el, ultra = false) {
     <div class="dz-tabs">${ZL.map((z, i) => `<button class="ss-btn ${i === SEL ? 'y' : 'c'} ch" data-zt="${i}" class-lock="${zLocked(z) ? 1 : 0}">${zLocked(z) ? '<svg class="lk" viewBox="0 0 16 16"><path d="M4 7V5a4 4 0 0 1 8 0v2h1v8H3V7zm2 0h4V5a2 2 0 0 0-4 0z" fill="currentColor"/></svg>' : ''}<b>${esc(z.name.toUpperCase())}</b></button>`).join('')}</div>
     ${rw ? `<div class="dz-reward glass ch2"><small>CLEAR REWARD</small>${sCard(rw,{name:false})}<b>${esc(rw.name)}</b></div>` : pcs.length ? `<div class="dz-reward dz-parts glass ch2"><small>PART UNLOCKS</small><div>${pcs.map(c => `<span class="${X.P().club.cards[c.key] ? 'got' : ''}">${sCard(c, { name: false })}<b>${esc(c.name)}</b></span>`).join('')}</div></div>` : ''}
     <div class="qol-dzlast">${lastSquadBtn('deadzone')}</div><div class="dz-head ${Z.ultra ? 'uz' : ''}"><div class="ss-kick">${esc(Z.sub.toUpperCase())}</div><h2>${esc(Z.name.toUpperCase())}</h2><small>${done.length} / ${Z.stages.length} CLEARED · ${Z.ultra ? 'Every stage has a team rule. Only the newest power gets through.' : 'Built to be lost to. Read the rules, bring the counter.'}</small></div>
-    <div class="dz-list">${Z.ultra ? ultraBar() : ''}${Z.stages.map((st, i) => { const open = !zLocked(Z) && (st.n === 1 || done.includes(st.n - 1)), clr = done.includes(st.n), boss = byId(st.boss)
+    <div class="dz-list">${Z.ultra ? ultraBar() : ''}${Z.stages.map((st, i) => { const open = true, clr = done.includes(st.n), boss = byId(st.boss)
       return `<div class="dz-st glass ch2 ${open ? '' : 'locked'} ${clr ? 'done' : ''} ${st.final ? 'final' : ''}" style="--i:${i}">
         <div class="dz-art" style="background-image:url('${boss ? boss.url : ''}')"><span>${Z.ultra ? 'UZ' : 'DZ'}-${st.n}${st.final ? ' · FINAL' : ''}</span></div>
         <div class="dz-body"><b>${esc(st.name.toUpperCase())}${clr ? ' <em>✓ CLEARED</em>' : ''}</b>
