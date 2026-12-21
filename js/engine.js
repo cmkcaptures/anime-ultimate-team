@@ -1934,7 +1934,7 @@ function act(a) {
     case 's7result': {
       // Story pays out: a first clear is the big one, bosses most of all; replays still pay a little.
       if (!NEXT) return { error: 'Unknown action.' }
-      const coins = a.won ? (a.first ? (a.boss ? 6000 : 1500) : 400) : 100, xp = a.won ? (a.first ? 120 : 60) : 20
+      const coins = a.won ? (a.first ? (a.boss ? 15000 : 4000) : 1200) : 300, xp = a.won ? (a.first ? 120 : 60) : 20
       if (a.won) { bump('s7win'); bump('s7story'); if (a.first) bump('s7first'); if (a.boss) bump('s7sboss') }
       // story drops: shards every win, a piece of gear on first clears (bosses can drop Gold) and sometimes on replays
       let gearMsg = ''
@@ -2125,7 +2125,7 @@ function act(a) {
       return { msg: 'Salvaged for ' + got + ' gear shards.' }
     }
     case 'gearShardBuy': {
-      const OFFERS = [[100, 2500], [500, 11000], [2000, 40000]], O = OFFERS[a.i]; if (!O) return { error: 'Bad offer.' }
+      const OFFERS = [[100, 1000], [500, 4500], [2000, 16000]], O = OFFERS[a.i]; if (!O) return { error: 'Bad offer.' }
       if (P.coins < O[1]) return { error: 'You need ' + O[1].toLocaleString() + ' coins.' }
       const G = gearP(); P.coins -= O[1]; G.shards = (G.shards || 0) + O[0]; return { msg: '+' + O[0] + ' gear shards!' }
     }
@@ -2802,6 +2802,7 @@ async function boot() {
     f.profile.gifts = { ...(old.profile.gifts || {}) }; f.profile.s7Fresh = 1; f.profile.s7CardReset = 1; f.profile.legacyRw = 1; f.profile.coins = 25000
     for (const k of ['aut-next-story-v1', 'aut-next-arcs-v1', 'aut-next-save-v1']) try { localStorage.removeItem(k) } catch { }
     S = f; S.savedAt = Date.now(); setTimeout(() => save(true), 1500) }
+  if (NEXT && S.profile.s7Fresh && !S.profile.econ1221) { S.profile.econ1221 = 1; S.profile.coins = (S.profile.coins || 0) + 50000 }
   // 2026-12-05: Aspext asked for a one-time card reset (back to the starter team; coins and progress kept). No more free cards.
   if (TESTER && !S.profile.s7CardReset) { const P = S.profile; P.club.cards = {}; delete P.allBak; P.team = [null, null, null, null, null, null]; P.s7CardReset = 1; S.savedAt = Date.now(); setTimeout(() => save(true), 1500) }
   if (NEXT && !Object.keys(S.profile.club.cards).length) { const P = S.profile, ids = ['nx_krillin', 'nx_gohan_wild', 'nx_goten_trunks', 'nx_yamcha', 'nx_cabba', 'nx_pan_gt'], keys = ids.map(id => CARDS.find(c => c.id === id)?.key).filter(Boolean); for (const k of keys) giveCard(k); P.team = [...keys, null, null, null, null, null, null].slice(0, 6) }
