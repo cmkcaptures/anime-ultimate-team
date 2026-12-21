@@ -732,7 +732,7 @@ function legacyHit(att, def, base, stat, pierce, A, D, kind, ranged = rangedHit(
     if (ea.s7k || att.s7b || A?.team?.some(g => PE(g).s7k?.support)) m += s7kOff(att, A, kind) / 100
     if (ea.s7k?.vs && (def.card.cat || []).some(c => ea.s7k.vs.cats.includes(c))) m += ea.s7k.vs.dmg / 100
     if (ea.s7golden && A) m += Math.max(5, 20 - 5 * Math.max(0, (A.pveTurns || 1) - 1)) / 100
-    m = Math.min(m, 1 + (att.card?.r === 'X' ? 1 : .8) + (att.card?.p2 ? .2 : 0)) // all damage bonuses together cap at +80% (Supreme +100%)
+    m = Math.min(m, 1 + (att.card?.r === 'X' ? 1 : .8) + (att.card?.p2 ? .5 : 0)) // all damage bonuses together cap at +80% (Supreme +100%); Part 2 units +130% (Supreme +150%)
   }
   dmg *= m * (att.embersSpent ? .75 : 1) * (A?.campaignDamage || 1) * (att.ngEnrage && att.hp < att.max * .5 ? (att.hp < att.max * .25 ? (att.ngEnrage === 2 ? 1.9 : 1.6) : (att.ngEnrage === 2 ? 1.45 : 1.3)) : 1) // late New Gen bosses enrage when low
   if (sharinganRead) dmg *= .6
