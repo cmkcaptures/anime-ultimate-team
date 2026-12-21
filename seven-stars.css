@@ -3156,3 +3156,8 @@ body.s7 .insp .ik-ult em { color: #ffb05a }
 .uz-rule { display: inline-block; margin: .4vh 0; padding: .3vh .6vw; font: 700 1.25vh 'Barlow Condensed', sans-serif; letter-spacing: .08em; color: #e9ddff; background: rgba(150,100,255,.16); border-left: 2px solid #b07cff }
 .uz-rule b { font: 400 1.15vh Anton, sans-serif; letter-spacing: .14em; color: #c9a8ff; margin-right: .4vw }
 @media (max-width: 600px) { .uz-bar { flex-wrap: wrap; font-size: 11px } .uz-bar b { font-size: 15px } .uz-rule { font-size: 11px } .uz-rule b { font-size: 10px } }
+/* 9 tiles: 7 small ones fit one row */
+.bt-grid:has(> .bt-t:nth-child(9)) { grid-template-columns: repeat(14, 1fr) }
+.bt-grid:has(> .bt-t:nth-child(9)) > .bt-t:nth-child(-n+2) { grid-column: span 7 }
+.bt-grid:has(> .bt-t:nth-child(9)) > .bt-t:nth-child(n+3) .bt-tx b { font-size: clamp(16px, 2.4vh, 28px) !important }
+@media (max-width: 760px) { .bt-grid:has(> .bt-t:nth-child(9)) > .bt-t, .bt-grid:has(> .bt-t:nth-child(9)) > .bt-t:nth-child(-n+2) { grid-column: span 7 } }
