@@ -2574,13 +2574,19 @@ function s7Best(B, who) {
   const me = B[who], foe = B[who === 'you' ? 'ai' : 'you'], at = act(me), opp = act(foe)
   const kd = s7KitOf(at), left = opp.hp + (opp.shieldHp || 0)
   const ok = art => artCost(at, art, me, foe) <= 10 && !(art === 'special' && me.confiscated && !unwritten(at)) && !(PE(opp).absorbRanged && rangedHit(at, art) && !PE(at).antiKit)
+  const v2 = (typeof window === 'undefined' || window.__s7v1 !== who)
   const cards = me.hand.filter(a => ['strike', 'blast', 'special'].includes(a) && ok(a))
+  // v2: Guard is part of the plan (Guard -> Special = COUNTER ART, and it blocks the next big hit)
+  if (v2 && me.hand.includes('guard') && !at.guard && artCost(at, 'guard', me, foe) <= 10) cards.push('guard')
   const ultReady = me.gauge >= GAUGE_MAX && !me.pveUlt && at.card.r !== 'R'
   const pool = ultReady ? [...cards, 'ultimate'] : cards
   const cap = a => opp.max * (a === 'ultimate' ? .6 : a === 'special' ? .38 : .2)
   const base = { strike: estArt(me, foe, 'strike', 0) * s7Edge(at, opp, 'strike'), blast: estArt(me, foe, 'blast', 0) * s7Edge(at, opp, 'blast'), special: estArt(me, foe, 'special', 0) * s7Edge(at, opp, 'special') }
   const ultD = ultReady ? estHit(at, opp, pctOf(at.card) * 6, Math.max(at.pwr, at.ki), true) : 0
-  const kiVal = Math.max(base.strike, base.blast / 2) * (typeof window !== 'undefined' && window.__kiv != null ? window.__kiv : .6) // a Ki kept is roughly half a Strike next turn
+  const kiVal = Math.max(base.strike, base.blast / 2) * (typeof window !== 'undefined' && window.__kiv != null && (!window.__kivWho || window.__kivWho === who) ? window.__kiv : .6) // a Ki kept is roughly half a Strike next turn
+  // v2: how hard the enemy hits back next turn (Ultimate if their gauge is close)
+  const threat = v2 ? (foe.gauge >= GAUGE_MAX * .8 && foe.ki + 3 >= 5 ? estHit(opp, at, pctOf(opp.card) * 6, Math.max(opp.pwr, opp.ki), true) : Math.max(estArt(foe, me, 'strike', 0), estArt(foe, me, 'blast', 0)) * 2.2) : 0
+  const guardV = Math.min(threat, at.hp) * (typeof window !== 'undefined' && window.__gv != null ? window.__gv : .55) * (at.hp / at.max < .5 ? 1.4 : 1)
   let best = null
   const walk = (seq, used, ki, dmg, n, hist) => {
     // score this line as it stands
@@ -2592,11 +2598,13 @@ function s7Best(B, who) {
     pool.forEach((a, i) => {
       if (used & (1 << i)) return
       const cost = a === 'ultimate' ? 5 : artCost(at, a, me, foe); if (cost > ki) return
+      if (a === 'guard') { walk([...seq, a], used | (1 << i), ki - cost, dmg + guardV, n, [...hist, a]); return }
       const h2 = [...hist, a], combo = a !== 'ultimate' ? comboFor(h2) : null
       const chain = 1 + Math.min(.35, .07 * n) + (combo ? combo.bonus * .5 : 0)
       let d = a === 'ultimate' ? ultD : base[a] * chain
       if (!seq.length && kd.firstDouble && !at.s7dhDone && a !== 'ultimate') d *= 1 + (kd.firstDouble.pct || 100) / 100
       d = Math.min(d, cap(a))
+      if (combo && v2) d += base.strike * (typeof window !== 'undefined' && window.__cb != null && (!window.__cbWho || window.__cbWho === who) ? window.__cb : 1) // v2: combos also build momentum (gauge, pressure): favour lines that land them
       walk([...seq, a], used | (1 << i), ki - cost, dmg + d, n + 1, combo ? [] : h2)
     })
   }

@@ -1965,7 +1965,7 @@ function act(a) {
       const B = a.pack === 'banner' ? banner(now) : null
       if (B && ((a.bannerId && a.bannerId !== B.id) || (P.pending.banner > 0 && banner(P.bannerBoughtAt, P.bannerBoughtSel)?.id !== B.id))) return { error: 'The banner has changed. Open any remaining packs before pulling again.' }
       const pk = B ? { cost: B.cost } : PACKS[a.pack]; if (!pk) return { error: 'Unknown pack.' }
-      const n = a.count === 10 ? 10 : 1, cost = n === 10 ? Math.round(pk.cost * 10 * .9) : pk.cost
+      const n = a.count === 10 ? 10 : 1, pc = NEXT && !B ? Math.min(pk.cost, 5000) : pk.cost, cost = n === 10 ? Math.round(pc * 10 * .9) : pc
       if (P.coins < cost) return { error: `You need ${cost.toLocaleString()} coins.` }
       if (a.pack === 'lightning') { P.light = P.light || { n: LIGHT_MAX, at: now }; rollCharge2(P.light); if (P.light.n < n) return { error: 'Lightning Packs are sold out. More arrive soon.' }; if (P.light.n >= LIGHT_MAX) P.light.at = now; P.light.n -= n }
       if (B) { P.bannerBoughtAt = now; P.bannerBoughtSel = B.id }
