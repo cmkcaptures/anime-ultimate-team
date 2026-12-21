@@ -31,9 +31,9 @@ const LET = p => p >= .92 ? 'SS' : p >= .77 ? 'S' : p >= .52 ? 'A' : p >= .27 ? 
   const RL = {}, RK = {}
   for (const g of ['ATK', 'DEF', 'SUP', 'ALL']) { const m = ok.filter(id => grp(by[id]) === g); if (!m.length) continue
     const pg = k => pct(Object.fromEntries(m.map(id => [id, k === 'sup' || k === 'dis' ? p2[id][k] : p1[id][k]])))
-    if (g === 'ATK') { const a = pg('atk'); for (const id of m) { RL[id] = a[id]; RK[id] = 'DAMAGE' } }
+    if (g === 'ATK') { const a = pg('tot'); for (const id of m) { RL[id] = a[id]; RK[id] = 'DAMAGE' } }
     if (g === 'DEF') { const a = pg('tank'); for (const id of m) { RL[id] = a[id]; RK[id] = 'TANKING' } }
-    if (g === 'ALL') { const a = pg('atk'), t = pg('tank'); for (const id of m) { RL[id] = (a[id] + t[id]) / 2; RK[id] = 'DAMAGE + TANKING' } }
+    if (g === 'ALL') { const a = pg('tot'), t = pg('tank'); for (const id of m) { RL[id] = (a[id] + t[id]) / 2; RK[id] = 'DAMAGE + TANKING' } }
     if (g === 'SUP') { const su = pg('sup'), di = pg('dis'); for (const id of m) { RL[id] = Math.max(su[id], di[id]); RK[id] = su[id] >= di[id] ? 'SUPPORT' : 'DISRUPTION' } } }
   const fin = Object.fromEntries(ok.map(id => [id, .35 * RL[id] + .25 * D[id] + .2 * C[id] + .2 * T[id]])), FP = pct(fin)
   const order = ok.sort((a, b) => fin[b] - fin[a])

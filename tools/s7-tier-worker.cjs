@@ -58,18 +58,19 @@ const fs = require('fs'), path = require('path'), os = require('os')
     for (const f of B.you.team) { const d = (f.dealt || 0) / em; if (f.card.id === rec.id) rec.dealt += d; else rec.others += d } }
   const newRec = id => ({ id, held: 0, eTurns: 0, eDmg: 0, absorbed: 0, myTurns: 0, dealt: 0, others: 0 })
   // role numbers at fixed stage HP (x1), averaged over stages and seeds:
-  //   atk  = share of enemy HP the card deals per turn it is active
+  //   atk  = share of enemy HP the card deals per turn it is active (info only)
+  //   tot  = total share of enemy HP it deals before going down (used for the DAMAGE role: burst + staying alive)
   //   tank = enemy turns it stands through as the active fighter (HP, damage reduction, dodge, heals all count)
   //   sup  = how much more damage the fillers deal with this card on the bench vs a plain card
   //   dis  = how much less damage the enemy deals per turn with this card on the team vs a plain card
   function roleStats(c, mates) {
     const lead = { atk: 0, tank: 0 }, wc = { oth: 0, ed: 0 }, wd = { oth: 0, ed: 0 }, n = STAGES.length * RUNS
     for (const S of STAGES) for (let i = 1; i <= RUNS; i++) {
-      const r = newRec(c.id); dzFight([solo(c), ...FILL], S, 1, i * 101, r); lead.atk += r.dealt / Math.max(1, r.myTurns); lead.tank += r.held
+      const r = newRec(c.id); dzFight([solo(c), ...FILL], S, 1, i * 101, r); lead.atk += r.dealt / Math.max(1, r.myTurns); lead.tot = (lead.tot || 0) + r.dealt; lead.tank += r.held
       const rc = newRec(c.id); dzFight([...mates, solo(c)], S, 1, i * 101, rc); wc.oth += rc.others; wc.ed += rc.eDmg / Math.max(1, rc.eTurns)
       const rd = newRec(DUMMY.id); dzFight([...mates, DUMMY], S, 1, i * 101, rd); wd.oth += rd.others; wd.ed += rd.eDmg / Math.max(1, rd.eTurns)
     }
-    return { atk: lead.atk / n, tank: lead.tank / n, sup: (wc.oth + 1e-3) / (wd.oth + 1e-3), dis: (wd.ed + 1e-4) / (wc.ed + 1e-4) }
+    return { tot: lead.tot / n, atk: lead.atk / n, tank: lead.tank / n, sup: (wc.oth + 1e-3) / (wd.oth + 1e-3), dis: (wd.ed + 1e-4) / (wc.ed + 1e-4) }
   }
   const RUNS = 6
   const win = (cards, S, hp) => { let w = 0; for (let i = 1; i <= RUNS; i++) if (dzFight(cards, S, hp, i * 101)) w++; return w / RUNS >= .5 }
@@ -119,7 +120,7 @@ const fs = require('fs'), path = require('path'), os = require('os')
   for (const id of ids) {
     const c = RAW(id), out = { id }
     if (process.env.MODE === 'team') { out.team = dzScore([c, ...(PART[id] || []).map(RAW)]); const m = [...(PART[id] || []).map(RAW).map(solo), ...FILL].slice(0, 2); const r = roleStats(c, m); out.sup = r.sup; out.dis = r.dis }
-    else { out.dz = dzScore([solo(c), ...FILL]); out.climb = climbScore([solo(c), ...FILL]); const r = roleStats(c, FILL); out.atk = r.atk; out.tank = r.tank }
+    else { out.dz = dzScore([solo(c), ...FILL]); out.climb = climbScore([solo(c), ...FILL]); const r = roleStats(c, FILL); out.atk = r.atk; out.tot = r.tot; out.tank = r.tank }
     console.log(JSON.stringify(out))
   }
   fs.rmSync(dir, { recursive: true, force: true })
