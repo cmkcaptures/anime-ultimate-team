@@ -1,7 +1,7 @@
-import { S7, isTurnPve, installTurnSide, canTurnSwitch, turnSwitchLeaving, beginTurnSide, damageTurnGauge, fixedTurnHand, s7PlayedCard, preserveRunHp, baselineTurnEnemies, choosePveLineup } from './pve-turns.js?v=ki13xg'
+import { S7, isTurnPve, installTurnSide, canTurnSwitch, turnSwitchLeaving, beginTurnSide, damageTurnGauge, fixedTurnHand, s7PlayedCard, preserveRunHp, baselineTurnEnemies, choosePveLineup } from './pve-turns.js?v=ki13xh'
 import { batchTax, batchDefense, batchTag, batchSpecial, batchUltimate, rewriteLethalHit, batchSupportSpecial } from './first-batch.js?v=balance-pass-1'
 import { chroniclePage } from './chronicle-ui.js?v=s7ch3c'
-import { superCut, hasSuper } from './super-fx.js?v=s7sig23'
+import { superCut, hasSuper } from './super-fx.js?v=s7sig24'
 import { ultraCut, victoryPose, teamCut } from './ult-fx.js?v=claude-ta-2'
 import { CRUCIBLE_STAGES, CRUCIBLE_ITEMS, crucibleReward, crucibleRewardText } from './crucible.js?v=claude-gshard'
 import { newGenBalance, newGenIntent, newGenFailed, newGenWarning } from './new-gen-zones.js?v=top1'
@@ -384,6 +384,7 @@ function s7kAfterHit(att, def, A, D, r, kind) {
     const cn = kd.counter; if (cn && !att.ko && rnd(D || A) * 100 < (cn.pct || 30)) { const x = Math.round(r.dmg * (cn.mult || .6)); att.hp = Math.max(1, att.hp - x); def.dealt = (def.dealt || 0) + x; pasNote(def, (cn.name || 'COUNTER') + ' · ' + x.toLocaleString()) }
     const l = kd.lowHp; if (l && !def.s7lowDone && def.hp / def.max <= (l.at || .5)) {
       def.s7lowDone = 1; if (l.heal) def.hp = Math.min(def.max, def.hp + Math.round(def.max * l.heal / 100)); if (D && l.ki) D.ki = Math.min(10, D.ki + l.ki)
+      if (l.block) def.s7dodgeNext = Math.max(def.s7dodgeNext || 0, l.block)
       s7addBuff(def, { dmg: l.dmg || 0, taken: l.taken || 0, t: l.t || 2 }, l.name)
     }
   }
@@ -2003,6 +2004,10 @@ function ultimate(B, who, choice) {
     if (sig === 'galickmini') { H(d, base * 2.2, true); a.s7g = Math.min(100, (a.s7g || 0) + 30); s7addBuff(a, { dr: 20, t: 2 }); pasNote(a, 'GALICK GUN · +30% GAUGE'); return finish() } // SSJ3 Mini Vegeta (Daima)
     if (sig === 'hakai') { d.s7b = []; d.s7ramp = 0; d.s7dodgeBonus = 0; H(d, base * 2.5, true, { noDodge: true }); if (!d.ko) { const x = Math.round(d.max * .1); d.hp = Math.max(1, d.hp - x); a.dealt = (a.dealt || 0) + x } pasNote(a, 'HAKAI · BUFFS DESTROYED'); return finish() } // Beerus (Battle of Gods)
     if (sig === 'kaiokenx20') { H(d, base * 2.6, true, { noDodge: true }); pasNote(a, 'KAIOKEN ×20 KAMEHAMEHA'); return finish() } // SSB Kaioken Goku (ToP)
+    if (sig === 'destructobarrage') { H(d, base * 2.2, true, { halfDR: true }); if (!d.ko) s7addBuff(d, { dmg: -20, t: 2 }); pasNote(a, 'DESTRUCTO DISC BARRAGE · TARGET -20% DMG'); return finish() } // Krillin (Earthlings' Stand)
+    if (sig === 'neotribeam') { H(d, base * 2.8, true, { noDodge: true }); a.hp = Math.max(1, a.hp - Math.round(a.max * .1)); pasNote(a, 'NEO TRI-BEAM'); return finish() } // Tien (Earthlings' Stand)
+    if (sig === 'wolffang') { H(d, base * 2.5, true); const nx = alive(foe).find(t => t !== d); if (nx) H(nx, base * .8, true, { area: true }); pasNote(a, 'WOLF FANG FIST · SPIRIT BALL'); return finish() } // Yamcha (Earthlings' Stand)
+    if (sig === 'katanaslash') { d.s7b = []; H(d, base * 2.2, true); pasNote(a, 'KATANA SLASH · BUFFS WIPED'); return finish() } // Yajirobe (Earthlings' Stand)
     if (sig === 'spiritcannon') { // Bardock: Riot Javelin in base form, Final Spirit Cannon once transformed
       if (a.transformed) { H(d, base * 2.6, true, { noDodge: true }); pasNote(a, 'FINAL SPIRIT CANNON') } else { H(d, base * 1.8, true); pasNote(a, 'RIOT JAVELIN') } return finish() }
     if (sig === 'anilazacannon') { // Anilaza: big blast, target deals 25% less for 2 turns

@@ -1352,6 +1352,32 @@ export const SIG = {
       if (fire > 0) { const len = (W + 80 - ox) * fire; E.beam(ox, oy, len, H * .5, t, a * (1 - imp * .6), [[2, RD, .35], [1.2, BL, .7], [.45, WH, 1]])
         E.text('KAMEHAMEHA!!', W * .5, H * .16, 138 * ease.back(seg(p, .46, .54)), WH, a * (1 - seg(p, .9, .94)), -.05) }
       if (imp > 0) { const ie = ease.out(imp); E.orb(tx, ty, H * (.12 + .7 * ie), BL, a * .55); E.orb(tx, ty, H * (.05 + .3 * ie), WH, a); E.ring(tx, ty, H * 1.2 * ie, 20, RD, 10, (1 - ie) * a); E.rays(tx, ty, BL, a * .7 * (1 - imp * .5), t, 90) } } },
+  nx_krillin_es: { col: '#ffb43a', long: 1, clearTitle: true, quote: '"Everybody get behind me! DESTRUCTO DISC!"',
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // Krillin: arm raised, a spinning yellow disc grows overhead, then three discs slice across the target
+      const g = E.g, YL = [255, 220, 60], OR = [255, 150, 40], WH = [255, 255, 255], ox = cx + H * .02, oy = cy - H * .38
+      const pw = ease.out(seg(p, 0, .45)), thr = ease.inout(seg(p, .48, .72)), imp = seg(p, .72, 1)
+      const disc = (x, y, r, al, sp) => { g.save(); g.translate(x, y); g.scale(1, .32); g.globalCompositeOperation = 'lighter'
+        for (let k = 0; k < 3; k++) { g.strokeStyle = rgba(k ? YL : WH, al * (1 - k * .25)); g.lineWidth = r * (.18 - k * .04); g.beginPath(); g.arc(0, 0, r * (1 - k * .18), sp + k, sp + k + 5.2); g.stroke() }
+        g.fillStyle = rgba(YL, al * .35); g.beginPath(); g.arc(0, 0, r, 0, 6.283); g.fill(); g.restore() }
+      if (p < .5) { E.aura(cx, cy, H * (.3 + .08 * pw), H * (.82 + .08 * pw), OR, t, a * pw)
+        disc(ox, oy, H * (.04 + .16 * pw), a * pw, t * .03)
+        E.text('DESTRUCTO DISC', W * .5, H * .2, 100 * ease.back(seg(p, .06, .14)), YL, a * (1 - seg(p, .44, .5)), -.04) }
+      if (thr > 0 && imp < .2) for (let i = 0; i < 3; i++) { const q = Math.max(0, Math.min(1, thr * 1.3 - i * .15)); disc(ox + (tx - ox) * q, oy + (ty - oy + (i - 1) * H * .15) * q, H * .14, a, t * .04 + i) }
+      if (imp > 0) { const ie = ease.out(imp)
+        g.save(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 3; i++) { g.strokeStyle = rgba(i === 1 ? WH : YL, a * (1 - imp)); g.lineWidth = H * .02; g.beginPath(); g.moveTo(tx - H * .7, ty + (i - 1) * H * .18 - H * .1); g.lineTo(tx + H * .7, ty + (i - 1) * H * .18 + H * .1); g.stroke() } g.restore()
+        E.orb(tx, ty, H * (.08 + .4 * ie), YL, a * .5); E.ring(tx, ty, H * 1.1 * ie, 20, OR, 8, (1 - ie) * a)
+        E.text('BARRAGE!!', W * .5, H * .16, 140 * ease.back(seg(p, .72, .8)), WH, a * (1 - seg(p, .92, .96)), -.05) } } },
+  nx_tien_es: { col: '#4aff8a', long: 1, clearTitle: true, quote: '"Tri-Beam... HAAAA!"',
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // Tien: hands form the triangle, green Ki gathers in it, then a triangular pillar of force crushes down on the target
+      const g = E.g, GR = [90, 255, 140], LM = [200, 255, 170], WH = [255, 255, 255], ox = cx + H * .12, oy = cy - H * .05
+      const pw = ease.out(seg(p, 0, .45)), fire = ease.out(seg(p, .48, .7)), imp = seg(p, .7, 1)
+      const tri = (x, y, r, al, w) => { g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = rgba(GR, al); g.lineWidth = w; g.beginPath(); for (let k = 0; k < 4; k++) { const an = -1.571 + k * 2.094; k ? g.lineTo(x + Math.cos(an) * r, y + Math.sin(an) * r) : g.moveTo(x + Math.cos(an) * r, y + Math.sin(an) * r) } g.stroke(); g.restore() }
+      if (p < .5) { E.aura(cx, cy, H * (.3 + .08 * pw), H * (.82 + .08 * pw), GR, t * .9, a * pw); tri(ox, oy, H * (.03 + .12 * pw), a * pw, H * .018); E.orb(ox, oy, H * .05 * pw, LM, a * pw)
+        E.text('TRI-BEAM', W * .5, H * .2, 112 * ease.back(seg(p, .06, .14)), GR, a * (1 - seg(p, .44, .5)), -.04) }
+      if (fire > 0) { const len = (W + 80 - ox) * fire; E.beam(ox, oy, len, H * .5, t, a * (1 - imp * .6), [[1.8, [40, 160, 80], .35], [1.1, GR, .7], [.45, WH, 1]])
+        E.text('HAAAA!!', W * .5, H * .16, 150 * ease.back(seg(p, .48, .56)), WH, a * (1 - seg(p, .88, .92)), -.05) }
+      if (imp > 0) { const ie = ease.out(imp); for (let k = 0; k < 3; k++) tri(tx, ty, H * (.2 + .9 * ie) * (1 - k * .2), a * (1 - ie), H * .03)
+        E.orb(tx, ty, H * (.1 + .5 * ie), GR, a * .55); E.orb(tx, ty, H * (.05 + .25 * ie), WH, a); E.rays(tx, ty, GR, a * .7 * (1 - imp * .5), t, 90) } } },
   nx_gogeta_blue: { col: '#2fb8ff', supreme: 1, long: 1, clearTitle: true, quote: '"This is the power of a fusion… SOUL PUNISHER!"', timeline: { cut: 420, atk: 2300, hit: 5800, out: 7000, end: 7600 },
     draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // SUPREME: a cyan God aura, blue lightning arcs, a crackling blue sun over his open palm, then he dashes through the screen and drives it home
       const g = E.g, CY = [60, 200, 255], DEEP = [30, 110, 255], ox = cx + H * .14, oy = cy - H * .06
