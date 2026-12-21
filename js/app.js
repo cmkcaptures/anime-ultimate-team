@@ -17,7 +17,7 @@ import { initBattle, battlePage, startBattle, tutorial, seenTutorial, synergy, b
 const ARCH_ICON = { Protagonist: '🔥', Rival: '⚡', Mentor: '📖', Sovereign: '👑', Monster: '👹', Blademaster: '⚔️', Tactician: '🧠', Berserker: '💥', Guardian: '🛡️', Heroine: '🌸', Speedster: '💨' }
 const auraTag = t => t.startsWith('ARCH:') ? (ARCH_ICON[t.slice(5)] || '') + ' ' + t.slice(5) : t.startsWith('S:') ? ANAME(t.slice(2)) : t
 import * as ACC from './account.js?v=s7acc2bbb'
-import { installS7 } from './seven-stars.js?v=s7d86'
+import { installS7 } from './seven-stars.js?v=s7d87'
 import { introDue, playIntro } from './intro.js?v=intro13'
 import { sfx, sfxOn, music, musicOn, setVolume } from './sfx.js?v=qol1'
 // ANIME ULTIMATE TEAM — app shell + pages
@@ -105,7 +105,7 @@ async function refresh() { try { applyState(await api('/api/state')) } catch { }
 function toast(text, kind = 'ok') {
   const t = h('div', 'toast ' + kind); t.textContent = text; $('#toasts').append(t)
   while ($('#toasts').children.length > 3) $('#toasts').firstChild.remove()
-  setTimeout(() => t.classList.add('out'), 3800); setTimeout(() => t.remove(), 4300)
+  setTimeout(() => t.classList.add('out'), 1800); setTimeout(() => t.remove(), 2300)
 }
 
 // ================= card images =================
