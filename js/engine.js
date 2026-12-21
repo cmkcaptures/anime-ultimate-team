@@ -2424,6 +2424,13 @@ function act(a) {
       addCardXP(card, quote.xp); if (NEXT) bump('s7train')
       return { msg: cardName(a.key) + ' trained to Lv ' + card.lv + '.' }
     }
+    case 'trainBulk': { // QoL: train many times at once (n times, or to Lv 100 with n = 0). 2,000 coins per +250 XP.
+      const o = P.club.cards[a.key]; if (!o) return { error: 'You do not own that card.' }; if ((o.lv || 1) >= LV_MAX) return { error: 'Already Lv 100.' }
+      const cap = +a.n > 0 ? Math.min(500, +a.n) : 500; let k = 0, lv0 = o.lv || 1
+      while (k < cap && (o.lv || 1) < LV_MAX && P.coins >= 2000) { P.coins -= 2000; addCardXP(o, 250); k++ }
+      if (!k) return { error: 'You need 2,000 coins.' }; if (NEXT) bump('s7train')
+      return { msg: 'Trained ×' + k + ' (' + (k * 2000).toLocaleString() + ' coins) · Lv ' + lv0 + ' → ' + o.lv }
+    }
     case 'train': { const o = P.club.cards[a.key]; if (!o) return { error: 'You do not own that card.' }; if ((o.lv || 1) >= LV_MAX) return { error: 'Already Lv 100.' }
       if (a.with === 'ticket') { if ((P.tickets || 0) < 1) return { error: 'No Training Tickets.' }; P.tickets--; const u = addCardXP(o, 400); return { msg: '+400 XP' + (u ? ' · Lv ' + o.lv : '') } }
       if (P.coins < 2000) return { error: 'You need 2,000 coins.' }; P.coins -= 2000; const u = addCardXP(o, 250); if (NEXT) bump('s7train'); return { msg: '+250 XP' + (u ? ' · Lv ' + o.lv : '') } }
@@ -2767,6 +2774,15 @@ async function boot() {
       P.coins += T.coins; P.pending = P.pending || {}; P.pending.premium = (P.pending.premium || 0) + T.prem; P.legacy = T.tier
       S.notices = S.notices || []; S.notices.push({ text: `LEGACY REWARD · ${T.name}: thanks for playing the original game (${n} cards collected). +${T.coins.toLocaleString()} coins and ${T.prem} Premium Drops. Your old club is safe: tap CLASSIC on the home screen to play it any time.`, kind: 'ok', t: Date.now() }) }
     if (old) { S.profile.legacyRw = 1; S.savedAt = Date.now(); setTimeout(() => save(true), 1500) } } catch (x) { console.warn('legacy reward will retry', x) } }
+  // 2026-12-21: Aspext asked for a full fresh start. Backs the old save up first (cloud backup 'prereset-20261221'
+  // + this device), then starts a brand-new save. Kept: player grant revision + claimed gift/grant markers, so grants keep working.
+  if (TESTER && !S.profile.s7Fresh) { const old = S
+    try { localStorage.setItem('aut-s7-prereset-20261221', JSON.stringify(old)) } catch { }
+    try { backupSave(old, 'prereset-20261221') } catch { }
+    const f = fresh(); f.playerGrantRevision = old.playerGrantRevision || 0
+    f.profile.gifts = { ...(old.profile.gifts || {}) }; f.profile.s7Fresh = 1; f.profile.s7CardReset = 1; f.profile.legacyRw = 1; f.profile.coins = 25000
+    for (const k of ['aut-next-story-v1', 'aut-next-arcs-v1', 'aut-next-save-v1']) try { localStorage.removeItem(k) } catch { }
+    S = f; S.savedAt = Date.now(); setTimeout(() => save(true), 1500) }
   // 2026-12-05: Aspext asked for a one-time card reset (back to the starter team; coins and progress kept). No more free cards.
   if (TESTER && !S.profile.s7CardReset) { const P = S.profile; P.club.cards = {}; delete P.allBak; P.team = [null, null, null, null, null, null]; P.s7CardReset = 1; S.savedAt = Date.now(); setTimeout(() => save(true), 1500) }
   if (NEXT && !Object.keys(S.profile.club.cards).length) { const P = S.profile, ids = ['nx_krillin', 'nx_gohan_wild', 'nx_goten_trunks', 'nx_yamcha', 'nx_cabba', 'nx_pan_gt'], keys = ids.map(id => CARDS.find(c => c.id === id)?.key).filter(Boolean); for (const k of keys) giveCard(k); P.team = [...keys, null, null, null, null, null, null].slice(0, 6) }

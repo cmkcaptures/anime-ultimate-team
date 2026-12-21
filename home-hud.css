@@ -116,7 +116,7 @@ html body.s7 #nav#nav button:hover { padding-left: 32px !important }
 .h7-news .hb-n.on { border-color: rgba(255,255,255,.35) !important; translate: 0 -4px; box-shadow: 0 0 0 1px var(--c), 0 10px 24px rgba(0,0,0,.5) !important }
 html body.s7 #nav#nav .pill { display: none !important }
 html body.s7 #nav#nav button.on { background: linear-gradient(90deg, rgba(255,207,58,.28), rgba(255,207,58,.05) 75%, transparent) !important; box-shadow: inset 4px 0 0 var(--h7-y) !important }
-html body.s7 #nav#nav [data-go="shop"] { display: none !important }
+/* Shop is back in the side menu (QoL 2026-12-21) */
 /* ===== summon v5 (console style) ===== */
 html body .page.sm5p { background: radial-gradient(80% 90% at 70% 40%, #1a1030, #07060c 70%) !important; overflow: hidden !important }
 .sm5p .ss-vig, .sm5p .ss-bnav, .sm5p .ss-top .ss-title { display: none !important }

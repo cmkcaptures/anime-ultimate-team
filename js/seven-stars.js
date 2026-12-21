@@ -6,7 +6,7 @@ import { gearFrameURL, GEAR_CLIP } from './gear-frame.js?v=claude-unique-1'
 import { playTrailer } from './trailer-p2.js?v=t2'
 import { playTrailer as playTrailer3 } from './trailer-p3.js?v=t1'
 import { topPage, topLive } from './top-mode.js?v=tp3'
-import { superCut } from './super-fx.js?v=s7sig19'
+import { superCut } from './super-fx.js?v=s7sig20'
 import { CHRONICLES, chronById, ENDING_COUNT, BOSS_AB } from './chronicle.js?v=s7ch5'
 import { S7_ARCS as S7_ARCS_ALL, arcProgress, clearChapter, evLive } from './s7-arcs.js?v=a3p3'
 import { S7_SAGAS, stageId, storyProgress, clearStage, sagaCleared, sagaOpen, stageOpen } from './s7-story.js?v=s7c5'
@@ -214,7 +214,7 @@ window.__s7login = () => openLogin(true)
 setInterval(() => { const c = document.querySelector('.chips2'); if (!c || c.querySelector('.s7setbtn')) return; const b = document.createElement('button'); b.className = 'cur sndbtn s7setbtn'; b.title = 'Settings'; b.setAttribute('aria-label', 'Settings'); b.textContent = '⚙'; b.onclick = () => openSettings(); c.append(b) }, 800)
 function s7Dots() {
   const dot = (p, on) => document.querySelectorAll(`#nav [data-go="${p}"]`).forEach(b => b.classList.toggle('has-dot', !!on))
-  try { dot('team', (X.P().team || []).slice(0, 3).filter(Boolean).length < 3); dot('shop', false); dot('home', false); dot('summon', freeReady()); dot('missions', claimable() > 0) } catch { }
+  try { dot('team', (X.P().team || []).slice(0, 3).filter(Boolean).length < 3); dot('shop', false); dot('home', false); dot('summon', freeReady()); dot('missions', claimable() > 0); { const m = modeBadges(); dot('battle', m.story + m.deadzone + m.arcs + m.chronicle > 0) } } catch { }
 }
 window.__s7dots = () => s7Dots()
 // ---------------- SETTINGS ----------------
@@ -1046,8 +1046,9 @@ function openProfile(key, formOn = false) {
     up.innerHTML = `<div class="ss-up-row"><span class="lab">STARS</span><b class="ss-up-st">${'<i class="on">★</i>'.repeat(dia)}${'<i>★</i>'.repeat(7 - dia)}</b>
         <small>${dia >= 7 ? 'MAX - extra copies stack for later' : 'A duplicate from Summon or the Shop adds a star (+4% stats each)'}</small></div>
       <div class="ss-up-row"><span class="lab">LEVEL</span><b>Lv ${lv}</b><small>${lv >= 100 ? 'MAX' : 'Fights give XP. Train: 2,000 coins → +250 XP'}</small>
-        ${lv >= 100 ? '' : '<button class="ss-btn y ch ss-train"><b>TRAIN</b></button>'}</div>`
+        ${lv >= 100 ? '' : '<button class="ss-btn y ch ss-train"><b>TRAIN</b></button><button class="ss-btn c ch ss-trainb" data-tn="10"><b>×10</b></button><button class="ss-btn c ch ss-trainb" data-tn="0"><b>MAX</b></button>'}</div>`
     { const st = o.querySelector('.ss-prof-stats'); st ? st.after(up) : o.querySelector('.ss-prof-main').append(up) }
+    up.querySelectorAll('.ss-trainb').forEach(b => b.onclick = async () => { b.disabled = true; const r = await X.act('trainBulk', { key, n: +b.dataset.tn }); X.toast(r.error || r.msg, r.error ? undefined : 'ok'); if (!r.error) { closeProfile(); setTimeout(() => openProfile(key), 200) } else b.disabled = false })
     const tb = up.querySelector('.ss-train'); if (tb) tb.onclick = async () => { tb.disabled = true; const r = await X.act('train', { key }); if (!r.error) { closeProfile(); setTimeout(() => openProfile(key), 200) } else tb.disabled = false }
   }
   o.dataset.k = key
@@ -1433,6 +1434,16 @@ function openMenu() {
 // ================= BATTLES HUB + MODES (Daily Boss, Dead Zone, Chronicle Break shell) =================
 const byId = id => Object.values(X.BYKEY).find(c => c && c.id === id)
 const needSquad = () => { const t = (X.P().team || []).filter(Boolean); if (t.length < 3) { X.toast('Pick three fighters in your squad first'); return null } return t }
+// QoL "new" badges: how many unclaimed first-clear rewards each mode still has
+const CH_SEEN = 'aut-s7-chron-seen-saiyan_moon'
+function modeBadges() {
+  const out = { story: 0, deadzone: 0, arcs: 0, chronicle: 0 }
+  try { const p = storyProgress(); S7_SAGAS.forEach((sg, i) => { if (sagaOpen(i, p)) out.story += sg.stages.filter(st => !p[stageId(sg, st)]).length }) } catch { }
+  try { const S = ST7(), rz = S.rzAll || {}; for (const z of S.deadzones || []) out.deadzone += z.stages.length - (rz[z.id] || []).length } catch { }
+  try { const ap = arcProgress(); for (const a of S7_ARCS_GET()) out.arcs += Math.max(0, a.chapters.length - (ap[a.id] || 0)) } catch { }
+  try { out.chronicle = localStorage.getItem(CH_SEEN) ? 0 : 1 } catch { }
+  return out
+}
 const fmtLeft = ms => { ms = Math.max(0, ms); return Math.floor(ms / 36e5) + 'H ' + (Math.floor(ms / 6e4) % 60) + 'M' }
 function battles(el) {
   el.classList.add('ss-page', 'ss-bat-page')
@@ -1440,17 +1451,18 @@ function battles(el) {
   const storyDone = S7_SAGAS.reduce((n, sg) => n + sg.stages.filter(st => p[stageId(sg, st)]).length, 0), storyAll = S7_SAGAS.reduce((n, sg) => n + sg.stages.length, 0)
   const bossLeft = B ? B.tries - (B.me ? B.me.tries : 0) : 0, bc = B && X.BYKEY[B.key]
   const dz = ZS.find(z => (rz[z.id] || []).length < z.stages.length) || ZS[ZS.length - 1], dzDone = dz ? (rz[dz.id] || []).length : 0, dzBoss = dz && byId(dz.stages[dz.stages.length - 1].boss)
+  const MB = modeBadges(), nb = n => n > 0 ? (n > 99 ? '99+' : n) : 0
   const tile = (k, cls, title, sub, info, art, badge) => `<button class="bt-t glass ch2 ${cls}" data-ss="${k}">${art ? `<i class="bt-art" style="background-image:url('${hurl(art.url)}')"></i>` : ''}
     <div class="bt-tx"><small>${sub}</small><b>${title}</b><span>${info}</span></div>${badge ? `<em class="ss-badge">${badge}</em>` : ''}</button>`
   el.innerHTML = `${scene('saiyan', bc ? [X.eff(bc)] : [])}${layers('BATTLES', '#ff4a5a')}${topBar('BATTLES')}
     <div class="bt-grid">
       ${topLive() ? tile('top', 'top', 'TOURNAMENT OF POWER', 'FESTIVAL EVENT · FREE-FOR-ALL', '4 UNIVERSES · 1 SURVIVOR', byId('nx_jiren_fp'), 'NEW') : ''}
-      ${tile('story', 'story', 'STORY', 'FOUR SAGAS', storyDone + ' / ' + storyAll + ' STAGES CLEARED', byId('nx_goku_ssj_rage') || squadCards()[0])}
+      ${tile('story', 'story', 'STORY', 'FOUR SAGAS', storyDone + ' / ' + storyAll + ' STAGES CLEARED', byId('nx_goku_ssj_rage') || squadCards()[0], nb(MB.story))}
       ${tile('boss', 'boss', 'DAILY BOSS', 'NEW BOSS IN ' + (B ? fmtLeft(B.ends - Date.now()) : '-'), bc ? bc.name + ' · ' + bossLeft + ' / ' + B.tries + ' ATTEMPTS LEFT' : 'NO BOSS TODAY', bc, bossLeft > 0 ? bossLeft : 0)}
-      ${tile('deadzone', 'dz', 'DEAD ZONE', 'THE HARDEST FIGHTS', dz ? dz.name.toUpperCase() + ' · ' + dzDone + ' / ' + dz.stages.length : 'LOCKED', dzBoss)}
+      ${tile('deadzone', 'dz', 'DEAD ZONE', 'THE HARDEST FIGHTS', dz ? dz.name.toUpperCase() + ' · ' + dzDone + ' / ' + dz.stages.length : 'LOCKED', dzBoss, nb(MB.deadzone))}
       ${tile('sigtest', 'sig', 'SIGNATURE MOVES', 'EVERY LEGENDARY ULTIMATE', 'WATCH THEM ALL', byId('nx_beerus'))}
-      ${tile('arcs', 'arcs', 'STORY ARCS', S7_ARCS_GET().length ? S7_ARCS_GET().length + ' ARCS' : 'COMING SOON', S7_ARCS_GET().length ? 'SHORT STORIES WITH CUTSCENES' : 'NEW ARCS ON THE WAY', byId('nx_goku_ssj') || squadCards()[0])}
-      ${tile('chronicle', 'chron', 'CHRONICLE BREAK', 'CHRISTMAS EVENT LIVE', 'YOUR OWN TEAM AGAINST HISTORY', byId('nx_omega_shenron') || byId('nx_bardock'))}
+      ${tile('arcs', 'arcs', 'STORY ARCS', S7_ARCS_GET().length ? S7_ARCS_GET().length + ' ARCS' : 'COMING SOON', S7_ARCS_GET().length ? 'SHORT STORIES WITH CUTSCENES' : 'NEW ARCS ON THE WAY', byId('nx_goku_ssj') || squadCards()[0], nb(MB.arcs))}
+      ${tile('chronicle', 'chron', 'CHRONICLE BREAK', 'NEW · FULL MOON', 'YOUR OWN TEAM AGAINST HISTORY', byId('nx_great_ape_vegeta') || byId('nx_bardock'), MB.chronicle ? 'NEW' : 0)}
     </div>
     <div class="ss-vig"></div>${bottomNav('battle')}`
   wire(el)
@@ -1525,6 +1537,7 @@ const S7CH = () => CHRONICLES.filter(c => c.s7 && (!c.ends || Date.now() < Date.
 const chState = () => (X.ST().chron || X.P().chron || {})
 const SOON = [['NAMEK', 'THE FINAL FIVE MINUTES'], ['THE CELL GAMES', 'A SON SURPASSES HIS FATHER'], ['RESURRECTION ‘F’', 'THE GOLDEN EMPEROR']]
 function chronicle(el) {
+  try { localStorage.setItem(CH_SEEN, '1') } catch { }
   el.classList.add('ss-page', 'ss-chron-page')
   const C = CSEL && chronById(CSEL)
   if (C) return chMoment(el, C)

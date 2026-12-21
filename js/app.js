@@ -13,11 +13,11 @@ import { cardCounterPage } from './card-counter.js?v=counter-1'
 import { matchesCard, spendableCopies, keepReveal } from './qol.js?v=qol-1'
 import { formCard } from './transformations.js?v=nc1'
 import { createFX } from './fx2d.js?v=mobile-render'
-import { initBattle, battlePage, startBattle, tutorial, seenTutorial, synergy, beats, SYN, combosFor, DRAGONS, isDragon, leadHits, leaderInfo, teamAuras, auraHits, AURA_PCT, tagsOf, teamLinks, squadBond, multiverse, storyScene } from './battle.js?v=bx17'
+import { initBattle, battlePage, startBattle, tutorial, seenTutorial, synergy, beats, SYN, combosFor, DRAGONS, isDragon, leadHits, leaderInfo, teamAuras, auraHits, AURA_PCT, tagsOf, teamLinks, squadBond, multiverse, storyScene } from './battle.js?v=bx18'
 const ARCH_ICON = { Protagonist: '🔥', Rival: '⚡', Mentor: '📖', Sovereign: '👑', Monster: '👹', Blademaster: '⚔️', Tactician: '🧠', Berserker: '💥', Guardian: '🛡️', Heroine: '🌸', Speedster: '💨' }
 const auraTag = t => t.startsWith('ARCH:') ? (ARCH_ICON[t.slice(5)] || '') + ' ' + t.slice(5) : t.startsWith('S:') ? ANAME(t.slice(2)) : t
 import * as ACC from './account.js?v=s7acc2bbb'
-import { installS7 } from './seven-stars.js?v=s7d62'
+import { installS7 } from './seven-stars.js?v=s7d63'
 import { introDue, playIntro } from './intro.js?v=intro13'
 import { sfx, sfxOn, music, musicOn, setVolume } from './sfx.js?v=qol1'
 // ANIME ULTIMATE TEAM — app shell + pages
@@ -89,7 +89,7 @@ function applyState(s) {
   ambience()
   { const eq = P.eq || {}; document.body.dataset.frame = eq.frame || ''; document.body.dataset.opener = eq.opener || ''; const sp = document.getElementById('sideProfile'); if (sp) sp.dataset.border = eq.border || '' }
   for (const n of s.notices || []) toast(n.text, n.kind === 'sold' ? 'gold' : 'ok')
-  $('#coinVal').textContent = fmt(P.coins); $('#ppVal').textContent = fmt(P.pp || 0)
+  $('#coinVal').textContent = fmt(P.coins); $('#ppVal').textContent = fmt(P.pp || 0); { const k = $('#kiVal'); if (k) k.textContent = fmt(P.kiCoins || 0) }
   if (lastCoins !== null && lastCoins !== P.coins) sfx(P.coins > lastCoins ? 'coin' : 'buy')
   if (lastCoins !== null && lastCoins !== P.coins) { const c = $('#coinChip'); c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump') }
   lastCoins = P.coins
@@ -1416,7 +1416,7 @@ const bootDone = () => { const o = document.getElementById('boot'); if (o) { o.c
   bootP(1, 'Ready!')
   const hsh = location.hash.slice(1), [name, ...rest] = hsh.split('-')
   bootDone()
-  if (new URLSearchParams(location.search).has('supers')) { try { const M = await import('./super-fx.js?v=s7sig19'); const p = h('div', 'sx-test'); p.innerHTML = '<b>SUPER ATTACK TEST</b>'; const foe = BYKEY[Object.keys(BYKEY).find(k => BYKEY[k].id === 'kira_light')] || POOL[0]; for (const id of Object.keys(M.SIG)) { const c = POOL.find(x => x.id === id); if (!c) continue; const b = h('button', '', c.name + ' · ' + c.mv); b.onclick = () => M.superCut(c, c.mv, '#ffd23a', false, foe, 180000 + Math.floor(Math.random() * 90000)); p.append(b) } document.body.append(p) } catch (e) { console.warn('supers', e) } }
+  if (new URLSearchParams(location.search).has('supers')) { try { const M = await import('./super-fx.js?v=s7sig20'); const p = h('div', 'sx-test'); p.innerHTML = '<b>SUPER ATTACK TEST</b>'; const foe = BYKEY[Object.keys(BYKEY).find(k => BYKEY[k].id === 'kira_light')] || POOL[0]; for (const id of Object.keys(M.SIG)) { const c = POOL.find(x => x.id === id); if (!c) continue; const b = h('button', '', c.name + ' · ' + c.mv); b.onclick = () => M.superCut(c, c.mv, '#ffd23a', false, foe, 180000 + Math.floor(Math.random() * 90000)); p.append(b) } document.body.append(p) } catch (e) { console.warn('supers', e) } }
   if (!window.AUT_NEXT && introDue()) { try { await playIntro({ team: P.team.map(k => k && BYKEY[k] || null), pool: POOL, cardImg, eff, sfx, name: (() => { try { return myPub().name || 'PLAYER' } catch { return 'PLAYER' } })(), level: (ST.level && ST.level.lv) || 1, tierCol }) } catch (e) { console.warn('intro', e) } }
   await showPatchNotes(P, async version => !(await act('ackPatchNotes', { version })).error)
   // Seven Stars has its own reveals; the old-game arrivals reel draws cards with the main-game renderer (blank for S7 art)

@@ -3023,3 +3023,4 @@ body.s7 .insp .ik-ult em { color: #ffb05a }
 .ki-none { opacity: .6; padding: 2vh; grid-column: 1 / -1 }
 @media (max-width: 600px) { .ki-open { top: auto } }
 .ki-open.ki-sum { right: auto; left: 17.6vw; top: auto; bottom: 21vh }
+.ki-i { font-style: normal; font-weight: 900; color: #62ffd1; margin-right: .35em; text-shadow: 0 0 8px rgba(98,255,209,.5) }
