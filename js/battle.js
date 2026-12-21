@@ -287,7 +287,7 @@ function s7kOff(att, A, kind) {
   if (att.s7dodgeBonus) { m += att.s7dodgeBonus; att.s7dodgeBonus = 0 }
   m += att.s7dgStack || 0
   if (k.partner && A && A.team.some(g => g !== att && g.card.id === k.partner.id)) m += k.partner.dmg || 0
-  if (k.gauge) { if (att.s7g == null) att.s7g = k.gauge.start || 0; m += Math.min(100, att.s7g) * (k.gauge.per ?? .5) }
+  if (k.gauge) { if (att.s7g == null) att.s7g = k.gauge.start || 0; m += Math.min(100, att.s7g) * (k.gauge.per ?? .5); if (k.gauge.pride) m += (att.s7pride || 0) * (k.gauge.pride.dmg || 0) }
   if (k.takenStack) m += Math.min(k.takenStack.max || 40, (k.takenStack.per || 4) * (att.s7taken || 0))
   const tf = k.turnFirst; if (tf && A && (A.pveTurns || 0) >= (tf.from || 3) && att.s7tfT !== (A.pveTurns || 0)) m += tf.dmg || 0
   if (PE(att).fbLast && att.hp < att.max * .5) m += 20
@@ -313,6 +313,7 @@ function s7kDef(def, D, att, kind, baseDR = 0) {
   if (tot > 0 && (att.card?.cat || []).includes('Powerful Opponent')) tot *= X ? .9 : .75
   if (tot > 0 && PE(att).s7k?.gauge?.fullPierce && (att.s7g || 0) >= 100) tot = 0 // full gauge: hits ignore damage reduction
   if (def.climbS) tot += Math.min(CLIMB_DR_CAP, def.climbS * CLIMB_DR)
+  if (k.gauge?.pride && def.s7pride) tot += def.s7pride * (k.gauge.pride.dr || 0)
   return 1 - Math.min((X ? 60 : 50) + (def.card?.p2 ? 5 : 0) + (def.climbOn ? 10 : 0), Math.max(-50, tot)) / 100
 }
 const s7dg = (def, D) => PE(def).s7k ? (s7team(def, D)?.dodge || 0) + s7buf(def, 'dodge') : 0
@@ -327,7 +328,7 @@ function s7kAfterHit(att, def, A, D, r, kind) {
   if (ka && r.dmg > 0 && !att.ko) { // attacker-side: heal on landing a hit, Special life-steal
     const l = ka.onLand; if (l && (!l.kind || l.kind === kind)) { if (l.stack) att.s7hits = (att.s7hits || 0) + 1; if (l.heal) att.hp = Math.min(att.max, att.hp + Math.round(att.max * l.heal / 100)); if (A && l.ki) s7capKi(att, A, 's7lk', l.kiCap || 1, l.ki) }
     if (ka.spLeech && kind === 'special') att.hp = Math.min(att.max, att.hp + Math.round(r.dmg * ka.spLeech / 100))
-    const hx = ka.hex; if (hx && !att.s7hexDone && D && !def.ko) { att.s7hexDone = 1; D.ki = Math.max(0, D.ki - (hx.ki ?? 2)); if (def.s7b) for (const b of def.s7b) { if (b.dmg > 0) b.dmg = Math.round(b.dmg / 2); if (b.dr > 0) b.dr = Math.round(b.dr / 2) } if (hx.strip && def.s7b) def.s7b = def.s7b.filter(b => !((b.dmg || 0) > 0 || (b.dr || 0) > 0 || (b.dodge || 0) > 0 || (b.taken || 0) < 0)); if (hx.weak) s7addBuff(def, { dmg: -hx.weak, t: hx.weakT || 2 }); pasNote(att, hx.name || 'DECREE') }
+    const hx = ka.hex; if (hx && !att.s7hexDone && D && !def.ko) { att.s7hexDone = 1; if (hx.gauge) { D.gauge = Math.max(0, (D.gauge || 0) - hx.gauge); def.pveGauge = Math.max(0, (def.pveGauge || 0) - hx.gauge); pasNote(att, (hx.name || 'HEX') + ' · -' + hx.gauge + ' GAUGE') } D.ki = Math.max(0, D.ki - (hx.ki ?? 2)); if (def.s7b) for (const b of def.s7b) { if (b.dmg > 0) b.dmg = Math.round(b.dmg / 2); if (b.dr > 0) b.dr = Math.round(b.dr / 2) } if (hx.strip && def.s7b) def.s7b = def.s7b.filter(b => !((b.dmg || 0) > 0 || (b.dr || 0) > 0 || (b.dodge || 0) > 0 || (b.taken || 0) < 0)); if (hx.weak) s7addBuff(def, { dmg: -hx.weak, t: hx.weakT || 2 }); pasNote(att, hx.name || 'DECREE') }
     const se = ka.seal; if (se && D && D.ki > 0 && !def.ko && rnd(A || D) * 100 < (se.pct || 30) * ((def.card.cat || []).includes('Powerful Opponent') ? (se.poMult || 1) : 1)) { D.ki = Math.max(0, D.ki - (se.ki || 2)); pasNote(att, se.name || 'SEALED') }
     const dl = ka.drainLand; if (dl && D && D.ki > 0) { const turn = A?.pveTurns || 0; if (att.s7dlT !== turn) { att.s7dlT = turn; att.s7dl = 0 } if (att.s7dl < (dl.cap || 1)) { att.s7dl++; D.ki = Math.max(0, D.ki - (dl.ki || 1)); pasNote(att, (dl.name || 'KI DRAIN') + ' · -' + (dl.ki || 1) + ' KI') } }
     const sh = ka.shred; if (sh && !def.ko) { def.s7shN = def.s7shN || 0; if (def.s7shN < (sh.max || 4)) { def.s7shN++; s7addBuff(def, { taken: sh.pct || 5, t: 99 }); pasNote(att, (sh.name || 'SHRED') + ' · -' + def.s7shN * (sh.pct || 5) + '% DR') } }
@@ -336,7 +337,10 @@ function s7kAfterHit(att, def, A, D, r, kind) {
     const fu = ka.followUp; if (fu && (!fu.kind || fu.kind === kind) && !def.ko) { const x = Math.round(r.dmg * (fu.pct + (PE(att).fbFollow || 0)) / 100); def.hp = Math.max(1, def.hp - x); att.dealt = (att.dealt || 0) + x; pasNote(att, (fu.name || 'FOLLOW-UP') + ' · ' + x.toLocaleString()) }
   }
   const kd = PE(def).s7k
-  if (kd?.gauge?.hit && r.dmg > 0 && !def.ko) def.s7g = Math.min(100, (def.s7g ?? (kd.gauge.start || 0)) + ((kind === 'special' || kind === 'ult') && kd.gauge.hitSp ? kd.gauge.hitSp : kd.gauge.hit))
+  if (kd?.gauge?.hit && r.dmg > 0 && !def.ko) { const add = (kind === 'special' || kind === 'ult') && kd.gauge.hitSp ? kd.gauge.hitSp : kd.gauge.hit, was = def.s7g ?? (kd.gauge.start || 0)
+    def.s7g = Math.min(100, was + add)
+    if (kd.gauge.pride) { const ov = Math.max(0, was + add - 100); if (ov > 0) { def.s7pOv = (def.s7pOv || 0) + ov; while (def.s7pOv >= 100) { def.s7pOv -= 100; def.s7pride = (def.s7pride || 0) + 1; pasNote(def, (kd.gauge.pride.name || 'PRIDE') + ' ×' + def.s7pride) } } } }
+  if (kd?.lowGuard && !def.s7lgDone && r.dmg > 0 && !def.ko && def.hp / def.max < (kd.lowGuard.at || .3)) { def.s7lgDone = 1; def.guard = 1; if (kd.gauge) def.s7g = Math.min(100, (def.s7g || 0) + (kd.lowGuard.gauge || 0)); pasNote(def, kd.lowGuard.name || 'GUARD UP') }
   if (kd?.takenStack && r.dmg > 0 && !def.ko) def.s7taken = (def.s7taken || 0) + 1
   if (kd?.gauge?.fullCounter && (def.s7g || 0) >= 100 && r.dmg > 0 && !def.ko && !att.ko && rnd(D || A) * 100 < 35) { const x = Math.round(r.dmg * .7); att.hp = Math.max(1, att.hp - x); def.dealt = (def.dealt || 0) + x; pasNote(def, (kd.gauge.name || 'GAUGE') + ' · COUNTER ' + x.toLocaleString()) }
   if (ka && r.dmg > 0 && !att.ko && D) { const g = ka.gauge
@@ -735,6 +739,7 @@ function legacyHit(att, def, base, stat, pierce, A, D, kind, ranged = rangedHit(
     if (ea.s7low && kind === 'special') m += ea.s7low / 100 * (1 - att.hp / att.max)
     if (ea.s7k || att.s7b || A?.team?.some(g => PE(g).s7k?.support)) m += s7kOff(att, A, kind) / 100
     if (ea.s7k?.vs && (def.card.cat || []).some(c => ea.s7k.vs.cats.includes(c))) m += ea.s7k.vs.dmg / 100
+    if (ea.s7k?.vsLow && def.hp / def.max < .5) m += ea.s7k.vsLow / 100
     if (ea.s7k?.vsHigh && (ea.s7k.vsHighAll || kind === 'special' || kind === 'ult') && def.hp / def.max > .5) m += ea.s7k.vsHigh / 100
     if (ea.s7golden && A) m += Math.max(5, 20 - 5 * Math.max(0, (A.pveTurns || 1) - 1)) / 100
     if (att.climbS) m += att.climbS * CLIMB_DMG / 100
@@ -1949,6 +1954,14 @@ function ultimate(B, who, choice) {
       if (full) foe.ki = Math.max(0, (foe.ki || 0) - 2); pasNote(a, 'SUPERNOVA' + (full ? ' · FULL WALL · -2 KI' : '')); return finish()
     }
     if (sig === 'deathsaucer') { H(d, base * 2, true, { noDodge: true }); if (!d.ko) s7addBuff(d, { dmg: -20, t: 2 }); pasNote(a, 'DEATH SAUCER · TARGET -20% DMG'); return finish() }
+    if (sig === 'lasthope') { // Future Gohan: big hit, splash, half DR ignored; full Last Hope heals the team 20%
+      for (const t of alive(foe)) H(t, base * (t === d ? 1.8 : .5), true, { area: t !== d, halfDR: true })
+      if ((a.s7g || 0) >= 100 && me) for (const g of me.team) if (!g.ko) g.hp = Math.min(g.max, g.hp + Math.round(g.max * .2))
+      pasNote(a, (a.s7g || 0) >= 100 ? 'LAST HOPE · TEAM HEALED' : 'MASENKO'); return finish() }
+    if (sig === 'prideflash') { // Super Vegeta: x1.6, +1% per PRIDE gauge point, +10% per PRIDE stack
+      H(d, base * (1.6 + Math.min(100, a.s7g || 0) / 100 + (a.s7pride || 0) * .1), true, { noDodge: true }); pasNote(a, 'FINAL FLASH'); return finish() }
+    if (sig === 'gigarage') { // Kefla: one nuke, +1% per Potara Surge stack, can't be dodged
+      H(d, base * 2.4 * (1 + (a.s7hits || 0) * .01), true, { noDodge: true }); pasNote(a, 'GIGANTIC RAGE'); return finish() }
     if (sig === 'holywrath') { // Merged Zamasu: a blade of light through Guard on the target, splash to the rest; full Divine Judgement adds x1.3
       const x = (a.s7g || 0) >= 100 ? 1.3 : 1
       for (const t of alive(foe)) H(t, base * (t === d ? 1.9 : .6) * x, true, { area: t !== d, noDodge: true })
@@ -5490,7 +5503,7 @@ function NU_ultraCut(...a) { return S7NOULT() ? Promise.resolve() : ultraCut(...
 // ================= ENDLESS CLIMB =================
 // Run state is saved per fighter (by card key): HP share, KO, buffs, unique gauges, once-per-fight flags and Climb Stacks.
 export const CLIMB_DMG = 5, CLIMB_DR = 2, CLIMB_DR_CAP = 30, CLIMB_MAX = 200
-const CLIMB_KEEP = ['s7g', 's7survUsed', 's7rescued', 's7akUsed', 's7guardUsed', 's7ramp', 's7taken', 's7hits', 's7dgStack', 's7lowDone', 's7x10Done', 's7heals', 'climbS', 'shieldHp', 'pveGauge']
+const CLIMB_KEEP = ['s7pride', 's7pOv', 's7lgDone', 's7g', 's7survUsed', 's7rescued', 's7akUsed', 's7guardUsed', 's7ramp', 's7taken', 's7hits', 's7dgStack', 's7lowDone', 's7x10Done', 's7heals', 'climbS', 'shieldHp', 'pveGauge']
 export function climbApply(B, C) {
   const st = C.st || {}
   for (const f of B.you.team) {
