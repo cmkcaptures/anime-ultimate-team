@@ -9,7 +9,7 @@ import { topPage, topLive } from './top-mode.js?v=tp3'
 import { climbPhase, CLIMB_N, CLIMB_MILE, CLIMB_REST } from './climb.js?v=c1'
 import { superCut } from './super-fx.js?v=s7sig20'
 import { CHRONICLES, chronById, ENDING_COUNT, BOSS_AB } from './chronicle.js?v=s7ch5'
-import { S7_ARCS as S7_ARCS_ALL, arcProgress, clearChapter, evLive } from './s7-arcs.js?v=a3p3'
+import { S7_ARCS as S7_ARCS_ALL, arcProgress, clearChapter, evLive } from './s7-arcs.js?v=a3p4'
 import { S7_SAGAS, stageId, storyProgress, clearStage, sagaCleared, sagaOpen, stageOpen } from './s7-story.js?v=s7c5'
 
 let X = null
@@ -871,6 +871,7 @@ function startChapter(arc, i) {
     name: (i + 1) + '. ' + ch.name, level: 3, boost: 1, n: ch.floor || 5, pveFloor: ch.floor || 5, hp: ch.hp || 1, atk: ch.atk || 1,
     rules: ch.ult ? { ultStart: ch.ult } : undefined, team: ch.team.map(keyOf), playerTeam: team,
     afterWin: () => { clearChapter(arc.id, i); arcScene(ch.outro, async () => { X.toast(ch.name + ' cleared', 'ok')
+      if (ch.card) { const r = await X.act('s7arcCard', { arc: arc.id, i }); if (r.msg) { X.toast(r.msg, 'ok'); if (r.key && window.__s7unlock) window.__s7unlock(r.key) } }
       if (arc.event && i === arc.chapters.length - 1) { const b = BANNERS_ALL.find(x => x.id === arc.event.banner), r = await X.act('s7event', { id: arc.id, coins: arc.event.coins, keys: (b?.feat || []).map(keyOf) }); if (!r.error) { X.toast(r.msg, 'ok'); if (r.key && window.__s7unlock) window.__s7unlock(r.key) } }
       X.go('arcs') }) },
   }))

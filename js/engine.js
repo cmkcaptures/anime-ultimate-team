@@ -2245,6 +2245,12 @@ function act(a) {
       F.fin = Date.now(); P.coins += 1000000; const el = [...S7_GEAR].filter(b => GEAR_BASES[b]?.elite); for (let i = 0; i < 3; i++) giveGear(null, el[Math.floor(Math.random() * el.length)])
       return { msg: 'FESTIVAL FINALE! +1,000,000 coins and 3 ELITE gear' }
     }
+    case 's7arcCard': { // Story Arc chapter rewards (What If · Super Saiyan Party), each card once
+      const ARC_CARDS = { 'wi_ssjparty:1': 'nx_trunks_ssj13', 'wi_ssjparty:3': 'nx_goten_gohan_ssj', 'wi_ssjparty:4': 'nx_bardock_wi_ssj' }
+      const id = ARC_CARDS[a.arc + ':' + a.i], got = P.s7arcCards || (P.s7arcCards = {}); if (!id) return { error: 'No reward.' }
+      if (got[id]) return { msg: '' }; const c = CARDS.find(x => x.id === id); if (!c) return { error: 'Card missing.' }
+      got[id] = Date.now(); giveCard(c.key); return { msg: c.name + ' · ' + c.ver + ' UNLOCKED!', key: c.key }
+    }
     case 's7event': { // Story Event full clear: coins + a copy of one of the event banner's featured cards (once per event)
       const done = P.s7events || (P.s7events = {})
       if (!a.id || done[a.id]) return { error: 'Already claimed.' }

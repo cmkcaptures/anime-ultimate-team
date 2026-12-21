@@ -287,7 +287,7 @@ function s7kOff(att, A, kind) {
   if (att.s7dodgeBonus) { m += att.s7dodgeBonus; att.s7dodgeBonus = 0 }
   m += att.s7dgStack || 0
   if (k.partner && A && A.team.some(g => g !== att && g.card.id === k.partner.id)) m += k.partner.dmg || 0
-  if (k.gauge) { if (att.s7g == null) att.s7g = k.gauge.start || 0; m += Math.min(100, att.s7g) * (k.gauge.per ?? .5); if (k.gauge.pride) m += (att.s7pride || 0) * (k.gauge.pride.dmg || 0) }
+  if (k.gauge) { if (att.s7g == null) att.s7g = k.gauge.start || 0; m += Math.min(100, att.s7g) * (k.gauge.per ?? .5); if (k.gauge.pride) m += (att.s7pride || 0) * (k.gauge.pride.dmg || 0); if (k.gauge.rage) m += (att.s7rage || 0) * (k.gauge.rage.dmg || 0) }
   if (k.takenStack) m += Math.min(k.takenStack.max || 40, (k.takenStack.per || 4) * (att.s7taken || 0))
   const tf = k.turnFirst; if (tf && A && (A.pveTurns || 0) >= (tf.from || 3) && att.s7tfT !== (A.pveTurns || 0)) m += tf.dmg || 0
   if (PE(att).fbLast && att.hp < att.max * .5) m += 20
@@ -314,6 +314,8 @@ function s7kDef(def, D, att, kind, baseDR = 0) {
   if (tot > 0 && PE(att).s7k?.gauge?.fullPierce && (att.s7g || 0) >= 100) tot = 0 // full gauge: hits ignore damage reduction
   if (def.climbS) tot += Math.min(CLIMB_DR_CAP, def.climbS * CLIMB_DR)
   if (k.gauge?.pride && def.s7pride) tot += def.s7pride * (k.gauge.pride.dr || 0)
+  if (k.gauge?.rage && def.s7rage) tot += def.s7rage * (k.gauge.rage.dr || 0)
+  if (tot > 0 && PE(att).s7k?.gauge?.halfPierce && (att.s7g || 0) >= 100) tot *= .5 // full attack gauge: hits ignore half the damage reduction
   const capd = Math.min((X ? 60 : 50) + (def.card?.p2 ? 5 : 0) + (def.climbOn ? 10 : 0), Math.max(-50, tot))
   // Ultra Zone ULTRA PRESSURE: every 1% of damage reduction missing below 50% adds ultraPress% damage taken
   const press = PE(att).ultraPress ? 1 + Math.max(0, 50 - capd) * PE(att).ultraPress / 100 : 1
@@ -327,6 +329,7 @@ function s7capKi(f, side, key, cap, n) {
 function s7kAfterHit(att, def, A, D, r, kind) {
   if (att.climbOn && (kind === 'special' || kind === 'ult') && r.dmg > 0) { const mk = (A?.pveTurns || 0) + ':' + (A?.pveCount || 0) + ':' + kind; if (att.climbMk !== mk) { att.climbMk = mk; att.climbS = Math.min(CLIMB_MAX, (att.climbS || 0) + 1); if (att.climbS % 5 === 0) pasNote(att, 'CLIMB STACK ×' + att.climbS) } }
   const ka = PE(att).s7k
+  if (ka?.gauge?.rage && ka.gauge[kind] && !att.ko && (att.s7g || 0) >= 100) { att.s7rOv = (att.s7rOv || 0) + ka.gauge[kind]; while (att.s7rOv >= 100) { att.s7rOv -= 100; att.s7rage = (att.s7rage || 0) + 1; pasNote(att, (ka.gauge.rage.name || 'RAGE') + ' ×' + att.s7rage) } }
   if (ka?.gauge && ka.gauge[kind] && !att.ko) { const was = att.s7g ?? (ka.gauge.start || 0); att.s7g = Math.min(100, was + ka.gauge[kind]); if (was < 100 && att.s7g >= 100) pasNote(att, (ka.gauge.name || 'GAUGE') + ' MAXED') }
   if (ka && r.dmg > 0 && !att.ko) { // attacker-side: heal on landing a hit, Special life-steal
     const l = ka.onLand; if (l && (!l.kind || l.kind === kind)) { if (l.stack) att.s7hits = (att.s7hits || 0) + 1; if (l.heal) att.hp = Math.min(att.max, att.hp + Math.round(att.max * l.heal / 100)); if (A && l.ki) s7capKi(att, A, 's7lk', l.kiCap || 1, l.ki) }
@@ -1970,6 +1973,11 @@ function ultimate(B, who, choice) {
       pasNote(a, (a.s7g || 0) >= 100 ? 'LAST HOPE · TEAM HEALED' : 'MASENKO'); return finish() }
     if (sig === 'prideflash') { // Super Vegeta: x1.6, +1% per PRIDE gauge point, +10% per PRIDE stack
       H(d, base * (1.6 + Math.min(100, a.s7g || 0) / 100 + (a.s7pride || 0) * .1), true, { noDodge: true }); pasNote(a, 'FINAL FLASH'); return finish() }
+    if (sig === 'burningattack') { H(d, base * 2.0, true, { noDodge: true }); pasNote(a, 'BURNING ATTACK'); return finish() } // SSJ Trunks (Android 13 movie)
+    if (sig === 'brotherskame') { // SSJ Goten & Gohan: x2.4, heals the team 10% when the Brothers stacks are maxed
+      H(d, base * 2.4, true); const mx = (a.s7hits || 0) >= 10; if (mx) for (const g of me.team) if (!g.ko) g.hp = Math.min(g.max, g.hp + Math.round(g.max * .1)); pasNote(a, mx ? "BROTHERS' KAMEHAMEHA · TEAM HEALED" : "BROTHERS' KAMEHAMEHA"); return finish() }
+    if (sig === 'spiritcannon') { // Bardock: Riot Javelin in base form, Final Spirit Cannon once transformed
+      if (a.transformed) { H(d, base * 2.6, true, { noDodge: true }); pasNote(a, 'FINAL SPIRIT CANNON') } else { H(d, base * 1.8, true); pasNote(a, 'RIOT JAVELIN') } return finish() }
     if (sig === 'anilazacannon') { // Anilaza: big blast, target deals 25% less for 2 turns
       H(d, base * 1.8, true); if (!d.ko) s7addBuff(d, { dmg: -25, t: 2 }); pasNote(a, 'ANILAZA CANNON · TARGET -25% DMG'); return finish() }
     if (sig === 'goldenbeam') { // Golden Frieza (ToP): strong hit, whole team +15% damage for 3 turns
@@ -4434,7 +4442,7 @@ export function startBattle(stage) {
     if (stage.storyTeam || !f || f.ko || f.pe.partner) return false
     if (f.card.transformations) return !!nextTransformation(f, side, B.turn)?.ready
     // only cards that really have a transformed form can transform (no generic power-up animation on normal cards)
-    return !f.transformed && !!f.card.form && (f.hp * 2 <= f.max + 0.001 || (f.card.formTurn && (side?.pveTurns || 0) >= f.card.formTurn))
+    return !f.transformed && !!f.card.form && ((f.card.formGauge && (f.s7g || 0) >= 100) || (!f.card.formGauge && f.hp * 2 <= f.max + 0.001) || (f.card.formTurn && (side?.pveTurns || 0) >= f.card.formTurn))
   }
   // In-place transformation: the fighter's own card charges, flips into the new form and bursts. The arena stays visible.
   async function transformFX(who, color, title, sub, kicker) {
@@ -5517,7 +5525,7 @@ function NU_ultraCut(...a) { return S7NOULT() ? Promise.resolve() : ultraCut(...
 // ================= ENDLESS CLIMB =================
 // Run state is saved per fighter (by card key): HP share, KO, buffs, unique gauges, once-per-fight flags and Climb Stacks.
 export const CLIMB_DMG = 5, CLIMB_DR = 2, CLIMB_DR_CAP = 30, CLIMB_MAX = 200
-const CLIMB_KEEP = ['s7tsk', 's7pride', 's7pOv', 's7lgDone', 's7g', 's7survUsed', 's7rescued', 's7akUsed', 's7guardUsed', 's7ramp', 's7taken', 's7hits', 's7dgStack', 's7lowDone', 's7x10Done', 's7heals', 'climbS', 'shieldHp', 'pveGauge']
+const CLIMB_KEEP = ['s7rage', 's7rOv', 's7tsk', 's7pride', 's7pOv', 's7lgDone', 's7g', 's7survUsed', 's7rescued', 's7akUsed', 's7guardUsed', 's7ramp', 's7taken', 's7hits', 's7dgStack', 's7lowDone', 's7x10Done', 's7heals', 'climbS', 'shieldHp', 'pveGauge']
 export function climbApply(B, C) {
   const st = C.st || {}
   for (const f of B.you.team) {
