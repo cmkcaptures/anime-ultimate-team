@@ -972,15 +972,15 @@ const S7_DEADZONES = [{ id: 's7dz1', name: 'Nightmare Sagas', sub: 'Dead Zone ·
   // Universe 6 opens only once Nightmare Sagas is fully cleared, and every stage sits above DZ-5 in difficulty.
   { n: 1, name: "Frost's Trap", boss: 'nx_frost', enemy: ['nx_frost', 'nx_cabba_ssj'], hp: 3.43, atk: 1.6,
     rules: [['Poison Needle', 'Enemy Strikes pierce Guard', { pierceStrike: 1 }], ['Hidden Weapons', 'Enemies deal +20% damage', { dmg: 20 }]],
-    weak: ['Super Saiyan God', 'Saiyans'], weakB: 55, resist: 35, tip: 'Frost fights dirty: Guard will not save you from his Strikes. Hit him hard before the needle lands twice.',
+    weak: ['Saiyans'], weakB: 55, resist: 35, tip: 'Frost fights dirty: Guard will not save you from his Strikes. Hit him hard before the needle lands twice.',
     reward: { coins: 30000 } },
   { n: 2, name: 'Pride of Sadala', boss: 'nx_cabba_ssj', enemy: ['nx_cabba_ssj', 'nx_frost', 'nx_hit'], hp: 0.9, atk: 1.55,
     rules: [['Getting Angry', 'Enemies get +8% damage every turn (up to +48%)', { ramp: 8, rampMax: 48 }], ['Champion Tournament', 'Enemies take 15% less damage', { dr: 15 }]],
-    weak: ['Super Saiyan God', 'Gods'], weakB: 60, resist: 35, tip: 'Cabba learns fast and gets stronger every turn. Gods and God-Ki Saiyans end it before he catches up.',
+    weak: ['Gods'], weakB: 60, resist: 35, tip: 'Cabba learns fast and gets stronger every turn. Gods and God-Ki Saiyans end it before he catches up.',
     reward: { coins: 40000 } },
   { n: 3, name: 'The Legendary Assassin', boss: 'nx_hit', final: true, enemy: ['nx_hit', 'nx_cabba_ssj', 'nx_frost'], hp: 0.65, atk: 1.4,
     rules: [['Time Skip', 'Enemies survive their first KO', { endure: 1 }], ['Pure Progress', 'Enemies deal +20% damage', { dmg: 20 }], ['Perfect Contract', 'Enemies take 15% less damage', { dr: 15 }]],
-    weak: ['Gods', 'Super Saiyan God'], weakB: 65, resist: 35, tip: 'Harder than Pure Destruction. Hit skips time once and never misses. Only Gods break his contract.',
+    weak: ['Gods'], weakB: 65, resist: 35, tip: 'Harder than Pure Destruction. Hit skips time once and never misses. Only Gods break his contract.',
     reward: { coins: 80000 } },
 ] }, { id: 's7dz3', name: 'Movie Villains', sub: 'Dead Zone · Seven Stars', after: 's7dz2', parts: true, stages: [
   // Four movie villains in release order. Each villain is a two-stage part; beating the part unlocks that villain.
@@ -1110,10 +1110,10 @@ const S7_DEADZONES = [{ id: 's7dz1', name: 'Nightmare Sagas', sub: 'Dead Zone ·
     weak: ['Saiyans', 'Universe Reps'], weakB: 60, resist: 35, tip: 'Toppo walls and his Hakai cuts through Guard. Bring damage that ignores defence.', reward: { coins: 100000 } },
   { n: 3, name: 'Limit Broken', boss: 'nx_jiren_lb', enemy: ['nx_jiren_lb', 'nx_toppo_god'], hp: 2.15, atk: 1.75,
     rules: [['Beyond the Limit', 'Enemies get +10% damage every turn (up to +50%)', { ramp: 10, rampMax: 50 }], ['Pride Troopers', 'Enemies take 20% less damage', { dr: 20 }]],
-    weak: ['Universe Reps', 'Final Three'], weakB: 65, resist: 35, tip: 'Jiren only gets stronger. Take Toppo out first, then burst Jiren before the ramp gets out of hand.', reward: { coins: 120000 } },
+    weak: ['Universe Reps'], weakB: 65, resist: 35, tip: 'Jiren only gets stronger. Take Toppo out first, then burst Jiren before the ramp gets out of hand.', reward: { coins: 120000 } },
   { n: 4, name: 'Jiren’s Last Stand', boss: 'nx_jiren_lb', final: true, enemy: ['nx_jiren_lb'], hp: 1.75, atk: 1.8,
     rules: [['Strongest Mortal', 'Enemies take 25% less damage', { dr: 25 }], ['Power Impact', 'Enemy Strikes pierce Guard', { pierceStrike: 1 }], ['I Will Not Lose', 'Enemies survive their first KO', { endure: 1 }]],
-    weak: ['Final Three', 'Saiyans', 'Frieza Force', 'Androids'], weakB: 70, resist: 35, tip: 'One against three. The Final Three hit him hardest - Goku, Frieza and 17 together.', reward: { coins: 150000 } },
+    weak: ['Saiyans', 'Frieza Force', 'Androids'], weakB: 70, resist: 35, tip: 'One against three. The Final Three hit him hardest - Goku, Frieza and 17 together.', reward: { coins: 150000 } },
 ] }, { id: 's7dz8', name: "Cooler's Revenge", sub: 'Dead Zone · Part 2 · Very Hard', opens: '2026-12-21T00:00:00Z', stages: [
   // Part 2. Cooler's squadron first, then the Emperor himself. Tuned very hard on purpose (he asked for it).
   { n: 1, name: 'Armored Squadron', boss: 'nx_thouser', enemy: ['nx_thouser', 'nx_frieza_final'], hp: 18, atk: 2.1,
