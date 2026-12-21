@@ -120,26 +120,28 @@ function cutWorker() { // small pool of workers so several cards process at once
   if (WK === undefined) { try { if (typeof OffscreenCanvas === 'undefined' || !window.Worker) WK = null; else { const n = Math.max(2, Math.min(4, (navigator.hardwareConcurrency || 4) - 1)); WK = Array.from({ length: n }, () => { const w = new Worker(new URL('./cutout-worker.js', import.meta.url)); w.onmessage = ({ data }) => { const j = WJOBS.get(data.id); if (!j) return; WJOBS.delete(data.id); data.err ? j.rej(data.err) : j.res(data) }; w.onerror = () => { for (const j of WJOBS.values()) j.rej('worker'); WJOBS.clear(); WK = null }; return w }) } } catch { WK = null } }
   return WK ? WK[WRR++ % WK.length] : null
 }
+const artKey = c => c.id + '|' + c.url
 export function getArt(c) {
-  return ARTP[c.id] || (ARTP[c.id] = (async () => {
+  const AK = artKey(c) // forms share the card id but have their own art, so the art cache is keyed by id + url
+  return ARTP[AK] || (ARTP[AK] = (async () => {
     // Alternate battle forms share an inventory key but have different source art.
     const identity = c.key + '|' + c.url
     const ck = `v2|${identity}|${c.mt}${c.nocut ? '|n' : ''}`
     const blob = await idbGet(ck)
-    if (blob) return ART[c.id] = await loadImg(URL.createObjectURL(blob))
+    if (blob) return ART[AK] = await loadImg(URL.createObjectURL(blob))
     // heavy part (decode + background removal) runs in a worker so the game never stutters
     const W = cutWorker()
-    if (W) { try { const r = await new Promise((res, rej) => { const id = ++WID; WJOBS.set(id, { res, rej }); W.postMessage({ id, url: new URL(c.url, location.href).href, nocut: !!c.nocut }) }); idbPut(ck, r.blob); return ART[c.id] = r.bmp } catch { } }
+    if (W) { try { const r = await new Promise((res, rej) => { const id = ++WID; WJOBS.set(id, { res, rej }); W.postMessage({ id, url: new URL(c.url, location.href).href, nocut: !!c.nocut }) }); idbPut(ck, r.blob); return ART[AK] = r.bmp } catch { } }
     const raw = await loadImg(c.url), can = c.nocut ? (() => { const k = document.createElement('canvas'); k.width = raw.width; k.height = raw.height; k.getContext('2d').drawImage(raw, 0, 0); return k })() : cutout(raw)
     setTimeout(() => can.toBlob(b => b && idbPut(ck, b), 'image/webp', .9), 1500)
-    return ART[c.id] = can
+    return ART[AK] = can
   })())
 }
 
 export function drawCard(x, d) {
   // Seven Stars SUPREME (stored as 'X'): drawn on the Legendary king frame, recoloured obsidian, crimson and platinum
   if (typeof window !== 'undefined' && window.AUT_NEXT && d.r === 'X') d = { ...d, r: 'M', sup: 1 }
-  const W = 680, H = 952, [c1, c2, c3] = TYPE[d.t].c, img = ART[d.id], tr = TIER[d.r], low = tr.rank <= 1, real = CUTOUT.has(d.id)
+  const W = 680, H = 952, [c1, c2, c3] = TYPE[d.t].c, img = ART[artKey(d)], tr = TIER[d.r], low = tr.rank <= 1, real = CUTOUT.has(d.id)
   const rr = (X, Y, w, h, r) => { x.beginPath(); x.roundRect(X, Y, w, h, r) }
   const stops = (g, cols) => { cols.forEach((c, i) => g.addColorStop(i / (cols.length - 1), c)); return g }
   let fg
@@ -367,7 +369,7 @@ const sig = c => [window.AUT_NEXT ? 'g9' : 'g1', c.nocut ? 'n' : '', c.ascended 
 let QUEUE = Promise.resolve()
 const idle = () => new Promise(r => (window.requestIdleCallback ? requestIdleCallback(() => r(), { timeout: 120 }) : setTimeout(r, 16)))
 export function thumbURL(c, w = 340, prio) {
-  const bw = bucket(w), art = '|' + c.url, k = (window.AUT_NEXT ? 't16|' : 't17|') + sig(c) + (c.noGrade ? '|ng' : '') + art + '|' + bw
+  const bw = bucket(w), art = '|' + c.url, k = (window.AUT_NEXT ? 't18|' : 't17|') + sig(c) + (c.noGrade ? '|ng' : '') + art + '|' + bw
   return THUMBS[k] || (THUMBS[k] = (async () => {
     const hit = await idbGet(k)
     if (hit) return URL.createObjectURL(hit)
