@@ -1,4 +1,4 @@
-import './art-focus.js?v=af15'
+import './art-focus.js?v=af16'
 import { showPatchNotes } from './patch-notes.js?v=s7pn7'
 import { GEAR_BASES, TIERS as GEAR_TIERS, SLOT_TIER, MAIN_LABEL, gearIcon, mainStats, subText, applyGear, gearReqOk, GEAR_REQ, S7_GEAR } from './gear.js?v=s7g7'
 import { radioButton } from './radio.js?v=qol2'
@@ -17,7 +17,7 @@ import { initBattle, battlePage, startBattle, tutorial, seenTutorial, synergy, b
 const ARCH_ICON = { Protagonist: '🔥', Rival: '⚡', Mentor: '📖', Sovereign: '👑', Monster: '👹', Blademaster: '⚔️', Tactician: '🧠', Berserker: '💥', Guardian: '🛡️', Heroine: '🌸', Speedster: '💨' }
 const auraTag = t => t.startsWith('ARCH:') ? (ARCH_ICON[t.slice(5)] || '') + ' ' + t.slice(5) : t.startsWith('S:') ? ANAME(t.slice(2)) : t
 import * as ACC from './account.js?v=s7acc2bbb'
-import { installS7 } from './seven-stars.js?v=s7d113'
+import { installS7 } from './seven-stars.js?v=s7d114'
 import { introDue, playIntro } from './intro.js?v=intro13'
 import { sfx, sfxOn, music, musicOn, setVolume } from './sfx.js?v=qol2'
 // ANIME ULTIMATE TEAM — app shell + pages
@@ -84,8 +84,13 @@ async function act(type, data = {}) {
 }
 let lastCoins = null
 function navDots() { if (window.AUT_NEXT && window.__s7dots) return window.__s7dots(); try { const G = ST.gear || { items: {}, eq: {} }, used = new Set(Object.values(G.eq || {}).flat()), spareGear = Object.entries(G.items || {}).filter(([u]) => !used.has(u)).map(([, it]) => it), dot = (p, on) => document.querySelectorAll(`[data-go="${p}"]`).forEach(b => b.classList.toggle('has-dot', !!on)); dot('shop', ST.free && ST.free.charges > 0); dot('home', (ST.login && ST.login.can) || (ST.achievements || []).some(a => a.done && !a.claimed)); dot('team', P.team.some(k => k && BYKEY[k] && ((G.eq || {})[k] || [null, null, null]).filter(Boolean).length < 3 && spareGear.some(it => gearReqOk(BYKEY[k], it)))) } catch { } }
+// VARIATION ART: cards with a second picture (card.alt) show whichever one this account picked, on every screen
+function applyArt() {
+  for (const c of POOL) if (c.alt) { const o = c.art0 || (c.art0 = { url: c.url, fx: c.fx, fy: c.fy, form: c.form }), on = !!P.s7art?.[c.id], A = on ? c.alt : o; if (c.url === A.url) continue
+    c.url = A.url; c.fx = A.fx; c.fy = A.fy; if (o.form) c.form = on ? { ...o.form, ...c.alt.form } : o.form }
+}
 function applyState(s) {
-  ST = s; P = s.profile; setTimeout(navDots, 0)
+  ST = s; P = s.profile; applyArt(); setTimeout(navDots, 0)
   ambience()
   { const eq = P.eq || {}; document.body.dataset.frame = eq.frame || ''; document.body.dataset.opener = eq.opener || ''; const sp = document.getElementById('sideProfile'); if (sp) sp.dataset.border = eq.border || '' }
   for (const n of s.notices || []) toast(n.text, n.kind === 'sold' ? 'gold' : 'ok')

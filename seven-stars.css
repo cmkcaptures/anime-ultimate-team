@@ -2291,6 +2291,8 @@ body.s7 .spk-n { margin-left: auto; font: 800 1.1vh/1 Inter, sans-serif; letter-
 .ss-page .ssf-form button.on { background: linear-gradient(180deg, #ffe176, #f0b020); color: #2a1c00 }
 .ss-prof .ssf-form button { padding: .7vh 1.6vh; border: 0; cursor: pointer; border-radius: .4vh; color: #b9cde6; font: 800 1.2vh "Barlow Condensed", sans-serif; letter-spacing: .16em; background: none }
 .ss-prof .ssf-form button.on { background: linear-gradient(180deg, #ffe176, #f0b020); color: #2a1c00 }
+@media (max-aspect-ratio: 13/10) { .ss-prof.has-alt .ss-prof-art { display: block; width: min(52vw, 30vh); margin: 0 auto 1vh } }
+.ss-prof .ssf-artsw { margin: .2vh 0 1vh }
 .ss-prof-form { margin: .6vh 0 1vh }
 /* ===== SUPREME cinematic v3 (sc3): multi-shot intro + victory outro ===== */
 .sc3 { position: fixed; inset: 0; z-index: 9998; background: #000; overflow: hidden; cursor: pointer; font-family: 'Sofia Sans Extra Condensed', Anton, sans-serif; color: #fff }

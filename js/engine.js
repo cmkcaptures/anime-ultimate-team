@@ -2331,6 +2331,12 @@ function act(a) {
       if (n >= CLIMB_N) { C.run = null; C.cleared = (C.cleared || 0) + 1; return { msg, st: R.st, cleared: 1 } }
       return { msg, st: R.st, rest: R.rest }
     }
+    case 's7art': { // VARIATION ART: swap an owned card between its two pictures (saved on the account)
+      const c = byKey(a.key); if (!c?.alt) return { error: 'This card has no variation art.' }
+      if (!own(a.key)) return { error: 'You need to own this card first.' }
+      const V = P.s7art || (P.s7art = {}); if (a.on) V[c.id] = 1; else delete V[c.id]
+      return {}
+    }
     case 's7set': { // Collection Book: complete a set once for coins (20k per card, max 300k)
       const keys = [...new Set(a.keys || [])].filter(k => byKey(k)?.next), done = P.s7sets || (P.s7sets = {})
       if (!a.id || keys.length < 2) return { error: 'Unknown set.' }

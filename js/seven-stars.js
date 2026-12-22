@@ -74,7 +74,7 @@ const hurl = u => (innerWidth < 700 || document.documentElement.classList.contai
 // sCard returns HTML synchronously; a MutationObserver fills each <img data-ck> once its art is drawn.
 const FACES = new Map()
 function face(c) {
-  const k = c.key + '|' + (c.dia || 0) + '|' + (c.ovr || 0) + '|' + (c.lv || 0)
+  const k = c.key + '|' + c.url + '|' + (c.dia || 0) + '|' + (c.ovr || 0) + '|' + (c.lv || 0)
   if (!FACES.has(k)) {
     const [kn, ...kd] = (c.kit || '').split(' · ')
     FACES.set(k, { ...c, noGrade: true, role: c.cls || c.role, pas: c.kit ? { ...(c.pas || {}), n: kn, d: kd.join(' · ') } : c.pas })
@@ -826,8 +826,15 @@ function fighters(el) {
 // The showcase: the picked fighter big on a living stage in their own colour.
 const STAT_N = ['PWR', 'SPD', 'ENG', 'TEC', 'DEF', 'IQ']
 // Cards with a battle transformation (c.form) can be flipped between base and transformed in the showcase
-const formOf = c => c.form ? { ...c, url: c.form.url, fy: c.form.fy ?? c.fy, ver: c.form.name, mv: c.form.mv || c.mv, tx: c.form.tx || c.tx, kit: c.form.kit || c.kit, pas: c.form.pas || c.pas, ultD: c.form.ultD || c.ultD, key: c.key + '#form' } : c
+const formOf = c => c.form ? { ...c, url: c.form.url, fx: c.form.fx ?? c.fx, fy: c.form.fy ?? c.fy, ver: c.form.name, mv: c.form.mv || c.mv, tx: c.form.tx || c.tx, kit: c.form.kit || c.kit, pas: c.form.pas || c.pas, ultD: c.form.ultD || c.ultD, key: c.key + '#form' } : c
+// VARIATION ART: owned cards with a second picture get a CARD ART / VARIATION switch. It is saved on the account and used everywhere.
+const artTabs = c => { if (!c.alt || !X.P().club?.cards?.[c.key]) return ''; const on = !!X.P().s7art?.[c.id]; return `<div class="ssf-form ssf-artsw"><button class="${on ? '' : 'on'}" data-art="0">CARD ART</button><button class="${on ? 'on' : ''}" data-art="1">VARIATION</button></div>` }
+async function swapArt(key, on, after) {
+  const r = await X.act('s7art', { key, on }); if (r.error) return
+  const g = document.querySelector('.ssf-grid'), top = g?.scrollTop || 0; X.rerender(); const g2 = document.querySelector('.ssf-grid'); if (g2) g2.scrollTop = top; after?.()
+}
 function wireForm(stage, c, inS) {
+  stage.querySelectorAll('[data-art]').forEach(b => b.onclick = () => { if (!b.classList.contains('on')) swapArt(c.key, b.dataset.art === '1') })
   stage.querySelectorAll('[data-fform]').forEach(b => b.onclick = () => { stage.innerHTML = showcase(c, inS, b.dataset.fform === "1"); liven(stage); wire(stage); wireForm(stage, c, inS) })
 }
 function showcase(c0, inSquad, formOn = false) {
@@ -844,7 +851,7 @@ function showcase(c0, inSquad, formOn = false) {
       <i class="ssf-floor"></i>
     </div>
     <div class="ssf-info c-${col}"><div class="ssf-face">${sCard(c, { name: false })}</div>
-      ${formTabs}<div class="ssf-tags"><span class="ssf-tier t-${r}">${S7_TIER[r] || ''}</span><span class="ssf-col"><i></i>${CNAME[c.t] || ''}</span>${inSquad ? '<span class="ssf-insq">IN SQUAD</span>' : ''}</div>
+      ${formTabs}${artTabs(c0)}<div class="ssf-tags"><span class="ssf-tier t-${r}">${S7_TIER[r] || ''}</span><span class="ssf-col"><i></i>${CNAME[c.t] || ''}</span>${inSquad ? '<span class="ssf-insq">IN SQUAD</span>' : ''}</div>
       <h2 class="ssf-name">${esc(c.name)}</h2>
       <div class="ssf-ver">${esc(c.ver || '')} <span>${stars(c.dia)}</span></div>
       <div class="ssf-ovr"><b data-count="${c.ovr || 0}">0</b><small>OVR</small><span>${esc(c.cls || c.role || 'FIGHTER')}</span></div>
@@ -1058,14 +1065,14 @@ function openProfile(key, formOn = false) {
   const raw = X.BYKEY[key]; if (!raw) return
   const c0 = X.eff(raw), c = formOn ? formOf(c0) : c0, P = X.P(), inSquad = P.team.includes(c0.key)
   const keep = document.querySelector('.ss-prof'); if (keep && keep.dataset.k === key) keep.remove(); else closeProfile()
-  const o = document.createElement('div'); o.className = 'ss-prof r-' + rOf(c)
+  const o = document.createElement('div'); o.className = 'ss-prof r-' + rOf(c) + (artTabs(c0) ? ' has-alt' : '')
   o.innerHTML = `<div class="ss-prof-bd"></div>
     <div class="ss-prof-box glass ch2">
       <button class="ss-prof-x" aria-label="Close">✕</button>
       <div class="ss-prof-art">${sCard(c, { key: false })}
         ${inSquad ? '<span class="ss-prof-tag">IN SQUAD</span>' : ''}</div>
       <div class="ss-prof-main">
-        <div class="ss-pn"><h2>${esc(c.name)}</h2><span class="ss-stars">${stars(c.dia)}</span></div>${c0.form ? `<div class="ssf-form ss-prof-form"><button class="${formOn ? '' : 'on'}" data-pform="0">BASE</button><button class="${formOn ? 'on' : ''}" data-pform="1">${esc(c0.form.name)}</button></div>` : ''}
+        <div class="ss-pn"><h2>${esc(c.name)}</h2><span class="ss-stars">${stars(c.dia)}</span></div>${c0.form ? `<div class="ssf-form ss-prof-form"><button class="${formOn ? '' : 'on'}" data-pform="0">BASE</button><button class="${formOn ? 'on' : ''}" data-pform="1">${esc(c0.form.name)}</button></div>` : ''}${artTabs(c0)}
         <div class="ss-prof-sub"><span class="ss-rr-big">${RNAME[c.r] || 'CARD'}</span>${S7_TIER[rOf(c)] ? `<span class="ss-tier">${S7_TIER[rOf(c)]}</span>` : ''}<span class="ss-ver">${esc(c.ver || '')}</span>
           <span class="chip ki">${esc(c.cls || c.role || 'FIGHTER')}</span>
           <span class="ss-prof-ovr"><small>OVR</small><b>${c.ovr || 0}</b></span></div>
@@ -1103,6 +1110,7 @@ function openProfile(key, formOn = false) {
     const tb = up.querySelector('.ss-train'); if (tb) tb.onclick = async () => { tb.disabled = true; const r = await X.act('train', { key }); if (!r.error) { closeProfile(); setTimeout(() => openProfile(key), 200) } else tb.disabled = false }
   }
   o.dataset.k = key
+  o.querySelectorAll('[data-art]').forEach(b => b.onclick = () => { if (!b.classList.contains('on')) swapArt(key, b.dataset.art === '1', () => openProfile(key, formOn)) })
   o.querySelectorAll('[data-pform]').forEach(b => b.onclick = () => openProfile(key, b.dataset.pform === '1'))
   o.querySelector('.ss-prof-x').onclick = closeProfile
   o.querySelector('.ss-prof-bd').onclick = closeProfile
