@@ -4,6 +4,7 @@ import { thumbURL } from './cardkit.js?v=s7b8bbf'
 import { GEAR_BASES, TIERS as GEAR_TIERS, gearIcon } from './gear.js?v=s7g7'
 import { gearFrameURL, GEAR_CLIP } from './gear-frame.js?v=claude-unique-1'
 import { playTrailer } from './trailer-p2.js?v=t2'
+import { playSummon, planSummon, engine as sumEngine, SCENE_NAMES } from './summon-fx.js?v=1'
 import { playTrailer as playTrailerA } from './trailer-anni1.js?v=a2'
 import { playTrailer as playTrailer3 } from './trailer-p3.js?v=t1'
 import { topPage, topLive } from './top-mode.js?v=tp3'
@@ -1274,7 +1275,13 @@ async function pull(b, n, free) {
 // Super and up wait for a tap, and Legendary / Supreme get a full letterbox walkout before landing.
 const RORD = ['R', 'L', 'M', 'X'], RCOL = { R: '#3fb6ff', L: '#ffc83a', M: '#ff5ad1', X: '#ff2a3a', Y: '#3ff0e0' }
 const wait = ms => new Promise(r => setTimeout(r, ms))
+// cinematic summons (summon-fx.js): off with FX OFF, reduced motion or quick summons, which keep the simple Dragon Ball version
+const cineOn = () => fxPref() !== 'off' && PREF('s7-motion', 'full') !== 'reduced' && PREF('s7-quicksum', 'off') !== 'on'
+let WARMED = false
+function warmSummons() { if (WARMED || !cineOn()) return; WARMED = true; setTimeout(() => { try { sumEngine()?.warm(SCENE_NAMES) } catch { } }, 900) } // scenes compile in the background while the banner is on screen
 function reveal(res, b, n) {
+  const cine = cineOn(), plan = cine ? planSummon(res.map(x => ({ r: x.c.r, myth: !!x.c.myth, isNew: x.isNew }))) : null
+  const mask = x => plan && !plan.show && (x.c.r === 'M' || x.c.r === 'X') // no moment gave it away: the back poses as a Super until it is tapped
   const best = RORD.slice().reverse().find(r => res.some(x => x.c.r === r)) || 'R', bi = RORD.indexOf(best)
   const o = document.createElement('div'); o.className = 's7-pull2 r-' + best + (res.length > 1 ? ' multi' : ' single'); o.style.setProperty('--pc', RCOL.R)
   o.innerHTML = `<div class="p2-bg"></div><i class="p2-vig"></i>
@@ -1291,18 +1298,26 @@ function reveal(res, b, n) {
   const flash = (str = .8) => { const f = q('.p2-flash'); f.style.setProperty('--fs', str); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go') }
   const shake = () => { o.classList.remove('shk'); void o.offsetWidth; o.classList.add('shk') }
   // cards: face-down shells, each holding its real face
-  const cells = res.map((x, i) => { const d = document.createElement('div'); d.className = 'p2-c r-' + x.c.r; d.style.setProperty('--i', i); d.style.setProperty('--rc', RCOL[x.c.r] || '#fff')
-    d.innerHTML = `<div class="p2-in"><div class="p2-back"><i class="p2-db"><b>★</b></i><span>${x.c.r === 'R' ? '' : (S7_RARITY[x.c.r] || '')}</span></div><div class="p2-face">${sCard(x.c, { key: false })}<span class="pl-tag ${x.isNew ? 'new' : 'dup'}">${x.isNew ? 'NEW' : x.star ? '★ +1 · ' + x.dia + '★' : 'COPY +1'}</span></div></div>`
+  const cells = res.map((x, i) => { const d = document.createElement('div'); d.className = 'p2-c r-' + (mask(x) ? 'L' : x.c.r); d.style.setProperty('--i', i); d.style.setProperty('--rc', RCOL[mask(x) ? 'L' : x.c.r] || '#fff')
+    d.innerHTML = `<div class="p2-in"><div class="p2-back"><i class="p2-db"><b>★</b></i><span>${x.c.r === 'R' ? '' : (!mask(x) && x.c.myth ? 'MYTHIC' : S7_RARITY[mask(x) ? 'L' : x.c.r] || '')}</span></div><div class="p2-face">${sCard(x.c, { key: false })}<span class="pl-tag ${x.isNew ? 'new' : 'dup'}">${x.isNew ? 'NEW' : x.star ? '★ +1 · ' + x.dia + '★' : 'COPY +1'}</span></div></div>`
     grid.append(d); return d })
-  const flip = (d, big) => { if (d.classList.contains('open')) return; d.classList.add('open'); const fi = d.querySelector('img.sc-img'); if (fi) drawFace(fi, d.offsetWidth); if (big) { d.classList.add('burst'); shake() } }
+  const unmask = d => { const x = res[cells.indexOf(d)]; if (!mask(x) || d.dataset.un) return; d.dataset.un = 1; d.classList.replace('r-L', 'r-' + x.c.r); d.style.setProperty('--rc', RCOL[x.c.myth ? 'Y' : x.c.r]); d.querySelector('.p2-back span').textContent = x.c.myth ? 'MYTHIC' : S7_RARITY[x.c.r] || '' }
+  const flip = (d, big) => { if (d.classList.contains('open')) return; unmask(d); d.classList.add('open'); const fi = d.querySelector('img.sc-img'); if (fi) drawFace(fi, d.offsetWidth); if (big) { d.classList.add('burst'); shake() } }
   const allOpen = () => cells.every(d => d.classList.contains('open'))
   const finishUI = () => { o.classList.add('done'); hint.textContent = '' }
   const revealAll = () => { skip = true; o.classList.add('dealt', 'tease-done'); cells.forEach(d => flip(d)); finishUI() }
-  q('.p2-skip').onclick = revealAll; q('.p2-all').onclick = revealAll
+  let film = null; q('.p2-skip').onclick = () => film ? film.skip() : revealAll(); q('.p2-all').onclick = revealAll
   if (PREF('s7-quicksum', 'off') === 'on') setTimeout(revealAll, 60) // QUICK SUMMONS setting
   q('.p2-done').onclick = () => { closed = true; o.classList.add('out'); setTimeout(() => o.remove(), 240); X.rerender() }
   q('.p2-again').onclick = () => { closed = true; o.remove(); pull(b, n, false) }
   ;(async () => {
+    // 0) cinematic: an opener, then any moments this pull earned. SKIP jumps to the cards, SKIP again flips them all
+    let played = false
+    if (cine) { const box = document.createElement('div'); box.className = 'p2-cine'; o.append(box); o.classList.add('gather')
+      const vol = localStorage.getItem('aut-sfx') === 'off' ? 0 : +PREF('s7-vol', 100) / 100
+      film = playSummon(box, plan, { vol, weak: weakDevice(), still: PREF('s7-shake', 'on') === 'off', onScene: () => { o.classList.add('film'); document.documentElement.classList.add('s7-film') } }); played = await film.done; film = null; o.classList.remove('film'); document.documentElement.classList.remove('s7-film'); if (closed) return
+      if (played) { o.classList.add('gather', 'pillar'); setCol(plan.show ? (res.some(x => x.c.myth) && best !== 'X' ? 'Y' : best) : 'R'); if (plan.show && (best === 'X' || res.some(x => x.c.myth))) o.classList.add('ink'); box.classList.add('out'); setTimeout(() => box.remove(), 420) } else box.remove() }
+    if (!played) {
     // 1) the Dragon Balls orbit, then slam together
     await wait(900); if (skip) return
     o.classList.add('gather'); await wait(520); if (skip) return
@@ -1313,6 +1328,7 @@ function reveal(res, b, n) {
       if (RORD[k] === 'X') o.classList.add('ink') }
     if (res.some(x => x.c.myth)) { await wait(650); if (skip) return; setCol('Y'); o.classList.add('up', 'ink', 'myth'); flash(1); shake(); setTimeout(() => o.classList.remove('up'), 400) }
     await wait(800); if (skip) return
+    }
     // 3) deal
     o.classList.add('tease-done', 'dealt'); await wait(420 + cells.length * 60); if (skip) return
     // 4) Warriors flip themselves in a cascade
@@ -1322,7 +1338,7 @@ function reveal(res, b, n) {
     if (pending().length) hint.innerHTML = '<b>TAP</b> A GLOWING CARD TO REVEAL'
     cells.forEach((d, i) => { const r = res[i].c.r; if (r === 'R') return
       d.onclick = async () => { if (d.classList.contains('open') || d.dataset.busy) return; d.dataset.busy = 1
-        if (r === 'M' || r === 'X') { d.classList.add('charge'); await wait(450); await walkout(res[i].c) ; if (closed) return }
+        if (r === 'M' || r === 'X') { d.classList.add('charge'); await wait(450); if (mask(res[i]) && !d.dataset.un) { unmask(d); flash(.6); shake(); try { X.sfx && X.sfx('crack') } catch { } await wait(520) } await walkout(res[i].c) ; if (closed) return }
         else { d.classList.add('charge'); await wait(300) }
         d.classList.remove('charge'); flip(d, true); flash(r === 'L' ? .4 : .7)
         if (!pending().length) finishUI() } })
@@ -1379,6 +1395,7 @@ function summon(el) {
   el.querySelectorAll('[data-ban]').forEach(t => t.onclick = () => { SBAN = +t.dataset.ban; X.rerender() })
   el.querySelectorAll('[data-n]').forEach(bt => bt.onclick = () => pull(B, +bt.dataset.n, false))
   const fb = el.querySelector('[data-free]'); if (fb) fb.onclick = () => pull(BANNERS[0], 1, true)
+  warmSummons()
   el.querySelector('[data-trailer]')?.addEventListener('click', () => (B.id === 'an1' ? playAnni : /^p3/.test(B.id) ? playTrailer3 : playTrailer)(g => X.go(g)))
   { const tb = el.querySelector('.sm5-tabs'); if (tb) { // banner strip: wheel, drag and arrows scroll it sideways
     tb.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); tb.scrollLeft += e.deltaY * 1.4 } }, { passive: false })

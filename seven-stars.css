@@ -3340,3 +3340,13 @@ body.s7 .insp .ik-ult em { color: #ffb05a }
   html body.s7 #pages .lt7 .lt-bt { flex-wrap: wrap !important; gap: 6px !important }
 }
 @media (min-width: 601px) { html body.s7 #pages .lt7 .lt-det { overflow: hidden auto !important; scrollbar-width: none } html body.s7 #pages .lt7 .lt-det::-webkit-scrollbar { display: none } }
+
+/* cinematic summons (summon-fx.js) */
+.p2-cine { position: absolute; inset: 0; z-index: 60; overflow: hidden; pointer-events: none; transition: opacity .4s }
+.s7-pull2.film .p2-cine { background: #000 }
+.p2-cine.out { opacity: 0; pointer-events: none }
+.p2-cine canvas { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 0 }
+.s7-pull2.film .p2-skip { z-index: 61; opacity: 1 }
+.s7-pull2.film .p2-orbs, .s7-pull2.film .p2-pillar { animation: none; visibility: hidden }
+html.s7-film body > *:not(.s7-pull2) { visibility: hidden !important }
+html.s7-film body > *:not(.s7-pull2) * { visibility: hidden !important; animation-play-state: paused !important } /* nothing behind the film needs drawing */
