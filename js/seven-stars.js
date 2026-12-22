@@ -4,10 +4,11 @@ import { thumbURL } from './cardkit.js?v=s7b8bbf'
 import { GEAR_BASES, TIERS as GEAR_TIERS, gearIcon } from './gear.js?v=s7g7'
 import { gearFrameURL, GEAR_CLIP } from './gear-frame.js?v=claude-unique-1'
 import { playTrailer } from './trailer-p2.js?v=t2'
+import { playTrailer as playTrailerA } from './trailer-anni1.js?v=a2'
 import { playTrailer as playTrailer3 } from './trailer-p3.js?v=t1'
 import { topPage, topLive } from './top-mode.js?v=tp3'
 import { climbPhase, CLIMB_N, CLIMB_MILE, CLIMB_REST } from './climb.js?v=c1'
-import { superCut } from './super-fx.js?v=s7sig27'
+import { superCut } from './super-fx.js?v=s7sig29'
 import { CHRONICLES, chronById, ENDING_COUNT, BOSS_AB } from './chronicle.js?v=s7ch5'
 import { deadZoneReward } from './deadzone-rewards.js?v=u6dz1'
 import { S7_ARCS as S7_ARCS_ALL, arcProgress, clearChapter, evLive } from './s7-arcs.js?v=a3p5'
@@ -35,6 +36,8 @@ export const S7_RARITY = { R: 'WARRIOR', L: 'SUPER', M: 'LEGENDARY', X: 'SUPREME
 export const S7_BAND = { R: [70, 80, 66, 82], L: [84, 92, 80, 94], M: [92, 95, 88, 96] }
 export const S7_TIER = { R: 'WARRIOR', L: 'SUPER', M: 'LEGENDARY LIMITED' }
 const RNAME = { ...S7_RARITY, E: 'EPIC', C: 'COMMON' }
+// the Anniversary trailer brings its own score: follow the player's volume and hush the game music while it plays
+const playAnni = go => { const off = localStorage.getItem('aut-music') === 'off', v = off ? 0 : +PREF('s7-vol', 100) / 100 * +PREF('s7-mvol', 100) / 100; try { X.setVolume?.(0, 0) } catch { } return playTrailerA(go, { sound: v, onClose: () => { try { applyPrefs() } catch { } } }) }
 const rOf = c => (c?.myth ? 'Y' : S7_RARITY[c?.r] ? c.r : 'R') // MYTHIC cards are stored as Legendary (r:'M') with myth:1
 const stars = n => '★'.repeat(Math.max(1, Math.min(7, n || 3)))
 // a card, shown as a card
@@ -310,6 +313,7 @@ const FEST = [{ t: Date.parse('2026-12-11T18:00:00Z'), name: 'SEVEN STARS FESTIV
 const cdown = ms => { const d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60; return d > 0 ? d + 'd ' + h + 'h' : h + 'h ' + m + 'm' }
 function newsItems() {
   syncBanners(); const N = [], now = Date.now()
+  if (BANNERS.some(b => b.id === 'an1' && !b.off)) N.push({ tag: 'TRAILER', col: '#7fb0ff', title: 'ANNIVERSARY · PART 1', sub: 'Ultra Instinct Goku · Blue Evolved Vegeta · Belmod', art: { url: 'atg/S7_goku_mui_anni_alt.webp' }, trailer: 'a1' })
   if (BANNERS.some(b => b.id === 'p3a')) N.push({ tag: 'TRAILER', col: '#2fb8ff', title: 'FESTIVAL PART 3 · LEGENDS & HEROES', sub: 'Gogeta Blue & Beast Gohan · dual banners', art: { url: 'atg/S7_gogeta_blue.webp' }, trailer: 3 })
   if (BANNERS.some(b => b.id === 'p2t')) N.push({ tag: 'TRAILER', col: '#ff3b3b', title: 'FESTIVAL PART 2 · THE DEMON KING', sub: 'Watch the cinematic trailer', art: { url: 'atg/S7_goku_ssj4_daima.webp' }, trailer: 1 })
   const f = FEST.find(x => x.t > now); if (f && BANNERS_ALL.some(b => !b.off && /^FESTIVAL/.test(b.tag || ""))) N.push({ tag: 'COMING SOON', col: '#ffcf3a', title: f.name, sub: f.sub + ' · starts in ' + cdown(f.t - now), art: byId(f.art || 'nx_gogeta_ssj4'), go: 'summon' })
@@ -340,7 +344,7 @@ function hub(el) {
     sp.classList.remove('in'); void sp.offsetWidth; sp.classList.add('in'); sw.classList.remove('go'); void sw.offsetWidth; sw.classList.add('go')
     clearTimeout(timer); timer = setTimeout(() => el.isConnected && show(cur + 1), 7000)
   }
-  const open = i => { const n = S[i]; clearTimeout(timer); if (n.trailer) return (n.trailer === 3 ? playTrailer3 : playTrailer)(g => X.go(g)); if (n.login) return openLogin(true); if (n.arc) ARC = n.arc; if (n.ban != null) SBAN = n.ban; X.go(n.go) }
+  const open = i => { const n = S[i]; clearTimeout(timer); if (n.trailer) return (n.trailer === 'a1' ? playAnni : n.trailer === 3 ? playTrailer3 : playTrailer)(g => X.go(g)); if (n.login) return openLogin(true); if (n.arc) ARC = n.arc; if (n.ban != null) SBAN = n.ban; X.go(n.go) }
   thumbs.forEach((t, i) => { t.onmouseenter = () => show(i); t.onclick = () => open(i) })
   dots.forEach((d, i) => d.onclick = () => show(i))
   sp.querySelector('.go').onclick = () => open(cur)
@@ -1169,6 +1173,7 @@ const BANNERS = [
   { id: 'p3a', off: 1, starts: '2026-12-20T00:00:00Z', ends: '2027-01-01T18:00:00Z', pack: 'premium', name: 'SEVEN STARS FESTIVAL', tag: 'FESTIVAL · PART 3 · DUAL BANNER A', sub: 'SUPREME Gogeta Blue (1%) · Legendary Full Power Broly · Super Gamma 1 & 2 · 5th multi = Legendary, 10th = Gogeta Blue', cost: 5000, rates: { X: 1, R: 64, L: 30, M: 5 }, col: '#2fb8ff', guarantee: true, stepup: true, feat: ['nx_gogeta_blue', 'nx_broly_fp', 'nx_gamma'], featRate: 60, dual: 'p3b' },
   { id: 'p3b', off: 1, starts: '2026-12-20T00:00:00Z', ends: '2027-01-01T18:00:00Z', pack: 'premium', name: 'SEVEN STARS FESTIVAL', tag: 'FESTIVAL · PART 3 · DUAL BANNER B', sub: 'SUPREME Beast Gohan (1%) · Legendary Orange Piccolo · Super Cell Max · 5th multi = Legendary, 10th = Beast Gohan', cost: 5000, rates: { X: 1, R: 64, L: 30, M: 5 }, col: '#b07cff', guarantee: true, stepup: true, feat: ['nx_gohan_beast', 'nx_piccolo_orange', 'nx_cell_max'], featRate: 60, dual: 'p3a' },
   { id: 'my1', off: 1, starts: '2026-12-21T00:00:00Z', ends: '2027-01-04T18:00:00Z', pack: 'premium', name: 'THE LEGEND AWAKENS', tag: 'FIRST MYTHIC', sub: 'MYTHIC Super Saiyan Goku · the legend born on Namek', cost: 5000, rates: { R: 64, L: 30, M: 6 }, col: '#3ff0e0', guarantee: true, stepup: true, feat: ['nx_goku_ssj_namek_my'], featRate: 70 },
+  { id: 'an1', starts: '2026-12-22T00:00:00Z', ends: '2027-01-12T18:00:00Z', pack: 'premium', name: 'ANNIVERSARY', tag: 'PART 1 · STEP-UP', sub: 'SUPREME Ultra Instinct Goku (1%) · MYTHIC Blue Evolved Vegeta · Super Belmod · 5th multi = Mythic Vegeta, 10th = Ultra Instinct Goku', cost: 5000, rates: { X: 1, R: 64, L: 30, M: 5 }, col: '#7fb0ff', guarantee: true, stepup: true, feat: ['nx_goku_ui_anni', 'nx_vegeta_ssbe_my', 'nx_belmod'], featRate: 60 },
   { id: 'tb1', starts: '2026-12-22T00:00:00Z', ends: '2027-01-05T18:00:00Z', pack: 'premium', name: 'TEAM BARDOCK', tag: 'NEW · THE CREW BANNER', sub: 'Legendary Tora & Fasha · Super Borgos & Shugesh · every crew member makes the others stronger', cost: 5000, rates: { R: 64, L: 30, M: 6 }, col: '#ff5a3c', guarantee: true, stepup: true, feat: ['nx_tora', 'nx_fasha', 'nx_borgos', 'nx_shugesh'], featRate: 70 },
   { id: 'sh7', starts: '2026-12-21T00:00:00Z', ends: '2027-01-04T18:00:00Z', pack: 'premium', name: 'SUPER HERO', tag: 'NEW · LEGENDARY + SUPER', sub: 'Ultimate Gohan & Pan · a father and daughter who make each other unstoppable', cost: 5000, rates: { R: 64, L: 30, M: 6 }, col: '#4fb8ff', guarantee: true, stepup: true, feat: ['nx_gohan_ult_sh', 'nx_pan_sh'], featRate: 70 },
   { id: 'g6', off: 1, starts: '2026-12-21T00:00:00Z', ends: '2027-01-04T18:00:00Z', pack: 'premium', name: 'GODS OF DESTRUCTION', tag: 'GODS LEGENDARY BANNER', sub: 'Legendary Beerus (Battle of Gods) & SSB Kaioken Goku (ToP) · Whis copies for his Ascension · 5th multi = a featured Legendary', cost: 5000, rates: { R: 64, L: 30, M: 6 }, col: '#b06aff', guarantee: true, stepup: true, feat: ['nx_beerus_bog', 'nx_goku_ssbkk_top', 'nx_whis'], featRate: 70 },
@@ -1345,7 +1350,7 @@ function summon(el) {
     <section class="sm5" style="--bc:${B.col}">
       <div class="sm5-amb" style="background-image:url('${F[0] ? turl(F[0].url) : ''}')"></div>
       <div class="sm5-art">${F.map((c, k) => `<i data-k="${k}" class="${k ? '' : 'on'}" style="background-image:url('${hurl(c.url)}')"></i>`).join('')}</div><i class="sm5-shade"></i><i class="sm5-sweep"></i>
-      <div class="sm5-info"><span class="sm5-tag">${B.tag || 'SUMMON'}</span><h2>${B.name}</h2><p>${B.sub}</p>${['p2t', 'p3a', 'p3b'].includes(B.id) ? '<button class="tr-trbtn" data-trailer>▶ WATCH TRAILER</button>' : ''}
+      <div class="sm5-info"><span class="sm5-tag">${B.tag || 'SUMMON'}</span><h2>${B.name}</h2><p>${B.sub}</p>${['p2t', 'p3a', 'p3b', 'an1'].includes(B.id) ? '<button class="tr-trbtn" data-trailer>▶ WATCH TRAILER</button>' : ''}
         <div class="sm5-who"><small>${B.all ? 'IN THIS BANNER' : B.feat ? 'RATE UP FIGHTERS' : 'TOP FIGHTERS'}</small><div class="sm5-faces">${F.slice(0, 5).map((c, k) => `<button class="sm5-face ${k ? '' : 'on'}" data-k="${k}" style="--cc:${B.col}"><i style="background-image:url('${turl(c.url)}')"></i></button>`).join('')}</div>
         <div class="sm5-name"><b>${esc(F[0]?.name || '')}</b><small>${esc(F[0]?.ver || '')}</small></div></div></div>
       <div class="sm5-cardwrap"><div class="sm5-card">${F.map((c, k) => `<div class="sm5-cv ${k ? '' : 'on'}" data-k="${k}">${sCard(c, { w: '100%' })}</div>`).join('')}<i class="sm5-glare"></i></div>${B.feat && !B.all ? '<span class="sm5-up">RATE UP</span>' : ''}</div>
@@ -1366,7 +1371,7 @@ function summon(el) {
   el.querySelectorAll('[data-ban]').forEach(t => t.onclick = () => { SBAN = +t.dataset.ban; X.rerender() })
   el.querySelectorAll('[data-n]').forEach(bt => bt.onclick = () => pull(B, +bt.dataset.n, false))
   const fb = el.querySelector('[data-free]'); if (fb) fb.onclick = () => pull(BANNERS[0], 1, true)
-  el.querySelector('[data-trailer]')?.addEventListener('click', () => (/^p3/.test(B.id) ? playTrailer3 : playTrailer)(g => X.go(g)))
+  el.querySelector('[data-trailer]')?.addEventListener('click', () => (B.id === 'an1' ? playAnni : /^p3/.test(B.id) ? playTrailer3 : playTrailer)(g => X.go(g)))
   { const tb = el.querySelector('.sm5-tabs'); if (tb) { // banner strip: wheel, drag and arrows scroll it sideways
     tb.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); tb.scrollLeft += e.deltaY * 1.4 } }, { passive: false })
     let dx = null, sl = 0, moved = 0

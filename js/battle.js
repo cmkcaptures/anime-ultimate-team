@@ -1,7 +1,7 @@
 import { S7, isTurnPve, installTurnSide, canTurnSwitch, turnSwitchLeaving, beginTurnSide, damageTurnGauge, fixedTurnHand, s7PlayedCard, preserveRunHp, baselineTurnEnemies, choosePveLineup } from './pve-turns.js?v=ki13xh'
 import { batchTax, batchDefense, batchTag, batchSpecial, batchUltimate, rewriteLethalHit, batchSupportSpecial } from './first-batch.js?v=balance-pass-1'
 import { chroniclePage } from './chronicle-ui.js?v=s7ch3c'
-import { superCut, hasSuper } from './super-fx.js?v=s7sig27'
+import { superCut, hasSuper } from './super-fx.js?v=s7sig29'
 import { ultraCut, victoryPose, teamCut } from './ult-fx.js?v=claude-ta-2'
 import { CRUCIBLE_STAGES, CRUCIBLE_ITEMS, crucibleReward, crucibleRewardText } from './crucible.js?v=claude-gshard'
 import { newGenBalance, newGenIntent, newGenFailed, newGenWarning } from './new-gen-zones.js?v=top1'
@@ -280,6 +280,33 @@ function s7team(f, side) {
 }
 // THE CREW (Team Bardock): a bonus for every OTHER fighter in the lineup who carries the tag
 function s7crew(f, side, key) { const c = PE(f).s7k?.crew; if (!c || !side) return 0; if (f.s7crewN === undefined) f.s7crewN = side.team.filter(g => g !== f && (g.card.cat || []).includes(c.tag)).length; return f.s7crewN * (c[key] || 0) }
+// partner bonuses survive a transformation (id becomes "<id>_form")
+const s7is = (g, id) => !!g.card && String(g.card.id).replace(/_form$/, '') === id
+// AUTO DODGE (Ultra Instinct): sure-dodges the first N hits each turn, then a chance; PERFECT turns dodge everything. Attacks that can't be dodged still land.
+function s7auto(def, A, D) {
+  const u = PE(def).s7k?.autoUI; if (!u) return ''
+  const turn = (A?.pveTurns || 0) + ':' + (D?.pveTurns || 0); if (def.s7adT !== turn) { def.s7adT = turn; def.s7adN = 0 }
+  if (def.s7perfTo != null && (D?.pveTurns || 0) <= def.s7perfTo) return 'PERFECT DODGE'
+  if (def.s7adN < (u.first || 0)) { def.s7adN++; return 'AUTO DODGE' }
+  return u.chance && rnd(A || D) * 100 < u.chance ? 'AUTO DODGE' : ''
+}
+// everything a transformation grants on the spot
+export function s7entryFoe(me, foe) {
+  const f = me && act(me), en = f && !f.ko && PE(f).s7k?.entry; if (!en || !foe || f.s7showDone || !(en.steal || en.wipe)) return
+  f.s7showDone = 1; const n = Math.min(en.steal || 0, foe.ki || 0); foe.ki -= n; me.ki = Math.min(KI_MAX, me.ki + n)
+  if (en.wipe) for (const g of foe.team) if (g.s7b) g.s7b = g.s7b.filter(b => !((b.dmg || 0) > 0 || (b.dr || 0) > 0 || (b.dodge || 0) > 0 || (b.taken || 0) < 0))
+  pasNote(f, (en.name || 'ENTRY') + ' · ' + (n ? '+' + n + ' KI STOLEN · ' : '') + 'BUFFS WIPED')
+}
+export function s7onForm(f, side) {
+  const of = f.pe?.s7k?.onForm; if (!of) return
+  if (of.heal) f.hp = Math.min(f.max, f.hp + Math.round(f.max * of.heal / 100))
+  if (of.cleanse && f.s7b) f.s7b = f.s7b.filter(b => !((b.dmg || 0) < 0 || (b.dr || 0) < 0 || (b.dodge || 0) < 0 || (b.taken || 0) > 0))
+  if (of.perfect) f.s7perfTo = (side.pveTurns || 0) + of.perfect - 1
+  if (of.dmg || of.dr) s7addBuff(f, { dmg: of.dmg || 0, dr: of.dr || 0, t: of.t || 3 })
+  side.ki = Math.min(KI_MAX, side.ki + (of.ki || 0))
+  for (const g of side.team) if (!g.ko && (g.card.cat || []).some(c => (of.teamTags || []).includes(c))) s7addBuff(g, { dmg: of.teamDmg || 0, t: of.t || 2 })
+  pasNote(f, of.name)
+}
 function s7addBuff(f, x, note) { (f.s7b = f.s7b || []).push(x); if (note) pasNote(f, note) }
 // Support kits: a living Support on your team (active or on the bench) lifts the other fighters that share its tags
 function s7sup(f, side, key) { if (!side) return 0; let n = 0; for (const g of side.team) { if (g === f || g.ko) continue; const u = PE(g).s7k?.support; if (u && u[key] && (!u.tags || (f.card.cat || []).some(c => u.tags.includes(c)))) { n += u[key]; if (u.plus?.[key] && (f.card.cat || []).some(c => u.plus.tags.includes(c))) n += u.plus[key] } } return n }
@@ -289,7 +316,7 @@ function s7kOff(att, A, kind) {
   m += s7crew(att, A, 'dmg')
   if (att.s7dodgeBonus) { m += att.s7dodgeBonus; att.s7dodgeBonus = 0 }
   m += att.s7dgStack || 0
-  if (k.partner && A && A.team.some(g => g !== att && g.card.id === k.partner.id)) m += k.partner.dmg || 0
+  if (k.partner && A && A.team.some(g => g !== att && s7is(g, k.partner.id))) m += k.partner.dmg || 0
   if (k.gauge) { if (att.s7g == null) att.s7g = k.gauge.start || 0; m += Math.min(100, att.s7g) * (k.gauge.per ?? .5); if (k.gauge.pride) m += (att.s7pride || 0) * (k.gauge.pride.dmg || 0); if (k.gauge.rage) m += (att.s7rage || 0) * (k.gauge.rage.dmg || 0) }
   if (k.takenStack) m += Math.min(k.takenStack.max || 40, (k.takenStack.per || 4) * (att.s7taken || 0))
   const tf = k.turnFirst; if (tf && A && (A.pveTurns || 0) >= (tf.from || 3) && att.s7tfT !== (A.pveTurns || 0)) m += tf.dmg || 0
@@ -310,7 +337,7 @@ function s7kDef(def, D, att, kind, baseDR = 0) {
   const kitDR = s7buf(def, 'dr') + (PE(def).s7k ? (s7team(def, D)?.dr || 0) + (k.vsPO && (att.card.cat || []).includes('Powerful Opponent') ? k.vsPO : 0) : 0)
   const rd = k.rot && D && (D.pveTurns || 0) % 3 === 2 ? k.rot : 0
   const sup = s7buf(def, 'taken') + (k.spWeak && kind === 'special' ? k.spWeak : 0)
-  const pr = (k.partner && D && D.team.some(g => g !== def && g.card.id === k.partner.id) ? k.partner.dr || 0 : 0) + (k.drRamp ? Math.min(k.drRamp.max || 40, (k.drRamp.per || 4) * (def.s7on || 0)) : 0)
+  const pr = (k.partner && D && D.team.some(g => g !== def && s7is(g, k.partner.id)) ? k.partner.dr || 0 : 0) + (k.drRamp ? Math.min(k.drRamp.max || 40, (k.drRamp.per || 4) * (def.s7on || 0)) : 0)
   const sp = s7sup(def, D, 'dr') + (k.gauge?.fullDr && (def.s7g || 0) >= 100 ? k.gauge.fullDr : 0) + (k.gauge?.dr ? Math.min(100, def.s7g || 0) * k.gauge.dr : 0) - (k.tire && (def.s7on || 0) > (k.tire.after || 6) ? k.tire.taken || 15 : 0)
   const X = def.card?.r === 'X'
   let tot = baseDR + kitDR + sp + bl + rd + pr + s7crew(def, D, 'dr') - sup
@@ -393,7 +420,7 @@ function s7kAfterHit(att, def, A, D, r, kind) {
       s7addBuff(def, { dmg: l.dmg || 0, taken: l.taken || 0, t: l.t || 2 }, l.name)
     }
   }
-  if (kd?.afterDodge && /DODG/.test(r.miss || '') && !def.ko) { const o = kd.afterDodge; def.s7dodgeBonus = o.dmg || 0; if (o.stack) def.s7dgStack = Math.min(o.stackMax || 30, (def.s7dgStack || 0) + o.stack); if (o.steal && A) A.ki = Math.max(0, (A.ki || 0) - o.steal); if (D && o.ki) s7capKi(def, D, 's7dk', o.kiCap || 1, o.ki); if (o.hit && !att.ko) { const x = Math.round(att.max * o.hit / 100); att.hp = Math.max(1, att.hp - x); def.dealt = (def.dealt || 0) + x; pasNote(def, (o.name || 'COUNTER') + ' · ' + x.toLocaleString()) } else pasNote(def, o.name || 'COUNTER READY') }
+  if (kd?.afterDodge && /DODG/.test(r.miss || '') && !def.ko) { const o = kd.afterDodge; def.s7dodgeBonus = o.dmg || 0; if (o.land) def.s7hits = (def.s7hits || 0) + 1; if (o.hitMax) { const tk = (A?.pveTurns || 0) + ':' + (D?.pveTurns || 0); if (def.s7ctT !== tk) { def.s7ctT = tk; def.s7ctN = 0 } } const ctOk = !o.hitMax || def.s7ctN++ < o.hitMax; if (o.stack) def.s7dgStack = Math.min(o.stackMax || 30, (def.s7dgStack || 0) + o.stack); if (o.steal && A) A.ki = Math.max(0, (A.ki || 0) - o.steal); if (D && o.ki) s7capKi(def, D, 's7dk', o.kiCap || 1, o.ki); if (o.hit && ctOk && !att.ko) { const x = Math.round(att.max * o.hit / 100); att.hp = Math.max(1, att.hp - x); def.dealt = (def.dealt || 0) + x; pasNote(def, (o.name || 'COUNTER') + ' · ' + x.toLocaleString()) } else pasNote(def, o.name || 'COUNTER READY') }
   if (def.ko && D && !def.s7koSeen) { def.s7koSeen = 1; const tc = PE(def).s7k?.torch; if (tc) { D.ki = Math.min(10, D.ki + (tc.ki || 0)); for (const g of D.team) if (g !== def && !g.ko) s7addBuff(g, { dmg: tc.dmg || 0, t: tc.t || 2 }); pasNote(def, tc.name) } for (const g of D.team) { const a = PE(g).s7k?.allyKO; if (a && g !== def && !g.ko && !g.s7akoDone) { g.s7akoDone = 1; D.ki = Math.min(10, D.ki + (a.ki || 0)); s7addBuff(g, { dmg: a.dmg || 0, t: a.t || 2 }, a.name) } } }
 }
 const pasNote = (f, extra) => {
@@ -544,6 +571,7 @@ function legacyHit(att, def, base, stat, pierce, A, D, kind, ranged = rangedHit(
   const pa = A ? passives(A) : {}, pd = D ? passives(D) : {}, ea = PE(att), ed = ea.antiKit || mod.sever ? {} : PE(def) // Toji: enemy defensive kit is cancelled
   const offensive = ['strike', 'blast', 'special', 'ult'].includes(kind)
   if (S7 && ea.s7k?.turnFirst && A && (A.pveTurns || 0) >= (ea.s7k.turnFirst.from || 3) && att.s7tfT !== (A.pveTurns || 0)) mod = { ...mod, noDodge: 1 }
+  if (S7 && offensive && (ea.s7k?.noDodge || A?.team.some(g => !g.ko && PE(g).s7k?.judge))) mod = { ...mod, noDodge: 1 } // Mastered Ultra Instinct / Belmod THE JUDGE
   if (S7 && att.s7dbl) mod = { ...mod, noDodge: 1, ignoreDR: 1 }
   if (S7 && kind === 'special' && ea.s7k?.spIgnoreDR) mod = { ...mod, ignoreDR: 1 } // Ultimate Gohan / Revived Zamasu
   if (S7 && kind === 'special' && ea.s7k) mod = { ...mod, noDodge: mod.noDodge || ea.s7k.spNoDodge || (ea.s7k.x10 && !att.s7x10Done && (att.s7hits || 0) >= (ea.s7k.x10.at || 10)), halfDR: ea.s7k.spHalfDR }
@@ -676,6 +704,7 @@ function legacyHit(att, def, base, stat, pierce, A, D, kind, ranged = rangedHit(
     if (def.firstNull > 0 && !ea.antiKit) { def.firstNull--; pasNote(def, 'NULLIFIED'); return { dmg: 0, crit: false, mu: 1, miss: 'NULLIFIED' } }
     if (kind === 'ult' && !ea.antiKit && !mod.noDodge && def.ultDodge > 0) { def.ultDodge--; pasNote(def, 'ERASED'); return { dmg: 0, crit: false, mu: 1, miss: 'ERASED' } }
     if (S7 && offensive && !mod.noDodge && def.s7dodgeNext > 0) { def.s7dodgeNext--; pasNote(def, 'DODGED'); return { dmg: 0, crit: false, mu: 1, miss: 'DODGED' } }
+    if (S7 && offensive && !mod.noDodge) { const ad = s7auto(def, A, D); if (ad) { pasNote(def, ad); return { dmg: 0, crit: false, mu: 1, miss: 'DODGED' } } }
     const s7dv = S7 ? Math.min(def.card?.r === 'X' || def.card?.myth ? 30 : 25, (ed.dodge || 0) + s7dg(def, D)) : (ed.dodge || 0) + (def.spdDodge || 0) // Seven Stars: dodge cap 25% (Supreme 30%)
     if (!mod.noDodge && s7dv && rnd(A || D) * 100 < s7dv) {
       if (D && ed.uiEnergy && def.uiEnergyTurn !== clock) {
@@ -1103,6 +1132,8 @@ function legacyHit(att, def, base, stat, pierce, A, D, kind, ranged = rangedHit(
       const ab = S7 && ed.s7k?.armband; if (ab && D) { const L = D.team.filter(g => g !== def && !g.ko), bd = L.filter(g => /BARDOCK/i.test(g.card.name || ''))
         if (bd.length) for (const g of bd) { s7addBuff(g, { dmg: ab.dmg, t: 99 }); healHP(g, g.max * ab.heal / 100); pasNote(def, (ab.name || 'ARMBAND') + ' · BARDOCK +' + ab.dmg + '% DMG') }
         else { let any = 0; for (const g of L) if ((g.card.cat || []).includes(ab.tag)) { any = 1; s7addBuff(g, { dmg: ab.crew, t: 99 }) } if (any) pasNote(def, (ab.name || 'ARMBAND') + ' · THE CREW +' + ab.crew + '% DMG') } }
+      // Evolved Vegeta: every ally who falls raises his damage for good
+      if (S7 && D) for (const g of D.team) { const ad = g !== def && !g.ko && PE(g).s7k?.allyDown; if (ad) { s7addBuff(g, { dmg: ad.dmg, t: 99 }); pasNote(g, (ad.name || 'PRIDE') + ' · +' + ad.dmg + '% DMG') } }
       // SHUGESH: every crew member who falls makes him angrier
       if (S7 && D && (def.card.cat || []).includes('Team Bardock')) for (const g of D.team) { const ck = g !== def && !g.ko && PE(g).s7k?.crewKO; if (ck) { s7addBuff(g, { dmg: ck.dmg, t: 99 }); healHP(g, g.max * ck.heal / 100); pasNote(g, (ck.name || 'FOR THE CREW') + ' · +' + ck.dmg + '% DMG') } }
       // Part 2 kits: allyKO (once per fight) - a teammate going down powers up whoever has it (Beast Gohan's BEAST AWAKENING)
@@ -2038,6 +2069,10 @@ function ultimate(B, who, choice) {
     if (sig === 'wreckingcharge') { H(d, base * 2.6, true); a.hp = Math.min(a.max, a.hp + Math.round(a.max * .1)); pasNote(a, 'WRECKING CHARGE'); return finish() } // Shugesh
     if (sig === 'holylight') { d.s7b = []; H(d, base * 2.6, true); pasNote(a, 'HOLY LIGHT GRENADE · BUFFS WIPED'); return finish() } // Revival Zamasu
     if (sig === 'holywrath') { H(d, base * 3.4, true, { noDodge: true, ignoreDR: true }); const nx = alive(foe).find(t => t !== d); if (nx) H(nx, base, true, { area: true }); pasNote(a, 'HOLY WRATH'); return finish() } // Revived Zamasu
+    if (sig === 'signkame') { H(d, base * 2.9, true, { noDodge: true }); pasNote(a, 'SIGN KAMEHAMEHA'); return finish() } // Goku UI -Sign-
+    if (sig === 'divinekame') { H(d, base * 3.8, true, { noDodge: true, ignoreDR: true }); pasNote(a, 'DIVINE KAMEHAMEHA'); return finish() } // Goku Mastered UI
+    if (sig === 'gammaburst') { const low = 1 + .5 * (1 - a.hp / a.max); H(d, base * 3 * low, true, { noDodge: true }); pasNote(a, 'GAMMA BURST FLASH' + (low > 1.25 ? ' · PRIDE' : '')); return finish() } // Vegeta SSB Evolved: up to x1.5 when hurt
+    if (sig === 'jesterhakai') { H(d, base * 2.2, true, { noDodge: true }); if (!d.ko) { d.s7b = (d.s7b || []).filter(b => !((b.dmg || 0) > 0 || (b.dr || 0) > 0 || (b.dodge || 0) > 0 || (b.taken || 0) < 0)); s7addBuff(d, { dmg: -25, t: 2 }) } foe.ki = Math.max(0, (foe.ki || 0) - 2); pasNote(a, "JESTER'S HAKAI · -2 KI"); return finish() } // Belmod
     if (sig === 'furiousrush') { H(d, base * 3.6, true, { noDodge: true }); pasNote(a, 'FURIOUS RUSH'); return finish() } // MYTHIC SSJ Goku (Namek)
     if (sig === 'spiritcannon') { // Bardock: Riot Javelin in base form, Final Spirit Cannon once transformed
       if (a.transformed) { H(d, base * 2.6, true, { noDodge: true }); pasNote(a, 'FINAL SPIRIT CANNON') } else { H(d, base * 1.8, true); pasNote(a, 'RIOT JAVELIN') } return finish() }
@@ -2412,6 +2447,7 @@ function switchFighter(B, who, index) {
   if (!S7 && side.rwNoSwitch > 0 && !act(side).ko) return null
   const standardTag = !side.turnPve && (side.seq.includes('special') || side.ultTurn === B.turn)
   setActive(side, index)
+  if (S7) s7entryFoe(B[who], who === 'you' ? B.ai : B.you) // Belmod's SHOWTIME lands the moment he steps in
   const entering = act(side), target = act(foe)
   const wingAssist = batchTag(side, leaving, entering, PE, healHP, pasNote)
   const fairyAssist = fairyTag(side, leaving, entering, PE, KI_MAX, pasNote)
@@ -3749,6 +3785,7 @@ export function startBattle(stage) {
   const B = { you: newSide(yours), ai: newSide(turnPve ? enemyTeam(stage).slice(0, 3) : enemyTeam(stage)), turn: 1, over: false, busy: false, noDeathNote: blocksDeathNote(stage), pvp: !!(stage.live || stage.pvp), deadZone: stage.mode === 'redzone' }
   if (turnPve) { installTurnSide(B.you, true); installTurnSide(B.ai, false, B.pvp ? 1.6 : 0); B.you.team.forEach((f, i) => { f.pveSourceIndex = stage.pveLineup[i] }); B.you.pveTurns = 1 }
   PASLOG = []
+  if (S7 && turnPve) { s7entryFoe(B.you, B.ai); s7entryFoe(B.ai, B.you) }
   if (stage.draft) {
     B.you.team.forEach((f, i) => { f.ko = stage.draft.hp[f.pveSourceIndex ?? i] === 0 })
     B.you.active = B.you.team.findIndex(f => !f.ko)
@@ -4577,7 +4614,7 @@ export function startBattle(stage) {
     else if (full) { const e = { ...(f.pe || {}) }; for (const x of ['dmg', 'dodge', 'dr', 'regen', 'teamHeal', 'spec', 'strikeBoost', 'exec', 'aoeBoost', 'crit', 'ultBoost']) if (typeof e[x] === 'number') e[x] = Math.round(e[x] * 1.5); f.pe = e
       f.card = { ...f.card, url: f.card.form.url, ver: f.card.form.name, mv: f.card.form.mv, fy: f.card.form.fy ?? f.card.fy, id: f.card.id + '_form', key: f.card.key + '#form', pas: f.card.pas ? { ...f.card.pas, e } : f.card.pas }; f.key = f.card.key }
     else f.aura = 1
-    const of = full && f.pe?.s7k?.onForm; if (of) { if (of.heal) f.hp = Math.min(f.max, f.hp + Math.round(f.max * of.heal / 100)); if (of.dmg || of.dr) s7addBuff(f, { dmg: of.dmg || 0, dr: of.dr || 0, t: of.t || 3 }); side.ki = Math.min(KI_MAX, side.ki + (of.ki || 0)); for (const g of side.team) if (!g.ko && (g.card.cat || []).some(c => (of.teamTags || []).includes(c))) s7addBuff(g, { dmg: of.teamDmg || 0, t: of.t || 2 }); pasNote(f, of.name) }
+    if (full) s7onForm(f, side)
     const name = full ? f.card.form.name : 'POWER UP'
     highlight(who, f.card.name + (full ? ' transformed into ' + name : ' powered up') + '.', 80)
     log(`${f.card.name} ${full ? 'transforms: ' + name : 'powers up'}!`)
@@ -5180,6 +5217,7 @@ export function startBattle(stage) {
   }
   function startTurn(s) {
     beginTurnSide(s)
+    if (S7) s7entryFoe(s, s === B.you ? B.ai : B.you)
     if (!S7) { const a0 = act(s), k0 = RWK(a0)
       if (s.rwTeamDrT > 0) s.rwTeamDrT--; if (s.rwNoSwitch > 0) s.rwNoSwitch--
       for (const f of s.team) if (f.rwHollowT > 0) f.rwHollowT--
