@@ -1,6 +1,8 @@
 // AUT sound design — all synthesized live with Web Audio (no files to download).
 // Layered tones + filtered noise through a shared reverb and a master compressor for a polished, "produced" sound.
 let A = null, OUT = null, VERB = null, DRY = null
+// phones: small speakers drop the bass and leave only the sharp ticks, so the music plays without hi-hats there
+const PHONE = (() => { try { return matchMedia('(pointer: coarse)').matches } catch { return false } })()
 let ON = true; try { ON = localStorage.getItem('aut-sfx') !== 'off' } catch { }
 
 function ctx() {
@@ -17,6 +19,8 @@ function ctx() {
   DRY = A.createGain(); DRY.gain.value = 1; DRY.connect(OUT)
   return A
 }
+// phones: go silent when the game is not on screen
+if (PHONE) document.addEventListener('visibilitychange', () => { if (!A) return; try { document.hidden ? A.suspend() : A.resume() } catch { } })
 const unlock = () => { const a = ctx(); if (a && a.state === 'suspended') a.resume() }
 for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, unlock, { capture: true, passive: true })
 
@@ -130,15 +134,17 @@ function mBus() { if (MG) return MG; MG = A.createGain(); MG.gain.value = 0; MG.
 function mTick() {
   const T = TRACKS[mTrack]; if (!T || !A) return
   const sp = 60 / T.bpm / 4, L = T.chords.length
+  // fell behind (lag / background tab): skip the missed notes instead of firing them all at once
+  if (mNext < A.currentTime - .02) { const miss = Math.ceil((A.currentTime + .05 - mNext) / sp); mStep += miss; mNext += miss * sp }
   while (mNext < A.currentTime + .25) {
     const s = mStep % 16, barAbs = Math.floor(mStep / 16), bar = barAbs % L, t = mNext, g = MG, V = T.vol, ch = T.chords[bar], sec = Math.floor(mStep / (16 * L)) % 4
     if (s === 0) pad(ch.map(n => n + 12), t, sp * 16, .005 * V, g, T.lp)
     if (T.gtr && T.gtr[s] && sec > 0) for (const n of [ch[0] - 12, ch[0] - 5, ch[0]]) tone('sawtooth', N(n), t, sp * 1.6, .016 * V, g, { lp: T.glp || 1800, q: 2, detune: n % 2 ? 8 : -8 })
     if (s % 2 === 0) tone('triangle', N(T.bass[bar] + (s % 8 === 6 ? 12 : 0)), t, sp * 1.8, .12 * V, g, { lp: 600 })
     if (T.arp && s % T.arp === 0 && sec !== 0) tone('square', N(ch[(s / T.arp) % 3] + 24), t, sp * .9, .006 * V, g, { lp: 3000 })
-    if (T.kick[s]) tone('sine', 120, t, .22, .34 * V, g, { to: 40, glide: .12 })
-    if (T.snare[s]) { noise(t, .14, .13 * V, g, { type: 'bandpass', f: 1900, q: .7 }); tone('triangle', 190, t, .08, .05 * V, g) }
-    if (s % 2 === 0 || T.hat > .8) noise(t, .03, (s % 4 === 2 ? .05 : .03) * T.hat * V, g, { type: 'highpass', f: 7500 })
+    if (T.kick[s]) tone('sine', 120, t, .22, .34 * V, g, { to: 40, glide: .12, a: PHONE ? .02 : .005 })
+    if (T.snare[s]) { noise(t, .14, (PHONE ? .05 : .13) * V, g, { type: 'bandpass', f: 1900, q: .7, a: PHONE ? .015 : .005 }); tone('triangle', 190, t, .08, .05 * V, g) }
+    if (!PHONE && (s % 2 === 0 || T.hat > .8)) noise(t, .03, (s % 4 === 2 ? .05 : .03) * T.hat * V, g, { type: 'highpass', f: 7500 })
     if (s === 0 && bar === 0) noise(t, 1.2, .05 * V, g, { type: 'highpass', f: 5000 })
     if (T.toms && T.toms[s]) tone('sine', 90 + (s % 4) * 18, t, .25, .24 * V, g, { to: 50, glide: .2 })
     if (T.fill && bar === L - 1 && s >= 12 && barAbs % 8 === 7) noise(t, .08, .1 * V, g, { type: 'bandpass', f: 1200 + s * 200, q: 1 })
@@ -150,7 +156,7 @@ export function music(track) {
   mTrack = track || mTrack
   if (!MUS || !mTrack || DUCK) { if (MG) MG.gain.setTargetAtTime(0, A.currentTime, .3); clearInterval(mTimer); mTimer = null; return }
   const a = ctx(); if (!a) return
-  if (a.state === 'suspended') a.resume()
+  if (a.state === 'suspended' && !(PHONE && document.hidden)) a.resume()
   mBus(); MG.gain.cancelScheduledValues(a.currentTime); MG.gain.setTargetAtTime(.0001, a.currentTime, .05)
   setTimeout(() => { mStep = 0; mNext = A.currentTime + .1; MG.gain.setTargetAtTime(.9 * MVOL, A.currentTime, .6) }, 250)
   if (!mTimer) mTimer = setInterval(mTick, 90)
@@ -173,6 +179,7 @@ const ANIME_LAYER = {
 export function sfx(name, ...args) {
   try { if (ON && A && ANIME_LAYER[name]) ANIME_LAYER[name](...args) } catch { }
   if (!ON) return 0
+  if (PHONE && document.hidden) return 0
   const a = ctx(); if (!a || !S[name]) return 0
   if (a.state === 'suspended') a.resume()
   try { return S[name](...args) || 0 } catch { return 0 }

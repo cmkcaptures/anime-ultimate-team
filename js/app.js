@@ -1,7 +1,7 @@
 import './art-focus.js?v=af13'
 import { showPatchNotes } from './patch-notes.js?v=s7pn7'
 import { GEAR_BASES, TIERS as GEAR_TIERS, SLOT_TIER, MAIN_LABEL, gearIcon, mainStats, subText, applyGear, gearReqOk, GEAR_REQ, S7_GEAR } from './gear.js?v=s7g7'
-import { radioButton } from './radio.js?v=qol1'
+import { radioButton } from './radio.js?v=qol2'
 import { cardStorm } from './pull-storm.js?v=nc1'
 import { homeLife } from './home-life.js?v=claude-home-1'
 import { gearFrameURL, GEAR_CLIP } from './gear-frame.js?v=claude-unique-1'
@@ -13,13 +13,13 @@ import { cardCounterPage } from './card-counter.js?v=counter-1'
 import { matchesCard, spendableCopies, keepReveal } from './qol.js?v=qol-1'
 import { formCard } from './transformations.js?v=nc1'
 import { createFX } from './fx2d.js?v=mobile-render'
-import { initBattle, battlePage, startBattle, tutorial, seenTutorial, synergy, beats, SYN, combosFor, DRAGONS, isDragon, leadHits, leaderInfo, teamAuras, auraHits, AURA_PCT, tagsOf, teamLinks, squadBond, multiverse, storyScene } from './battle.js?v=bx43'
+import { initBattle, battlePage, startBattle, tutorial, seenTutorial, synergy, beats, SYN, combosFor, DRAGONS, isDragon, leadHits, leaderInfo, teamAuras, auraHits, AURA_PCT, tagsOf, teamLinks, squadBond, multiverse, storyScene } from './battle.js?v=bx44'
 const ARCH_ICON = { Protagonist: '🔥', Rival: '⚡', Mentor: '📖', Sovereign: '👑', Monster: '👹', Blademaster: '⚔️', Tactician: '🧠', Berserker: '💥', Guardian: '🛡️', Heroine: '🌸', Speedster: '💨' }
 const auraTag = t => t.startsWith('ARCH:') ? (ARCH_ICON[t.slice(5)] || '') + ' ' + t.slice(5) : t.startsWith('S:') ? ANAME(t.slice(2)) : t
 import * as ACC from './account.js?v=s7acc2bbb'
 import { installS7 } from './seven-stars.js?v=s7d108'
 import { introDue, playIntro } from './intro.js?v=intro13'
-import { sfx, sfxOn, music, musicOn, setVolume } from './sfx.js?v=qol1'
+import { sfx, sfxOn, music, musicOn, setVolume } from './sfx.js?v=qol2'
 // ANIME ULTIMATE TEAM — app shell + pages
 import { TIER, ORDER, ANIME, TYPE, RB, getArt, drawCard, thumbURL, fontsReady, fitFont, DISP, RARITY_MARK, loadImg, gradeOf, GRADE_COL } from './cardkit.js?v=s7b8bbf'
 

@@ -21,7 +21,7 @@ import { fitWarPreset, warCardAllowed, warLineupError, warScore, WAR_REWARD, WAR
 // AUT Battle — turn-based hybrid of DB Legends (Arts cards, Energy, Ultimates, switching) and TCG Pocket (turns, energy, bench).
 // PvE: choose three fighters, one active, one action per turn. Legacy live PvP uses its synchronized six-card rules.
 import { TIER, TYPE, thumbURL } from './cardkit.js?v=s7b8bbf'
-import { sfx, sfxOn, music } from './sfx.js?v=qol1'
+import { sfx, sfxOn, music } from './sfx.js?v=qol2'
 import { createFX } from './fx2d.js?v=mobile-render'
 import { nextTransformation, enterTransformation, advanceFormTurn } from './transformations.js?v=nc1'
 
