@@ -3348,5 +3348,5 @@ body.s7 .insp .ik-ult em { color: #ffb05a }
 .p2-cine canvas { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 0 }
 .s7-pull2.film .p2-skip { z-index: 61; opacity: 1 }
 .s7-pull2.film .p2-orbs, .s7-pull2.film .p2-pillar { animation: none; visibility: hidden }
-html.s7-film body > *:not(.s7-pull2) { visibility: hidden !important }
-html.s7-film body > *:not(.s7-pull2) * { visibility: hidden !important; animation-play-state: paused !important } /* nothing behind the film needs drawing */
+html.s7-film body > *:not(.s7-pull2):not(.sc-unit) { visibility: hidden !important }
+html.s7-film body > *:not(.s7-pull2):not(.sc-unit) * { visibility: hidden !important; animation-play-state: paused !important } /* nothing behind the film needs drawing */

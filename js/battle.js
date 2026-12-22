@@ -2,6 +2,7 @@ import { S7, isTurnPve, installTurnSide, canTurnSwitch, turnSwitchLeaving, begin
 import { batchTax, batchDefense, batchTag, batchSpecial, batchUltimate, rewriteLethalHit, batchSupportSpecial } from './first-batch.js?v=balance-pass-1'
 import { chroniclePage } from './chronicle-ui.js?v=s7ch3c'
 import { superCut, hasSuper } from './super-fx.js?v=s7sig29'
+import { playScene } from './summon-fx.js?v=3'
 import { ultraCut, victoryPose, teamCut } from './ult-fx.js?v=claude-ta-2'
 import { CRUCIBLE_STAGES, CRUCIBLE_ITEMS, crucibleReward, crucibleRewardText } from './crucible.js?v=claude-gshard'
 import { newGenBalance, newGenIntent, newGenFailed, newGenWarning } from './new-gen-zones.js?v=top1'
@@ -5560,7 +5561,18 @@ function supremeCine(ov, c, mode, next) {
 // Per-Supreme pre-scenes. Super Vegito: Goku and Vegeta charge in from both sides, the Potara flash, then the reveal.
 // On victory: one Spirit Sword slash wipes the screen before the outro.
 const SUP_PRE = { nx_goku_ssj_namek_my: { a: 'atg/R_nx_krillin.webp', b: 'atg/L_nx_frieza_final.webp', l1: 'KRILLIN...', l2: 'FRIEZAAA!!!', col: '#ffd23a', col2: '#3ff0e0' }, nx_vegito_super: { a: 'atg/L_nx_goku_ssj.webp', b: 'atg/L_nx_vegeta_ssj.webp', l1: 'TWO RIVALS', l2: 'ONE WARRIOR', col: '#ffd23f', col2: '#4fb8ff' } }
+// Story intros drawn by summon-fx.js: they play before the leader reveal. Tap to skip; if the graphics can't start, straight to the reveal.
+const UNIT_SCENE = { nx_vegeta_ssbe_my: 'promise' }
+function unitScene(name, next) {
+  const G = (k, d) => { try { return localStorage.getItem(k) ?? d } catch { return d } }
+  if (G('s7-motion', 'full') === 'reduced') return next()
+  const o = document.createElement('div'); o.className = 'sc-unit'; o.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#000;cursor:pointer;transition:opacity .35s'
+  o.innerHTML = '<style>.sc-unit canvas{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0}</style>'; document.body.append(o)
+  const p = playScene(o, name, { vol: G('aut-sfx', '') === 'off' ? 0 : +G('s7-vol', 100) / 100, weak: document.documentElement.classList.contains('perf-lite'), still: G('s7-shake', 'on') === 'off', onScene: () => H.add('s7-film') }), H = document.documentElement.classList
+  setTimeout(() => { o.onclick = () => p.skip() }, 500); p.done.then(() => { H.remove('s7-film'); next(); o.style.opacity = 0; o.style.pointerEvents = 'none'; setTimeout(() => o.remove(), 400) })
+}
 function supPre(c, mode, next) {
+  if (mode === 'intro' && UNIT_SCENE[c.id]) return unitScene(UNIT_SCENE[c.id], next)
   const P = SUP_PRE[c.id]; if (!P) return next()
   const o = document.createElement('div'); o.className = 'sp-pre ' + mode; o.style.cssText = `--c1:${P.col};--c2:${P.col2}`
   o.innerHTML = mode === 'win'

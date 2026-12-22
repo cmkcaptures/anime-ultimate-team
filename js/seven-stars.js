@@ -4,7 +4,7 @@ import { thumbURL } from './cardkit.js?v=s7b8bbf'
 import { GEAR_BASES, TIERS as GEAR_TIERS, gearIcon } from './gear.js?v=s7g7'
 import { gearFrameURL, GEAR_CLIP } from './gear-frame.js?v=claude-unique-1'
 import { playTrailer } from './trailer-p2.js?v=t2'
-import { playSummon, planSummon, engine as sumEngine, SCENE_NAMES } from './summon-fx.js?v=2'
+import { playSummon, planSummon, engine as sumEngine, SCENE_NAMES } from './summon-fx.js?v=3'
 import { playTrailer as playTrailerA } from './trailer-anni1.js?v=a3'
 import { playTrailer as playTrailer3 } from './trailer-p3.js?v=t1'
 import { topPage, topLive } from './top-mode.js?v=tp3'
@@ -1278,7 +1278,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms))
 // cinematic summons (summon-fx.js): off with FX OFF, reduced motion or quick summons, which keep the simple Dragon Ball version
 const cineOn = () => fxPref() !== 'off' && PREF('s7-motion', 'full') !== 'reduced' && PREF('s7-quicksum', 'off') !== 'on'
 let WARMED = false
-function warmSummons() { if (WARMED || !cineOn()) return; WARMED = true; setTimeout(() => { try { sumEngine()?.warm(SCENE_NAMES) } catch { } }, 900) } // scenes compile in the background while the banner is on screen
+function warmSummons() { if (WARMED || !cineOn()) return; WARMED = true; setTimeout(() => { try { sumEngine()?.warm(['promise', ...SCENE_NAMES]) } catch { } }, 900) } // scenes compile in the background while the banner is on screen
 if (window.AUT_NEXT) setTimeout(() => { try { warmSummons() } catch { } }, 5000)
 function reveal(res, b, n) {
   const cine = cineOn(), plan = cine ? planSummon(res.map(x => ({ r: x.c.r, myth: !!x.c.myth, isNew: x.isNew }))) : null
