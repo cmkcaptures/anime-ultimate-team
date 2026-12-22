@@ -3327,3 +3327,14 @@ body.s7 .insp .ik-ult em { color: #ffb05a }
   animation: mythTw 1.2s ease-in-out infinite alternate }
 .sc4.myth .sc4-stamp b { background: linear-gradient(90deg, #e9fffd, #3ff0e0, #ffd23a, #fff, #3ff0e0) !important; background-size: 300% 100% !important; -webkit-background-clip: text !important; background-clip: text !important; color: transparent !important; animation: myShine 2.2s linear infinite !important; filter: drop-shadow(0 0 2vh #3ff0e0) }
 .sc4.myth .sc4-plate small { color: #6ff7ea !important }
+/* PC team screen: old .sq-* styles were leaking into the lit boxes (leader text spill, blue synergy block, wrapped BATTLE arrow, cut gear slots) */
+@media (min-width: 601px) {
+  html body.s7 #pages .lt7 .sq-lead { align-items: flex-start !important; text-align: left !important; transform: none !important; clip-path: none !important; margin: 0 !important; min-width: 0 !important; overflow: hidden !important }
+  html body.s7 #pages .lt7 .sq-lead .big { width: 100%; max-width: 100% !important; font-size: 16px !important; line-height: 1.15 !important; white-space: normal !important; transform: none !important; display: -webkit-box !important; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden !important; text-align: left !important }
+  html body.s7 #pages .lt7 .lt-syn .sq-syn { all: unset !important; display: flex !important; flex-direction: column !important; gap: 3px !important; width: 100% !important; cursor: pointer !important; position: relative !important; z-index: 4 !important }
+  html body.s7 #pages .lt7 .lt-syn .sq-syn::before, html body.s7 #pages .lt7 .lt-syn .sq-syn::after { display: none !important }
+  html body.s7 #pages .lt7 .lt-syn .sq-syn > i { display: none !important }
+  html body.s7 #pages .lt7 .lt-go { flex-direction: row !important; white-space: nowrap !important }
+  html body.s7 #pages .lt7 .lt-bt { flex-wrap: wrap !important; gap: 6px !important }
+}
+@media (min-width: 601px) { html body.s7 #pages .lt7 .lt-det { overflow: hidden auto !important; scrollbar-width: none } html body.s7 #pages .lt7 .lt-det::-webkit-scrollbar { display: none } }
