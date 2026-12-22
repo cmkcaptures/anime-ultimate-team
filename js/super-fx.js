@@ -1352,6 +1352,71 @@ export const SIG = {
       if (fire > 0) { const len = (W + 80 - ox) * fire; E.beam(ox, oy, len, H * .5, t, a * (1 - imp * .6), [[2, RD, .35], [1.2, BL, .7], [.45, WH, 1]])
         E.text('KAMEHAMEHA!!', W * .5, H * .16, 138 * ease.back(seg(p, .46, .54)), WH, a * (1 - seg(p, .9, .94)), -.05) }
       if (imp > 0) { const ie = ease.out(imp); E.orb(tx, ty, H * (.12 + .7 * ie), BL, a * .55); E.orb(tx, ty, H * (.05 + .3 * ie), WH, a); E.ring(tx, ty, H * 1.2 * ie, 20, RD, 10, (1 - ie) * a); E.rays(tx, ty, BL, a * .7 * (1 - imp * .5), t, 90) } } },
+  nx_tora: { col: '#4fd8ff', long: 1, clearTitle: true, quote: '"For Bardock. For all of us."',
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // Tora: his white armband unravels into a spiral of light, it turns red, then a storm of blue shots and one huge blast wrapped in the ribbon
+      const g = E.g, BL = [70, 200, 255], WH = [255, 255, 255], RD = [255, 50, 60], ox = cx + H * .14, oy = cy - H * .04
+      const pw = ease.out(seg(p, 0, .4)), vol = seg(p, .34, .56), fire = ease.out(seg(p, .56, .78)), imp = seg(p, .78, 1), red = seg(p, .3, .5)
+      const RB = [255, 255 - 205 * red, 255 - 195 * red]
+      const ribbon = (x0, y0, len, amp, al, w) => { g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; for (const [m, c, k] of [[1, RB, .55], [.35, WH, .9]]) { g.strokeStyle = rgba(c, al * k); g.lineWidth = w * m; g.beginPath(); for (let i = 0; i <= 40; i++) { const u = i / 40, x = x0 + len * u, y = y0 + Math.sin(u * 11 - t * .012) * amp * (.3 + u); i ? g.lineTo(x, y) : g.moveTo(x, y) } g.stroke() } g.restore() }
+      if (p < .56) { E.aura(cx, cy, H * (.3 + .1 * pw), H * (.85 + .1 * pw), BL, t * 1.1, a * pw)
+        g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = rgba(RB, a * pw); g.lineWidth = H * .016; g.beginPath(); for (let i = 0; i <= 60; i++) { const u = i / 60, an = u * 15 + t * .006, r = H * (.12 + .2 * u) * pw; const x = cx + Math.cos(an) * r, y = cy + H * .32 - u * H * .75 * pw + Math.sin(an) * r * .3; i ? g.lineTo(x, y) : g.moveTo(x, y) } g.stroke(); g.restore()
+        for (let i = 0; i < 3; i++) E.add({ x: cx + (R() - .5) * H * .5, y: cy + H * .35, vx: (R() - .5) * 2, vy: -10 - R() * 8, s: 2.2, d: .03, c: R() < .3 ? RB : BL })
+        E.text("BARDOCK'S RIGHT HAND", W * .5, H * .225, 88 * ease.back(seg(p, .04, .12)), BL, a * (1 - seg(p, .32, .38)), -.04) }
+      if (vol > 0 && vol < 1) for (let i = 0; i < 10; i++) { const q = vol * 2.2 - i * .12; if (q <= 0 || q > 1) continue; const e = ease.inout(q), ar = Math.sin(q * Math.PI) * H * (.1 + (i % 5) * .07) * (i % 2 ? 1 : -1), x = ox + (tx - ox) * e, y = oy + (ty - oy) * e + ar
+        E.orb(x, y, H * .04, BL, a); E.orb(x, y, H * .015, WH, a); if (q > .93) E.ring(tx + (R() - .5) * H * .3, ty + (R() - .5) * H * .4, H * .03, 12, BL, 5, a * .8) }
+      if (fire > 0) { const len = (W + 80 - ox) * fire; E.beam(ox, oy, len, H * .5, t, a * (1 - imp * .6), [[1.8, [30, 90, 220], .35], [1.1, BL, .7], [.45, WH, 1]]); ribbon(ox, oy, len, H * .16, a * (1 - imp * .7), H * .022)
+        E.text('ELITE FINISHER!!', W * .5, H * .225, 126 * ease.back(seg(p, .56, .64)), WH, a * (1 - seg(p, .9, .94)), -.05) }
+      if (imp > 0) { const ie = ease.out(imp); E.orb(tx, ty, H * (.12 + .7 * ie), BL, a * .5); E.orb(tx, ty, H * (.05 + .3 * ie), WH, a); E.ring(tx, ty, H * 1.2 * ie, 20, RD, 9, (1 - ie) * a); E.rays(tx, ty, BL, a * .7 * (1 - imp * .5), t, 90)
+        for (let i = 0; i < 4; i++) E.add({ k: 'petal', x: tx + (R() - .5) * H * .3, y: ty, vx: (R() - .5) * 14, vy: -R() * 10, g: .2, s: 7 + R() * 7, vr: .2, d: .015, c: R() < .6 ? RD : WH }) } } },
+  nx_fasha: { col: '#ff4a9a', long: 1, clearTitle: true, quote: '"Try to keep up, boys."',
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // Fasha: green scouter locks on, she vanishes into pink afterimages round the target, firing from every side, then every shot detonates at once
+      const g = E.g, PK = [255, 70, 160], YL = [255, 225, 90], GN = [70, 255, 170], WH = [255, 255, 255]
+      const pw = ease.out(seg(p, 0, .3)), lock = ease.out(seg(p, .1, .32)), bar = seg(p, .34, .74), imp = seg(p, .74, 1)
+      if (p < .4) { E.aura(cx, cy, H * (.28 + .08 * pw), H * (.8 + .08 * pw), PK, t * 1.2, a * pw); E.text('TARGET LOCKED', W * .5, H * .225, 92 * ease.back(seg(p, .1, .18)), GN, a * (1 - seg(p, .3, .36)), -.03) }
+      if (lock > 0 && imp < .05) { const r = H * (.55 - .33 * lock); g.save(); g.translate(tx, ty); g.rotate(t * .0012); g.globalCompositeOperation = 'lighter'; g.strokeStyle = rgba(GN, a * .8 * lock); g.lineWidth = H * .006
+        for (let k = 0; k < 4; k++) { g.beginPath(); g.arc(0, 0, r, k * 1.571 + .25, k * 1.571 + 1.32); g.stroke(); g.beginPath(); g.moveTo(Math.cos(k * 1.571) * r * .75, Math.sin(k * 1.571) * r * .75); g.lineTo(Math.cos(k * 1.571) * r * 1.2, Math.sin(k * 1.571) * r * 1.2); g.stroke() } g.restore() }
+      if (bar > 0 && bar < 1) { for (let i = 0; i < 18; i++) { const q = bar * 19 - i; if (q <= 0 || q > 3) continue; const an = i * 2.4, r = H * .5, x0 = tx + Math.cos(an) * r * 1.15, y0 = ty + Math.sin(an) * r * .75
+          E.orb(x0, y0, H * .09 * (1 - q / 3), PK, a * (1 - q / 3) * .8)
+          const f = Math.min(1, q / 1.2), x = x0 + (tx - x0) * f, y = y0 + (ty - y0) * f; g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; g.strokeStyle = rgba(PK, a * (1 - q / 3)); g.lineWidth = H * .016; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x, y); g.stroke(); g.restore()
+          if (f < 1) { E.orb(x, y, H * .035, YL, a); E.orb(x, y, H * .014, WH, a) } else for (let k = 0; k < 2; k++) E.add({ x: tx, y: ty, vx: (R() - .5) * 26, vy: (R() - .5) * 26, s: 2.4, d: .04, c: R() < .5 ? YL : PK }) }
+        E.text('SCARLET BARRAGE', W * .5, H * .225, 116 * ease.back(seg(p, .36, .44)), WH, a * (1 - seg(p, .68, .73)), -.05) }
+      if (imp > 0) { const ie = ease.out(imp); for (let k = 0; k < 6; k++) { const an = k * 1.047 + .4, d = H * .32 * ie, z = seg(imp, k * .04, .5 + k * .04); E.orb(tx + Math.cos(an) * d, ty + Math.sin(an) * d * .8, H * .16 * Math.sin(Math.PI * z), k % 2 ? YL : PK, a * (1 - z * .5)) }
+        E.orb(tx, ty, H * (.1 + .55 * ie), PK, a * .55); E.orb(tx, ty, H * (.05 + .25 * ie), WH, a); E.ring(tx, ty, H * 1.2 * ie, 22, YL, 10, (1 - ie) * a); E.rays(tx, ty, PK, a * .7 * (1 - imp * .5), t, 90)
+        E.text('TOO EASY', W * .5, H * .225, 130 * ease.back(seg(p, .78, .86)), YL, a * (1 - seg(p, .93, .97)), -.05) } } },
+  nx_borgos: { col: '#3ad88a', long: 1, clearTitle: true, quote: '"..."',
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // Borgos: no words. The ground sinks under him, he leaps, both fists come down, and slabs of rock race along the ground and erupt under the target
+      const g = E.g, GR = [70, 230, 150], BL = [70, 150, 255], WH = [255, 255, 255], gy = H * .76
+      const pw = ease.out(seg(p, 0, .34)), up = ease.out(seg(p, .34, .46)), dn = seg(p, .46, .52), run = ease.inout(seg(p, .52, .74)), imp = seg(p, .74, 1)
+      if (p < .36) { E.aura(cx, cy, H * (.38 + .12 * pw), H * (.9 + .1 * pw), GR, t * .6, a * pw); E.ring(cx, gy, H * .5 * pw, 5, GR, 4, a * .4)
+        for (let i = 0; i < 2; i++) E.add({ k: 'rock', x: cx + (R() - .5) * H * .9, y: gy, vy: -2 - R() * 3, vx: 0, f: 1, vr: .03, s: 5 + R() * 10, d: .012, c: GR })
+        E.text('. . .', W * .5, H * .225, 150 * ease.back(seg(p, .06, .16)), WH, a * (1 - seg(p, .3, .35)), 0) }
+      if (up > 0 && dn < 1) { const y = cy - H * .5 * up + (gy - cy + H * .5) * dn * dn; E.orb(cx + H * .1, y, H * .16, GR, a * .7); E.orb(cx + H * .1, y, H * .07, WH, a); g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = rgba(GR, a * .5); g.lineWidth = H * .09; g.beginPath(); g.moveTo(cx + H * .1, dn > 0 ? cy - H * .5 : cy); g.lineTo(cx + H * .1, y); g.stroke(); g.restore() }
+      const slab = (x, h, al, tilt) => { g.save(); g.globalCompositeOperation = 'source-over'; g.translate(x, gy + H * .04); g.rotate(tilt); g.fillStyle = `rgba(46,40,58,${al})`; g.strokeStyle = rgba(GR, al); g.lineWidth = 2.5; g.beginPath(); g.moveTo(-H * .055, 0); g.lineTo(-H * .035, -h * .8); g.lineTo(H * .008, -h); g.lineTo(H * .045, -h * .7); g.lineTo(H * .06, 0); g.closePath(); g.fill(); g.stroke(); g.restore() }
+      if (run > 0) { const n = 9; for (let i = 0; i < n; i++) { const u = i / (n - 1), k = cl((run * 1.15 - u) * 6); if (k > 0) slab(cx + H * .12 + (tx - cx - H * .12) * u, H * (.1 + .16 * u) * ease.back(k), a * (1 - imp), (i % 2 ? .14 : -.12)) }
+        if (run < 1) { const x = cx + H * .12 + (tx - cx - H * .12) * run; E.orb(x, gy, H * .1, GR, a); for (let i = 0; i < 3; i++) E.add({ k: 'rock', x, y: gy, vx: (R() - .5) * 12, vy: -8 - R() * 10, g: .5, vr: .1, s: 4 + R() * 8, d: .02, c: GR }) } }
+      if (imp > 0) { const ie = ease.out(imp); for (let i = -2; i <= 2; i++) slab(tx + i * H * .11, H * (.75 - Math.abs(i) * .15) * ease.back(cl(imp * 5)), a * (1 - seg(imp, .6, 1)), i * .16)
+        E.orb(tx, ty, H * (.1 + .5 * ie), GR, a * .5); E.orb(tx, ty + H * .1, H * (.05 + .22 * ie), WH, a * (1 - imp * .5)); E.ring(tx, gy, H * 1.4 * ie, 26, BL, 12, (1 - ie) * a); E.rays(tx, ty, GR, a * .6 * (1 - imp * .5), t, 80)
+        E.text('GROUND BREAKER', W * .5, H * .225, 122 * ease.back(seg(p, .74, .82)), WH, a * (1 - seg(p, .92, .96)), -.05) } } },
+  nx_shugesh: { col: '#ff5a3c', long: 1, clearTitle: true, quote: '"Ha! Dinner can wait. MY TURN!"',
+    draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // Shugesh: stamps like a bull, charges as a red wrecking ball, bounces through the target three times, then a giant fist of energy finishes it
+      const g = E.g, RD = [255, 80, 50], OR = [255, 170, 60], TL = [60, 200, 180], WH = [255, 255, 255], gy = H * .76
+      const pw = ease.out(seg(p, 0, .3)), ch = seg(p, .3, .7), fist = ease.inout(seg(p, .7, .8)), imp = seg(p, .8, 1)
+      if (p < .32) { E.aura(cx, cy, H * (.36 + .1 * pw), H * (.85 + .1 * pw), RD, t * 1.3, a * pw); E.aura(cx, cy, H * .22, H * .6, TL, t, a * pw * .6)
+        if (Math.sin(t * .02) > .6) { E.ring(cx, gy, H * .05, 14, OR, 6, a * .7); for (let i = 0; i < 3; i++) E.add({ k: 'smoke', x: cx - H * .1, y: gy, vx: -4 - R() * 6, vy: -R() * 2, s: 18 + R() * 16, d: .03 }) }
+        E.text('MY TURN!', W * .5, H * .225, 128 * ease.back(seg(p, .05, .13)), OR, a * (1 - seg(p, .25, .31)), -.05) }
+      if (ch > 0 && ch < 1) { const pts = [[cx, cy], [tx + H * .5, ty - H * .22], [tx - H * .48, ty + H * .16], [tx + H * .5, ty + H * .2]], k = Math.min(2.999, ch * 3), i = Math.floor(k), u = ease.inout(k - i), A0 = pts[i], B0 = pts[i + 1], x = A0[0] + (B0[0] - A0[0]) * u, y = A0[1] + (B0[1] - A0[1]) * u
+        g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; for (const [w, c, al] of [[.17, RD, .35], [.09, OR, .6], [.03, WH, .9]]) { g.strokeStyle = rgba(c, a * al); g.lineWidth = H * w; g.beginPath(); g.moveTo(A0[0] + (x - A0[0]) * .35, A0[1] + (y - A0[1]) * .35); g.lineTo(x, y); g.stroke() } g.restore()
+        E.orb(x, y, H * .13, RD, a); E.orb(x, y, H * .06, WH, a)
+        if (Math.abs(x - tx) < H * .12) { E.ring(tx, ty, H * .08, 20, OR, 9, a); for (let q = 0; q < 6; q++) E.add({ x: tx, y: ty, vx: (R() - .5) * 34, vy: (R() - .5) * 34, s: 3, d: .035, c: R() < .5 ? OR : WH }) }
+        E.text(['ONE!', 'TWO!', 'THREE!'][i], W * .5, H * .225, 120, WH, a * (1 - Math.abs(u - .5)), -.06 + i * .06) }
+      if (fist > 0) { const x = cx + (tx - cx) * fist, s = H * (.1 + .12 * fist), al = a * (1 - seg(imp, .1, .5)) // the last charge: a blazing comet with bow shocks tearing off the front
+        g.save(); g.globalCompositeOperation = 'lighter'; const tr = g.createLinearGradient(cx, 0, x, 0); tr.addColorStop(0, rgba(RD, 0)); tr.addColorStop(.7, rgba(RD, al * .55)); tr.addColorStop(1, rgba(OR, al)); g.fillStyle = tr
+        g.beginPath(); g.moveTo(cx, ty); g.quadraticCurveTo((cx + x) / 2, ty - s * 1.3, x, ty - s); g.arc(x, ty, s, -1.571, 1.571); g.quadraticCurveTo((cx + x) / 2, ty + s * 1.3, cx, ty); g.fill()
+        g.lineCap = 'round'; for (let k = 0; k < 9; k++) { const y = ty + (k - 4) * s * .24, l = (.35 + R() * .6) * (x - cx); g.strokeStyle = rgba(k % 3 ? OR : WH, al * .7); g.lineWidth = H * (.003 + R() * .004); g.beginPath(); g.moveTo(x - l, y); g.lineTo(x + s * .3, y); g.stroke() }
+        for (let k = 0; k < 3; k++) { g.strokeStyle = rgba(k ? OR : WH, al * (1 - k * .28)); g.lineWidth = H * (.02 - k * .005); g.beginPath(); g.arc(x - s * .25, ty, s * (1.25 + k * .3), -1.05 + k * .12, 1.05 - k * .12); g.stroke() } g.restore()
+        E.orb(x, ty, s * .75, OR, al); E.orb(x, ty, s * .35, WH, al); for (let k = 0; k < 4; k++) E.add({ x, y: ty + (R() - .5) * s * 2, vx: -16 - R() * 18, vy: (R() - .5) * 8, s: 2.6, d: .035, c: R() < .4 ? WH : OR }) }
+      if (imp > 0) { const ie = ease.out(imp); E.orb(tx, ty, H * (.12 + .65 * ie), RD, a * .5); E.orb(tx, ty, H * (.05 + .3 * ie), WH, a * (1 - imp * .4)); E.ring(tx, ty, H * 1.3 * ie, 24, OR, 12, (1 - ie) * a); E.rays(tx, ty, OR, a * .7 * (1 - imp * .5), t, 90)
+        E.text('WRECKING CHARGE!!', W * .5, H * .225, 116 * ease.back(seg(p, .8, .87)), WH, a * (1 - seg(p, .94, .98)), -.05) } } },
   nx_krillin_es: { col: '#ffb43a', long: 1, clearTitle: true, quote: '"Everybody get behind me! DESTRUCTO DISC!"',
     draw(E, t, p, a, C, { cx, cy, tx, ty, W, H }) { // Krillin: arm raised, a spinning yellow disc grows overhead, then three discs slice across the target
       const g = E.g, YL = [255, 220, 60], OR = [255, 150, 40], WH = [255, 255, 255], ox = cx + H * .02, oy = cy - H * .38

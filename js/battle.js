@@ -1,7 +1,7 @@
 import { S7, isTurnPve, installTurnSide, canTurnSwitch, turnSwitchLeaving, beginTurnSide, damageTurnGauge, fixedTurnHand, s7PlayedCard, preserveRunHp, baselineTurnEnemies, choosePveLineup } from './pve-turns.js?v=ki13xh'
 import { batchTax, batchDefense, batchTag, batchSpecial, batchUltimate, rewriteLethalHit, batchSupportSpecial } from './first-batch.js?v=balance-pass-1'
 import { chroniclePage } from './chronicle-ui.js?v=s7ch3c'
-import { superCut, hasSuper } from './super-fx.js?v=s7sig26'
+import { superCut, hasSuper } from './super-fx.js?v=s7sig27'
 import { ultraCut, victoryPose, teamCut } from './ult-fx.js?v=claude-ta-2'
 import { CRUCIBLE_STAGES, CRUCIBLE_ITEMS, crucibleReward, crucibleRewardText } from './crucible.js?v=claude-gshard'
 import { newGenBalance, newGenIntent, newGenFailed, newGenWarning } from './new-gen-zones.js?v=top1'
@@ -81,7 +81,7 @@ export const leadHits = (lead, c) => !!(lead && c && lead.cats.some(k => k === c
 const ROLE_TAG = { FIGHTER: 'Fighters', TANK: 'Tanks', SHOOTER: 'Shooters', ASSASSIN: 'Assassins', SUPPORT: 'Supports' }
 // Seven Stars categories (tags). Cards list theirs in card.cat; Leader Skill = card.lead (Dokkan-style),
 // Z Ability = card.aura (Legends-style: buffs allies with that tag, scaled by the card's diamonds).
-export const S7_CATS = ['Saiyans', 'Hybrid Saiyans', 'Earthlings', 'Majin', 'Gods', 'Namekians', 'Movie Bosses', 'Androids', 'Future Fighters', 'Daima', 'Dragon Ball', 'Fused Fighters', 'Kids', 'Regeneration', 'Son Family', 'Vegeta Family', 'Universe Reps', 'GT', 'Girls', 'Frieza Force', 'Movie Made', 'Powerful Opponent', 'Frost Demons', 'Movie Heroes']
+export const S7_CATS = ['Saiyans', 'Hybrid Saiyans', 'Earthlings', 'Majin', 'Gods', 'Namekians', 'Movie Bosses', 'Androids', 'Future Fighters', 'Daima', 'Dragon Ball', 'Fused Fighters', 'Kids', 'Regeneration', 'Son Family', 'Vegeta Family', 'Universe Reps', 'GT', 'Girls', 'Frieza Force', 'Movie Made', 'Powerful Opponent', 'Frost Demons', 'Movie Heroes', 'Team Bardock']
 export const AURA_PCT = (typeof window !== 'undefined' && !!window.AUT_NEXT) ? { 3: 6, 4: 8, 5: 10, 6: 12, 7: 15 } : { 3: 3, 4: 4, 5: 5, 6: 7, 7: 10 }, AURA_CAP = (typeof window !== 'undefined' && !!window.AUT_NEXT) ? 60 : 40
 export const tagsOf = c => ['S:' + c.anime, c.faction, ...(c.cat || []), ...(c.arch || []), ROLE_TAG[c.role] || 'Fighters']
 export const auraHits = (src, c) => !!(src && c && src.aura && src.aura.some(t => tagsOf(c).includes(t)))
@@ -278,12 +278,15 @@ function s7team(f, side) {
   if (f.s7teamOk === undefined) f.s7teamOk = side.team.filter(g => g !== f && (g.card.cat || []).some(c => t.tags.includes(c))).length >= (t.n || 2)
   return f.s7teamOk ? t : (t.miss || null) // miss = penalty outside the right team (Daima SSJ3s)
 }
+// THE CREW (Team Bardock): a bonus for every OTHER fighter in the lineup who carries the tag
+function s7crew(f, side, key) { const c = PE(f).s7k?.crew; if (!c || !side) return 0; if (f.s7crewN === undefined) f.s7crewN = side.team.filter(g => g !== f && (g.card.cat || []).includes(c.tag)).length; return f.s7crewN * (c[key] || 0) }
 function s7addBuff(f, x, note) { (f.s7b = f.s7b || []).push(x); if (note) pasNote(f, note) }
 // Support kits: a living Support on your team (active or on the bench) lifts the other fighters that share its tags
 function s7sup(f, side, key) { if (!side) return 0; let n = 0; for (const g of side.team) { if (g === f || g.ko) continue; const u = PE(g).s7k?.support; if (u && u[key] && (!u.tags || (f.card.cat || []).some(c => u.tags.includes(c)))) { n += u[key]; if (u.plus?.[key] && (f.card.cat || []).some(c => u.plus.tags.includes(c))) n += u.plus[key] } } return n }
 function s7kOff(att, A, kind) {
   const k = PE(att).s7k; if (!k) return s7buf(att, 'dmg') + s7sup(att, A, 'dmg') + (att.s7tsk || 0) + (PE(att).fbLast && att.hp < att.max * .5 ? 20 : 0)
   let m = s7buf(att, 'dmg') + s7sup(att, A, 'dmg') + (att.s7tsk || 0) + (s7team(att, A)?.dmg || 0) + (att.s7ramp || 0)
+  m += s7crew(att, A, 'dmg')
   if (att.s7dodgeBonus) { m += att.s7dodgeBonus; att.s7dodgeBonus = 0 }
   m += att.s7dgStack || 0
   if (k.partner && A && A.team.some(g => g !== att && g.card.id === k.partner.id)) m += k.partner.dmg || 0
@@ -310,7 +313,7 @@ function s7kDef(def, D, att, kind, baseDR = 0) {
   const pr = (k.partner && D && D.team.some(g => g !== def && g.card.id === k.partner.id) ? k.partner.dr || 0 : 0) + (k.drRamp ? Math.min(k.drRamp.max || 40, (k.drRamp.per || 4) * (def.s7on || 0)) : 0)
   const sp = s7sup(def, D, 'dr') + (k.gauge?.fullDr && (def.s7g || 0) >= 100 ? k.gauge.fullDr : 0) + (k.gauge?.dr ? Math.min(100, def.s7g || 0) * k.gauge.dr : 0) - (k.tire && (def.s7on || 0) > (k.tire.after || 6) ? k.tire.taken || 15 : 0)
   const X = def.card?.r === 'X'
-  let tot = baseDR + kitDR + sp + bl + rd + pr - sup
+  let tot = baseDR + kitDR + sp + bl + rd + pr + s7crew(def, D, 'dr') - sup
   if (tot > 0 && (att.card?.cat || []).includes('Powerful Opponent')) tot *= X ? .9 : .75
   if (tot > 0 && att.s7pn && (kind === 'special' || kind === 'ult')) { tot = 0; att.s7pn = 0 } // LIMIT BREAK: next Special ignores damage reduction
   if (tot > 0 && PE(att).s7k?.gauge?.fullPierce && (att.s7g || 0) >= 100) tot = 0 // full gauge: hits ignore damage reduction
@@ -356,7 +359,7 @@ function s7kAfterHit(att, def, A, D, r, kind) {
     const sh = ka.shred; if (sh && !def.ko) { def.s7shN = def.s7shN || 0; if (def.s7shN < (sh.max || 4)) { def.s7shN++; s7addBuff(def, { taken: sh.pct || 5, t: 99 }); pasNote(att, (sh.name || 'SHRED') + ' · -' + def.s7shN * (sh.pct || 5) + '% DR') } }
     const kk = ka.onKill; if (kk && def.ko) { if (kk.heal) att.hp = Math.min(att.max, att.hp + Math.round(att.max * kk.heal / 100)); att.s7ramp = Math.min(kk.max || 30, (att.s7ramp || 0) + (kk.dmg || 15)); pasNote(att, (kk.name || 'ON A ROLL') + ' · +' + att.s7ramp + '%') }
     const dh = ka.firstDouble; if (dh && !att.s7dhDone && !def.ko) { att.s7dhDone = 1; const x = Math.round(r.dmg * (dh.pct || 100) / 100); def.hp = Math.max(1, def.hp - x); att.dealt = (att.dealt || 0) + x; pasNote(att, (dh.name || 'DOUBLE HIT') + ' · ' + x.toLocaleString()) }
-    const fu = ka.followUp; if (fu && (!fu.kind || fu.kind === kind) && !def.ko) { const x = Math.round(r.dmg * (fu.pct + (PE(att).fbFollow || 0)) / 100); def.hp = Math.max(1, def.hp - x); att.dealt = (att.dealt || 0) + x; pasNote(att, (fu.name || 'FOLLOW-UP') + ' · ' + x.toLocaleString()) }
+    const fu = ka.followUp; if (fu && (!fu.kind || fu.kind === kind) && !def.ko && (!fu.chance || rnd(A || D) * 100 < fu.chance)) { const x = Math.round(r.dmg * (fu.pct + (PE(att).fbFollow || 0)) / 100); def.hp = Math.max(1, def.hp - x); att.dealt = (att.dealt || 0) + x; pasNote(att, (fu.name || 'FOLLOW-UP') + ' · ' + x.toLocaleString()) }
   }
   const kd = PE(def).s7k
   if (kd?.gauge?.hit && r.dmg > 0 && !def.ko) { const add = (kind === 'special' || kind === 'ult') && kd.gauge.hitSp ? kd.gauge.hitSp : kd.gauge.hit, was = def.s7g ?? (kd.gauge.start || 0)
@@ -1096,6 +1099,12 @@ function legacyHit(att, def, base, stat, pierce, A, D, kind, ranged = rangedHit(
       def.ko = true; att.kos++
       // KO NUKE (Tapion): going down cashes in a huge hit on whoever KO'd him, weakens them and fires up the team
       const kn = S7 && ed.s7k?.koNuke; if (kn && !att.ko) { const x = Math.round(att.max * (kn.pct || 35) / 100); att.hp = Math.max(1, att.hp - x); def.dealt = (def.dealt || 0) + x; if (kn.weaken) s7addBuff(att, { dmg: -kn.weaken, t: kn.t || 3 }); if (kn.team && D) for (const g of D.team) if (g !== def && !g.ko) s7addBuff(g, { dmg: kn.team, t: kn.t || 3 }); pasNote(def, (kn.name || 'LAST STAND') + ' · ' + x.toLocaleString()) }
+      // TORA'S ARMBAND: going down fires up a living Bardock, or the rest of the crew if he isn't there
+      const ab = S7 && ed.s7k?.armband; if (ab && D) { const L = D.team.filter(g => g !== def && !g.ko), bd = L.filter(g => /BARDOCK/i.test(g.card.name || ''))
+        if (bd.length) for (const g of bd) { s7addBuff(g, { dmg: ab.dmg, t: 99 }); healHP(g, g.max * ab.heal / 100); pasNote(def, (ab.name || 'ARMBAND') + ' · BARDOCK +' + ab.dmg + '% DMG') }
+        else { let any = 0; for (const g of L) if ((g.card.cat || []).includes(ab.tag)) { any = 1; s7addBuff(g, { dmg: ab.crew, t: 99 }) } if (any) pasNote(def, (ab.name || 'ARMBAND') + ' · THE CREW +' + ab.crew + '% DMG') } }
+      // SHUGESH: every crew member who falls makes him angrier
+      if (S7 && D && (def.card.cat || []).includes('Team Bardock')) for (const g of D.team) { const ck = g !== def && !g.ko && PE(g).s7k?.crewKO; if (ck) { s7addBuff(g, { dmg: ck.dmg, t: 99 }); healHP(g, g.max * ck.heal / 100); pasNote(g, (ck.name || 'FOR THE CREW') + ' · +' + ck.dmg + '% DMG') } }
       // Part 2 kits: allyKO (once per fight) - a teammate going down powers up whoever has it (Beast Gohan's BEAST AWAKENING)
       if (S7 && D) for (const g of D.team) { const ak = g !== def && !g.ko && !g.s7akUsed && PE(g).s7k?.allyKO; if (ak) { g.s7akUsed = 1; s7addBuff(g, { dmg: ak.dmg || 30, t: ak.t || 3 }); pasNote(g, (ak.name || 'AWAKENED') + ' · +' + (ak.dmg || 30) + '% DMG') } }
       if (ea.curseWarding && def.curseOwner === att.key && A && D && act(A) === att) {
@@ -2023,6 +2032,10 @@ function ultimate(B, who, choice) {
     if (sig === 'katanaslash') { d.s7b = []; H(d, base * 2.2, true); pasNote(a, 'KATANA SLASH · BUFFS WIPED'); return finish() } // Yajirobe (Earthlings' Stand)
     if (sig === 'awakenedrush') { H(d, base * 3.2, true, { noDodge: true, ignoreDR: true }); pasNote(a, 'AWAKENED RUSH'); return finish() } // Ultimate Gohan (Super Hero)
     if (sig === 'littlehero') { d.s7b = []; H(d, base * 1.8, true); if (!d.ko) d.s7noKi = 1; pasNote(a, 'LITTLE HERO · BUFFS WIPED'); return finish() } // Pan (Super Hero)
+    if (sig === 'armbandblast') { H(d, base * 2.9, true, { noDodge: true, ignoreDR: true }); pasNote(a, 'ELITE FINISHER'); return finish() } // Tora
+    if (sig === 'scarletbarrage') { for (const t of alive(foe)) H(t, base * (t === d ? 2 : .8), true, { area: t !== d }); foe.ki = Math.max(0, (foe.ki || 0) - 2); pasNote(a, 'SCARLET BARRAGE · -2 KI'); return finish() } // Fasha
+    if (sig === 'groundbreaker') { H(d, base * 2.2, true); for (const g of me.team) if (!g.ko) g.shieldHp = Math.max(g.shieldHp || 0, Math.round(g.max * .15)); pasNote(a, 'GROUND BREAKER · TEAM SHIELD'); return finish() } // Borgos
+    if (sig === 'wreckingcharge') { H(d, base * 2.6, true); a.hp = Math.min(a.max, a.hp + Math.round(a.max * .1)); pasNote(a, 'WRECKING CHARGE'); return finish() } // Shugesh
     if (sig === 'holylight') { d.s7b = []; H(d, base * 2.6, true); pasNote(a, 'HOLY LIGHT GRENADE · BUFFS WIPED'); return finish() } // Revival Zamasu
     if (sig === 'holywrath') { H(d, base * 3.4, true, { noDodge: true, ignoreDR: true }); const nx = alive(foe).find(t => t !== d); if (nx) H(nx, base, true, { area: true }); pasNote(a, 'HOLY WRATH'); return finish() } // Revived Zamasu
     if (sig === 'furiousrush') { H(d, base * 3.6, true, { noDodge: true }); pasNote(a, 'FURIOUS RUSH'); return finish() } // MYTHIC SSJ Goku (Namek)
@@ -4646,7 +4659,7 @@ export function startBattle(stage) {
     atk.style.setProperty('--ac', col)
     const [tx, ty] = ctr(tgtEl), [ax, ay] = ctr(atk)
     // 1) wind-up: specials/ultimates gather energy into the card first
-    if (ev.art === 'ultimate') { ov.classList.add('ult'); sfx('bcharge'); atk.classList.add('charging'); FXC.gather(ax, ay, col, .7, 34); FXC.screen(col, .22, .6); if (ev.awakened) { await NU_awakenCut(A.card, ev, col); FXC.rays(ax, ay, col, 24, 1100, 1.8); FXC.screen('#ffffff', .6, .4) } else if (!window.__SIM && ('MX'.includes(A.card.r) || (S7 && hasSuper(A.card)))) { if (hasSuper(A.card)) await NU_superCut(A.card, ev.move, col, side === 'ai', ((ev.hits && ev.hits[0] && ev.hits[0].t) || act(side === 'ai' ? B.you : B.ai)).card, (ev.hits || []).reduce((n, x) => n + (x.hpDamage ?? x.dmg ?? 0), 0), sfx, !!(ev.hits && ev.hits[0] && ev.hits[0].t && ev.hits[0].t.hp <= 0)); else await NU_ultraCut(A.card, ev.move, col, side === 'ai') } else { cutin(A.card, ev.move, side === 'ai' ? 'ENEMY' : 'ULTIMATE', col, true, ev.ult); await wait(1350) } }
+    if (ev.art === 'ultimate') { ov.classList.add('ult'); sfx('bcharge'); atk.classList.add('charging'); FXC.gather(ax, ay, col, .7, 34); FXC.screen(col, .22, .6); if (ev.awakened && !(S7 && hasSuper(A.card))) { await NU_awakenCut(A.card, ev, col); FXC.rays(ax, ay, col, 24, 1100, 1.8); FXC.screen('#ffffff', .6, .4) } else if (!window.__SIM && ('MX'.includes(A.card.r) || (S7 && hasSuper(A.card)))) { if (hasSuper(A.card)) await NU_superCut(A.card, ev.move, col, side === 'ai', ((ev.hits && ev.hits[0] && ev.hits[0].t) || act(side === 'ai' ? B.you : B.ai)).card, (ev.hits || []).reduce((n, x) => n + (x.hpDamage ?? x.dmg ?? 0), 0), sfx, !!(ev.hits && ev.hits[0] && ev.hits[0].t && ev.hits[0].t.hp <= 0)); else await NU_ultraCut(A.card, ev.move, col, side === 'ai') } else { cutin(A.card, ev.move, side === 'ai' ? 'ENEMY' : 'ULTIMATE', col, true, ev.ult); await wait(1350) } }
     else if (big) { sfx('bcharge'); atk.classList.add('charging'); FXC.gather(ax, ay, col, .55, 24); cutin(A.card, ev.move, side === 'ai' ? 'ENEMY' : 'SPECIAL', col); await wait(1000) }
     // 2) the card itself dashes into the target and slams it
     const reach = ev.art === 'blast' ? .42 : .82
