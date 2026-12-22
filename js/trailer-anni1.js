@@ -21,7 +21,7 @@ const VS = `#version 300 es
 in vec2 q;out vec2 v;void main(){v=q;gl_Position=vec4(q,0.,1.);}`
 const FS = `#version 300 es
 precision highp float;in vec2 v;out vec4 o;
-uniform vec2 R;uniform float T,mode,P;uniform sampler2D A,B;
+uniform vec2 R;uniform float T,P;const float mode=__M__.;uniform sampler2D A,B;
 uniform vec4 a0,a1,aD,b0,b1,bD;uniform vec4 aS,bS;uniform vec3 cA,cB;
 uniform vec4 f1,f2,f3,f4;uniform vec4 rip[3];
 float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -109,16 +109,19 @@ void main(){
 
 const load = u => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = u })
 export async function createFilm(glc, ovc, base = '') {
-  const gl = glc.getContext('webgl2', { alpha: false, antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' }); if (!gl) throw new Error('no webgl2')
+  const gl = glc.getContext('webgl2', { alpha: false, antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' }); if (!gl) throw new Error('no webgl2'); { const x = gl.getExtension('WEBGL_debug_renderer_info'), n = String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER)); if (/swiftshader|llvmpipe|basic render|software/i.test(n)) throw new Error('software graphics') }
+  if (!gl.getExtension('KHR_parallel_shader_compile')) throw new Error('no background compile') // Firefox: preparing the scenes would freeze the page for ~10s
   const g = ovc.getContext('2d')
   const imgs = {}; await Promise.all(Object.entries(ART).map(async ([k, a]) => { const i = await load(base + a.url); if (!a.flip) { imgs[k] = i; return } const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d'); x.scale(-1, 1); x.drawImage(i, -i.width, 0); imgs[k] = c }))
-  try { await Promise.all(['italic 900 80px "Sofia Sans Extra Condensed"', '700 40px "Barlow Condensed"'].map(f => document.fonts.load(f, 'ULTRA 1'))) } catch { }
-  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o }
-  const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr)); gl.useProgram(pr)
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); const loc = gl.getAttribLocation(pr, 'q'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
-  const UL = {}, u = n => UL[n] ??= gl.getUniformLocation(pr, n), tex = {}
+  try { await Promise.race([new Promise(r => setTimeout(r, 2500)), Promise.all(['italic 900 80px "Sofia Sans Extra Condensed"', '700 40px "Barlow Condensed"'].map(f => document.fonts.load(f, 'ULTRA 1')))]) } catch { }
+  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o }
+  const PC = gl.getExtension('KHR_parallel_shader_compile'), prs = [1, 0, 2, 4, 5, 3].reduce((m, k) => { const p = gl.createProgram(), f = sh(gl.FRAGMENT_SHADER, FS.replace('__M__', k)); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, f); gl.bindAttribLocation(p, 0, 'q'); gl.linkProgram(p); m[k] = { p, f, u: {}, ok: 0 }; return m }, {})
+  let cur = null; const isUp = k => prs[k].ok || !PC || gl.getProgramParameter(prs[k].p, PC.COMPLETION_STATUS_KHR), use = k => { cur = prs[k]; if (!cur.ok) { if (!gl.getProgramParameter(cur.p, gl.LINK_STATUS)) throw new Error('scene ' + k + ' ' + gl.getShaderInfoLog(cur.f)); cur.ok = 1; gl.useProgram(cur.p); gl.uniform1i(u('A'), 0); gl.uniform1i(u('B'), 1) } else gl.useProgram(cur.p) }
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0)
+  const u = n => cur.u[n] ??= gl.getUniformLocation(cur.p, n), tex = {}
   for (const k in imgs) { const t = tex[k] = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, imgs[k]); gl.generateMipmap(gl.TEXTURE_2D); for (const [p, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT], [gl.TEXTURE_WRAP_T, gl.MIRRORED_REPEAT]]) gl.texParameteri(gl.TEXTURE_2D, p, v) }
-  gl.uniform1i(u('A'), 0); gl.uniform1i(u('B'), 1)
+  // the first two scenes must be up before it starts; the rest get a few seconds more, then finish behind the opening shot
+  const nap = () => new Promise(q => setTimeout(q, 40)), c0 = performance.now(); while (!(isUp(1) && isUp(0))) { if (performance.now() - c0 > 15000) throw new Error('graphics too slow'); await nap() } while (![2, 4, 5, 3].every(isUp) && performance.now() - c0 < 5000) await nap()
   let W = 1280, H = 720, tall = false
   const size = (w, h, q = 1) => { tall = h > w; const k = Math.min(1, 1600 / Math.max(w, h)) * q; glc.width = Math.round(w * k); glc.height = Math.round(h * k); const o = Math.min(1.5, 1920 / Math.max(w, h)); ovc.width = W = Math.round(w * Math.min(o, Math.max(1, Math.min(1.5, devicePixelRatio || 1)))); ovc.height = H = Math.round(h * ovc.width / w); spr.clear() }
 
@@ -169,13 +172,14 @@ export async function createFilm(glc, ovc, base = '') {
   // ---- uniforms with defaults ----
   const Z = { mode: 0, P: 0, A: 'sign', B: 'mui', a0: null, a1: [0, 0, 0, 0], b0: null, b1: [0, 0, 0, 0], cA: BLUE, cB: SILV, f1: [.004, 0, 0, 0], f2: [0, 0, 0, 0], f3: [0, 1, 1, 1], f4: [0, 0, 0, 0], rip: [] }
   function put(k) {
-    k = { ...Z, ...k }; const a = ART[k.A], b = ART[k.B]; gl.viewport(0, 0, glc.width, glc.height); gl.uniform2f(u('R'), glc.width, glc.height)
+    k = { ...Z, ...k }; use(k.mode); const a = ART[k.A], b = ART[k.B]; gl.viewport(0, 0, glc.width, glc.height); gl.uniform2f(u('R'), glc.width, glc.height)
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex[k.A]); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tex[k.B])
-    gl.uniform1f(u('T'), k.T); gl.uniform1f(u('mode'), k.mode); gl.uniform1f(u('P'), k.P)
+    gl.uniform1f(u('T'), k.T); gl.uniform1f(u('P'), k.P)
     for (const n of ['a0', 'a1', 'b0', 'b1', 'f1', 'f2', 'f3', 'f4']) gl.uniform4fv(u(n), k[n] || [.5, .5, 1, 0])
     gl.uniform4fv(u('aD'), a.d); gl.uniform4fv(u('bD'), b.d); gl.uniform4f(u('aS'), imgs[k.A].width, imgs[k.A].height, ...a.e); gl.uniform4f(u('bS'), imgs[k.B].width, imgs[k.B].height, ...b.e)
     gl.uniform3fv(u('cA'), k.cA); gl.uniform3fv(u('cB'), k.cB); const r = new Float32Array(12); k.rip.slice(0, 3).forEach((q, i) => r.set(q, i * 4)); gl.uniform4fv(u('rip'), r); gl.drawArrays(gl.TRIANGLES, 0, 3)
   }
+  for (const k of [1, 0, 2, 4, 5, 3]) if (isUp(+k)) { put({ T: 0, mode: k, P: .5, a0: [.5, .5, 1, 0], b0: [.5, .5, 1, 0] }); gl.flush(); await nap() } // one hidden draw each, so no scene hitches on its first frame
   const F = (p, z, rot = 0) => [p[0], p[1], z, rot], hit = (t, t0, d = .35) => t < t0 ? 0 : Math.pow(1 - seg(t, t0, t0 + d), 2)
   const shake = (t, a) => [(Math.sin(t * 91) + Math.sin(t * 57.3)) * .5 * a, (Math.cos(t * 83) + Math.sin(t * 71.9)) * .5 * a]
 
@@ -300,7 +304,7 @@ const TRACK = 'sfx/s7-anni1.m4a'
 const CSS = `.an1{position:fixed;inset:0;z-index:100000;background:#000;opacity:0;transition:opacity .45s;overflow:hidden;touch-action:manipulation}.an1.in{opacity:1}.an1.out{opacity:0}.an1 canvas{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0}
 .an1-skip{position:absolute;right:max(22px,env(safe-area-inset-right));bottom:2.6vh;z-index:3;background:none;border:0;color:rgba(230,240,255,.62);font:700 13px "Barlow Condensed",sans-serif;letter-spacing:.28em;padding:10px;cursor:pointer}.an1-skip:hover{color:#fff}
 .an1-btns{position:absolute;left:0;right:0;bottom:3.2vh;z-index:3;display:flex;gap:12px;justify-content:center;opacity:0;transform:translateY(10px);pointer-events:none;transition:.6s}.an1-btns.on{opacity:1;transform:none;pointer-events:auto}
-.an1-btns button{background:rgba(8,16,36,.72);border:1px solid rgba(110,230,255,.42);border-radius:3px;color:#eaf6ff;font:700 15px "Barlow Condensed",sans-serif;letter-spacing:.24em;padding:12px 26px;cursor:pointer}.an1-btns button:hover{background:rgba(60,190,230,.28)}.an1.load:after{content:'LOADING';position:absolute;inset:0;display:grid;place-items:center;color:#8fc6ff;font:700 13px "Barlow Condensed",sans-serif;letter-spacing:.5em;text-indent:.5em}@media(max-width:560px){.an1-btns{gap:8px;padding:0 14px}.an1-btns button{flex:1;padding:12px 0;letter-spacing:.14em;text-indent:.14em}}`
+.an1-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}.an1-btns button{background:rgba(8,16,36,.72);border:1px solid rgba(110,230,255,.42);border-radius:3px;color:#eaf6ff;font:700 15px "Barlow Condensed",sans-serif;letter-spacing:.24em;padding:12px 26px;cursor:pointer}.an1-btns button:hover{background:rgba(60,190,230,.28)}.an1.load:after{content:'LOADING';position:absolute;inset:0;display:grid;place-items:center;color:#8fc6ff;font:700 13px "Barlow Condensed",sans-serif;letter-spacing:.5em;text-indent:.5em}@media(max-width:560px){.an1-btns{gap:8px;padding:0 14px}.an1-btns button{flex:1;padding:12px 0;letter-spacing:.14em;text-indent:.14em}}`
 // opts: { sound: 0..1, onClose }
 export async function playTrailer(go, opts = {}) {
   document.querySelector('.an1')?.remove(); if (!document.getElementById('an1-css')) { const s = document.createElement('style'); s.id = 'an1-css'; s.textContent = CSS; document.head.append(s) }
@@ -312,10 +316,16 @@ export async function playTrailer(go, opts = {}) {
   let hid = 0; const vis = () => { if (document.hidden) { hid = performance.now(); AC?.suspend?.() } else if (hid) { t0 += performance.now() - hid; hid = 0; AC?.resume?.() } }
   addEventListener('keydown', key); el.querySelector('.an1-btns').onclick = e => { const k = e.target.dataset.g; if (k === 'replay') start(); else if (k === 'close') close(); else if (k) { close(); go?.(k) } }
   skip.onclick = () => { sc?.stop(.5); t0 = performance.now() - (S.end + 1.2) * 1000 }
-  const [a, b] = el.querySelectorAll('canvas'); try { film = await createFilm(a, b) } catch (e) { console.warn('trailer', e); close(); return } if (dead) { film.dispose(); return }
-  if (AC) track = await fetch(TRACK).then(r => r.ok ? r.arrayBuffer() : null).then(b => b && AC.decodeAudioData(b)).catch(() => null); if (dead) { film.dispose(); return }
+  // no usable graphics: the same trailer as a plain video
+  const video = () => { const m = document.createElement('video'); m.src = 'sfx/s7-anni1.mp4'; m.playsInline = true; m.volume = v; m.muted = !(v > 0); m.className = 'an1-vid'; el.querySelectorAll('canvas').forEach(c => c.remove()); el.prepend(m)
+    const done = () => { btns.classList.add('on'); skip.style.display = 'none' }, go2 = () => m.play().catch(() => { m.muted = true; return m.play() }).catch(done); m.onplaying = () => el.classList.remove('load'); m.onended = done; m.onerror = close; skip.onclick = () => { m.pause(); m.style.opacity = 0; el.style.background = '#000 url(atg/S7_anni1_end.webp) center/contain no-repeat'; el.classList.remove('load'); done() } // a still of the end card: the video never has to seek
+    m.ontimeupdate = () => { if (m.currentTime > S.end + 4) done() }
+    start = () => { btns.classList.remove('on'); skip.style.display = ''; el.style.background = ''; m.style.opacity = 1; m.load(); go2() }; sc = { stop: () => m.pause() }; go2() }
+  let start; const [a, b] = el.querySelectorAll('canvas'); const snd = AC ? fetch(TRACK).then(r => r.ok ? r.arrayBuffer() : null).then(b => b && AC.decodeAudioData(b)).catch(() => null) : null
+  try { film = await createFilm(a, b) } catch (e) { console.warn('trailer: playing the video version', e); if (dead) return; return video() } if (dead) { film.dispose(); return }
+  if (snd) track = await Promise.race([snd, new Promise(r => setTimeout(() => r(null), 4000))]); if (dead) { film.dispose(); return }
   addEventListener('resize', fit); document.addEventListener('visibilitychange', vis)
-  const start = () => { sc?.stop(.1); btns.classList.remove('on'); skip.style.display = ''; t0 = performance.now() + 120; if (!AC) return; if (!track) { sc = score(AC, AC.destination, AC.currentTime + .12, v); return } const n = AC.createBufferSource(), g = AC.createGain(); n.buffer = track; g.gain.value = v; n.connect(g); g.connect(AC.destination); n.start(AC.currentTime + .12); sc = { stop(f = .35) { g.gain.setValueAtTime(g.gain.value, AC.currentTime); g.gain.linearRampToValueAtTime(0, AC.currentTime + f); n.stop(AC.currentTime + f + .05) } } }
+  start = () => { sc?.stop(.1); btns.classList.remove('on'); skip.style.display = ''; t0 = performance.now() + 120; if (!AC) return; if (!track) { sc = score(AC, AC.destination, AC.currentTime + .12, v); return } const n = AC.createBufferSource(), g = AC.createGain(); n.buffer = track; g.gain.value = v; n.connect(g); g.connect(AC.destination); n.start(AC.currentTime + .12); sc = { stop(f = .35) { g.gain.setValueAtTime(g.gain.value, AC.currentTime); g.gain.linearRampToValueAtTime(0, AC.currentTime + f); n.stop(AC.currentTime + f + .05) } } }
   const tick = now => { if (dead) return; raf = requestAnimationFrame(tick); const t = Math.max(0, (now - t0) / 1000); const dt = now - last; last = now
     if (dt > 30 && dt < 400) { if (++slow > 10 && q > .5) { q -= .2; slow = 0; fit() } } else slow = Math.max(0, slow - .5) // weak GPU: drop the render size, never the timing
     film.draw(t); if (t > S.end + 4 && !btns.classList.contains('on')) { btns.classList.add('on'); skip.style.display = 'none' } }

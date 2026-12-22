@@ -4,8 +4,8 @@ import { thumbURL } from './cardkit.js?v=s7b8bbf'
 import { GEAR_BASES, TIERS as GEAR_TIERS, gearIcon } from './gear.js?v=s7g7'
 import { gearFrameURL, GEAR_CLIP } from './gear-frame.js?v=claude-unique-1'
 import { playTrailer } from './trailer-p2.js?v=t2'
-import { playSummon, planSummon, engine as sumEngine, SCENE_NAMES } from './summon-fx.js?v=1'
-import { playTrailer as playTrailerA } from './trailer-anni1.js?v=a2'
+import { playSummon, planSummon, engine as sumEngine, SCENE_NAMES } from './summon-fx.js?v=2'
+import { playTrailer as playTrailerA } from './trailer-anni1.js?v=a3'
 import { playTrailer as playTrailer3 } from './trailer-p3.js?v=t1'
 import { topPage, topLive } from './top-mode.js?v=tp3'
 import { climbPhase, CLIMB_N, CLIMB_MILE, CLIMB_REST } from './climb.js?v=c1'
@@ -1279,6 +1279,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms))
 const cineOn = () => fxPref() !== 'off' && PREF('s7-motion', 'full') !== 'reduced' && PREF('s7-quicksum', 'off') !== 'on'
 let WARMED = false
 function warmSummons() { if (WARMED || !cineOn()) return; WARMED = true; setTimeout(() => { try { sumEngine()?.warm(SCENE_NAMES) } catch { } }, 900) } // scenes compile in the background while the banner is on screen
+if (window.AUT_NEXT) setTimeout(() => { try { warmSummons() } catch { } }, 5000)
 function reveal(res, b, n) {
   const cine = cineOn(), plan = cine ? planSummon(res.map(x => ({ r: x.c.r, myth: !!x.c.myth, isNew: x.isNew }))) : null
   const mask = x => plan && !plan.show && (x.c.r === 'M' || x.c.r === 'X') // no moment gave it away: the back poses as a Super until it is tapped
